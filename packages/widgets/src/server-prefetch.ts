@@ -127,8 +127,11 @@ export const prefetchInitialWidgetData = (
             }),
           );
         break;
-      case "beszelSystemStats":
       case "beszelSystemTable":
+        if (integrationIds.length)
+          prefetchQuery(queryClient, trpc.widget.beszel.getSystemTable.queryOptions({ integrationIds }));
+        break;
+      case "beszelSystemStats":
       case "beszelSystemGrid":
         if (!integrationIds.length) break;
         prefetchQuery(queryClient, getBeszelSystemsQueryOptions(integrationIds));

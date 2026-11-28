@@ -6253,8 +6253,8 @@
       }
     },
     "beszelSystemTable": {
-      "name": "Beszel Systems (Table)",
-      "description": "Table view of all Beszel-monitored systems with sortable columns and status indicators",
+      "name": "System info (table)",
+      "description": "System information with sortable columns and status indicators",
       "option": {
         "fahrenheit": {
           "label": "Temperature in Fahrenheit"

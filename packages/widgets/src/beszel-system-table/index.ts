@@ -29,9 +29,13 @@ const sortDirectionOptions = [
 
 export const { definition, componentLoader } = createWidgetDefinition("beszelSystemTable", {
   icon: IconTable,
-  queryKeys: [[["widget", "beszel", "getSystems"]], [["widget", "beszel", "getSystemStats"]]],
+  queryKeys: [
+    [["widget", "beszel", "getSystemTable"]],
+    [["widget", "beszel", "getSystems"]],
+    [["widget", "beszel", "getSystemStats"]],
+  ],
   queryMatcher: (query, scope) =>
-    query.path.at(-1) === "getSystems"
+    ["getSystems", "getSystemTable"].includes(query.path.at(-1) ?? "")
       ? widgetQueryInputMatches(query.input, { integrationIds: scope.integrationIds })
       : matchesWidgetRuntimeQuery(query, scope),
   ...getWidgetIntegrationConfig("beszelSystemTable"),
