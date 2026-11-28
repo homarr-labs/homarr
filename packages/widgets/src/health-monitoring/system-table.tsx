@@ -59,14 +59,7 @@ export function HealthSystemTable({
   const rows = visible.map((snapshot) => {
     const { system } = snapshot;
     const stale = isStaleReading(system.updatedAt, now, system.refreshInterval);
-    let health = system.health;
-    if (health) {
-      health = {
-        ...health,
-        fileSystem: snapshot.volumes.flatMap((volume) => (volume.fileSystem ? [volume.fileSystem] : [])),
-      };
-    }
-    const row = healthSystemTableRow(system.id, system.name, health, snapshot.displayName);
+    const row = healthSystemTableRow(system.id, system.name, system.health, snapshot.displayName, snapshot);
     let statusColor = "teal";
     if (snapshot.alerts.length > 0) statusColor = "orange";
     if (!snapshot.available || stale) statusColor = "gray";
