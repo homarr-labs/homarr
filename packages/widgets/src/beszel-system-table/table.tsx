@@ -150,6 +150,7 @@ const PercentCell = ({ value, size }: { value: number | null; size: SizeConfig }
         {formatPercent(value)}
       </Text>
       <Progress
+        aria-hidden
         value={value}
         color={thresholdColor(value)}
         size={getProgressTrackSize(size.progressSize)}
