@@ -28,7 +28,14 @@ export default function BeszelSystemTableWidget(props: WidgetComponentProps<"bes
           );
         return [
           {
-            ...healthSystemTableRow(result.integrationId, result.integrationName, result.healthInfo),
+            ...healthSystemTableRow(
+              result.integrationId,
+              result.integrationName,
+              result.healthInfo,
+              undefined,
+              undefined,
+              result.integrationKind,
+            ),
             statusLabel: result.healthInfo ? tHealth("memoryAvailable") : tHealth("unavailable"),
           },
         ];

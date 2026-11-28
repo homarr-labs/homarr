@@ -28,10 +28,10 @@ import { useI18n } from "@homarr/translation/client";
 
 import { HomarrDataTable } from "../common/homarr-data-table";
 import { usePersistedTableLayout, useTableLayoutPersistence } from "../common/use-persisted-table-layout";
-import { loadAvgColor, statusColorMap, thresholdColor } from "../beszel/_shared/colors";
-import { formatLoadAvg, formatPercent, formatTemp, formatUptime, getProgressTrackSize } from "../beszel/_shared/format";
+import { statusColorMap, thresholdColor } from "../beszel/_shared/colors";
+import { formatPercent, formatTemp, formatUptime, getProgressTrackSize } from "../beszel/_shared/format";
 import { DiskUsage } from "../beszel/_shared/disk-usage";
-import { getBeszelTableVisibleMetricKeys } from "./display";
+import { formatTableLoad, getBeszelTableVisibleMetricKeys, loadColor, loadSortValue } from "./display";
 import type { SystemTableRow } from "./model";
 
 const directionMultiplier: Record<string, number> = { asc: 1, desc: -1 };
@@ -138,6 +138,7 @@ export function SystemInfoTable({
 }: SystemInfoTableProps) {
   const t = useI18n("widget.beszelSystemTable");
   const tBeszel = useI18n("widget.beszel");
+  const tHealth = useI18n("widget.healthMonitoring.rework");
   const tCommon = useI18n("common");
   const board = useOptionalBoard();
   const { data: session } = useSession();
@@ -186,9 +187,20 @@ export function SystemInfoTable({
     const accessor = sortStatus.columnAccessor as keyof SystemRowWithKey;
     const dir = directionMultiplier[sortStatus.direction] ?? 1;
     return systemsWithSource.toSorted((a, b) => {
-      const aVal = a[accessor];
-      const bVal = b[accessor];
-      if (aVal == null && bVal == null) return 0;
+      let aVal = a[accessor];
+      let bVal = b[accessor];
+      if (accessor === "loadAvg") {
+        aVal = loadSortValue(a);
+        bVal = loadSortValue(b);
+      }
+      if (aVal == null && bVal == null) {
+        if (accessor === "loadAvg" && a.loadUnit === "load" && b.loadUnit === "load") {
+          const first = a.loadAvg?.[0];
+          const second = b.loadAvg?.[0];
+          if (first != null && second != null) return (first - second) * dir;
+        }
+        return 0;
+      }
       if (aVal == null) return 1;
       if (bVal == null) return -1;
       if (typeof aVal === "string" && typeof bVal === "string") return aVal.localeCompare(bVal) * dir;
@@ -198,6 +210,11 @@ export function SystemInfoTable({
   }, [systemsWithSource, sortStatus]);
 
   const columns = useMemo((): DataTableColumn<SystemRowWithKey>[] => {
+    const hasLoad = rows.some((row) => row.loadUnit === "load" && row.loadAvg);
+    const hasPercent = rows.some((row) => row.loadUnit === "percent" && row.loadAvg);
+    let loadTitle = tBeszel("metric.loadAvg");
+    if (hasPercent && !hasLoad) loadTitle = tHealth("cpuAverage");
+    if (hasPercent && hasLoad) loadTitle += ` / ${invariantTechnicalLabels.cpu} %`;
     const cols: (DataTableColumn<SystemRowWithKey> | false)[] = [
       {
         accessor: "name",
@@ -363,19 +380,14 @@ export function SystemInfoTable({
         title: (
           <Group gap={4} wrap="nowrap">
             <Activity style={zoomCompensatedSize(size.iconSize)} />
-            <Text inherit>{tBeszel("metric.loadAvg")}</Text>
+            <Text inherit>{loadTitle}</Text>
           </Group>
         ),
         sortable: true,
         render: (record) => (
           <Group gap={8} wrap="nowrap">
-            <Box
-              w={7}
-              h={7}
-              bg={record.loadAvg && record.cores ? loadAvgColor(record.loadAvg[0], record.cores) : "gray"}
-              style={{ borderRadius: "50%", flexShrink: 0 }}
-            />
-            <Text size={size.fontSize}>{formatLoadAvg(record.loadAvg)}</Text>
+            <Box w={7} h={7} bg={loadColor(record)} style={{ borderRadius: "50%", flexShrink: 0 }} />
+            <Text size={size.fontSize}>{formatTableLoad(record)}</Text>
           </Group>
         ),
       },
@@ -471,7 +483,9 @@ export function SystemInfoTable({
     formatBytes,
     options.fahrenheit,
     tBeszel,
+    tHealth,
     tCommon,
+    rows,
     size,
     visibleMetricKeys,
     isAdvanced,

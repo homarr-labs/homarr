@@ -111,6 +111,17 @@ function percentageReading(value: number | null | undefined): number | null {
   return reading;
 }
 
+/** Highest valid utilization represents a system with multiple GPUs. */
+export function peakGpuUtilization(devices: SystemHealthMonitoring["gpu"]) {
+  let peak: { utilization: number; name: string } | null = null;
+  for (const device of devices) {
+    const utilization = percentageReading(device.processorUtilization);
+    if (utilization === null) continue;
+    if (peak === null || utilization > peak.utilization) peak = { utilization, name: device.name };
+  }
+  return peak;
+}
+
 function byteReading(value: string | undefined): number | null {
   if (value === undefined || value.trim() === "") return null;
   return nonNegativeReading(Number(value));

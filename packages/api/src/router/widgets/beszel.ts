@@ -34,6 +34,7 @@ export const beszelRouter = createTRPCRouter({
               .getDataAsync();
             return {
               integrationId: integration.id,
+              integrationKind: integration.kind,
               integrationName: integration.name,
               systems: data,
               healthInfo: null,
@@ -45,6 +46,7 @@ export const beszelRouter = createTRPCRouter({
             .getDataAsync();
           return {
             integrationId: integration.id,
+            integrationKind: integration.kind,
             integrationName: integration.name,
             systems: null,
             healthInfo: data,
@@ -54,6 +56,7 @@ export const beszelRouter = createTRPCRouter({
         {
           fallback: (integration, error) => ({
             integrationId: integration.id,
+            integrationKind: integration.kind,
             integrationName: integration.name,
             systems: null,
             healthInfo: null,

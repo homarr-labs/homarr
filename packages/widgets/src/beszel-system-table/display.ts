@@ -1,6 +1,9 @@
 import type { BeszelMetricOptions } from "@homarr/definitions/beszel";
 import { beszelMetricOptionKeys } from "@homarr/definitions/beszel";
 
+import { loadAvgColor, thresholdColor } from "../beszel/_shared/colors";
+import type { SystemTableRow } from "./model";
+
 export const beszelTableMetricOptionKeys = beszelMetricOptionKeys;
 
 export const normalizeBeszelTableOptions = (options: Record<string, unknown>): Record<string, unknown> => {
@@ -32,3 +35,31 @@ export const getBeszelTableVisibleMetricKeys = (
 
   return new Set(enabled.slice(0, budget));
 };
+
+// Compare different providers on the same utilization scale when core counts are known.
+export function loadSortValue(row: SystemTableRow): number | null {
+  const value = row.loadAvg?.[0];
+  if (value == null) return null;
+  if (row.loadUnit === "percent") return value;
+  if (row.loadUnit === "load" && row.cores && row.cores > 0) return (value / row.cores) * 100;
+  return null;
+}
+
+export function loadColor(row: SystemTableRow): string {
+  const value = row.loadAvg?.[0];
+  if (value == null) return "gray";
+  if (row.loadUnit === "percent") return thresholdColor(value);
+  if (row.loadUnit === "load" && row.cores && row.cores > 0) return loadAvgColor(value, row.cores);
+  return "gray";
+}
+
+export function formatTableLoad(row: SystemTableRow): string {
+  if (!row.loadAvg || row.loadUnit === "none") return "—";
+  return row.loadAvg
+    .map((value) => {
+      if (value === null) return "—";
+      if (row.loadUnit === "percent") return `${value.toFixed(1)}%`;
+      return value.toFixed(2);
+    })
+    .join(" ");
+}

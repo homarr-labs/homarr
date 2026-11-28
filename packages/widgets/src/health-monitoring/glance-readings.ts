@@ -8,6 +8,7 @@ import { healthMetricLabels } from "./configuration";
 import { healthAlertLabel, percentage, pressureColor, temperature } from "./display";
 import type { HealthOptions } from "./display";
 import type { HealthSystemSnapshot } from "./model";
+import { peakGpuUtilization } from "./model";
 
 export interface GlanceReading {
   value: string;
@@ -96,24 +97,15 @@ export function useGlanceReadings(options: HealthOptions) {
       case "gpu": {
         const devices = snapshot.system.health?.gpu;
         if (!devices?.length) return null;
-        let highest: number | null = null;
-        let deviceName = "";
-        for (const device of devices) {
-          const usage = device.processorUtilization;
-          if (usage === null || !Number.isFinite(usage) || usage < 0 || usage > 100) continue;
-          if (highest === null || usage > highest) {
-            highest = usage;
-            deviceName = device.name;
-          }
-        }
-        if (highest !== null) {
-          const value = percentage(highest);
+        const peak = peakGpuUtilization(devices);
+        if (peak) {
+          const value = percentage(peak.utilization);
           return {
             value,
-            percent: highest,
+            percent: peak.utilization,
             color: "violet",
-            context: deviceName,
-            description: [deviceName, t("gpuUsage") + " " + value].filter(Boolean).join(", "),
+            context: peak.name,
+            description: [peak.name, t("gpuUsage") + " " + value].filter(Boolean).join(", "),
           };
         }
         return {
