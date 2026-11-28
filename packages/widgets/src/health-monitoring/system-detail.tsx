@@ -13,6 +13,7 @@ import {
   Text,
   Tooltip,
 } from "@mantine/core";
+import { useMediaQuery } from "@mantine/hooks";
 import { IconChevronLeft, IconChevronRight } from "@tabler/icons-react";
 
 import { useByteFormatter } from "@homarr/settings";
@@ -49,6 +50,7 @@ export function SystemDetail({
   const t = useI18n("widget.healthMonitoring.rework");
   const locale = useCurrentIntlLocale();
   const now = useWidgetNow()?.getTime();
+  const coarsePointer = useMediaQuery("(any-pointer: coarse)");
   const [view, setView] = useState("overview");
   const [gpuId, setGpuId] = useState("");
   const health = snapshot.system.health;
@@ -87,7 +89,9 @@ export function SystemDetail({
   if (!snapshot.available && (!hasHistory || active === "info")) preferredHeight = 230;
   else preferredHeight += statusHeight;
   useEffect(() => onPreferredHeight?.(preferredHeight), [onPreferredHeight, preferredHeight]);
-  const bodyHeight = Math.max(0, height - 62 - statusHeight);
+  let sectionHeight = 62;
+  if (coarsePointer) sectionHeight = 80;
+  const bodyHeight = Math.max(0, height - sectionHeight - statusHeight);
   const gpu = health?.gpu.find((device) => device.gpuId === gpuId) ?? health?.gpu[0];
   let content = (
     <Overview
@@ -160,6 +164,7 @@ export function SystemDetail({
         disabled={isEditMode}
         transitionDuration={0}
         aria-label={t("systemSections")}
+        style={{ flexShrink: 0 }}
       />
       {statusMessage && (
         <Text
@@ -183,6 +188,7 @@ export function SystemDetail({
 function Overview({ snapshot, width, height, options, isEditMode, onPreferences }: SystemDetailProps) {
   const t = useI18n("widget.healthMonitoring.rework");
   const { formatBytesPair, formatByteRate } = useByteFormatter();
+  const coarsePointer = useMediaQuery("(any-pointer: coarse)");
   const metrics = [];
   if (snapshot.cpuPercent !== null)
     metrics.push({
@@ -215,6 +221,7 @@ function Overview({ snapshot, width, height, options, isEditMode, onPreferences 
     });
   const showMetrics = height >= 300 && metrics.length > 0;
   let historyHeight = height - 40;
+  if (coarsePointer) historyHeight = height - 58;
   if (showMetrics) historyHeight -= 94;
   const facts: string[] = [];
   if (snapshot.temperature !== null) facts.push(temperature(snapshot.temperature, options.fahrenheit));
@@ -249,7 +256,7 @@ function Overview({ snapshot, width, height, options, isEditMode, onPreferences 
           ))}
         </SimpleGrid>
       )}
-      <Group justify="space-between" gap={6} wrap="nowrap" mih={28}>
+      <Group justify="space-between" gap={6} wrap="nowrap" mih={28} style={{ flexShrink: 0 }}>
         <Tooltip label={t("observedHistory")} withArrow events={{ hover: true, focus: true, touch: true }}>
           <Text component="span" tabIndex={0} size="xs" c="dimmed" truncate>
             {t("thisSession")}

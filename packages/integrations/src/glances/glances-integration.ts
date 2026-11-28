@@ -35,14 +35,15 @@ export class GlancesIntegration extends Integration implements ISystemHealthMoni
 
     if (session == null) throw new Error("Session was unexpectitly null");
 
-    // A previously split-only peer can fetch its optional plugins while /all is in flight.
+    // Fetch in parallel until this peer has supplied the plugin in /all.
     // Only remember the response shape, never the readings themselves.
+    const statsRequest = this.getAllStatsAsync();
     let sensorsRequest: Promise<number | undefined> | undefined;
     let smartRequest: Promise<SystemHealthMonitoring["smart"]> | undefined;
-    if (session.sensorsSplit) sensorsRequest = this.getCpuTempAsync();
-    if (session.smartSplit) smartRequest = this.getSmartAsync();
+    if (session.sensorsSplit !== false) sensorsRequest = this.getCpuTempAsync();
+    if (session.smartSplit !== false) smartRequest = this.getSmartAsync();
 
-    const stats = await this.getAllStatsAsync();
+    const stats = await statsRequest;
     const sensors = sensorsSchema.safeParse(stats.sensors);
     const smartDevices = smartSchema.safeParse(stats.smart);
     const sensorsSplit = !sensors.success;

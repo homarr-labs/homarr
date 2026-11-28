@@ -229,19 +229,14 @@ export function SystemFleet({ snapshots, width, height, options, isEditMode, onI
           ) {
             rowMetrics = [alertMetric, ...columns.slice(0, metricLimit - 1)];
           }
-          const readings = rowMetrics.map((metric) => ({
-            metric,
-            label: glance.label(metric),
-            reading: glance.read(snapshot, metric),
-          }));
-          const description = [
-            context,
-            ...readings.map(({ label, reading }) =>
-              [label, reading?.description ?? reading?.value ?? t("unknown"), reading?.context]
-                .filter(Boolean)
-                .join(" "),
-            ),
-          ].join(", ");
+          const readings = rowMetrics.map((metric) => {
+            const label = glance.label(metric);
+            const reading = glance.read(snapshot, metric);
+            const value =
+              reading?.description ?? [reading?.value ?? t("unknown"), reading?.context].filter(Boolean).join(" · ");
+            return { metric, label, reading, summary: label + " " + value };
+          });
+          const description = [context, ...readings.map(({ summary }) => summary)].filter(Boolean).join(", ");
           let stateColor = "teal";
           if (snapshot.alerts.length > 0) stateColor = "orange";
           if (!snapshot.available || stale) stateColor = "gray";
@@ -276,15 +271,8 @@ export function SystemFleet({ snapshots, width, height, options, isEditMode, onI
               )}
             </Group>
           );
-          const cells = readings.map(({ metric, label, reading }) => (
-            <Stack
-              key={metric}
-              gap={2}
-              miw={0}
-              title={[label, reading?.description ?? reading?.value ?? t("unknown"), reading?.context]
-                .filter(Boolean)
-                .join(" · ")}
-            >
+          const cells = readings.map(({ metric, label, reading, summary }) => (
+            <Stack key={metric} gap={2} miw={0} title={summary}>
               <Group gap={3} wrap="nowrap" miw={0}>
                 {(narrow || !showColumnLabels) && (
                   <Text size="xs" lh={1.1} c="dimmed" truncate>

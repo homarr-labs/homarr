@@ -395,10 +395,10 @@ export function ResourceDialog({ selected, onClose }: { selected: Resource | und
           overflow: "hidden",
         },
         header: { flexShrink: 0 },
-        body: { flex: 1, minHeight: 0, display: "flex", overflow: "hidden" },
+        body: { flex: 1, minHeight: 0, overflowY: "auto" },
       }}
     >
-      <Box ref={detailRef} flex={1} miw={0} mih={0}>
+      <Box ref={detailRef} className={healthMonitoringClasses.resourceDialogBody} h="100%" miw={0}>
         {selected && (
           <ResourceDetails
             item={selected}

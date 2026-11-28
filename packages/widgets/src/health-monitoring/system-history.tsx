@@ -2,6 +2,7 @@
 
 import { useMemo, useState } from "react";
 import { SegmentedControl, Select, Stack, Text } from "@mantine/core";
+import { useMediaQuery } from "@mantine/hooks";
 
 import { useByteFormatter } from "@homarr/settings";
 import { useCurrentIntlLocale, useI18n } from "@homarr/translation/client";
@@ -38,6 +39,7 @@ export function SystemHistory({ snapshot, width, height, options, mode = "system
   const t = useI18n("widget.healthMonitoring.rework");
   const locale = useCurrentIntlLocale();
   const { formatBytes, formatByteRate } = useByteFormatter();
+  const coarsePointer = useMediaQuery("(any-pointer: coarse)");
   const [selectedMetric, setSelectedMetric] = useState("");
   const { system } = snapshot;
   const data = useMemo(() => {
@@ -181,6 +183,7 @@ export function SystemHistory({ snapshot, width, height, options, mode = "system
   // Selectors and panel headings have a fixed budget; the plot receives the rest.
   let controlsHeight = 0;
   if (metrics.length > 1) controlsHeight = 38;
+  if (metrics.length > 1 && coarsePointer) controlsHeight = 56;
   const plotHeight = Math.max(0, Math.floor(height - controlsHeight - 30));
   if (plotHeight < 48) {
     return (
@@ -203,6 +206,7 @@ export function SystemHistory({ snapshot, width, height, options, mode = "system
         data={controls}
         aria-label={t("historyMetric")}
         transitionDuration={0}
+        style={{ flexShrink: 0 }}
       />
     );
   if (metrics.length > 1 && width < 520)
@@ -217,6 +221,7 @@ export function SystemHistory({ snapshot, width, height, options, mode = "system
         aria-label={t("historyMetric")}
         allowDeselect={false}
         comboboxProps={{ withinPortal: true }}
+        style={{ flexShrink: 0 }}
       />
     );
 

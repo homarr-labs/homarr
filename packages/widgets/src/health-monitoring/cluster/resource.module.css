@@ -25,12 +25,12 @@
 }
 
 @media (any-pointer: coarse) {
-  .microResource {
-    min-height: 44px;
+  .microResource.microResource {
+    min-height: calc(44px * var(--board-canvas-ui-scale, 1));
   }
 
-  .pagerButton {
-    min-width: 44px;
-    min-height: 44px;
+  .pagerButton.pagerButton {
+    min-width: calc(44px * var(--board-canvas-ui-scale, 1));
+    min-height: calc(44px * var(--board-canvas-ui-scale, 1));
   }
 }

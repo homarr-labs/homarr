@@ -17,13 +17,22 @@
   }
 
   .root:global(.mantine-Modal-content) :global(.mantine-CloseButton-root),
-  .root:global(.mantine-Modal-content) :global(.mantine-ActionIcon-root) {
+  .root:global(.mantine-Modal-content) :global(.mantine-ActionIcon-root),
+  .root:global(.mantine-Modal-content) :global(.mantine-Select-input) {
     min-width: 44px;
     min-height: 44px;
   }
 
-  .touchControl {
-    min-width: 44px;
-    min-height: 44px;
+  .touchControl.touchControl {
+    min-width: calc(44px * var(--board-canvas-ui-scale, 1));
+    min-height: calc(44px * var(--board-canvas-ui-scale, 1));
+  }
+
+  .systemDialogBody {
+    min-height: 360px;
+  }
+
+  .resourceDialogBody {
+    min-height: 300px;
   }
 }

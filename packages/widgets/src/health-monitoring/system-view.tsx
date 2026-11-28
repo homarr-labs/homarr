@@ -240,10 +240,10 @@ export function SystemHealthView({
             overflow: "hidden",
           },
           header: { flexShrink: 0, padding: "12px 16px" },
-          body: { flex: 1, minHeight: 0, padding: 0, overflow: "hidden" },
+          body: { flex: 1, minHeight: 0, padding: 0, overflowY: "auto" },
         }}
       >
-        <Box ref={modalBounds.ref} h="100%" mih={0} miw={0}>
+        <Box ref={modalBounds.ref} className={healthClasses.systemDialogBody} h="100%" miw={0}>
           {dialog && (
             <SystemDetail
               snapshot={dialog}
