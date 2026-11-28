@@ -102,22 +102,23 @@ function HealthMonitoringContent(props: Props) {
         <Box flex={1} miw={0} mih={0}>
           {panel}
         </Box>
-        {short ? (
-          expandIcon
-        ) : (
-          <Button
-            h={44}
-            aria-haspopup="dialog"
-            data-widget-advanced-focus-trigger
-            variant="subtle"
-            color="gray"
-            onClick={props.openAdvancedView}
-            style={{ flexShrink: 0 }}
-            leftSection={<IconArrowsMaximize style={zoomCompensatedSize(16)} aria-hidden />}
-          >
-            {advanced("open")}
-          </Button>
-        )}
+        <Button
+          h={44}
+          w={short ? 44 : undefined}
+          px={short ? 0 : undefined}
+          aria-label={advanced("open")}
+          aria-haspopup="dialog"
+          data-widget-advanced-focus-trigger
+          variant="subtle"
+          color="gray"
+          onClick={props.openAdvancedView}
+          style={{ flexShrink: 0 }}
+        >
+          <Group gap={6} wrap="nowrap">
+            <IconArrowsMaximize style={zoomCompensatedSize(16)} aria-hidden />
+            {!short && advanced("open")}
+          </Group>
+        </Button>
       </Flex>
     );
   }
