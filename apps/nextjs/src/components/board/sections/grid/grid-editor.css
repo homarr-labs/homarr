@@ -36,11 +36,6 @@
 
 .board-grid-entry[data-board-item-selected="true"] {
   z-index: 15;
-  opacity: 0.56;
-  filter: saturate(0.72) brightness(0.82);
-  transition:
-    opacity 140ms ease,
-    filter 140ms ease;
 }
 
 .board-grid-entry[data-board-item-selected="true"]::after {
@@ -48,10 +43,8 @@
   inset: var(--board-grid-item-inset, 0px);
   z-index: 100;
   content: "";
-  background: color-mix(in srgb, var(--mantine-primary-color-filled) 12%, transparent);
   border: 0.125rem dashed var(--mantine-primary-color-filled);
   border-radius: var(--board-item-radius, var(--mantine-radius-md));
-  box-shadow: inset 0 0 1.125rem color-mix(in srgb, var(--mantine-primary-color-filled) 20%, transparent);
   pointer-events: none;
 }
 
