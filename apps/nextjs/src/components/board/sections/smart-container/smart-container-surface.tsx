@@ -1,7 +1,7 @@
 "use client";
 
 import type { PropsWithChildren } from "react";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { ActionIcon, Box, Button, Group, Menu, Text, UnstyledButton } from "@mantine/core";
 import {
   IconChevronDown,
@@ -27,6 +27,7 @@ import type { ContainerSectionItem } from "~/app/[locale]/boards/_types";
 import { useBoardCanvasScale } from "~/components/board/layout/scaled-board-canvas";
 import { canShowSmartContainerPeeks, getSmartContainerStateLabel } from "./constants";
 import { useSectionItems } from "../use-section-items";
+import { useBoardGridPortalHost } from "../grid/grid-portal-host";
 import { useOpenContainerEditor } from "../container/lazy-container-edit-modal";
 import { projectSmartContainerState } from "./smart-container-layout";
 import {
@@ -133,6 +134,51 @@ const ReelSurface = ({
   );
   const nextLabel = getSmartContainerStateLabel(next?.title, stateLabel, (selectedIndex + 1) % states.length);
   const surfaceRef = useRef<HTMLElement>(null);
+  const { getEntryRuntime } = useBoardGridPortalHost();
+  const focusState = getEntryRuntime(
+    `container:${section.id}`,
+    (): { pendingFocus?: { control: string; expiresAt: number } } => ({}),
+  );
+  useLayoutEffect(() => {
+    const surface = surfaceRef.current;
+    if (!surface) return;
+    const cancelPendingFocus = () => {
+      focusState.pendingFocus = undefined;
+    };
+    document.addEventListener("pointerdown", cancelPendingFocus, true);
+    document.addEventListener("focusin", cancelPendingFocus, true);
+    return () => {
+      document.removeEventListener("pointerdown", cancelPendingFocus, true);
+      document.removeEventListener("focusin", cancelPendingFocus, true);
+      const active = document.activeElement;
+      if (!(active instanceof HTMLElement) || active.closest("[data-smart-container]") !== surface) return;
+      const control = active.dataset.smartFocus;
+      if (control) focusState.pendingFocus = { control, expiresAt: Date.now() + 1_000 };
+    };
+  }, [focusState]);
+  useLayoutEffect(() => {
+    const surface = surfaceRef.current;
+    const pending = focusState.pendingFocus;
+    if (!surface || !pending) return;
+    if (pending.expiresAt < Date.now() || document.activeElement !== document.body) {
+      focusState.pendingFocus = undefined;
+      return;
+    }
+    if (!interactive) return;
+    const controls = [...surface.querySelectorAll<HTMLButtonElement>("[data-smart-focus]")].filter(
+      (element) =>
+        element.closest("[data-smart-container]") === surface &&
+        !element.disabled &&
+        element.getClientRects().length > 0,
+    );
+    const target =
+      controls.find((element) => element.dataset.smartFocus === pending.control) ??
+      controls.find((element) => element.dataset.smartFocus === "picker") ??
+      controls.find((element) => element.dataset.smartFocus === "rotation") ??
+      controls[0];
+    focusState.pendingFocus = undefined;
+    target?.focus({ preventScroll: true });
+  }, [focusState, interactive]);
   const [hasEnteredViewport, setHasEnteredViewport] = useState(isEditMode || Boolean(preview));
   useEffect(() => {
     const surface = surfaceRef.current;
@@ -212,6 +258,7 @@ const ReelSurface = ({
         data-smart-container={section.id}
         data-selected-state={selectedStateId}
         data-multiple-states={showPeeks || undefined}
+        data-has-header={hasHeader || undefined}
         onPointerEnter={(event) => {
           if (!collapsed && event.pointerType === "mouse") runtime.setHovered(true);
         }}
@@ -270,12 +317,14 @@ const ReelSurface = ({
           setFocusedItemId(null);
         }}
       >
+        {!collapsed && <SmartContainerRotationControl section={section} />}
         {showPeeks && previous && (
           <UnstyledButton
             type="button"
             className={classes.peek}
             disabled={!interactive}
             data-direction="previous"
+            data-smart-focus="peek-previous"
             aria-label={t("previousState") + ": " + previousLabel}
             onClick={previousState}
           >
@@ -316,6 +365,7 @@ const ReelSurface = ({
             className={classes.peek}
             disabled={!interactive}
             data-direction="next"
+            data-smart-focus="peek-next"
             aria-label={t("nextState") + ": " + nextLabel}
             onClick={nextState}
           >
@@ -336,13 +386,47 @@ const ReelSurface = ({
   );
 };
 
+const SmartContainerRotationControl = ({ section }: { section: ContainerSectionItem }) => {
+  const context = useSmartContainerProjection();
+  const inheritedPreview = useSmartContainerPreviewState();
+  const [isEditMode] = useEditMode();
+  const t = useI18n("section.container.smart");
+  const pointerWasHeld = useRef(false);
+  if (!context || context.sectionId !== section.id) return null;
+  const { runtime } = context;
+  const preview = inheritedPreview?.containerId === section.id && inheritedPreview.stateId;
+  if (runtime.states.length < 2 || isEditMode || preview || section.options.smart?.mode === "manual") return null;
+  const held = runtime.pauseReason === "manual" || runtime.pauseReason === "focus" || runtime.pauseReason === "paused";
+  const label = t(held ? "resume" : "pause");
+  return (
+    <ActionIcon
+      className={classes.rotationControl}
+      data-smart-resume
+      data-smart-focus="rotation"
+      disabled={!context.interactive}
+      variant="subtle"
+      style={zoomCompensatedSize(44)}
+      aria-label={label}
+      title={label}
+      onPointerDown={() => {
+        pointerWasHeld.current = held;
+      }}
+      onClick={(event) => {
+        if (event.detail > 0 ? pointerWasHeld.current : held) runtime.resume();
+        else runtime.pause();
+      }}
+    >
+      {held ? <IconPlayerPlay style={iconSizes.sm} /> : <IconPlayerPause style={iconSizes.sm} />}
+    </ActionIcon>
+  );
+};
+
 export const SmartContainerToolbar = ({ section }: { section: ContainerSectionItem }) => {
   const context = useSmartContainerProjection();
   const inheritedPreview = useSmartContainerPreviewState();
   const [isEditMode] = useEditMode();
   const openEditor = useOpenContainerEditor(section);
   const t = useI18n("section.container.smart");
-  const pointerWasHeld = useRef(false);
   if (!context || context.sectionId !== section.id) return null;
   const { runtime } = context;
   const preview = inheritedPreview?.containerId === section.id && inheritedPreview.stateId;
@@ -359,12 +443,6 @@ export const SmartContainerToolbar = ({ section }: { section: ContainerSectionIt
     unknown: t("activityUnknown"),
   }[relevance];
   const containerTitle = section.options.showLabel && !section.options.collapsible && section.options.title;
-  let pauseLabel = t("pause");
-  let pauseIcon = <IconPlayerPause style={iconSizes.sm} />;
-  if (runtime.pauseReason === "manual" || runtime.pauseReason === "focus" || runtime.pauseReason === "paused") {
-    pauseLabel = t("resume");
-    pauseIcon = <IconPlayerPlay style={iconSizes.sm} />;
-  }
   return (
     <Group
       className={classes.toolbar}
@@ -375,6 +453,10 @@ export const SmartContainerToolbar = ({ section }: { section: ContainerSectionIt
       data-editing={isEditMode || undefined}
       data-narrow={section.width === 1 || undefined}
       data-single-state={!hasMultipleStates || undefined}
+      data-peeks={context.showPeeks || undefined}
+      data-has-rotation-control={
+        (hasMultipleStates && !isEditMode && !preview && section.options.smart?.mode !== "manual") || undefined
+      }
     >
       <Group className={classes.navigation} gap={2} wrap="nowrap">
         <ActionIcon
@@ -382,6 +464,7 @@ export const SmartContainerToolbar = ({ section }: { section: ContainerSectionIt
           variant="default"
           style={zoomCompensatedSize(44)}
           aria-label={t("previousState")}
+          data-smart-focus="previous"
           onClick={runtime.previousState}
           disabled={!context.interactive || runtime.states.length < 2}
         >
@@ -397,6 +480,7 @@ export const SmartContainerToolbar = ({ section }: { section: ContainerSectionIt
               <UnstyledButton
                 disabled={!context.interactive}
                 className={classes.statePicker}
+                data-smart-focus="picker"
                 aria-label={`${t("chooseState", { stateName, position })} · ${activityLabel}`}
               >
                 <span className={classes.stateTitle}>
@@ -437,38 +521,13 @@ export const SmartContainerToolbar = ({ section }: { section: ContainerSectionIt
           variant="default"
           style={zoomCompensatedSize(44)}
           aria-label={t("nextState")}
+          data-smart-focus="next"
           onClick={runtime.nextState}
           disabled={!context.interactive || runtime.states.length < 2}
         >
           <IconChevronRight style={iconSizes.md} />
         </ActionIcon>
       </Group>
-      {hasMultipleStates && !isEditMode && !preview && section.options.smart?.mode !== "manual" && (
-        <ActionIcon
-          data-smart-resume
-          disabled={!context.interactive}
-          variant="subtle"
-          style={zoomCompensatedSize(44)}
-          aria-label={pauseLabel}
-          title={pauseLabel}
-          onPointerDown={() => {
-            pointerWasHeld.current =
-              runtime.pauseReason === "manual" || runtime.pauseReason === "focus" || runtime.pauseReason === "paused";
-          }}
-          onClick={(event) => {
-            const held =
-              event.detail > 0
-                ? pointerWasHeld.current
-                : runtime.pauseReason === "manual" ||
-                  runtime.pauseReason === "focus" ||
-                  runtime.pauseReason === "paused";
-            if (held) runtime.resume();
-            else runtime.pause();
-          }}
-        >
-          {pauseIcon}
-        </ActionIcon>
-      )}
       {isEditMode && (
         <ActionIcon
           className={classes.edit}

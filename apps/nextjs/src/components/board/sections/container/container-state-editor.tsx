@@ -295,7 +295,7 @@ export const ContainerStatePreview = ({
               <Stack className={classes.widget} gap="xs">
                 <Group gap="xs" wrap="nowrap">
                   <Icon size={20} />
-                  <Text fw={500} size="sm" style={{ flex: 1 }} truncate>
+                  <Text fw={500} size="sm" style={{ flex: 1, minWidth: 0, overflowWrap: "break-word" }}>
                     {name}
                   </Text>
                   <Tooltip label={t("editWidget")}>

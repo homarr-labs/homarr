@@ -152,6 +152,7 @@ export const BoardContainerSection = ({ section }: Props) => {
               type="button"
               className={classes.containerHeaderToggle}
               data-board-container-label
+              data-smart-focus={isSmart ? "collapse" : undefined}
               data-board-container-collapsed-control={isVisuallyCollapsed ? "true" : undefined}
               {...toggleHandlers}
               aria-expanded={!isVisuallyCollapsed}
@@ -181,6 +182,7 @@ export const BoardContainerSection = ({ section }: Props) => {
             aria-label={`${t(isVisuallyCollapsed ? "action.expand" : "action.collapse")}: ${label}`}
             data-board-container-collapsed-control={isVisuallyCollapsed ? "true" : undefined}
             data-board-container-label
+            data-smart-focus={isSmart ? "collapse" : undefined}
           >
             {toggleIcon}
           </Button>
@@ -272,7 +274,7 @@ export const BoardContainerSection = ({ section }: Props) => {
     </Box>
   );
   return (
-    <SmartContainerSurface section={section} collapsed={isVisuallyCollapsed} hasHeader={hasHeader}>
+    <SmartContainerSurface section={section} collapsed={effectivelyCollapsed} hasHeader={hasHeader}>
       {content}
     </SmartContainerSurface>
   );

@@ -2,7 +2,6 @@
 
 import type { FocusEvent, KeyboardEvent, PropsWithChildren } from "react";
 import { useCallback, useId, useRef, useState } from "react";
-import { Box } from "@mantine/core";
 import combineClasses from "clsx";
 
 import { useCurrentLayout } from "@homarr/boards/context";
@@ -94,11 +93,13 @@ export const FixedGridItem = ({
     item.type === "item"
       ? item.advancedOptions.title?.trim() || getWidgetName(item.kind, t)
       : item.options.title.trim() || t("section.container.untitled");
-  const accessibleLabel = t("item.moveResize.entryLabel", {
-    name: displayName,
-    column: String(placement.x + 1),
-    row: String(placement.y + 1),
-  });
+  const accessibleLabel = isEditorActive
+    ? t("item.moveResize.entryLabel", {
+        name: displayName,
+        column: String(placement.x + 1),
+        row: String(placement.y + 1),
+      })
+    : displayName;
   const semantics = isEditorActive
     ? getEditableGridCellAttributes({ label: accessibleLabel, placement })
     : getReadonlyGridItemAttributes(placement);
@@ -207,8 +208,8 @@ export const FixedGridItem = ({
   };
 
   return (
-    <Box
-      ref={registerElement}
+    <div
+      ref={isEditMode ? registerElement : undefined}
       hidden={isSmartHidden}
       inert={isSmartHidden || (Boolean(preview) && item.type === "item")}
       aria-hidden={isSmartHidden || undefined}
@@ -235,7 +236,6 @@ export const FixedGridItem = ({
       data-kind={item.kind}
       data-keyboard-editing={isEditorActive ? String(isKeyboardEditing) : undefined}
       aria-describedby={isEditorActive ? instructionsId : undefined}
-      aria-selected={isEditorActive && item.type === "item" ? selected : undefined}
       aria-keyshortcuts={
         isEditorActive
           ? "Enter Space Escape ArrowLeft ArrowRight ArrowUp ArrowDown Shift+ArrowLeft Shift+ArrowRight Shift+ArrowUp Shift+ArrowDown"
@@ -248,9 +248,10 @@ export const FixedGridItem = ({
       {isEditorActive && (
         <span id={instructionsId} className={classes.liveRegion}>
           {t("item.moveResize.keyboard.instructions")}
+          {selected && ` ${t("app.action.select.selected")}`}
         </span>
       )}
-    </Box>
+    </div>
   );
 };
 

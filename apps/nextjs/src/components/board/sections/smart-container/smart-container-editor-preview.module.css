@@ -7,8 +7,16 @@
   overscroll-behavior: contain;
 }
 
+.preview :global(.clock-date-text) {
+  display: block;
+  overflow: visible;
+  text-align: center;
+  -webkit-line-clamp: unset;
+}
+
 @media (max-width: 36em) {
   .preview {
     max-height: min(65dvh, 400px);
+    padding: 0;
   }
 }

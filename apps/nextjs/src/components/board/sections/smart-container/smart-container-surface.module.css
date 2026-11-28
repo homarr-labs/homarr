@@ -5,6 +5,22 @@
   min-width: 0;
   isolation: isolate;
 }
+.rotationControl {
+  position: absolute;
+  z-index: 4;
+  inset-block-start: 0;
+  inset-inline-start: calc(5px * var(--board-canvas-ui-scale, 1));
+}
+.reel[data-has-header]:not([data-multiple-states]) > .rotationControl {
+  inset-block-start: calc(48px * var(--board-canvas-ui-scale, 1));
+}
+.reel[data-multiple-states] > .rotationControl {
+  inset-inline-start: calc(9px * var(--board-canvas-ui-scale, 1));
+}
+.reel:has(> .rotationControl) > .peek[data-direction="previous"] {
+  inset-inline-start: calc(53px * var(--board-canvas-ui-scale, 1));
+  width: calc(100% - 62px * var(--board-canvas-ui-scale, 1));
+}
 .peek {
   position: absolute;
   inset-inline: calc(9px * var(--board-canvas-ui-scale, 1));
@@ -58,6 +74,9 @@
   border-bottom: 1px solid var(--mantine-color-default-border);
   background: var(--mantine-color-body);
 }
+.toolbar[data-has-rotation-control]:not([data-peeks]) {
+  padding-inline-start: calc(49px * var(--board-canvas-ui-scale, 1));
+}
 :global([data-smart-edit-bar-in-toolbar]) .toolbar[data-editing] {
   padding-inline-end: calc(84px * var(--board-canvas-ui-scale, 1));
 }
@@ -80,6 +99,7 @@
   gap: 4px;
   padding-inline: var(--mantine-spacing-xs);
   min-width: 0;
+  min-height: calc(44px * var(--board-canvas-ui-scale, 1));
   border-radius: var(--mantine-radius-sm);
 }
 .statePicker:hover {
@@ -105,6 +125,26 @@
   height: 100%;
   min-height: 0;
 }
+.reel :global(.homarr-notebook .tiptap ul[data-type="taskList"] li > label) {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  min-width: calc(24px * var(--board-canvas-ui-scale, 1));
+  min-height: calc(24px * var(--board-canvas-ui-scale, 1));
+}
+.reel :global(.homarr-notebook .tiptap ul[data-type="taskList"] input[type="checkbox"]) {
+  width: calc(16px * var(--board-canvas-ui-scale, 1));
+  height: calc(16px * var(--board-canvas-ui-scale, 1));
+}
+.reel :global(.homarr-notebook .tiptap ul[data-type="taskList"] li > div) {
+  min-width: 0;
+}
+@media (any-pointer: coarse) {
+  .reel :global(.homarr-notebook .tiptap ul[data-type="taskList"] li > label) {
+    min-height: calc(44px * var(--board-canvas-ui-scale, 1));
+  }
+}
 .widgetBody[data-expanded] {
   display: grid;
   grid-template-rows: auto minmax(0, 1fr);
@@ -120,8 +160,8 @@
   }
 }
 @container (max-width: 13em) {
-  .step,
-  .edit {
+  .navigation .step,
+  .toolbar .edit {
     display: none;
   }
   .statePicker {
