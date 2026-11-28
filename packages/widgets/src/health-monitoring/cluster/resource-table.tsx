@@ -2,7 +2,7 @@
 
 import { useMemo, useState } from "react";
 import { ActionIcon, Box, Group, Modal, Progress, Stack, Text, UnstyledButton } from "@mantine/core";
-import { useElementSize } from "@mantine/hooks";
+import { useElementSize, useMediaQuery } from "@mantine/hooks";
 import { IconChevronLeft, IconChevronRight } from "@tabler/icons-react";
 
 import type { Resource } from "@homarr/integrations/types";
@@ -34,6 +34,7 @@ export function ResourceTable({ type, data, widgetProps, order = "name" }: Resou
   const { formatBytesPair } = useByteFormatter();
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [page, setPage] = useState(0);
+  const coarsePointer = useMediaQuery("(any-pointer: coarse)");
   const selected = data.find((resource) => resource.id === selectedId);
   const advanced = displayMode === "advanced";
   const narrow = width < 520;
@@ -41,11 +42,13 @@ export function ResourceTable({ type, data, widgetProps, order = "name" }: Resou
   let rowHeight = 43;
   if (narrow) rowHeight = 61;
   if (height < 120) rowHeight = 43;
+  if (coarsePointer) rowHeight = Math.max(rowHeight, 44);
   let headerHeight = 22;
   if (narrow) headerHeight = 0;
   const rowsWithoutPager = Math.floor((height - headerHeight) / rowHeight);
   let pagerHeight = 0;
   if (data.length > Math.max(1, rowsWithoutPager)) pagerHeight = 28;
+  if (pagerHeight && coarsePointer) pagerHeight = 44;
   const availableHeight = height - headerHeight - pagerHeight;
   const micro = availableHeight < rowHeight;
   const capacity = Math.max(1, Math.floor(availableHeight / rowHeight));
@@ -123,6 +126,7 @@ export function ResourceTable({ type, data, widgetProps, order = "name" }: Resou
       {micro && first && (
         <Group gap={4} wrap="nowrap" h="100%" miw={0}>
           <UnstyledButton
+            className={classes.microResource}
             flex={1}
             miw={0}
             disabled={isEditMode}
@@ -160,6 +164,7 @@ export function ResourceTable({ type, data, widgetProps, order = "name" }: Resou
           {pages > 1 && (
             <Group gap={2} wrap="nowrap">
               <ActionIcon
+                className={classes.pagerButton}
                 variant="subtle"
                 color="gray"
                 size="sm"
@@ -170,6 +175,7 @@ export function ResourceTable({ type, data, widgetProps, order = "name" }: Resou
                 <IconChevronLeft style={zoomCompensatedSize(14)} />
               </ActionIcon>
               <ActionIcon
+                className={classes.pagerButton}
                 variant="subtle"
                 color="gray"
                 size="sm"
@@ -279,6 +285,7 @@ export function ResourceTable({ type, data, widgetProps, order = "name" }: Resou
           </Text>
           <Group gap={4} wrap="nowrap">
             <ActionIcon
+              className={classes.pagerButton}
               variant="subtle"
               color="gray"
               size="sm"
@@ -289,6 +296,7 @@ export function ResourceTable({ type, data, widgetProps, order = "name" }: Resou
               <IconChevronLeft style={zoomCompensatedSize(14)} />
             </ActionIcon>
             <ActionIcon
+              className={classes.pagerButton}
               variant="subtle"
               color="gray"
               size="sm"

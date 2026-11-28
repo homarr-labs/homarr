@@ -11,6 +11,7 @@ import { useFormContext } from "../_inputs/form";
 import type { SortableItemListInput } from "../options";
 import { getHealthMetricOrder, healthMetricLabels, healthMetrics, isHealthMetric } from "./configuration";
 import type { HealthMetric } from "./configuration";
+import classes from "./health-monitoring.module.css";
 
 type MetricInput = SortableItemListInput<HealthMetric, HealthMetric>;
 
@@ -41,6 +42,7 @@ const MetricOrderItem: MetricInput["ItemComponent"] = ({ item, handle, removeIte
   ) {
     dragHandle = cloneElement(handle, {
       ...rootAttributes,
+      className: [handle.props.className, classes.touchControl].filter(Boolean).join(" "),
       "data-health-metric-handle": item,
       "aria-label": t("option.metricOrder.reorder", { name }),
     });
@@ -62,9 +64,11 @@ const MetricOrderItem: MetricInput["ItemComponent"] = ({ item, handle, removeIte
           aria-label={t("option.metricOrder.position", { name })}
           w={64}
           size="xs"
+          classNames={{ input: classes.touchControl, option: classes.touchControl }}
         />
       )}
       <ActionIcon
+        className={classes.touchControl}
         variant="subtle"
         color="red"
         onClick={(event) => {
@@ -114,6 +118,7 @@ const MetricOrderPicker: MetricInput["AddButton"] = ({ addItem, values }) => {
             if (isHealthMetric(value)) addItem(value);
           }}
           allowDeselect={false}
+          classNames={{ input: classes.touchControl, option: classes.touchControl }}
         />
       )}
       {isAutomatic && automatic.length > 0 && (
@@ -124,6 +129,7 @@ const MetricOrderPicker: MetricInput["AddButton"] = ({ addItem, values }) => {
             })}
           </Text>
           <Button
+            className={classes.touchControl}
             variant="default"
             size="compact-sm"
             w="fit-content"
@@ -139,6 +145,7 @@ const MetricOrderPicker: MetricInput["AddButton"] = ({ addItem, values }) => {
       )}
       {!isAutomatic && (
         <Button
+          className={classes.touchControl}
           variant="subtle"
           size="compact-sm"
           w="fit-content"

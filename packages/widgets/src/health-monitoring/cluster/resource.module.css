@@ -23,3 +23,14 @@
   outline: 2px solid var(--mantine-primary-color-filled);
   outline-offset: -2px;
 }
+
+@media (any-pointer: coarse) {
+  .microResource {
+    min-height: 44px;
+  }
+
+  .pagerButton {
+    min-width: 44px;
+    min-height: 44px;
+  }
+}

@@ -86,6 +86,7 @@ function HealthMonitoringContent(props: Props) {
       color="gray"
       aria-label={advanced("open")}
       aria-haspopup="dialog"
+      data-widget-advanced-focus-trigger
       onClick={props.openAdvancedView}
     >
       <IconArrowsMaximize style={zoomCompensatedSize(18)} aria-hidden />
@@ -95,7 +96,7 @@ function HealthMonitoringContent(props: Props) {
     let panel = system;
     if (systemIntegrationIds.length === 0 && clusterIntegrationIds.length > 0) panel = clusters;
     if (!showExpand) return panel;
-    const short = props.height < 120;
+    const short = props.height < 180;
     return (
       <Flex h="100%" mih={0} miw={0} direction={short ? "row" : "column"}>
         <Box flex={1} miw={0} mih={0}>
@@ -107,6 +108,7 @@ function HealthMonitoringContent(props: Props) {
           <Button
             h={44}
             aria-haspopup="dialog"
+            data-widget-advanced-focus-trigger
             variant="subtle"
             color="gray"
             onClick={props.openAdvancedView}

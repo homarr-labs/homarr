@@ -2,7 +2,7 @@
 
 import dynamic from "next/dynamic";
 import { Badge, Box, Group, Progress, SegmentedControl, Select, Stack, Text } from "@mantine/core";
-import { useLocalStorage } from "@mantine/hooks";
+import { useLocalStorage, useMediaQuery } from "@mantine/hooks";
 
 import { clientApi } from "@homarr/api/client";
 import { isTrpcForbiddenError } from "@homarr/api/query-cache";
@@ -18,6 +18,7 @@ import { WidgetQueryLoadingState } from "../../common/query-state-indicator";
 import { useWidgetNow } from "../../common/use-widget-now";
 import { getWidgetRefreshInterval } from "../../refresh-interval";
 import { useDemoReadOnly } from "../../demo-read-only";
+import classes from "../health-monitoring.module.css";
 import type { WidgetComponentProps } from "../../definition";
 import { isStaleReading, uptime } from "../display";
 import { getClusterVisibleSections } from "./accordion-state";
@@ -40,6 +41,7 @@ export function ClusterHealthMonitoring(
   const { data: session } = useSession();
   const refreshInterval = getWidgetRefreshInterval(props.options, 10);
   const demoReadOnly = useDemoReadOnly();
+  const coarsePointer = useMediaQuery("(any-pointer: coarse)");
   let pollInterval: number | false = refreshInterval * 1000;
   if (demoReadOnly) pollInterval = false;
   const query = clientApi.widget.healthMonitoring.getClusterHealthStatus.useQuery(
@@ -83,7 +85,8 @@ export function ClusterHealthMonitoring(
   }
   let headerHeight = 22;
   if (short) headerHeight = 0;
-  const categoryHeight = 30;
+  let categoryHeight = 30;
+  if (coarsePointer) categoryHeight = 48;
   let reservedHeight = padding * 2 + headerHeight + categoryHeight + gap;
   if (!short) reservedHeight += gap;
   if (showCapacity) reservedHeight += 54;
@@ -161,6 +164,7 @@ export function ClusterHealthMonitoring(
         <>
           {(width < 520 || short) && (
             <Select
+              classNames={{ input: classes.touchControl, option: classes.touchControl }}
               size="xs"
               value={selected}
               onChange={(value) => {
@@ -178,6 +182,7 @@ export function ClusterHealthMonitoring(
           )}
           {width >= 520 && !short && (
             <SegmentedControl
+              classNames={{ label: classes.touchControl }}
               fullWidth
               size="xs"
               value={selected}
