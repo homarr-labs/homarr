@@ -13,7 +13,7 @@ import {
   useRef,
   useState,
 } from "react";
-import { Box, Text } from "@mantine/core";
+import { Text } from "@mantine/core";
 import combineClasses from "clsx";
 
 import { useCurrentLayout, useRequiredBoard } from "@homarr/boards/context";
@@ -444,7 +444,7 @@ export const SectionGrid = ({
 
   useLayoutEffect(() => {
     const host = editorHostRef.current;
-    if (!host) return;
+    if (!host || !isEditMode) return;
 
     return editorRegistry.register({
       host,
@@ -474,6 +474,7 @@ export const SectionGrid = ({
     displayedItems,
     editorClassName,
     editorRegistry,
+    isEditMode,
     entryElementStore,
     isInteractionDisabled,
     maxRowCount,
@@ -510,7 +511,7 @@ export const SectionGrid = ({
         entryElementStore,
       }}
     >
-      <Box
+      <div
         ref={viewportRef}
         {...canvasAttributes}
         className={combineClasses(classes.viewport, isScrollableContainer && classes.scrollableViewport, className)}
@@ -536,7 +537,7 @@ export const SectionGrid = ({
         onPointerDownCapture={expandCollapsedSectionsForPointerEdit}
         onKeyDownCapture={expandCollapsedSectionsForKeyboardEdit}
       >
-        <Box
+        <div
           className={classes.staticGrid}
           style={
             {
@@ -559,9 +560,9 @@ export const SectionGrid = ({
               </FitContentReportContext>
             </GridRowScaleContext.Provider>
           </GridContentScaleContext.Provider>
-        </Box>
+        </div>
         <div ref={editorHostRef} className={classes.editorPortalHost} />
-      </Box>
+      </div>
       {showScrollHint && (
         <Text
           id={scrollHintId}

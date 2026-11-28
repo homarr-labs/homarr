@@ -15,6 +15,7 @@ import { getWidgetName } from "@homarr/definitions";
 import { useSettings } from "@homarr/settings";
 import { useI18n } from "@homarr/translation/client";
 import { useDeferredElementSize } from "@homarr/ui/hooks";
+import { CompactClock, getClockSize } from "@homarr/widgets/clock/compact";
 import { WidgetError } from "@homarr/widgets/errors";
 import {
   createWidgetRuntimeState,
@@ -88,6 +89,15 @@ const WidgetDefinitionLoadError = ({
 
 const BoardItemPendingCard = ({ item, innerRef }: Pick<BoardItemCardProps, "item" | "innerRef">) => {
   const t = useI18n();
+  const scale = useBoardCanvasScale();
+  if (item.kind === "clock") {
+    const size = getClockSize(getLogicalTrackSize(item.width), getLogicalTrackSize(item.height), scale);
+    return (
+      <BoardItemCard item={item} innerRef={innerRef}>
+        <CompactClock options={item.options} size={size} />
+      </BoardItemCard>
+    );
+  }
 
   return (
     <BoardItemCard item={item} innerRef={innerRef}>

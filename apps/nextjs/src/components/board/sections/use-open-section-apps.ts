@@ -77,6 +77,7 @@ export const useOpenSectionApps = (sectionId: string, enabled: boolean) => {
   const { openConfirmModal } = useConfirmModal();
   const t = useI18n("section");
   const appIds = useMemo(() => {
+    if (!enabled) return [];
     const items: Item[] = getSectionItemsForLayout(board, sectionId, currentLayoutId);
     return Array.from(
       new Set(
@@ -86,7 +87,7 @@ export const useOpenSectionApps = (sectionId: string, enabled: boolean) => {
           .filter((appId): appId is string => typeof appId === "string" && appId.length > 0),
       ),
     );
-  }, [board, currentLayoutId, sectionId]);
+  }, [board, currentLayoutId, sectionId, enabled]);
   const { data: apps = [], isLoading } = clientApi.app.byIds.useQuery(appIds, {
     enabled: enabled && appIds.length > 0,
     staleTime: 30_000,

@@ -1,5 +1,13 @@
 import type { TimeOfDayPhase } from "./world-clock";
 
+export const clockDisplayDefaults = {
+  customTimeFormat: "HH:mm",
+  is24HourFormat: true,
+  dateFormat: "dddd, MMMM D",
+  showDate: true,
+  timezone: "Europe/London",
+};
+
 export const automaticTimeFormat = "automatic";
 
 export const getTimeOfDayPhaseColor = (phase: TimeOfDayPhase) => {
