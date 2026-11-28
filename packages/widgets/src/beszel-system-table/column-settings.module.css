@@ -1,3 +1,22 @@
+.trigger.trigger {
+  --column-settings-control-size: calc(28px * var(--board-canvas-inverse-scale, 1));
+  --column-settings-control-min-width: calc(24px * var(--board-canvas-inverse-scale, 1));
+  width: var(--column-settings-control-size);
+  height: var(--column-settings-control-size);
+  min-width: 0;
+  min-height: 0;
+  max-width: max(var(--column-settings-control-min-width), 25%);
+  max-height: 100%;
+  flex-shrink: 0;
+  outline-offset: -2px;
+}
+
+@media (any-pointer: coarse) {
+  .trigger.trigger {
+    --column-settings-control-size: calc(44px * var(--board-canvas-inverse-scale, 1));
+  }
+}
+
 .control[aria-disabled="true"] {
   opacity: 0.45;
 }

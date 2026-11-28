@@ -34,10 +34,17 @@ export const { definition, componentLoader } = createWidgetDefinition("beszelSys
     [["widget", "beszel", "getSystems"]],
     [["widget", "beszel", "getSystemStats"]],
   ],
-  queryMatcher: (query, scope) =>
-    ["getSystems", "getSystemTable"].includes(query.path.at(-1) ?? "")
-      ? widgetQueryInputMatches(query.input, { integrationIds: scope.integrationIds })
-      : matchesWidgetRuntimeQuery(query, scope),
+  queryMatcher: (query, scope) => {
+    const procedure = query.path.at(-1);
+    if (procedure === "getSystemTable") {
+      return scope.integrationIds.some((integrationId) =>
+        widgetQueryInputMatches(query.input, { integrationIds: [integrationId] }),
+      );
+    }
+    if (procedure === "getSystems")
+      return widgetQueryInputMatches(query.input, { integrationIds: scope.integrationIds });
+    return matchesWidgetRuntimeQuery(query, scope);
+  },
   ...getWidgetIntegrationConfig("beszelSystemTable"),
   createOptions() {
     return optionsBuilder.from(

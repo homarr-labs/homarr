@@ -6461,6 +6461,12 @@
       "error": {
         "internalServerError": "Unable to connect to Beszel. Check your integration settings."
       },
+      "status": {
+        "up": "Up",
+        "down": "Down",
+        "paused": "Paused",
+        "pending": "Pending"
+      },
       "empty": {
         "noSystems": "No systems found"
       },

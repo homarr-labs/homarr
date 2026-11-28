@@ -1,0 +1,28 @@
+.settingsRail.settingsRail {
+  display: contents;
+}
+
+.sortButton {
+  align-items: center;
+  justify-content: space-between;
+  gap: 2px;
+  outline-offset: -2px;
+}
+
+.sortButton:hover:enabled {
+  background-color: var(--mantine-color-default-hover);
+}
+
+.sortDirection {
+  flex-shrink: 0;
+}
+
+th[aria-sort="descending"] .sortDirection {
+  transform: rotate(180deg);
+}
+
+@media (pointer: coarse) and (hover: none) {
+  .columnHeader :global(.mantine-datatable-header-cell-draggable-action-icon) {
+    display: none;
+  }
+}

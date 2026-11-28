@@ -1,7 +1,10 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useState } from "react";
-import { Box, Group, Progress, Stack, Text, UnstyledButton } from "@mantine/core";
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
+import type { ReactNode } from "react";
+import { Box, Flex, Group, Progress, Text, UnstyledButton } from "@mantine/core";
+import { useElementSize, useMergedRef } from "@mantine/hooks";
+import { IconArrowUp } from "@tabler/icons-react";
 import type { DataTableColumn, DataTableSortStatus } from "mantine-datatable";
 import {
   Activity,
@@ -34,10 +37,62 @@ import { DiskUsage } from "../beszel/_shared/disk-usage";
 import { formatTableLoad, getBeszelTableVisibleMetricKeys, loadColor, loadSortValue } from "./display";
 import type { SystemTableRow } from "./model";
 import { ColumnSettings } from "./column-settings";
+import classes from "./table.module.css";
 
 const directionMultiplier: Record<string, number> = { asc: 1, desc: -1 };
 
 type SystemRowWithKey = SystemTableRow;
+type SortStatus = DataTableSortStatus<SystemRowWithKey>;
+
+interface ColumnTitleProps {
+  children: ReactNode;
+  direction: SortStatus["direction"] | undefined;
+  disabled: boolean;
+  onSort?: () => void;
+}
+
+function ColumnTitle({ children, direction, disabled, onSort }: ColumnTitleProps) {
+  const setHeaderAttributes = useCallback(
+    (title: HTMLElement | null) => {
+      const header = title?.closest("th");
+      if (!header) return;
+
+      // Mantine DataTable supports custom header contents but does not expose attributes for its <th>.
+      header.scope = "col";
+      if (direction === "asc") header.setAttribute("aria-sort", "ascending");
+      if (direction === "desc") header.setAttribute("aria-sort", "descending");
+
+      // The pointer grip is not a keyboard control. The column settings dialog provides reordering.
+      const grip = header.querySelector<HTMLButtonElement>(".mantine-datatable-header-cell-draggable-action-icon");
+      if (grip) {
+        grip.tabIndex = -1;
+        grip.parentElement?.setAttribute("aria-hidden", "true");
+      }
+
+      return () => header.removeAttribute("aria-sort");
+    },
+    [direction],
+  );
+
+  if (!onSort) return <span ref={setHeaderAttributes}>{children}</span>;
+  return (
+    <UnstyledButton
+      ref={setHeaderAttributes}
+      type="button"
+      display="flex"
+      w="100%"
+      mih={24}
+      fz="inherit"
+      className={classes.sortButton}
+      disabled={disabled}
+      onClick={onSort}
+      title={typeof children === "string" ? children : undefined}
+    >
+      {children}
+      {direction && <IconArrowUp className={classes.sortDirection} style={zoomCompensatedSize(12)} aria-hidden />}
+    </UnstyledButton>
+  );
+}
 
 const columnAccessors = [
   "name",
@@ -117,12 +172,16 @@ export interface SystemInfoTableProps {
   };
   isEditMode: boolean;
   width: number;
+  displayScale?: number;
   boardId?: string;
   itemId?: string;
   displayMode?: "compact" | "advanced";
   setOptions: (input: { newOptions: { columnOrder?: string; columnWidths?: string } }) => void;
   onRowClick?: (row: SystemTableRow) => void;
   isRowInteractive?: (row: SystemTableRow) => boolean;
+  leadingAction?: ReactNode;
+  emptyMessage?: string;
+  unavailableSources?: readonly string[];
 }
 
 export function SystemInfoTable({
@@ -130,12 +189,16 @@ export function SystemInfoTable({
   options,
   isEditMode,
   width,
+  displayScale,
   boardId,
   itemId,
   setOptions,
   displayMode,
   onRowClick,
   isRowInteractive,
+  leadingAction,
+  emptyMessage,
+  unavailableSources,
 }: SystemInfoTableProps) {
   const t = useI18n("widget.beszelSystemTable");
   const tBeszel = useI18n("widget.beszel");
@@ -144,6 +207,17 @@ export function SystemInfoTable({
   const board = useOptionalBoard();
   const { data: session } = useSession();
   const { formatByteRate, formatBytes } = useByteFormatter();
+  const panelRef = useRef<HTMLDivElement>(null);
+  const tableRef = useRef<HTMLDivElement>(null);
+  const observed = useElementSize<HTMLDivElement>();
+  const viewportRef = useMergedRef(tableRef, observed.ref);
+  const [panelHeight, setPanelHeight] = useState(0);
+  const [viewportWidth, setViewportWidth] = useState(0);
+  useLayoutEffect(() => {
+    // Board canvas scaling can make logical layout dimensions much larger than the visible tile.
+    setPanelHeight(Math.round(panelRef.current?.getBoundingClientRect().height ?? 0));
+    setViewportWidth(Math.round(tableRef.current?.getBoundingClientRect().width ?? 0));
+  }, [observed.width, observed.height, displayScale]);
   const hasChangeAccess = board ? constructBoardPermissions(board, session).hasChangeAccess : false;
   const isAdvanced = displayMode === "advanced";
   const size = useMemo(() => getSizeConfig(width), [width]);
@@ -172,7 +246,7 @@ export function SystemInfoTable({
     return rows.filter((row) => row.status === options.statusFilter);
   }, [rows, options.statusFilter]);
 
-  const [sortStatus, setSortStatus] = useState<DataTableSortStatus<SystemRowWithKey>>({
+  const [sortStatus, setSortStatus] = useState<SortStatus>({
     columnAccessor: options.sortBy,
     direction: options.sortDirection as "asc" | "desc",
   });
@@ -182,6 +256,14 @@ export function SystemInfoTable({
       direction: options.sortDirection as "asc" | "desc",
     });
   }, [options.sortBy, options.sortDirection]);
+
+  const sortColumn = useCallback((columnAccessor: SortStatus["columnAccessor"]) => {
+    setSortStatus((previous) => {
+      let direction = previous.direction;
+      if (previous.columnAccessor === columnAccessor) direction = direction === "asc" ? "desc" : "asc";
+      return { columnAccessor, direction };
+    });
+  }, []);
 
   const sortedSystems = useMemo(() => {
     if (!sortStatus.columnAccessor) return systemsWithSource;
@@ -222,40 +304,61 @@ export function SystemInfoTable({
         width: 160,
         ellipsis: true,
         title: (
-          <Group gap={4} wrap="nowrap">
-            <Server style={zoomCompensatedSize(size.iconSize)} />
-            <Text inherit>{tBeszel("metric.system")}</Text>
+          <Group component="span" gap={4} wrap="nowrap">
+            <Server style={zoomCompensatedSize(size.iconSize)} aria-hidden />
+            <Text component="span" inherit>
+              {tBeszel("metric.system")}
+            </Text>
           </Group>
         ),
         sortable: true,
         render: (record) => {
           const interactive = !isEditMode && onRowClick && (isRowInteractive?.(record) ?? true);
-          const label = [record.name, record.statusLabel].filter(Boolean).join(", ");
+          const label = [record.name, record.statusLabel, record.sourceLabel, record.statusDetail]
+            .filter(Boolean)
+            .join(", ");
+          const inlineStatus = Boolean(record.beszel || record.sourceLabel || record.statusDetail);
+          let secondaryStatus = record.statusLabel;
+          if (inlineStatus) secondaryStatus = record.statusDetail;
           const identity = (
-            <Group gap={8} wrap="nowrap" title={label} style={{ overflow: "hidden", paddingInlineStart: 4 }}>
+            <Group component="span" gap={8} wrap="nowrap" title={label} ps={4} style={{ overflow: "hidden" }}>
               <Box
+                component="span"
                 w={7}
                 h={7}
                 bg={record.statusColor ?? (record.status ? statusColorMap[record.status] : "gray")}
                 style={{ borderRadius: "50%", flexShrink: 0 }}
                 aria-hidden
               />
-              <Stack gap={0} miw={0}>
-                <Text size={size.fontSize} fw={500} truncate>
-                  {record.name}
-                </Text>
-                {record.statusLabel && (
-                  <Text size="xs" c="dimmed" truncate>
-                    {record.statusLabel}
+              <Box component="span" display="block" miw={0}>
+                <Group component="span" gap={6} wrap="nowrap">
+                  <Text component="span" size={size.fontSize} fw={500} maw="100%" truncate style={{ flexShrink: 0 }}>
+                    {record.name}
+                  </Text>
+                  {inlineStatus && record.statusLabel && (
+                    <Text component="span" size="xs" c="dimmed" miw={0} maw="55%" truncate>
+                      {record.statusLabel}
+                    </Text>
+                  )}
+                </Group>
+                {record.sourceLabel && (
+                  <Text component="span" display="block" size="xs" c="dimmed" truncate>
+                    {record.sourceLabel}
                   </Text>
                 )}
-              </Stack>
+                {secondaryStatus && (
+                  <Text component="span" display="block" size="xs" c="dimmed" truncate>
+                    {secondaryStatus}
+                  </Text>
+                )}
+              </Box>
             </Group>
           );
-          if (!interactive) return <span aria-label={label}>{identity}</span>;
+          if (!interactive) return identity;
           return (
             <UnstyledButton
               aria-label={label}
+              maw="100%"
               onClick={(event) => {
                 event.stopPropagation();
                 onRowClick(record);
@@ -320,9 +423,11 @@ export function SystemInfoTable({
         accessor: "cpu",
         width: 140,
         title: (
-          <Group gap={4} wrap="nowrap">
-            <Cpu style={zoomCompensatedSize(size.iconSize)} />
-            <Text inherit>{invariantTechnicalLabels.cpu}</Text>
+          <Group component="span" gap={4} wrap="nowrap">
+            <Cpu style={zoomCompensatedSize(size.iconSize)} aria-hidden />
+            <Text component="span" inherit>
+              {invariantTechnicalLabels.cpu}
+            </Text>
           </Group>
         ),
         sortable: true,
@@ -332,9 +437,11 @@ export function SystemInfoTable({
         accessor: "memory",
         width: 140,
         title: (
-          <Group gap={4} wrap="nowrap">
-            <MemoryStick style={zoomCompensatedSize(size.iconSize)} />
-            <Text inherit>{tBeszel("metric.memory")}</Text>
+          <Group component="span" gap={4} wrap="nowrap">
+            <MemoryStick style={zoomCompensatedSize(size.iconSize)} aria-hidden />
+            <Text component="span" inherit>
+              {tBeszel("metric.memory")}
+            </Text>
           </Group>
         ),
         sortable: true,
@@ -344,9 +451,11 @@ export function SystemInfoTable({
         accessor: "disk",
         width: 160,
         title: (
-          <Group gap={4} wrap="nowrap">
-            <HardDrive style={zoomCompensatedSize(size.iconSize)} />
-            <Text inherit>{tBeszel("metric.disk")}</Text>
+          <Group component="span" gap={4} wrap="nowrap">
+            <HardDrive style={zoomCompensatedSize(size.iconSize)} aria-hidden />
+            <Text component="span" inherit>
+              {tBeszel("metric.disk")}
+            </Text>
           </Group>
         ),
         sortable: true,
@@ -367,9 +476,11 @@ export function SystemInfoTable({
         accessor: "gpu",
         width: 140,
         title: (
-          <Group gap={4} wrap="nowrap">
-            <Monitor style={zoomCompensatedSize(size.iconSize)} />
-            <Text inherit>{invariantTechnicalLabels.gpu}</Text>
+          <Group component="span" gap={4} wrap="nowrap">
+            <Monitor style={zoomCompensatedSize(size.iconSize)} aria-hidden />
+            <Text component="span" inherit>
+              {invariantTechnicalLabels.gpu}
+            </Text>
           </Group>
         ),
         sortable: true,
@@ -379,9 +490,11 @@ export function SystemInfoTable({
         accessor: "loadAvg",
         width: 100,
         title: (
-          <Group gap={4} wrap="nowrap">
-            <Activity style={zoomCompensatedSize(size.iconSize)} />
-            <Text inherit>{loadTitle}</Text>
+          <Group component="span" gap={4} wrap="nowrap">
+            <Activity style={zoomCompensatedSize(size.iconSize)} aria-hidden />
+            <Text component="span" inherit>
+              {loadTitle}
+            </Text>
           </Group>
         ),
         sortable: true,
@@ -396,32 +509,35 @@ export function SystemInfoTable({
         accessor: "netBytes",
         width: 100,
         title: (
-          <Group gap={4} wrap="nowrap">
-            <Network style={zoomCompensatedSize(size.iconSize)} />
-            <Text inherit>{tBeszel("metric.net")}</Text>
+          <Group component="span" gap={4} wrap="nowrap">
+            <Network style={zoomCompensatedSize(size.iconSize)} aria-hidden />
+            <Text component="span" inherit>
+              {tBeszel("metric.net")}
+            </Text>
           </Group>
         ),
         sortable: true,
-        render: (record) => (
-          <Text size={size.fontSize} style={{ whiteSpace: "nowrap" }}>
-            {record.beszel
-              ? formatByteRate(record.netBytes ?? 0)
-              : [
-                  record.networkDown == null ? null : `↓ ${formatByteRate(record.networkDown)}`,
-                  record.networkUp == null ? null : `↑ ${formatByteRate(record.networkUp)}`,
-                ]
-                  .filter(Boolean)
-                  .join(" ") || "—"}
-          </Text>
-        ),
+        render: (record) => {
+          const rates: string[] = [];
+          if (record.beszel && record.netBytes !== null) rates.push(formatByteRate(record.netBytes));
+          if (record.networkDown != null) rates.push(`↓ ${formatByteRate(record.networkDown)}`);
+          if (record.networkUp != null) rates.push(`↑ ${formatByteRate(record.networkUp)}`);
+          return (
+            <Text size={size.fontSize} style={{ whiteSpace: "nowrap" }}>
+              {rates.join(" ") || "—"}
+            </Text>
+          );
+        },
       },
       visibleMetricKeys.has("showTemp") && {
         accessor: "temp",
         width: 80,
         title: (
-          <Group gap={4} wrap="nowrap">
-            <Thermometer style={zoomCompensatedSize(size.iconSize)} />
-            <Text inherit>{tBeszel("metric.temp")}</Text>
+          <Group component="span" gap={4} wrap="nowrap">
+            <Thermometer style={zoomCompensatedSize(size.iconSize)} aria-hidden />
+            <Text component="span" inherit>
+              {tBeszel("metric.temp")}
+            </Text>
           </Group>
         ),
         sortable: true,
@@ -431,9 +547,11 @@ export function SystemInfoTable({
         accessor: "battery",
         width: 70,
         title: (
-          <Group gap={4} wrap="nowrap">
-            <Battery style={zoomCompensatedSize(size.iconSize)} />
-            <Text inherit>{tBeszel("metric.battery")}</Text>
+          <Group component="span" gap={4} wrap="nowrap">
+            <Battery style={zoomCompensatedSize(size.iconSize)} aria-hidden />
+            <Text component="span" inherit>
+              {tBeszel("metric.battery")}
+            </Text>
           </Group>
         ),
         render: (record) => <Text size={size.fontSize}>{record.battery ? `${record.battery[0]}%` : "—"}</Text>,
@@ -442,9 +560,11 @@ export function SystemInfoTable({
         accessor: "services",
         width: 80,
         title: (
-          <Group gap={4} wrap="nowrap">
-            <Server style={zoomCompensatedSize(size.iconSize)} />
-            <Text inherit>{tCommon("services")}</Text>
+          <Group component="span" gap={4} wrap="nowrap">
+            <Server style={zoomCompensatedSize(size.iconSize)} aria-hidden />
+            <Text component="span" inherit>
+              {tCommon("services")}
+            </Text>
           </Group>
         ),
         sortable: true,
@@ -454,9 +574,11 @@ export function SystemInfoTable({
         accessor: "uptime",
         width: 90,
         title: (
-          <Group gap={4} wrap="nowrap">
-            <Activity style={zoomCompensatedSize(size.iconSize)} />
-            <Text inherit>{tBeszel("metric.uptime")}</Text>
+          <Group component="span" gap={4} wrap="nowrap">
+            <Activity style={zoomCompensatedSize(size.iconSize)} aria-hidden />
+            <Text component="span" inherit>
+              {tBeszel("metric.uptime")}
+            </Text>
           </Group>
         ),
         sortable: true,
@@ -468,9 +590,11 @@ export function SystemInfoTable({
         accessor: "agentVersion",
         width: 90,
         title: (
-          <Group gap={4} wrap="nowrap">
-            <Wifi style={zoomCompensatedSize(size.iconSize)} />
-            <Text inherit>{tBeszel("metric.agent")}</Text>
+          <Group component="span" gap={4} wrap="nowrap">
+            <Wifi style={zoomCompensatedSize(size.iconSize)} aria-hidden />
+            <Text component="span" inherit>
+              {tBeszel("metric.agent")}
+            </Text>
           </Group>
         ),
         sortable: true,
@@ -547,40 +671,86 @@ export function SystemInfoTable({
     ];
   });
 
-  const table = (
-    <Stack h="100%" gap={0} mih={0} miw={0}>
-      {!isEditMode && (
-        <ColumnSettings
-          columns={settingsColumns}
-          onOrderChange={(order) => {
-            setColumnsOrder(order);
-            onColumnLayoutChange("columnOrder");
-          }}
-          onWidthChange={(accessor, columnWidth) => {
-            setMultipleColumnWidths([{ accessor, width: columnWidth }]);
-            onColumnLayoutChange("columnWidths");
-          }}
-        />
+  const tableColumns = useMemo(
+    () =>
+      effectiveColumns.map(({ title, sortable, accessor, ...column }) => ({
+        ...column,
+        accessor,
+        titleClassName: classes.columnHeader,
+        title: (
+          <ColumnTitle
+            direction={sortStatus.columnAccessor === accessor ? sortStatus.direction : undefined}
+            disabled={isEditMode}
+            onSort={sortable ? () => sortColumn(accessor) : undefined}
+          >
+            {title}
+          </ColumnTitle>
+        ),
+      })),
+    [effectiveColumns, isEditMode, sortColumn, sortStatus],
+  );
+
+  const totalColumnWidth = settingsColumns.reduce((total, column) => total + column.width, 0);
+  const preserveColumnWidths =
+    viewportWidth > 0 &&
+    settingsColumns.some(({ accessor, width: columnWidth }) => {
+      const fittedWidth = (columnWidth / totalColumnWidth) * viewportWidth;
+      const minimumReadableWidth = accessor === "name" ? 60 : 44;
+      return fittedWidth < minimumReadableWidth;
+    });
+
+  const rail = !isEditMode && panelHeight < 160;
+  const toolbarAction = !rail && leadingAction;
+  const columnSettings = !isEditMode && (
+    <ColumnSettings
+      columns={settingsColumns}
+      unavailableSources={unavailableSources}
+      filter={rail && leadingAction}
+      onOrderChange={(order) => {
+        setColumnsOrder(order);
+        onColumnLayoutChange("columnOrder");
+      }}
+      onWidthChange={(accessor, columnWidth) => {
+        setMultipleColumnWidths([{ accessor, width: columnWidth }]);
+        onColumnLayoutChange("columnWidths");
+      }}
+    />
+  );
+
+  return (
+    <Flex ref={panelRef} h="100%" mih={0} miw={0} direction={rail ? "row-reverse" : "column"}>
+      {(toolbarAction || columnSettings) && (
+        <Group gap={4} wrap="nowrap" justify="flex-end" className={rail ? classes.settingsRail : undefined}>
+          {toolbarAction && (
+            <Box flex={1} miw={0}>
+              {toolbarAction}
+            </Box>
+          )}
+          {columnSettings}
+        </Group>
       )}
-      <Box flex={1} mih={0} miw={0}>
+      <Box ref={viewportRef} flex={1} mih={0} miw={0}>
         <HomarrDataTable
           isEditMode={isEditMode}
+          aria-label={t("name")}
           rowCursor="default"
           cellPadding={`${size.cellPadding}px 8px`}
           fz={size.fontSize}
           records={sortedSystems}
-          columns={effectiveColumns}
-          sortStatus={sortStatus}
-          onSortStatusChange={setSortStatus}
-          noRecordsText={tBeszel("empty.noSystems")}
+          columns={tableColumns}
+          preserveColumnWidths={preserveColumnWidths}
+          scrollAreaProps={
+            preserveColumnWidths && !isEditMode
+              ? { viewportProps: { tabIndex: 0, role: "region", "aria-label": t("name") } }
+              : undefined
+          }
+          noRecordsText={emptyMessage ?? tBeszel("empty.noSystems")}
           idAccessor="rowKey"
           storeColumnsKey={storeKey}
           onColumnLayoutChange={onColumnLayoutChange}
           onRowClick={isEditMode || !onRowClick ? undefined : handleRowClick}
         />
       </Box>
-    </Stack>
+    </Flex>
   );
-
-  return table;
 }

@@ -1,6 +1,6 @@
 "use client";
 
-import { Box, Group, Stack, Text } from "@mantine/core";
+import { Box } from "@mantine/core";
 import { useMediaQuery } from "@mantine/hooks";
 
 import { useI18n } from "@homarr/translation/client";
@@ -67,46 +67,38 @@ export function HealthSystemTable({
   });
   const columns = getHealthMetricOrder(options).map((metric) => tableMetrics[metric]);
   if (options.showUptime) columns.push("showUptime");
+  const attentionFilter = (attention.length > 0 || attentionOnly) && (
+    <HealthAttentionFilter
+      count={attention.length}
+      active={attentionOnly}
+      height={coarsePointer ? 44 : 28}
+      disabled={isEditMode}
+      onChange={(healthFilter) => onPreferences({ healthFilter })}
+    />
+  );
 
   return (
-    <Stack h="100%" p={8} gap={4} mih={0} miw={0}>
-      {(attention.length > 0 || attentionOnly) && (
-        <Group gap={4} wrap="nowrap" style={{ flexShrink: 0 }}>
-          <HealthAttentionFilter
-            count={attention.length}
-            active={attentionOnly}
-            height={coarsePointer ? 44 : 28}
-            disabled={isEditMode}
-            onChange={(healthFilter) => onPreferences({ healthFilter })}
-          />
-        </Group>
-      )}
-      {rows.length === 0 && attentionOnly ? (
-        <Text size="sm" c="dimmed" p={4}>
-          {t("noAttention")}
-        </Text>
-      ) : (
-        <Box flex={1} mih={0} miw={0}>
-          <SystemInfoTable
-            rows={rows}
-            options={{
-              columns,
-              statusFilter: "all",
-              fahrenheit: options.fahrenheit,
-              sortBy: "",
-              sortDirection: "asc",
-              columnOrder: options.columnOrder,
-              columnWidths: options.columnWidths,
-            }}
-            isEditMode={isEditMode}
-            width={width}
-            boardId={boardId}
-            itemId={itemId}
-            setOptions={setOptions}
-            onRowClick={(row) => onInspect(row.integrationId)}
-          />
-        </Box>
-      )}
-    </Stack>
+    <Box h="100%" p={8} mih={0} miw={0}>
+      <SystemInfoTable
+        rows={rows}
+        options={{
+          columns,
+          statusFilter: "all",
+          fahrenheit: options.fahrenheit,
+          sortBy: "",
+          sortDirection: "asc",
+          columnOrder: options.columnOrder,
+          columnWidths: options.columnWidths,
+        }}
+        isEditMode={isEditMode}
+        width={width}
+        boardId={boardId}
+        itemId={itemId}
+        setOptions={setOptions}
+        onRowClick={(row) => onInspect(row.integrationId)}
+        leadingAction={attentionFilter}
+        emptyMessage={attentionOnly ? t("noAttention") : undefined}
+      />
+    </Box>
   );
 }

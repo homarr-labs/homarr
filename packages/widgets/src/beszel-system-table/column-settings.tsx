@@ -1,10 +1,19 @@
 "use client";
 
 import { useLayoutEffect, useRef, useState } from "react";
-import { ActionIcon, Box, Button, Group, Modal, Stack, Text, VisuallyHidden } from "@mantine/core";
-import { IconArrowDown, IconArrowUp, IconMinus, IconPlus, IconSettings } from "@tabler/icons-react";
+import type { ReactNode } from "react";
+import { ActionIcon, Box, Group, Modal, Stack, Text, VisuallyHidden } from "@mantine/core";
+import {
+  IconArrowDown,
+  IconArrowUp,
+  IconMinus,
+  IconPlus,
+  IconSettings,
+  IconSettingsExclamation,
+} from "@tabler/icons-react";
 
 import { useI18n } from "@homarr/translation/client";
+import { zoomCompensatedSize } from "@homarr/ui";
 
 import classes from "./column-settings.module.css";
 
@@ -16,16 +25,25 @@ interface Column {
 
 interface Props {
   columns: Column[];
+  unavailableSources?: readonly string[];
+  filter?: ReactNode;
   onOrderChange: (order: string[]) => void;
   onWidthChange: (accessor: string, width: number) => void;
 }
 
-export function ColumnSettings({ columns, onOrderChange, onWidthChange }: Props) {
+export function ColumnSettings({ columns, unavailableSources, filter, onOrderChange, onWidthChange }: Props) {
   const t = useI18n("widget.beszelSystemTable.columnSettings");
+  const tHealth = useI18n("widget.healthMonitoring.rework");
+  const tCommon = useI18n("common");
   const [opened, setOpened] = useState(false);
   const [announcement, setAnnouncement] = useState("");
   const listRef = useRef<HTMLDivElement>(null);
   const movedControl = useRef<{ accessor: string; direction: -1 | 1 }>(null);
+  let sourceWarning: string | undefined;
+  if (unavailableSources?.length) sourceWarning = `${tCommon("error")} · ${unavailableSources.join(", ")}`;
+  const SettingsIcon = sourceWarning ? IconSettingsExclamation : IconSettings;
+  let description = sourceWarning;
+  if (filter) description = [tHealth("filterSystems"), sourceWarning].filter(Boolean).join(" · ");
 
   useLayoutEffect(() => {
     const control = movedControl.current;
@@ -52,29 +70,41 @@ export function ColumnSettings({ columns, onOrderChange, onWidthChange }: Props)
     const width = Math.min(600, Math.max(60, column.width + direction * 20));
     if (width === column.width) return;
     onWidthChange(column.accessor, width);
-    setAnnouncement(t("resized", { column: column.label, width }));
+    setAnnouncement(t("resized", { column: column.label, width: Math.round(width) }));
   }
 
   return (
     <>
-      <Group justify="flex-end" px={4} style={{ flexShrink: 0 }}>
-        <Button
-          variant="subtle"
-          color="gray"
-          size="xs"
-          mih={44}
-          leftSection={<IconSettings size={16} aria-hidden />}
-          aria-haspopup="dialog"
-          onClick={(event) => {
-            event.stopPropagation();
-            setOpened(true);
-          }}
-        >
-          {t("open")}
-        </Button>
-      </Group>
-      <Modal opened={opened} onClose={() => setOpened(false)} title={t("open")} centered>
+      <ActionIcon
+        className={classes.trigger}
+        variant="subtle"
+        color={sourceWarning ? "orange" : "gray"}
+        aria-label={t("open")}
+        aria-description={description}
+        aria-haspopup="dialog"
+        title={[t("open"), description].filter(Boolean).join(" · ")}
+        onClick={(event) => {
+          event.stopPropagation();
+          setOpened(true);
+        }}
+      >
+        <SettingsIcon style={zoomCompensatedSize(16)} aria-hidden />
+      </ActionIcon>
+      <Modal
+        opened={opened}
+        onClose={() => setOpened(false)}
+        title={t("open")}
+        closeButtonProps={{ "aria-label": tCommon("action.close"), size: 44 }}
+        attributes={{ header: { role: "presentation" } }}
+        centered
+      >
         <VisuallyHidden aria-live="polite">{announcement}</VisuallyHidden>
+        {sourceWarning && (
+          <Text size="sm" mb="sm" style={{ overflowWrap: "anywhere" }}>
+            {sourceWarning}
+          </Text>
+        )}
+        {filter && <Box mb="sm">{filter}</Box>}
         <Box ref={listRef}>
           <Stack component="ol" pl="md" m={0} gap="sm">
             {columns.map((column, index) => (
@@ -84,9 +114,7 @@ export function ColumnSettings({ columns, onOrderChange, onWidthChange }: Props)
                     <Text fw={600} size="sm" truncate>
                       {column.label}
                     </Text>
-                    <Text size="xs" c="dimmed">
-                      {t("position", { position: index + 1, total: columns.length })}
-                    </Text>
+                    <Text size="xs">{t("position", { position: index + 1, total: columns.length })}</Text>
                   </Group>
                   <Group gap={0} wrap="nowrap">
                     <ActionIcon
@@ -124,8 +152,8 @@ export function ColumnSettings({ columns, onOrderChange, onWidthChange }: Props)
                     >
                       <IconMinus size={18} aria-hidden />
                     </ActionIcon>
-                    <Text size="xs" c="dimmed" ta="center" w={58}>
-                      {t("width", { width: column.width })}
+                    <Text size="xs" ta="center" w={58}>
+                      {t("width", { width: Math.round(column.width) })}
                     </Text>
                     <ActionIcon
                       className={classes.control}

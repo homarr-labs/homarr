@@ -1,60 +1,153 @@
 "use client";
 
 import { useCallback, useMemo } from "react";
-import { clientApi } from "@homarr/api/client";
-import { useModalAction } from "@homarr/modals";
-import { useI18n } from "@homarr/translation/client";
+import { Text } from "@mantine/core";
 
-import type { WidgetComponentProps } from "../definition";
-import { WidgetQueryLoadingState } from "../common/query-state-indicator";
-import { getUsableWidgetQueryData } from "../common/query-state";
-import { IntegrationErrorIndicator } from "../common/integration-error-indicator";
+import type { RouterOutputs } from "@homarr/api";
+import { clientApi } from "@homarr/api/client";
+import { isTrpcForbiddenError, queryCacheDefaultRefetchIntervalMs } from "@homarr/api/query-cache";
+import { useModalAction } from "@homarr/modals";
+import { useCurrentIntlLocale, useI18n } from "@homarr/translation/client";
+
 import { BeszelSystemStatsModal } from "../beszel/_shared/system-stats-modal";
-import { beszelSystemTableRow, healthSystemTableRow } from "./model";
+import { WidgetQueryLoadingState } from "../common/query-state-indicator";
+import { useWidgetNow } from "../common/use-widget-now";
+import type { WidgetComponentProps } from "../definition";
+import { useDemoReadOnly } from "../demo-read-only";
+import { isStaleReading } from "../health-monitoring/display";
+import { beszelSystemTableRow, healthSystemTableRow, labelDuplicateSystemTableRows } from "./model";
 import type { SystemTableRow } from "./model";
 import { SystemInfoTable } from "./table";
 
+const isBeszelRow = (row: SystemTableRow) => row.beszel !== null;
+
+type SourceResult = RouterOutputs["widget"]["beszel"]["getSystemTable"][number];
+
+interface SourceQuery {
+  data: SourceResult[] | undefined;
+  error: unknown;
+  isPending: boolean;
+  fetchStatus: "fetching" | "idle" | "paused";
+}
+
+function combineTableSources(queries: SourceQuery[]) {
+  const results: { result: SourceResult; refreshFailed: boolean }[] = [];
+  let loading = false;
+  let paused = false;
+  let error: unknown;
+
+  for (const query of queries) {
+    if (isTrpcForbiddenError(query.error)) {
+      error ??= query.error;
+      continue;
+    }
+    const isPaused = query.fetchStatus === "paused";
+    if (query.data) {
+      const refreshFailed = Boolean(query.error) || isPaused;
+      for (const result of query.data) results.push({ result, refreshFailed });
+      continue;
+    }
+    if (query.error) error ??= query.error;
+    if (isPaused) paused = true;
+    else if (query.isPending) loading = true;
+  }
+
+  return { results, loading, paused, error };
+}
+
 export default function BeszelSystemTableWidget(props: WidgetComponentProps<"beszelSystemTable">) {
   const { openModal } = useModalAction(BeszelSystemStatsModal);
+  const tBeszel = useI18n("widget.beszel");
   const tHealth = useI18n("widget.healthMonitoring.rework");
-  const query = clientApi.widget.beszel.getSystemTable.useQuery({ integrationIds: props.integrationIds });
-  const results = getUsableWidgetQueryData(query);
-  const rows = useMemo(
-    () =>
-      (results ?? []).flatMap((result) => {
-        if (result.systems)
-          return result.systems.map((system) =>
-            beszelSystemTableRow(result.integrationId, result.integrationName, system),
-          );
-        return [
-          {
-            ...healthSystemTableRow(
-              result.integrationId,
-              result.integrationName,
-              result.healthInfo,
-              undefined,
-              undefined,
-              result.integrationKind,
-            ),
-            statusLabel: result.healthInfo ? tHealth("memoryAvailable") : tHealth("unavailable"),
-          },
-        ];
-      }),
-    [results, tHealth],
+  const locale = useCurrentIntlLocale();
+  const now = useWidgetNow()?.getTime();
+  const demoReadOnly = useDemoReadOnly();
+  const { results, loading, paused, error } = clientApi.useQueries(
+    (api) => [...new Set(props.integrationIds)].map((id) => api.widget.beszel.getSystemTable({ integrationIds: [id] })),
+    { combine: combineTableSources },
   );
+  const rows = useMemo(() => {
+    const staleLabel = tHealth("staleShort");
+    const tableRows = results.flatMap(({ result, refreshFailed }) => {
+      const { integrationId, integrationName, integrationKind, systems, healthInfo, updatedAt } = result;
+      const hasReadings = Boolean(systems?.length || healthInfo);
+      const stale =
+        hasReadings &&
+        (refreshFailed ||
+          (!demoReadOnly && isStaleReading(updatedAt?.getTime(), now, queryCacheDefaultRefetchIntervalMs / 1000)));
+      let staleDetail: string | undefined;
+      if (stale && updatedAt) {
+        staleDetail = tHealth("stale", {
+          time: updatedAt.toLocaleTimeString(locale, { hour: "numeric", minute: "2-digit" }),
+        });
+      }
+      if (systems) {
+        return systems.map((system) => {
+          const row = beszelSystemTableRow(integrationId, integrationName, system, integrationKind);
+          if (stale) return { ...row, statusLabel: staleLabel, statusDetail: staleDetail, statusColor: "gray" };
+          return { ...row, statusLabel: tBeszel(`status.${system.status}`) };
+        });
+      }
+
+      const row = healthSystemTableRow(
+        integrationId,
+        integrationName,
+        healthInfo,
+        undefined,
+        undefined,
+        integrationKind,
+      );
+      if (stale) return [{ ...row, statusLabel: staleLabel, statusDetail: staleDetail, statusColor: "gray" }];
+      if (healthInfo) return [{ ...row, statusLabel: tHealth("memoryAvailable") }];
+      return [{ ...row, statusLabel: tHealth("unavailable") }];
+    });
+    return labelDuplicateSystemTableRows(tableRows);
+  }, [demoReadOnly, locale, now, results, tBeszel, tHealth]);
   const onRowClick = useCallback(
     (row: SystemTableRow) => {
-      if (row.beszel) openModal({ integrationId: row.integrationId, systemId: row.id }, { title: row.name });
+      if (!row.beszel) return;
+      let title = row.name;
+      if (row.sourceLabel) title += ` · ${row.sourceLabel}`;
+      const opener = document.activeElement;
+      openModal(
+        { integrationId: row.integrationId, systemId: row.id },
+        {
+          title,
+          onClose: () => {
+            if (!(opener instanceof HTMLButtonElement) || !opener.closest("tbody")) return;
+            requestAnimationFrame(() => {
+              if (opener.isConnected && document.activeElement === document.body) opener.focus();
+            });
+          },
+        },
+      );
     },
     [openModal],
   );
-  if (query.isPending && !results) return <WidgetQueryLoadingState />;
+  const statusFilter = props.options.statusFilter;
+  if (loading && !rows.some((row) => statusFilter === "all" || row.status === statusFilter)) {
+    return <WidgetQueryLoadingState />;
+  }
+  if (!results.length) {
+    if (error) throw error;
+    if (paused) {
+      return (
+        <Text component="output" size="sm" p="sm">
+          {tHealth("unavailable")}
+        </Text>
+      );
+    }
+  }
   return (
-    <div style={{ position: "relative", height: "100%" }}>
-      <div style={{ position: "absolute", top: 4, right: 8, zIndex: 1 }}>
-        <IntegrationErrorIndicator results={results ?? []} />
-      </div>
-      <SystemInfoTable {...props} rows={rows} onRowClick={onRowClick} isRowInteractive={(row) => row.beszel !== null} />
-    </div>
+    <SystemInfoTable
+      {...props}
+      rows={rows}
+      onRowClick={onRowClick}
+      isRowInteractive={isBeszelRow}
+      unavailableSources={results.flatMap(({ result }) => {
+        if ("error" in result) return [result.integrationName];
+        return [];
+      })}
+    />
   );
 }

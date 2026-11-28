@@ -128,8 +128,12 @@ export const prefetchInitialWidgetData = (
           );
         break;
       case "beszelSystemTable":
-        if (integrationIds.length)
-          prefetchQuery(queryClient, trpc.widget.beszel.getSystemTable.queryOptions({ integrationIds }));
+        for (const integrationId of new Set(integrationIds)) {
+          prefetchQuery(
+            queryClient,
+            trpc.widget.beszel.getSystemTable.queryOptions({ integrationIds: [integrationId] }),
+          );
+        }
         break;
       case "beszelSystemStats":
       case "beszelSystemGrid":
