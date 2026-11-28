@@ -1,4 +1,6 @@
 import type { SystemHealthMonitoring, BeszelSystemRow } from "@homarr/integrations/types";
+import type { HealthSystemSnapshot } from "../health-monitoring/model";
+import { projectHealthSystem } from "../health-monitoring/model";
 
 /** The same accessors are used for Beszel and system-health providers. */
 export type SystemTableRow = Omit<
@@ -19,6 +21,10 @@ export type SystemTableRow = Omit<
   cores: number | null;
   memoryTotal: number | null;
   beszel: BeszelSystemRow | null;
+  statusLabel?: string;
+  statusColor?: string;
+  networkUp?: number | null;
+  networkDown?: number | null;
 };
 
 const reading = (value: number | null | undefined): number | null => {
@@ -44,43 +50,47 @@ export function healthSystemTableRow(
   integrationName: string,
   health: SystemHealthMonitoring | null,
   name = integrationName,
+  snapshot?: HealthSystemSnapshot,
 ): SystemTableRow {
-  const used = reading(health?.memUsedInBytes);
-  const available = reading(health?.memAvailableInBytes);
-  let memoryTotal: number | null = null;
-  let memory: number | null = null;
-  if (used !== null && available !== null && used + available > 0 && Number.isFinite(used + available)) {
-    memoryTotal = used + available;
-    memory = (used / memoryTotal) * 100;
-  }
-  const volumes = (health?.fileSystem ?? [])
-    .map((volume) => percent(volume.percentage))
-    .filter((value): value is number => value !== null);
+  const projected =
+    snapshot ??
+    projectHealthSystem({
+      id: integrationId,
+      name,
+      kind: "mock",
+      health,
+      history: [],
+    });
   const load = health?.loadAverage;
   let loadAvg: [number, number, number] | null = null;
-  if (load && reading(load["1min"]) !== null && reading(load["5min"]) !== null && reading(load["15min"]) !== null) {
-    loadAvg = [load["1min"]!, load["5min"]!, load["15min"]!];
+  const oneMinute = reading(load?.["1min"]);
+  const fiveMinutes = reading(load?.["5min"]);
+  const fifteenMinutes = reading(load?.["15min"]);
+  if (oneMinute !== null && fiveMinutes !== null && fifteenMinutes !== null) {
+    loadAvg = [oneMinute, fiveMinutes, fifteenMinutes];
   }
   const up = reading(health?.network?.up);
   const down = reading(health?.network?.down);
   let netBytes: number | null = null;
-  if (up !== null && down !== null) netBytes = up + down;
+  if (up !== null || down !== null) netBytes = (up ?? 0) + (down ?? 0);
   return {
     id: integrationId,
     rowKey: integrationId,
     integrationId,
     integrationName,
     name,
-    status: null,
-    cpu: percent(health?.cpuUtilization),
-    memory,
-    memoryTotal,
-    disk: volumes.length ? Math.max(...volumes) : null,
+    status: health ? "up" : "down",
+    cpu: projected.cpuPercent,
+    memory: projected.memory?.percent ?? null,
+    memoryTotal: projected.memory?.total ?? null,
+    disk: projected.fullestVolume?.percent ?? null,
     extraFilesystems: {},
     gpu: percent(health?.gpu.find((gpu) => gpu.processorUtilization !== null)?.processorUtilization),
     loadAvg,
     netBytes,
-    temp: health?.cpuTemp != null && Number.isFinite(health.cpuTemp) ? health.cpuTemp : null,
+    networkUp: up,
+    networkDown: down,
+    temp: projected.temperature,
     battery: null,
     services: null,
     uptime: reading(health?.uptime),

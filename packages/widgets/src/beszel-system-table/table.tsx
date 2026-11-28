@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useState } from "react";
-import { Box, Group, Progress, Text } from "@mantine/core";
+import { Box, Group, Progress, Text, UnstyledButton } from "@mantine/core";
 import type { DataTableColumn, DataTableSortStatus } from "mantine-datatable";
 import {
   Activity,
@@ -121,6 +121,7 @@ export interface SystemInfoTableProps {
   displayMode?: "compact" | "advanced";
   setOptions: (input: { newOptions: { columnOrder?: string; columnWidths?: string } }) => void;
   onRowClick?: (row: SystemTableRow) => void;
+  isRowInteractive?: (row: SystemTableRow) => boolean;
 }
 
 export function SystemInfoTable({
@@ -133,6 +134,7 @@ export function SystemInfoTable({
   setOptions,
   displayMode,
   onRowClick,
+  isRowInteractive,
 }: SystemInfoTableProps) {
   const t = useI18n("widget.beszelSystemTable");
   const tBeszel = useI18n("widget.beszel");
@@ -180,6 +182,7 @@ export function SystemInfoTable({
   }, [options.sortBy, options.sortDirection]);
 
   const sortedSystems = useMemo(() => {
+    if (!sortStatus.columnAccessor) return systemsWithSource;
     const accessor = sortStatus.columnAccessor as keyof SystemRowWithKey;
     const dir = directionMultiplier[sortStatus.direction] ?? 1;
     return systemsWithSource.toSorted((a, b) => {
@@ -207,19 +210,36 @@ export function SystemInfoTable({
           </Group>
         ),
         sortable: true,
-        render: (record) => (
-          <Group gap={8} wrap="nowrap" style={{ overflow: "hidden", paddingInlineStart: 4 }}>
-            <Box
-              w={7}
-              h={7}
-              bg={record.status ? statusColorMap[record.status] : "gray"}
-              style={{ borderRadius: "50%", flexShrink: 0 }}
-            />
-            <Text size={size.fontSize} fw={500} truncate>
-              {record.name}
-            </Text>
-          </Group>
-        ),
+        render: (record) => {
+          const interactive = !isEditMode && onRowClick && (isRowInteractive?.(record) ?? true);
+          const label = [record.name, record.statusLabel].filter(Boolean).join(", ");
+          const identity = (
+            <Group gap={8} wrap="nowrap" title={label} style={{ overflow: "hidden", paddingInlineStart: 4 }}>
+              <Box
+                w={7}
+                h={7}
+                bg={record.statusColor ?? (record.status ? statusColorMap[record.status] : "gray")}
+                style={{ borderRadius: "50%", flexShrink: 0 }}
+                aria-hidden
+              />
+              <Text size={size.fontSize} fw={500} truncate>
+                {record.name}
+              </Text>
+            </Group>
+          );
+          if (!interactive) return <span aria-label={label}>{identity}</span>;
+          return (
+            <UnstyledButton
+              aria-label={label}
+              onClick={(event) => {
+                event.stopPropagation();
+                onRowClick(record);
+              }}
+            >
+              {identity}
+            </UnstyledButton>
+          );
+        },
       },
       isAdvanced && {
         accessor: "integrationName",
@@ -364,7 +384,14 @@ export function SystemInfoTable({
         sortable: true,
         render: (record) => (
           <Text size={size.fontSize} style={{ whiteSpace: "nowrap" }}>
-            {record.netBytes === null ? "—" : formatByteRate(record.netBytes)}
+            {record.beszel
+              ? formatByteRate(record.netBytes ?? 0)
+              : [
+                  record.networkDown == null ? null : `↓ ${formatByteRate(record.networkDown)}`,
+                  record.networkUp == null ? null : `↑ ${formatByteRate(record.networkUp)}`,
+                ]
+                  .filter(Boolean)
+                  .join(" ") || "—"}
           </Text>
         ),
       },
@@ -432,7 +459,19 @@ export function SystemInfoTable({
     ];
 
     return cols.filter(Boolean) as DataTableColumn<SystemRowWithKey>[];
-  }, [formatByteRate, formatBytes, options.fahrenheit, tBeszel, tCommon, size, visibleMetricKeys, isAdvanced]);
+  }, [
+    formatByteRate,
+    formatBytes,
+    options.fahrenheit,
+    tBeszel,
+    tCommon,
+    size,
+    visibleMetricKeys,
+    isAdvanced,
+    onRowClick,
+    isRowInteractive,
+    isEditMode,
+  ]);
 
   const { effectiveColumns, storeKey, onColumnLayoutChange } = usePersistedTableLayout({
     columns,
@@ -444,12 +483,19 @@ export function SystemInfoTable({
     onLayoutChange: persistLayout,
   });
 
-  const handleRowClick = useCallback(({ record }: { record: SystemRowWithKey }) => onRowClick?.(record), [onRowClick]);
+  const handleRowClick = useCallback(
+    ({ record }: { record: SystemRowWithKey }) => {
+      if (isRowInteractive && !isRowInteractive(record)) return;
+      onRowClick?.(record);
+    },
+    [onRowClick, isRowInteractive],
+  );
 
   const table = (
     <div style={{ position: "relative", height: "100%" }}>
       <HomarrDataTable
         isEditMode={isEditMode}
+        rowCursor="default"
         cellPadding={`${size.cellPadding}px 8px`}
         fz={size.fontSize}
         records={sortedSystems}

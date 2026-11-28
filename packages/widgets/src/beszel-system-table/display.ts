@@ -17,11 +17,12 @@ export const getBeszelTableVisibleMetricKeys = (
   width: number,
   isAdvanced: boolean,
 ) => {
-  const enabled = beszelTableMetricOptionKeys.filter((key) => {
-    if (isAdvanced) return true;
-    if (options.columns) return options.columns.includes(key);
-    return options[key] !== false;
-  });
+  let enabled: readonly string[] = beszelTableMetricOptionKeys;
+  if (!isAdvanced && options.columns) {
+    enabled = options.columns.filter((key) => beszelTableMetricOptionKeys.some((allowed) => allowed === key));
+  } else if (!isAdvanced) {
+    enabled = beszelTableMetricOptionKeys.filter((key) => options[key] !== false);
+  }
   let budget = enabled.length;
   if (!isAdvanced) {
     if (width < 360) budget = 1;
