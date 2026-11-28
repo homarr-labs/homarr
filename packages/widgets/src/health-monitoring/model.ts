@@ -265,6 +265,8 @@ function sameAvailableReadings(previous: HealthSample, sample: HealthSample) {
   });
 }
 
+const historyWindowSeconds = 15 * 60;
+
 /** Keep real observations only; cached responses do not create extra chart points. */
 export function appendHealthSample(
   history: HealthSample[],
@@ -273,7 +275,7 @@ export function appendHealthSample(
 ): HealthSample[] {
   const previous = history.at(-1);
   if (previous && previous.time >= sample.time) return history;
-  const cutoff = sample.time - 15 * 60_000;
+  const cutoff = sample.time - historyWindowSeconds * 1000;
   const retained = history.filter((point) => point.time >= cutoff);
   // Retain the latest observation per five-second interval at fast refresh rates.
   // Keep an interruption between two real readings even inside one interval.
@@ -288,5 +290,9 @@ export function appendHealthSample(
   if (previous && sample.time - previous.time > Math.max(30_000, refreshInterval * 3000))
     retained.push(createHealthSample(sample.time - 1, null));
   retained.push(sample);
-  return retained.slice(-360);
+  // At the fastest supported cadence every second can be an outage or recovery.
+  // Keep both ends of that window, including when availability changes on every poll.
+  const maxSamples = historyWindowSeconds + 1;
+  if (retained.length > maxSamples) retained.splice(0, retained.length - maxSamples);
+  return retained;
 }
