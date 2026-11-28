@@ -11,6 +11,8 @@ import { useI18n } from "@homarr/translation/client";
 import { useWidgetNow } from "../common/use-widget-now";
 import { WidgetQueryLoadingState } from "../common/query-state-indicator";
 import { WidgetEmptyState } from "../common/empty-state";
+import type { WidgetComponentProps } from "../definition";
+import { HealthSystemTable } from "./system-table";
 import type { HealthOptions } from "./display";
 import { isStaleReading, needsAttention } from "./display";
 import { createSystemNameFormatter } from "./format";
@@ -43,6 +45,9 @@ export interface SystemHealthViewProps {
   onSelect: (id: string) => void;
   onPreferences: (options: Partial<HealthOptions>) => void;
   isEditMode: boolean;
+  boardId: WidgetComponentProps<"healthMonitoring">["boardId"];
+  itemId: WidgetComponentProps<"healthMonitoring">["itemId"];
+  setOptions: WidgetComponentProps<"healthMonitoring">["setOptions"];
 }
 
 export function SystemHealthView({
@@ -55,6 +60,9 @@ export function SystemHealthView({
   onSelect,
   onPreferences,
   isEditMode,
+  boardId,
+  itemId,
+  setOptions,
 }: SystemHealthViewProps) {
   const t = useI18n("widget.healthMonitoring.rework");
   const now = useWidgetNow()?.getTime();
@@ -120,6 +128,7 @@ export function SystemHealthView({
     snapshots.length === 1 &&
     !advanced &&
     options.presentation !== "list" &&
+    options.presentation !== "table" &&
     options.presentation !== "history" &&
     options.healthFilter !== "attention"
   )
@@ -133,6 +142,20 @@ export function SystemHealthView({
         onInspect={() => inspect(selected.system.id)}
         stale={isStaleReading(selected.system.updatedAt, now, selected.system.refreshInterval)}
         standalone
+      />
+    );
+  if (!advanced && options.presentation === "table")
+    content = (
+      <HealthSystemTable
+        snapshots={snapshots}
+        width={width}
+        options={options}
+        isEditMode={isEditMode}
+        boardId={boardId}
+        itemId={itemId}
+        setOptions={setOptions}
+        onInspect={inspect}
+        onPreferences={onPreferences}
       />
     );
   if (!advanced && options.presentation === "history" && width >= 290 && height >= 210) {

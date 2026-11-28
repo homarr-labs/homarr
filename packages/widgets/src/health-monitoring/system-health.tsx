@@ -95,6 +95,9 @@ export function SystemHealthMonitoring(
           advanced={props.displayMode === "advanced"}
           options={props.options}
           isEditMode={props.isEditMode}
+          boardId={props.boardId}
+          itemId={props.itemId}
+          setOptions={props.setOptions}
         />
       </Box>
     </Stack>

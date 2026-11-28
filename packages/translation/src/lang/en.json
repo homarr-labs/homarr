@@ -3911,6 +3911,7 @@
           "description": "History charts start with readings received while the board is open. Small tiles show the readings as a list.",
           "adaptive": "Automatic",
           "list": "List",
+          "table": "Table",
           "cards": "Cards",
           "history": "History chart"
         },

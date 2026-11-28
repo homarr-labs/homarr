@@ -60,7 +60,7 @@ export const { definition, componentLoader } = createWidgetDefinition("healthMon
           defaultValue: "adaptive",
           withDescription: true,
           allowDeselect: false,
-          options: (["adaptive", "list", "cards", "history"] as const).map((value) => ({
+          options: (["adaptive", "list", "table", "cards", "history"] as const).map((value) => ({
             value,
             label: (t) => t(`widget.healthMonitoring.option.presentation.${value}`),
           })),
@@ -108,6 +108,8 @@ export const { definition, componentLoader } = createWidgetDefinition("healthMon
         gpu: factory.switch({ defaultValue: true, skipContextMenu: true }),
         fileSystem: factory.switch({ defaultValue: true, skipContextMenu: true }),
         selectedSystem: factory.internal({ defaultValue: "" }),
+        columnOrder: factory.text({ defaultValue: "" }),
+        columnWidths: factory.text({ defaultValue: "" }),
         visibleClusterSections: factory.multiSelect({
           options: (["node", "qemu", "lxc", "storage"] as const).map((value) => ({
             value,
@@ -158,6 +160,8 @@ export const { definition, componentLoader } = createWidgetDefinition("healthMon
         fileSystem: automaticMetric,
         showUptime: { advanced: true, shouldHide: (_, kinds) => kinds.length === 0 },
         selectedSystem: { shouldHide: () => true },
+        columnOrder: { shouldHide: () => true },
+        columnWidths: { shouldHide: () => true },
         visibleStorageVolumes: { advanced: true, shouldHide: (_, kinds) => !kinds.some(canSelectStorageVolumes) },
         visibleClusterSections: clusterOnly,
         sectionIndicatorRequirement: { ...clusterOnly, advanced: true },
