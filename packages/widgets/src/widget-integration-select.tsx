@@ -190,7 +190,7 @@ export const WidgetIntegrationSelect = ({
                   <Button
                     type="button"
                     size="compact-xs"
-                    variant="subtle"
+                    variant="default"
                     disabled={data.every(({ id }) => selectedIds.has(id))}
                     onClick={() => onChange([...new Set([...multiSelectValues, ...optionsById.keys()])])}
                   >
@@ -199,7 +199,7 @@ export const WidgetIntegrationSelect = ({
                   <Button
                     type="button"
                     size="compact-xs"
-                    variant="subtle"
+                    variant="default"
                     disabled={multiSelectValues.length === 0}
                     onClick={() => onChange([])}
                   >
