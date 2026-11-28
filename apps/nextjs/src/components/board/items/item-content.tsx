@@ -260,11 +260,22 @@ const ResolvedBoardItemContent = ({
   useEffect(() => () => dismiss(item.id), [dismiss, item.id]);
 
   const openAdvancedView = useCallback(() => {
+    const focused = document.activeElement;
+    const restoreWidgetTrigger =
+      focused instanceof HTMLElement &&
+      focused.hasAttribute("data-widget-advanced-focus-trigger") &&
+      sourceRef.current?.contains(focused);
     if (sourceRef.current)
       open(item.id, sourceRef.current, {
         activation: "manual",
         autofocusClose: true,
-        restoreFocusTarget: advancedFocusTriggerRef.current ?? sourceRef.current,
+        restoreFocusTarget: () => {
+          if (restoreWidgetTrigger) {
+            const trigger = sourceRef.current?.querySelector<HTMLElement>("[data-widget-advanced-focus-trigger]");
+            if (trigger) return trigger;
+          }
+          return advancedFocusTriggerRef.current ?? sourceRef.current;
+        },
       });
   }, [item.id, open]);
 

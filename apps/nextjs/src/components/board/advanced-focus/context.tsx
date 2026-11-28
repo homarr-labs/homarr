@@ -14,7 +14,7 @@ import type { FocusRect } from "./geometry";
 interface ActiveFocus {
   itemId: string;
   source: HTMLElement;
-  restoreFocusTarget: HTMLElement;
+  restoreFocusTarget: HTMLElement | (() => HTMLElement | null);
   sourceRect: FocusRect;
   activation: "preview" | "manual";
   autofocusClose: boolean;
@@ -25,7 +25,7 @@ interface ActiveFocus {
 interface OpenAdvancedFocusOptions {
   activation?: ActiveFocus["activation"];
   autofocusClose?: boolean;
-  restoreFocusTarget?: HTMLElement;
+  restoreFocusTarget?: HTMLElement | (() => HTMLElement | null);
 }
 
 interface AdvancedFocusContextValue {
@@ -120,8 +120,14 @@ export const BoardAdvancedFocusProvider = ({ children }: PropsWithChildren) => {
       closeTimerRef.current = setTimeout(() => {
         closeTimerRef.current = null;
         updateActive(null);
-        if (restoreFocus && current.restoreFocusTarget.isConnected)
-          requestAnimationFrame(() => current.restoreFocusTarget.focus());
+        if (restoreFocus)
+          requestAnimationFrame(() => {
+            const target =
+              typeof current.restoreFocusTarget === "function"
+                ? current.restoreFocusTarget()
+                : current.restoreFocusTarget;
+            if (target?.isConnected) target.focus();
+          });
       }, closeDuration);
     },
     [cancelHoverTimer, cancelPreviewLeaveTimer, updateActive],
