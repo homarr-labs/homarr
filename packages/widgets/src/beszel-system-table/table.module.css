@@ -2,11 +2,34 @@
   display: contents;
 }
 
+.settingsCorner {
+  --column-settings-corner-size: calc(24px * var(--board-canvas-inverse-scale, 1));
+  position: absolute;
+  inset-block-start: 0;
+  inset-inline-end: 0;
+  z-index: 5;
+  border-radius: var(--mantine-radius-default);
+  background-color: var(--mantine-color-body);
+}
+
 .sortButton {
   align-items: center;
   justify-content: space-between;
   gap: 2px;
+  min-height: calc(1.5rem * var(--mantine-scale));
   outline-offset: -2px;
+}
+
+.columnLabel {
+  min-width: 0;
+}
+
+.shortTable :global(.mantine-datatable-header) {
+  position: static;
+}
+
+.shortTable .sortButton {
+  min-height: 0;
 }
 
 .sortButton:hover:enabled {

@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useId, useLayoutEffect, useMemo, useRef, useState } from "react";
 import type { ReactNode } from "react";
 import { Box, Flex, Group, Progress, Text, UnstyledButton } from "@mantine/core";
 import { useElementSize, useMergedRef } from "@mantine/hooks";
@@ -52,6 +52,7 @@ interface ColumnTitleProps {
 }
 
 function ColumnTitle({ children, direction, disabled, onSort }: ColumnTitleProps) {
+  const labelId = useId();
   const setHeaderAttributes = useCallback(
     (title: HTMLElement | null) => {
       const header = title?.closest("th");
@@ -59,6 +60,7 @@ function ColumnTitle({ children, direction, disabled, onSort }: ColumnTitleProps
 
       // Mantine DataTable supports custom header contents but does not expose attributes for its <th>.
       header.scope = "col";
+      header.setAttribute("aria-labelledby", labelId);
       if (direction === "asc") header.setAttribute("aria-sort", "ascending");
       if (direction === "desc") header.setAttribute("aria-sort", "descending");
 
@@ -69,26 +71,35 @@ function ColumnTitle({ children, direction, disabled, onSort }: ColumnTitleProps
         grip.parentElement?.setAttribute("aria-hidden", "true");
       }
 
-      return () => header.removeAttribute("aria-sort");
+      return () => {
+        header.removeAttribute("aria-sort");
+        header.removeAttribute("aria-labelledby");
+      };
     },
-    [direction],
+    [direction, labelId],
   );
 
-  if (!onSort) return <span ref={setHeaderAttributes}>{children}</span>;
+  if (!onSort)
+    return (
+      <span id={labelId} ref={setHeaderAttributes}>
+        {children}
+      </span>
+    );
   return (
     <UnstyledButton
       ref={setHeaderAttributes}
       type="button"
       display="flex"
       w="100%"
-      mih={24}
       fz="inherit"
       className={classes.sortButton}
       disabled={disabled}
       onClick={onSort}
       title={typeof children === "string" ? children : undefined}
     >
-      {children}
+      <span id={labelId} className={classes.columnLabel}>
+        {children}
+      </span>
       {direction && <IconArrowUp className={classes.sortDirection} style={zoomCompensatedSize(12)} aria-hidden />}
     </UnstyledButton>
   );
@@ -213,10 +224,13 @@ export function SystemInfoTable({
   const observed = useElementSize<HTMLDivElement>();
   const viewportRef = useMergedRef(tableRef, observed.ref);
   const [panelHeight, setPanelHeight] = useState(0);
+  const [panelWidth, setPanelWidth] = useState(0);
   const [viewportWidth, setViewportWidth] = useState(0);
   useLayoutEffect(() => {
     // Board canvas scaling can make logical layout dimensions much larger than the visible tile.
-    setPanelHeight(Math.round(panelRef.current?.getBoundingClientRect().height ?? 0));
+    const panelBounds = panelRef.current?.getBoundingClientRect();
+    setPanelHeight(Math.round(panelBounds?.height ?? 0));
+    setPanelWidth(Math.round(panelBounds?.width ?? 0));
     setViewportWidth(Math.round(tableRef.current?.getBoundingClientRect().width ?? 0));
   }, [observed.width, observed.height, displayScale]);
   const hasChangeAccess = board ? constructBoardPermissions(board, session).hasChangeAccess : false;
@@ -296,6 +310,7 @@ export function SystemInfoTable({
   const columns = useMemo((): DataTableColumn<SystemRowWithKey>[] => {
     const hasLoad = rows.some((row) => row.loadUnit === "load" && row.loadAvg);
     const hasPercent = rows.some((row) => row.loadUnit === "percent" && row.loadAvg);
+    const wrapLoad = rows.some((row) => !row.beszel);
     let loadTitle = tBeszel("metric.loadAvg");
     if (hasPercent && !hasLoad) loadTitle = tHealth("cpuAverage");
     if (hasPercent && hasLoad) loadTitle += ` / ${invariantTechnicalLabels.cpu} %`;
@@ -493,7 +508,7 @@ export function SystemInfoTable({
         title: (
           <Group component="span" gap={4} wrap="nowrap">
             <Activity style={zoomCompensatedSize(size.iconSize)} aria-hidden />
-            <Text component="span" inherit>
+            <Text component="span" inherit style={hasPercent ? { whiteSpace: "normal" } : undefined}>
               {loadTitle}
             </Text>
           </Group>
@@ -502,7 +517,9 @@ export function SystemInfoTable({
         render: (record) => (
           <Group gap={8} wrap="nowrap">
             <Box w={7} h={7} bg={loadColor(record)} style={{ borderRadius: "50%", flexShrink: 0 }} />
-            <Text size={size.fontSize}>{formatTableLoad(record)}</Text>
+            <Text size={size.fontSize} miw={0} style={wrapLoad ? { whiteSpace: "normal" } : undefined}>
+              {formatTableLoad(record)}
+            </Text>
           </Group>
         ),
       },
@@ -523,6 +540,12 @@ export function SystemInfoTable({
           if (record.beszel && record.netBytes !== null) rates.push(formatByteRate(record.netBytes));
           if (record.networkDown != null) rates.push(`↓ ${formatByteRate(record.networkDown)}`);
           if (record.networkUp != null) rates.push(`↑ ${formatByteRate(record.networkUp)}`);
+          if (rates.length > 1)
+            return rates.map((rate) => (
+              <Text key={rate} size={size.fontSize} style={{ whiteSpace: "normal" }}>
+                {rate}
+              </Text>
+            ));
           return (
             <Text size={size.fontSize} style={{ whiteSpace: "nowrap" }}>
               {rates.join(" ") || "—"}
@@ -700,13 +723,18 @@ export function SystemInfoTable({
       return fittedWidth < minimumReadableWidth;
     });
 
-  const rail = !isEditMode && panelHeight < 160;
-  const toolbarAction = !rail && leadingAction;
+  const compact = !isEditMode && panelHeight < 160;
+  const corner = compact && panelWidth > 0 && panelWidth < 64;
+  const rail = compact && !corner;
+  let settingsClass: string | undefined;
+  if (rail) settingsClass = classes.settingsRail;
+  if (corner) settingsClass = classes.settingsCorner;
+  const toolbarAction = !compact && leadingAction;
   const columnSettings = !isEditMode && (
     <ColumnSettings
       columns={settingsColumns}
       unavailableSources={unavailableSources}
-      filter={rail && leadingAction}
+      filter={compact && leadingAction}
       onOrderChange={(order) => {
         setColumnsOrder(order);
         onColumnLayoutChange("columnOrder");
@@ -719,9 +747,9 @@ export function SystemInfoTable({
   );
 
   return (
-    <Flex ref={panelRef} h="100%" mih={0} miw={0} direction={rail ? "row-reverse" : "column"}>
+    <Flex ref={panelRef} h="100%" mih={0} miw={0} pos="relative" direction={rail ? "row-reverse" : "column"}>
       {(toolbarAction || columnSettings) && (
-        <Group gap={4} wrap="nowrap" justify="flex-end" className={rail ? classes.settingsRail : undefined}>
+        <Group gap={4} wrap="nowrap" justify="flex-end" className={settingsClass}>
           {toolbarAction && (
             <Box flex={1} miw={0}>
               {toolbarAction}
@@ -733,6 +761,7 @@ export function SystemInfoTable({
       <Box ref={viewportRef} flex={1} mih={0} miw={0}>
         <HomarrDataTable
           isEditMode={isEditMode}
+          className={panelHeight > 0 && panelHeight < 80 ? classes.shortTable : undefined}
           aria-label={t("name")}
           rowCursor="default"
           cellPadding={`${size.cellPadding}px 8px`}
