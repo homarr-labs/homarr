@@ -20,7 +20,9 @@
     "./edit-mode": "./src/edit-mode.tsx",
     "./scale": "./src/scale.ts",
     "./layout-data": "./src/layout-data.ts",
-    "./tabs": "./src/tabs.tsx"
+    "./tab-selection": "./src/tab-selection.ts",
+    "./tabs": "./src/tabs.tsx",
+    "./grid": "./src/grid/index.ts"
   },
   "scripts": {
     "clean": "rm -rf .turbo node_modules",
