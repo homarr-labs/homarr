@@ -1,0 +1,3 @@
+.control[aria-disabled="true"] {
+  opacity: 0.45;
+}

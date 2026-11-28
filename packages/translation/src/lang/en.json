@@ -6256,6 +6256,17 @@
     "beszelSystemTable": {
       "name": "System info (table)",
       "description": "System information with sortable columns and status indicators",
+      "columnSettings": {
+        "open": "Column settings",
+        "position": "Position {position} of {total}",
+        "width": "Width {width}",
+        "moveEarlier": "Move {column} earlier",
+        "moveLater": "Move {column} later",
+        "narrower": "Make {column} narrower",
+        "wider": "Make {column} wider",
+        "moved": "{column} moved to position {position} of {total}",
+        "resized": "{column} width {width}"
+      },
       "option": {
         "fahrenheit": {
           "label": "Temperature in Fahrenheit"

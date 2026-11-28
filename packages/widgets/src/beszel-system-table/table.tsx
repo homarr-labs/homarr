@@ -33,6 +33,7 @@ import { formatPercent, formatTemp, formatUptime, getProgressTrackSize } from ".
 import { DiskUsage } from "../beszel/_shared/disk-usage";
 import { formatTableLoad, getBeszelTableVisibleMetricKeys, loadColor, loadSortValue } from "./display";
 import type { SystemTableRow } from "./model";
+import { ColumnSettings } from "./column-settings";
 
 const directionMultiplier: Record<string, number> = { asc: 1, desc: -1 };
 
@@ -494,15 +495,16 @@ export function SystemInfoTable({
     isEditMode,
   ]);
 
-  const { effectiveColumns, storeKey, onColumnLayoutChange } = usePersistedTableLayout({
-    columns,
-    columnAccessors,
-    columnOrder: options.columnOrder,
-    columnWidths: options.columnWidths,
-    itemId,
-    storeKeyPrefix: "beszel-system-table",
-    onLayoutChange: persistLayout,
-  });
+  const { effectiveColumns, storeKey, onColumnLayoutChange, setColumnsOrder, setMultipleColumnWidths } =
+    usePersistedTableLayout({
+      columns,
+      columnAccessors,
+      columnOrder: options.columnOrder,
+      columnWidths: options.columnWidths,
+      itemId,
+      storeKeyPrefix: "beszel-system-table",
+      onLayoutChange: persistLayout,
+    });
 
   const handleRowClick = useCallback(
     ({ record }: { record: SystemRowWithKey }) => {
@@ -512,24 +514,72 @@ export function SystemInfoTable({
     [onRowClick, isRowInteractive],
   );
 
+  const labels: Record<(typeof columnAccessors)[number], string> = {
+    name: tBeszel("metric.system"),
+    integrationName: tCommon("field.source"),
+    hostname: tBeszel("metric.hostname"),
+    osName: invariantTechnicalLabels.os,
+    cpuModel: tBeszel("metric.cpuModel"),
+    cores: tBeszel("metric.cores"),
+    memoryTotal: tBeszel("metric.memoryTotal"),
+    cpu: invariantTechnicalLabels.cpu,
+    memory: tBeszel("metric.memory"),
+    disk: tBeszel("metric.disk"),
+    gpu: invariantTechnicalLabels.gpu,
+    loadAvg: tBeszel("metric.loadAvg"),
+    netBytes: tBeszel("metric.net"),
+    temp: tBeszel("metric.temp"),
+    battery: tBeszel("metric.battery"),
+    services: tCommon("services"),
+    uptime: tBeszel("metric.uptime"),
+    agentVersion: tBeszel("metric.agent"),
+  };
+  const settingsColumns = effectiveColumns.flatMap((column) => {
+    const accessor = String(column.accessor);
+    if (!columnAccessors.some((key) => key === accessor)) return [];
+    const columnWidth = Number.parseFloat(String(column.width));
+    return [
+      {
+        accessor,
+        label: labels[accessor as keyof typeof labels],
+        width: Number.isFinite(columnWidth) ? columnWidth : 60,
+      },
+    ];
+  });
+
   const table = (
-    <div style={{ position: "relative", height: "100%" }}>
-      <HomarrDataTable
-        isEditMode={isEditMode}
-        rowCursor="default"
-        cellPadding={`${size.cellPadding}px 8px`}
-        fz={size.fontSize}
-        records={sortedSystems}
-        columns={effectiveColumns}
-        sortStatus={sortStatus}
-        onSortStatusChange={setSortStatus}
-        noRecordsText={tBeszel("empty.noSystems")}
-        idAccessor="rowKey"
-        storeColumnsKey={storeKey}
-        onColumnLayoutChange={onColumnLayoutChange}
-        onRowClick={isEditMode || !onRowClick ? undefined : handleRowClick}
-      />
-    </div>
+    <Stack h="100%" gap={0} mih={0} miw={0}>
+      {!isEditMode && (
+        <ColumnSettings
+          columns={settingsColumns}
+          onOrderChange={(order) => {
+            setColumnsOrder(order);
+            onColumnLayoutChange("columnOrder");
+          }}
+          onWidthChange={(accessor, columnWidth) => {
+            setMultipleColumnWidths([{ accessor, width: columnWidth }]);
+            onColumnLayoutChange("columnWidths");
+          }}
+        />
+      )}
+      <Box flex={1} mih={0} miw={0}>
+        <HomarrDataTable
+          isEditMode={isEditMode}
+          rowCursor="default"
+          cellPadding={`${size.cellPadding}px 8px`}
+          fz={size.fontSize}
+          records={sortedSystems}
+          columns={effectiveColumns}
+          sortStatus={sortStatus}
+          onSortStatusChange={setSortStatus}
+          noRecordsText={tBeszel("empty.noSystems")}
+          idAccessor="rowKey"
+          storeColumnsKey={storeKey}
+          onColumnLayoutChange={onColumnLayoutChange}
+          onRowClick={isEditMode || !onRowClick ? undefined : handleRowClick}
+        />
+      </Box>
+    </Stack>
   );
 
   return table;
