@@ -2,6 +2,7 @@
 
 import type { FocusEvent, KeyboardEvent, PropsWithChildren } from "react";
 import { useCallback, useId, useRef, useState } from "react";
+import { Box } from "@mantine/core";
 import combineClasses from "clsx";
 
 import { useCurrentLayout } from "@homarr/boards/context";
@@ -208,7 +209,7 @@ export const FixedGridItem = ({
   };
 
   return (
-    <div
+    <Box
       ref={isEditMode ? registerElement : undefined}
       hidden={isSmartHidden}
       inert={isSmartHidden || (Boolean(preview) && item.type === "item")}
@@ -251,7 +252,7 @@ export const FixedGridItem = ({
           {selected && ` ${t("app.action.select.selected")}`}
         </span>
       )}
-    </div>
+    </Box>
   );
 };
 

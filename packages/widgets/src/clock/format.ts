@@ -6,7 +6,7 @@ export const clockDisplayDefaults = {
   dateFormat: "dddd, MMMM D",
   showDate: true,
   timezone: "Europe/London",
-};
+} as const;
 
 export const automaticTimeFormat = "automatic";
 

@@ -8,63 +8,91 @@ import advancedFormat from "dayjs/plugin/advancedFormat";
 import timezone from "dayjs/plugin/timezone";
 import utc from "dayjs/plugin/utc";
 
+import classes from "./compact-clock.module.css";
 import { clockDisplayDefaults, clockTimeFormatShowsSeconds, resolveClockTimeFormat } from "./format";
 
 dayjs.extend(utc);
 dayjs.extend(timezone);
 dayjs.extend(advancedFormat);
 
-const elementName = "homarr-clock-face";
+const elementName = "homarr-clock-value";
 
-// A compact clock is readable as soon as its HTML and this module arrive.
-// The browser owns local time and the tick deadline, including while React is
-// hydrating the surrounding board. The advanced view has its own React clock.
+// Render browser-local time independently of board hydration. Each value owns
+// its text, so replacing a heading when its card resizes also reconnects its clock.
 if (typeof customElements !== "undefined" && !customElements.get(elementName)) {
-  customElements.define(
-    elementName,
-    class extends HTMLElement {
-      static observedAttributes = ["data-time-format", "data-date-format", "data-time-zone"];
-      private timer?: number;
+  class ClockValueElement extends HTMLElement {
+    static observedAttributes = ["data-format", "data-time-zone"];
+    static nearViewport =
+      typeof IntersectionObserver === "undefined"
+        ? null
+        : new IntersectionObserver(
+            (entries) => {
+              for (const entry of entries) {
+                const element = entry.target as ClockValueElement;
+                element.visible = entry.isIntersecting;
+                if (element.visible) element.refresh();
+                else window.clearTimeout(element.timer);
+              }
+            },
+            { rootMargin: "200px" },
+          );
 
-      connectedCallback() {
-        queueMicrotask(() => this.updateTime());
-      }
+    private visible = true;
+    private timer?: number;
+    private queued = false;
 
-      attributeChangedCallback() {
-        if (this.isConnected) this.connectedCallback();
-      }
-
-      disconnectedCallback() {
-        window.clearTimeout(this.timer);
-      }
-
-      private updateTime() {
-        window.clearTimeout(this.timer);
-        if (!this.isConnected) return;
-        const time = this.querySelector("time");
-        if (!time) return;
-        const now = Date.now();
-        const zone = this.dataset.timeZone;
-        let value = dayjs(now);
-        if (zone) {
-          try {
-            value = value.tz(zone);
-          } catch {
-            value = value.utc();
-          }
+    connectedCallback() {
+      ClockValueElement.nearViewport?.observe(this);
+      this.queueRefresh();
+    }
+    disconnectedCallback() {
+      ClockValueElement.nearViewport?.unobserve(this);
+      window.clearTimeout(this.timer);
+    }
+    attributeChangedCallback() {
+      if (this.isConnected) this.queueRefresh();
+    }
+    private queueRefresh() {
+      if (this.queued) return;
+      this.queued = true;
+      queueMicrotask(() => {
+        this.queued = false;
+        this.refresh();
+      });
+    }
+    private refresh() {
+      window.clearTimeout(this.timer);
+      if (!this.isConnected || !this.visible) return;
+      const now = Date.now();
+      const zone = this.dataset.timeZone;
+      let value = dayjs(now);
+      if (zone) {
+        try {
+          value = value.tz(zone);
+        } catch {
+          value = value.utc();
         }
-        const format = this.dataset.timeFormat || clockDisplayDefaults.customTimeFormat;
-        time.dateTime = value.toISOString();
-        time.textContent = value.format(format);
-        const date = this.querySelector(".clock-date-text");
-        if (date && this.dataset.dateFormat) date.textContent = value.format(this.dataset.dateFormat);
-        let period = 60_000;
-        if (clockTimeFormatShowsSeconds(format)) period = 1_000;
-        this.timer = window.setTimeout(() => this.updateTime(), period - (now % period));
       }
-    },
-  );
+      const format = this.dataset.format || clockDisplayDefaults.customTimeFormat;
+      const text = value.format(format);
+      if (this.textContent !== text) this.textContent = text;
+      if (this.parentElement instanceof HTMLTimeElement) this.parentElement.dateTime = value.toISOString();
+      let period = 60_000;
+      if (clockTimeFormatShowsSeconds(format)) period = 1_000;
+      this.timer = window.setTimeout(() => this.refresh(), period - (now % period));
+    }
+  }
+  customElements.define(elementName, ClockValueElement);
 }
+
+const clockValue = (format: string, zone: string | undefined, placeholder?: string) =>
+  createElement(elementName, {
+    className: classes.value,
+    "data-format": format,
+    "data-time-zone": zone,
+    "data-placeholder": placeholder,
+    suppressHydrationWarning: true,
+  });
 
 export const getClockSize = (width: number, height: number, displayScale: number) => {
   const axis = Math.min(width, height * 1.5) * displayScale;
@@ -99,30 +127,21 @@ export const CompactClock = ({ options, size, children }: PropsWithChildren<Comp
   return (
     <Box className="clock-widget-container" h="100%" pos="relative">
       {children}
-      {createElement(
-        elementName,
-        {
-          "data-time-format": timeFormat,
-          "data-time-zone": zone,
-          "data-date-format": dateFormat,
-          style: { display: "contents" },
-        },
-        <Stack className="clock-text-stack" h="100%" align="center" justify="safe center" gap={size}>
-          {options.customTitleToggle === true && typeof options.customTitle === "string" && (
-            <Text className="clock-customTitle-text" size={size} ta="center">
-              {options.customTitle}
-            </Text>
-          )}
-          <Title className="clock-time-text" fw={700} order={order} lh="1">
-            <time suppressHydrationWarning>--:--</time>
-          </Title>
-          {dateFormat && (
-            <Text className="clock-date-text" size={size} lineClamp={1} suppressHydrationWarning>
-              {" "}
-            </Text>
-          )}
-        </Stack>,
-      )}
+      <Stack className="clock-text-stack" h="100%" align="center" justify="safe center" gap={size}>
+        {options.customTitleToggle === true && typeof options.customTitle === "string" && (
+          <Text className="clock-customTitle-text" size={size} ta="center">
+            {options.customTitle}
+          </Text>
+        )}
+        <Title className="clock-time-text" fw={700} order={order} lh="1">
+          <time suppressHydrationWarning>{clockValue(timeFormat, zone, "--:--")}</time>
+        </Title>
+        {dateFormat && (
+          <Text className="clock-date-text" size={size} lineClamp={1}>
+            {clockValue(dateFormat, zone)}
+          </Text>
+        )}
+      </Stack>
     </Box>
   );
 };

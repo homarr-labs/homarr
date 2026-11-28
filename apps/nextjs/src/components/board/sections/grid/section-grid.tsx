@@ -13,7 +13,7 @@ import {
   useRef,
   useState,
 } from "react";
-import { Text } from "@mantine/core";
+import { Box, Text } from "@mantine/core";
 import combineClasses from "clsx";
 
 import { useCurrentLayout, useRequiredBoard } from "@homarr/boards/context";
@@ -511,7 +511,7 @@ export const SectionGrid = ({
         entryElementStore,
       }}
     >
-      <div
+      <Box
         ref={viewportRef}
         {...canvasAttributes}
         className={combineClasses(classes.viewport, isScrollableContainer && classes.scrollableViewport, className)}
@@ -562,7 +562,7 @@ export const SectionGrid = ({
           </GridContentScaleContext.Provider>
         </div>
         <div ref={editorHostRef} className={classes.editorPortalHost} />
-      </div>
+      </Box>
       {showScrollHint && (
         <Text
           id={scrollHintId}
