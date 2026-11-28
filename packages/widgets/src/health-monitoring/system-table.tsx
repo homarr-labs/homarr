@@ -63,7 +63,7 @@ export function HealthSystemTable({
     let statusColor = "teal";
     if (snapshot.alerts.length > 0) statusColor = "orange";
     if (!snapshot.available || stale) statusColor = "gray";
-    return { ...row, statusColor, statusLabel: glance.status(snapshot, stale) || t("healthy") };
+    return { ...row, statusColor, statusLabel: glance.status(snapshot, stale) || undefined };
   });
   const columns = getHealthMetricOrder(options).map((metric) => tableMetrics[metric]);
   if (options.showUptime) columns.push("showUptime");

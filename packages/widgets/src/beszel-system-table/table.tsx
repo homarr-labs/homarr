@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useState } from "react";
-import { Box, Group, Progress, Text, UnstyledButton } from "@mantine/core";
+import { Box, Group, Progress, Stack, Text, UnstyledButton } from "@mantine/core";
 import type { DataTableColumn, DataTableSortStatus } from "mantine-datatable";
 import {
   Activity,
@@ -222,9 +222,16 @@ export function SystemInfoTable({
                 style={{ borderRadius: "50%", flexShrink: 0 }}
                 aria-hidden
               />
-              <Text size={size.fontSize} fw={500} truncate>
-                {record.name}
-              </Text>
+              <Stack gap={0} miw={0}>
+                <Text size={size.fontSize} fw={500} truncate>
+                  {record.name}
+                </Text>
+                {record.statusLabel && (
+                  <Text size="xs" c="dimmed" truncate>
+                    {record.statusLabel}
+                  </Text>
+                )}
+              </Stack>
             </Group>
           );
           if (!interactive) return <span aria-label={label}>{identity}</span>;
