@@ -10,6 +10,7 @@ import { useI18n } from "@homarr/translation/client";
 import { zoomCompensatedSize } from "@homarr/ui";
 
 import { useWidgetNow } from "../common/use-widget-now";
+import type { HealthMetric } from "./configuration";
 import { getHealthMetricOrder } from "./configuration";
 import { isStaleReading, needsAttention, uptime } from "./display";
 import type { HealthOptions } from "./display";
@@ -213,15 +214,32 @@ export function SystemFleet({ snapshots, width, height, options, isEditMode, onI
           )
             details.push(uptime(snapshot.system.health.uptime, t));
           const context = [status, ...details].filter(Boolean).join(" · ");
-          const readings = columns.map((metric) => ({
+          let rowMetrics = columns;
+          const alert = snapshot.alerts[0]?.type;
+          let alertMetric: HealthMetric | undefined;
+          if (alert === "capacity") alertMetric = "storage";
+          if (alert === "cpu" || alert === "memory") alertMetric = alert;
+          if (
+            narrow &&
+            !options.metricOrder?.length &&
+            !stale &&
+            alertMetric &&
+            orderedMetrics.includes(alertMetric) &&
+            !columns.includes(alertMetric)
+          ) {
+            rowMetrics = [alertMetric, ...columns.slice(0, metricLimit - 1)];
+          }
+          const readings = rowMetrics.map((metric) => ({
             metric,
             label: glance.label(metric),
             reading: glance.read(snapshot, metric),
           }));
           const description = [
             context,
-            ...readings.map(
-              ({ label, reading }) => label + " " + (reading?.description ?? reading?.value ?? t("unknown")),
+            ...readings.map(({ label, reading }) =>
+              [label, reading?.description ?? reading?.value ?? t("unknown"), reading?.context]
+                .filter(Boolean)
+                .join(" "),
             ),
           ].join(", ");
           let stateColor = "teal";
@@ -236,11 +254,17 @@ export function SystemFleet({ snapshots, width, height, options, isEditMode, onI
                 aria-hidden
               />
               <Stack gap={1} miw={0} flex={1}>
-                <Text size="sm" lh={1.15} fw={600} truncate>
+                <Text size="sm" lh={1.15} fw={600} truncate title={snapshot.displayName}>
                   {snapshot.displayName}
                 </Text>
                 {(!narrow || renderedRowHeight >= 60 || statusBelowName) && (
-                  <Text size="xs" lh={1.1} c="dimmed" truncate>
+                  <Text
+                    size="xs"
+                    lh={1.1}
+                    c="dimmed"
+                    lineClamp={!narrow && renderedRowHeight >= 48 ? 2 : 1}
+                    title={context}
+                  >
                     {statusBelowName ? status : context}
                   </Text>
                 )}
@@ -275,7 +299,7 @@ export function SystemFleet({ snapshots, width, height, options, isEditMode, onI
                 <Progress value={reading.percent} size={2} color={reading.color} aria-label={label} />
               )}
               {!narrow && renderedRowHeight >= 45 && reading?.context && (
-                <Text size="xs" c="dimmed" lh={1.1} truncate>
+                <Text size="xs" c="dimmed" lh={1.1} lineClamp={renderedRowHeight >= 48 ? 2 : 1} title={reading.context}>
                   {reading.context}
                 </Text>
               )}
@@ -301,8 +325,8 @@ export function SystemFleet({ snapshots, width, height, options, isEditMode, onI
               {narrow ? (
                 <Stack gap={3} justify="center" miw={0}>
                   {identity}
-                  {columns.length > 0 && (
-                    <SimpleGrid cols={columns.length} spacing={6}>
+                  {rowMetrics.length > 0 && (
+                    <SimpleGrid cols={rowMetrics.length} spacing={6}>
                       {cells}
                     </SimpleGrid>
                   )}
