@@ -14,7 +14,7 @@ import type { ISystemHealthMonitoringIntegration } from "../interfaces/health-mo
 import type { SystemHealthMonitoring } from "../types";
 
 export class GlancesIntegration extends Integration implements ISystemHealthMonitoringIntegration {
-  private readonly sessionStore: SessionStore<{ version: string }>;
+  private readonly sessionStore: SessionStore<{ version: string; sensorsSplit?: boolean; smartSplit?: boolean }>;
 
   constructor(integration: IntegrationInput) {
     super(integration);
@@ -35,11 +35,33 @@ export class GlancesIntegration extends Integration implements ISystemHealthMoni
 
     if (session == null) throw new Error("Session was unexpectitly null");
 
-    const [stats, cpuTemp, smart] = await Promise.all([
-      this.getAllStatsAsync(),
-      this.getCpuTempAsync(),
-      this.getSmartAsync(),
-    ]);
+    // A previously split-only peer can fetch its optional plugins while /all is in flight.
+    // Only remember the response shape, never the readings themselves.
+    let sensorsRequest: Promise<number | undefined> | undefined;
+    let smartRequest: Promise<SystemHealthMonitoring["smart"]> | undefined;
+    if (session.sensorsSplit) sensorsRequest = this.getCpuTempAsync();
+    if (session.smartSplit) smartRequest = this.getSmartAsync();
+
+    const stats = await this.getAllStatsAsync();
+    const sensors = sensorsSchema.safeParse(stats.sensors);
+    const smartDevices = smartSchema.safeParse(stats.smart);
+    const sensorsSplit = !sensors.success;
+    const smartSplit = !smartDevices.success;
+
+    if (sensors.success) sensorsRequest = Promise.resolve(parseGlancesCpuTempFromSensors(sensors.data));
+    else sensorsRequest ??= this.getCpuTempAsync();
+    if (smartDevices.success) smartRequest = Promise.resolve(smartDevices.data.flatMap(mapGlancesSmartDevice));
+    else smartRequest ??= this.getSmartAsync();
+
+    let sessionUpdate = Promise.resolve();
+    if (session.sensorsSplit !== sensorsSplit || session.smartSplit !== smartSplit) {
+      sessionUpdate = this.sessionStore.setAsync({
+        ...session,
+        sensorsSplit,
+        smartSplit,
+      });
+    }
+    const [cpuTemp, smart] = await Promise.all([sensorsRequest, smartRequest, sessionUpdate]);
 
     let network = null;
     if (stats.network.length > 0) {
@@ -161,6 +183,8 @@ export class GlancesIntegration extends Integration implements ISystemHealthMoni
 const regex = /^(?:(?<days>\d+) days?, )?(?<hours>\d+):(?<minutes>\d+):(?<seconds>\d+)$/m;
 
 const allSchema = z.object({
+  sensors: z.unknown().optional(),
+  smart: z.unknown().optional(),
   percpu: z
     .array(z.object({ cpu_number: z.number().int().min(0), total: z.number().min(0).max(100) }))
     .catch([])
