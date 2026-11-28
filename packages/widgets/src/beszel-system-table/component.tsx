@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useMemo } from "react";
+import { useCallback, useEffect, useEffectEvent, useMemo } from "react";
 import { Text } from "@mantine/core";
 
 import type { RouterOutputs } from "@homarr/api";
@@ -28,6 +28,7 @@ interface SourceQuery {
   error: unknown;
   isPending: boolean;
   fetchStatus: "fetching" | "idle" | "paused";
+  refetch: (options: { cancelRefetch: boolean }) => Promise<unknown>;
 }
 
 function combineTableSources(queries: SourceQuery[]) {
@@ -52,7 +53,7 @@ function combineTableSources(queries: SourceQuery[]) {
     else if (query.isPending) loading = true;
   }
 
-  return { results, loading, paused, error };
+  return { results, loading, paused, error, refetchSources: queries.map(({ refetch }) => refetch) };
 }
 
 export default function BeszelSystemTableWidget(props: WidgetComponentProps<"beszelSystemTable">) {
@@ -62,30 +63,24 @@ export default function BeszelSystemTableWidget(props: WidgetComponentProps<"bes
   const locale = useCurrentIntlLocale();
   const now = useWidgetNow()?.getTime();
   const demoReadOnly = useDemoReadOnly();
-  const utils = clientApi.useUtils();
   const integrationIds = useMemo(() => [...new Set(props.integrationIds)], [props.integrationIds]);
-  const { results, loading, paused, error } = clientApi.useQueries(
+  const { results, loading, paused, error, refetchSources } = clientApi.useQueries(
     (api) =>
       integrationIds.map((id) =>
         api.widget.beszel.getSystemTable({ integrationIds: [id] }, { refetchInterval: false }),
       ),
     { combine: combineTableSources },
   );
+  const refreshSources = useEffectEvent(() => {
+    if (document.visibilityState === "hidden") return;
+    for (const refetch of refetchSources) void refetch({ cancelRefetch: false });
+  });
   useEffect(() => {
     if (demoReadOnly || integrationIds.length === 0) return;
     // Keep independent results, but start each refresh together so the transport can batch them.
-    const poll = window.setInterval(() => {
-      if (document.visibilityState === "hidden") return;
-      for (const id of integrationIds) {
-        void utils.widget.beszel.getSystemTable.refetch(
-          { integrationIds: [id] },
-          { exact: true, type: "active" },
-          { cancelRefetch: false },
-        );
-      }
-    }, queryCacheDefaultRefetchIntervalMs);
+    const poll = window.setInterval(refreshSources, queryCacheDefaultRefetchIntervalMs);
     return () => window.clearInterval(poll);
-  }, [demoReadOnly, integrationIds, utils]);
+  }, [demoReadOnly, integrationIds.length]);
   const rows = useMemo(() => {
     const staleLabel = tHealth("staleShort");
     const tableRows = results.flatMap(({ result, refreshFailed }) => {
