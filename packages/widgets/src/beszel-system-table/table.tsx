@@ -18,6 +18,7 @@ import {
   Thermometer,
   Wifi,
 } from "lucide-react";
+import clsx from "clsx";
 
 import { clientApi } from "@homarr/api/client";
 import { useSession } from "@homarr/auth/client";
@@ -337,7 +338,7 @@ export function SystemInfoTable({
           let secondaryStatus = record.statusLabel;
           if (inlineStatus) secondaryStatus = record.statusDetail;
           const identity = (
-            <Group component="span" gap={8} wrap="nowrap" title={label} ps={4} style={{ overflow: "hidden" }}>
+            <Group component="span" gap={8} wrap="nowrap" title={label} className={classes.rowIdentity}>
               <Box
                 component="span"
                 w={7}
@@ -352,7 +353,15 @@ export function SystemInfoTable({
                     {record.name}
                   </Text>
                   {inlineStatus && record.statusLabel && (
-                    <Text component="span" size="xs" c="dimmed" miw={0} maw="55%" truncate>
+                    <Text
+                      component="span"
+                      size="xs"
+                      c="dimmed"
+                      miw={0}
+                      maw="55%"
+                      truncate
+                      className={classes.inlineStatus}
+                    >
                       {record.statusLabel}
                     </Text>
                   )}
@@ -375,6 +384,7 @@ export function SystemInfoTable({
             <UnstyledButton
               aria-label={label}
               maw="100%"
+              className={classes.rowNameButton}
               onClick={(event) => {
                 event.stopPropagation();
                 onRowClick(record);
@@ -715,7 +725,21 @@ export function SystemInfoTable({
   );
 
   const totalColumnWidth = settingsColumns.reduce((total, column) => total + column.width, 0);
+  // A short tile can use its full body width when only the metric header needs space for settings.
+  const compactColumns =
+    !isEditMode &&
+    !isAdvanced &&
+    panelHeight > 0 &&
+    panelHeight < 56 &&
+    panelWidth < 120 &&
+    settingsColumns.length === 2 &&
+    settingsColumns.every(({ accessor, width: columnWidth }) => {
+      const fittedWidth = (columnWidth / totalColumnWidth) * panelWidth;
+      const minimumReadableWidth = accessor === "name" ? 46 : 51;
+      return fittedWidth >= minimumReadableWidth;
+    });
   const preserveColumnWidths =
+    !compactColumns &&
     viewportWidth > 0 &&
     settingsColumns.some(({ accessor, width: columnWidth }) => {
       const fittedWidth = (columnWidth / totalColumnWidth) * viewportWidth;
@@ -724,11 +748,16 @@ export function SystemInfoTable({
     });
 
   const compact = !isEditMode && panelHeight < 160;
-  const corner = compact && panelWidth > 0 && panelWidth < 64;
+  const corner = compactColumns || (compact && panelWidth > 0 && panelWidth < 64);
   const rail = compact && !corner;
   let settingsClass: string | undefined;
   if (rail) settingsClass = classes.settingsRail;
-  if (corner) settingsClass = classes.settingsCorner;
+  if (corner) {
+    settingsClass = clsx(
+      classes.settingsCorner,
+      compactColumns && settingsColumns[1]?.accessor === "name" && classes.settingsCornerStart,
+    );
+  }
   const toolbarAction = !compact && leadingAction;
   const columnSettings = !isEditMode && (
     <ColumnSettings
@@ -761,16 +790,19 @@ export function SystemInfoTable({
       <Box ref={viewportRef} flex={1} mih={0} miw={0}>
         <HomarrDataTable
           isEditMode={isEditMode}
-          className={panelHeight > 0 && panelHeight < 80 ? classes.shortTable : undefined}
+          className={clsx(
+            panelHeight > 0 && panelHeight < 80 && classes.shortTable,
+            compactColumns && classes.compactColumns,
+          )}
           aria-label={t("name")}
           rowCursor="default"
-          cellPadding={`${size.cellPadding}px 8px`}
+          cellPadding={compactColumns ? "1px 4px" : `${size.cellPadding}px 8px`}
           fz={size.fontSize}
           records={sortedSystems}
           columns={tableColumns}
           preserveColumnWidths={preserveColumnWidths}
           scrollAreaProps={
-            preserveColumnWidths && !isEditMode
+            (preserveColumnWidths || compactColumns) && !isEditMode
               ? { viewportProps: { tabIndex: 0, role: "region", "aria-label": t("name") } }
               : undefined
           }
