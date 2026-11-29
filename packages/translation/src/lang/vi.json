@@ -812,6 +812,12 @@
           "label": "Sử dụng URL khác để ping",
           "description": "Hữu ích nếu Homarr có thể truy cập trực tiếp bằng tên máy chủ nội bộ hoặc mạng để tránh sử dụng băng thông của ISP"
         }
+      },
+      "dockerContainer": {
+        "label": "",
+        "description": "",
+        "placeholder": "",
+        "unavailable": ""
       }
     },
     "action": {
@@ -1956,6 +1962,7 @@
     "success": "Thành công",
     "beta": "Bản beta",
     "error": "Lỗi",
+    "loadError": "",
     "action": {
       "add": "Thêm",
       "apply": "Áp dụng",
@@ -2691,7 +2698,8 @@
           "start": "",
           "stop": ""
         },
-        "stopped": ""
+        "stopped": "",
+        "notFound": ""
       },
       "error": {
         "notFound": {

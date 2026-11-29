@@ -812,6 +812,12 @@
           "label": "crwdns2816:0crwdne2816:0",
           "description": "crwdns2818:0crwdne2818:0"
         }
+      },
+      "dockerContainer": {
+        "label": "crwdns13127:0crwdne13127:0",
+        "description": "crwdns13129:0crwdne13129:0",
+        "placeholder": "crwdns13131:0crwdne13131:0",
+        "unavailable": "crwdns13133:0crwdne13133:0"
       }
     },
     "action": {
@@ -1956,6 +1962,7 @@
     "success": "crwdns3622:0crwdne3622:0",
     "beta": "crwdns508:0crwdne508:0",
     "error": "crwdns510:0crwdne510:0",
+    "loadError": "crwdns13139:0crwdne13139:0",
     "action": {
       "add": "crwdns512:0crwdne512:0",
       "apply": "crwdns514:0crwdne514:0",
@@ -2672,7 +2679,7 @@
         },
         "dockerContainer": {
           "label": "crwdns12201:0crwdne12201:0",
-          "description": "crwdns12203:0crwdne12203:0",
+          "description": "crwdns13135:0crwdne13135:0",
           "placeholder": "crwdns12205:0crwdne12205:0",
           "disabled": "crwdns12207:0crwdne12207:0",
           "unavailable": "crwdns12209:0crwdne12209:0"
@@ -2691,7 +2698,8 @@
           "start": "crwdns12219:0crwdne12219:0",
           "stop": "crwdns12221:0crwdne12221:0"
         },
-        "stopped": "crwdns12223:0crwdne12223:0"
+        "stopped": "crwdns12223:0crwdne12223:0",
+        "notFound": "crwdns13137:0crwdne13137:0"
       },
       "error": {
         "notFound": {

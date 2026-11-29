@@ -812,6 +812,12 @@
           "label": "Eine andere URL für Ping verwenden",
           "description": "Nützlich, wenn Homarr direkt auf einen internen Hostnamen oder Netzwerk zugreifen kann, um die Bandbreitennutzung des ISP zu minimieren"
         }
+      },
+      "dockerContainer": {
+        "label": "",
+        "description": "",
+        "placeholder": "",
+        "unavailable": ""
       }
     },
     "action": {
@@ -1956,6 +1962,7 @@
     "success": "Erfolgreich",
     "beta": "Beta",
     "error": "Fehler",
+    "loadError": "",
     "action": {
       "add": "Hinzufügen",
       "apply": "Übernehmen",
@@ -2691,7 +2698,8 @@
           "start": "",
           "stop": ""
         },
-        "stopped": ""
+        "stopped": "",
+        "notFound": ""
       },
       "error": {
         "notFound": {

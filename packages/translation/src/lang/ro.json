@@ -812,6 +812,12 @@
           "label": "Folosiți un URL diferit pentru ping-uri",
           "description": "Util dacă Homarr poate accesa direct folosind un nume de gazdă intern sau o rețea pentru a evita utilizarea lățimii de bandă a ISP"
         }
+      },
+      "dockerContainer": {
+        "label": "",
+        "description": "",
+        "placeholder": "",
+        "unavailable": ""
       }
     },
     "action": {
@@ -1956,6 +1962,7 @@
     "success": "Succes",
     "beta": "",
     "error": "Eroare",
+    "loadError": "",
     "action": {
       "add": "Adaugă",
       "apply": "Aplică",
@@ -2691,7 +2698,8 @@
           "start": "",
           "stop": ""
         },
-        "stopped": ""
+        "stopped": "",
+        "notFound": ""
       },
       "error": {
         "notFound": {

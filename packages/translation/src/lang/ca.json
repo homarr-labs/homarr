@@ -812,6 +812,12 @@
           "label": "Utilitza una URL diferent per al ping",
           "description": "Útil si Homarr pot accedir directament utilitzant un nom d'amfitrió intern o xarxa per evitar l'ús d'ample de banda del ISP"
         }
+      },
+      "dockerContainer": {
+        "label": "",
+        "description": "",
+        "placeholder": "",
+        "unavailable": ""
       }
     },
     "action": {
@@ -1956,6 +1962,7 @@
     "success": "Correcte",
     "beta": "Beta",
     "error": "Error",
+    "loadError": "",
     "action": {
       "add": "Afegeix",
       "apply": "Aplica",
@@ -2691,7 +2698,8 @@
           "start": "",
           "stop": ""
         },
-        "stopped": ""
+        "stopped": "",
+        "notFound": ""
       },
       "error": {
         "notFound": {

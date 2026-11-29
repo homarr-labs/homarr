@@ -812,6 +812,12 @@
           "label": "Використовуйте іншу URL-адресу для ping",
           "description": "Корисно, якщо Homarr може отримати прямий доступ за допомогою внутрішньої назви хоста або мережі, щоб уникнути використання пропускної здатності провайдера"
         }
+      },
+      "dockerContainer": {
+        "label": "",
+        "description": "",
+        "placeholder": "",
+        "unavailable": ""
       }
     },
     "action": {
@@ -1956,6 +1962,7 @@
     "success": "Успішно",
     "beta": "Бета-версія",
     "error": "Помилка",
+    "loadError": "",
     "action": {
       "add": "Додати",
       "apply": "Застосувати",
@@ -2691,7 +2698,8 @@
           "start": "",
           "stop": ""
         },
-        "stopped": ""
+        "stopped": "",
+        "notFound": ""
       },
       "error": {
         "notFound": {
