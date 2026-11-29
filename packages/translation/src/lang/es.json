@@ -812,6 +812,12 @@
           "label": "Usar URL diferente para ping",
           "description": "Útil si Homarr puede acceder directamente utilizando un nombre de host o de red interno para evitar el uso de ancho de banda del ISP"
         }
+      },
+      "dockerContainer": {
+        "label": "",
+        "description": "",
+        "placeholder": "",
+        "unavailable": ""
       }
     },
     "action": {
@@ -1956,6 +1962,7 @@
     "success": "Éxito",
     "beta": "Beta",
     "error": "Error",
+    "loadError": "",
     "action": {
       "add": "Añadir",
       "apply": "Aplicar",
@@ -2691,7 +2698,8 @@
           "start": "",
           "stop": ""
         },
-        "stopped": ""
+        "stopped": "",
+        "notFound": ""
       },
       "error": {
         "notFound": {

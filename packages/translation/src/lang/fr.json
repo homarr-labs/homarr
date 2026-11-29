@@ -812,6 +812,12 @@
           "label": "Utiliser une URL différente pour le ping",
           "description": "Utile si Homarr peut accéder directement à l'aide d'un nom d'hôte ou d'un réseau internes pour éviter l'utilisation de bande passante du FAI"
         }
+      },
+      "dockerContainer": {
+        "label": "",
+        "description": "",
+        "placeholder": "",
+        "unavailable": ""
       }
     },
     "action": {
@@ -1956,6 +1962,7 @@
     "success": "Succès",
     "beta": "Bêta",
     "error": "Erreur",
+    "loadError": "",
     "action": {
       "add": "Ajouter",
       "apply": "Appliquer",
@@ -2691,7 +2698,8 @@
           "start": "",
           "stop": ""
         },
-        "stopped": ""
+        "stopped": "",
+        "notFound": ""
       },
       "error": {
         "notFound": {

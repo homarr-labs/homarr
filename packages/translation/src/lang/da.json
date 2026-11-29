@@ -812,6 +812,12 @@
           "label": "Brug anden URL til ping",
           "description": "Nyttigt, hvis Homarr kan få direkte adgang ved hjælp af et internt værtsnavn eller netværk for at undgå båndbredde brug af ISP"
         }
+      },
+      "dockerContainer": {
+        "label": "",
+        "description": "",
+        "placeholder": "",
+        "unavailable": ""
       }
     },
     "action": {
@@ -1956,6 +1962,7 @@
     "success": "Lykkedes",
     "beta": "Beta",
     "error": "Fejl",
+    "loadError": "",
     "action": {
       "add": "Tilføj",
       "apply": "Anvend",
@@ -2691,7 +2698,8 @@
           "start": "",
           "stop": ""
         },
-        "stopped": ""
+        "stopped": "",
+        "notFound": ""
       },
       "error": {
         "notFound": {

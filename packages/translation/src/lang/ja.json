@@ -812,6 +812,12 @@
           "label": "ping に 別の URL を使用する",
           "description": "Homarr が内部ホスト名やネットワークを使って ISP の帯域幅使用を避けるために直接アクセスできる場合に便利です"
         }
+      },
+      "dockerContainer": {
+        "label": "",
+        "description": "",
+        "placeholder": "",
+        "unavailable": ""
       }
     },
     "action": {
@@ -1956,6 +1962,7 @@
     "success": "成功",
     "beta": "Beta",
     "error": "エラー",
+    "loadError": "",
     "action": {
       "add": "追加",
       "apply": "適用",
@@ -2691,7 +2698,8 @@
           "start": "",
           "stop": ""
         },
-        "stopped": ""
+        "stopped": "",
+        "notFound": ""
       },
       "error": {
         "notFound": {

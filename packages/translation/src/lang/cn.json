@@ -812,6 +812,12 @@
           "label": "为ping使用不同的 URL",
           "description": "Homarr 可以使用内部主机名或网络直接访问以避免ISP的带宽使用"
         }
+      },
+      "dockerContainer": {
+        "label": "Docker 容器",
+        "description": "",
+        "placeholder": "",
+        "unavailable": ""
       }
     },
     "action": {
@@ -1956,6 +1962,7 @@
     "success": "成功",
     "beta": "测试版",
     "error": "错误",
+    "loadError": "",
     "action": {
       "add": "添加",
       "apply": "应用",
@@ -2691,7 +2698,8 @@
           "start": "",
           "stop": ""
         },
-        "stopped": ""
+        "stopped": "",
+        "notFound": ""
       },
       "error": {
         "notFound": {

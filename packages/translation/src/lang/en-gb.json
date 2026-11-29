@@ -812,6 +812,12 @@
           "label": "Use a different URL for pings",
           "description": "Useful if it is possible to connect to an internal IP to avoid using up ISP bandwidth"
         }
+      },
+      "dockerContainer": {
+        "label": "",
+        "description": "",
+        "placeholder": "",
+        "unavailable": ""
       }
     },
     "action": {
@@ -1956,6 +1962,7 @@
     "success": "Success",
     "beta": "Beta",
     "error": "Alpha",
+    "loadError": "",
     "action": {
       "add": "Add",
       "apply": "Apply",
@@ -2691,7 +2698,8 @@
           "start": "",
           "stop": ""
         },
-        "stopped": ""
+        "stopped": "",
+        "notFound": ""
       },
       "error": {
         "notFound": {

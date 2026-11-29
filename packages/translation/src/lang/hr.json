@@ -812,6 +812,12 @@
           "label": "Koristi drugi URL za ping",
           "description": "Korisno ako Homarr može izravno pristupiti putem internog naziva hosta ili mreže kako bi se izbjegla potrošnja propusnosti davatelja internetskih usluga"
         }
+      },
+      "dockerContainer": {
+        "label": "",
+        "description": "",
+        "placeholder": "",
+        "unavailable": ""
       }
     },
     "action": {
@@ -1956,6 +1962,7 @@
     "success": "Uspjeh",
     "beta": "Beta",
     "error": "Pogreška",
+    "loadError": "",
     "action": {
       "add": "Dodaj",
       "apply": "Primijeni",
@@ -2691,7 +2698,8 @@
           "start": "",
           "stop": ""
         },
-        "stopped": ""
+        "stopped": "",
+        "notFound": ""
       },
       "error": {
         "notFound": {

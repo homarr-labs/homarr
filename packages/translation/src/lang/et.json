@@ -812,6 +812,12 @@
           "label": "Kasuta pingi jaoks teist URL-i",
           "description": "Kasulik, kui Homarr pääseb ribalaiuse säästmiseks otse ligi sisemise hostinime või võrgu kaudu"
         }
+      },
+      "dockerContainer": {
+        "label": "",
+        "description": "",
+        "placeholder": "",
+        "unavailable": ""
       }
     },
     "action": {
@@ -1956,6 +1962,7 @@
     "success": "Õnnestus",
     "beta": "Beeta",
     "error": "Viga",
+    "loadError": "",
     "action": {
       "add": "Lisa",
       "apply": "Rakenda",
@@ -2691,7 +2698,8 @@
           "start": "",
           "stop": ""
         },
-        "stopped": ""
+        "stopped": "",
+        "notFound": ""
       },
       "error": {
         "notFound": {

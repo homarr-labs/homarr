@@ -812,6 +812,12 @@
           "label": "Izmantot citu URL ping pārbaudei",
           "description": "Noderīgi, ja Homarr var piekļūt tieši, izmantojot iekšēju resursdatora nosaukumu vai tīklu, lai izvairītos no interneta pakalpojumu sniedzēja joslas platuma izmantošanas"
         }
+      },
+      "dockerContainer": {
+        "label": "",
+        "description": "",
+        "placeholder": "",
+        "unavailable": ""
       }
     },
     "action": {
@@ -1956,6 +1962,7 @@
     "success": "Veiksmīgi",
     "beta": "Beta",
     "error": "Kļūda",
+    "loadError": "",
     "action": {
       "add": "Pievienot",
       "apply": "Lietot",
@@ -2691,7 +2698,8 @@
           "start": "",
           "stop": ""
         },
-        "stopped": ""
+        "stopped": "",
+        "notFound": ""
       },
       "error": {
         "notFound": {
