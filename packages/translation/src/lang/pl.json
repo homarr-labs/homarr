@@ -812,6 +812,12 @@
           "label": "Użyj innego adresu URL do pingu",
           "description": "Przydatne, jeśli do Homarr'a można uzyskać bezpośredni dostępny za pomocą wewnętrznej nazwy hosta lub sieci, aby uniknąć wykorzystania przepustowości łącza"
         }
+      },
+      "dockerContainer": {
+        "label": "Kontener Docker",
+        "description": "",
+        "placeholder": "",
+        "unavailable": ""
       }
     },
     "action": {
@@ -1956,6 +1962,7 @@
     "success": "Sukces",
     "beta": "Wersja beta",
     "error": "Błąd",
+    "loadError": "",
     "action": {
       "add": "Dodaj",
       "apply": "Zastosuj",
@@ -2672,7 +2679,7 @@
         },
         "dockerContainer": {
           "label": "Kontener Docker",
-          "description": "Dodaje do kafelka przycisk umożliwiający uruchomienie zatrzymanego kontenera lub zatrzymanie działającego kontenera. Przycisk jest widoczny tylko dla administratorów.",
+          "description": "",
           "placeholder": "Wybierz kontener",
           "disabled": "Ustaw ENABLE_DOCKER, aby móc wybrać kontener.",
           "unavailable": "Nie udało się załadować kontenerów Docker."
@@ -2691,7 +2698,8 @@
           "start": "Uruchamianie kontenera...",
           "stop": "Zatrzymywanie kontenera..."
         },
-        "stopped": "Kontener jest zatrzymany"
+        "stopped": "Kontener jest zatrzymany",
+        "notFound": ""
       },
       "error": {
         "notFound": {

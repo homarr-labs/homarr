@@ -812,6 +812,12 @@
           "label": "Käytä erillistä ping-osoitetta",
           "description": "Vähentää Internet-yhteyden kuormitusta, jos Homarr voi käyttää paikallista isäntänimeä tai lähiverkkoa"
         }
+      },
+      "dockerContainer": {
+        "label": "",
+        "description": "",
+        "placeholder": "",
+        "unavailable": ""
       }
     },
     "action": {
@@ -1956,6 +1962,7 @@
     "success": "",
     "beta": "",
     "error": "",
+    "loadError": "",
     "action": {
       "add": "Lisää",
       "apply": "",
@@ -2691,7 +2698,8 @@
           "start": "",
           "stop": ""
         },
-        "stopped": ""
+        "stopped": "",
+        "notFound": ""
       },
       "error": {
         "notFound": {

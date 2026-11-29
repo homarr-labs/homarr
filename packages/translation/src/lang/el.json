@@ -812,6 +812,12 @@
           "label": "Χρήση διαφορετικής URL για ping",
           "description": "Χρήσιμο αν το Homarr μπορεί να έχει άμεση πρόσβαση μέσω εσωτερικού ονόματος κεντρικού υπολογιστή ή δικτύου, ώστε να αποφεύγεται η χρήση του εύρους ζώνης του παρόχου Internet"
         }
+      },
+      "dockerContainer": {
+        "label": "",
+        "description": "",
+        "placeholder": "",
+        "unavailable": ""
       }
     },
     "action": {
@@ -1956,6 +1962,7 @@
     "success": "Επιτυχία",
     "beta": "Beta",
     "error": "Σφάλμα",
+    "loadError": "",
     "action": {
       "add": "Προσθήκη",
       "apply": "Εφαρμογή",
@@ -2691,7 +2698,8 @@
           "start": "",
           "stop": ""
         },
-        "stopped": ""
+        "stopped": "",
+        "notFound": ""
       },
       "error": {
         "notFound": {

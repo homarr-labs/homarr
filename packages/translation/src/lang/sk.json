@@ -812,6 +812,12 @@
           "label": "Na ping použite inú adresu URL",
           "description": "Užitočné, ak môže Homarr priamo pristupovať pomocou interného názvu hostiteľa alebo siete, aby sa zabránilo využívaniu šírky pásma ISP"
         }
+      },
+      "dockerContainer": {
+        "label": "",
+        "description": "",
+        "placeholder": "",
+        "unavailable": ""
       }
     },
     "action": {
@@ -1956,6 +1962,7 @@
     "success": "",
     "beta": "Beta",
     "error": "Chyba",
+    "loadError": "",
     "action": {
       "add": "Pridať",
       "apply": "Použiť",
@@ -2691,7 +2698,8 @@
           "start": "",
           "stop": ""
         },
-        "stopped": ""
+        "stopped": "",
+        "notFound": ""
       },
       "error": {
         "notFound": {

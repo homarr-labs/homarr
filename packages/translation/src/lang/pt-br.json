@@ -812,6 +812,12 @@
           "label": "Use uma URL diferente para o ping",
           "description": "Útil se o Homarr puder acessar diretamente usando um hostname interno ou rede para evitar uso de largura de banda do provedor"
         }
+      },
+      "dockerContainer": {
+        "label": "",
+        "description": "",
+        "placeholder": "",
+        "unavailable": ""
       }
     },
     "action": {
@@ -1956,6 +1962,7 @@
     "success": "Sucesso",
     "beta": "Beta",
     "error": "Erro",
+    "loadError": "",
     "action": {
       "add": "Adicionar",
       "apply": "Aplicar",
@@ -2691,7 +2698,8 @@
           "start": "",
           "stop": ""
         },
-        "stopped": ""
+        "stopped": "",
+        "notFound": ""
       },
       "error": {
         "notFound": {

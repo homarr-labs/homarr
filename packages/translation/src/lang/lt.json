@@ -812,6 +812,12 @@
           "label": "Naudoti kitą URL būsenai tikrinti",
           "description": "Naudinga, jei „Homarr“ gali tiesiogiai pasiekti naudojant vidinį pagrindinio kompiuterio vardą ar tinklą, kad būtų išvengta interneto paslaugų teikėjo pralaidumo naudojimo"
         }
+      },
+      "dockerContainer": {
+        "label": "",
+        "description": "",
+        "placeholder": "",
+        "unavailable": ""
       }
     },
     "action": {
@@ -1956,6 +1962,7 @@
     "success": "Sėkmingai",
     "beta": "Beta",
     "error": "Klaida",
+    "loadError": "",
     "action": {
       "add": "Pridėti",
       "apply": "Taikyti",
@@ -2691,7 +2698,8 @@
           "start": "",
           "stop": ""
         },
-        "stopped": ""
+        "stopped": "",
+        "notFound": ""
       },
       "error": {
         "notFound": {

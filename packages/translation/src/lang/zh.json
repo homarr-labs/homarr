@@ -812,6 +812,12 @@
           "label": "使用不同的 URL 進行 Ping",
           "description": "如果 Homarr 能夠直接透過內部主機名稱或網路存取，則可避免消耗 ISP 的頻寬，這將會很有幫助"
         }
+      },
+      "dockerContainer": {
+        "label": "",
+        "description": "",
+        "placeholder": "",
+        "unavailable": ""
       }
     },
     "action": {
@@ -1956,6 +1962,7 @@
     "success": "成功",
     "beta": "測試版",
     "error": "錯誤",
+    "loadError": "",
     "action": {
       "add": "新增",
       "apply": "應用",
@@ -2691,7 +2698,8 @@
           "start": "",
           "stop": ""
         },
-        "stopped": ""
+        "stopped": "",
+        "notFound": ""
       },
       "error": {
         "notFound": {
