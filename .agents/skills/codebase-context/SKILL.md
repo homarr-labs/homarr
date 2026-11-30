@@ -1,40 +1,13 @@
 ---
 name: codebase-context
-description: Navigate Homarr's monorepo architecture and reuse shared packages. Use when locating code, choosing a package boundary, understanding runtime services, tRPC, databases, widgets, integrations, cron jobs, Custom Widgets, Workshop, or checking @homarr/common before creating a utility.
+description: Trace behavior across Homarr packages or runtimes, choose the owning package, and find existing shared APIs before adding helpers.
 ---
 
 # Homarr Codebase Context
 
-Orient from the current checkout before editing. Treat package manifests, exports, and source as authoritative when they differ from this snapshot.
+1. Start at the affected entry point. Trace its actual callers and the package that owns the behavior. Check the nearest `package.json`, public exports, and sibling implementations in the current checkout.
+2. Before adding a helper, use the [common API guide](references/common.md) to locate existing utilities and choose the correct runtime entry point. Reuse the public export across package boundaries.
+3. When work crosses packages or runtimes, use the [architecture reference](references/architecture.md) to find the owning layer and its constraints. For board code, check client module loading, hydration, and both editor and view paths. For integration work, follow the Statistics baseline in [AGENTS.md](../../../AGENTS.md).
+4. Before handing off, verify the caller set, affected runtime, and any generated outputs implied by the change. Use the [review checks](../../../docs/agents/review-checks.md) for changed contracts and alternate paths.
 
-## Workflow
-
-1. Confirm the branch and inspect the nearest `package.json`, existing sibling modules, and package exports.
-2. Search `@homarr/common` before creating a general-purpose helper. Read [references/common.md](references/common.md) for every public entrypoint and export.
-3. Read [references/architecture.md](references/architecture.md) when the task crosses packages, runtimes, routing, data, widgets, integrations, cron jobs, Custom Widgets, or Workshop.
-4. Keep the change in the deepest package that owns the behavior. Reuse public entrypoints rather than deep-importing implementation files.
-5. Re-run targeted searches before documenting counts, consumers, or dependency edges; these change faster than the architectural seams.
-
-## Current toolchain
-
-- Use the Node and Bun versions pinned in `mise.toml` for local work. The workspace package manager is pinned in `package.json`.
-- Use Bun workspaces with Turborepo and a shared hoisted install. Workspace packages use the `@homarr/` scope and catalog-managed dependencies.
-- Use Next.js App Router, TypeScript, tRPC, Drizzle, Mantine v9, Tabler icons, Jotai, TanStack Query, next-intl, Vitest, and Playwright.
-- Use oxlint and oxfmt. Mantine is the application UI system; Tailwind is limited to the docs app.
-- `bun run dev` starts only `@homarr/nextjs`. Start a standalone runtime explicitly when the task needs it.
-
-## High-value seams
-
-- Server/RSC tRPC: `@homarr/api/server`
-- Client tRPC hooks: `@homarr/api/client`
-- Main router: `packages/api/src/root.ts`
-- MCP eager router: `packages/api/src/mcp.ts`
-- Database schemas: `packages/db/schema/{sqlite,postgresql}.ts`
-- Widget registry: `packages/widgets/src/registry.ts`
-- Widget loading manifest: `packages/widgets/src/manifest.ts`
-- Integration definitions: `packages/definitions/src/integration.ts`
-- Integration factory: `packages/integrations/src/base/creator.ts`
-- Cron jobs: `packages/cron-jobs/src/jobs/`
-- App routes: `apps/nextjs/src/app/[locale]/`
-
-Invoke `documentation-sync` only when users need new or corrected information to set up, use, or troubleshoot Homarr; follow the Documentation Sync criteria in `AGENTS.md`. When exposing tRPC through MCP, invoke `mcp-integration`.
+Use the checkout's `mise.toml` and `package.json` for local tool versions. Read the production entrypoint and Dockerfile when the distinction between the host toolchain and container runtime matters. For local setup and isolated reproductions, follow [the development guide](../../../docs/agents/local-development.md).

@@ -27,8 +27,10 @@ Import only from an exported package entrypoint. Do not deep-import `@homarr/com
 | `@homarr/common`        | `index.ts` -> `src/index.ts` | Shared root; includes React hooks and some Next/Mantine-aware helpers               |
 | `@homarr/common/types`  | `src/types.ts`               | Type-only utilities                                                                 |
 | `@homarr/common/server` | `src/server.ts`              | Node/server-only security, encryption, request, error, and bounded-response helpers |
+| `@homarr/common/encryption` | `src/encryption.ts`     | Narrow server-side encryption and keyed fingerprint helpers                          |
 | `@homarr/common/client` | `src/client.ts`              | Client-facing Next server action export                                             |
 | `@homarr/common/env`    | `env.ts`                     | Validated package environment                                                       |
+| `@homarr/common/env-client` | `env-client.ts`         | Client-safe `NODE_ENV`                                                             |
 
 ## Root exports
 
@@ -48,9 +50,10 @@ Import only from an exported package entrypoint. Do not deep-import `@homarr/com
 | Theme             | `getMantineColor`                                                                                                                                    | Resolve a Mantine color and shade                                      |
 | Functions         | `isFunction`                                                                                                                                         | Unknown-value function guard                                           |
 | Grid              | `GridAlgorithmItem`, `generateResponsiveGridFor`                                                                                                     | Responsive nested-section grid placement                               |
+| Layout resize     | `getLayoutResizeSource`, `serializeLayoutResizeSource`                                                                                               | Parse and serialize board resize sources                               |
 | IDs               | `createId`                                                                                                                                           | CUID2 ID creation                                                      |
 
-The root deliberately does not re-export `types`, `server`, `client`, or `env`; use their named entrypoints.
+Use the named entrypoints for the types, environment, and server helpers listed above.
 
 ## Types exports
 
@@ -70,7 +73,7 @@ The root deliberately does not re-export `types`, `server`, `client`, or `env`; 
 
 - Security: `generateSecureRandomToken`.
 - Encryption: `encryptSecret`, `decryptSecret`, `decryptSecretWithKey`, `createKeyedFingerprint`, `verifyKeyedFingerprint`.
-- Requests: `userAgent`, `DeviceType`, `ipAddressFromHeaders`.
+- Requests: `userAgent`, `DeviceType`, `ipAddressFromHeaders`, `resolveRequestIdentity`, `RequestIdentity`.
 - Bounded bodies: `readBoundedJsonResponseAsync`.
 - Parse errors: `ParseError`, `ParseErrorHandler`, `ZodParseErrorHandler`, `JsonParseErrorHandler`.
 - HTTP handlers: `HttpErrorHandler`, `FetchHttpErrorHandler`, `matchErrorCode`, `OFetchHttpErrorHandler`, `AxiosHttpErrorHandler`, `TsdavHttpErrorHandler`, `OctokitHttpErrorHandler`.
