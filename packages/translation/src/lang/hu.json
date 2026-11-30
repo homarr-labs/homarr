@@ -812,6 +812,12 @@
           "label": "Más URL használata a ping-hez",
           "description": "Hasznos, ha a Homarr közvetlenül, egy belső hosztnév vagy hálózaton keresztül fér hozzá, hogy elkerülje az internetszolgáltató által használt sávszélesség terhelését"
         }
+      },
+      "dockerContainer": {
+        "label": "",
+        "description": "",
+        "placeholder": "",
+        "unavailable": ""
       }
     },
     "action": {
@@ -1956,6 +1962,7 @@
     "success": "Siker",
     "beta": "Béta",
     "error": "Hiba",
+    "loadError": "",
     "action": {
       "add": "Hozzáadás",
       "apply": "Alkalmaz",
@@ -2691,7 +2698,8 @@
           "start": "",
           "stop": ""
         },
-        "stopped": ""
+        "stopped": "",
+        "notFound": ""
       },
       "error": {
         "notFound": {

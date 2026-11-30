@@ -812,6 +812,12 @@
           "label": "Uporabi drug URL za preverjanje dosegljivosti",
           "description": "Uporabno, če lahko Homarr neposredno dostopa do notranjega gostiteljskega imena ali omrežja, da se izogne porabi pasovne širine ponudnika internetnih storitev"
         }
+      },
+      "dockerContainer": {
+        "label": "",
+        "description": "",
+        "placeholder": "",
+        "unavailable": ""
       }
     },
     "action": {
@@ -1956,6 +1962,7 @@
     "success": "Uspeh",
     "beta": "Preizkusna",
     "error": "Napaka",
+    "loadError": "",
     "action": {
       "add": "Dodaj",
       "apply": "Uporabi",
@@ -2691,7 +2698,8 @@
           "start": "",
           "stop": ""
         },
-        "stopped": ""
+        "stopped": "",
+        "notFound": ""
       },
       "error": {
         "notFound": {

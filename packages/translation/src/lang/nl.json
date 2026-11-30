@@ -812,6 +812,12 @@
           "label": "Gebruik andere URL voor ping",
           "description": "Handig als Homarr direct toegang kan krijgen via een interne hostnaam of netwerk om bandbreedtegebruik van ISP te vermijden"
         }
+      },
+      "dockerContainer": {
+        "label": "",
+        "description": "",
+        "placeholder": "",
+        "unavailable": ""
       }
     },
     "action": {
@@ -1956,6 +1962,7 @@
     "success": "Succes",
     "beta": "Beta",
     "error": "Fout",
+    "loadError": "",
     "action": {
       "add": "Toevoegen",
       "apply": "Toepassen",
@@ -2691,7 +2698,8 @@
           "start": "",
           "stop": ""
         },
-        "stopped": ""
+        "stopped": "",
+        "notFound": ""
       },
       "error": {
         "notFound": {

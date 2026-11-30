@@ -1,3 +1,40 @@
+<!-- Release notes generated using configuration in .github/release.yml at d73a8b95a0f568e1799fa9d2994f50377a5ddf6f -->
+
+## What's Changed
+### New
+* fix(app-widget): reveal Docker controls on hover and show container state by @ajnart in https://github.com/homarr-labs/homarr/pull/7498
+### Fixed
+* fix(assistant): restore readable widget message text by @ajnart in https://github.com/homarr-labs/homarr/pull/7672
+* fix(boards): restore visibility control for private starter boards by @ajnart in https://github.com/homarr-labs/homarr/pull/7659
+* fix(nginx): avoid stale proxy temp buckets after upgrades by @ajnart in https://github.com/homarr-labs/homarr/pull/7635
+* fix(board): recover when the home board is unavailable by @ajnart in https://github.com/homarr-labs/homarr/pull/7472
+### Other changes
+* perf(boards): prioritize active widgets and defer editor loading by @ajnart in https://github.com/homarr-labs/homarr/pull/7653
+* fix(custom-widgets): keep source setup visible while editing invalid URLs by @xfdzcoder in https://github.com/homarr-labs/homarr/pull/7658
+* feat(integrations): add Youtarr integration for the stats widget by @dialmaster in https://github.com/homarr-labs/homarr/pull/7665
+* feat(users): show SSO sign-in details on the user page by @BharathLakkoju in https://github.com/homarr-labs/homarr/pull/7420
+* fix(board): show a tooltip on the add content button by @ajnart in https://github.com/homarr-labs/homarr/pull/7712
+* fix(releases): remember Docker import sections and center the dialog by @ajnart in https://github.com/homarr-labs/homarr/pull/7713
+* fix(sonarr): show the episode overview in calendar details by @ajnart in https://github.com/homarr-labs/homarr/pull/7711
+* fix(board): keep item actions closed during phone touch drags by @ajnart in https://github.com/homarr-labs/homarr/pull/7714
+* fix(board): fit container edit buttons on phones by @ajnart in https://github.com/homarr-labs/homarr/pull/7715
+* fix(board): keep the setup checklist clear of phone edit controls by @ajnart in https://github.com/homarr-labs/homarr/pull/7716
+* fix(widgets): improve Open-Meteo timeout handling and logging by @ajnart in https://github.com/homarr-labs/homarr/pull/7677
+* fix(assistant): explain shared credits in stream errors by @ajnart in https://github.com/homarr-labs/homarr/pull/7699
+* fix(renovate): keep the catalog compiler API on TypeScript 6 by @ajnart in https://github.com/homarr-labs/homarr/pull/7700
+* refactor(boards): move grid engine to @homarr/boards/grid by @spkesDE in https://github.com/homarr-labs/homarr/pull/7682
+* perf: reduce management and widget preview startup JavaScript by @ajnart in https://github.com/homarr-labs/homarr/pull/7701
+* feat(integrations): add pfSense integration by @grregis in https://github.com/homarr-labs/homarr/pull/7621
+* fix(plex): build correct Plex Web links for hosted and self-hosted URLs by @manuel-rw in https://github.com/homarr-labs/homarr/pull/7669
+* perf(board): ship less JavaScript on board page load by @ajnart in https://github.com/homarr-labs/homarr/pull/7673
+
+## New Contributors
+* @dialmaster made their first contribution in https://github.com/homarr-labs/homarr/pull/7665
+* @BharathLakkoju made their first contribution in https://github.com/homarr-labs/homarr/pull/7420
+* @grregis made their first contribution in https://github.com/homarr-labs/homarr/pull/7621
+
+**Full Changelog**: https://github.com/homarr-labs/homarr/compare/v2.14.0...v2.15.0
+
 <!-- Release notes generated using configuration in .github/release.yml at 3b75f5832ebe3873516546343200dd97cbe61aea -->
 
 ## What's Changed
