@@ -6,8 +6,9 @@ Use a source dev server to reproduce the issue and iterate. Use the published PR
 
 - Use the Node and Bun versions in [`mise.toml`](../../mise.toml). With mise, run `mise exec -- bun install --frozen-lockfile` from the worktree. Install in each checkout so workspace links resolve to that checkout's source.
 - Create `.env` from [`.env.example`](../../.env.example) if it is absent. Preserve existing values. Generate local secrets without printing them in chat or logs.
-- For a SQLite repro, create a writable directory and set `DB_URL` to an absolute path in it. The migration and app can run from different working directories. Use the same URL for both. Run `bun run db:migration:sqlite:run` to apply migrations and seed the database. Use `bun run db:seed` for explicit reseeding. If a native SQLite module fails to load, check the pinned Node version and the checkout's native dependencies.
-- For a writable demo fixture, use `DEMO_MODE=true` and `DEMO_READ_ONLY=false`. Enable `UNSAFE_ENABLE_MOCK_INTEGRATION=true` only in a local fixture that needs mock integrations.
+- For a SQLite repro, create a writable directory and set `DB_URL` to an absolute path in it. Use the same URL for the app and migration because they can run from different working directories.
+- For a writable demo fixture, set `DEMO_MODE=true` and `DEMO_READ_ONLY=false` in the local `.env` before migrating. Enable `UNSAFE_ENABLE_MOCK_INTEGRATION=true` only in a local fixture that needs mock integrations.
+- Run `bun run db:migration:sqlite:run` to apply migrations and seed the database. The seed reads `DEMO_MODE` at this step. If the database was initialized before enabling demo mode, run `bun run db:seed` with demo mode enabled. For native SQLite load failures, check the pinned Node version and the checkout's native dependencies.
 
 ## Isolate concurrent reproductions
 
@@ -32,8 +33,10 @@ agent-browser snapshot -i
 
 Use the allocated local URL. On the unchanged base, navigate to the reported state and capture `agent-browser screenshot "$evidence_dir/before.png"`. Repeat on the PR head and capture `after.png`. Use fresh snapshots after interaction or navigation. Match the route, account permissions, fixture data, theme, viewport, and settings. For keyboard and touch changes, exercise the affected input mode. Show the open menu or tooltip, the result after save and reload, or the relevant timing states as applicable. Use a short recording when a screenshot cannot show the transition.
 
-For a new integration, reach the configured Statistics widget through the normal add flow. Capture the available metrics and actual values from a safe fixture or test service. Describe which backend behavior the fixture establishes.
+For a new integration, capture the base picker showing that the integration is unavailable. On the head, add the saved integration and reach the Statistics widget through its normal selection flow. Capture the available metrics and actual values from a safe fixture or test service. Label the base and head states in the table and describe what the fixture verifies.
 
-Inspect both captures before attaching them to the PR. Close the named browser session with `agent-browser close`.
+Inspect both captures before uploading. Check the installed `gh` command's help for `--attach` support. Use [PR create](https://cli.github.com/manual/gh_pr_create) or [PR edit](https://cli.github.com/manual/gh_pr_edit) with `--attach` and the body references. A [PR comment](https://cli.github.com/manual/gh_pr_comment) upload rewrites only the comment. To use those assets in the table, paste the resulting URLs into the PR body and verify the published result.
+
+Close the named browser session with `agent-browser close`.
 
 Stop the processes and Redis container you started. Keep the fixture and evidence when a follow-up needs to reproduce the same state.

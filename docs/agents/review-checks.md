@@ -1,6 +1,6 @@
 # Review checks from closed PRs
 
-Before handoff, check the parts of the change that cross these boundaries. Confirm a review finding against the changed code, the actual call path, and the existing contract. Use focused evidence under the [testing policy](../../AGENTS.md#testing).
+Before editing, use the applicable sections to identify alternate entry points, saved state, and failure paths. Before handoff, verify those paths against the current code and the accepted behavior. Treat review comments as leads and use focused evidence under the [testing policy](../../AGENTS.md#testing).
 
 ## Editing, navigation, and input
 

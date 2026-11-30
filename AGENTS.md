@@ -6,6 +6,7 @@
 - Use the vocabulary in [GLOSSARY.md](GLOSSARY.md) and check [architecture decisions](docs/adr/) before changing a domain contract. Follow [domain guidance](docs/agents/domain.md) when proposing a different contract.
 - When resuming work, check the existing branch or worktree, outstanding edits, and recorded results. Reuse validation for the same code and fixture. Repeat the checks affected by a change in the code or environment.
 - Before switching branches or moving edits, inspect `git worktree list` and the status of each affected checkout. Give concurrent work its own checkout from the intended base. Move only the intended changes and preserve existing edits and staging.
+- Use the [review checks](docs/agents/review-checks.md) to identify affected entry points, saved data, and failure paths before editing. Verify the applicable cases before handoff.
 
 ## Local development
 
@@ -43,7 +44,7 @@
 
 - Add tests only when requested and when they can plausibly prevent a meaningful regression in user-visible behavior or a security boundary. Prefer evidence that exercises the affected path and adds coverage beyond existing checks.
 - When validation is needed, run the relevant test files directly or use another focused check. Reserve broad suites, Docker builds, and E2E runs for changes that need that scope.
-- Before handoff, use the [review checks](docs/agents/review-checks.md) for the boundaries your change touches. Confirm review findings against the changed code and its callers.
+- Confirm review findings against the changed code and its callers. Verify the fix at the affected boundary before marking it addressed.
 
 ## Documentation
 
@@ -53,9 +54,9 @@
 ## AI-assisted pull requests
 
 - Check the [PR template](.github/pull_request_template.md) for the target branch and contribution checks.
-- For user-visible changes, capture the reported behavior in running Homarr on unmodified `dev`, or the unchanged target base for a PR against another branch. Repeat the same flow on the PR head. Use the [agent-browser evidence workflow](docs/agents/local-development.md#capture-before-and-after-evidence) with matching fixtures and capture the affected interaction. For a new integration, show the Statistics selection and rendered metrics on the PR head.
+- For user-visible changes, use the [agent-browser evidence workflow](docs/agents/local-development.md#capture-before-and-after-evidence) to compare unmodified `dev` (or the unchanged target base) with the PR head. Match the fixture and show the affected interaction. For a new integration, show the base picker without the integration, then show its Statistics selection and rendered metrics on the head. Label the difference in the evidence table.
 - When matching an upstream service, use the reporter's reference and upstream version. State which behavior you reproduced, what a substitute fixture proves, and any differences that still need reporter confirmation.
-- Open the PR body with a before/after table of the matched screenshots or recording. Upload the evidence with `gh pr create --attach` or `gh pr comment --attach`, then read back the published body and verify the images render. Keep recordings, screenshot files, and one-off capture scripts out of the commit.
+- Open the PR body with a before/after table. Use `gh pr create --attach` or `gh pr edit --attach` for body uploads. For evidence uploaded in a comment, put the resulting asset URLs in the PR body table. Read back the published body and verify the images render. Keep captures and one-off scripts out of the commit.
 - For changes with no user-visible effect, state that in one line in place of the table. Keep the body focused on the problem, resulting behavior, and relevant validation.
 - Contributors disclose AI assistance in plain words. The `homarr-triage` skill is reserved for explicit maintainer use. When a maintainer invokes it, put its required disclaimer first.
 
