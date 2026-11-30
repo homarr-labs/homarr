@@ -29,11 +29,22 @@ const sortDirectionOptions = [
 
 export const { definition, componentLoader } = createWidgetDefinition("beszelSystemTable", {
   icon: IconTable,
-  queryKeys: [[["widget", "beszel", "getSystems"]], [["widget", "beszel", "getSystemStats"]]],
-  queryMatcher: (query, scope) =>
-    query.path.at(-1) === "getSystems"
-      ? widgetQueryInputMatches(query.input, { integrationIds: scope.integrationIds })
-      : matchesWidgetRuntimeQuery(query, scope),
+  queryKeys: [
+    [["widget", "beszel", "getSystemTable"]],
+    [["widget", "beszel", "getSystems"]],
+    [["widget", "beszel", "getSystemStats"]],
+  ],
+  queryMatcher: (query, scope) => {
+    const procedure = query.path.at(-1);
+    if (procedure === "getSystemTable") {
+      return scope.integrationIds.some((integrationId) =>
+        widgetQueryInputMatches(query.input, { integrationIds: [integrationId] }),
+      );
+    }
+    if (procedure === "getSystems")
+      return widgetQueryInputMatches(query.input, { integrationIds: scope.integrationIds });
+    return matchesWidgetRuntimeQuery(query, scope);
+  },
   ...getWidgetIntegrationConfig("beszelSystemTable"),
   createOptions() {
     return optionsBuilder.from(
@@ -79,7 +90,7 @@ export const { definition, componentLoader } = createWidgetDefinition("beszelSys
   errors: {
     INTERNAL_SERVER_ERROR: {
       icon: IconServerOff,
-      message: (t) => t("widget.beszel.error.internalServerError"),
+      message: (t) => t("widget.healthMonitoring.error.internalServerError"),
     },
   },
 }).withDynamicImport(() => import("./component"));

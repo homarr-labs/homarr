@@ -64,7 +64,7 @@ export const AdvancedFocusManualSurface = ({
       closeOnClickOutside
       lockScroll
       trapFocus
-      returnFocus
+      returnFocus={false}
       removeScrollProps={{ allowPinchZoom: true }}
       transitionProps={{ duration: transitionDuration, transition: "fade" }}
     >
