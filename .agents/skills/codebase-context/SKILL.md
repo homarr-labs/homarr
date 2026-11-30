@@ -17,7 +17,7 @@ Orient from the current checkout before editing. Treat package manifests, export
 
 ## Current toolchain
 
-- Use Node `24.22.2` for application runtimes and Bun `1.4.5` for package management, pinned in `mise.toml` and `package.json`.
+- Use the Node and Bun versions pinned in `mise.toml` for local work. The workspace package manager is pinned in `package.json`.
 - Use Bun workspaces with Turborepo and a shared hoisted install. Workspace packages use the `@homarr/` scope and catalog-managed dependencies.
 - Use Next.js App Router, TypeScript, tRPC, Drizzle, Mantine v9, Tabler icons, Jotai, TanStack Query, next-intl, Vitest, and Playwright.
 - Use oxlint and oxfmt. Mantine is the application UI system; Tailwind is limited to the docs app.

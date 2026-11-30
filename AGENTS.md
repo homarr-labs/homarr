@@ -1,151 +1,76 @@
 # Homarr Agent Rules
 
-## Repository Structure
+## Starting work
 
-```
-homarr/
-├── apps/
-│   ├── nextjs/          # Main Next.js application (port 3000)
-│   ├── docs/            # Next.js + Fumadocs documentation site (@homarr/docs)
-│   ├── tasks/           # Cron-job initialization and scheduling runtime
-│   ├── websocket/       # Standalone tRPC WebSocket server (port 3001)
-│   └── workshop/        # Go/PocketBase Workshop service
-├── packages/
-│   ├── api/             # tRPC appRouter, procedures, OpenAPI
-│   ├── auth/            # NextAuth config, providers, session, API keys
-│   ├── db/              # SQLite and PostgreSQL schemas, migrations, queries
-│   ├── core/            # Env validation, DB/Redis driver factories, logging
-│   ├── definitions/     # Domain enums: WidgetKind, IntegrationKind, permissions
-│   ├── widgets/         # Dashboard widget definitions and components
-│   ├── integrations/    # Integration classes (HTTP clients to external apps)
-│   ├── redis/           # Redis pub/sub channels, caching abstractions
-│   ├── translation/     # next-intl setup, locale configs, lang JSON files
-│   ├── ui/              # Shared Mantine components, theme, hooks
-│   ├── validation/      # Shared zod schemas for API/forms
-│   ├── common/          # Shared utilities, IDs, errors
-│   ├── cron-jobs/       # Cron job implementations
-│   ├── cron-jobs-core/  # Cron scheduling primitives
-│   ├── cron-job-status/ # Cron status via Redis
-│   ├── boards/          # Board context, edit mode, cache updater
-│   ├── modals/          # Modal primitives on Mantine
-│   ├── modals-collection/ # Feature modals (apps, boards, docker, etc.)
-│   ├── form/            # useZodForm (Mantine + zod resolver)
-│   ├── forms-collection/# Reusable form UIs (new app, icon picker, upload)
-│   ├── spotlight/       # Command palette / search with multiple modes
-│   ├── request-handler/ # Server request handlers (feeds, integrations)
-│   ├── notifications/   # Mantine notifications wrapper
-│   ├── docker/          # Dockerode-based Docker access
-│   ├── icons/           # Icon DB/repo integration
-│   ├── image-proxy/     # Image proxy + caching
-│   ├── ping/            # Reachability / ping utilities
-│   ├── analytics/       # Server-side analytics (Umami)
-│   ├── server-settings/ # Server setting keys/types
-│   ├── settings/        # User-facing settings UI context
-│   ├── custom-widgets/  # Custom JSX v2 schema, validation, and runtime
-│   ├── onboarding/      # Onboarding studio and setup flow
-│   ├── workshop/        # Homarr-side Workshop client and contracts
-│   └── cli/             # Node CLI for ops (brocli)
-├── tooling/
-│   ├── typescript/      # Base tsconfig
-│   └── github/          # CI setup action
-├── tools/
-│   └── homarr-dev/      # Go CLI for local and PR Docker images
-├── development/         # Dev docker-compose (Redis, MySQL, PostgreSQL)
-├── e2e/                 # E2E test specs
-└── Dockerfile           # Multi-stage production build
-```
+- Use [codebase-context](.agents/skills/codebase-context/SKILL.md) to find the owning package and its public exports. Search `@homarr/common` before adding a general-purpose helper. Read the [architecture reference](.agents/skills/codebase-context/references/architecture.md) for changes spanning packages or runtimes, including board bundle size and styling order.
+- Use the vocabulary in [GLOSSARY.md](GLOSSARY.md) and check [architecture decisions](docs/adr/) before changing a domain contract. Follow [domain guidance](docs/agents/domain.md) when proposing a different contract.
+- When resuming work, check the existing branch or worktree, outstanding edits, and recorded results. Reuse validation for the same code and fixture. Repeat the checks affected by a change in the code or environment.
+- Before switching branches or moving edits, inspect `git worktree list` and the status of each affected checkout. Give concurrent work its own checkout from the intended base. Move only the intended changes and preserve existing edits and staging.
+
+## Local development
+
+- Follow [local development for issue work](docs/agents/local-development.md) for pinned Node and Bun, worktree-local dependencies, SQLite setup, and browser reproduction. Give demos and reproductions a worktree-local `.env` and a separate database.
+- Give concurrent reproductions separate app ports, Redis endpoints, and named browser sessions. Cleanup should target the processes and containers started for that reproduction.
+- `bun run dev` starts Next.js only. Start Redis with `bun run docker:dev:up` when needed. Start any [standalone runtime](.agents/skills/codebase-context/references/architecture.md#applications-and-runtimes) the case needs separately.
+- Use `bun run dev:cli -- dev` to browse local and PR images. Use `bun run dev:cli -- build <name>` for a checkout image with rebuild provenance and `bun run dev:cli -- build --pr <number>` for a PR build in a temporary checkout.
+
+## Code conventions
+
+- Use oxlint and oxfmt. Prefer simple control flow and use ternaries sparingly, especially in JSX. Keep focused fixes in the existing implementation when it already owns the behavior.
+- Use the `ctx7` CLI for library API, configuration, and migration questions. Resolve the library ID before fetching docs and check the installed version before choosing an API. For app UI, also follow the Mantine documentation workflow below.
+
+## Application UI and boards
+
+- Use Mantine and `@tabler/icons-react` in the app. Tailwind is for the docs app. Follow [mantine-ui](plugins/homarr-mantine/skills/mantine-ui/SKILL.md) before creating, changing, or reviewing app UI, including its mandatory `get_item_doc` lookups. Prefer theme sizes and spacing tokens, then `rem` for custom sizing where appropriate.
+- Study the existing Homarr screens before proposing a redesign. Carry the app's visual language, theme defaults, and shared controls into new screens. Give widgets a useful default view and keep advanced controls discoverable.
+- Preserve saved widget options, board geometry, and intentional colors and control placement when changing shared UI. For grid, sizing, or container changes, compare the editor preview and live board using saved layouts at affected widget sizes, board column counts, and narrow and wide viewports. Check nested or collapsed containers when affected and include a layout that did not exhibit the bug.
+- Keep the board layout stable while widget data loads. Let independent widgets render while a slow integration loads. For performance claims, compare cold and warm loads with the same board, data, and settings. Measure when the intended content is usable, including data readiness when relevant, and report any measured RAM trade-off.
+- Localize UI copy. Keep unit symbols and standard size abbreviations out of translation messages. Use [the shared byte formatter](packages/settings/src/byte-format.ts) in UI so byte counts and rates respect the user's unit setting.
+- When changing onboarding or discovery, preserve in-progress choices and manually entered service URLs when suggestions refresh. Check the skipped and completed paths, including the recap and the resulting setup.
 
 ## Integration contributions
 
-For a new integration, reuse Statistics or another existing widget when it covers the use case. For a service-specific
-view, prefer publishing a Custom Widget that uses the saved integration. Link its Workshop listing from the integration
-PR and setup guide when available. Add a built-in widget only when the use case cannot be served by existing widgets or
-Custom Widgets; explain the gap in the PR. See [the Yuvomi PR](https://github.com/homarr-labs/homarr/pull/7493#issuecomment-6699406618)
-for an example.
+- Ship the saved integration and support for the existing [Statistics widget](packages/widgets/src/stats/index.ts) as the baseline. Follow [Youtarr's Stats provider](packages/integrations/src/stats/providers/youtarr.ts) for a read-only integration. Register the provider and update [widget compatibility](packages/definitions/src/widget-integration-map.ts) and the generated [Workshop integration kinds](apps/workshop/generate-integration-kinds.mts) as applicable.
+- Verify the saved connection and that its metrics can be selected and rendered in Statistics. A richer service-specific view can ship later as a [Workshop Custom Widget](.agents/skills/homarr-custom-widget/SKILL.md) using that saved integration. Link the listing when it exists. A new built-in widget needs a separate justification for behavior that Statistics and Custom Widgets cannot cover.
+- When changing integration request lifetimes or caching, check the [shared request rules](.agents/skills/codebase-context/references/architecture.md#integrations) for cache identity, deadlines, and cancellation.
 
-## Documentation
+## Upgrades and persisted data
 
-Add documentation only when users need the information to set up, use, or troubleshoot Homarr and cannot reasonably discover it from the UI or generated API schema. If a user does not need to know it, do not document it. A code, UI, or API change alone is never a reason to add docs.
-
-Keep warranted documentation concise. Omit UI walkthroughs, visible control descriptions, internal implementation details, and anything already clear from the interface or schema.
-
-Only after this user-need test passes, use these locations:
-
-- New integration → `apps/docs/docs/integrations/<slug>/index.mdx` + `index.ts`
-- New widget → `apps/docs/docs/widgets/<slug>/index.mdx` + `index.ts`
-- Changed API → `apps/docs/docs/management/api/index.mdx`
-- New/changed env vars → `apps/docs/docs/advanced/`
-- New CLI commands → `apps/docs/docs/advanced/command-line/`
-- Auth changes → `apps/docs/docs/advanced/` SSO pages
-- New cron job → `apps/docs/docs/management/tasks.mdx`
-
-## Monorepo Commands
-
-- `bun run dev` — Next.js app only
-- `bun run dev:cli -- dev` — run the developer CLI without installing a global binary
-- `bun run db:seed` — seed default database data explicitly
-- `bun run docker:dev:up` — start the Redis development service in the background
-- `bun run dev:docs` — Fumadocs site only
-- `bun run turbo build` — build all packages
-- `bun run turbo build --filter=@homarr/docs` — build docs only
-- `bun run turbo typecheck` — typecheck all packages
-- `bun run lint` / `bun run format` — oxlint / oxfmt
-
-## Code Style
-
-- Lint: oxlint (not ESLint)
-- Format: oxfmt (not Prettier)
-- UI: Mantine (not Tailwind) — Tailwind is only used in docs app
-- Mantine: before creating, changing, or reviewing application UI, follow [mantine-ui](plugins/homarr-mantine/skills/mantine-ui/SKILL.md) for component discovery, mandatory `get_item_doc` lookups, and styling through built-in props and the Styles API.
-- Icons: @tabler/icons-react
-- Docs app can import from `@homarr/definitions` for shared types
-- Run `bun run dev:cli -- dev` to browse local `homarr:*` images and remote PR images.
-- Run `bun run dev:cli -- build <name>` from a Homarr checkout to build `homarr:<name>` with rebuild provenance.
-- Run `bun run dev:cli -- build --pr <number>` to build a PR locally from a temporary checkout.
+- Verify startup and the affected upgrade path with existing data when changing migrations, packaging, or runtime defaults. For image changes, check that the image contains what startup needs. Include a representative existing database or configuration alongside fresh setup when both paths are affected.
+- Preserve saved settings and data. For a deliberate compatibility break, make unsupported configuration fail clearly and give users actionable migration and rollback instructions. Keep shared-database deployments in scope when changing database support. Follow the [MySQL conversion guide](apps/docs/docs/advanced/mysql-to-sqlite.mdx) for the supported v1-to-v2 paths and their limits.
 
 ## Testing
 
-Add tests only when requested, and only when the test is extremely relevant and will plausibly prevent a future regression in user-visible behavior or a security boundary. Do not add tests that restate implementation details or duplicate stronger coverage. For focused changes, run only the relevant existing or newly requested checks when validation is needed. Do not run broad test, Docker, or E2E suites by default.
+- Add tests only when requested and when they can plausibly prevent a meaningful regression in user-visible behavior or a security boundary. Prefer evidence that exercises the affected path and adds coverage beyond existing checks.
+- When validation is needed, run the relevant test files directly or use another focused check. Reserve broad suites, Docker builds, and E2E runs for changes that need that scope.
+- Before handoff, use the [review checks](docs/agents/review-checks.md) for the boundaries your change touches. Confirm review findings against the changed code and its callers.
+
+## Documentation
+
+- Update user docs only when readers need the information to set up, use, or troubleshoot Homarr and cannot reasonably infer it from the interface or generated API schema.
+- Use [documentation-sync](.agents/skills/documentation-sync/SKILL.md) to locate and validate warranted updates. Keep instructions concise and use existing typed metadata from `@homarr/definitions` where the docs app exposes it.
 
 ## AI-assisted pull requests
 
-These rules apply to every PR an agent prepares or opens, including contributor PRs. A PR that does not meet them will be closed.
+- Check the [PR template](.github/pull_request_template.md) for the target branch and contribution checks.
+- For user-visible changes, capture the reported behavior in running Homarr on unmodified `dev`, or the unchanged target base for a PR against another branch. Repeat the same flow on the PR head. Use the [agent-browser evidence workflow](docs/agents/local-development.md#capture-before-and-after-evidence) with matching fixtures and capture the affected interaction. For a new integration, show the Statistics selection and rendered metrics on the PR head.
+- When matching an upstream service, use the reporter's reference and upstream version. State which behavior you reproduced, what a substitute fixture proves, and any differences that still need reporter confirmation.
+- Open the PR body with a before/after table of the matched screenshots or recording. Upload the evidence with `gh pr create --attach` or `gh pr comment --attach`, then read back the published body and verify the images render. Keep recordings, screenshot files, and one-off capture scripts out of the commit.
+- For changes with no user-visible effect, state that in one line in place of the table. Keep the body focused on the problem, resulting behavior, and relevant validation.
+- Contributors disclose AI assistance in plain words. The `homarr-triage` skill is reserved for explicit maintainer use. When a maintainer invokes it, put its required disclaimer first.
 
-- Prove the change in the running app. Start Homarr locally, reproduce the reported case on unmodified `dev`, then repeat it on the PR head using `agent-browser` (`agent-browser skills get core` loads its workflow). Use the same viewport, theme, fixture data and settings for both captures.
-- The PR body must open with a before/after table of those screenshots, uploaded with `gh pr create --attach` (or `gh pr comment --attach`). Local paths, mock-ups and test-runner output are not substitutes. Read back the published body and check the images render.
-- For behavior that only shows over time (polling, refresh, notifications), capture the same view at the relevant moments, or a short recording, in the same table.
-- Changes with no user-visible effect (types, internal refactors, CI) state that in one line instead of the table.
-- Keep the body short: the problem, the resulting behavior, the evidence table, and one or two lines of relevant validation. No validation logs, environment recitals, private replay descriptions or checklists of what was not tested.
-- Contributors must not use the `homarr-triage` skill or its `> _This was generated by AI during triage._` disclaimer; disclose AI assistance in plain words instead. PRs a maintainer explicitly runs through `homarr-triage` keep that disclaimer as their first line.
+## Project workflows
 
-## MCP servers
+- **Issues and pull requests.** Use [the Homarr issue tracker guide](docs/agents/issue-tracker.md). For triage, follow [the exact labels, sizes, and reporter testing states](docs/agents/triage-labels.md). Maintainers who explicitly request `homarr-triage` use [its workflow](.agents/skills/homarr-triage/SKILL.md) for review, follow-ups, and GitHub Project operations.
+- **Reporter trials.** Refresh checks and preview evidence after changes to the PR head. Verify the published preview's commit and digest, and record the reporter's result separately. Follow [the triage delivery guide](.agents/skills/homarr-triage/references/delivery.md#testing-merge-and-release-states) for how to hand off a trial and when to close a report.
+- **Releases and changelogs.** Use [release-notes](.agents/skills/release-notes/SKILL.md) to read merged PRs in the release range, write for self-hosters, and verify links, upgrade actions, and assets. When verifying a release, check the requested tag, GitHub release, and registry image separately. For Workshop, check its [deployment workflow](.github/workflows/workshop.yml) for the applicable jobs and tags.
+- **tRPC exposure through MCP.** Use [mcp-integration](.agents/skills/mcp-integration/SKILL.md) for authorization, schema design, and eager router registration.
+- **Mantine MCP.** The [Homarr Mantine plugin](plugins/homarr-mantine/plugin.json) bundles the UI skill and its pinned docs server. The project marketplace and `.codex/config.toml` register it. Clients that require manual registration can run `codex plugin marketplace add .` and `codex plugin add homarr-mantine@homarr-local` from the repo root. Keep credentials in local dotfiles.
+- Portable skills are in `.agents/skills/`, with Claude-compatible discovery through `.claude/skills`.
 
-The [Homarr Mantine plugin](plugins/homarr-mantine/plugin.json) bundles the UI skill and pinned documentation MCP server. `.agents/plugins/marketplace.json` exposes it through the project marketplace, and `.codex/config.toml` enables it for this repository. For clients requiring registration, run `codex plugin marketplace add .` from the repository root, then `codex plugin add homarr-mantine@homarr-local`. Keep shared definitions keyless; credentials belong in local dotfiles. See [Mantine LLM tooling](https://mantine.dev/guides/llms/) for documentation sources.
+## Chat summaries
 
-## Agent Skills
-
-Portable skills live in `.agents/skills/`. Read the relevant `SKILL.md` before working in that domain; detailed references are loaded only when needed. Claude-compatible discovery is provided through `.claude/skills`.
-
-- `codebase-context` — architecture, package boundaries, and shared utilities
-- `homarr-mantine:mantine-ui` — project plugin for Mantine component discovery, documentation, and built-in styling
-- `documentation-sync` — user-critical documentation only
-- `mcp-integration` — safe tRPC-to-MCP exposure
-- `homarr-custom-widget` — safe Custom JSX v2 authoring
-- `homarr-triage` — maintainer-only, explicit invocation; issue/PR queues, reporter follow-ups, and GitHub Project operations
-
-### Issue tracker
-
-Use GitHub Issues and pull requests in `homarr-labs/homarr` for agent work.
-Read `docs/agents/issue-tracker.md` before reading or updating reports.
-
-### Triage labels
-
-Use the exact GitHub label mappings, size weights and reporter testing states in
-`docs/agents/triage-labels.md` when triaging issues or PRs.
-
-### Domain docs
-
-Single-context: root `GLOSSARY.md` + `docs/adr/`. See `docs/agents/domain.md`.
+- Say what changed, why it helps, and what the evidence verifies in plain language. Use the Visualize skill's inline HTML for a visual TLDR in chat.
 
 <!-- BEGIN:turborepo-agent-rules -->
 

@@ -92,6 +92,8 @@ CSS module order: Next's CSS chunk merging does not keep CSS modules after `@man
 
 `packages/definitions/src/integration.ts` owns `integrationDefs` and `IntegrationKind`. `packages/integrations/src/base/creator.ts` owns `createIntegrationAsync`; concrete integrations implement the shared base contract. Keep credentials and permission checks on server-owned paths.
 
+When changing timeouts or caching, preserve [integration cache identity](../../../../packages/request-handler/src/lib/integration-request-handler.ts) and request deduplication across callers. Check that the actual transport receives the abort signal. Shared work has its own deadline and cleanup so one caller timing out does not cancel other callers. [Jellyfin authentication](../../../../packages/integrations/src/jellyfin/jellyfin-integration.ts) is an example.
+
 ### Cron jobs
 
 Jobs live in `packages/cron-jobs/src/jobs/` and use `createCronJob`. `apps/tasks` initializes and starts the job group. Job results and status can flow through Redis and tRPC; the retired port-3002 management-API model is no longer part of the architecture.
