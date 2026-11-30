@@ -85,7 +85,7 @@ const ReelSurface = ({
     isPreview: Boolean(preview),
     previewStateId,
   });
-  const { selectedState, selectedStateId, states } = runtime;
+  const { rotationDirection, selectedState, selectedStateId, states } = runtime;
   const [expandedItemId, setExpandedItemId] = useState<string | null>(null);
   const original = board.sections.find((entry) => entry.id === section.id);
   let savedRows = section.height;
@@ -204,21 +204,24 @@ const ReelSurface = ({
     setFocusedProjection(null);
     setFocusedItemId(null);
   }, [collapsed, setHovered]);
-  useEffect(() => {
+  useLayoutEffect(() => {
     if (priorStateId.current === selectedStateId) return;
-    const direction = states.findIndex((state) => state.id === priorStateId.current) < selectedIndex ? 1 : -1;
     priorStateId.current = selectedStateId;
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    if (collapsed || isEditMode || previewStateId || window.matchMedia("(prefers-reduced-motion: reduce)").matches)
+      return;
     const body = surfaceRef.current?.querySelector("[data-board-container-body]");
     const animation = body?.animate(
       [
-        { opacity: 0, transform: `translateY(${direction * 14}px)` },
-        { opacity: 1, transform: "translateY(0)" },
+        {
+          opacity: 0,
+          transform: `perspective(640px) translateY(${rotationDirection * 36}px) rotateX(${rotationDirection * -14}deg)`,
+        },
+        { opacity: 1, transform: "perspective(640px) translateY(0) rotateX(0deg)" },
       ],
-      { duration: 240, easing: "ease-out" },
+      { duration: 320, easing: "cubic-bezier(0.22, 0.8, 0.28, 1)" },
     );
     return () => animation?.cancel();
-  }, [selectedStateId, selectedIndex, states]);
+  }, [collapsed, isEditMode, previewStateId, rotationDirection, selectedStateId]);
 
   const previousState = () => {
     if (preview?.onSelectState && previous) preview.onSelectState(previous.id);
@@ -395,7 +398,8 @@ const SmartContainerRotationControl = ({ section }: { section: ContainerSectionI
   if (!context || context.sectionId !== section.id) return null;
   const { runtime } = context;
   const preview = inheritedPreview?.containerId === section.id && inheritedPreview.stateId;
-  if (runtime.states.length < 2 || isEditMode || preview || section.options.smart?.mode === "manual") return null;
+  const options = section.options.smart;
+  if (!options || runtime.states.length < 2 || isEditMode || preview || options.mode === "manual") return null;
   const held = runtime.pauseReason === "manual" || runtime.pauseReason === "focus" || runtime.pauseReason === "paused";
   const label = t(held ? "resume" : "pause");
   return (
@@ -416,6 +420,13 @@ const SmartContainerRotationControl = ({ section }: { section: ContainerSectionI
         else runtime.pause();
       }}
     >
+      {runtime.rotationDeadline !== undefined && (
+        <RotationProgress
+          key={runtime.rotationDeadline}
+          deadline={runtime.rotationDeadline}
+          interval={options.intervalSeconds * 1_000}
+        />
+      )}
       {held ? <IconPlayerPlay style={iconSizes.sm} /> : <IconPlayerPause style={iconSizes.sm} />}
     </ActionIcon>
   );
@@ -427,6 +438,8 @@ export const SmartContainerToolbar = ({ section }: { section: ContainerSectionIt
   const [isEditMode] = useEditMode();
   const openEditor = useOpenContainerEditor(section);
   const t = useI18n("section.container.smart");
+  const touchStart = useRef<{ x: number; y: number }>(null);
+  const touchChangedState = useRef(false);
   if (!context || context.sectionId !== section.id) return null;
   const { runtime } = context;
   const preview = inheritedPreview?.containerId === section.id && inheritedPreview.stateId;
@@ -481,7 +494,37 @@ export const SmartContainerToolbar = ({ section }: { section: ContainerSectionIt
                 disabled={!context.interactive}
                 className={classes.statePicker}
                 data-smart-focus="picker"
+                data-smart-swipe={(!isEditMode && !preview && !context.showPeeks) || undefined}
                 aria-label={`${t("chooseState", { stateName, position })} · ${activityLabel}`}
+                onPointerDown={(event) => {
+                  touchChangedState.current = false;
+                  if (event.pointerType !== "touch" || isEditMode || preview || context.showPeeks) return;
+                  touchStart.current = { x: event.clientX, y: event.clientY };
+                }}
+                onPointerCancel={() => {
+                  touchStart.current = null;
+                }}
+                onPointerUp={(event) => {
+                  const start = touchStart.current;
+                  touchStart.current = null;
+                  if (event.pointerType !== "touch" || !start) return;
+                  const verticalDistance = event.clientY - start.y;
+                  if (
+                    Math.abs(verticalDistance) < 28 ||
+                    Math.abs(verticalDistance) <= Math.abs(event.clientX - start.x)
+                  )
+                    return;
+                  touchChangedState.current = true;
+                  if (verticalDistance < 0) runtime.nextState();
+                  else runtime.previousState();
+                }}
+                onClickCapture={(event) => {
+                  if (!touchChangedState.current) return;
+                  touchChangedState.current = false;
+                  if (event.detail === 0) return;
+                  event.preventDefault();
+                  event.stopPropagation();
+                }}
               >
                 <span className={classes.stateTitle}>
                   <Text component="span" size="sm" fw={650} truncate>
@@ -540,6 +583,24 @@ export const SmartContainerToolbar = ({ section }: { section: ContainerSectionIt
         </ActionIcon>
       )}
     </Group>
+  );
+};
+
+const RotationProgress = ({ deadline, interval }: { deadline: number; interval: number }) => {
+  const [elapsed] = useState(() => Math.max(0, interval - (deadline - Date.now())));
+
+  return (
+    <svg className={classes.rotationProgress} viewBox="0 0 32 32" aria-hidden="true">
+      <circle cx={16} cy={16} r={13} pathLength={1} className={classes.rotationTrack} />
+      <circle
+        cx={16}
+        cy={16}
+        r={13}
+        pathLength={1}
+        className={classes.rotationRemaining}
+        style={{ animationDuration: `${interval}ms`, animationDelay: `-${elapsed}ms` }}
+      />
+    </svg>
   );
 };
 

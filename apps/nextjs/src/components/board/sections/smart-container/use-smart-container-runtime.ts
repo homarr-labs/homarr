@@ -42,6 +42,7 @@ export const useSmartContainerRuntime = ({
     return options.fallbackStateId ?? options.states.find((state) => state.enabled)?.id;
   });
   const [hold, setHold] = useState(view.hold);
+  const [rotationDirection, setRotationDirection] = useState<-1 | 1>(1);
   // Responsive layouts remount the grid, but a manual selection or pause belongs to the open board.
   useEffect(() => {
     view.selectedId = selectedId;
@@ -122,7 +123,8 @@ export const useSmartContainerRuntime = ({
   }, []);
 
   const changeState = useCallback(
-    (id: string) => {
+    (id: string, direction: -1 | 1 = 1) => {
+      setRotationDirection(direction);
       setSelectedId(id);
       resetClock();
       lastSelectionAt.current = Date.now();
@@ -131,10 +133,10 @@ export const useSmartContainerRuntime = ({
   );
 
   const selectState = useCallback(
-    (id: string) => {
+    (id: string, direction: -1 | 1 = 1) => {
       if (!states.some((state) => state.id === id)) return;
       setHold("manual");
-      changeState(id);
+      changeState(id, direction);
     },
     [states, changeState],
   );
@@ -145,7 +147,7 @@ export const useSmartContainerRuntime = ({
       const currentIndex = states.findIndex((state) => state.id === selectedStateId);
       const index = (Math.max(currentIndex, 0) + direction + states.length) % states.length;
       const next = states[index];
-      if (next) selectState(next.id);
+      if (next) selectState(next.id, direction);
     },
     [states, selectedStateId, selectState],
   );
@@ -216,6 +218,7 @@ export const useSmartContainerRuntime = ({
     setHovered,
     holdForFocus,
     pauseReason,
+    rotationDirection,
     rotationDeadline,
     now: observationTime,
   };

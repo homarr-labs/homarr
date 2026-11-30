@@ -11,6 +11,33 @@
   inset-block-start: 0;
   inset-inline-start: calc(5px * var(--board-canvas-ui-scale, 1));
 }
+.rotationProgress {
+  position: absolute;
+  inset: 15%;
+  width: 70%;
+  height: 70%;
+  pointer-events: none;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.5;
+  transform: rotate(-90deg);
+}
+.rotationTrack {
+  opacity: 0.25;
+}
+.rotationRemaining {
+  stroke-dasharray: 1;
+  stroke-linecap: round;
+  animation: rotation-remaining linear both;
+}
+@keyframes rotation-remaining {
+  from {
+    stroke-dashoffset: 0;
+  }
+  to {
+    stroke-dashoffset: 1;
+  }
+}
 .reel[data-has-header]:not([data-multiple-states]) > .rotationControl {
   inset-block-start: calc(48px * var(--board-canvas-ui-scale, 1));
 }
@@ -104,6 +131,9 @@
 }
 .statePicker:hover {
   background: var(--mantine-color-default-hover);
+}
+.statePicker[data-smart-swipe] {
+  touch-action: pan-x pinch-zoom;
 }
 .statePicker svg {
   flex: none;
@@ -223,6 +253,9 @@
   white-space: nowrap;
 }
 @media (prefers-reduced-motion: reduce) {
+  .rotationProgress {
+    display: none;
+  }
   .reel * {
     scroll-behavior: auto;
   }
