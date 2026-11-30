@@ -42,7 +42,7 @@ describe("item actions create-item", () => {
 
     const createItem = { kind: "clock", targetSectionId: container.id } as const;
     expect(createItemCallback(createItem)(board).items.at(-1)?.layouts).toMatchObject([{ sectionId: "canvas" }]);
-    expect(createItemCallback(createItem, "manual")(board).items.at(-1)?.layouts).toMatchObject([
+    expect(createItemCallback({ ...createItem, containerTabId: "manual" })(board).items.at(-1)?.layouts).toMatchObject([
       { sectionId: container.id },
     ]);
   });

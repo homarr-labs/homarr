@@ -1237,7 +1237,7 @@ export const boardRouter = createTRPCRouter({
       mcp: {
         enabled: true,
         description:
-          "Read a board by name, including sections, items, widget options and layout IDs used by board_saveBoard and board_saveLayouts. Obtain names from board_catalog. Smart Container targets for board_addItem are container section IDs and state IDs from options.smart.states. For item IDs/options/placements, prefer board_getItems; use board_updateItemOptions or board_deleteItem for a single-item change.",
+          "Read a board by name, including sections, items, widget options and layout IDs used by board_saveBoard and board_saveLayouts. Obtain names from board_catalog. Container tab targets for board_addItem use the container section ID and the tab ID from options.smart.states. For item IDs/options/placements, prefer board_getItems; use board_updateItemOptions or board_deleteItem for a single-item change.",
       },
     })
     .input(boardByNameSchema)
@@ -2472,13 +2472,13 @@ export const boardRouter = createTRPCRouter({
         protect: true,
         summary: "Add an item to a board",
         description:
-          "Add a widget or app to the main canvas or a Smart Container state. Requires board modify access and use access to linked integrations. Placing Custom Widgets requires admin permission.",
+          "Add a widget or app to the main canvas or a container tab. Requires board modify access and use access to linked integrations. Placing Custom Widgets requires admin permission.",
       },
       mcp: {
         enabled: true,
         effect: "additive",
         description:
-          "Add a widget or app without replacing board content. By default it goes in the main canvas. For a Smart Container state, set smartContainerTarget {sectionId,stateId} using board_getBoardByName: find a container with options.smart.enabled and its state in options.smart.states. Requires board modify permission, use access to linked integrations, and admin access for Custom Widgets. If configure_widget is available, use its reviewed result. Optional size {width,height} sets grid dimensions; width is capped by the target's columns in each layout. For a formatted note use kind 'notebook' and options {content: Tiptap-compatible HTML, showToolbar: boolean, allowReadOnlyCheck: boolean}. Returns {itemId}.",
+          "Add a widget or app without replacing board content. By default it goes in the main canvas. To place the widget on a container tab, use board_getBoardByName to find the container and tab in options.smart.states. Pass the container ID as smartContainerTarget.sectionId and the tab ID as smartContainerTarget.stateId. Requires board modify permission, use access to linked integrations, and admin access for Custom Widgets. If configure_widget is available, use its reviewed result. Optional size {width,height} sets grid dimensions; width is capped by the target's columns in each layout. For a formatted note use kind 'notebook' and options {content: Tiptap-compatible HTML, showToolbar: boolean, allowReadOnlyCheck: boolean}. Returns {itemId}.",
       },
     })
     .input(addItemToBoardSchema)
@@ -2534,6 +2534,7 @@ export const boardRouter = createTRPCRouter({
         }
 
         let membershipUpdate: { previous: string; next: string } | undefined;
+        let targetItemIds: ReadonlySet<string> | undefined;
         if (target) {
           const storedOptions = targetSection.options;
           if (!storedOptions) {
@@ -2561,6 +2562,7 @@ export const boardRouter = createTRPCRouter({
               message: "This Smart Container state cannot accept more widgets",
             });
           }
+          targetItemIds = new Set(targetState.itemIds);
           const nextOptions = {
             ...options,
             smart: {
@@ -2591,6 +2593,7 @@ export const boardRouter = createTRPCRouter({
           }
           const size = { ...defaultSize, width: Math.min(columnCount, defaultSize.width) };
           const itemPlacements = board.items
+            .filter((item) => !targetItemIds || targetItemIds.has(item.id))
             .flatMap((item) => item.layouts)
             .filter((itemLayout) => itemLayout.sectionId === targetSection.id && itemLayout.layoutId === layout.id);
           const containerPlacements = board.sections
@@ -2836,8 +2839,20 @@ export const boardRouter = createTRPCRouter({
           throw new TRPCError({ code: "BAD_REQUEST", message: "Item layout exceeds its section bounds" });
         }
 
+        let tabItemIds: ReadonlySet<string> | undefined;
+        if (section.kind === "container" && section.options) {
+          const options = containerSectionOptionsSchema.parse(parse(section.options));
+          if (options.smart?.enabled) {
+            const tabs = resolveSmartContainerMembership(
+              options.smart.states,
+              getSmartContainerMemberIds({ id: section.id, kind: section.kind, layouts: section.layouts }, board.items),
+            );
+            const tab = tabs.find(({ itemIds }) => itemIds.includes(item.id));
+            if (tab) tabItemIds = new Set(tab.itemIds);
+          }
+        }
         const otherItemPlacements = board.items
-          .filter((candidate) => candidate.id !== item.id)
+          .filter((candidate) => candidate.id !== item.id && (!tabItemIds || tabItemIds.has(candidate.id)))
           .flatMap((candidate) => candidate.layouts)
           .filter((candidate) => candidate.layoutId === layout.id && candidate.sectionId === section.id);
         const childSectionPlacements = board.sections

@@ -88,6 +88,7 @@ interface GridTargetData {
 
 interface RegisteredGrid {
   id: string;
+  containerTabId?: string;
   columnCount: number;
   maxRowCount: number | null;
   parentGridId: string | null;
@@ -198,6 +199,7 @@ export const BoardGridEditorProvider = ({ children }: PropsWithChildren) => {
       const snapshots = interaction.state.grids.map((grid) => ({
         layoutId: currentLayoutId,
         sectionId: grid.id,
+        containerTabId: gridsRef.current.get(grid.id)?.containerTabId,
         placements: grid.placements,
       }));
       const previewBoard = commitSectionGridsCallback(snapshots)(board);
@@ -473,6 +475,7 @@ export const BoardGridEditorProvider = ({ children }: PropsWithChildren) => {
       const snapshots: CommitSectionGridInput[] = state.grids.map((grid) => ({
         layoutId: currentLayoutId,
         sectionId: grid.id,
+        containerTabId: gridsRef.current.get(grid.id)?.containerTabId,
         placements: grid.placements,
       }));
       const hasChanges = commitSectionGrids(snapshots);
@@ -821,6 +824,7 @@ const GridCollisionSynchronizer = ({ previewRevision }: { previewRevision: numbe
 /** A section-local dnd-kit canvas registered with the board transaction. */
 export default function GridEditor({
   sectionId,
+  containerTabId,
   columnCount,
   rowCount,
   maxRowCount,
@@ -889,6 +893,7 @@ export default function GridEditor({
     if (!element) return;
     return registerGrid({
       id: sectionId,
+      containerTabId,
       columnCount,
       maxRowCount,
       parentGridId,
@@ -902,6 +907,7 @@ export default function GridEditor({
     });
   }, [
     columnCount,
+    containerTabId,
     depth,
     maxRowCount,
     ownerPlacementId,

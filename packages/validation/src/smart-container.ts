@@ -124,19 +124,46 @@ export const getSmartContainerMemberIds = (
   return memberIds;
 };
 
-/** Implicit placement uses enabled states. Explicit placement may also target a manual-only state. */
+/** Implicit placement uses enabled states. Explicit placement can target any visible tab. */
+export const getSmartContainerPlacementState = (
+  section: SmartContainerSection,
+  items: readonly SmartContainerItem[],
+  stateId?: string,
+) => {
+  const smart = section.options?.smart;
+  if (section.kind !== "container" || !smart?.enabled) return;
+  const states = resolveSmartContainerMembership(smart.states, getSmartContainerMemberIds(section, items));
+  return states.find((state) => {
+    if (getSmartContainerStateCapacity(state) <= 0) return false;
+    if (stateId !== undefined) return state.id === stateId;
+    return state.enabled;
+  });
+};
+
 export const canPlaceSmartContainerItem = (
   section: SmartContainerSection,
   items: readonly SmartContainerItem[],
   stateId?: string,
 ): boolean => {
+  if (section.kind !== "container" || !section.options?.smart?.enabled) return true;
+  return getSmartContainerPlacementState(section, items, stateId) !== undefined;
+};
+
+export const assignSmartContainerItems = <TSection extends SmartContainerSection>(
+  section: TSection,
+  stateId: string,
+  ids: readonly string[],
+): TSection => {
   const smart = section.options?.smart;
-  if (section.kind !== "container" || !smart?.enabled) return true;
-  const states = resolveSmartContainerMembership(smart.states, getSmartContainerMemberIds(section, items));
-  return states.some(
-    (state) =>
-      (stateId === undefined ? state.enabled : state.id === stateId) && getSmartContainerStateCapacity(state) > 0,
-  );
+  if (!smart?.enabled) return section;
+  const moving = new Set(ids);
+  const states = smart.states.map((state) => {
+    const itemIds = state.itemIds.filter((id) => !moving.has(id));
+    if (state.id === stateId) return { ...state, itemIds: [...itemIds, ...moving] };
+    if (itemIds.length === state.itemIds.length) return state;
+    return { ...state, itemIds };
+  });
+  return { ...section, options: { ...section.options, smart: { ...smart, states } } };
 };
 
 export const getUnassignedSmartContainerItemCount = (

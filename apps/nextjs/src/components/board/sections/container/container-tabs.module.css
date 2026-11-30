@@ -1,0 +1,29 @@
+.list.list {
+  min-width: 0;
+  flex-wrap: nowrap;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.tab {
+  flex: none;
+  white-space: nowrap;
+}
+
+.tab:focus-visible {
+  outline-offset: -2px;
+}
+
+.control {
+  flex: none;
+}
+
+.tab[aria-selected="true"]:focus-visible {
+  outline-color: currentColor;
+}
+
+@media (forced-colors: active) {
+  .tab[aria-selected="true"] {
+    text-decoration: underline;
+  }
+}

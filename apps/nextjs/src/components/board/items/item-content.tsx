@@ -38,14 +38,12 @@ import { AdvancedFocusManualSurface } from "../advanced-focus/manual-surface";
 import { redirectShiftWheel } from "../advanced-focus/wheel";
 import { useBoardEditorTools } from "../editor-tools";
 import { useBoardGridPortalHost } from "../sections/grid/grid-portal-host";
-import { useSmartContainerPreviewState } from "../sections/smart-container/smart-container-context";
 import { useItemActions } from "./item-actions";
 import itemContentClasses from "./item-content.module.css";
 import { WidgetContextMenu } from "./widget-context-menu";
 import { removeWidgetDataQueries } from "./widget-query-recovery";
 
 interface BoardItemContentProps {
-  deferRuntime?: boolean;
   item: SectionItem;
 }
 
@@ -112,7 +110,7 @@ const subscribeToHydration = () => () => undefined;
 const getHydratedSnapshot = () => true;
 const getServerHydratedSnapshot = () => false;
 
-export const BoardItemContent = ({ item, deferRuntime = false }: BoardItemContentProps) => {
+export const BoardItemContent = ({ item }: BoardItemContentProps) => {
   const hydrated = useSyncExternalStore(subscribeToHydration, getHydratedSnapshot, getServerHydratedSnapshot);
   const { ref, width: measuredWidth, height: measuredHeight } = useDeferredElementSize<HTMLDivElement>();
   const { getEntryRuntime } = useBoardGridPortalHost();
@@ -122,7 +120,7 @@ export const BoardItemContent = ({ item, deferRuntime = false }: BoardItemConten
 
   // App and bookmark HTML is already in the initial document. Other widget
   // modules render after hydration while their server queries already run.
-  if ((!hydrated || deferRuntime) && item.kind !== "app" && item.kind !== "bookmarks") {
+  if (!hydrated && item.kind !== "app" && item.kind !== "bookmarks") {
     return <BoardItemPendingCard item={item} innerRef={ref} />;
   }
 
@@ -510,7 +508,6 @@ interface InnerContentProps {
 const InnerContent = memo(function InnerContent({ item, definition, Component, ...dimensions }: InnerContentProps) {
   const board = useRequiredBoard();
   const [isEditMode] = useEditMode();
-  const isContainerPreview = Boolean(useSmartContainerPreviewState());
   const options = item.options;
   const { removeItem, updateItemOptions } = useItemActions();
   const widgetSupportsIntegrations =
@@ -556,12 +553,11 @@ const InnerContent = memo(function InnerContent({ item, definition, Component, .
               Component={Component}
               options={options as never}
               integrationIds={item.integrationIds}
-              isEditMode={isEditMode || (isContainerPreview && item.kind === "customApi")}
-              boardId={isContainerPreview ? undefined : board.id}
-              itemId={isContainerPreview && item.kind === "assistant" ? undefined : item.id}
-              removeItem={isContainerPreview ? undefined : () => removeItem({ itemId: item.id })}
+              isEditMode={isEditMode}
+              boardId={board.id}
+              itemId={item.id}
+              removeItem={() => removeItem({ itemId: item.id })}
               setOptions={(partialNewOptions) => {
-                if (isContainerPreview) return;
                 updateItemOptions({
                   itemId: item.id,
                   newOptions: {

@@ -175,7 +175,7 @@ export const reconciledBoardSaveSchema = boardSaveSchema.superRefine((board, ctx
     ) {
       ctx.addIssue({
         code: "custom",
-        message: "Smart Container states are full. Add a state or move widgets out of the container.",
+        message: "Container tabs are full. Add a tab or move widgets out of the container.",
         path: ["sections", sectionIndex, "options", "smart", "states"],
       });
     }
@@ -214,7 +214,7 @@ export const boardSummarySchema = z.object({
 
 export const smartContainerTargetSchema = z.object({
   sectionId: z.string().min(1).max(128).describe("Container section ID from board_getBoardByName"),
-  stateId: z.string().min(1).max(128).describe("State ID from that section's options.smart.states"),
+  stateId: z.string().min(1).max(128).describe("Tab ID from that section's options.smart.states"),
 });
 
 export const addItemToBoardSchema = z.object({

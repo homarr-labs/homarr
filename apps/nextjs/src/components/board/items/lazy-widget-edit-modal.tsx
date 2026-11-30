@@ -32,18 +32,18 @@ const getPreviewDimensions = (size: WidgetEditModalSize) => ({
   height: getLogicalGridSize(size.height),
 });
 
-const createWidgetPreviewRuntime = (Wrapper: WidgetEditModalProps<WidgetKind>["previewWrapper"]) => {
-  if (!Wrapper) return WidgetPreviewRuntime;
-  return function ComposedWidgetPreviewRuntime({ children }: PropsWithChildren) {
+const createPreviewRuntimeWrapper = (Wrapper: WidgetEditModalProps<WidgetKind>["previewWrapper"]) => {
+  if (!Wrapper) return PreviewRuntimeWrapper;
+  return function ComposedPreviewRuntimeWrapper({ children }: PropsWithChildren) {
     return (
-      <WidgetPreviewRuntime>
+      <PreviewRuntimeWrapper>
         <Wrapper>{children}</Wrapper>
-      </WidgetPreviewRuntime>
+      </PreviewRuntimeWrapper>
     );
   };
 };
 
-export const WidgetPreviewRuntime = ({ children }: PropsWithChildren) => {
+export const PreviewRuntimeWrapper = ({ children }: PropsWithChildren) => {
   const assistant = useOptionalHomarrAssistant();
   const previewAssistant = useMemo(() => {
     if (!assistant) return null;
@@ -62,8 +62,6 @@ export const WidgetPreviewRuntime = ({ children }: PropsWithChildren) => {
   if (!previewAssistant) return children;
   return <AssistantContext.Provider value={previewAssistant}>{children}</AssistantContext.Provider>;
 };
-
-export const PreviewRuntimeWrapper = WidgetPreviewRuntime;
 
 let widgetEditModalPromise: Promise<typeof WidgetModalsModule> | undefined;
 
@@ -137,7 +135,7 @@ const LazyWidgetEditModalContent = (props: LazyWidgetEditModalContentProps) => {
   const utils = clientApi.useUtils();
   const [createdIntegrations, setCreatedIntegrations] = useState<IntegrationSelectOption[]>([]);
   const previewWrapper = useMemo(
-    () => createWidgetPreviewRuntime(props.innerProps.previewWrapper),
+    () => createPreviewRuntimeWrapper(props.innerProps.previewWrapper),
     [props.innerProps.previewWrapper],
   );
 
