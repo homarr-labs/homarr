@@ -40,6 +40,7 @@ jobs:
         id: reviewed
         env:
           REVIEWED_COMMIT: ${{ inputs.reviewed_commit || (github.event_name == 'push' && github.sha) || '' }}
+          REVIEWED_BASE: ${{ github.event.before || '' }}
         run: python3 .github/scripts/stage-reviewed-translations.py
 
       - name: Upload Crowdin translations
