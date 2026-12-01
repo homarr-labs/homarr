@@ -54,6 +54,9 @@ jobs:
           CROWDIN_PROJECT_ID: ${{ secrets.CROWDIN_PROJECT_ID }}
           CROWDIN_PERSONAL_TOKEN: ${{ secrets.CROWDIN_PERSONAL_TOKEN }}
 
+      - name: Preserve reviewed GitHub translations
+        run: python3 .github/scripts/reconcile-crowdin-download.py
+
       - name: Create or update translation pull request
         id: create-pull-request
         uses: peter-evans/create-pull-request@3ffccacd46053766916f087ce41d627c0b8cf2d1 # v8.1.3
