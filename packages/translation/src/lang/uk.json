@@ -1959,6 +1959,15 @@
     }
   },
   "common": {
+    "tablerIconPicker": {
+      "auto": "Авто",
+      "chosen": "",
+      "search": "",
+      "category": "Категорії (Або додаткову інформацію)",
+      "allCategories": "",
+      "count": "",
+      "none": ""
+    },
     "success": "Успішно",
     "beta": "Бета-версія",
     "error": "Помилка",
@@ -3465,6 +3474,16 @@
       "name": "",
       "description": "",
       "option": {
+        "layoutMode": {
+          "label": "Макет",
+          "option": {
+            "automatic": "Автоматично",
+            "custom": "Користувацька розмітка"
+          }
+        },
+        "customLayout": {
+          "label": "Користувацька розмітка"
+        },
         "presentation": {
           "label": "",
           "option": {
@@ -3488,6 +3507,26 @@
           "label": "",
           "description": "",
           "placeholder": ""
+        },
+        "groupByDevice": {
+          "label": "",
+          "description": ""
+        },
+        "readingOrder": {
+          "label": "",
+          "description": "",
+          "option": {
+            "automatic": "",
+            "manual": ""
+          }
+        },
+        "showDeviceKeyValue": {
+          "label": "",
+          "description": ""
+        },
+        "showDeviceGraph": {
+          "label": "",
+          "description": ""
         },
         "showSummary": {
           "label": ""
@@ -3531,6 +3570,7 @@
         "button": "",
         "input_boolean": "",
         "input_select": "",
+        "number": "",
         "person": "Люди",
         "binary_sensor": "",
         "sensor": "",
@@ -3542,6 +3582,13 @@
         "add": {
           "rooms": "",
           "entity": "Сутність",
+          "device": "Пристрій",
+          "deviceLabel": "",
+          "devicePlaceholder": "",
+          "noDevices": "",
+          "duplicateDevice": "",
+          "deviceName": "",
+          "deviceEntities": "Показати",
           "roomsLabel": "",
           "roomsPlaceholder": "",
           "entityLabel": "",
@@ -3554,6 +3601,7 @@
         "kind": {
           "entity": "Сутність",
           "room": "",
+          "device": "Пристрій",
           "mergedRooms": "",
           "unknown": ""
         },
@@ -3576,6 +3624,241 @@
           "offline": "офлайн"
         },
         "otherSource": ""
+      },
+      "number": {
+        "decrease": "",
+        "increase": ""
+      },
+      "camera": {
+        "live": "Наживо",
+        "connecting": "",
+        "reconnecting": ""
+      },
+      "layout": {
+        "missing": "",
+        "emptyCard": "",
+        "empty": "",
+        "emptyEditing": "",
+        "summary": "",
+        "edit": "Редагувати макет",
+        "needsIntegration": "",
+        "editor": {
+          "title": "Редагувати макет",
+          "addCard": "",
+          "templateDevice": "",
+          "addTemplate": "",
+          "clear": "",
+          "preset": {
+            "plug": "",
+            "fan": "",
+            "climate": "",
+            "printer": "",
+            "overview": ""
+          },
+          "canvasEmpty": "",
+          "previewHint": "",
+          "noSelection": "",
+          "untitledCard": "",
+          "resize": "",
+          "moveElement": "",
+          "numberedCard": "",
+          "moveToCard": "",
+          "insert": "",
+          "insertElement": "Додати {view}",
+          "selectCardFirst": "",
+          "card": "",
+          "cardActions": "",
+          "elementOfCard": "",
+          "elementStyle": "",
+          "styleLikeCard": "",
+          "addEntity": "",
+          "advancedOptions": "Розширені налаштування",
+          "chooseEntity": "",
+          "moveCard": "",
+          "resizeElement": "",
+          "cardTitle": "",
+          "elements": "",
+          "addElement": "",
+          "onCard": "",
+          "elementLabel": "Мітка",
+          "view": "",
+          "showLabel": "Показати мітку",
+          "showIcon": "",
+          "icon": "Іконка",
+          "iconReset": "",
+          "viewGroups": {
+            "controls": "Управління",
+            "readings": ""
+          },
+          "views": {
+            "control": "",
+            "tile": "",
+            "slider": "",
+            "pill": "",
+            "button": "",
+            "camera": "",
+            "value": "Цінність",
+            "group": "",
+            "chip": "",
+            "row": "",
+            "graph": "",
+            "status": "Статус",
+            "battery": "",
+            "progress": "",
+            "heading": "",
+            "divider": "",
+            "spacer": ""
+          },
+          "removeElement": "",
+          "removeCard": "",
+          "missingEntity": "",
+          "sectionParts": "Показати",
+          "parts": {
+            "icon": "Іконка",
+            "cover": "Обкладинка",
+            "artist": "",
+            "progress": "",
+            "skip": "",
+            "volume": "",
+            "power": "",
+            "currentTemperature": "",
+            "stepper": "",
+            "modes": "",
+            "status": ""
+          },
+          "missingEntityHint": "",
+          "elementEntity": "Сутність",
+          "cardColors": "Кольори",
+          "colorsNeutral": "",
+          "colorsState": "",
+          "accent": "",
+          "readOnly": "",
+          "readOnlyHint": "",
+          "readOnlyCardHint": "",
+          "duplicate": "Дублікат",
+          "duplicateCard": "",
+          "saveTemplate": "",
+          "templateName": "",
+          "save": "Зберегти",
+          "cancel": "Скасувати",
+          "myTemplates": "",
+          "deleteTemplate": "",
+          "undo": "Скасувати",
+          "redo": "Повторити дію",
+          "share": "Поділитись",
+          "shareHint": "",
+          "copied": "Скопійовано",
+          "copyLayout": "",
+          "download": "Завантажити",
+          "importLayout": "",
+          "importPlaceholder": "",
+          "notApplied": "",
+          "noRoom": "",
+          "cardTooSmall": "",
+          "invalidPlacement": "",
+          "importInvalid": "",
+          "importApply": "",
+          "color": "Колір",
+          "noColor": "",
+          "colorSaturation": "",
+          "colorHue": "",
+          "colorAlpha": "",
+          "colorFormat": "",
+          "customColor": "Користувацька",
+          "colors": {
+            "primary": "",
+            "secondary": "",
+            "red": "",
+            "orange": "",
+            "yellow": "",
+            "green": "",
+            "teal": "",
+            "blue": "",
+            "violet": "",
+            "pink": "",
+            "gray": ""
+          },
+          "rulesHint": "",
+          "ruleOperator": "",
+          "ruleValue": "Цінність",
+          "removeRule": "",
+          "addRule": "",
+          "groupEntities": "",
+          "groupEntitiesHint": "",
+          "aggregate": "",
+          "aggregates": {
+            "sum": "",
+            "avg": "",
+            "min": "Мінімум",
+            "max": "Максимум",
+            "on": ""
+          },
+          "sectionGraph": "",
+          "graphRange": "Проміжок часу",
+          "ranges": {
+            "1": "",
+            "6": "",
+            "24": "",
+            "168": "7 днів"
+          },
+          "graphLines": "",
+          "showMinMax": "",
+          "graphScale": "",
+          "graphScaleHint": "",
+          "graphScaleMin": "",
+          "graphScaleMax": "",
+          "cameraLive": "",
+          "cameraLiveHint": "",
+          "sectionFormat": "",
+          "decimals": "",
+          "auto": "Авто",
+          "factor": "",
+          "unit": "Одиниця",
+          "sectionRules": "",
+          "sectionVisibility": "",
+          "condition": "",
+          "conditionEntity": "Сутність",
+          "conditionOwnEntity": "",
+          "conditionValue": "",
+          "conditionCollapse": "",
+          "conditionCollapseHint": "",
+          "headingText": "",
+          "align": "",
+          "alignAuto": "Авто",
+          "alignStart": "Ліворуч",
+          "alignCenter": "Центр",
+          "alignEnd": "Праворуч"
+        }
+      },
+      "device": {
+        "device": "Пристрій",
+        "onThisDevice": "",
+        "showDetails": "",
+        "run": "Запустити {name}",
+        "step": "",
+        "turnOff": "",
+        "online": "Онлайн",
+        "offline": "",
+        "battery": "",
+        "batteryLow": "",
+        "batteryWarning": "",
+        "slider": {
+          "brightness": "",
+          "speed": "Швидкість",
+          "position": ""
+        },
+        "toggle": "",
+        "media": {
+          "previous": "",
+          "next": "",
+          "play": "",
+          "pause": "",
+          "volume": ""
+        },
+        "decrease": "",
+        "increase": "",
+        "more": "{count} більше",
+        "moreDetails": ""
       },
       "live": {
         "loading": "",
@@ -6453,6 +6736,61 @@
       "plain": "Видалити тло картки",
       "resetView": "Скинути вигляд",
       "allHidden": "Всі метрики приховані у цьому вигляді. Для їх відновлення використовуйте цей представ."
+    },
+    "metricGraph": {
+      "name": "",
+      "description": "",
+      "empty": "",
+      "editorHelp": "",
+      "source": "Інтеграція",
+      "type": {
+        "label": "",
+        "stats": "",
+        "smartHome": ""
+      },
+      "metric": "Цінність",
+      "noMetrics": "",
+      "add": "",
+      "label": "Власна мітка",
+      "color": "Колір",
+      "moveUp": "Перемістити вгору",
+      "moveDown": "Перемістити вниз",
+      "remove": "",
+      "unavailable": "Недоступно",
+      "median": "",
+      "fetchFailed": "",
+      "collecting": "",
+      "option": {
+        "entries": {
+          "label": ""
+        },
+        "layout": {
+          "label": "Макет",
+          "option": {
+            "cards": "",
+            "combined": ""
+          }
+        },
+        "cardLayout": {
+          "label": "",
+          "description": ""
+        },
+        "timeRange": {
+          "label": "Проміжок часу",
+          "option": {
+            "15m": "15 хвилин",
+            "1h": "1 година",
+            "6h": "",
+            "24h": ""
+          }
+        },
+        "hasShadow": {
+          "label": "Увімкнути затінення графіку"
+        },
+        "labelDisplayMode": {
+          "label": "Режим відображення міток"
+        }
+      }
     },
     "wazuh": {
       "name": "",
