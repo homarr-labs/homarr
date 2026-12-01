@@ -1,7 +1,7 @@
 "use client";
 
 import type { PropsWithChildren } from "react";
-import { Fragment, Suspense, useRef, useState } from "react";
+import { Fragment, Suspense, useRef } from "react";
 import { Box, Flex, rem, Stack, Text, Tooltip } from "@mantine/core";
 import { IconMinus } from "@tabler/icons-react";
 import combineClasses from "clsx";
@@ -14,6 +14,7 @@ import { useSettings } from "@homarr/settings";
 import { useI18n } from "@homarr/translation/client";
 import { MaskedOrNormalImage } from "@homarr/ui";
 
+import { useInitiallyPrefetchedApp } from "../board-query-hydration";
 import { WidgetEmptyState } from "../common/empty-state";
 import { getUsableWidgetQueryData } from "../common/query-state";
 import { WidgetQueryLoadingState } from "../common/query-state-indicator";
@@ -32,9 +33,7 @@ export default function AppWidget(props: WidgetComponentProps<"app">) {
 }
 
 function AppWidgetQuery(props: WidgetComponentProps<"app">) {
-  const utils = clientApi.useUtils();
-  // Keep the link mounted when a pending query settles and the board re-renders.
-  const [wasPrefetched] = useState(() => Boolean(utils.app.byId.getData({ id: props.options.appId })));
+  const wasPrefetched = useInitiallyPrefetchedApp(props.options.appId);
   if (wasPrefetched) return <PrefetchedAppWidget {...props} />;
 
   // Keep the loading boundary for a pending board prefetch or a newly added tile.
