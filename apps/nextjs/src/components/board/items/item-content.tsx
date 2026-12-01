@@ -114,21 +114,27 @@ export const BoardItemContent = ({ item }: BoardItemContentProps) => {
     return <BoardItemPendingCard item={item} innerRef={ref} />;
   }
 
+  const content = (
+    <LoadedBoardItemContent
+      item={item}
+      width={width}
+      height={height}
+      widgetStateRef={widgetStateRef}
+      widgetRuntimeRef={widgetRuntimeRef}
+      contentRef={ref}
+    />
+  );
+
   return (
     <ErrorBoundary
       resetKeys={[item.kind]}
       fallbackRender={(fallbackProps) => <WidgetDefinitionLoadError {...fallbackProps} item={item} innerRef={ref} />}
     >
-      <Suspense fallback={<BoardItemPendingCard item={item} innerRef={ref} />}>
-        <LoadedBoardItemContent
-          item={item}
-          width={width}
-          height={height}
-          widgetStateRef={widgetStateRef}
-          widgetRuntimeRef={widgetRuntimeRef}
-          contentRef={ref}
-        />
-      </Suspense>
+      {item.kind === "app" ? (
+        content
+      ) : (
+        <Suspense fallback={<BoardItemPendingCard item={item} innerRef={ref} />}>{content}</Suspense>
+      )}
     </ErrorBoundary>
   );
 };

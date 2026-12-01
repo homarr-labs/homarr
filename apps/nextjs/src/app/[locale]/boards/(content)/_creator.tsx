@@ -1,5 +1,4 @@
 import type { Metadata } from "next";
-import { Suspense } from "react";
 import type { JSX } from "react";
 import { notFound, redirect } from "next/navigation";
 import { TRPCError } from "@trpc/server";
@@ -39,16 +38,6 @@ interface Props<TParams extends Params> {
   getInitialBoardAsync: (params: TParams) => Promise<Board>;
   notFoundComponent?: () => Promise<JSX.Element>;
 }
-
-const BoardWithIntegrations = async ({
-  integrationsPromise,
-}: {
-  integrationsPromise: ReturnType<typeof getIntegrationsWithPermissionsAsync>;
-}) => (
-  <IntegrationProvider integrations={await integrationsPromise}>
-    <ClientBoard />
-  </IntegrationProvider>
-);
 
 export const createBoardContentPage = <TParams extends Record<string, unknown>>({
   getInitialBoardAsync: getInitialBoard,
@@ -172,9 +161,9 @@ export const createBoardContentPage = <TParams extends Record<string, unknown>>(
             {restoredRefreshes.length > 0 && (
               <CachedWidgetRefresh queryHashes={restoredRefreshes.map(({ queryHash }) => queryHash)} />
             )}
-            <Suspense fallback={null}>
-              <BoardWithIntegrations integrationsPromise={integrationsPromise} />
-            </Suspense>
+            <IntegrationProvider integrations={integrations}>
+              <ClientBoard />
+            </IntegrationProvider>
           </HydrationBoundary>
         </>
       );
