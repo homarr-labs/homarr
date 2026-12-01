@@ -424,13 +424,7 @@ const DiskStatus = ({
   const mantineTheme = useMantineTheme();
   const t = useI18n("widget.healthMonitoring");
 
-  if (healthy === undefined) {
-    return (
-      <Text className="health-monitoring-disk-status-value" size="xs" c="dimmed">
-        N/A
-      </Text>
-    );
-  }
+  if (healthy === undefined) return null;
 
   const Icon = healthy ? IconCircleCheckFilled : IconCircleXFilled;
   const label = statusReason
