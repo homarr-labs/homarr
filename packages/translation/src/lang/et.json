@@ -1959,6 +1959,15 @@
     }
   },
   "common": {
+    "tablerIconPicker": {
+      "auto": "Automaatne",
+      "chosen": "",
+      "search": "",
+      "category": "Kategooriad (või lisateave)",
+      "allCategories": "",
+      "count": "",
+      "none": ""
+    },
     "success": "Õnnestus",
     "beta": "Beeta",
     "error": "Viga",
@@ -3465,6 +3474,16 @@
       "name": "",
       "description": "",
       "option": {
+        "layoutMode": {
+          "label": "",
+          "option": {
+            "automatic": "",
+            "custom": ""
+          }
+        },
+        "customLayout": {
+          "label": ""
+        },
         "presentation": {
           "label": "",
           "option": {
@@ -3488,6 +3507,26 @@
           "label": "",
           "description": "",
           "placeholder": ""
+        },
+        "groupByDevice": {
+          "label": "",
+          "description": ""
+        },
+        "readingOrder": {
+          "label": "",
+          "description": "",
+          "option": {
+            "automatic": "",
+            "manual": ""
+          }
+        },
+        "showDeviceKeyValue": {
+          "label": "",
+          "description": ""
+        },
+        "showDeviceGraph": {
+          "label": "",
+          "description": ""
         },
         "showSummary": {
           "label": ""
@@ -3531,6 +3570,7 @@
         "button": "",
         "input_boolean": "",
         "input_select": "",
+        "number": "",
         "person": "",
         "binary_sensor": "",
         "sensor": "",
@@ -3542,6 +3582,13 @@
         "add": {
           "rooms": "",
           "entity": "",
+          "device": "",
+          "deviceLabel": "",
+          "devicePlaceholder": "",
+          "noDevices": "",
+          "duplicateDevice": "",
+          "deviceName": "",
+          "deviceEntities": "",
           "roomsLabel": "",
           "roomsPlaceholder": "",
           "entityLabel": "",
@@ -3554,6 +3601,7 @@
         "kind": {
           "entity": "",
           "room": "",
+          "device": "",
           "mergedRooms": "",
           "unknown": ""
         },
@@ -3576,6 +3624,241 @@
           "offline": ""
         },
         "otherSource": ""
+      },
+      "number": {
+        "decrease": "",
+        "increase": ""
+      },
+      "camera": {
+        "live": "",
+        "connecting": "",
+        "reconnecting": ""
+      },
+      "layout": {
+        "missing": "",
+        "emptyCard": "",
+        "empty": "",
+        "emptyEditing": "",
+        "summary": "",
+        "edit": "",
+        "needsIntegration": "",
+        "editor": {
+          "title": "",
+          "addCard": "",
+          "templateDevice": "",
+          "addTemplate": "",
+          "clear": "",
+          "preset": {
+            "plug": "",
+            "fan": "",
+            "climate": "",
+            "printer": "",
+            "overview": ""
+          },
+          "canvasEmpty": "",
+          "previewHint": "",
+          "noSelection": "",
+          "untitledCard": "",
+          "resize": "",
+          "moveElement": "",
+          "numberedCard": "",
+          "moveToCard": "",
+          "insert": "",
+          "insertElement": "",
+          "selectCardFirst": "",
+          "card": "",
+          "cardActions": "",
+          "elementOfCard": "",
+          "elementStyle": "",
+          "styleLikeCard": "",
+          "addEntity": "",
+          "advancedOptions": "",
+          "chooseEntity": "",
+          "moveCard": "",
+          "resizeElement": "",
+          "cardTitle": "",
+          "elements": "",
+          "addElement": "",
+          "onCard": "",
+          "elementLabel": "",
+          "view": "",
+          "showLabel": "",
+          "showIcon": "",
+          "icon": "",
+          "iconReset": "",
+          "viewGroups": {
+            "controls": "",
+            "readings": ""
+          },
+          "views": {
+            "control": "",
+            "tile": "",
+            "slider": "",
+            "pill": "",
+            "button": "",
+            "camera": "",
+            "value": "",
+            "group": "",
+            "chip": "",
+            "row": "",
+            "graph": "",
+            "status": "Olek",
+            "battery": "",
+            "progress": "",
+            "heading": "",
+            "divider": "",
+            "spacer": ""
+          },
+          "removeElement": "",
+          "removeCard": "",
+          "missingEntity": "",
+          "sectionParts": "",
+          "parts": {
+            "icon": "",
+            "cover": "",
+            "artist": "",
+            "progress": "",
+            "skip": "",
+            "volume": "",
+            "power": "",
+            "currentTemperature": "",
+            "stepper": "",
+            "modes": "",
+            "status": ""
+          },
+          "missingEntityHint": "",
+          "elementEntity": "",
+          "cardColors": "",
+          "colorsNeutral": "",
+          "colorsState": "",
+          "accent": "",
+          "readOnly": "",
+          "readOnlyHint": "",
+          "readOnlyCardHint": "",
+          "duplicate": "",
+          "duplicateCard": "",
+          "saveTemplate": "",
+          "templateName": "",
+          "save": "",
+          "cancel": "",
+          "myTemplates": "",
+          "deleteTemplate": "",
+          "undo": "",
+          "redo": "",
+          "share": "",
+          "shareHint": "",
+          "copied": "",
+          "copyLayout": "",
+          "download": "",
+          "importLayout": "",
+          "importPlaceholder": "",
+          "notApplied": "",
+          "noRoom": "",
+          "cardTooSmall": "",
+          "invalidPlacement": "",
+          "importInvalid": "",
+          "importApply": "",
+          "color": "",
+          "noColor": "",
+          "colorSaturation": "",
+          "colorHue": "",
+          "colorAlpha": "",
+          "colorFormat": "",
+          "customColor": "",
+          "colors": {
+            "primary": "",
+            "secondary": "",
+            "red": "",
+            "orange": "",
+            "yellow": "",
+            "green": "",
+            "teal": "",
+            "blue": "",
+            "violet": "",
+            "pink": "",
+            "gray": ""
+          },
+          "rulesHint": "",
+          "ruleOperator": "",
+          "ruleValue": "",
+          "removeRule": "",
+          "addRule": "",
+          "groupEntities": "",
+          "groupEntitiesHint": "",
+          "aggregate": "",
+          "aggregates": {
+            "sum": "",
+            "avg": "",
+            "min": "",
+            "max": "",
+            "on": ""
+          },
+          "sectionGraph": "",
+          "graphRange": "",
+          "ranges": {
+            "1": "",
+            "6": "",
+            "24": "",
+            "168": ""
+          },
+          "graphLines": "",
+          "showMinMax": "",
+          "graphScale": "",
+          "graphScaleHint": "",
+          "graphScaleMin": "",
+          "graphScaleMax": "",
+          "cameraLive": "",
+          "cameraLiveHint": "",
+          "sectionFormat": "",
+          "decimals": "",
+          "auto": "Automaatne",
+          "factor": "",
+          "unit": "",
+          "sectionRules": "",
+          "sectionVisibility": "",
+          "condition": "",
+          "conditionEntity": "",
+          "conditionOwnEntity": "",
+          "conditionValue": "",
+          "conditionCollapse": "",
+          "conditionCollapseHint": "",
+          "headingText": "",
+          "align": "",
+          "alignAuto": "Automaatne",
+          "alignStart": "",
+          "alignCenter": "",
+          "alignEnd": ""
+        }
+      },
+      "device": {
+        "device": "",
+        "onThisDevice": "",
+        "showDetails": "",
+        "run": "",
+        "step": "",
+        "turnOff": "",
+        "online": "",
+        "offline": "",
+        "battery": "",
+        "batteryLow": "",
+        "batteryWarning": "",
+        "slider": {
+          "brightness": "",
+          "speed": "",
+          "position": ""
+        },
+        "toggle": "",
+        "media": {
+          "previous": "",
+          "next": "",
+          "play": "",
+          "pause": "",
+          "volume": ""
+        },
+        "decrease": "",
+        "increase": "",
+        "more": "",
+        "moreDetails": ""
       },
       "live": {
         "loading": "",
@@ -6453,6 +6736,61 @@
       "plain": "Eemalda kaartide taustad",
       "resetView": "Lähtesta vaade",
       "allHidden": "Kõik mõõdikud on selles vaates peidetud. Nende taastamiseks vali „Kohanda seda vaadet“."
+    },
+    "metricGraph": {
+      "name": "",
+      "description": "",
+      "empty": "",
+      "editorHelp": "",
+      "source": "",
+      "type": {
+        "label": "",
+        "stats": "",
+        "smartHome": ""
+      },
+      "metric": "",
+      "noMetrics": "",
+      "add": "",
+      "label": "",
+      "color": "",
+      "moveUp": "",
+      "moveDown": "",
+      "remove": "",
+      "unavailable": "",
+      "median": "",
+      "fetchFailed": "",
+      "collecting": "",
+      "option": {
+        "entries": {
+          "label": ""
+        },
+        "layout": {
+          "label": "",
+          "option": {
+            "cards": "",
+            "combined": ""
+          }
+        },
+        "cardLayout": {
+          "label": "",
+          "description": ""
+        },
+        "timeRange": {
+          "label": "",
+          "option": {
+            "15m": "",
+            "1h": "",
+            "6h": "",
+            "24h": ""
+          }
+        },
+        "hasShadow": {
+          "label": ""
+        },
+        "labelDisplayMode": {
+          "label": ""
+        }
+      }
     },
     "wazuh": {
       "name": "",

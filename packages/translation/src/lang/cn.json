@@ -1959,6 +1959,15 @@
     }
   },
   "common": {
+    "tablerIconPicker": {
+      "auto": "自动",
+      "chosen": "图标：{name}",
+      "search": "搜索图标",
+      "category": "分类",
+      "allCategories": "全部分类",
+      "count": "{count, plural, one {# 个图标} other {# 个图标}}",
+      "none": "未找到图标"
+    },
     "success": "成功",
     "beta": "测试版",
     "error": "错误",
@@ -2346,15 +2355,6 @@
       },
       "instanceDefault": "",
       "useInstanceDefault": ""
-    },
-    "tablerIconPicker": {
-      "auto": "自动",
-      "chosen": "图标：{name}",
-      "search": "搜索图标",
-      "category": "分类",
-      "allCategories": "全部分类",
-      "count": "{count, plural, one {# icon} other {# icons}}",
-      "none": "未找到图标"
     }
   },
   "section": {
@@ -3474,6 +3474,16 @@
       "name": "",
       "description": "",
       "option": {
+        "layoutMode": {
+          "label": "布局",
+          "option": {
+            "automatic": "自动",
+            "custom": "自定义布局"
+          }
+        },
+        "customLayout": {
+          "label": "自定义布局"
+        },
         "presentation": {
           "label": "",
           "option": {
@@ -3498,6 +3508,26 @@
           "description": "",
           "placeholder": ""
         },
+        "groupByDevice": {
+          "label": "按设备分组",
+          "description": "每台设备显示为一张卡片或一行，并展示其读数"
+        },
+        "readingOrder": {
+          "label": "设备数据的显示顺序",
+          "description": "设备卡片优先显示哪些数据，空间不足时保留哪些",
+          "option": {
+            "automatic": "自动（控件和关键数值优先）",
+            "manual": "手动（按所选实体的顺序）"
+          }
+        },
+        "showDeviceKeyValue": {
+          "label": "在标题栏显示关键数值",
+          "description": "在设备状态旁重复显示其主要测量值，例如插座的功率"
+        },
+        "showDeviceGraph": {
+          "label": "显示趋势图",
+          "description": "在设备数值后方绘制其关键测量值最近 24 小时的趋势"
+        },
         "showSummary": {
           "label": "显示摘要"
         },
@@ -3519,36 +3549,6 @@
             "boring": "",
             "colorful": ""
           }
-        },
-        "layoutMode": {
-          "label": "布局",
-          "option": {
-            "automatic": "自动",
-            "custom": "自定义布局"
-          }
-        },
-        "customLayout": {
-          "label": "自定义布局"
-        },
-        "groupByDevice": {
-          "label": "按设备分组",
-          "description": "每台设备显示为一张卡片或一行，并展示其读数"
-        },
-        "readingOrder": {
-          "label": "设备数值顺序",
-          "description": "设备卡片优先显示哪些数值，空间不足时保留哪些",
-          "option": {
-            "automatic": "自动（控件和关键数值优先）",
-            "manual": "手动（按所选实体的顺序）"
-          }
-        },
-        "showDeviceKeyValue": {
-          "label": "在标题栏显示关键数值",
-          "description": "在设备状态旁重复显示其主要测量值，例如插座的功率"
-        },
-        "showDeviceGraph": {
-          "label": "显示趋势图",
-          "description": "在设备数值后方绘制其关键测量值最近 24 小时的趋势"
         }
       },
       "domain": {
@@ -3570,18 +3570,25 @@
         "button": "",
         "input_boolean": "",
         "input_select": "",
+        "number": "数值",
         "person": "人员",
         "binary_sensor": "",
         "sensor": "",
         "weather": "天气",
         "sun": "",
-        "update": "",
-        "number": "数值"
+        "update": ""
       },
       "block": {
         "add": {
           "rooms": "",
           "entity": "实体",
+          "device": "设备",
+          "deviceLabel": "要添加的设备",
+          "devicePlaceholder": "搜索设备",
+          "noDevices": "未找到设备",
+          "duplicateDevice": "该设备已是一个区块",
+          "deviceName": "卡片上的名称",
+          "deviceEntities": "显示",
           "roomsLabel": "",
           "roomsPlaceholder": "",
           "entityLabel": "",
@@ -3589,21 +3596,14 @@
           "merge": "",
           "submit": "添加",
           "duplicate": "",
-          "covered": "",
-          "device": "设备",
-          "deviceLabel": "要添加的设备",
-          "devicePlaceholder": "搜索设备",
-          "noDevices": "未找到设备",
-          "duplicateDevice": "该设备已是一个区块",
-          "deviceName": "卡片上的名称",
-          "deviceEntities": "显示"
+          "covered": ""
         },
         "kind": {
           "entity": "实体",
           "room": "",
+          "device": "设备",
           "mergedRooms": "",
-          "unknown": "",
-          "device": "设备"
+          "unknown": ""
         },
         "entityCount": "",
         "noArea": "",
@@ -3625,30 +3625,12 @@
         },
         "otherSource": ""
       },
-      "live": {
-        "loading": "",
-        "error": "",
-        "retry": "",
-        "actionFailed": "",
-        "actionUnconfirmed": "",
-        "unconfirmed": "",
-        "selectionLimit": "",
-        "unknownError": ""
-      },
-      "inline": {
-        "open": "",
-        "title": "",
-        "handle": "",
-        "empty": "",
-        "add": "",
-        "close": ""
-      },
       "number": {
         "decrease": "减小 {name}",
         "increase": "增大 {name}"
       },
       "camera": {
-        "live": "实时",
+        "live": "实时模式",
         "connecting": "正在连接…",
         "reconnecting": "正在重新连接…"
       },
@@ -3697,10 +3679,7 @@
           "cardTitle": "卡片名称",
           "elements": "元素",
           "addElement": "添加元素",
-          "addElementType": "类型",
-          "addElementAllTypes": "所有类型",
           "onCard": "在此卡片上",
-          "addElementPlaceholder": "搜索实体",
           "elementLabel": "标签",
           "view": "显示为",
           "showLabel": "显示标签",
@@ -3708,7 +3687,7 @@
           "icon": "图标",
           "iconReset": "使用实体的图标",
           "viewGroups": {
-            "controls": "控制项",
+            "controls": "控制",
             "readings": "读数"
           },
           "views": {
@@ -3718,7 +3697,7 @@
             "pill": "垂直滑块",
             "button": "按钮",
             "camera": "摄像头",
-            "value": "数值",
+            "value": "值",
             "group": "组合数值",
             "chip": "标签块",
             "row": "行",
@@ -3738,7 +3717,7 @@
             "icon": "图标",
             "cover": "封面",
             "artist": "艺术家",
-            "progress": "时间条",
+            "progress": "播放进度条",
             "skip": "上一首和下一首",
             "volume": "音量",
             "power": "电源按钮",
@@ -3749,10 +3728,9 @@
           },
           "missingEntityHint": "该实体已不存在或已被重命名。请选择此元素应显示的实体。",
           "elementEntity": "实体",
-          "cardColors": "颜色",
+          "cardColors": "配色",
           "colorsNeutral": "中性",
           "colorsState": "按设备",
-          "colorsAccent": "自定义颜色",
           "accent": "卡片颜色",
           "readOnly": "只读",
           "readOnlyHint": "仅显示实体，不允许在此处进行控制",
@@ -3800,7 +3778,7 @@
             "pink": "粉色",
             "gray": "灰色"
           },
-          "rulesHint": "第一条匹配的规则决定数值颜色。数字按数值比较，文本仅支持 = 和 ≠。",
+          "rulesHint": "第一条匹配的规则决定显示值的颜色。数字按数值比较，文本仅支持 = 和 ≠。",
           "ruleOperator": "比较方式",
           "ruleValue": "值",
           "removeRule": "删除规则",
@@ -3825,10 +3803,10 @@
           },
           "graphLines": "折线",
           "showMinMax": "显示最小值、平均值和最大值",
-          "graphScale": "刻度",
-          "graphScaleHint": "留空则跟随数值",
-          "graphScaleMin": "从",
-          "graphScaleMax": "到",
+          "graphScale": "纵轴范围",
+          "graphScaleHint": "留空的边界会根据数据自动调整",
+          "graphScaleMin": "下限",
+          "graphScaleMax": "上限",
           "cameraLive": "实时画面",
           "cameraLiveHint": "当集成支持时（Home Assistant、Homey），摄像头在屏幕上时进行串流；否则显示快照",
           "sectionFormat": "数字格式",
@@ -3838,7 +3816,6 @@
           "unit": "单位",
           "sectionRules": "颜色规则",
           "sectionVisibility": "可见性与控制",
-          "sectionStyle": "卡片样式",
           "condition": "仅在以下情况显示",
           "conditionEntity": "实体",
           "conditionOwnEntity": "此元素的实体",
@@ -3882,6 +3859,24 @@
         "increase": "提高 {name}",
         "more": "还有 {count} 个",
         "moreDetails": "还有 {count} 个，查看设备详情"
+      },
+      "live": {
+        "loading": "",
+        "error": "",
+        "retry": "",
+        "actionFailed": "",
+        "actionUnconfirmed": "",
+        "unconfirmed": "",
+        "selectionLimit": "",
+        "unknownError": ""
+      },
+      "inline": {
+        "open": "",
+        "title": "",
+        "handle": "",
+        "empty": "",
+        "add": "",
+        "close": ""
       }
     },
     "smartHome-executeAutomation": {
@@ -4258,7 +4253,7 @@
             "name": "虚拟机"
           },
           "lxc": {
-            "name": "LXC"
+            "name": "LXC 容器"
           },
           "storage": {
             "name": "存储"
@@ -6742,6 +6737,61 @@
       "resetView": "重置视图",
       "allHidden": "此视图中所有指标均已隐藏。使用「自定义此视图」可恢复显示。"
     },
+    "metricGraph": {
+      "name": "指标图表",
+      "description": "以图表展示集成中最多四项指标随时间的变化，例如传感器读数或统计数据。",
+      "empty": "打开小部件设置，选择集成，然后添加最多四项指标。",
+      "editorHelp": "从为此小组件选择的集成中添加至多四个数值。",
+      "source": "集成",
+      "type": {
+        "label": "数值类型",
+        "stats": "统计数据",
+        "smartHome": "传感器"
+      },
+      "metric": "值",
+      "noMetrics": "此集成没有可用的数值",
+      "add": "添加数值",
+      "label": "自定义标签",
+      "color": "颜色",
+      "moveUp": "上移",
+      "moveDown": "下移",
+      "remove": "移除数值",
+      "unavailable": "不可用",
+      "median": "Ø {value}",
+      "fetchFailed": "无法获取数值",
+      "collecting": "正在收集历史数据…",
+      "option": {
+        "entries": {
+          "label": "数值"
+        },
+        "layout": {
+          "label": "布局",
+          "option": {
+            "cards": "每个数值一张卡片",
+            "combined": "共用一个图表"
+          }
+        },
+        "cardLayout": {
+          "label": "卡片布局",
+          "description": "当每个数值有独立图表时，设置卡片的排列方式。"
+        },
+        "timeRange": {
+          "label": "时间范围",
+          "option": {
+            "15m": "15 分钟",
+            "1h": "1 小时",
+            "6h": "6 小时",
+            "24h": "24 小时"
+          }
+        },
+        "hasShadow": {
+          "label": "启用图表阴影"
+        },
+        "labelDisplayMode": {
+          "label": "标签显示模式"
+        }
+      }
+    },
     "wazuh": {
       "name": "",
       "description": "Wazuh 安全概览，包含告警严重程度、告警、时间线、排行榜、代理、漏洞、文件完整性和认证失败等标签页",
@@ -7032,61 +7082,6 @@
         },
         "showRuleId": {
           "label": "显示规则 ID"
-        }
-      }
-    },
-    "metricGraph": {
-      "name": "指标图表",
-      "description": "以图表展示来自集成的至多四个数值随时间的变化，例如传感器或统计数据。",
-      "empty": "打开小组件设置，选择集成，然后添加至多四个数值。",
-      "editorHelp": "从为此小组件选择的集成中添加至多四个数值。",
-      "source": "集成",
-      "type": {
-        "label": "数值类型",
-        "stats": "统计数据",
-        "smartHome": "传感器"
-      },
-      "metric": "数值",
-      "noMetrics": "此集成没有可用的数值",
-      "add": "添加数值",
-      "label": "自定义标签",
-      "color": "颜色",
-      "moveUp": "上移",
-      "moveDown": "下移",
-      "remove": "移除数值",
-      "unavailable": "不可用",
-      "median": "Ø {value}",
-      "fetchFailed": "无法获取数值",
-      "collecting": "正在收集历史数据…",
-      "option": {
-        "entries": {
-          "label": "数值"
-        },
-        "layout": {
-          "label": "布局",
-          "option": {
-            "cards": "每个数值一张卡片",
-            "combined": "共用一个图表"
-          }
-        },
-        "cardLayout": {
-          "label": "卡片布局",
-          "description": "当每个数值有独立图表时，设置卡片的排列方式。"
-        },
-        "timeRange": {
-          "label": "时间范围",
-          "option": {
-            "15m": "15 分钟",
-            "1h": "1 小时",
-            "6h": "6 小时",
-            "24h": "24 小时"
-          }
-        },
-        "hasShadow": {
-          "label": "启用图表阴影"
-        },
-        "labelDisplayMode": {
-          "label": "标签显示模式"
         }
       }
     }
@@ -8254,7 +8249,7 @@
               "label": "分析"
             },
             "ping": {
-              "label": "Ping"
+              "label": "Ping 检测"
             }
           },
           "action": {

@@ -14,6 +14,15 @@
   white-space: nowrap;
 }
 
+/* Keep Mantine's focus outline inside the scrolling tab list. */
+.list .tab:focus {
+  outline-offset: -4px;
+}
+
+.tab[aria-selected="true"]:focus {
+  outline-color: currentColor;
+}
+
 @media (hover: none) {
   .hint {
     display: none;
