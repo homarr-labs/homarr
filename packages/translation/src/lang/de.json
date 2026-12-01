@@ -1959,6 +1959,15 @@
     }
   },
   "common": {
+    "tablerIconPicker": {
+      "auto": "Auto",
+      "chosen": "",
+      "search": "",
+      "category": "Kategorien (Oder zusätzliche Informationen)",
+      "allCategories": "",
+      "count": "",
+      "none": ""
+    },
     "success": "Erfolgreich",
     "beta": "Beta",
     "error": "Fehler",
@@ -3465,6 +3474,16 @@
       "name": "",
       "description": "",
       "option": {
+        "layoutMode": {
+          "label": "Darstellung",
+          "option": {
+            "automatic": "Automatisch",
+            "custom": "Benutzerdefiniertes Layout"
+          }
+        },
+        "customLayout": {
+          "label": "Benutzerdefiniertes Layout"
+        },
         "presentation": {
           "label": "",
           "option": {
@@ -3488,6 +3507,26 @@
           "label": "",
           "description": "",
           "placeholder": ""
+        },
+        "groupByDevice": {
+          "label": "",
+          "description": ""
+        },
+        "readingOrder": {
+          "label": "",
+          "description": "",
+          "option": {
+            "automatic": "",
+            "manual": ""
+          }
+        },
+        "showDeviceKeyValue": {
+          "label": "",
+          "description": ""
+        },
+        "showDeviceGraph": {
+          "label": "",
+          "description": ""
         },
         "showSummary": {
           "label": ""
@@ -3531,6 +3570,7 @@
         "button": "",
         "input_boolean": "",
         "input_select": "",
+        "number": "",
         "person": "Personen",
         "binary_sensor": "",
         "sensor": "",
@@ -3542,6 +3582,13 @@
         "add": {
           "rooms": "",
           "entity": "",
+          "device": "Gerät",
+          "deviceLabel": "",
+          "devicePlaceholder": "",
+          "noDevices": "",
+          "duplicateDevice": "",
+          "deviceName": "",
+          "deviceEntities": "Anzeigen",
           "roomsLabel": "",
           "roomsPlaceholder": "",
           "entityLabel": "",
@@ -3554,6 +3601,7 @@
         "kind": {
           "entity": "",
           "room": "",
+          "device": "Gerät",
           "mergedRooms": "",
           "unknown": ""
         },
@@ -3576,6 +3624,241 @@
           "offline": "offline"
         },
         "otherSource": ""
+      },
+      "number": {
+        "decrease": "",
+        "increase": ""
+      },
+      "camera": {
+        "live": "Live",
+        "connecting": "",
+        "reconnecting": ""
+      },
+      "layout": {
+        "missing": "",
+        "emptyCard": "",
+        "empty": "",
+        "emptyEditing": "",
+        "summary": "",
+        "edit": "Layout bearbeiten",
+        "needsIntegration": "",
+        "editor": {
+          "title": "Layout bearbeiten",
+          "addCard": "",
+          "templateDevice": "",
+          "addTemplate": "",
+          "clear": "",
+          "preset": {
+            "plug": "",
+            "fan": "",
+            "climate": "",
+            "printer": "",
+            "overview": ""
+          },
+          "canvasEmpty": "",
+          "previewHint": "",
+          "noSelection": "",
+          "untitledCard": "",
+          "resize": "",
+          "moveElement": "",
+          "numberedCard": "",
+          "moveToCard": "",
+          "insert": "",
+          "insertElement": "{view} hinzufügen",
+          "selectCardFirst": "",
+          "card": "",
+          "cardActions": "",
+          "elementOfCard": "",
+          "elementStyle": "",
+          "styleLikeCard": "",
+          "addEntity": "",
+          "advancedOptions": "Erweiterte Einstellungen",
+          "chooseEntity": "",
+          "moveCard": "",
+          "resizeElement": "",
+          "cardTitle": "",
+          "elements": "",
+          "addElement": "",
+          "onCard": "",
+          "elementLabel": "Kategorie",
+          "view": "",
+          "showLabel": "Label anzeigen",
+          "showIcon": "",
+          "icon": "Symbol",
+          "iconReset": "",
+          "viewGroups": {
+            "controls": "Steuerung",
+            "readings": ""
+          },
+          "views": {
+            "control": "",
+            "tile": "",
+            "slider": "",
+            "pill": "",
+            "button": "",
+            "camera": "",
+            "value": "Wert",
+            "group": "",
+            "chip": "",
+            "row": "",
+            "graph": "",
+            "status": "Status",
+            "battery": "",
+            "progress": "",
+            "heading": "",
+            "divider": "",
+            "spacer": ""
+          },
+          "removeElement": "",
+          "removeCard": "",
+          "missingEntity": "",
+          "sectionParts": "Anzeigen",
+          "parts": {
+            "icon": "Symbol",
+            "cover": "Cover",
+            "artist": "",
+            "progress": "",
+            "skip": "",
+            "volume": "",
+            "power": "",
+            "currentTemperature": "",
+            "stepper": "",
+            "modes": "",
+            "status": ""
+          },
+          "missingEntityHint": "",
+          "elementEntity": "",
+          "cardColors": "Farben",
+          "colorsNeutral": "",
+          "colorsState": "",
+          "accent": "",
+          "readOnly": "",
+          "readOnlyHint": "",
+          "readOnlyCardHint": "",
+          "duplicate": "Duplizieren",
+          "duplicateCard": "",
+          "saveTemplate": "",
+          "templateName": "",
+          "save": "Speichern",
+          "cancel": "Abbrechen",
+          "myTemplates": "",
+          "deleteTemplate": "",
+          "undo": "Rückgängig",
+          "redo": "Wiederholen",
+          "share": "Teilen",
+          "shareHint": "",
+          "copied": "Kopiert",
+          "copyLayout": "",
+          "download": "Download",
+          "importLayout": "",
+          "importPlaceholder": "",
+          "notApplied": "",
+          "noRoom": "",
+          "cardTooSmall": "",
+          "invalidPlacement": "",
+          "importInvalid": "",
+          "importApply": "",
+          "color": "Farbe",
+          "noColor": "",
+          "colorSaturation": "",
+          "colorHue": "",
+          "colorAlpha": "",
+          "colorFormat": "",
+          "customColor": "Eigene",
+          "colors": {
+            "primary": "",
+            "secondary": "",
+            "red": "",
+            "orange": "",
+            "yellow": "",
+            "green": "",
+            "teal": "",
+            "blue": "",
+            "violet": "",
+            "pink": "",
+            "gray": ""
+          },
+          "rulesHint": "",
+          "ruleOperator": "",
+          "ruleValue": "Wert",
+          "removeRule": "",
+          "addRule": "",
+          "groupEntities": "",
+          "groupEntitiesHint": "",
+          "aggregate": "",
+          "aggregates": {
+            "sum": "",
+            "avg": "",
+            "min": "Minimal",
+            "max": "Maximal",
+            "on": ""
+          },
+          "sectionGraph": "",
+          "graphRange": "Zeitbereich",
+          "ranges": {
+            "1": "",
+            "6": "",
+            "24": "",
+            "168": "7 tage"
+          },
+          "graphLines": "",
+          "showMinMax": "",
+          "graphScale": "",
+          "graphScaleHint": "",
+          "graphScaleMin": "",
+          "graphScaleMax": "",
+          "cameraLive": "",
+          "cameraLiveHint": "",
+          "sectionFormat": "",
+          "decimals": "",
+          "auto": "Auto",
+          "factor": "",
+          "unit": "Einheit",
+          "sectionRules": "",
+          "sectionVisibility": "",
+          "condition": "",
+          "conditionEntity": "",
+          "conditionOwnEntity": "",
+          "conditionValue": "",
+          "conditionCollapse": "",
+          "conditionCollapseHint": "",
+          "headingText": "",
+          "align": "",
+          "alignAuto": "Auto",
+          "alignStart": "Links",
+          "alignCenter": "Mittig",
+          "alignEnd": "Rechts"
+        }
+      },
+      "device": {
+        "device": "Gerät",
+        "onThisDevice": "",
+        "showDetails": "",
+        "run": "{name} ausführen",
+        "step": "",
+        "turnOff": "",
+        "online": "Online",
+        "offline": "",
+        "battery": "",
+        "batteryLow": "",
+        "batteryWarning": "",
+        "slider": {
+          "brightness": "",
+          "speed": "Geschwindigkeit",
+          "position": ""
+        },
+        "toggle": "",
+        "media": {
+          "previous": "",
+          "next": "",
+          "play": "",
+          "pause": "",
+          "volume": ""
+        },
+        "decrease": "",
+        "increase": "",
+        "more": "{count} mehr",
+        "moreDetails": ""
       },
       "live": {
         "loading": "",
@@ -6453,6 +6736,61 @@
       "plain": "Kartenhintergründe entfernen",
       "resetView": "Ansicht zurücksetzen",
       "allHidden": "Alle Metriken sind in dieser Ansicht ausgeblendet. Benutzen Sie diese Ansicht anpassen, um sie wiederherzustellen."
+    },
+    "metricGraph": {
+      "name": "",
+      "description": "",
+      "empty": "",
+      "editorHelp": "",
+      "source": "Integration",
+      "type": {
+        "label": "",
+        "stats": "",
+        "smartHome": ""
+      },
+      "metric": "Wert",
+      "noMetrics": "",
+      "add": "",
+      "label": "Eigene Bezeichnung",
+      "color": "Farbe",
+      "moveUp": "Nach oben bewegen",
+      "moveDown": "Nach unten bewegen",
+      "remove": "",
+      "unavailable": "Nicht verfügbar",
+      "median": "",
+      "fetchFailed": "",
+      "collecting": "",
+      "option": {
+        "entries": {
+          "label": ""
+        },
+        "layout": {
+          "label": "Ansicht",
+          "option": {
+            "cards": "",
+            "combined": ""
+          }
+        },
+        "cardLayout": {
+          "label": "",
+          "description": ""
+        },
+        "timeRange": {
+          "label": "Zeitbereich",
+          "option": {
+            "15m": "15 minuten",
+            "1h": "1 stunde",
+            "6h": "",
+            "24h": ""
+          }
+        },
+        "hasShadow": {
+          "label": "Schattierung der Diagramme aktivieren"
+        },
+        "labelDisplayMode": {
+          "label": "Anzeigemodus der Beschriftung"
+        }
+      }
     },
     "wazuh": {
       "name": "",
