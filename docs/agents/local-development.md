@@ -7,7 +7,8 @@ Use a source dev server to reproduce the issue and iterate. Use the published PR
 - Use the Node and Bun versions in [`mise.toml`](../../mise.toml). With mise, run `mise exec -- bun install --frozen-lockfile` from the worktree. Install in each checkout so workspace links resolve to that checkout's source.
 - Create `.env` from [`.env.example`](../../.env.example) if it is absent. Preserve existing values. Generate local secrets without printing them in chat or logs.
 - For a SQLite repro, create a writable directory and set `DB_URL` to an absolute path in it. Use the same URL for the app and migration because they can run from different working directories.
-- For a writable demo fixture, set `DEMO_MODE=true` and `DEMO_READ_ONLY=false` in the local `.env` before migrating. Enable `UNSAFE_ENABLE_MOCK_INTEGRATION=true` only in a local fixture that needs mock integrations.
+- For a writable demo fixture, set `DEMO_MODE=true` and `DEMO_READ_ONLY=false` in the local `.env` before migrating.
+- The example `.env` enables mock integrations. Set `UNSAFE_ENABLE_MOCK_INTEGRATION=false` unless the fixture needs mocks.
 - Run `bun run db:migration:sqlite:run` to apply migrations and seed the database. The seed reads `DEMO_MODE` at this step. If the database was initialized before enabling demo mode, run `bun run db:seed` with demo mode enabled. For native SQLite load failures, check the pinned Node version and the checkout's native dependencies.
 
 ## Isolate concurrent reproductions
@@ -16,17 +17,17 @@ Allocate a different SQLite file, app port, Redis endpoint, and named browser se
 
 ## Reproduce in the browser
 
-Bind the local Next.js server to loopback, especially for a writable demo with shared demo credentials. Use the allocated port, for example `PORT=3100 mise exec -- bun run dev --hostname 127.0.0.1`. Check readiness at `/api/health/ready`. Start [standalone runtimes](../../.agents/skills/codebase-context/references/architecture.md#applications-and-runtimes) only when the case needs them.
+Bind the local Next.js server to loopback, especially for a writable demo with shared demo credentials. Use the allocated port, for example `PORT=3100 mise exec -- bun run dev --hostname 127.0.0.1`. Before opening the browser, check `/api/health/ready` for startup and `/api/health/live` for database and Redis connectivity. Start [standalone runtimes](../../.agents/skills/codebase-context/references/architecture.md#applications-and-runtimes) only when the case needs them.
 
 Use `agent-browser` with your named session. Wait for the affected controls to hydrate and confirm they respond. If they render without responding, check browser errors and whether the dev server allows the browser's origin.
 
 ## Capture before and after evidence
 
-Load `agent-browser skills get core` first. In the worktree, start a named session and use a separate evidence directory:
+Load `agent-browser skills get core` first. In the worktree, use a unique evidence directory to give each worker its own named browser session:
 
 ```bash
-export AGENT_BROWSER_SESSION="$(agent-browser session id --scope worktree --prefix pr-proof)"
 evidence_dir="$(mktemp -d /tmp/homarr-proof.XXXXXX)"
+export AGENT_BROWSER_SESSION="$(agent-browser session id --scope worktree --prefix "pr-proof-${evidence_dir##*.}")"
 agent-browser open http://127.0.0.1:3100
 agent-browser snapshot -i
 ```
