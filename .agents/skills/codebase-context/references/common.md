@@ -22,15 +22,15 @@ Import only from an exported package entrypoint. Do not deep-import `@homarr/com
 
 ## Entrypoints
 
-| Import                  | Source                       | Environment                                                                         |
-| ----------------------- | ---------------------------- | ----------------------------------------------------------------------------------- |
-| `@homarr/common`        | `index.ts` -> `src/index.ts` | Shared root; includes React hooks and some Next/Mantine-aware helpers               |
-| `@homarr/common/types`  | `src/types.ts`               | Type-only utilities                                                                 |
-| `@homarr/common/server` | `src/server.ts`              | Node/server-only security, encryption, request, error, and bounded-response helpers |
-| `@homarr/common/encryption` | `src/encryption.ts`     | Narrow server-side encryption and keyed fingerprint helpers                          |
-| `@homarr/common/client` | `src/client.ts`              | Client-facing Next server action export                                             |
-| `@homarr/common/env`    | `env.ts`                     | Validated package environment                                                       |
-| `@homarr/common/env-client` | `env-client.ts`         | Client-safe `NODE_ENV`                                                             |
+| Import                      | Source                       | Environment                                                                         |
+| --------------------------- | ---------------------------- | ----------------------------------------------------------------------------------- |
+| `@homarr/common`            | `index.ts` -> `src/index.ts` | Shared root; includes React hooks and some Next/Mantine-aware helpers               |
+| `@homarr/common/types`      | `src/types.ts`               | Type-only utilities                                                                 |
+| `@homarr/common/server`     | `src/server.ts`              | Node/server-only security, encryption, request, error, and bounded-response helpers |
+| `@homarr/common/encryption` | `src/encryption.ts`          | Narrow server-side encryption and keyed fingerprint helpers                         |
+| `@homarr/common/client`     | `src/client.ts`              | Client-facing Next server action export                                             |
+| `@homarr/common/env`        | `env.ts`                     | Validated package environment                                                       |
+| `@homarr/common/env-client` | `env-client.ts`              | Client-safe `NODE_ENV`                                                              |
 
 ## Root exports
 

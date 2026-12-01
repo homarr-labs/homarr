@@ -16,7 +16,7 @@ Allocate a different SQLite file, app port, Redis endpoint, and named browser se
 
 ## Reproduce in the browser
 
-Start Next.js on your allocated port, for example `PORT=3100 mise exec -- bun run dev`. Check readiness at `/api/health/ready`. Start [standalone runtimes](../../.agents/skills/codebase-context/references/architecture.md#applications-and-runtimes) only when the case needs them.
+Bind the local Next.js server to loopback, especially for a writable demo with shared demo credentials. Use the allocated port, for example `PORT=3100 mise exec -- bun run dev --hostname 127.0.0.1`. Check readiness at `/api/health/ready`. Start [standalone runtimes](../../.agents/skills/codebase-context/references/architecture.md#applications-and-runtimes) only when the case needs them.
 
 Use `agent-browser` with your named session. Wait for the affected controls to hydrate and confirm they respond. If they render without responding, check browser errors and whether the dev server allows the browser's origin.
 
@@ -27,7 +27,7 @@ Load `agent-browser skills get core` first. In the worktree, start a named sessi
 ```bash
 export AGENT_BROWSER_SESSION="$(agent-browser session id --scope worktree --prefix pr-proof)"
 evidence_dir="$(mktemp -d /tmp/homarr-proof.XXXXXX)"
-agent-browser open http://localhost:3100
+agent-browser open http://127.0.0.1:3100
 agent-browser snapshot -i
 ```
 
