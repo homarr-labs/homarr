@@ -1,5 +1,5 @@
-import { PassThrough } from "node:stream";
-import { text } from "node:stream/consumers";
+import { Writable } from "node:stream";
+import { finished } from "node:stream/promises";
 import { act } from "react";
 import type { ReactNode } from "react";
 import { createRoot, hydrateRoot } from "react-dom/client";
@@ -112,14 +112,30 @@ function board(client: QueryClient, state: DehydratedState) {
   );
 }
 
-function renderHtml(element: ReactNode, finishPrefetch?: () => void) {
-  const output = new PassThrough();
+function renderHtml(
+  element: ReactNode,
+  { captureShell, finishPrefetch }: { captureShell?: (html: string) => void; finishPrefetch?: () => void },
+) {
+  const chunks: Buffer[] = [];
+  const output = new Writable({
+    write(chunk: Buffer, _encoding, callback) {
+      chunks.push(chunk);
+      callback();
+    },
+  });
+  const readHtml = () => Buffer.concat(chunks).toString("utf8");
+  const completion = finished(output).then(readHtml);
   const stream = renderToPipeableStream(element, {
     onShellReady() {
-      if (finishPrefetch) finishPrefetch();
-      else stream.pipe(output);
+      if (finishPrefetch) {
+        finishPrefetch();
+        return;
+      }
+      stream.pipe(output);
+      // Capture what piping the shell wrote before a suspended segment can resolve.
+      captureShell?.(readHtml());
     },
-    // The pending case hydrates the HTML after the server has streamed the link.
+    // Hydrate the pending case after the server has completed the link.
     onAllReady() {
       if (finishPrefetch) stream.pipe(output);
     },
@@ -127,12 +143,18 @@ function renderHtml(element: ReactNode, finishPrefetch?: () => void) {
       output.destroy(error instanceof Error ? error : new Error(String(error)));
     },
   });
-  return text(output);
+  return completion;
+}
+
+function expectVisibleAppLink(container: ParentNode) {
+  const link = container.querySelector("a");
+  expect(link?.getAttribute("href")).toBe(app.href);
+  expect(link?.closest("[hidden]")).toBeNull();
+  return link;
 }
 
 async function expectLinkSurvivesHydration(state: DehydratedState) {
-  const link = host.querySelector("a");
-  expect(link?.getAttribute("href")).toBe(app.href);
+  const link = expectVisibleAppLink(host);
   const onRecoverableError = vi.fn();
 
   await act(async () => {
@@ -146,7 +168,14 @@ async function expectLinkSurvivesHydration(state: DehydratedState) {
 test("puts a prefetched app link in the initial HTML and preserves it during hydration", async () => {
   prefetcher.setQueryData(queryKey, app);
   const state = dehydrate(prefetcher);
-  host.innerHTML = await renderHtml(board(server, state));
+  const shell = document.createElement("template");
+  host.innerHTML = await renderHtml(board(server, state), {
+    captureShell: (html) => {
+      shell.innerHTML = html;
+    },
+  });
+
+  expectVisibleAppLink(shell.content);
 
   await expectLinkSurvivesHydration(state);
   expect(loadApp).not.toHaveBeenCalled();
@@ -176,7 +205,7 @@ test("hydrates a streamed app link when a pending prefetch has already reached t
   loadApp.mockReturnValue(response.promise);
   const prefetch = prefetcher.prefetchQuery({ queryKey, queryFn: loadApp });
   const state = dehydrate(prefetcher, { shouldDehydrateQuery: () => true });
-  host.innerHTML = await renderHtml(board(server, state), () => response.resolve(app));
+  host.innerHTML = await renderHtml(board(server, state), { finishPrefetch: () => response.resolve(app) });
   await prefetch;
   browser.setQueryData(queryKey, app);
 
