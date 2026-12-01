@@ -5,7 +5,7 @@ on:
   schedule:
     - cron: "0 0 * * *" # every day at midnight
   workflow_run:
-    workflows: ["[Crowdin] Upload translations"]
+    workflows: [Crowdin translation upload]
     types: [completed]
     branches: [dev]
 

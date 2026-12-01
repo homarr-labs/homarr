@@ -1,4 +1,4 @@
-name: "[Crowdin] Upload translations"
+name: Crowdin translation upload
 permissions:
   contents: read
 
