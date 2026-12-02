@@ -7194,7 +7194,7 @@
       },
       "edit": {
         "enter": "Board bearbeiten",
-        "save": "Brett speichern",
+        "save": "Board speichern",
         "exit": "Bearbeitungsmodus beenden",
         "notification": {
           "success": {
@@ -7305,7 +7305,7 @@
         "label": "Hintergrundbild-Größe",
         "option": {
           "cover": {
-            "label": "Cover",
+            "label": "Abdecken",
             "description": "Skaliert das Bild so klein wie möglich, um das gesamte Fenster zu bedecken, indem der überschüssige Bereich zugeschnitten wird."
           },
           "contain": {
