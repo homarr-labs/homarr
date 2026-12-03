@@ -152,8 +152,8 @@ func TestSanitizeProviderPayloadPinsDefaultModelQuality(t *testing.T) {
 		t.Fatal("streamed token usage must be included")
 	}
 	preferences := payload["provider"].(map[string]any)
-	if _, exists := preferences["only"]; exists {
-		t.Fatalf("provider allowlists must not restrict eligible endpoints: %#v", preferences)
+	if only, ok := preferences["only"].([]string); !ok || len(only) != 1 || only[0] != "openai" {
+		t.Fatalf("OpenAI models must only route to OpenAI so BYOK billing applies: %#v", preferences)
 	}
 	if preferences["allow_fallbacks"] != false {
 		t.Fatalf("default model must not fall back to another provider: %#v", preferences)
