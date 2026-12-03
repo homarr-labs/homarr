@@ -124,21 +124,23 @@ export const CommonChart = ({
             wrap={"nowrap"}
             style={{ zIndex: 2, pointerEvents: "none" }}
             align="center"
+            maw="100%"
           >
             {showIcon && (
               <Icon
                 color="var(--mantine-color-dimmed)"
-                style={zoomCompensatedSize(height > 100 ? 20 : 14)}
+                style={{ ...zoomCompensatedSize(height > 100 ? 20 : 14), flexShrink: 0 }}
                 stroke={1.5}
               />
             )}
+            {/* On a narrow chart the title gives way first, so the value stays readable. */}
             {showText && (
-              <Text c={"dimmed"} size={height > 100 ? "md" : "xs"} fw={"bold"}>
+              <Text c={"dimmed"} size={height > 100 ? "md" : "xs"} fw={"bold"} truncate miw={0}>
                 {title}
               </Text>
             )}
             {lastValue && (
-              <Text c={"dimmed"} size={height > 100 ? "md" : "xs"} lineClamp={1}>
+              <Text c={"dimmed"} size={height > 100 ? "md" : "xs"} lineClamp={1} flex="none">
                 {lastValue}
               </Text>
             )}
