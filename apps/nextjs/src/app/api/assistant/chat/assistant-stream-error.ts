@@ -5,6 +5,8 @@ import type { TextStreamPart, ToolSet } from "ai";
 interface AssistantProviderErrorLogMetadata {
   providerHttpStatus?: number;
   providerRequestAttempts?: number;
+  providerUpstreamMessage?: string;
+  providerUpstreamLimitSource?: string;
 }
 
 export const getAssistantProviderErrorLogMetadata = (error: unknown): AssistantProviderErrorLogMetadata => {
@@ -20,7 +22,23 @@ export const getAssistantProviderErrorLogMetadata = (error: unknown): AssistantP
   if (status !== undefined && Number.isInteger(status) && status >= 100 && status <= 599) {
     metadata.providerHttpStatus = status;
   }
+  const upstreamMessage = getWorkshopUpstreamError(providerError);
+  if (upstreamMessage) metadata.providerUpstreamMessage = upstreamMessage;
+  const limitSource = getWorkshopUpstreamLimitSource(providerError.responseBody);
+  if (limitSource) metadata.providerUpstreamLimitSource = limitSource;
   return metadata;
+};
+
+const getWorkshopUpstreamLimitSource = (responseBody: string | undefined) => {
+  if (!responseBody || responseBody.length > 20_000) return undefined;
+  try {
+    const body: unknown = JSON.parse(responseBody);
+    const error = isRecord(body) ? body.error : undefined;
+    const limitSource = isRecord(error) ? error.limit_source : undefined;
+    return typeof limitSource === "string" ? limitSource.slice(0, 64) : undefined;
+  } catch {
+    return undefined;
+  }
 };
 
 export const createAssistantAbortErrorTransform =
