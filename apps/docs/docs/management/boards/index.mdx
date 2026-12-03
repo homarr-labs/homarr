@@ -58,6 +58,12 @@ will remain when released.
 Dragging an item onto another item of the same size swaps their positions. Displaced items snap directly to their
 previewed positions without a movement animation and stay there when you release the pointer.
 
+#### Container tabs
+
+Adding a tab to a Container keeps its existing widgets on the first tab and opens an empty second tab.
+Widgets keep their own positions per tab. The Container stays the same size when switching tabs, and
+longer tabs scroll inside it. Tab and widget changes are saved with the board.
+
 #### Auto-expand when active
 
 A Container can watch one widget inside it and only take up space while that widget has something to show. Turn on
@@ -77,6 +83,8 @@ first result arrives.
 **Shrink to fit content** makes an active Container only as tall as the watched widget needs, up to its saved height.
 Content below moves up into the freed space and moves back down when the widget needs more room. The saved size is never
 changed, and edit mode always shows the Container at its saved size so it can be resized.
+
+Auto-expand is available for Containers with a single grid.
 
 A **rail** reserves one to three columns at the left or right of a non-Mobile layout. Rails stay fixed while the page
 scrolls and store their contents separately for each layout. Layout settings and Manage Boards use the same preview,

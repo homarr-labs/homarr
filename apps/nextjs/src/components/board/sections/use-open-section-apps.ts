@@ -71,22 +71,29 @@ export const getSectionItemsForLayout = <TItem extends SectionTreeItem>(
   );
 };
 
-export const useOpenSectionApps = (sectionId: string, enabled: boolean) => {
+export const useOpenSectionApps = (sectionId: string, enabled: boolean, itemIds?: readonly string[]) => {
   const board = useRequiredBoard();
   const currentLayoutId = useCurrentLayout();
   const { openConfirmModal } = useConfirmModal();
   const t = useI18n("section");
   const appIds = useMemo(() => {
+    if (!enabled) return [];
     const items: Item[] = getSectionItemsForLayout(board, sectionId, currentLayoutId);
     return Array.from(
       new Set(
         items
-          .filter((item) => item.kind === "app")
+          .filter((item) => {
+            if (item.kind !== "app") return false;
+            if (!itemIds || itemIds.includes(item.id)) return true;
+            return !item.layouts.some(
+              (layout) => layout.layoutId === currentLayoutId && layout.sectionId === sectionId,
+            );
+          })
           .map((item) => item.options.appId)
           .filter((appId): appId is string => typeof appId === "string" && appId.length > 0),
       ),
     );
-  }, [board, currentLayoutId, sectionId]);
+  }, [board, currentLayoutId, sectionId, enabled, itemIds]);
   const { data: apps = [], isLoading } = clientApi.app.byIds.useQuery(appIds, {
     enabled: enabled && appIds.length > 0,
     staleTime: 30_000,

@@ -1990,6 +1990,7 @@
       "discard": "Abandonner",
       "close": "Fermer",
       "confirm": "Confirmer",
+      "confirmAgain": "",
       "continue": "Continuer",
       "previous": "Précédent",
       "next": "Suivant",
@@ -6047,8 +6048,8 @@
         }
       },
       "status": {
-        "up": "Total envoyé",
-        "down": "Vitesse de téléchargement",
+        "up": "En ligne",
+        "down": "Hors ligne",
         "pending": "En attente",
         "maintenance": "",
         "stale": "",

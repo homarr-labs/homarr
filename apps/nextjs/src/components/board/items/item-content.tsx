@@ -15,6 +15,7 @@ import { getWidgetName } from "@homarr/definitions";
 import { useSettings } from "@homarr/settings";
 import { useI18n } from "@homarr/translation/client";
 import { useDeferredElementSize } from "@homarr/ui/hooks";
+import { CompactClock, getClockSize } from "@homarr/widgets/clock/compact";
 import { WidgetError } from "@homarr/widgets/errors";
 import {
   createWidgetRuntimeState,
@@ -86,6 +87,15 @@ const WidgetDefinitionLoadError = ({
 
 const BoardItemPendingCard = ({ item, innerRef }: Pick<BoardItemCardProps, "item" | "innerRef">) => {
   const t = useI18n();
+  const scale = useBoardCanvasScale();
+  if (item.kind === "clock") {
+    const size = getClockSize(getLogicalTrackSize(item.width), getLogicalTrackSize(item.height), scale);
+    return (
+      <BoardItemCard item={item} innerRef={innerRef}>
+        <CompactClock options={item.options} size={size} />
+      </BoardItemCard>
+    );
+  }
 
   return (
     <BoardItemCard item={item} innerRef={innerRef}>
@@ -101,7 +111,12 @@ const getHydratedSnapshot = () => true;
 const getServerHydratedSnapshot = () => false;
 
 export const BoardItemContent = ({ item }: BoardItemContentProps) => {
-  const hydrated = useSyncExternalStore(subscribeToHydration, getHydratedSnapshot, getServerHydratedSnapshot);
+  const canRenderBeforeHydration = item.kind === "app" || item.kind === "bookmarks";
+  const canRenderWidget = useSyncExternalStore(
+    subscribeToHydration,
+    getHydratedSnapshot,
+    canRenderBeforeHydration ? getHydratedSnapshot : getServerHydratedSnapshot,
+  );
   const { ref, width: measuredWidth, height: measuredHeight } = useDeferredElementSize<HTMLDivElement>();
   const { getEntryRuntime } = useBoardGridPortalHost();
   const { widgetStateRef, widgetRuntimeRef } = getEntryRuntime(item.id, createBoardItemRuntime);
@@ -110,25 +125,31 @@ export const BoardItemContent = ({ item }: BoardItemContentProps) => {
 
   // App and bookmark HTML is already in the initial document. Other widget
   // modules render after hydration while their server queries already run.
-  if (!hydrated && item.kind !== "app" && item.kind !== "bookmarks") {
+  if (!canRenderWidget) {
     return <BoardItemPendingCard item={item} innerRef={ref} />;
   }
+
+  const content = (
+    <LoadedBoardItemContent
+      item={item}
+      width={width}
+      height={height}
+      widgetStateRef={widgetStateRef}
+      widgetRuntimeRef={widgetRuntimeRef}
+      contentRef={ref}
+    />
+  );
 
   return (
     <ErrorBoundary
       resetKeys={[item.kind]}
       fallbackRender={(fallbackProps) => <WidgetDefinitionLoadError {...fallbackProps} item={item} innerRef={ref} />}
     >
-      <Suspense fallback={<BoardItemPendingCard item={item} innerRef={ref} />}>
-        <LoadedBoardItemContent
-          item={item}
-          width={width}
-          height={height}
-          widgetStateRef={widgetStateRef}
-          widgetRuntimeRef={widgetRuntimeRef}
-          contentRef={ref}
-        />
-      </Suspense>
+      {item.kind === "app" ? (
+        content
+      ) : (
+        <Suspense fallback={<BoardItemPendingCard item={item} innerRef={ref} />}>{content}</Suspense>
+      )}
     </ErrorBoundary>
   );
 };
@@ -383,7 +404,7 @@ const ResolvedBoardItemContent = ({
           )}
         >
           <InnerContent
-            item={item}
+            item={menuItem}
             width={advancedSize?.width ?? width}
             height={advancedSize?.height ?? height}
             displayScale={boardCanvasScale}
@@ -496,13 +517,10 @@ interface InnerContentProps {
 }
 
 const InnerContent = memo(function InnerContent({ item, definition, Component, ...dimensions }: InnerContentProps) {
-  const settings = useSettings();
   const board = useRequiredBoard();
   const [isEditMode] = useEditMode();
-  const options = reduceWidgetOptionsWithDefinition(definition, settings, item.options);
+  const options = item.options;
   const { removeItem, updateItemOptions } = useItemActions();
-  const updateOptions = ({ newOptions }: { newOptions: Record<string, unknown> }) =>
-    updateItemOptions({ itemId: item.id, newOptions });
   const widgetSupportsIntegrations =
     "supportedIntegrations" in definition && (definition.supportedIntegrations?.length ?? 0) >= 1;
   const queryClient = useQueryClient();
@@ -550,14 +568,15 @@ const InnerContent = memo(function InnerContent({ item, definition, Component, .
               boardId={board.id}
               itemId={item.id}
               removeItem={() => removeItem({ itemId: item.id })}
-              setOptions={(partialNewOptions) =>
-                updateOptions({
+              setOptions={(partialNewOptions) => {
+                updateItemOptions({
+                  itemId: item.id,
                   newOptions: {
                     ...options,
                     ...partialNewOptions.newOptions,
                   },
-                })
-              }
+                });
+              }}
               {...dimensions}
             />
           </div>

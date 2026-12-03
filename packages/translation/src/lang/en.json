@@ -850,7 +850,7 @@
   },
   "tips": {
     "dismiss": "Dismiss tip",
-    "multiSelectApps": "Tip: Hold Ctrl / ⌘ to select multiple apps at once"
+    "multiSelectApps": "Ctrl / ⌘ + click selects multiple widgets. On the keyboard, focus a widget and press Ctrl / ⌘ + Space."
   },
   "customWidget": {
     "secretEntry": {
@@ -1990,6 +1990,7 @@
       "discard": "Discard",
       "close": "Close",
       "confirm": "Confirm",
+      "confirmAgain": "Click again to confirm",
       "continue": "Continue",
       "previous": "Previous",
       "next": "Next",
@@ -2388,6 +2389,14 @@
       "text": "Some browsers may block the bulk-opening of tabs for security reasons. Homarr was unable to open all windows, because your browser blocked this action. Please allow \"Open pop-up windows\" and re-try."
     },
     "container": {
+      "tabs": {
+        "label": "Tabs for {name}",
+        "add": "Add tab",
+        "addTo": "Add tab to {name}",
+        "rename": "Rename tab",
+        "remove": "Remove empty tab",
+        "name": "Tab name"
+      },
       "untitled": "Untitled container",
       "action": {
         "create": "New container",
@@ -2495,7 +2504,8 @@
         },
         "error": {
           "title": "Unable to add item",
-          "message": "The item could not be added to this board"
+          "message": "The item could not be added to this board",
+          "noSpace": "The widget could not be placed in this container. Reduce its size or make room, then try again."
         }
       }
     },
@@ -2515,6 +2525,7 @@
       "moveTo": "Move selected items",
       "clear": "Clear selection",
       "clearShortcut": "Clear selection (Escape)",
+      "keyboardToggle": "Press Control or Command plus Space to add or remove this widget from the selection.",
       "saveErrorTitle": "Unable to update items",
       "saveErrorMessage": "The changes could not be saved. The board was refreshed.",
       "moveUnavailableTitle": "Unable to move selected items",

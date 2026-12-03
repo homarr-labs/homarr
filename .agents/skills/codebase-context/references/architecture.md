@@ -20,7 +20,7 @@
 
 `bun run dev` runs only `@homarr/nextjs`. Use `bun run --filter @homarr/tasks dev`, `bun run --filter @homarr/websocket dev`, or `bun run dev:docs` when a task needs those runtimes.
 
-In production, `apps/nextjs/src/instrumentation-node.ts` starts the tasks and WebSocket runtimes inside the Bun process. Nginx listens on port 7575, proxies `/websockets` to port 3001, and sends other traffic to port 3000. Redis can run internally or externally.
+In production, [the container startup script](../../../../scripts/run.sh) runs Next.js under Node. Next.js instrumentation starts the tasks and WebSocket services inside that process. Nginx listens on port 7575, proxies `/websockets` to port 3001, and sends other traffic to port 3000. Redis can run internally or externally.
 
 ## Package map
 
@@ -57,7 +57,7 @@ In production, `apps/nextjs/src/instrumentation-node.ts` starts the tasks and We
 - `settings`, `spotlight`, `notifications`, `onboarding`: cross-feature UI flows.
 - `widgets`: widget definitions, dynamic component loaders, and shared widget UI.
 - `translation`: next-intl configuration and locale catalogs.
-- `cli`: Bun operations CLI. `tools/homarr-dev` is the separate Go developer CLI.
+- `cli`: operations CLI bundled for Node. `tools/homarr-dev` is the separate Go developer CLI.
 
 ## Dependency direction
 
@@ -78,7 +78,7 @@ Prefer these directions; verify the exact dependency in package manifests before
 
 ### Databases
 
-Drizzle schemas live in `packages/db/schema/`. `DB_DRIVER` selects `better-sqlite3` or `node-postgres`; MySQL and MariaDB are no longer runtime drivers in v2. Existing MySQL installations must use the documented converter before upgrading. Migrations live under `packages/db/migrations/sqlite/` and `packages/db/migrations/postgresql/`.
+Drizzle schemas live in `packages/db/schema/`. `DB_DRIVER` selects `better-sqlite3` or `node-postgres`. For a v1 MySQL or MariaDB installation, use [the database migration guide](../../../../apps/docs/docs/advanced/mysql-to-sqlite.mdx) to select a supported upgrade path. The bundled converter targets SQLite. Migrations live under `packages/db/migrations/sqlite/` and `packages/db/migrations/postgresql/`.
 
 ### Widgets
 
@@ -91,6 +91,10 @@ CSS module order: Next's CSS chunk merging does not keep CSS modules after `@man
 ### Integrations
 
 `packages/definitions/src/integration.ts` owns `integrationDefs` and `IntegrationKind`. `packages/integrations/src/base/creator.ts` owns `createIntegrationAsync`; concrete integrations implement the shared base contract. Keep credentials and permission checks on server-owned paths.
+
+For the Statistics baseline, follow the provider, factory, and compatibility entries linked in [AGENTS.md](../../../../AGENTS.md#integration-contributions). Use the existing widget through the normal selection and render flow.
+
+When changing timeouts or caching, preserve [integration cache identity](../../../../packages/request-handler/src/lib/integration-request-handler.ts) and request deduplication across callers. Check that the actual transport receives the abort signal. Shared work has its own deadline and cleanup so one caller timing out does not cancel other callers. [Jellyfin authentication](../../../../packages/integrations/src/jellyfin/jellyfin-integration.ts) is an example.
 
 ### Cron jobs
 
