@@ -850,7 +850,7 @@
   },
   "tips": {
     "dismiss": "crwdns6741:0crwdne6741:0",
-    "multiSelectApps": "crwdns13695:0crwdne13695:0"
+    "multiSelectApps": "crwdns13713:0crwdne13713:0"
   },
   "customWidget": {
     "secretEntry": {
@@ -2389,14 +2389,6 @@
       "text": "crwdns7693:0crwdne7693:0"
     },
     "container": {
-      "tabs": {
-        "label": "crwdns13697:0{name}crwdne13697:0",
-        "add": "crwdns13699:0crwdne13699:0",
-        "addTo": "crwdns13701:0{name}crwdne13701:0",
-        "rename": "crwdns13703:0crwdne13703:0",
-        "remove": "crwdns13705:0crwdne13705:0",
-        "name": "crwdns13707:0crwdne13707:0"
-      },
       "untitled": "crwdns7695:0crwdne7695:0",
       "action": {
         "create": "crwdns7697:0crwdne7697:0",
@@ -2504,8 +2496,7 @@
         },
         "error": {
           "title": "crwdns7751:0crwdne7751:0",
-          "message": "crwdns7753:0crwdne7753:0",
-          "noSpace": "crwdns13709:0crwdne13709:0"
+          "message": "crwdns7753:0crwdne7753:0"
         }
       }
     },
@@ -2525,7 +2516,6 @@
       "moveTo": "crwdns7781:0crwdne7781:0",
       "clear": "crwdns7785:0crwdne7785:0",
       "clearShortcut": "crwdns7787:0crwdne7787:0",
-      "keyboardToggle": "crwdns13711:0crwdne13711:0",
       "saveErrorTitle": "crwdns7789:0crwdne7789:0",
       "saveErrorMessage": "crwdns7791:0crwdne7791:0",
       "moveUnavailableTitle": "crwdns7793:0crwdne7793:0",
@@ -6265,8 +6255,6 @@
       "card": {
         "memory": "crwdns3606:0crwdne3606:0",
         "network": "crwdns3608:0crwdne3608:0",
-        "up": "crwdns3610:0crwdne3610:0",
-        "down": "crwdns3612:0crwdne3612:0",
         "memoryTooltip": "crwdns8853:0{used}crwdnd8853:0{available}crwdnd8853:0{percent}crwdne8853:0"
       }
     },

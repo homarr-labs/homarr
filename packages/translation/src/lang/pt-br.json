@@ -2389,14 +2389,6 @@
       "text": "Alguns navegadores podem bloquear a abertura em massa de abas por motivos de segurança. O Homarr não conseguiu abrir todas as janelas porque seu navegador bloqueou esta ação. Por favor, permita \"Abrir janelas pop-up\" e tente novamente."
     },
     "container": {
-      "tabs": {
-        "label": "",
-        "add": "",
-        "addTo": "",
-        "rename": "",
-        "remove": "",
-        "name": ""
-      },
       "untitled": "Recipiente sem título",
       "action": {
         "create": "Novo recipiente",
@@ -2504,8 +2496,7 @@
         },
         "error": {
           "title": "Não é possível adicionar item",
-          "message": "O item não pode ser adicionado a este board",
-          "noSpace": ""
+          "message": "O item não pode ser adicionado a este board"
         }
       }
     },
@@ -2525,7 +2516,6 @@
       "moveTo": "Mover itens selecionados",
       "clear": "Limpar seleção",
       "clearShortcut": "Limpar seleção (Escape)",
-      "keyboardToggle": "",
       "saveErrorTitle": "Não é possível atualizar itens",
       "saveErrorMessage": "As alterações não puderam ser salvas. O board foi atualizado.",
       "moveUnavailableTitle": "Não é possível mover os itens selecionados",
@@ -6265,8 +6255,6 @@
       "card": {
         "memory": "MEM",
         "network": "REDE",
-        "up": "ENVIO",
-        "down": "RECEBIDO",
         "memoryTooltip": ""
       }
     },

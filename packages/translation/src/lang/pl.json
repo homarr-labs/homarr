@@ -2389,14 +2389,6 @@
       "text": "Niektóre przeglądarki mogą blokować masowe otwieranie kart ze względów bezpieczeństwa. Homarr nie był w stanie otworzyć wszystkich okien, ponieważ Twoja przeglądarka zablokowała tę akcję. Proszę zezwolić na \"Otwórz wyskakujące okna\" i spróbować ponownie."
     },
     "container": {
-      "tabs": {
-        "label": "",
-        "add": "",
-        "addTo": "",
-        "rename": "",
-        "remove": "",
-        "name": ""
-      },
       "untitled": "Kontener bez nazwy",
       "action": {
         "create": "Nowy kontener",
@@ -2504,8 +2496,7 @@
         },
         "error": {
           "title": "Nie można dodać elementu",
-          "message": "Element nie może zostać dodany do tego działu",
-          "noSpace": ""
+          "message": "Element nie może zostać dodany do tego działu"
         }
       }
     },
@@ -2525,7 +2516,6 @@
       "moveTo": "Przenieś wybrane elementy",
       "clear": "Wyczyść zaznaczenie",
       "clearShortcut": "Wyczyść zaznaczenie (Escape)",
-      "keyboardToggle": "",
       "saveErrorTitle": "Nie można zaktualizować elementów",
       "saveErrorMessage": "Zmiany nie mogły zostać zapisane. Dział został odświeżony.",
       "moveUnavailableTitle": "Nie można przenieść zaznaczonych elementów",
@@ -6265,8 +6255,6 @@
       "card": {
         "memory": "Pamięć",
         "network": "Sieć",
-        "up": "Aktywny",
-        "down": "Nieaktywny",
         "memoryTooltip": "{used} / {available} ({percent}%)"
       }
     },
