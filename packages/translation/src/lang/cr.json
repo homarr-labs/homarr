@@ -3878,6 +3878,15 @@
         "empty": "crwdns12445:0crwdne12445:0",
         "add": "crwdns12447:0crwdne12447:0",
         "close": "crwdns12449:0crwdne12449:0"
+      },
+      "media": {
+        "controls": "crwdns13715:0{name}crwdne13715:0",
+        "turnOn": "crwdns13717:0{name}crwdne13717:0",
+        "turnOff": "crwdns13719:0{name}crwdne13719:0",
+        "mute": "crwdns13721:0{name}crwdne13721:0",
+        "unmute": "crwdns13723:0{name}crwdne13723:0",
+        "input": "crwdns13725:0{name}crwdne13725:0",
+        "inputPlaceholder": "crwdns13727:0crwdne13727:0"
       }
     },
     "smartHome-executeAutomation": {
