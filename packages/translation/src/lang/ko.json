@@ -812,6 +812,12 @@
           "label": "다른 URL을 ping에 사용",
           "description": "ISP 대역폭 사용을 피하기 위해 Homarr가 내부 호스트네임 또는 네트워크를 사용하여 직접 접근할 수 있는 경우에 유용합니다"
         }
+      },
+      "dockerContainer": {
+        "label": "",
+        "description": "",
+        "placeholder": "",
+        "unavailable": ""
       }
     },
     "action": {
@@ -890,6 +896,7 @@
       "deleteConfirm": "\"{name}\"을(를) 삭제하시겠습니까? 이 작업은 되돌릴 수 없습니다.",
       "duplicate": "복사",
       "aiPrompt": "AI로 디자인",
+      "createAssisted": "",
       "copyAiPrompt": "AI 프롬프트 복사",
       "enable": "활성화",
       "disable": "비활성화",
@@ -955,6 +962,20 @@
     },
     "workbench": {
       "configure": "구성",
+      "assisted": {
+        "modeLabel": "",
+        "mode": "",
+        "advancedMode": "",
+        "description": "",
+        "test": "",
+        "testDescription": "",
+        "importRequired": "",
+        "previewRequired": "",
+        "finalPreview": "",
+        "evidenceHelp": "",
+        "invalidSources": "",
+        "incompatibleSources": ""
+      },
       "sectionNavigation": "사용자 지정 위젯 섹션",
       "widgetPreview": "위젯 미리보기",
       "generalInformation": "일반 정보",
@@ -1097,9 +1118,11 @@
       "ai": {
         "title": "모든 AI로 생성 또는 수정",
         "description": "API 문서 URL이 있다면 먼저 추가하세요. 수정하려면 가능하면 미리보기를 실행하세요. 프롬프트를 원하는 AI에 복사하면 누락된 세부 정보를 요청할 수 있습니다. 최종 JSON을 여기에 붙여넣으세요.",
+        "assistedDescription": "",
         "request": "이 위젯은 무엇을 해야 하나요?",
         "documentationUrl": "API 문서 URL(선택 사항)",
         "paste": "붙여넣기",
+        "pasteResponse": "",
         "response": "AI 응답",
         "manualCopyDescription": "클립보드에 액세스할 수 없습니다. 아래 프롬프트를 선택하고 수동으로 복사하세요.",
         "manualPasteDescription": "클립보드에 액세스할 수 없거나 복사한 응답을 수정해야 합니다. AI의 JSON 응답을 여기에 붙여넣으세요.",
@@ -1304,6 +1327,38 @@
     "useCss": "CSS 가져오기",
     "importCss": "워크숍에서 CSS 가져오기",
     "importCssConfirm": "현재 사용자 지정 CSS를 \"{title}\"로 바꾸시겠습니까? 보드 설정을 저장하기 전에는 아무것도 저장되지 않습니다.",
+    "theme": {
+      "label": "",
+      "browse": "",
+      "browseHint": "",
+      "search": "",
+      "listLabel": "",
+      "empty": "",
+      "review": "",
+      "reviewCss": "",
+      "cssContent": "",
+      "importConfirm": "",
+      "cssWarning": "",
+      "useCss": "",
+      "usePreset": "",
+      "defaultPreset": "",
+      "noCss": "",
+      "noChanges": "",
+      "json": "",
+      "copyJson": "",
+      "pasteJson": "",
+      "copied": "",
+      "clipboardEmpty": "",
+      "manualPaste": "",
+      "manualCopy": "",
+      "backToThemes": "",
+      "loadDraft": "",
+      "share": "",
+      "shareHint": "",
+      "title": "",
+      "description": "설명",
+      "published": ""
+    },
     "screenshotAlt": "{title} 스크린샷 {count, number}",
     "screenshotViewer": "{title} 스크린샷 뷰어",
     "screenshotsLabel": "{title} 스크린샷",
@@ -1314,6 +1369,7 @@
     "hideScreenshotThumbnails": "스크린샷 썸네일 숨기기",
     "closeScreenshotViewer": "스크린샷 뷰어 닫기",
     "technicalDetails": "기술 세부 정보",
+    "integrations": "통합",
     "sourceCode": "워크숍 항목",
     "report": "신고",
     "reportTitle": "제출 항목 신고",
@@ -1332,6 +1388,12 @@
       "copyright": "저작권",
       "inappropriate": "부적절함",
       "other": "기타"
+    },
+    "share": {
+      "title": "",
+      "description": "",
+      "action": "",
+      "dismiss": ""
     },
     "publish": {
       "title": "워크숍에 게시",
@@ -1897,9 +1959,19 @@
     }
   },
   "common": {
+    "tablerIconPicker": {
+      "auto": "자동",
+      "chosen": "",
+      "search": "",
+      "category": "카테고리 (또는 기타 정보)",
+      "allCategories": "",
+      "count": "",
+      "none": ""
+    },
     "success": "성공",
     "beta": "베타",
     "error": "오류",
+    "loadError": "",
     "action": {
       "add": "추가",
       "apply": "적용",
@@ -2220,6 +2292,7 @@
         "tablet": "",
         "mobile": "모바일",
         "includeCustomCss": "",
+        "customCssHint": "",
         "groups": {
           "layout": "",
           "typography": "",
@@ -2491,7 +2564,12 @@
         "integration": "통합 편집"
       },
       "app": {
-        "propagationNotice": "이 앱의 변경 사항은 전체 대시보드에 적용됩니다."
+        "propagationNotice": "이 앱의 변경 사항은 전체 대시보드에 적용됩니다.",
+        "confirmDiscard": {
+          "title": "",
+          "message": "",
+          "confirm": ""
+        }
       },
       "integration": {
         "action": "연결 편집",
@@ -2629,7 +2707,8 @@
           "start": "",
           "stop": ""
         },
-        "stopped": ""
+        "stopped": "",
+        "notFound": ""
       },
       "error": {
         "notFound": {
@@ -3356,6 +3435,7 @@
     "smartHome-entityState": {
       "name": "엔티티 상태",
       "description": "엔티티의 상태를 표시하고 선택적으로 토글합니다",
+      "selectEntity": "",
       "option": {
         "entityId": {
           "label": "엔티티 ID"
@@ -3394,6 +3474,16 @@
       "name": "",
       "description": "",
       "option": {
+        "layoutMode": {
+          "label": "레이아웃",
+          "option": {
+            "automatic": "",
+            "custom": ""
+          }
+        },
+        "customLayout": {
+          "label": ""
+        },
         "presentation": {
           "label": "",
           "option": {
@@ -3417,6 +3507,26 @@
           "label": "",
           "description": "",
           "placeholder": ""
+        },
+        "groupByDevice": {
+          "label": "",
+          "description": ""
+        },
+        "readingOrder": {
+          "label": "",
+          "description": "",
+          "option": {
+            "automatic": "",
+            "manual": ""
+          }
+        },
+        "showDeviceKeyValue": {
+          "label": "",
+          "description": ""
+        },
+        "showDeviceGraph": {
+          "label": "",
+          "description": ""
         },
         "showSummary": {
           "label": ""
@@ -3460,6 +3570,7 @@
         "button": "",
         "input_boolean": "",
         "input_select": "",
+        "number": "",
         "person": "",
         "binary_sensor": "",
         "sensor": "",
@@ -3471,6 +3582,13 @@
         "add": {
           "rooms": "",
           "entity": "엔티티",
+          "device": "",
+          "deviceLabel": "",
+          "devicePlaceholder": "",
+          "noDevices": "",
+          "duplicateDevice": "",
+          "deviceName": "",
+          "deviceEntities": "표시",
           "roomsLabel": "",
           "roomsPlaceholder": "",
           "entityLabel": "",
@@ -3483,6 +3601,7 @@
         "kind": {
           "entity": "엔티티",
           "room": "",
+          "device": "",
           "mergedRooms": "",
           "unknown": ""
         },
@@ -3505,6 +3624,241 @@
           "offline": ""
         },
         "otherSource": ""
+      },
+      "number": {
+        "decrease": "",
+        "increase": ""
+      },
+      "camera": {
+        "live": "",
+        "connecting": "",
+        "reconnecting": ""
+      },
+      "layout": {
+        "missing": "",
+        "emptyCard": "",
+        "empty": "",
+        "emptyEditing": "",
+        "summary": "",
+        "edit": "레이아웃 편집",
+        "needsIntegration": "",
+        "editor": {
+          "title": "레이아웃 편집",
+          "addCard": "",
+          "templateDevice": "",
+          "addTemplate": "",
+          "clear": "",
+          "preset": {
+            "plug": "",
+            "fan": "",
+            "climate": "",
+            "printer": "",
+            "overview": ""
+          },
+          "canvasEmpty": "",
+          "previewHint": "",
+          "noSelection": "",
+          "untitledCard": "",
+          "resize": "",
+          "moveElement": "",
+          "numberedCard": "",
+          "moveToCard": "",
+          "insert": "",
+          "insertElement": "{view} 추가",
+          "selectCardFirst": "",
+          "card": "",
+          "cardActions": "",
+          "elementOfCard": "",
+          "elementStyle": "",
+          "styleLikeCard": "",
+          "addEntity": "",
+          "advancedOptions": "고급 옵션",
+          "chooseEntity": "",
+          "moveCard": "",
+          "resizeElement": "",
+          "cardTitle": "",
+          "elements": "",
+          "addElement": "",
+          "onCard": "",
+          "elementLabel": "레이블",
+          "view": "",
+          "showLabel": "",
+          "showIcon": "",
+          "icon": "",
+          "iconReset": "",
+          "viewGroups": {
+            "controls": "제어",
+            "readings": ""
+          },
+          "views": {
+            "control": "",
+            "tile": "",
+            "slider": "",
+            "pill": "",
+            "button": "",
+            "camera": "",
+            "value": "",
+            "group": "",
+            "chip": "",
+            "row": "",
+            "graph": "",
+            "status": "상태",
+            "battery": "",
+            "progress": "",
+            "heading": "",
+            "divider": "",
+            "spacer": ""
+          },
+          "removeElement": "",
+          "removeCard": "",
+          "missingEntity": "",
+          "sectionParts": "표시",
+          "parts": {
+            "icon": "",
+            "cover": "",
+            "artist": "",
+            "progress": "",
+            "skip": "",
+            "volume": "",
+            "power": "",
+            "currentTemperature": "",
+            "stepper": "",
+            "modes": "",
+            "status": ""
+          },
+          "missingEntityHint": "",
+          "elementEntity": "엔티티",
+          "cardColors": "",
+          "colorsNeutral": "",
+          "colorsState": "",
+          "accent": "",
+          "readOnly": "",
+          "readOnlyHint": "",
+          "readOnlyCardHint": "",
+          "duplicate": "복사",
+          "duplicateCard": "",
+          "saveTemplate": "",
+          "templateName": "",
+          "save": "저장",
+          "cancel": "취소",
+          "myTemplates": "",
+          "deleteTemplate": "",
+          "undo": "",
+          "redo": "",
+          "share": "",
+          "shareHint": "",
+          "copied": "",
+          "copyLayout": "",
+          "download": "",
+          "importLayout": "",
+          "importPlaceholder": "",
+          "notApplied": "",
+          "noRoom": "",
+          "cardTooSmall": "",
+          "invalidPlacement": "",
+          "importInvalid": "",
+          "importApply": "",
+          "color": "색상",
+          "noColor": "",
+          "colorSaturation": "",
+          "colorHue": "",
+          "colorAlpha": "",
+          "colorFormat": "",
+          "customColor": "",
+          "colors": {
+            "primary": "",
+            "secondary": "",
+            "red": "",
+            "orange": "",
+            "yellow": "",
+            "green": "",
+            "teal": "",
+            "blue": "",
+            "violet": "",
+            "pink": "",
+            "gray": ""
+          },
+          "rulesHint": "",
+          "ruleOperator": "",
+          "ruleValue": "",
+          "removeRule": "",
+          "addRule": "",
+          "groupEntities": "",
+          "groupEntitiesHint": "",
+          "aggregate": "",
+          "aggregates": {
+            "sum": "",
+            "avg": "",
+            "min": "",
+            "max": "",
+            "on": ""
+          },
+          "sectionGraph": "",
+          "graphRange": "",
+          "ranges": {
+            "1": "",
+            "6": "",
+            "24": "",
+            "168": ""
+          },
+          "graphLines": "",
+          "showMinMax": "",
+          "graphScale": "",
+          "graphScaleHint": "",
+          "graphScaleMin": "",
+          "graphScaleMax": "",
+          "cameraLive": "",
+          "cameraLiveHint": "",
+          "sectionFormat": "",
+          "decimals": "",
+          "auto": "자동",
+          "factor": "",
+          "unit": "단위",
+          "sectionRules": "",
+          "sectionVisibility": "",
+          "condition": "",
+          "conditionEntity": "엔티티",
+          "conditionOwnEntity": "",
+          "conditionValue": "",
+          "conditionCollapse": "",
+          "conditionCollapseHint": "",
+          "headingText": "",
+          "align": "",
+          "alignAuto": "자동",
+          "alignStart": "왼쪽",
+          "alignCenter": "가운데",
+          "alignEnd": "오른쪽"
+        }
+      },
+      "device": {
+        "device": "",
+        "onThisDevice": "",
+        "showDetails": "",
+        "run": "",
+        "step": "",
+        "turnOff": "",
+        "online": "",
+        "offline": "",
+        "battery": "",
+        "batteryLow": "",
+        "batteryWarning": "",
+        "slider": {
+          "brightness": "",
+          "speed": "",
+          "position": ""
+        },
+        "toggle": "",
+        "media": {
+          "previous": "",
+          "next": "",
+          "play": "",
+          "pause": "",
+          "volume": ""
+        },
+        "decrease": "",
+        "increase": "",
+        "more": "{count}개 더",
+        "moreDetails": ""
       },
       "live": {
         "loading": "",
@@ -4259,6 +4613,9 @@
       }
     },
     "common": {
+      "refreshInterval": {
+        "label": ""
+      },
       "location": {
         "query": "도시 / 우편번호",
         "latitude": "위도",
@@ -5208,8 +5565,20 @@
         "hideDescription": {
           "label": "설명 숨기기"
         },
+        "hideFeedTitle": {
+          "label": ""
+        },
+        "hideBackgroundImage": {
+          "label": ""
+        },
         "showPosterImage": {
           "label": "포스터 이미지 표시"
+        },
+        "thumbnailWidth": {
+          "label": ""
+        },
+        "thumbnailHeight": {
+          "label": ""
         }
       },
       "error": {
@@ -5584,6 +5953,7 @@
       },
       "openService": "알림 서비스 열기",
       "deleteNotification": "Gotify에서 알림 삭제",
+      "dismissNotification": "",
       "deleteFailed": "알림을 삭제할 수 없습니다",
       "deleteFailedMessage": "알림을 삭제할 수 없습니다. 다시 시도하십시오."
     },
@@ -6366,6 +6736,61 @@
       "plain": "카드 배경 제거",
       "resetView": "보기 초기화",
       "allHidden": "이 보기에서는 모든 메트릭이 숨겨져 있습니다. 메트릭을 복원하려면 이 보기를 사용자 지정하십시오."
+    },
+    "metricGraph": {
+      "name": "",
+      "description": "",
+      "empty": "",
+      "editorHelp": "",
+      "source": "통합",
+      "type": {
+        "label": "",
+        "stats": "",
+        "smartHome": ""
+      },
+      "metric": "",
+      "noMetrics": "",
+      "add": "",
+      "label": "",
+      "color": "색상",
+      "moveUp": "위로 이동",
+      "moveDown": "아래로 이동",
+      "remove": "",
+      "unavailable": "",
+      "median": "",
+      "fetchFailed": "",
+      "collecting": "",
+      "option": {
+        "entries": {
+          "label": ""
+        },
+        "layout": {
+          "label": "레이아웃",
+          "option": {
+            "cards": "",
+            "combined": ""
+          }
+        },
+        "cardLayout": {
+          "label": "",
+          "description": ""
+        },
+        "timeRange": {
+          "label": "",
+          "option": {
+            "15m": "",
+            "1h": "",
+            "6h": "",
+            "24h": ""
+          }
+        },
+        "hasShadow": {
+          "label": "차트 음영 사용"
+        },
+        "labelDisplayMode": {
+          "label": "라벨 표시 모드"
+        }
+      }
     },
     "wazuh": {
       "name": "",
@@ -7279,9 +7704,13 @@
                 "allAdded": "모든 기본 제공 컨트롤이 이미 헤더에 있습니다.",
                 "add": "{item} 추가",
                 "boardShortcut": "보드 바로 가기",
+                "widget": "",
                 "chooseBoard": "보드 선택"
               },
               "configuration": {
+                "widgetKind": "",
+                "widgetOptions": "옵션",
+                "boardOnly": "",
                 "description": "이 컨트롤은 실제 헤더에서와 동일한 크기로 유지됩니다.",
                 "searchDisplay": {
                   "input": "검색창",
@@ -7310,7 +7739,9 @@
                 "settings": "내 설정",
                 "themeToggle": "테마 전환",
                 "user": "계정",
-                "boardUnavailable": "보드를 사용할 수 없음"
+                "boardUnavailable": "보드를 사용할 수 없음",
+                "notifications": "알림",
+                "widget": ""
               }
             },
             "item": {
@@ -7325,6 +7756,17 @@
               "search": "검색",
               "firstDayOfWeek": "요일별 요일",
               "accessibility": "접근성",
+              "signInInformation": {
+                "title": "",
+                "provider": "",
+                "subject": "주체",
+                "email": "",
+                "homarrGroups": "",
+                "empty": "",
+                "noGroups": "없음",
+                "copy": "",
+                "copied": ""
+              },
               "oauthConnections": {
                 "title": "",
                 "description": "",

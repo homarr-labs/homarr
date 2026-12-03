@@ -812,6 +812,12 @@
           "label": "Más URL használata a ping-hez",
           "description": "Hasznos, ha a Homarr közvetlenül, egy belső hosztnév vagy hálózaton keresztül fér hozzá, hogy elkerülje az internetszolgáltató által használt sávszélesség terhelését"
         }
+      },
+      "dockerContainer": {
+        "label": "",
+        "description": "",
+        "placeholder": "",
+        "unavailable": ""
       }
     },
     "action": {
@@ -890,6 +896,7 @@
       "deleteConfirm": "Biztosan törölni szeretnéd \"{name}\" widgetet? Ez a művelet nem vonható vissza.",
       "duplicate": "Duplikálás",
       "aiPrompt": "Tervezés MI-vel",
+      "createAssisted": "",
       "copyAiPrompt": "AI-utasítás másolása",
       "enable": "Engedélyezés",
       "disable": "Letiltás",
@@ -955,6 +962,20 @@
     },
     "workbench": {
       "configure": "Konfigurálás",
+      "assisted": {
+        "modeLabel": "",
+        "mode": "",
+        "advancedMode": "",
+        "description": "",
+        "test": "",
+        "testDescription": "",
+        "importRequired": "",
+        "previewRequired": "",
+        "finalPreview": "",
+        "evidenceHelp": "",
+        "invalidSources": "",
+        "incompatibleSources": ""
+      },
       "sectionNavigation": "Egyéni widgetszakaszok",
       "widgetPreview": "Widget előnézete",
       "generalInformation": "Általános információk",
@@ -1097,9 +1118,11 @@
       "ai": {
         "title": "Létrehozás vagy javítás bármely MI-vel",
         "description": "Először adjon meg egy API-dokumentációs URL-t, ha rendelkezik ilyennel. Javításokhoz lehetőség szerint futtassa az előnézetet. Másolja a kérést bármely MI-be; az hiányzó részleteket kérhet. Illessze be a végső JSON-t ide.",
+        "assistedDescription": "",
         "request": "Mit kell tennie ennek a widgetnek?",
         "documentationUrl": "API-dokumentáció URL-címe (opcionális)",
         "paste": "Beillesztés",
+        "pasteResponse": "",
         "response": "MI-válasz",
         "manualCopyDescription": "A vágólaphoz való hozzáférés nem érhető el. Jelölje ki az alábbi kérést, és másolja ki manuálisan.",
         "manualPasteDescription": "A vágólaphoz való hozzáférés nem érhető el, vagy a másolt választ javítani kell. Illessze be ide az MI JSON-válaszát.",
@@ -1304,6 +1327,38 @@
     "useCss": "CSS importálása",
     "importCss": "CSS importálása a Műhelyből",
     "importCssConfirm": "Lecseréled a jelenlegi egyéni CSS-t erre: \"{title}\"? Semmi sem kerül mentésre a táblabeállítások mentéséig.",
+    "theme": {
+      "label": "",
+      "browse": "",
+      "browseHint": "",
+      "search": "",
+      "listLabel": "",
+      "empty": "",
+      "review": "",
+      "reviewCss": "",
+      "cssContent": "",
+      "importConfirm": "",
+      "cssWarning": "",
+      "useCss": "",
+      "usePreset": "",
+      "defaultPreset": "",
+      "noCss": "",
+      "noChanges": "",
+      "json": "",
+      "copyJson": "",
+      "pasteJson": "",
+      "copied": "",
+      "clipboardEmpty": "",
+      "manualPaste": "",
+      "manualCopy": "",
+      "backToThemes": "",
+      "loadDraft": "",
+      "share": "",
+      "shareHint": "",
+      "title": "",
+      "description": "Leírás",
+      "published": ""
+    },
     "screenshotAlt": "{title} képernyőképe {count, number}",
     "screenshotViewer": "{title} képernyőképnézegetője",
     "screenshotsLabel": "{title} képernyőképei",
@@ -1314,6 +1369,7 @@
     "hideScreenshotThumbnails": "Képernyőkép-bélyegképek elrejtése",
     "closeScreenshotViewer": "Képernyőképnézegető bezárása",
     "technicalDetails": "Technikai részletek",
+    "integrations": "Integrációk",
     "sourceCode": "Műhelybejegyzés",
     "report": "Jelentés",
     "reportTitle": "Beküldés jelentése",
@@ -1332,6 +1388,12 @@
       "copyright": "Szerzői jog",
       "inappropriate": "Nem megfelelő",
       "other": "Egyéb"
+    },
+    "share": {
+      "title": "",
+      "description": "",
+      "action": "",
+      "dismiss": ""
     },
     "publish": {
       "title": "Közzététel a Műhelyben",
@@ -1897,9 +1959,19 @@
     }
   },
   "common": {
+    "tablerIconPicker": {
+      "auto": "Automatikus",
+      "chosen": "",
+      "search": "",
+      "category": "Kategóriák (vagy további információk)",
+      "allCategories": "",
+      "count": "",
+      "none": ""
+    },
     "success": "Siker",
     "beta": "Béta",
     "error": "Hiba",
+    "loadError": "",
     "action": {
       "add": "Hozzáadás",
       "apply": "Alkalmaz",
@@ -2220,6 +2292,7 @@
         "tablet": "",
         "mobile": "",
         "includeCustomCss": "",
+        "customCssHint": "",
         "groups": {
           "layout": "",
           "typography": "",
@@ -2491,7 +2564,12 @@
         "integration": "Integráció szerkesztése"
       },
       "app": {
-        "propagationNotice": "Az alkalmazás módosításai mindenhol érvénybe lépnek, ahol használva van az összes irányítópulton."
+        "propagationNotice": "Az alkalmazás módosításai mindenhol érvénybe lépnek, ahol használva van az összes irányítópulton.",
+        "confirmDiscard": {
+          "title": "",
+          "message": "",
+          "confirm": ""
+        }
       },
       "integration": {
         "action": "Kapcsolat szerkesztése",
@@ -2629,7 +2707,8 @@
           "start": "",
           "stop": ""
         },
-        "stopped": ""
+        "stopped": "",
+        "notFound": ""
       },
       "error": {
         "notFound": {
@@ -3356,6 +3435,7 @@
     "smartHome-entityState": {
       "name": "Egység állapota",
       "description": "Egy elem állapotának megjelenítése és opcionális be- és kikapcsolása",
+      "selectEntity": "",
       "option": {
         "entityId": {
           "label": "Egység azonosító"
@@ -3394,6 +3474,16 @@
       "name": "",
       "description": "",
       "option": {
+        "layoutMode": {
+          "label": "Elrendezés",
+          "option": {
+            "automatic": "",
+            "custom": ""
+          }
+        },
+        "customLayout": {
+          "label": ""
+        },
         "presentation": {
           "label": "",
           "option": {
@@ -3417,6 +3507,26 @@
           "label": "",
           "description": "",
           "placeholder": ""
+        },
+        "groupByDevice": {
+          "label": "",
+          "description": ""
+        },
+        "readingOrder": {
+          "label": "",
+          "description": "",
+          "option": {
+            "automatic": "",
+            "manual": ""
+          }
+        },
+        "showDeviceKeyValue": {
+          "label": "",
+          "description": ""
+        },
+        "showDeviceGraph": {
+          "label": "",
+          "description": ""
         },
         "showSummary": {
           "label": ""
@@ -3460,6 +3570,7 @@
         "button": "",
         "input_boolean": "",
         "input_select": "",
+        "number": "",
         "person": "",
         "binary_sensor": "",
         "sensor": "",
@@ -3471,6 +3582,13 @@
         "add": {
           "rooms": "",
           "entity": "",
+          "device": "Eszköz",
+          "deviceLabel": "",
+          "devicePlaceholder": "",
+          "noDevices": "",
+          "duplicateDevice": "",
+          "deviceName": "",
+          "deviceEntities": "",
           "roomsLabel": "",
           "roomsPlaceholder": "",
           "entityLabel": "",
@@ -3483,6 +3601,7 @@
         "kind": {
           "entity": "",
           "room": "",
+          "device": "Eszköz",
           "mergedRooms": "",
           "unknown": ""
         },
@@ -3505,6 +3624,241 @@
           "offline": "nem elérhető"
         },
         "otherSource": ""
+      },
+      "number": {
+        "decrease": "",
+        "increase": ""
+      },
+      "camera": {
+        "live": "",
+        "connecting": "",
+        "reconnecting": ""
+      },
+      "layout": {
+        "missing": "",
+        "emptyCard": "",
+        "empty": "",
+        "emptyEditing": "",
+        "summary": "",
+        "edit": "",
+        "needsIntegration": "",
+        "editor": {
+          "title": "",
+          "addCard": "",
+          "templateDevice": "",
+          "addTemplate": "",
+          "clear": "",
+          "preset": {
+            "plug": "",
+            "fan": "",
+            "climate": "",
+            "printer": "",
+            "overview": ""
+          },
+          "canvasEmpty": "",
+          "previewHint": "",
+          "noSelection": "",
+          "untitledCard": "",
+          "resize": "",
+          "moveElement": "",
+          "numberedCard": "",
+          "moveToCard": "",
+          "insert": "",
+          "insertElement": "Hozzáad {view}",
+          "selectCardFirst": "",
+          "card": "",
+          "cardActions": "",
+          "elementOfCard": "",
+          "elementStyle": "",
+          "styleLikeCard": "",
+          "addEntity": "",
+          "advancedOptions": "Haladó beállítások",
+          "chooseEntity": "",
+          "moveCard": "",
+          "resizeElement": "",
+          "cardTitle": "",
+          "elements": "",
+          "addElement": "",
+          "onCard": "",
+          "elementLabel": "",
+          "view": "",
+          "showLabel": "",
+          "showIcon": "",
+          "icon": "",
+          "iconReset": "",
+          "viewGroups": {
+            "controls": "Vezérlők",
+            "readings": ""
+          },
+          "views": {
+            "control": "",
+            "tile": "",
+            "slider": "",
+            "pill": "",
+            "button": "",
+            "camera": "",
+            "value": "",
+            "group": "",
+            "chip": "",
+            "row": "",
+            "graph": "",
+            "status": "Állapot",
+            "battery": "",
+            "progress": "",
+            "heading": "",
+            "divider": "",
+            "spacer": ""
+          },
+          "removeElement": "",
+          "removeCard": "",
+          "missingEntity": "",
+          "sectionParts": "",
+          "parts": {
+            "icon": "",
+            "cover": "",
+            "artist": "",
+            "progress": "",
+            "skip": "",
+            "volume": "",
+            "power": "",
+            "currentTemperature": "",
+            "stepper": "",
+            "modes": "",
+            "status": ""
+          },
+          "missingEntityHint": "",
+          "elementEntity": "",
+          "cardColors": "",
+          "colorsNeutral": "",
+          "colorsState": "",
+          "accent": "",
+          "readOnly": "",
+          "readOnlyHint": "",
+          "readOnlyCardHint": "",
+          "duplicate": "",
+          "duplicateCard": "",
+          "saveTemplate": "",
+          "templateName": "",
+          "save": "Mentés",
+          "cancel": "Mégse",
+          "myTemplates": "",
+          "deleteTemplate": "",
+          "undo": "",
+          "redo": "",
+          "share": "",
+          "shareHint": "",
+          "copied": "",
+          "copyLayout": "",
+          "download": "Letöltés",
+          "importLayout": "",
+          "importPlaceholder": "",
+          "notApplied": "",
+          "noRoom": "",
+          "cardTooSmall": "",
+          "invalidPlacement": "",
+          "importInvalid": "",
+          "importApply": "",
+          "color": "",
+          "noColor": "",
+          "colorSaturation": "",
+          "colorHue": "",
+          "colorAlpha": "",
+          "colorFormat": "",
+          "customColor": "",
+          "colors": {
+            "primary": "",
+            "secondary": "",
+            "red": "",
+            "orange": "",
+            "yellow": "",
+            "green": "",
+            "teal": "",
+            "blue": "",
+            "violet": "",
+            "pink": "",
+            "gray": ""
+          },
+          "rulesHint": "",
+          "ruleOperator": "",
+          "ruleValue": "",
+          "removeRule": "",
+          "addRule": "",
+          "groupEntities": "",
+          "groupEntitiesHint": "",
+          "aggregate": "",
+          "aggregates": {
+            "sum": "",
+            "avg": "",
+            "min": "",
+            "max": "",
+            "on": ""
+          },
+          "sectionGraph": "",
+          "graphRange": "",
+          "ranges": {
+            "1": "",
+            "6": "",
+            "24": "",
+            "168": "7 nap"
+          },
+          "graphLines": "",
+          "showMinMax": "",
+          "graphScale": "",
+          "graphScaleHint": "",
+          "graphScaleMin": "",
+          "graphScaleMax": "",
+          "cameraLive": "",
+          "cameraLiveHint": "",
+          "sectionFormat": "",
+          "decimals": "",
+          "auto": "Automatikus",
+          "factor": "",
+          "unit": "",
+          "sectionRules": "",
+          "sectionVisibility": "",
+          "condition": "",
+          "conditionEntity": "",
+          "conditionOwnEntity": "",
+          "conditionValue": "",
+          "conditionCollapse": "",
+          "conditionCollapseHint": "",
+          "headingText": "",
+          "align": "",
+          "alignAuto": "Automatikus",
+          "alignStart": "Bal",
+          "alignCenter": "Középre",
+          "alignEnd": "Jobb"
+        }
+      },
+      "device": {
+        "device": "Eszköz",
+        "onThisDevice": "",
+        "showDetails": "",
+        "run": "Futtasd a {name} parancsot",
+        "step": "",
+        "turnOff": "",
+        "online": "Elérhető",
+        "offline": "",
+        "battery": "",
+        "batteryLow": "",
+        "batteryWarning": "",
+        "slider": {
+          "brightness": "",
+          "speed": "Sebesség",
+          "position": ""
+        },
+        "toggle": "",
+        "media": {
+          "previous": "",
+          "next": "",
+          "play": "",
+          "pause": "",
+          "volume": ""
+        },
+        "decrease": "",
+        "increase": "",
+        "more": "",
+        "moreDetails": ""
       },
       "live": {
         "loading": "",
@@ -4259,6 +4613,9 @@
       }
     },
     "common": {
+      "refreshInterval": {
+        "label": ""
+      },
       "location": {
         "query": "Város / Irányítószám",
         "latitude": "Szélesség",
@@ -5208,8 +5565,20 @@
         "hideDescription": {
           "label": "Leírás elrejtése"
         },
+        "hideFeedTitle": {
+          "label": ""
+        },
+        "hideBackgroundImage": {
+          "label": ""
+        },
         "showPosterImage": {
           "label": "Plakátkép megjelenítése"
+        },
+        "thumbnailWidth": {
+          "label": ""
+        },
+        "thumbnailHeight": {
+          "label": ""
         }
       },
       "error": {
@@ -5584,6 +5953,7 @@
       },
       "openService": "Értesítési szolgáltatás megnyitása",
       "deleteNotification": "Értesítés törlése a Gotifyból",
+      "dismissNotification": "",
       "deleteFailed": "Nem sikerült törölni az értesítést",
       "deleteFailedMessage": "Az értesítést nem sikerült törölni. Próbáld újra."
     },
@@ -6366,6 +6736,61 @@
       "plain": "Kártyahátterek eltávolítása",
       "resetView": "Nézet visszaállítása",
       "allHidden": "Ebben a nézetben minden metrika rejtve van. A visszaállításukhoz használd a Nézet testreszabása lehetőséget."
+    },
+    "metricGraph": {
+      "name": "",
+      "description": "",
+      "empty": "",
+      "editorHelp": "",
+      "source": "Integráció",
+      "type": {
+        "label": "",
+        "stats": "",
+        "smartHome": ""
+      },
+      "metric": "",
+      "noMetrics": "",
+      "add": "",
+      "label": "",
+      "color": "",
+      "moveUp": "Felfelé mozgatás",
+      "moveDown": "Mozgatás le",
+      "remove": "",
+      "unavailable": "",
+      "median": "",
+      "fetchFailed": "",
+      "collecting": "",
+      "option": {
+        "entries": {
+          "label": ""
+        },
+        "layout": {
+          "label": "Elrendezés",
+          "option": {
+            "cards": "",
+            "combined": ""
+          }
+        },
+        "cardLayout": {
+          "label": "",
+          "description": ""
+        },
+        "timeRange": {
+          "label": "",
+          "option": {
+            "15m": "15 perc",
+            "1h": "1 óra",
+            "6h": "",
+            "24h": ""
+          }
+        },
+        "hasShadow": {
+          "label": "Diagram árnyékolás engedélyezése"
+        },
+        "labelDisplayMode": {
+          "label": "Címke megjelenítési mód"
+        }
+      }
     },
     "wazuh": {
       "name": "",
@@ -7279,9 +7704,13 @@
                 "allAdded": "Minden beépített vezérlő már a fejlécben van.",
                 "add": "Hozzáad {item}",
                 "boardShortcut": "Tábla parancsikonja",
+                "widget": "",
                 "chooseBoard": "Tábla kiválasztása"
               },
               "configuration": {
+                "widgetKind": "",
+                "widgetOptions": "Beállítások",
+                "boardOnly": "",
                 "description": "Ez a vezérlő ugyanakkora marad, mint az élő fejlécben.",
                 "searchDisplay": {
                   "input": "Keresősáv",
@@ -7310,7 +7739,9 @@
                 "settings": "Saját beállítások",
                 "themeToggle": "Téma váltása",
                 "user": "Fiók",
-                "boardUnavailable": "A tábla nem érhető el"
+                "boardUnavailable": "A tábla nem érhető el",
+                "notifications": "Értesítések",
+                "widget": ""
               }
             },
             "item": {
@@ -7325,6 +7756,17 @@
               "search": "Keresés",
               "firstDayOfWeek": "A hét első napja",
               "accessibility": "Kisegítő lehetőségek",
+              "signInInformation": {
+                "title": "",
+                "provider": "Szolgáltató",
+                "subject": "Tárgy",
+                "email": "",
+                "homarrGroups": "",
+                "empty": "",
+                "noGroups": "Nem",
+                "copy": "",
+                "copied": ""
+              },
               "oauthConnections": {
                 "title": "",
                 "description": "",

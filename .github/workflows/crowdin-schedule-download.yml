@@ -5,7 +5,7 @@ on:
   schedule:
     - cron: "0 0 * * *" # every day at midnight
   workflow_run:
-    workflows: ["[Crowdin] Upload translations"]
+    workflows: [Crowdin translation upload]
     types: [completed]
     branches: [dev]
 
@@ -33,7 +33,7 @@ jobs:
 
       - name: Obtain token
         id: obtainToken
-        uses: actions/create-github-app-token@64ab729a6294000f5aa4a4bc0b73d1f32bc45510 # v3.3.0
+        uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc # v3.4.0
         with:
           private-key: ${{ secrets.CROWDIN_APP_PRIVATE_KEY }}
           client-id: ${{ vars.CROWDIN_CLIENT_ID }}
@@ -53,6 +53,9 @@ jobs:
         env:
           CROWDIN_PROJECT_ID: ${{ secrets.CROWDIN_PROJECT_ID }}
           CROWDIN_PERSONAL_TOKEN: ${{ secrets.CROWDIN_PERSONAL_TOKEN }}
+
+      - name: Preserve reviewed GitHub translations
+        run: python3 .github/scripts/reconcile-crowdin-download.py
 
       - name: Create or update translation pull request
         id: create-pull-request

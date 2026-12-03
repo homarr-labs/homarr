@@ -812,6 +812,12 @@
           "label": "使用不同的 URL 進行 Ping",
           "description": "如果 Homarr 能夠直接透過內部主機名稱或網路存取，則可避免消耗 ISP 的頻寬，這將會很有幫助"
         }
+      },
+      "dockerContainer": {
+        "label": "",
+        "description": "",
+        "placeholder": "",
+        "unavailable": ""
       }
     },
     "action": {
@@ -890,6 +896,7 @@
       "deleteConfirm": "確定要刪除 \"{name}\" 嗎？此動作無法復原。",
       "duplicate": "複製",
       "aiPrompt": "使用 AI 設計",
+      "createAssisted": "",
       "copyAiPrompt": "複製 AI 提示",
       "enable": "啟用",
       "disable": "停用",
@@ -955,6 +962,20 @@
     },
     "workbench": {
       "configure": "設定",
+      "assisted": {
+        "modeLabel": "",
+        "mode": "",
+        "advancedMode": "",
+        "description": "",
+        "test": "",
+        "testDescription": "",
+        "importRequired": "",
+        "previewRequired": "",
+        "finalPreview": "",
+        "evidenceHelp": "",
+        "invalidSources": "",
+        "incompatibleSources": ""
+      },
       "sectionNavigation": "自訂小工具區段",
       "widgetPreview": "小工具預覽",
       "generalInformation": "一般資訊",
@@ -1097,9 +1118,11 @@
       "ai": {
         "title": "使用任何 AI 建立或修正",
         "description": "如果有 API 文件 URL，請先新增。若要修正問題，請盡可能執行預覽。將提示複製到任何 AI；它可能會要求缺少的詳細資料。將其最終 JSON 貼到此處。",
+        "assistedDescription": "",
         "request": "您希望此小工具執行什麼操作？",
         "documentationUrl": "API 文件 URL（選填）",
         "paste": "貼上",
+        "pasteResponse": "",
         "response": "AI 回應",
         "manualCopyDescription": "剪貼簿存取不可用。請選取下方提示並手動複製。",
         "manualPasteDescription": "剪貼簿存取不可用，或複製的回應需要修正。請將 AI 的 JSON 回應貼到此處。",
@@ -1304,6 +1327,38 @@
     "useCss": "匯入 CSS",
     "importCss": "從 Workshop 匯入 CSS",
     "importCssConfirm": "以「{title}」取代目前的自訂 CSS？在儲存面板設定前，不會儲存任何內容。",
+    "theme": {
+      "label": "",
+      "browse": "",
+      "browseHint": "",
+      "search": "",
+      "listLabel": "",
+      "empty": "",
+      "review": "",
+      "reviewCss": "",
+      "cssContent": "",
+      "importConfirm": "",
+      "cssWarning": "",
+      "useCss": "",
+      "usePreset": "",
+      "defaultPreset": "",
+      "noCss": "",
+      "noChanges": "",
+      "json": "",
+      "copyJson": "",
+      "pasteJson": "",
+      "copied": "",
+      "clipboardEmpty": "",
+      "manualPaste": "",
+      "manualCopy": "",
+      "backToThemes": "",
+      "loadDraft": "",
+      "share": "",
+      "shareHint": "",
+      "title": "",
+      "description": "描述",
+      "published": ""
+    },
     "screenshotAlt": "{title} 螢幕截圖 {count, number}",
     "screenshotViewer": "{title} 螢幕截圖檢視器",
     "screenshotsLabel": "{title} 螢幕截圖",
@@ -1314,6 +1369,7 @@
     "hideScreenshotThumbnails": "隱藏螢幕截圖縮圖",
     "closeScreenshotViewer": "關閉螢幕截圖檢視器",
     "technicalDetails": "技術詳細資料",
+    "integrations": "整合",
     "sourceCode": "Workshop 項目",
     "report": "檢舉",
     "reportTitle": "檢舉投稿",
@@ -1332,6 +1388,12 @@
       "copyright": "著作權",
       "inappropriate": "不當內容",
       "other": "其他"
+    },
+    "share": {
+      "title": "",
+      "description": "",
+      "action": "",
+      "dismiss": ""
     },
     "publish": {
       "title": "發佈至 Workshop",
@@ -1897,9 +1959,19 @@
     }
   },
   "common": {
+    "tablerIconPicker": {
+      "auto": "",
+      "chosen": "",
+      "search": "",
+      "category": "分類 (額外訊息)",
+      "allCategories": "",
+      "count": "",
+      "none": ""
+    },
     "success": "成功",
     "beta": "測試版",
     "error": "錯誤",
+    "loadError": "",
     "action": {
       "add": "新增",
       "apply": "應用",
@@ -2220,6 +2292,7 @@
         "tablet": "",
         "mobile": "移動裝置",
         "includeCustomCss": "",
+        "customCssHint": "",
         "groups": {
           "layout": "",
           "typography": "",
@@ -2491,7 +2564,12 @@
         "integration": "編輯整合"
       },
       "app": {
-        "propagationNotice": "對此應用程式的變更將會套用到所有使用它的儀表板。"
+        "propagationNotice": "對此應用程式的變更將會套用到所有使用它的儀表板。",
+        "confirmDiscard": {
+          "title": "",
+          "message": "",
+          "confirm": ""
+        }
       },
       "integration": {
         "action": "編輯連線",
@@ -2629,7 +2707,8 @@
           "start": "",
           "stop": ""
         },
-        "stopped": ""
+        "stopped": "",
+        "notFound": ""
       },
       "error": {
         "notFound": {
@@ -3356,6 +3435,7 @@
     "smartHome-entityState": {
       "name": "設備狀態",
       "description": "顯示設備狀態並可選切換",
+      "selectEntity": "",
       "option": {
         "entityId": {
           "label": "設備 ID"
@@ -3394,6 +3474,16 @@
       "name": "",
       "description": "",
       "option": {
+        "layoutMode": {
+          "label": "版面配置",
+          "option": {
+            "automatic": "",
+            "custom": ""
+          }
+        },
+        "customLayout": {
+          "label": ""
+        },
         "presentation": {
           "label": "",
           "option": {
@@ -3417,6 +3507,26 @@
           "label": "",
           "description": "",
           "placeholder": ""
+        },
+        "groupByDevice": {
+          "label": "",
+          "description": ""
+        },
+        "readingOrder": {
+          "label": "",
+          "description": "",
+          "option": {
+            "automatic": "",
+            "manual": ""
+          }
+        },
+        "showDeviceKeyValue": {
+          "label": "",
+          "description": ""
+        },
+        "showDeviceGraph": {
+          "label": "",
+          "description": ""
         },
         "showSummary": {
           "label": ""
@@ -3460,6 +3570,7 @@
         "button": "",
         "input_boolean": "",
         "input_select": "",
+        "number": "",
         "person": "",
         "binary_sensor": "",
         "sensor": "",
@@ -3471,6 +3582,13 @@
         "add": {
           "rooms": "",
           "entity": "",
+          "device": "裝置",
+          "deviceLabel": "",
+          "devicePlaceholder": "",
+          "noDevices": "",
+          "duplicateDevice": "",
+          "deviceName": "",
+          "deviceEntities": "",
           "roomsLabel": "",
           "roomsPlaceholder": "",
           "entityLabel": "",
@@ -3483,6 +3601,7 @@
         "kind": {
           "entity": "",
           "room": "",
+          "device": "裝置",
           "mergedRooms": "",
           "unknown": ""
         },
@@ -3505,6 +3624,241 @@
           "offline": "離線"
         },
         "otherSource": ""
+      },
+      "number": {
+        "decrease": "",
+        "increase": ""
+      },
+      "camera": {
+        "live": "",
+        "connecting": "",
+        "reconnecting": ""
+      },
+      "layout": {
+        "missing": "",
+        "emptyCard": "",
+        "empty": "",
+        "emptyEditing": "",
+        "summary": "",
+        "edit": "",
+        "needsIntegration": "",
+        "editor": {
+          "title": "",
+          "addCard": "",
+          "templateDevice": "",
+          "addTemplate": "",
+          "clear": "",
+          "preset": {
+            "plug": "",
+            "fan": "",
+            "climate": "",
+            "printer": "",
+            "overview": ""
+          },
+          "canvasEmpty": "",
+          "previewHint": "",
+          "noSelection": "",
+          "untitledCard": "",
+          "resize": "",
+          "moveElement": "",
+          "numberedCard": "",
+          "moveToCard": "",
+          "insert": "",
+          "insertElement": "新增 {view}",
+          "selectCardFirst": "",
+          "card": "",
+          "cardActions": "",
+          "elementOfCard": "",
+          "elementStyle": "",
+          "styleLikeCard": "",
+          "addEntity": "",
+          "advancedOptions": "進階選項",
+          "chooseEntity": "",
+          "moveCard": "",
+          "resizeElement": "",
+          "cardTitle": "",
+          "elements": "",
+          "addElement": "",
+          "onCard": "",
+          "elementLabel": "",
+          "view": "",
+          "showLabel": "",
+          "showIcon": "",
+          "icon": "",
+          "iconReset": "",
+          "viewGroups": {
+            "controls": "控制",
+            "readings": ""
+          },
+          "views": {
+            "control": "",
+            "tile": "",
+            "slider": "",
+            "pill": "",
+            "button": "",
+            "camera": "",
+            "value": "",
+            "group": "",
+            "chip": "",
+            "row": "",
+            "graph": "",
+            "status": "狀態",
+            "battery": "",
+            "progress": "",
+            "heading": "",
+            "divider": "",
+            "spacer": ""
+          },
+          "removeElement": "",
+          "removeCard": "",
+          "missingEntity": "",
+          "sectionParts": "",
+          "parts": {
+            "icon": "",
+            "cover": "封面",
+            "artist": "",
+            "progress": "",
+            "skip": "",
+            "volume": "",
+            "power": "",
+            "currentTemperature": "",
+            "stepper": "",
+            "modes": "",
+            "status": ""
+          },
+          "missingEntityHint": "",
+          "elementEntity": "",
+          "cardColors": "配色",
+          "colorsNeutral": "",
+          "colorsState": "",
+          "accent": "",
+          "readOnly": "",
+          "readOnlyHint": "",
+          "readOnlyCardHint": "",
+          "duplicate": "",
+          "duplicateCard": "",
+          "saveTemplate": "",
+          "templateName": "",
+          "save": "儲存",
+          "cancel": "取消",
+          "myTemplates": "",
+          "deleteTemplate": "",
+          "undo": "",
+          "redo": "",
+          "share": "",
+          "shareHint": "",
+          "copied": "",
+          "copyLayout": "",
+          "download": "下載",
+          "importLayout": "",
+          "importPlaceholder": "",
+          "notApplied": "",
+          "noRoom": "",
+          "cardTooSmall": "",
+          "invalidPlacement": "",
+          "importInvalid": "",
+          "importApply": "",
+          "color": "",
+          "noColor": "",
+          "colorSaturation": "",
+          "colorHue": "",
+          "colorAlpha": "",
+          "colorFormat": "",
+          "customColor": "",
+          "colors": {
+            "primary": "",
+            "secondary": "",
+            "red": "",
+            "orange": "",
+            "yellow": "",
+            "green": "",
+            "teal": "",
+            "blue": "",
+            "violet": "",
+            "pink": "",
+            "gray": ""
+          },
+          "rulesHint": "",
+          "ruleOperator": "",
+          "ruleValue": "",
+          "removeRule": "",
+          "addRule": "",
+          "groupEntities": "",
+          "groupEntitiesHint": "",
+          "aggregate": "",
+          "aggregates": {
+            "sum": "",
+            "avg": "",
+            "min": "",
+            "max": "",
+            "on": ""
+          },
+          "sectionGraph": "",
+          "graphRange": "",
+          "ranges": {
+            "1": "",
+            "6": "",
+            "24": "",
+            "168": ""
+          },
+          "graphLines": "",
+          "showMinMax": "",
+          "graphScale": "",
+          "graphScaleHint": "",
+          "graphScaleMin": "",
+          "graphScaleMax": "",
+          "cameraLive": "",
+          "cameraLiveHint": "",
+          "sectionFormat": "",
+          "decimals": "",
+          "auto": "",
+          "factor": "",
+          "unit": "",
+          "sectionRules": "",
+          "sectionVisibility": "",
+          "condition": "",
+          "conditionEntity": "",
+          "conditionOwnEntity": "",
+          "conditionValue": "",
+          "conditionCollapse": "",
+          "conditionCollapseHint": "",
+          "headingText": "",
+          "align": "",
+          "alignAuto": "",
+          "alignStart": "左方",
+          "alignCenter": "置中",
+          "alignEnd": "右方"
+        }
+      },
+      "device": {
+        "device": "裝置",
+        "onThisDevice": "",
+        "showDetails": "",
+        "run": "執行 {name}",
+        "step": "",
+        "turnOff": "",
+        "online": "在線",
+        "offline": "",
+        "battery": "",
+        "batteryLow": "",
+        "batteryWarning": "",
+        "slider": {
+          "brightness": "",
+          "speed": "速度",
+          "position": ""
+        },
+        "toggle": "",
+        "media": {
+          "previous": "",
+          "next": "",
+          "play": "",
+          "pause": "",
+          "volume": ""
+        },
+        "decrease": "",
+        "increase": "",
+        "more": "",
+        "moreDetails": ""
       },
       "live": {
         "loading": "",
@@ -4259,6 +4613,9 @@
       }
     },
     "common": {
+      "refreshInterval": {
+        "label": ""
+      },
       "location": {
         "query": "城市 / 郵遞區號",
         "latitude": "緯度",
@@ -5208,8 +5565,20 @@
         "hideDescription": {
           "label": "隱藏說明"
         },
+        "hideFeedTitle": {
+          "label": ""
+        },
+        "hideBackgroundImage": {
+          "label": ""
+        },
         "showPosterImage": {
           "label": "顯示封面圖片"
+        },
+        "thumbnailWidth": {
+          "label": ""
+        },
+        "thumbnailHeight": {
+          "label": ""
         }
       },
       "error": {
@@ -5584,6 +5953,7 @@
       },
       "openService": "開啟通知服務",
       "deleteNotification": "從 Gotify 刪除通知",
+      "dismissNotification": "",
       "deleteFailed": "無法刪除通知",
       "deleteFailedMessage": "無法刪除通知。請再試一次。"
     },
@@ -6366,6 +6736,61 @@
       "plain": "移除卡片背景",
       "resetView": "重設檢視",
       "allHidden": "此檢視中的所有指標均已隱藏。使用「自訂此檢視」以還原。"
+    },
+    "metricGraph": {
+      "name": "",
+      "description": "",
+      "empty": "",
+      "editorHelp": "",
+      "source": "集成",
+      "type": {
+        "label": "",
+        "stats": "",
+        "smartHome": ""
+      },
+      "metric": "",
+      "noMetrics": "",
+      "add": "",
+      "label": "",
+      "color": "",
+      "moveUp": "上移",
+      "moveDown": "下移",
+      "remove": "",
+      "unavailable": "",
+      "median": "",
+      "fetchFailed": "",
+      "collecting": "",
+      "option": {
+        "entries": {
+          "label": ""
+        },
+        "layout": {
+          "label": "版面配置",
+          "option": {
+            "cards": "",
+            "combined": ""
+          }
+        },
+        "cardLayout": {
+          "label": "",
+          "description": ""
+        },
+        "timeRange": {
+          "label": "",
+          "option": {
+            "15m": "",
+            "1h": "",
+            "6h": "",
+            "24h": ""
+          }
+        },
+        "hasShadow": {
+          "label": "啟用圖表陰影"
+        },
+        "labelDisplayMode": {
+          "label": "標籤顯示模式"
+        }
+      }
     },
     "wazuh": {
       "name": "",
@@ -7279,9 +7704,13 @@
                 "allAdded": "所有內建控制項都已在您的標頭中。",
                 "add": "新增 {item}",
                 "boardShortcut": "面板捷徑",
+                "widget": "",
                 "chooseBoard": "選擇面板"
               },
               "configuration": {
+                "widgetKind": "",
+                "widgetOptions": "",
+                "boardOnly": "",
                 "description": "此控制項會維持與即時標頭中相同的大小。",
                 "searchDisplay": {
                   "input": "搜尋列",
@@ -7310,7 +7739,9 @@
                 "settings": "您的設定",
                 "themeToggle": "切換主題",
                 "user": "帳戶",
-                "boardUnavailable": "面板無法使用"
+                "boardUnavailable": "面板無法使用",
+                "notifications": "通知",
+                "widget": ""
               }
             },
             "item": {
@@ -7325,6 +7756,17 @@
               "search": "搜尋",
               "firstDayOfWeek": "一周的第一天",
               "accessibility": "無障礙服務",
+              "signInInformation": {
+                "title": "",
+                "provider": "提供者",
+                "subject": "主體",
+                "email": "",
+                "homarrGroups": "",
+                "empty": "",
+                "noGroups": "無",
+                "copy": "",
+                "copied": ""
+              },
               "oauthConnections": {
                 "title": "",
                 "description": "",

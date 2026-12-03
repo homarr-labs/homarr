@@ -1,5 +1,6 @@
 import {
   IconActivity,
+  IconAdjustmentsHorizontal,
   IconAirConditioning,
   IconAlarmSmoke,
   IconArrowUpCircle,
@@ -27,8 +28,11 @@ import {
   IconDoor,
   IconDroplet,
   IconFlame,
+  IconCircleDot,
+  IconClock,
   IconGauge,
   IconHome,
+  IconHourglass,
   IconLamp,
   IconLeaf,
   IconLock,
@@ -90,6 +94,8 @@ const sensorIcons: Record<string, TablerIcon> = {
   energy: IconBolt,
   carbon_dioxide: IconLeaf,
   battery: IconBattery3,
+  duration: IconHourglass,
+  timestamp: IconClock,
 };
 
 const binarySensorIcons: Record<string, TablerIcon> = {
@@ -181,15 +187,41 @@ export const getEntityIcon = (entity: HaEntity): TablerIcon => {
       return IconArrowUpCircle;
     case "input_select":
       return IconHome;
+    case "number":
+      return IconAdjustmentsHorizontal;
+    // Catalog entities can come from domains this widget does not know yet.
+    default:
+      return IconCircleDot;
   }
 };
 
-export const isUnavailable = (entity: HaEntity) => entity.state === "unavailable" || entity.state === "unknown";
+/** The icon of an entity known only from the catalog, before its state is loaded. */
+export const getCatalogEntityIcon = (entity: Pick<HaEntity, "id" | "icon" | "deviceClass"> & { domain: string }) =>
+  getEntityIcon({
+    ...entity,
+    domain: entity.domain as HaEntity["domain"],
+    name: "",
+    areaId: null,
+    state: "",
+    unit: null,
+    lastChanged: 0,
+    attributes: {},
+    history: null,
+  });
+
+// Home Assistant buttons and scenes report when they were last used; one never used is "unknown", yet usable.
+const lastUsedDomains = new Set<string>(["button", "scene"]);
+
+export const isUnavailable = (entity: HaEntity) =>
+  entity.state === "unavailable" ||
+  (entity.state === "unknown" && !entity.attributes.coverPositionUnknown && !lastUsedDomains.has(entity.domain));
 
 export const isEntityActive = (entity: HaEntity): boolean => {
   if (isUnavailable(entity)) return false;
   switch (entity.domain) {
     case "cover":
+      if (entity.attributes.coverPositionUnknown) return entity.state === "opening" || entity.state === "closing";
+      return entity.state !== "closed";
     case "valve":
       return entity.state !== "closed";
     case "lock":
@@ -365,15 +397,87 @@ export const formatRelativeTime = (timestamp: number) => {
   return formatter.format(seconds, "second");
 };
 
+// Home Assistant reports durations in any of these units, and shows them as hours and minutes.
+const durationUnitSeconds: Record<string, number> = { d: 86_400, h: 3_600, min: 60, s: 1, ms: 0.001 };
+
+const formatUnit = (value: number, unit: "day" | "hour" | "minute" | "second") =>
+  new Intl.NumberFormat(undefined, { style: "unit", unit, unitDisplay: "short" }).format(value);
+
+/** A duration as its two largest parts, e.g. "2 hr 5 min" for a print that has 125 minutes left; null for other units. */
+export const formatDuration = (value: number, unit: string | null) => {
+  const scale = durationUnitSeconds[unit ?? ""];
+  if (scale === undefined || !Number.isFinite(value) || value < 0) return null;
+  const seconds = Math.round(value * scale);
+  if (seconds < 60) return formatUnit(seconds, "second");
+  const totalMinutes = Math.round(seconds / 60);
+  const parts = [
+    [Math.floor(totalMinutes / 1_440), "day"],
+    [Math.floor((totalMinutes % 1_440) / 60), "hour"],
+    [totalMinutes % 60, "minute"],
+  ] as const;
+  return parts
+    .filter(([amount]) => amount > 0)
+    .slice(0, 2)
+    .map(([amount, part]) => formatUnit(amount, part))
+    .join(" ");
+};
+
+/** A point in time as a clock time today, or with its date otherwise, e.g. when a print will be done. */
+export const formatTimestamp = (state: string) => {
+  const time = Date.parse(state);
+  if (Number.isNaN(time)) return null;
+  const date = new Date(time);
+  const today = date.toDateString() === new Date().toDateString();
+  return new Intl.DateTimeFormat(
+    undefined,
+    today
+      ? { hour: "numeric", minute: "2-digit" }
+      : { month: "short", day: "numeric", hour: "numeric", minute: "2-digit" },
+  ).format(date);
+};
+
+const KEY_PATTERN = /^[a-z0-9]+(?:_[a-z0-9]+)*$/;
+
+/**
+ * How an option or an enum state reads: the name the server gives it, a known label, or the key made readable
+ * ("auto_bed_leveling" becomes "Auto bed leveling"). Free text such as "Eco mode" stays as it is.
+ */
+export const formatOption = (entity: Pick<HaEntity, "attributes">, option: string) => {
+  const labels = entity.attributes.optionLabels;
+  // Own keys only: an option called "constructor" has no label.
+  const named =
+    (labels && Object.hasOwn(labels, option) ? labels[option] : undefined) ??
+    (Object.hasOwn(stateLabels, option) ? stateLabels[option] : undefined);
+  if (named) return named;
+  if (!KEY_PATTERN.test(option)) return option;
+  const words = option.replaceAll("_", " ");
+  return words.charAt(0).toUpperCase() + words.slice(1);
+};
+
 export const formatEntityState = (entity: HaEntity): string => {
   if (isUnavailable(entity)) return stateLabels[entity.state] ?? entity.state;
   const attributes = entity.attributes;
   switch (entity.domain) {
+    case "number":
     case "sensor": {
       if (attributes.stateLabel) return attributes.stateLabel;
+      if (entity.deviceClass === "timestamp") return formatTimestamp(entity.state) ?? entity.state;
+      if (entity.deviceClass === "enum" || attributes.optionLabels?.[entity.state]) {
+        return formatOption(entity, entity.state);
+      }
       const value = Number(entity.state);
       if (Number.isNaN(value)) return entity.state;
-      return `${formatNumber(value)}${entity.unit === "%" ? "" : " "}${entity.unit ?? ""}`.trim();
+      if (entity.deviceClass === "duration") {
+        const duration = formatDuration(value, entity.unit);
+        if (duration) return duration;
+      }
+      // A number entity shows as many digits as its step has (0.01 shows two), and as its range starts at (from 0.25 in
+      // steps of 1 shows 0.25, 1.25), so every step is visible.
+      const digits =
+        entity.domain === "number" && attributes.step
+          ? Math.max(1, decimalsOf(attributes.step), decimalsOf(attributes.min ?? 0))
+          : 1;
+      return `${formatNumber(value, digits)}${entity.unit === "%" ? "" : " "}${entity.unit ?? ""}`.trim();
     }
     case "binary_sensor": {
       const labels = binaryLabels[entity.deviceClass ?? ""];
@@ -416,6 +520,7 @@ export const formatEntityState = (entity: HaEntity): string => {
       return entity.state === "home" ? "Home" : (attributes.zone ?? "Away");
     case "scene":
     case "button":
+      if (entity.state === "unknown") return "Never used";
       return `Last ${formatRelativeTime(entity.lastChanged)}`;
     case "script":
     case "automation":
@@ -430,10 +535,29 @@ export const formatEntityState = (entity: HaEntity): string => {
     case "humidifier":
       return entity.state === "on" ? `Target ${formatNumber(attributes.targetHumidity)}%` : "Off";
     case "input_select":
-      return entity.state;
+      return formatOption(entity, entity.state);
     default:
       return stateLabels[entity.state] ?? entity.state;
   }
+};
+
+/** Digits after the point, also for numbers JavaScript writes with an exponent (1e-7 has seven). */
+const decimalsOf = (value: number) => {
+  if (!Number.isFinite(value)) return 0;
+  const [mantissa = "", exponent = "0"] = String(value).toLowerCase().split("e");
+  return Math.max(0, (mantissa.split(".")[1] ?? "").length - Number(exponent));
+};
+
+/** The next value one step up or down, or null when the entity is at its limit or has no number to step from. */
+export const stepNumber = (entity: HaEntity, direction: 1 | -1): number | null => {
+  const current = Number(entity.state);
+  if (isUnavailable(entity) || entity.state === "" || Number.isNaN(current)) return null;
+  const { min, max, step = 1 } = entity.attributes;
+  // Rounded to the finer of the value's and the step's digits: 0.5 + 1 stays 1.5.
+  const next = Number((current + direction * step).toFixed(Math.max(decimalsOf(step), decimalsOf(current))));
+  if (min !== undefined && next < min) return null;
+  if (max !== undefined && next > max) return null;
+  return next;
 };
 
 export const getPrimaryAction = (entity: HaEntity): HaAction | null => {
@@ -448,6 +572,7 @@ export const getPrimaryAction = (entity: HaEntity): HaAction | null => {
     case "valve":
       return { type: "toggle" };
     case "cover": {
+      if (entity.attributes.coverPositionUnknown) return null;
       if (["opening", "closing"].includes(entity.state) && supportsSmartHomeAction(entity, { type: "stop" }))
         return { type: "stop" };
       let action: HaAction = { type: "close" };

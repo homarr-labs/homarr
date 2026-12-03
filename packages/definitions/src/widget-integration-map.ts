@@ -37,6 +37,7 @@ export const statsIntegrationKinds = [
   "jellystat",
   "scrutiny",
   "tubearchivist",
+  "youtarr",
   "frigate",
   "komga",
   "netalertx",
@@ -88,6 +89,7 @@ export const statsIntegrationKinds = [
   "adGuardHome",
   "technitiumDns",
   "homeAssistant",
+  "homey",
   "openmediavault",
   "dashDot",
   "glances",
@@ -96,6 +98,7 @@ export const statsIntegrationKinds = [
   "nextcloud",
   "unifiController",
   "opnsense",
+  "pfsense",
   "ntfy",
   "gotify",
   "anchor",
@@ -126,6 +129,7 @@ export const statsIntegrationKinds = [
 
 export const widgetIntegrationConfigs = {
   stats: { supportedIntegrations: [...statsIntegrationKinds] },
+  metricGraph: { supportedIntegrations: [...statsIntegrationKinds] },
   dnsHoleSummary: { supportedIntegrations: getIntegrationKindsByCategory("dnsHole") },
   dnsHoleControls: { supportedIntegrations: getIntegrationKindsByCategory("dnsHole") },
   "smartHome-entityState": {

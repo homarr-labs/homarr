@@ -812,6 +812,12 @@
           "label": "Використовуйте іншу URL-адресу для ping",
           "description": "Корисно, якщо Homarr може отримати прямий доступ за допомогою внутрішньої назви хоста або мережі, щоб уникнути використання пропускної здатності провайдера"
         }
+      },
+      "dockerContainer": {
+        "label": "",
+        "description": "",
+        "placeholder": "",
+        "unavailable": ""
       }
     },
     "action": {
@@ -890,6 +896,7 @@
       "deleteConfirm": "Ви впевнені, що хочете видалити \"{name}\"? Цю дію неможливо скасувати.",
       "duplicate": "Дублікат",
       "aiPrompt": "Дизайн з ШІ",
+      "createAssisted": "",
       "copyAiPrompt": "Копіювати запит AI",
       "enable": "Увімкнути",
       "disable": "Вимкнути",
@@ -955,6 +962,20 @@
     },
     "workbench": {
       "configure": "Настроїти",
+      "assisted": {
+        "modeLabel": "",
+        "mode": "",
+        "advancedMode": "Додатково",
+        "description": "",
+        "test": "",
+        "testDescription": "",
+        "importRequired": "",
+        "previewRequired": "",
+        "finalPreview": "",
+        "evidenceHelp": "",
+        "invalidSources": "",
+        "incompatibleSources": ""
+      },
       "sectionNavigation": "Користувацькі розділи віджетів",
       "widgetPreview": "Попередній перегляд віджета",
       "generalInformation": "Загальна інформація",
@@ -1097,9 +1118,11 @@
       "ai": {
         "title": "Створити або виправити з будь-яким ШІ",
         "description": "Спочатку додайте URL в документацію API, якщо у вас є. Для виправлень запустіть Попередній перегляд, якщо це можливо. Скопіюйте запит в будь-який AI; він може попросити пропущені деталі. Вставте його остаточний JSON тут.",
+        "assistedDescription": "",
         "request": "Що слід зробити цей віджет?",
         "documentationUrl": "URL-адреса API документації (необов'язково)",
         "paste": "Вставити",
+        "pasteResponse": "",
         "response": "Відповідь ШІ",
         "manualCopyDescription": "Доступ до буфера обміну недоступний. Виберіть запит нижче та скопіюйте його вручну.",
         "manualPasteDescription": "Доступ до буфера обміну недоступний, або скопійована відповідь потребує виправлення. Вставте відповідь AI JSON в ньому тут.",
@@ -1304,6 +1327,38 @@
     "useCss": "",
     "importCss": "Імпортувати CSS з Майстерні",
     "importCssConfirm": "Замінити поточний користувацький CSS на \"{title}\"? Нічого не зберігається, поки ви не збережете налаштування форуму.",
+    "theme": {
+      "label": "Тема",
+      "browse": "",
+      "browseHint": "",
+      "search": "",
+      "listLabel": "",
+      "empty": "",
+      "review": "",
+      "reviewCss": "",
+      "cssContent": "",
+      "importConfirm": "",
+      "cssWarning": "",
+      "useCss": "",
+      "usePreset": "",
+      "defaultPreset": "Типово",
+      "noCss": "",
+      "noChanges": "",
+      "json": "",
+      "copyJson": "",
+      "pasteJson": "",
+      "copied": "",
+      "clipboardEmpty": "",
+      "manualPaste": "",
+      "manualCopy": "",
+      "backToThemes": "",
+      "loadDraft": "",
+      "share": "",
+      "shareHint": "",
+      "title": "",
+      "description": "Опис",
+      "published": ""
+    },
     "screenshotAlt": "{title} скріншот {count, number}",
     "screenshotViewer": "Переглядач скріншотів {title}",
     "screenshotsLabel": "Скріншоти {title}",
@@ -1314,6 +1369,7 @@
     "hideScreenshotThumbnails": "Приховати мініатюри екрану",
     "closeScreenshotViewer": "Закрити переглядач знімків екрану",
     "technicalDetails": "Технічні деталі",
+    "integrations": "Інтеграції",
     "sourceCode": "Запис в Майстерні",
     "report": "Доповісти",
     "reportTitle": "Повідомити про ухвалення",
@@ -1332,6 +1388,12 @@
       "copyright": "Авторське право",
       "inappropriate": "Невідповідність",
       "other": "Інше"
+    },
+    "share": {
+      "title": "",
+      "description": "",
+      "action": "",
+      "dismiss": ""
     },
     "publish": {
       "title": "Опублікувати в Майстерні",
@@ -1897,9 +1959,19 @@
     }
   },
   "common": {
+    "tablerIconPicker": {
+      "auto": "Авто",
+      "chosen": "",
+      "search": "",
+      "category": "Категорії (Або додаткову інформацію)",
+      "allCategories": "",
+      "count": "",
+      "none": ""
+    },
     "success": "Успішно",
     "beta": "Бета-версія",
     "error": "Помилка",
+    "loadError": "",
     "action": {
       "add": "Додати",
       "apply": "Застосувати",
@@ -2220,6 +2292,7 @@
         "tablet": "",
         "mobile": "Мобільна",
         "includeCustomCss": "",
+        "customCssHint": "",
         "groups": {
           "layout": "",
           "typography": "",
@@ -2491,7 +2564,12 @@
         "integration": "Редагувати інтеграцію"
       },
       "app": {
-        "propagationNotice": "Зміни до цього застосунку будуть застосовані скрізь, де вони використовуються на всіх панелях."
+        "propagationNotice": "Зміни до цього застосунку будуть застосовані скрізь, де вони використовуються на всіх панелях.",
+        "confirmDiscard": {
+          "title": "",
+          "message": "",
+          "confirm": ""
+        }
       },
       "integration": {
         "action": "Редагувати",
@@ -2629,7 +2707,8 @@
           "start": "",
           "stop": ""
         },
-        "stopped": ""
+        "stopped": "",
+        "notFound": ""
       },
       "error": {
         "notFound": {
@@ -3356,6 +3435,7 @@
     "smartHome-entityState": {
       "name": "Стан об'єкта",
       "description": "Відображення стану сутності і включеного параметру",
+      "selectEntity": "",
       "option": {
         "entityId": {
           "label": "Ідентифікатор об'єкта"
@@ -3394,6 +3474,16 @@
       "name": "",
       "description": "",
       "option": {
+        "layoutMode": {
+          "label": "Макет",
+          "option": {
+            "automatic": "Автоматично",
+            "custom": "Користувацька розмітка"
+          }
+        },
+        "customLayout": {
+          "label": "Користувацька розмітка"
+        },
         "presentation": {
           "label": "",
           "option": {
@@ -3417,6 +3507,26 @@
           "label": "",
           "description": "",
           "placeholder": ""
+        },
+        "groupByDevice": {
+          "label": "",
+          "description": ""
+        },
+        "readingOrder": {
+          "label": "",
+          "description": "",
+          "option": {
+            "automatic": "",
+            "manual": ""
+          }
+        },
+        "showDeviceKeyValue": {
+          "label": "",
+          "description": ""
+        },
+        "showDeviceGraph": {
+          "label": "",
+          "description": ""
         },
         "showSummary": {
           "label": ""
@@ -3460,6 +3570,7 @@
         "button": "",
         "input_boolean": "",
         "input_select": "",
+        "number": "",
         "person": "Люди",
         "binary_sensor": "",
         "sensor": "",
@@ -3471,6 +3582,13 @@
         "add": {
           "rooms": "",
           "entity": "Сутність",
+          "device": "Пристрій",
+          "deviceLabel": "",
+          "devicePlaceholder": "",
+          "noDevices": "",
+          "duplicateDevice": "",
+          "deviceName": "",
+          "deviceEntities": "Показати",
           "roomsLabel": "",
           "roomsPlaceholder": "",
           "entityLabel": "",
@@ -3483,6 +3601,7 @@
         "kind": {
           "entity": "Сутність",
           "room": "",
+          "device": "Пристрій",
           "mergedRooms": "",
           "unknown": ""
         },
@@ -3505,6 +3624,241 @@
           "offline": "офлайн"
         },
         "otherSource": ""
+      },
+      "number": {
+        "decrease": "",
+        "increase": ""
+      },
+      "camera": {
+        "live": "Наживо",
+        "connecting": "",
+        "reconnecting": ""
+      },
+      "layout": {
+        "missing": "",
+        "emptyCard": "",
+        "empty": "",
+        "emptyEditing": "",
+        "summary": "",
+        "edit": "Редагувати макет",
+        "needsIntegration": "",
+        "editor": {
+          "title": "Редагувати макет",
+          "addCard": "",
+          "templateDevice": "",
+          "addTemplate": "",
+          "clear": "",
+          "preset": {
+            "plug": "",
+            "fan": "",
+            "climate": "",
+            "printer": "",
+            "overview": ""
+          },
+          "canvasEmpty": "",
+          "previewHint": "",
+          "noSelection": "",
+          "untitledCard": "",
+          "resize": "",
+          "moveElement": "",
+          "numberedCard": "",
+          "moveToCard": "",
+          "insert": "",
+          "insertElement": "Додати {view}",
+          "selectCardFirst": "",
+          "card": "",
+          "cardActions": "",
+          "elementOfCard": "",
+          "elementStyle": "",
+          "styleLikeCard": "",
+          "addEntity": "",
+          "advancedOptions": "Розширені налаштування",
+          "chooseEntity": "",
+          "moveCard": "",
+          "resizeElement": "",
+          "cardTitle": "",
+          "elements": "",
+          "addElement": "",
+          "onCard": "",
+          "elementLabel": "Мітка",
+          "view": "",
+          "showLabel": "Показати мітку",
+          "showIcon": "",
+          "icon": "Іконка",
+          "iconReset": "",
+          "viewGroups": {
+            "controls": "Управління",
+            "readings": ""
+          },
+          "views": {
+            "control": "",
+            "tile": "",
+            "slider": "",
+            "pill": "",
+            "button": "",
+            "camera": "",
+            "value": "Цінність",
+            "group": "",
+            "chip": "",
+            "row": "",
+            "graph": "",
+            "status": "Статус",
+            "battery": "",
+            "progress": "",
+            "heading": "",
+            "divider": "",
+            "spacer": ""
+          },
+          "removeElement": "",
+          "removeCard": "",
+          "missingEntity": "",
+          "sectionParts": "Показати",
+          "parts": {
+            "icon": "Іконка",
+            "cover": "Обкладинка",
+            "artist": "",
+            "progress": "",
+            "skip": "",
+            "volume": "",
+            "power": "",
+            "currentTemperature": "",
+            "stepper": "",
+            "modes": "",
+            "status": ""
+          },
+          "missingEntityHint": "",
+          "elementEntity": "Сутність",
+          "cardColors": "Кольори",
+          "colorsNeutral": "",
+          "colorsState": "",
+          "accent": "",
+          "readOnly": "",
+          "readOnlyHint": "",
+          "readOnlyCardHint": "",
+          "duplicate": "Дублікат",
+          "duplicateCard": "",
+          "saveTemplate": "",
+          "templateName": "",
+          "save": "Зберегти",
+          "cancel": "Скасувати",
+          "myTemplates": "",
+          "deleteTemplate": "",
+          "undo": "Скасувати",
+          "redo": "Повторити дію",
+          "share": "Поділитись",
+          "shareHint": "",
+          "copied": "Скопійовано",
+          "copyLayout": "",
+          "download": "Завантажити",
+          "importLayout": "",
+          "importPlaceholder": "",
+          "notApplied": "",
+          "noRoom": "",
+          "cardTooSmall": "",
+          "invalidPlacement": "",
+          "importInvalid": "",
+          "importApply": "",
+          "color": "Колір",
+          "noColor": "",
+          "colorSaturation": "",
+          "colorHue": "",
+          "colorAlpha": "",
+          "colorFormat": "",
+          "customColor": "Користувацька",
+          "colors": {
+            "primary": "",
+            "secondary": "",
+            "red": "",
+            "orange": "",
+            "yellow": "",
+            "green": "",
+            "teal": "",
+            "blue": "",
+            "violet": "",
+            "pink": "",
+            "gray": ""
+          },
+          "rulesHint": "",
+          "ruleOperator": "",
+          "ruleValue": "Цінність",
+          "removeRule": "",
+          "addRule": "",
+          "groupEntities": "",
+          "groupEntitiesHint": "",
+          "aggregate": "",
+          "aggregates": {
+            "sum": "",
+            "avg": "",
+            "min": "Мінімум",
+            "max": "Максимум",
+            "on": ""
+          },
+          "sectionGraph": "",
+          "graphRange": "Проміжок часу",
+          "ranges": {
+            "1": "",
+            "6": "",
+            "24": "",
+            "168": "7 днів"
+          },
+          "graphLines": "",
+          "showMinMax": "",
+          "graphScale": "",
+          "graphScaleHint": "",
+          "graphScaleMin": "",
+          "graphScaleMax": "",
+          "cameraLive": "",
+          "cameraLiveHint": "",
+          "sectionFormat": "",
+          "decimals": "",
+          "auto": "Авто",
+          "factor": "",
+          "unit": "Одиниця",
+          "sectionRules": "",
+          "sectionVisibility": "",
+          "condition": "",
+          "conditionEntity": "Сутність",
+          "conditionOwnEntity": "",
+          "conditionValue": "",
+          "conditionCollapse": "",
+          "conditionCollapseHint": "",
+          "headingText": "",
+          "align": "",
+          "alignAuto": "Авто",
+          "alignStart": "Ліворуч",
+          "alignCenter": "Центр",
+          "alignEnd": "Праворуч"
+        }
+      },
+      "device": {
+        "device": "Пристрій",
+        "onThisDevice": "",
+        "showDetails": "",
+        "run": "Запустити {name}",
+        "step": "",
+        "turnOff": "",
+        "online": "Онлайн",
+        "offline": "",
+        "battery": "",
+        "batteryLow": "",
+        "batteryWarning": "",
+        "slider": {
+          "brightness": "",
+          "speed": "Швидкість",
+          "position": ""
+        },
+        "toggle": "",
+        "media": {
+          "previous": "",
+          "next": "",
+          "play": "",
+          "pause": "",
+          "volume": ""
+        },
+        "decrease": "",
+        "increase": "",
+        "more": "{count} більше",
+        "moreDetails": ""
       },
       "live": {
         "loading": "",
@@ -4259,6 +4613,9 @@
       }
     },
     "common": {
+      "refreshInterval": {
+        "label": ""
+      },
       "location": {
         "query": "Місто / Поштовий індекс",
         "latitude": "Широта",
@@ -5208,8 +5565,20 @@
         "hideDescription": {
           "label": "Приховати опис"
         },
+        "hideFeedTitle": {
+          "label": ""
+        },
+        "hideBackgroundImage": {
+          "label": ""
+        },
         "showPosterImage": {
           "label": "Показати зображення постеру"
+        },
+        "thumbnailWidth": {
+          "label": ""
+        },
+        "thumbnailHeight": {
+          "label": ""
         }
       },
       "error": {
@@ -5584,6 +5953,7 @@
       },
       "openService": "Відкрити службу сповіщень",
       "deleteNotification": "Видалити сповіщення з Gotify",
+      "dismissNotification": "",
       "deleteFailed": "Не вдалося видалити сповіщення",
       "deleteFailedMessage": "Сповіщення не вдалося видалити. Будь ласка, спробуйте ще раз."
     },
@@ -6366,6 +6736,61 @@
       "plain": "Видалити тло картки",
       "resetView": "Скинути вигляд",
       "allHidden": "Всі метрики приховані у цьому вигляді. Для їх відновлення використовуйте цей представ."
+    },
+    "metricGraph": {
+      "name": "",
+      "description": "",
+      "empty": "",
+      "editorHelp": "",
+      "source": "Інтеграція",
+      "type": {
+        "label": "",
+        "stats": "",
+        "smartHome": ""
+      },
+      "metric": "Цінність",
+      "noMetrics": "",
+      "add": "",
+      "label": "Власна мітка",
+      "color": "Колір",
+      "moveUp": "Перемістити вгору",
+      "moveDown": "Перемістити вниз",
+      "remove": "",
+      "unavailable": "Недоступно",
+      "median": "",
+      "fetchFailed": "",
+      "collecting": "",
+      "option": {
+        "entries": {
+          "label": ""
+        },
+        "layout": {
+          "label": "Макет",
+          "option": {
+            "cards": "",
+            "combined": ""
+          }
+        },
+        "cardLayout": {
+          "label": "",
+          "description": ""
+        },
+        "timeRange": {
+          "label": "Проміжок часу",
+          "option": {
+            "15m": "15 хвилин",
+            "1h": "1 година",
+            "6h": "",
+            "24h": ""
+          }
+        },
+        "hasShadow": {
+          "label": "Увімкнути затінення графіку"
+        },
+        "labelDisplayMode": {
+          "label": "Режим відображення міток"
+        }
+      }
     },
     "wazuh": {
       "name": "",
@@ -7279,9 +7704,13 @@
                 "allAdded": "Кожна вбудована система управління вже у вашому заголовку.",
                 "add": "Додати {item}",
                 "boardShortcut": "Ярлик дошки",
+                "widget": "Віджет",
                 "chooseBoard": "Виберіть дошку"
               },
               "configuration": {
+                "widgetKind": "Віджет",
+                "widgetOptions": "Опції",
+                "boardOnly": "",
                 "description": "Цей елемент керування залишається таким же розміром, як і в живому заголовку.",
                 "searchDisplay": {
                   "input": "Рядок пошуку",
@@ -7310,7 +7739,9 @@
                 "settings": "Ваші налаштування",
                 "themeToggle": "Перемкнути тему",
                 "user": "Обліковий запис",
-                "boardUnavailable": "Дошка недоступна"
+                "boardUnavailable": "Дошка недоступна",
+                "notifications": "Сповіщення",
+                "widget": "Віджет"
               }
             },
             "item": {
@@ -7325,6 +7756,17 @@
               "search": "Пошук",
               "firstDayOfWeek": "Перший день тижня",
               "accessibility": "Доступність",
+              "signInInformation": {
+                "title": "",
+                "provider": "Постачальник",
+                "subject": "Тема",
+                "email": "",
+                "homarrGroups": "",
+                "empty": "",
+                "noGroups": "Немає",
+                "copy": "Копіювати",
+                "copied": "Скопійовано"
+              },
               "oauthConnections": {
                 "title": "Зв’язки OAuth",
                 "description": "Ці клієнти отримали облікові дані для вашого облікового запису через OAuth. Облікові дані працюють з HTTP API Homarre, а також MCP, не закінчуються автоматично, і залишаються дійсними після виходу.",

@@ -812,6 +812,12 @@
           "label": "crwdns2816:0crwdne2816:0",
           "description": "crwdns2818:0crwdne2818:0"
         }
+      },
+      "dockerContainer": {
+        "label": "crwdns13127:0crwdne13127:0",
+        "description": "crwdns13129:0crwdne13129:0",
+        "placeholder": "crwdns13131:0crwdne13131:0",
+        "unavailable": "crwdns13133:0crwdne13133:0"
       }
     },
     "action": {
@@ -890,6 +896,7 @@
       "deleteConfirm": "crwdns5303:0{name}crwdne5303:0",
       "duplicate": "crwdns5323:0crwdne5323:0",
       "aiPrompt": "crwdns6797:0crwdne6797:0",
+      "createAssisted": "crwdns13005:0crwdne13005:0",
       "copyAiPrompt": "crwdns5325:0crwdne5325:0",
       "enable": "crwdns5327:0crwdne5327:0",
       "disable": "crwdns5329:0crwdne5329:0",
@@ -955,6 +962,20 @@
     },
     "workbench": {
       "configure": "crwdns6887:0crwdne6887:0",
+      "assisted": {
+        "modeLabel": "crwdns13007:0crwdne13007:0",
+        "mode": "crwdns13009:0crwdne13009:0",
+        "advancedMode": "crwdns13011:0crwdne13011:0",
+        "description": "crwdns13013:0crwdne13013:0",
+        "test": "crwdns13015:0crwdne13015:0",
+        "testDescription": "crwdns13017:0crwdne13017:0",
+        "importRequired": "crwdns13019:0crwdne13019:0",
+        "previewRequired": "crwdns13021:0crwdne13021:0",
+        "finalPreview": "crwdns13023:0crwdne13023:0",
+        "evidenceHelp": "crwdns13025:0crwdne13025:0",
+        "invalidSources": "crwdns13027:0crwdne13027:0",
+        "incompatibleSources": "crwdns13029:0{sources}crwdne13029:0"
+      },
       "sectionNavigation": "crwdns6889:0crwdne6889:0",
       "widgetPreview": "crwdns6891:0crwdne6891:0",
       "generalInformation": "crwdns6893:0crwdne6893:0",
@@ -1097,9 +1118,11 @@
       "ai": {
         "title": "crwdns7135:0crwdne7135:0",
         "description": "crwdns7137:0crwdne7137:0",
+        "assistedDescription": "crwdns13031:0crwdne13031:0",
         "request": "crwdns7139:0crwdne7139:0",
         "documentationUrl": "crwdns7141:0crwdne7141:0",
         "paste": "crwdns7143:0crwdne7143:0",
+        "pasteResponse": "crwdns13033:0crwdne13033:0",
         "response": "crwdns7145:0crwdne7145:0",
         "manualCopyDescription": "crwdns7147:0crwdne7147:0",
         "manualPasteDescription": "crwdns7149:0crwdne7149:0",
@@ -1304,6 +1327,38 @@
     "useCss": "crwdns7409:0crwdne7409:0",
     "importCss": "crwdns7411:0crwdne7411:0",
     "importCssConfirm": "crwdns7413:0{title}crwdne7413:0",
+    "theme": {
+      "label": "crwdns13035:0crwdne13035:0",
+      "browse": "crwdns13037:0crwdne13037:0",
+      "browseHint": "crwdns13039:0crwdne13039:0",
+      "search": "crwdns13041:0crwdne13041:0",
+      "listLabel": "crwdns13043:0crwdne13043:0",
+      "empty": "crwdns13045:0crwdne13045:0",
+      "review": "crwdns13047:0crwdne13047:0",
+      "reviewCss": "crwdns13049:0crwdne13049:0",
+      "cssContent": "crwdns13051:0crwdne13051:0",
+      "importConfirm": "crwdns13053:0crwdne13053:0",
+      "cssWarning": "crwdns13055:0crwdne13055:0",
+      "useCss": "crwdns13057:0crwdne13057:0",
+      "usePreset": "crwdns13059:0{name}crwdne13059:0",
+      "defaultPreset": "crwdns13061:0crwdne13061:0",
+      "noCss": "crwdns13063:0crwdne13063:0",
+      "noChanges": "crwdns13065:0crwdne13065:0",
+      "json": "crwdns13067:0crwdne13067:0",
+      "copyJson": "crwdns13069:0crwdne13069:0",
+      "pasteJson": "crwdns13071:0crwdne13071:0",
+      "copied": "crwdns13073:0crwdne13073:0",
+      "clipboardEmpty": "crwdns13075:0crwdne13075:0",
+      "manualPaste": "crwdns13077:0crwdne13077:0",
+      "manualCopy": "crwdns13079:0crwdne13079:0",
+      "backToThemes": "crwdns13081:0crwdne13081:0",
+      "loadDraft": "crwdns13083:0crwdne13083:0",
+      "share": "crwdns13085:0crwdne13085:0",
+      "shareHint": "crwdns13087:0crwdne13087:0",
+      "title": "crwdns13089:0crwdne13089:0",
+      "description": "crwdns13091:0crwdne13091:0",
+      "published": "crwdns13093:0crwdne13093:0"
+    },
     "screenshotAlt": "crwdns7415:0title={title}crwdnd7415:0count={count}crwdne7415:0",
     "screenshotViewer": "crwdns7417:0{title}crwdne7417:0",
     "screenshotsLabel": "crwdns7419:0{title}crwdne7419:0",
@@ -1314,6 +1369,7 @@
     "hideScreenshotThumbnails": "crwdns7429:0crwdne7429:0",
     "closeScreenshotViewer": "crwdns7431:0crwdne7431:0",
     "technicalDetails": "crwdns7433:0crwdne7433:0",
+    "integrations": "crwdns13095:0crwdne13095:0",
     "sourceCode": "crwdns7435:0crwdne7435:0",
     "report": "crwdns7439:0crwdne7439:0",
     "reportTitle": "crwdns7441:0crwdne7441:0",
@@ -1332,6 +1388,12 @@
       "copyright": "crwdns7465:0crwdne7465:0",
       "inappropriate": "crwdns7467:0crwdne7467:0",
       "other": "crwdns7469:0crwdne7469:0"
+    },
+    "share": {
+      "title": "crwdns13097:0crwdne13097:0",
+      "description": "crwdns13099:0crwdne13099:0",
+      "action": "crwdns13101:0crwdne13101:0",
+      "dismiss": "crwdns13103:0crwdne13103:0"
     },
     "publish": {
       "title": "crwdns7471:0crwdne7471:0",
@@ -1897,9 +1959,19 @@
     }
   },
   "common": {
+    "tablerIconPicker": {
+      "auto": "crwdns13221:0crwdne13221:0",
+      "chosen": "crwdns13223:0{name}crwdne13223:0",
+      "search": "crwdns13225:0crwdne13225:0",
+      "category": "crwdns13227:0crwdne13227:0",
+      "allCategories": "crwdns13229:0crwdne13229:0",
+      "count": "crwdns13231:0count={count}crwdne13231:0",
+      "none": "crwdns13233:0crwdne13233:0"
+    },
     "success": "crwdns3622:0crwdne3622:0",
     "beta": "crwdns508:0crwdne508:0",
     "error": "crwdns510:0crwdne510:0",
+    "loadError": "crwdns13139:0crwdne13139:0",
     "action": {
       "add": "crwdns512:0crwdne512:0",
       "apply": "crwdns514:0crwdne514:0",
@@ -2170,7 +2242,7 @@
         "luminanceThreshold": "crwdns12639:0crwdne12639:0",
         "jsonHint": "crwdns12641:0crwdne12641:0",
         "invalidJson": "crwdns12643:0crwdne12643:0",
-        "tooLong": "crwdns12645:0crwdne12645:0",
+        "tooLong": "crwdns13105:0crwdne13105:0",
         "copyJson": "crwdns12647:0crwdne12647:0",
         "copied": "crwdns12649:0crwdne12649:0",
         "discardJson": "crwdns12651:0crwdne12651:0",
@@ -2220,6 +2292,7 @@
         "tablet": "crwdns12731:0crwdne12731:0",
         "mobile": "crwdns12733:0crwdne12733:0",
         "includeCustomCss": "crwdns12735:0crwdne12735:0",
+        "customCssHint": "crwdns13107:0crwdne13107:0",
         "groups": {
           "layout": "crwdns12737:0crwdne12737:0",
           "typography": "crwdns12739:0crwdne12739:0",
@@ -2491,7 +2564,12 @@
         "integration": "crwdns7817:0crwdne7817:0"
       },
       "app": {
-        "propagationNotice": "crwdns4279:0crwdne4279:0"
+        "propagationNotice": "crwdns4279:0crwdne4279:0",
+        "confirmDiscard": {
+          "title": "crwdns12979:0crwdne12979:0",
+          "message": "crwdns12981:0crwdne12981:0",
+          "confirm": "crwdns12983:0crwdne12983:0"
+        }
       },
       "integration": {
         "action": "crwdns7819:0crwdne7819:0",
@@ -2610,7 +2688,7 @@
         },
         "dockerContainer": {
           "label": "crwdns12201:0crwdne12201:0",
-          "description": "crwdns12203:0crwdne12203:0",
+          "description": "crwdns13135:0crwdne13135:0",
           "placeholder": "crwdns12205:0crwdne12205:0",
           "disabled": "crwdns12207:0crwdne12207:0",
           "unavailable": "crwdns12209:0crwdne12209:0"
@@ -2629,7 +2707,8 @@
           "start": "crwdns12219:0crwdne12219:0",
           "stop": "crwdns12221:0crwdne12221:0"
         },
-        "stopped": "crwdns12223:0crwdne12223:0"
+        "stopped": "crwdns12223:0crwdne12223:0",
+        "notFound": "crwdns13137:0crwdne13137:0"
       },
       "error": {
         "notFound": {
@@ -3356,6 +3435,7 @@
     "smartHome-entityState": {
       "name": "crwdns976:0crwdne976:0",
       "description": "crwdns978:0crwdne978:0",
+      "selectEntity": "crwdns12985:0crwdne12985:0",
       "option": {
         "entityId": {
           "label": "crwdns980:0crwdne980:0"
@@ -3391,9 +3471,19 @@
       }
     },
     "smartHome-controls": {
-      "name": "crwdns12273:0crwdne12273:0",
-      "description": "crwdns12275:0crwdne12275:0",
+      "name": "crwdns12987:0crwdne12987:0",
+      "description": "crwdns12989:0crwdne12989:0",
       "option": {
+        "layoutMode": {
+          "label": "crwdns13235:0crwdne13235:0",
+          "option": {
+            "automatic": "crwdns13237:0crwdne13237:0",
+            "custom": "crwdns13239:0crwdne13239:0"
+          }
+        },
+        "customLayout": {
+          "label": "crwdns13241:0crwdne13241:0"
+        },
         "presentation": {
           "label": "crwdns12277:0crwdne12277:0",
           "option": {
@@ -3415,8 +3505,28 @@
         },
         "excludedEntityIds": {
           "label": "crwdns12295:0crwdne12295:0",
-          "description": "crwdns12297:0crwdne12297:0",
+          "description": "crwdns13141:0crwdne13141:0",
           "placeholder": "crwdns12299:0crwdne12299:0"
+        },
+        "groupByDevice": {
+          "label": "crwdns13143:0crwdne13143:0",
+          "description": "crwdns13145:0crwdne13145:0"
+        },
+        "readingOrder": {
+          "label": "crwdns13147:0crwdne13147:0",
+          "description": "crwdns13149:0crwdne13149:0",
+          "option": {
+            "automatic": "crwdns13151:0crwdne13151:0",
+            "manual": "crwdns13153:0crwdne13153:0"
+          }
+        },
+        "showDeviceKeyValue": {
+          "label": "crwdns13155:0crwdne13155:0",
+          "description": "crwdns13157:0crwdne13157:0"
+        },
+        "showDeviceGraph": {
+          "label": "crwdns13159:0crwdne13159:0",
+          "description": "crwdns13161:0crwdne13161:0"
         },
         "showSummary": {
           "label": "crwdns12301:0crwdne12301:0"
@@ -3460,6 +3570,7 @@
         "button": "crwdns12351:0crwdne12351:0",
         "input_boolean": "crwdns12353:0crwdne12353:0",
         "input_select": "crwdns12355:0crwdne12355:0",
+        "number": "crwdns13163:0crwdne13163:0",
         "person": "crwdns12357:0crwdne12357:0",
         "binary_sensor": "crwdns12359:0crwdne12359:0",
         "sensor": "crwdns12361:0crwdne12361:0",
@@ -3471,6 +3582,13 @@
         "add": {
           "rooms": "crwdns12369:0crwdne12369:0",
           "entity": "crwdns12371:0crwdne12371:0",
+          "device": "crwdns13165:0crwdne13165:0",
+          "deviceLabel": "crwdns13167:0crwdne13167:0",
+          "devicePlaceholder": "crwdns13169:0crwdne13169:0",
+          "noDevices": "crwdns13171:0crwdne13171:0",
+          "duplicateDevice": "crwdns13173:0crwdne13173:0",
+          "deviceName": "crwdns13175:0crwdne13175:0",
+          "deviceEntities": "crwdns13177:0crwdne13177:0",
           "roomsLabel": "crwdns12373:0crwdne12373:0",
           "roomsPlaceholder": "crwdns12375:0crwdne12375:0",
           "entityLabel": "crwdns12377:0crwdne12377:0",
@@ -3483,6 +3601,7 @@
         "kind": {
           "entity": "crwdns12389:0crwdne12389:0",
           "room": "crwdns12391:0crwdne12391:0",
+          "device": "crwdns13179:0crwdne13179:0",
           "mergedRooms": "crwdns12393:0crwdne12393:0",
           "unknown": "crwdns12395:0crwdne12395:0"
         },
@@ -3506,15 +3625,250 @@
         },
         "otherSource": "crwdns12421:0crwdne12421:0"
       },
+      "number": {
+        "decrease": "crwdns13181:0{name}crwdne13181:0",
+        "increase": "crwdns13183:0{name}crwdne13183:0"
+      },
+      "camera": {
+        "live": "crwdns13243:0crwdne13243:0",
+        "connecting": "crwdns13245:0crwdne13245:0",
+        "reconnecting": "crwdns13247:0crwdne13247:0"
+      },
+      "layout": {
+        "missing": "crwdns13249:0crwdne13249:0",
+        "emptyCard": "crwdns13251:0crwdne13251:0",
+        "empty": "crwdns13253:0crwdne13253:0",
+        "emptyEditing": "crwdns13255:0crwdne13255:0",
+        "summary": "crwdns13257:0{cards}crwdnd13257:0{elements}crwdne13257:0",
+        "edit": "crwdns13259:0crwdne13259:0",
+        "needsIntegration": "crwdns13261:0crwdne13261:0",
+        "editor": {
+          "title": "crwdns13263:0crwdne13263:0",
+          "addCard": "crwdns13265:0crwdne13265:0",
+          "templateDevice": "crwdns13267:0crwdne13267:0",
+          "addTemplate": "crwdns13269:0crwdne13269:0",
+          "clear": "crwdns13271:0crwdne13271:0",
+          "preset": {
+            "plug": "crwdns13273:0crwdne13273:0",
+            "fan": "crwdns13275:0crwdne13275:0",
+            "climate": "crwdns13277:0crwdne13277:0",
+            "printer": "crwdns13279:0crwdne13279:0",
+            "overview": "crwdns13281:0crwdne13281:0"
+          },
+          "canvasEmpty": "crwdns13283:0crwdne13283:0",
+          "previewHint": "crwdns13285:0{width}crwdnd13285:0{height}crwdne13285:0",
+          "noSelection": "crwdns13287:0crwdne13287:0",
+          "untitledCard": "crwdns13289:0crwdne13289:0",
+          "resize": "crwdns13291:0{name}crwdne13291:0",
+          "moveElement": "crwdns13293:0{name}crwdne13293:0",
+          "numberedCard": "crwdns13295:0{number}crwdne13295:0",
+          "moveToCard": "crwdns13297:0crwdne13297:0",
+          "insert": "crwdns13299:0crwdne13299:0",
+          "insertElement": "crwdns13301:0{view}crwdne13301:0",
+          "selectCardFirst": "crwdns13303:0crwdne13303:0",
+          "card": "crwdns13305:0crwdne13305:0",
+          "cardActions": "crwdns13307:0crwdne13307:0",
+          "elementOfCard": "crwdns13309:0{view}crwdnd13309:0{card}crwdne13309:0",
+          "elementStyle": "crwdns13311:0crwdne13311:0",
+          "styleLikeCard": "crwdns13313:0crwdne13313:0",
+          "addEntity": "crwdns13315:0crwdne13315:0",
+          "advancedOptions": "crwdns13317:0crwdne13317:0",
+          "chooseEntity": "crwdns13319:0crwdne13319:0",
+          "moveCard": "crwdns13321:0{name}crwdne13321:0",
+          "resizeElement": "crwdns13323:0{name}crwdne13323:0",
+          "cardTitle": "crwdns13325:0crwdne13325:0",
+          "elements": "crwdns13327:0crwdne13327:0",
+          "addElement": "crwdns13329:0crwdne13329:0",
+          "onCard": "crwdns13335:0crwdne13335:0",
+          "elementLabel": "crwdns13339:0crwdne13339:0",
+          "view": "crwdns13341:0crwdne13341:0",
+          "showLabel": "crwdns13343:0crwdne13343:0",
+          "showIcon": "crwdns13345:0crwdne13345:0",
+          "icon": "crwdns13347:0crwdne13347:0",
+          "iconReset": "crwdns13349:0crwdne13349:0",
+          "viewGroups": {
+            "controls": "crwdns13351:0crwdne13351:0",
+            "readings": "crwdns13353:0crwdne13353:0"
+          },
+          "views": {
+            "control": "crwdns13355:0crwdne13355:0",
+            "tile": "crwdns13357:0crwdne13357:0",
+            "slider": "crwdns13359:0crwdne13359:0",
+            "pill": "crwdns13361:0crwdne13361:0",
+            "button": "crwdns13363:0crwdne13363:0",
+            "camera": "crwdns13365:0crwdne13365:0",
+            "value": "crwdns13367:0crwdne13367:0",
+            "group": "crwdns13369:0crwdne13369:0",
+            "chip": "crwdns13371:0crwdne13371:0",
+            "row": "crwdns13373:0crwdne13373:0",
+            "graph": "crwdns13375:0crwdne13375:0",
+            "status": "crwdns13377:0crwdne13377:0",
+            "battery": "crwdns13379:0crwdne13379:0",
+            "progress": "crwdns13381:0crwdne13381:0",
+            "heading": "crwdns13383:0crwdne13383:0",
+            "divider": "crwdns13385:0crwdne13385:0",
+            "spacer": "crwdns13387:0crwdne13387:0"
+          },
+          "removeElement": "crwdns13389:0crwdne13389:0",
+          "removeCard": "crwdns13391:0crwdne13391:0",
+          "missingEntity": "crwdns13393:0crwdne13393:0",
+          "sectionParts": "crwdns13395:0crwdne13395:0",
+          "parts": {
+            "icon": "crwdns13397:0crwdne13397:0",
+            "cover": "crwdns13399:0crwdne13399:0",
+            "artist": "crwdns13401:0crwdne13401:0",
+            "progress": "crwdns13403:0crwdne13403:0",
+            "skip": "crwdns13405:0crwdne13405:0",
+            "volume": "crwdns13407:0crwdne13407:0",
+            "power": "crwdns13409:0crwdne13409:0",
+            "currentTemperature": "crwdns13411:0crwdne13411:0",
+            "stepper": "crwdns13413:0crwdne13413:0",
+            "modes": "crwdns13415:0crwdne13415:0",
+            "status": "crwdns13417:0crwdne13417:0"
+          },
+          "missingEntityHint": "crwdns13419:0crwdne13419:0",
+          "elementEntity": "crwdns13421:0crwdne13421:0",
+          "cardColors": "crwdns13423:0crwdne13423:0",
+          "colorsNeutral": "crwdns13425:0crwdne13425:0",
+          "colorsState": "crwdns13427:0crwdne13427:0",
+          "accent": "crwdns13431:0crwdne13431:0",
+          "readOnly": "crwdns13433:0crwdne13433:0",
+          "readOnlyHint": "crwdns13435:0crwdne13435:0",
+          "readOnlyCardHint": "crwdns13437:0crwdne13437:0",
+          "duplicate": "crwdns13439:0crwdne13439:0",
+          "duplicateCard": "crwdns13441:0crwdne13441:0",
+          "saveTemplate": "crwdns13443:0crwdne13443:0",
+          "templateName": "crwdns13445:0crwdne13445:0",
+          "save": "crwdns13447:0crwdne13447:0",
+          "cancel": "crwdns13449:0crwdne13449:0",
+          "myTemplates": "crwdns13451:0crwdne13451:0",
+          "deleteTemplate": "crwdns13453:0{name}crwdne13453:0",
+          "undo": "crwdns13455:0crwdne13455:0",
+          "redo": "crwdns13457:0crwdne13457:0",
+          "share": "crwdns13459:0crwdne13459:0",
+          "shareHint": "crwdns13461:0crwdne13461:0",
+          "copied": "crwdns13463:0crwdne13463:0",
+          "copyLayout": "crwdns13465:0crwdne13465:0",
+          "download": "crwdns13467:0crwdne13467:0",
+          "importLayout": "crwdns13469:0crwdne13469:0",
+          "importPlaceholder": "crwdns13471:0crwdne13471:0",
+          "notApplied": "crwdns13473:0crwdne13473:0",
+          "noRoom": "crwdns13475:0crwdne13475:0",
+          "cardTooSmall": "crwdns13477:0crwdne13477:0",
+          "invalidPlacement": "crwdns13479:0crwdne13479:0",
+          "importInvalid": "crwdns13481:0crwdne13481:0",
+          "importApply": "crwdns13483:0crwdne13483:0",
+          "color": "crwdns13485:0crwdne13485:0",
+          "noColor": "crwdns13487:0crwdne13487:0",
+          "colorSaturation": "crwdns13489:0crwdne13489:0",
+          "colorHue": "crwdns13491:0crwdne13491:0",
+          "colorAlpha": "crwdns13493:0crwdne13493:0",
+          "colorFormat": "crwdns13495:0crwdne13495:0",
+          "customColor": "crwdns13497:0crwdne13497:0",
+          "colors": {
+            "primary": "crwdns13499:0crwdne13499:0",
+            "secondary": "crwdns13501:0crwdne13501:0",
+            "red": "crwdns13503:0crwdne13503:0",
+            "orange": "crwdns13505:0crwdne13505:0",
+            "yellow": "crwdns13507:0crwdne13507:0",
+            "green": "crwdns13509:0crwdne13509:0",
+            "teal": "crwdns13511:0crwdne13511:0",
+            "blue": "crwdns13513:0crwdne13513:0",
+            "violet": "crwdns13515:0crwdne13515:0",
+            "pink": "crwdns13517:0crwdne13517:0",
+            "gray": "crwdns13519:0crwdne13519:0"
+          },
+          "rulesHint": "crwdns13521:0crwdne13521:0",
+          "ruleOperator": "crwdns13523:0crwdne13523:0",
+          "ruleValue": "crwdns13525:0crwdne13525:0",
+          "removeRule": "crwdns13527:0crwdne13527:0",
+          "addRule": "crwdns13529:0crwdne13529:0",
+          "groupEntities": "crwdns13531:0crwdne13531:0",
+          "groupEntitiesHint": "crwdns13533:0crwdne13533:0",
+          "aggregate": "crwdns13535:0crwdne13535:0",
+          "aggregates": {
+            "sum": "crwdns13537:0crwdne13537:0",
+            "avg": "crwdns13539:0crwdne13539:0",
+            "min": "crwdns13541:0crwdne13541:0",
+            "max": "crwdns13543:0crwdne13543:0",
+            "on": "crwdns13545:0crwdne13545:0"
+          },
+          "sectionGraph": "crwdns13547:0crwdne13547:0",
+          "graphRange": "crwdns13549:0crwdne13549:0",
+          "ranges": {
+            "1": "crwdns13551:0crwdne13551:0",
+            "6": "crwdns13553:0crwdne13553:0",
+            "24": "crwdns13555:0crwdne13555:0",
+            "168": "crwdns13557:0crwdne13557:0"
+          },
+          "graphLines": "crwdns13559:0crwdne13559:0",
+          "showMinMax": "crwdns13561:0crwdne13561:0",
+          "graphScale": "crwdns13563:0crwdne13563:0",
+          "graphScaleHint": "crwdns13565:0crwdne13565:0",
+          "graphScaleMin": "crwdns13567:0crwdne13567:0",
+          "graphScaleMax": "crwdns13569:0crwdne13569:0",
+          "cameraLive": "crwdns13571:0crwdne13571:0",
+          "cameraLiveHint": "crwdns13573:0crwdne13573:0",
+          "sectionFormat": "crwdns13575:0crwdne13575:0",
+          "decimals": "crwdns13577:0crwdne13577:0",
+          "auto": "crwdns13579:0crwdne13579:0",
+          "factor": "crwdns13581:0crwdne13581:0",
+          "unit": "crwdns13583:0crwdne13583:0",
+          "sectionRules": "crwdns13585:0crwdne13585:0",
+          "sectionVisibility": "crwdns13587:0crwdne13587:0",
+          "condition": "crwdns13591:0crwdne13591:0",
+          "conditionEntity": "crwdns13593:0crwdne13593:0",
+          "conditionOwnEntity": "crwdns13595:0crwdne13595:0",
+          "conditionValue": "crwdns13597:0crwdne13597:0",
+          "conditionCollapse": "crwdns13599:0crwdne13599:0",
+          "conditionCollapseHint": "crwdns13601:0crwdne13601:0",
+          "headingText": "crwdns13603:0crwdne13603:0",
+          "align": "crwdns13605:0crwdne13605:0",
+          "alignAuto": "crwdns13607:0crwdne13607:0",
+          "alignStart": "crwdns13609:0crwdne13609:0",
+          "alignCenter": "crwdns13611:0crwdne13611:0",
+          "alignEnd": "crwdns13613:0crwdne13613:0"
+        }
+      },
+      "device": {
+        "device": "crwdns13185:0crwdne13185:0",
+        "onThisDevice": "crwdns13187:0crwdne13187:0",
+        "showDetails": "crwdns13189:0{name}crwdnd13189:0{state}crwdne13189:0",
+        "run": "crwdns13191:0{name}crwdne13191:0",
+        "step": "crwdns13193:0{name}crwdnd13193:0{level}crwdnd13193:0{steps}crwdne13193:0",
+        "turnOff": "crwdns13615:0{name}crwdne13615:0",
+        "online": "crwdns13195:0crwdne13195:0",
+        "offline": "crwdns13197:0{time}crwdne13197:0",
+        "battery": "crwdns13199:0{level}crwdne13199:0",
+        "batteryLow": "crwdns13201:0{level}crwdne13201:0",
+        "batteryWarning": "crwdns13203:0crwdne13203:0",
+        "slider": {
+          "brightness": "crwdns13205:0crwdne13205:0",
+          "speed": "crwdns13207:0crwdne13207:0",
+          "position": "crwdns13209:0crwdne13209:0"
+        },
+        "toggle": "crwdns13211:0{name}crwdne13211:0",
+        "media": {
+          "previous": "crwdns13617:0{name}crwdne13617:0",
+          "next": "crwdns13619:0{name}crwdne13619:0",
+          "play": "crwdns13621:0{name}crwdne13621:0",
+          "pause": "crwdns13623:0{name}crwdne13623:0",
+          "volume": "crwdns13625:0{name}crwdne13625:0"
+        },
+        "decrease": "crwdns13213:0{name}crwdne13213:0",
+        "increase": "crwdns13215:0{name}crwdne13215:0",
+        "more": "crwdns13217:0{count}crwdne13217:0",
+        "moreDetails": "crwdns13219:0{count}crwdne13219:0"
+      },
       "live": {
-        "loading": "crwdns12423:0crwdne12423:0",
-        "error": "crwdns12425:0crwdne12425:0",
+        "loading": "crwdns12991:0crwdne12991:0",
+        "error": "crwdns12993:0crwdne12993:0",
         "retry": "crwdns12427:0crwdne12427:0",
         "actionFailed": "crwdns12429:0{name}crwdne12429:0",
         "actionUnconfirmed": "crwdns12431:0{name}crwdne12431:0",
-        "unconfirmed": "crwdns12433:0crwdne12433:0",
+        "unconfirmed": "crwdns12995:0crwdne12995:0",
         "selectionLimit": "crwdns12435:0crwdne12435:0",
-        "unknownError": "crwdns12437:0crwdne12437:0"
+        "unknownError": "crwdns12997:0crwdne12997:0"
       },
       "inline": {
         "open": "crwdns12439:0{count}crwdne12439:0",
@@ -4259,6 +4613,9 @@
       }
     },
     "common": {
+      "refreshInterval": {
+        "label": "crwdns12977:0crwdne12977:0"
+      },
       "location": {
         "query": "crwdns1110:0crwdne1110:0",
         "latitude": "crwdns1112:0crwdne1112:0",
@@ -5208,8 +5565,20 @@
         "hideDescription": {
           "label": "crwdns3674:0crwdne3674:0"
         },
+        "hideFeedTitle": {
+          "label": "crwdns12961:0crwdne12961:0"
+        },
+        "hideBackgroundImage": {
+          "label": "crwdns12999:0crwdne12999:0"
+        },
         "showPosterImage": {
           "label": "crwdns4012:0crwdne4012:0"
+        },
+        "thumbnailWidth": {
+          "label": "crwdns13001:0crwdne13001:0"
+        },
+        "thumbnailHeight": {
+          "label": "crwdns13003:0crwdne13003:0"
         }
       },
       "error": {
@@ -5584,6 +5953,7 @@
       },
       "openService": "crwdns8821:0crwdne8821:0",
       "deleteNotification": "crwdns8823:0crwdne8823:0",
+      "dismissNotification": "crwdns12963:0crwdne12963:0",
       "deleteFailed": "crwdns8825:0crwdne8825:0",
       "deleteFailedMessage": "crwdns8827:0crwdne8827:0"
     },
@@ -6366,6 +6736,61 @@
       "plain": "crwdns9193:0crwdne9193:0",
       "resetView": "crwdns9195:0crwdne9195:0",
       "allHidden": "crwdns9197:0crwdne9197:0"
+    },
+    "metricGraph": {
+      "name": "crwdns13627:0crwdne13627:0",
+      "description": "crwdns13629:0crwdne13629:0",
+      "empty": "crwdns13631:0crwdne13631:0",
+      "editorHelp": "crwdns13633:0crwdne13633:0",
+      "source": "crwdns13635:0crwdne13635:0",
+      "type": {
+        "label": "crwdns13637:0crwdne13637:0",
+        "stats": "crwdns13639:0crwdne13639:0",
+        "smartHome": "crwdns13641:0crwdne13641:0"
+      },
+      "metric": "crwdns13643:0crwdne13643:0",
+      "noMetrics": "crwdns13645:0crwdne13645:0",
+      "add": "crwdns13647:0crwdne13647:0",
+      "label": "crwdns13649:0crwdne13649:0",
+      "color": "crwdns13651:0crwdne13651:0",
+      "moveUp": "crwdns13653:0crwdne13653:0",
+      "moveDown": "crwdns13655:0crwdne13655:0",
+      "remove": "crwdns13657:0crwdne13657:0",
+      "unavailable": "crwdns13659:0crwdne13659:0",
+      "median": "crwdns13661:0{value}crwdne13661:0",
+      "fetchFailed": "crwdns13663:0crwdne13663:0",
+      "collecting": "crwdns13665:0crwdne13665:0",
+      "option": {
+        "entries": {
+          "label": "crwdns13667:0crwdne13667:0"
+        },
+        "layout": {
+          "label": "crwdns13669:0crwdne13669:0",
+          "option": {
+            "cards": "crwdns13671:0crwdne13671:0",
+            "combined": "crwdns13673:0crwdne13673:0"
+          }
+        },
+        "cardLayout": {
+          "label": "crwdns13675:0crwdne13675:0",
+          "description": "crwdns13677:0crwdne13677:0"
+        },
+        "timeRange": {
+          "label": "crwdns13679:0crwdne13679:0",
+          "option": {
+            "15m": "crwdns13681:0crwdne13681:0",
+            "1h": "crwdns13683:0crwdne13683:0",
+            "6h": "crwdns13685:0crwdne13685:0",
+            "24h": "crwdns13687:0crwdne13687:0"
+          }
+        },
+        "hasShadow": {
+          "label": "crwdns13689:0crwdne13689:0"
+        },
+        "labelDisplayMode": {
+          "label": "crwdns13691:0crwdne13691:0"
+        }
+      }
     },
     "wazuh": {
       "name": "crwdns11437:0crwdne11437:0",
@@ -7279,9 +7704,13 @@
                 "allAdded": "crwdns9737:0crwdne9737:0",
                 "add": "crwdns9739:0{item}crwdne9739:0",
                 "boardShortcut": "crwdns9741:0crwdne9741:0",
+                "widget": "crwdns12965:0crwdne12965:0",
                 "chooseBoard": "crwdns9743:0crwdne9743:0"
               },
               "configuration": {
+                "widgetKind": "crwdns12967:0crwdne12967:0",
+                "widgetOptions": "crwdns12969:0crwdne12969:0",
+                "boardOnly": "crwdns12971:0crwdne12971:0",
                 "description": "crwdns9745:0crwdne9745:0",
                 "searchDisplay": {
                   "input": "crwdns9747:0crwdne9747:0",
@@ -7310,7 +7739,9 @@
                 "settings": "crwdns9771:0crwdne9771:0",
                 "themeToggle": "crwdns9773:0crwdne9773:0",
                 "user": "crwdns9775:0crwdne9775:0",
-                "boardUnavailable": "crwdns9777:0crwdne9777:0"
+                "boardUnavailable": "crwdns9777:0crwdne9777:0",
+                "notifications": "crwdns12973:0crwdne12973:0",
+                "widget": "crwdns12975:0crwdne12975:0"
               }
             },
             "item": {
@@ -7325,6 +7756,17 @@
               "search": "crwdns2702:0crwdne2702:0",
               "firstDayOfWeek": "crwdns1674:0crwdne1674:0",
               "accessibility": "crwdns1676:0crwdne1676:0",
+              "signInInformation": {
+                "title": "crwdns13109:0crwdne13109:0",
+                "provider": "crwdns13111:0crwdne13111:0",
+                "subject": "crwdns13113:0crwdne13113:0",
+                "email": "crwdns13115:0crwdne13115:0",
+                "homarrGroups": "crwdns13117:0crwdne13117:0",
+                "empty": "crwdns13119:0crwdne13119:0",
+                "noGroups": "crwdns13121:0crwdne13121:0",
+                "copy": "crwdns13123:0crwdne13123:0",
+                "copied": "crwdns13125:0crwdne13125:0"
+              },
               "oauthConnections": {
                 "title": "crwdns11045:0crwdne11045:0",
                 "description": "crwdns11047:0crwdne11047:0",

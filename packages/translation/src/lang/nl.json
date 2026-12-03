@@ -812,6 +812,12 @@
           "label": "Gebruik andere URL voor ping",
           "description": "Handig als Homarr direct toegang kan krijgen via een interne hostnaam of netwerk om bandbreedtegebruik van ISP te vermijden"
         }
+      },
+      "dockerContainer": {
+        "label": "",
+        "description": "",
+        "placeholder": "",
+        "unavailable": ""
       }
     },
     "action": {
@@ -890,6 +896,7 @@
       "deleteConfirm": "",
       "duplicate": "",
       "aiPrompt": "Ontwerp met AI",
+      "createAssisted": "",
       "copyAiPrompt": "",
       "enable": "",
       "disable": "",
@@ -955,6 +962,20 @@
     },
     "workbench": {
       "configure": "Configureren",
+      "assisted": {
+        "modeLabel": "",
+        "mode": "",
+        "advancedMode": "Geavanceerd",
+        "description": "",
+        "test": "",
+        "testDescription": "",
+        "importRequired": "",
+        "previewRequired": "",
+        "finalPreview": "",
+        "evidenceHelp": "",
+        "invalidSources": "",
+        "incompatibleSources": ""
+      },
       "sectionNavigation": "Aangepaste widget secties",
       "widgetPreview": "Widget voorbeeld",
       "generalInformation": "Algemene informatie",
@@ -1097,9 +1118,11 @@
       "ai": {
         "title": "Maak of repareer met een AI",
         "description": "Voeg eerst een URL van een API documentatie toe als u die hebt. Voor fixes, voer indien mogelijk een voorbeeld uit. Kopieer de prompt in een AI; het kan om ontbrekende gegevens vragen. Plak de laatste JSON hier.",
+        "assistedDescription": "",
         "request": "Wat moet deze widget doen?",
         "documentationUrl": "API documentatie-URL (optioneel)",
         "paste": "Plakken",
+        "pasteResponse": "",
         "response": "AI antwoord",
         "manualCopyDescription": "Toegang tot klembord is niet beschikbaar. Selecteer de onderstaande prompt en kopieer deze handmatig.",
         "manualPasteDescription": "Clipboard toegang is niet beschikbaar of het gekopieerde antwoord moet worden gecorrigeerd. Plak de JSON reactie van de AI's JSON hier.",
@@ -1304,6 +1327,38 @@
     "useCss": "",
     "importCss": "CSS importeren uit Workshop",
     "importCssConfirm": "Vervang de huidige aangepaste CSS met \"{title}\"? Niets opgeslagen totdat u de board instellingen opslaat.",
+    "theme": {
+      "label": "Thema",
+      "browse": "",
+      "browseHint": "",
+      "search": "",
+      "listLabel": "",
+      "empty": "",
+      "review": "",
+      "reviewCss": "",
+      "cssContent": "",
+      "importConfirm": "",
+      "cssWarning": "",
+      "useCss": "",
+      "usePreset": "",
+      "defaultPreset": "Standaard",
+      "noCss": "",
+      "noChanges": "",
+      "json": "",
+      "copyJson": "",
+      "pasteJson": "",
+      "copied": "",
+      "clipboardEmpty": "",
+      "manualPaste": "",
+      "manualCopy": "",
+      "backToThemes": "",
+      "loadDraft": "",
+      "share": "",
+      "shareHint": "",
+      "title": "",
+      "description": "Beschrijving",
+      "published": ""
+    },
     "screenshotAlt": "{title} schermafbeelding {count, number}",
     "screenshotViewer": "{title} schermafbeelding bekijken",
     "screenshotsLabel": "{title} schermafbeeldingen",
@@ -1314,6 +1369,7 @@
     "hideScreenshotThumbnails": "Verberg schermafbeelding miniaturen",
     "closeScreenshotViewer": "Schermafbeelding weergeven sluiten",
     "technicalDetails": "Technische details",
+    "integrations": "Integraties",
     "sourceCode": "Werkplaats invoer",
     "report": "Rapporteren",
     "reportTitle": "Rapport indienen",
@@ -1332,6 +1388,12 @@
       "copyright": "Auteursrecht",
       "inappropriate": "Ongepast",
       "other": "Andere"
+    },
+    "share": {
+      "title": "",
+      "description": "",
+      "action": "",
+      "dismiss": ""
     },
     "publish": {
       "title": "Publiceer naar de Workshop",
@@ -1897,9 +1959,19 @@
     }
   },
   "common": {
+    "tablerIconPicker": {
+      "auto": "Automatisch",
+      "chosen": "",
+      "search": "",
+      "category": "Categorieën (of extra informatie)",
+      "allCategories": "",
+      "count": "",
+      "none": ""
+    },
     "success": "Succes",
     "beta": "Beta",
     "error": "Fout",
+    "loadError": "",
     "action": {
       "add": "Toevoegen",
       "apply": "Toepassen",
@@ -2220,6 +2292,7 @@
         "tablet": "",
         "mobile": "Mobiel",
         "includeCustomCss": "",
+        "customCssHint": "",
         "groups": {
           "layout": "",
           "typography": "",
@@ -2491,7 +2564,12 @@
         "integration": "Integratie bewerken"
       },
       "app": {
-        "propagationNotice": "Wijzigingen aan deze app worden overal toegepast waar deze wordt gebruikt op alle dashboards."
+        "propagationNotice": "Wijzigingen aan deze app worden overal toegepast waar deze wordt gebruikt op alle dashboards.",
+        "confirmDiscard": {
+          "title": "",
+          "message": "",
+          "confirm": ""
+        }
       },
       "integration": {
         "action": "Contact bewerken",
@@ -2629,7 +2707,8 @@
           "start": "",
           "stop": ""
         },
-        "stopped": ""
+        "stopped": "",
+        "notFound": ""
       },
       "error": {
         "notFound": {
@@ -3356,6 +3435,7 @@
     "smartHome-entityState": {
       "name": "Entiteitsstatus",
       "description": "Status van een entiteit weergeven en optioneel omschakelen",
+      "selectEntity": "",
       "option": {
         "entityId": {
           "label": "Entiteits-ID"
@@ -3394,6 +3474,16 @@
       "name": "",
       "description": "",
       "option": {
+        "layoutMode": {
+          "label": "Lay-out",
+          "option": {
+            "automatic": "Automatisch",
+            "custom": "Aangepaste lay-out"
+          }
+        },
+        "customLayout": {
+          "label": "Aangepaste lay-out"
+        },
         "presentation": {
           "label": "",
           "option": {
@@ -3417,6 +3507,26 @@
           "label": "",
           "description": "",
           "placeholder": ""
+        },
+        "groupByDevice": {
+          "label": "",
+          "description": ""
+        },
+        "readingOrder": {
+          "label": "",
+          "description": "",
+          "option": {
+            "automatic": "",
+            "manual": ""
+          }
+        },
+        "showDeviceKeyValue": {
+          "label": "",
+          "description": ""
+        },
+        "showDeviceGraph": {
+          "label": "",
+          "description": ""
         },
         "showSummary": {
           "label": ""
@@ -3460,6 +3570,7 @@
         "button": "",
         "input_boolean": "",
         "input_select": "",
+        "number": "",
         "person": "Mensen",
         "binary_sensor": "",
         "sensor": "",
@@ -3471,6 +3582,13 @@
         "add": {
           "rooms": "",
           "entity": "",
+          "device": "",
+          "deviceLabel": "",
+          "devicePlaceholder": "",
+          "noDevices": "",
+          "duplicateDevice": "",
+          "deviceName": "",
+          "deviceEntities": "",
           "roomsLabel": "",
           "roomsPlaceholder": "",
           "entityLabel": "",
@@ -3483,6 +3601,7 @@
         "kind": {
           "entity": "",
           "room": "",
+          "device": "",
           "mergedRooms": "",
           "unknown": ""
         },
@@ -3505,6 +3624,241 @@
           "offline": "offline"
         },
         "otherSource": ""
+      },
+      "number": {
+        "decrease": "",
+        "increase": ""
+      },
+      "camera": {
+        "live": "Zichtbaar",
+        "connecting": "",
+        "reconnecting": ""
+      },
+      "layout": {
+        "missing": "",
+        "emptyCard": "",
+        "empty": "",
+        "emptyEditing": "",
+        "summary": "",
+        "edit": "Lay-out bewerken",
+        "needsIntegration": "",
+        "editor": {
+          "title": "Lay-out bewerken",
+          "addCard": "",
+          "templateDevice": "",
+          "addTemplate": "",
+          "clear": "",
+          "preset": {
+            "plug": "",
+            "fan": "",
+            "climate": "",
+            "printer": "",
+            "overview": ""
+          },
+          "canvasEmpty": "",
+          "previewHint": "",
+          "noSelection": "",
+          "untitledCard": "",
+          "resize": "",
+          "moveElement": "",
+          "numberedCard": "",
+          "moveToCard": "",
+          "insert": "",
+          "insertElement": "{view} toevoegen",
+          "selectCardFirst": "",
+          "card": "",
+          "cardActions": "",
+          "elementOfCard": "",
+          "elementStyle": "",
+          "styleLikeCard": "",
+          "addEntity": "",
+          "advancedOptions": "Geavanceerde opties",
+          "chooseEntity": "",
+          "moveCard": "",
+          "resizeElement": "",
+          "cardTitle": "",
+          "elements": "",
+          "addElement": "",
+          "onCard": "",
+          "elementLabel": "Omschrijving",
+          "view": "",
+          "showLabel": "Label weergeven",
+          "showIcon": "",
+          "icon": "Pictogram",
+          "iconReset": "",
+          "viewGroups": {
+            "controls": "Bedieningen",
+            "readings": ""
+          },
+          "views": {
+            "control": "",
+            "tile": "",
+            "slider": "",
+            "pill": "",
+            "button": "",
+            "camera": "",
+            "value": "Waarde",
+            "group": "",
+            "chip": "",
+            "row": "",
+            "graph": "",
+            "status": "Status",
+            "battery": "",
+            "progress": "",
+            "heading": "",
+            "divider": "",
+            "spacer": ""
+          },
+          "removeElement": "",
+          "removeCard": "",
+          "missingEntity": "",
+          "sectionParts": "",
+          "parts": {
+            "icon": "Pictogram",
+            "cover": "Bedekken",
+            "artist": "",
+            "progress": "",
+            "skip": "",
+            "volume": "",
+            "power": "",
+            "currentTemperature": "",
+            "stepper": "",
+            "modes": "",
+            "status": ""
+          },
+          "missingEntityHint": "",
+          "elementEntity": "",
+          "cardColors": "Kleuren",
+          "colorsNeutral": "",
+          "colorsState": "",
+          "accent": "",
+          "readOnly": "",
+          "readOnlyHint": "",
+          "readOnlyCardHint": "",
+          "duplicate": "",
+          "duplicateCard": "",
+          "saveTemplate": "",
+          "templateName": "",
+          "save": "Opslaan",
+          "cancel": "Annuleren",
+          "myTemplates": "",
+          "deleteTemplate": "",
+          "undo": "Herstel",
+          "redo": "Opnieuw",
+          "share": "Delen",
+          "shareHint": "",
+          "copied": "Gekoppeld",
+          "copyLayout": "",
+          "download": "downloaden",
+          "importLayout": "",
+          "importPlaceholder": "",
+          "notApplied": "",
+          "noRoom": "",
+          "cardTooSmall": "",
+          "invalidPlacement": "",
+          "importInvalid": "",
+          "importApply": "",
+          "color": "",
+          "noColor": "",
+          "colorSaturation": "",
+          "colorHue": "",
+          "colorAlpha": "",
+          "colorFormat": "",
+          "customColor": "Aangepaste",
+          "colors": {
+            "primary": "",
+            "secondary": "",
+            "red": "",
+            "orange": "",
+            "yellow": "",
+            "green": "",
+            "teal": "",
+            "blue": "",
+            "violet": "",
+            "pink": "",
+            "gray": ""
+          },
+          "rulesHint": "",
+          "ruleOperator": "",
+          "ruleValue": "Waarde",
+          "removeRule": "",
+          "addRule": "",
+          "groupEntities": "",
+          "groupEntitiesHint": "",
+          "aggregate": "",
+          "aggregates": {
+            "sum": "",
+            "avg": "",
+            "min": "",
+            "max": "",
+            "on": ""
+          },
+          "sectionGraph": "",
+          "graphRange": "Tijdsbereik",
+          "ranges": {
+            "1": "",
+            "6": "",
+            "24": "",
+            "168": "7 dagen"
+          },
+          "graphLines": "",
+          "showMinMax": "",
+          "graphScale": "",
+          "graphScaleHint": "",
+          "graphScaleMin": "",
+          "graphScaleMax": "",
+          "cameraLive": "",
+          "cameraLiveHint": "",
+          "sectionFormat": "",
+          "decimals": "",
+          "auto": "Automatisch",
+          "factor": "",
+          "unit": "Eenheid",
+          "sectionRules": "",
+          "sectionVisibility": "",
+          "condition": "",
+          "conditionEntity": "",
+          "conditionOwnEntity": "",
+          "conditionValue": "",
+          "conditionCollapse": "",
+          "conditionCollapseHint": "",
+          "headingText": "",
+          "align": "",
+          "alignAuto": "Automatisch",
+          "alignStart": "Links",
+          "alignCenter": "Centreren",
+          "alignEnd": "Rechts"
+        }
+      },
+      "device": {
+        "device": "",
+        "onThisDevice": "",
+        "showDetails": "",
+        "run": "{name} uitvoeren",
+        "step": "",
+        "turnOff": "",
+        "online": "Online",
+        "offline": "",
+        "battery": "",
+        "batteryLow": "",
+        "batteryWarning": "",
+        "slider": {
+          "brightness": "",
+          "speed": "",
+          "position": ""
+        },
+        "toggle": "",
+        "media": {
+          "previous": "",
+          "next": "",
+          "play": "",
+          "pause": "",
+          "volume": ""
+        },
+        "decrease": "",
+        "increase": "",
+        "more": "{count} meer",
+        "moreDetails": ""
       },
       "live": {
         "loading": "",
@@ -4259,6 +4613,9 @@
       }
     },
     "common": {
+      "refreshInterval": {
+        "label": ""
+      },
       "location": {
         "query": "Stad / postcode",
         "latitude": "Breedtegraad",
@@ -5208,8 +5565,20 @@
         "hideDescription": {
           "label": "Beschrijving verbergen"
         },
+        "hideFeedTitle": {
+          "label": ""
+        },
+        "hideBackgroundImage": {
+          "label": ""
+        },
         "showPosterImage": {
           "label": "Posterafbeelding weergeven"
+        },
+        "thumbnailWidth": {
+          "label": ""
+        },
+        "thumbnailHeight": {
+          "label": ""
         }
       },
       "error": {
@@ -5584,6 +5953,7 @@
       },
       "openService": "Melding service openen",
       "deleteNotification": "Melding bij Gotify verwijderen",
+      "dismissNotification": "",
       "deleteFailed": "Kan melding niet verwijderen",
       "deleteFailedMessage": "De notificatie kon niet worden verwijderd. Probeer het opnieuw."
     },
@@ -6366,6 +6736,61 @@
       "plain": "Verwijder achtergronden van kaart",
       "resetView": "Reset weergave",
       "allHidden": "Alle statistieken zijn verborgen in deze weergave. Gebruik Aanpassen van deze weergave om ze te herstellen."
+    },
+    "metricGraph": {
+      "name": "",
+      "description": "",
+      "empty": "",
+      "editorHelp": "",
+      "source": "Integratie",
+      "type": {
+        "label": "",
+        "stats": "",
+        "smartHome": ""
+      },
+      "metric": "Waarde",
+      "noMetrics": "",
+      "add": "",
+      "label": "Aangepast label",
+      "color": "",
+      "moveUp": "Omhoog",
+      "moveDown": "Omlaag",
+      "remove": "",
+      "unavailable": "",
+      "median": "",
+      "fetchFailed": "",
+      "collecting": "",
+      "option": {
+        "entries": {
+          "label": ""
+        },
+        "layout": {
+          "label": "Lay-out",
+          "option": {
+            "cards": "",
+            "combined": ""
+          }
+        },
+        "cardLayout": {
+          "label": "",
+          "description": ""
+        },
+        "timeRange": {
+          "label": "Tijdsbereik",
+          "option": {
+            "15m": "15 minuten",
+            "1h": "1 uur",
+            "6h": "",
+            "24h": ""
+          }
+        },
+        "hasShadow": {
+          "label": "Grafiekschaduw inschakelen"
+        },
+        "labelDisplayMode": {
+          "label": "Weergavemodus label"
+        }
+      }
     },
     "wazuh": {
       "name": "",
@@ -7279,9 +7704,13 @@
                 "allAdded": "Elke ingebouwde controle staat al in je header.",
                 "add": "{item} toevoegen",
                 "boardShortcut": "Snelkoppeling op bord",
+                "widget": "",
                 "chooseBoard": "Kies een bord"
               },
               "configuration": {
+                "widgetKind": "",
+                "widgetOptions": "Instellingen",
+                "boardOnly": "",
                 "description": "Deze controle blijft even groot als in de live header.",
                 "searchDisplay": {
                   "input": "Zoek balk",
@@ -7310,7 +7739,9 @@
                 "settings": "Uw instellingen",
                 "themeToggle": "Thema aan/uit",
                 "user": "Rekening",
-                "boardUnavailable": "Bord niet beschikbaar"
+                "boardUnavailable": "Bord niet beschikbaar",
+                "notifications": "Meldingen",
+                "widget": ""
               }
             },
             "item": {
@@ -7325,6 +7756,17 @@
               "search": "Zoeken",
               "firstDayOfWeek": "Eerste dag van de week",
               "accessibility": "Toegankelijkheid",
+              "signInInformation": {
+                "title": "",
+                "provider": "Aanbieder",
+                "subject": "Onderwerp",
+                "email": "",
+                "homarrGroups": "",
+                "empty": "",
+                "noGroups": "Geen",
+                "copy": "Kopiëren",
+                "copied": "Gekoppeld"
+              },
               "oauthConnections": {
                 "title": "OAuth verbindingen",
                 "description": "Deze cliënten hebben API-referenties voor uw account verkregen via OAuth. De inloggegevens werken met de HTTP-API van Homarr en MCP, verlopen niet automatisch, en blijven geldig na uitloggen.",

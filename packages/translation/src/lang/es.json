@@ -812,6 +812,12 @@
           "label": "Usar URL diferente para ping",
           "description": "Útil si Homarr puede acceder directamente utilizando un nombre de host o de red interno para evitar el uso de ancho de banda del ISP"
         }
+      },
+      "dockerContainer": {
+        "label": "",
+        "description": "",
+        "placeholder": "",
+        "unavailable": ""
       }
     },
     "action": {
@@ -890,6 +896,7 @@
       "deleteConfirm": "¿Está seguro de que desea eliminar \"{name}\"? Esta acción no se puede deshacer.",
       "duplicate": "Duplicar",
       "aiPrompt": "Diseño con IA",
+      "createAssisted": "",
       "copyAiPrompt": "Copiar prompt de IA",
       "enable": "Activar",
       "disable": "Desactivar",
@@ -955,6 +962,20 @@
     },
     "workbench": {
       "configure": "Configurar",
+      "assisted": {
+        "modeLabel": "",
+        "mode": "",
+        "advancedMode": "Avanzado",
+        "description": "",
+        "test": "",
+        "testDescription": "",
+        "importRequired": "",
+        "previewRequired": "",
+        "finalPreview": "",
+        "evidenceHelp": "",
+        "invalidSources": "",
+        "incompatibleSources": ""
+      },
       "sectionNavigation": "Secciones de widget personalizadas",
       "widgetPreview": "Vista previa del widget",
       "generalInformation": "Información general",
@@ -1097,9 +1118,11 @@
       "ai": {
         "title": "Crear o arreglar con cualquier IA",
         "description": "Añade primero una URL de la API docs si tienes una. Para correcciones, ejecuta la vista previa si es posible. Copie el indicador en cualquier AI; puede pedir detalles faltantes. Pegue su JSON final aquí.",
+        "assistedDescription": "",
         "request": "¿Qué debería hacer este widget?",
         "documentationUrl": "URL de documentación API (opcional)",
         "paste": "Pegar",
+        "pasteResponse": "",
         "response": "Respuesta IA",
         "manualCopyDescription": "El acceso al portapapeles no está disponible. Seleccione el siguiente mensaje y cópielo manualmente.",
         "manualPasteDescription": "El acceso al portapapeles no está disponible o la respuesta copiada necesita corrección. Pegue la respuesta JSON de la IA aquí.",
@@ -1304,6 +1327,38 @@
     "useCss": "",
     "importCss": "Importar CSS del taller",
     "importCssConfirm": "Reemplazar el CSS personalizado actual con \"{title}\"? Nada se guarda hasta que guarde la configuración del foro.",
+    "theme": {
+      "label": "Tema",
+      "browse": "",
+      "browseHint": "",
+      "search": "",
+      "listLabel": "",
+      "empty": "",
+      "review": "",
+      "reviewCss": "",
+      "cssContent": "",
+      "importConfirm": "",
+      "cssWarning": "",
+      "useCss": "",
+      "usePreset": "",
+      "defaultPreset": "Por defecto",
+      "noCss": "",
+      "noChanges": "",
+      "json": "",
+      "copyJson": "",
+      "pasteJson": "",
+      "copied": "",
+      "clipboardEmpty": "",
+      "manualPaste": "",
+      "manualCopy": "",
+      "backToThemes": "",
+      "loadDraft": "",
+      "share": "",
+      "shareHint": "",
+      "title": "",
+      "description": "Descripción",
+      "published": ""
+    },
     "screenshotAlt": "{title}, captura de pantalla {count, number}",
     "screenshotViewer": "Visor de captura de pantalla {title}",
     "screenshotsLabel": "Capturas de pantalla {title}",
@@ -1314,6 +1369,7 @@
     "hideScreenshotThumbnails": "Ocultar miniaturas de captura de pantalla",
     "closeScreenshotViewer": "Cerrar visor de captura de pantalla",
     "technicalDetails": "Detalles técnicos",
+    "integrations": "Integraciones",
     "sourceCode": "Entrada del taller",
     "report": "Reporte",
     "reportTitle": "Envío del informe",
@@ -1332,6 +1388,12 @@
       "copyright": "",
       "inappropriate": "Inapropiado",
       "other": "Otros"
+    },
+    "share": {
+      "title": "",
+      "description": "",
+      "action": "",
+      "dismiss": ""
     },
     "publish": {
       "title": "Publicar en el taller",
@@ -1897,9 +1959,19 @@
     }
   },
   "common": {
+    "tablerIconPicker": {
+      "auto": "Automático",
+      "chosen": "",
+      "search": "",
+      "category": "Categorías (O información adicional)",
+      "allCategories": "",
+      "count": "",
+      "none": ""
+    },
     "success": "Éxito",
     "beta": "Beta",
     "error": "Error",
+    "loadError": "",
     "action": {
       "add": "Añadir",
       "apply": "Aplicar",
@@ -2220,6 +2292,7 @@
         "tablet": "",
         "mobile": "Móvil",
         "includeCustomCss": "",
+        "customCssHint": "",
         "groups": {
           "layout": "",
           "typography": "",
@@ -2491,7 +2564,12 @@
         "integration": "Editar integración"
       },
       "app": {
-        "propagationNotice": "Los cambios a esta aplicación se aplicarán en cualquier lugar donde se utilice en todos los tableros."
+        "propagationNotice": "Los cambios a esta aplicación se aplicarán en cualquier lugar donde se utilice en todos los tableros.",
+        "confirmDiscard": {
+          "title": "",
+          "message": "",
+          "confirm": ""
+        }
       },
       "integration": {
         "action": "Editar conexión",
@@ -2629,7 +2707,8 @@
           "start": "",
           "stop": ""
         },
-        "stopped": ""
+        "stopped": "",
+        "notFound": ""
       },
       "error": {
         "notFound": {
@@ -3356,6 +3435,7 @@
     "smartHome-entityState": {
       "name": "Estado de la entidad",
       "description": "Mostrar el estado de una entidad y cambiarlo opcionalmente",
+      "selectEntity": "",
       "option": {
         "entityId": {
           "label": "ID de la entidad"
@@ -3394,6 +3474,16 @@
       "name": "",
       "description": "",
       "option": {
+        "layoutMode": {
+          "label": "Diseño",
+          "option": {
+            "automatic": "Automático",
+            "custom": "Diseño personalizado"
+          }
+        },
+        "customLayout": {
+          "label": "Diseño personalizado"
+        },
         "presentation": {
           "label": "",
           "option": {
@@ -3417,6 +3507,26 @@
           "label": "",
           "description": "",
           "placeholder": ""
+        },
+        "groupByDevice": {
+          "label": "",
+          "description": ""
+        },
+        "readingOrder": {
+          "label": "",
+          "description": "",
+          "option": {
+            "automatic": "",
+            "manual": ""
+          }
+        },
+        "showDeviceKeyValue": {
+          "label": "",
+          "description": ""
+        },
+        "showDeviceGraph": {
+          "label": "",
+          "description": ""
         },
         "showSummary": {
           "label": ""
@@ -3460,6 +3570,7 @@
         "button": "",
         "input_boolean": "",
         "input_select": "",
+        "number": "",
         "person": "Personas",
         "binary_sensor": "",
         "sensor": "",
@@ -3471,6 +3582,13 @@
         "add": {
           "rooms": "",
           "entity": "",
+          "device": "Dispositivo",
+          "deviceLabel": "",
+          "devicePlaceholder": "",
+          "noDevices": "",
+          "duplicateDevice": "",
+          "deviceName": "",
+          "deviceEntities": "Mostrar",
           "roomsLabel": "",
           "roomsPlaceholder": "",
           "entityLabel": "",
@@ -3483,6 +3601,7 @@
         "kind": {
           "entity": "",
           "room": "",
+          "device": "Dispositivo",
           "mergedRooms": "",
           "unknown": ""
         },
@@ -3505,6 +3624,241 @@
           "offline": "desconectado"
         },
         "otherSource": ""
+      },
+      "number": {
+        "decrease": "",
+        "increase": ""
+      },
+      "camera": {
+        "live": "Vivo",
+        "connecting": "",
+        "reconnecting": ""
+      },
+      "layout": {
+        "missing": "",
+        "emptyCard": "",
+        "empty": "",
+        "emptyEditing": "",
+        "summary": "",
+        "edit": "Editar diseño",
+        "needsIntegration": "",
+        "editor": {
+          "title": "Editar diseño",
+          "addCard": "",
+          "templateDevice": "",
+          "addTemplate": "",
+          "clear": "",
+          "preset": {
+            "plug": "",
+            "fan": "",
+            "climate": "",
+            "printer": "",
+            "overview": ""
+          },
+          "canvasEmpty": "",
+          "previewHint": "",
+          "noSelection": "",
+          "untitledCard": "",
+          "resize": "",
+          "moveElement": "",
+          "numberedCard": "",
+          "moveToCard": "",
+          "insert": "",
+          "insertElement": "Añadir {view}",
+          "selectCardFirst": "",
+          "card": "",
+          "cardActions": "",
+          "elementOfCard": "",
+          "elementStyle": "",
+          "styleLikeCard": "",
+          "addEntity": "",
+          "advancedOptions": "Opciones avanzadas",
+          "chooseEntity": "",
+          "moveCard": "",
+          "resizeElement": "",
+          "cardTitle": "",
+          "elements": "",
+          "addElement": "",
+          "onCard": "",
+          "elementLabel": "Nombre",
+          "view": "",
+          "showLabel": "Mostrar etiqueta",
+          "showIcon": "",
+          "icon": "Icono",
+          "iconReset": "",
+          "viewGroups": {
+            "controls": "Controles",
+            "readings": ""
+          },
+          "views": {
+            "control": "",
+            "tile": "",
+            "slider": "",
+            "pill": "",
+            "button": "",
+            "camera": "",
+            "value": "Valor",
+            "group": "",
+            "chip": "",
+            "row": "",
+            "graph": "",
+            "status": "Estado",
+            "battery": "",
+            "progress": "",
+            "heading": "",
+            "divider": "",
+            "spacer": ""
+          },
+          "removeElement": "",
+          "removeCard": "",
+          "missingEntity": "",
+          "sectionParts": "Mostrar",
+          "parts": {
+            "icon": "Icono",
+            "cover": "Cubrir",
+            "artist": "",
+            "progress": "",
+            "skip": "",
+            "volume": "",
+            "power": "",
+            "currentTemperature": "",
+            "stepper": "",
+            "modes": "",
+            "status": ""
+          },
+          "missingEntityHint": "",
+          "elementEntity": "",
+          "cardColors": "",
+          "colorsNeutral": "",
+          "colorsState": "",
+          "accent": "",
+          "readOnly": "",
+          "readOnlyHint": "",
+          "readOnlyCardHint": "",
+          "duplicate": "Duplicar",
+          "duplicateCard": "",
+          "saveTemplate": "",
+          "templateName": "",
+          "save": "Guardar",
+          "cancel": "Cancelar",
+          "myTemplates": "",
+          "deleteTemplate": "",
+          "undo": "Deshacer",
+          "redo": "Rehacer",
+          "share": "Compartir",
+          "shareHint": "",
+          "copied": "Copiado",
+          "copyLayout": "",
+          "download": "Descarga",
+          "importLayout": "",
+          "importPlaceholder": "",
+          "notApplied": "",
+          "noRoom": "",
+          "cardTooSmall": "",
+          "invalidPlacement": "",
+          "importInvalid": "",
+          "importApply": "",
+          "color": "Color",
+          "noColor": "",
+          "colorSaturation": "",
+          "colorHue": "",
+          "colorAlpha": "",
+          "colorFormat": "",
+          "customColor": "Personalizado",
+          "colors": {
+            "primary": "",
+            "secondary": "",
+            "red": "",
+            "orange": "",
+            "yellow": "",
+            "green": "",
+            "teal": "",
+            "blue": "",
+            "violet": "",
+            "pink": "",
+            "gray": ""
+          },
+          "rulesHint": "",
+          "ruleOperator": "",
+          "ruleValue": "Valor",
+          "removeRule": "",
+          "addRule": "",
+          "groupEntities": "",
+          "groupEntitiesHint": "",
+          "aggregate": "",
+          "aggregates": {
+            "sum": "",
+            "avg": "",
+            "min": "Mínimo",
+            "max": "Máximo",
+            "on": ""
+          },
+          "sectionGraph": "",
+          "graphRange": "Rango de tiempo",
+          "ranges": {
+            "1": "",
+            "6": "",
+            "24": "",
+            "168": "7 días"
+          },
+          "graphLines": "",
+          "showMinMax": "",
+          "graphScale": "",
+          "graphScaleHint": "",
+          "graphScaleMin": "",
+          "graphScaleMax": "",
+          "cameraLive": "",
+          "cameraLiveHint": "",
+          "sectionFormat": "",
+          "decimals": "",
+          "auto": "Automático",
+          "factor": "",
+          "unit": "Unidad",
+          "sectionRules": "",
+          "sectionVisibility": "",
+          "condition": "",
+          "conditionEntity": "",
+          "conditionOwnEntity": "",
+          "conditionValue": "",
+          "conditionCollapse": "",
+          "conditionCollapseHint": "",
+          "headingText": "",
+          "align": "",
+          "alignAuto": "Automático",
+          "alignStart": "Izquierda",
+          "alignCenter": "Centrar",
+          "alignEnd": "Derecha"
+        }
+      },
+      "device": {
+        "device": "Dispositivo",
+        "onThisDevice": "",
+        "showDetails": "",
+        "run": "Ejecutar {name}",
+        "step": "",
+        "turnOff": "",
+        "online": "En línea",
+        "offline": "",
+        "battery": "",
+        "batteryLow": "",
+        "batteryWarning": "",
+        "slider": {
+          "brightness": "",
+          "speed": "Velocidad",
+          "position": ""
+        },
+        "toggle": "",
+        "media": {
+          "previous": "",
+          "next": "",
+          "play": "",
+          "pause": "",
+          "volume": ""
+        },
+        "decrease": "",
+        "increase": "",
+        "more": "{count} más",
+        "moreDetails": ""
       },
       "live": {
         "loading": "",
@@ -4259,6 +4613,9 @@
       }
     },
     "common": {
+      "refreshInterval": {
+        "label": ""
+      },
       "location": {
         "query": "Ciudad / Código postal",
         "latitude": "Latitud",
@@ -5208,8 +5565,20 @@
         "hideDescription": {
           "label": "Ocultar descripción"
         },
+        "hideFeedTitle": {
+          "label": ""
+        },
+        "hideBackgroundImage": {
+          "label": ""
+        },
         "showPosterImage": {
           "label": "Mostrar imagen del póster"
+        },
+        "thumbnailWidth": {
+          "label": ""
+        },
+        "thumbnailHeight": {
+          "label": ""
         }
       },
       "error": {
@@ -5584,6 +5953,7 @@
       },
       "openService": "Abrir servicio de notificación",
       "deleteNotification": "Eliminar notificación de Gotify",
+      "dismissNotification": "",
       "deleteFailed": "No se pudo eliminar la notificación",
       "deleteFailedMessage": "La notificación no pudo ser eliminada. Por favor, inténtalo de nuevo."
     },
@@ -6366,6 +6736,61 @@
       "plain": "Eliminar fondos de tarjeta",
       "resetView": "Reiniciar vista",
       "allHidden": "Todas las métricas están ocultas en esta vista. Utilice Personalizar esta vista para restaurarlas."
+    },
+    "metricGraph": {
+      "name": "",
+      "description": "",
+      "empty": "",
+      "editorHelp": "",
+      "source": "Integración",
+      "type": {
+        "label": "",
+        "stats": "",
+        "smartHome": ""
+      },
+      "metric": "Valor",
+      "noMetrics": "",
+      "add": "",
+      "label": "Etiqueta personalizada",
+      "color": "Color",
+      "moveUp": "Mover hacia arriba",
+      "moveDown": "Mover hacia abajo",
+      "remove": "",
+      "unavailable": "",
+      "median": "",
+      "fetchFailed": "",
+      "collecting": "",
+      "option": {
+        "entries": {
+          "label": ""
+        },
+        "layout": {
+          "label": "Diseño",
+          "option": {
+            "cards": "",
+            "combined": ""
+          }
+        },
+        "cardLayout": {
+          "label": "",
+          "description": ""
+        },
+        "timeRange": {
+          "label": "Rango de tiempo",
+          "option": {
+            "15m": "15 minutos",
+            "1h": "1 hora",
+            "6h": "",
+            "24h": ""
+          }
+        },
+        "hasShadow": {
+          "label": "Activar sombreado de gráfico"
+        },
+        "labelDisplayMode": {
+          "label": "Modo de visualización de etiqueta"
+        }
+      }
     },
     "wazuh": {
       "name": "",
@@ -7279,9 +7704,13 @@
                 "allAdded": "Cada control integrado ya está en el encabezado.",
                 "add": "Añadir {item}",
                 "boardShortcut": "Atajo del tablero",
+                "widget": "",
                 "chooseBoard": "Elige un tablero"
               },
               "configuration": {
+                "widgetKind": "",
+                "widgetOptions": "Opciones",
+                "boardOnly": "",
                 "description": "Este control permanece del mismo tamaño que en la cabecera en vivo.",
                 "searchDisplay": {
                   "input": "Barra de búsqueda",
@@ -7310,7 +7739,9 @@
                 "settings": "Tus ajustes",
                 "themeToggle": "Cambiar tema",
                 "user": "Cuenta",
-                "boardUnavailable": "Tablero no disponible"
+                "boardUnavailable": "Tablero no disponible",
+                "notifications": "Notificaciones",
+                "widget": ""
               }
             },
             "item": {
@@ -7325,6 +7756,17 @@
               "search": "Buscar",
               "firstDayOfWeek": "Primer día de la semana",
               "accessibility": "Accesibilidad",
+              "signInInformation": {
+                "title": "",
+                "provider": "Proveedor",
+                "subject": "Sujeto",
+                "email": "",
+                "homarrGroups": "",
+                "empty": "",
+                "noGroups": "Ninguno",
+                "copy": "Copiar",
+                "copied": "Copiado"
+              },
               "oauthConnections": {
                 "title": "Conexiones OAuth",
                 "description": "Estos clientes obtuvieron credenciales API para su cuenta a través de OAuth. Las credenciales funcionan con la API HTTP de Homarr, así como con MCP, no expiran automáticamente y permanecen válidas después de cerrar sesión.",

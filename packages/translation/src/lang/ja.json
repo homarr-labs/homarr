@@ -812,6 +812,12 @@
           "label": "ping に 別の URL を使用する",
           "description": "Homarr が内部ホスト名やネットワークを使って ISP の帯域幅使用を避けるために直接アクセスできる場合に便利です"
         }
+      },
+      "dockerContainer": {
+        "label": "",
+        "description": "",
+        "placeholder": "",
+        "unavailable": ""
       }
     },
     "action": {
@@ -890,6 +896,7 @@
       "deleteConfirm": "",
       "duplicate": "",
       "aiPrompt": "AIによるデザイン",
+      "createAssisted": "",
       "copyAiPrompt": "",
       "enable": "",
       "disable": "",
@@ -955,6 +962,20 @@
     },
     "workbench": {
       "configure": "設定",
+      "assisted": {
+        "modeLabel": "",
+        "mode": "",
+        "advancedMode": "高度な設定",
+        "description": "",
+        "test": "",
+        "testDescription": "",
+        "importRequired": "",
+        "previewRequired": "",
+        "finalPreview": "",
+        "evidenceHelp": "",
+        "invalidSources": "",
+        "incompatibleSources": ""
+      },
       "sectionNavigation": "カスタム ウィジェットセクション",
       "widgetPreview": "ウィジェットのプレビュー",
       "generalInformation": "一般情報",
@@ -1097,9 +1118,11 @@
       "ai": {
         "title": "任意のAIで作成または修正する",
         "description": "API ドキュメントの URL を最初に追加します。修正については、可能な場合はプレビューを実行してください。 プロンプトを任意のAIにコピーします。詳細を確認することができます。最後のJSONをここに貼り付けてください。",
+        "assistedDescription": "",
         "request": "このウィジェットは何をすべきですか?",
         "documentationUrl": "API ドキュメント URL (オプション)",
         "paste": "貼り付け",
+        "pasteResponse": "",
         "response": "AI応答",
         "manualCopyDescription": "クリップボードへのアクセスは利用できません。以下のプロンプトを選択し、手動でコピーしてください。",
         "manualPasteDescription": "クリップボードへのアクセスが利用できないか、コピーされた応答に修正が必要です。ここにAIのJSON応答を貼り付けます。",
@@ -1304,6 +1327,38 @@
     "useCss": "",
     "importCss": "ワークショップからCSSをインポート",
     "importCssConfirm": "現在のカスタム CSS を \"{title}\" に置き換えますか？ボードの設定を保存するまで何も保存されません。",
+    "theme": {
+      "label": "テーマ",
+      "browse": "",
+      "browseHint": "",
+      "search": "",
+      "listLabel": "",
+      "empty": "",
+      "review": "",
+      "reviewCss": "",
+      "cssContent": "",
+      "importConfirm": "",
+      "cssWarning": "",
+      "useCss": "",
+      "usePreset": "",
+      "defaultPreset": "デフォルト",
+      "noCss": "",
+      "noChanges": "",
+      "json": "",
+      "copyJson": "",
+      "pasteJson": "",
+      "copied": "",
+      "clipboardEmpty": "",
+      "manualPaste": "",
+      "manualCopy": "",
+      "backToThemes": "",
+      "loadDraft": "",
+      "share": "",
+      "shareHint": "",
+      "title": "",
+      "description": "説明",
+      "published": ""
+    },
     "screenshotAlt": "{title}のスクリーンショット {count, number}",
     "screenshotViewer": "{title} スクリーンショットビューアー",
     "screenshotsLabel": "{title} スクリーン ショット",
@@ -1314,6 +1369,7 @@
     "hideScreenshotThumbnails": "スクリーンショットのサムネイルを非表示",
     "closeScreenshotViewer": "スクリーンショットビューアを閉じる",
     "technicalDetails": "技術的な詳細",
+    "integrations": "連携機能",
     "sourceCode": "ワークショップのエントリ",
     "report": "レポート",
     "reportTitle": "提出を報告",
@@ -1332,6 +1388,12 @@
       "copyright": "著作権",
       "inappropriate": "不適切です",
       "other": "その他"
+    },
+    "share": {
+      "title": "",
+      "description": "",
+      "action": "",
+      "dismiss": ""
     },
     "publish": {
       "title": "ワークショップに公開",
@@ -1897,9 +1959,19 @@
     }
   },
   "common": {
+    "tablerIconPicker": {
+      "auto": "自動",
+      "chosen": "",
+      "search": "",
+      "category": "カテゴリー (または追加情報)",
+      "allCategories": "",
+      "count": "",
+      "none": ""
+    },
     "success": "成功",
     "beta": "Beta",
     "error": "エラー",
+    "loadError": "",
     "action": {
       "add": "追加",
       "apply": "適用",
@@ -2220,6 +2292,7 @@
         "tablet": "",
         "mobile": "モバイル",
         "includeCustomCss": "",
+        "customCssHint": "",
         "groups": {
           "layout": "",
           "typography": "",
@@ -2491,7 +2564,12 @@
         "integration": "連携を編集"
       },
       "app": {
-        "propagationNotice": ""
+        "propagationNotice": "",
+        "confirmDiscard": {
+          "title": "",
+          "message": "",
+          "confirm": ""
+        }
       },
       "integration": {
         "action": "コネクションを編集",
@@ -2629,7 +2707,8 @@
           "start": "",
           "stop": ""
         },
-        "stopped": ""
+        "stopped": "",
+        "notFound": ""
       },
       "error": {
         "notFound": {
@@ -3356,6 +3435,7 @@
     "smartHome-entityState": {
       "name": "エンティティ状態",
       "description": "エンティティの状態を表示し、オプションで切り替えます",
+      "selectEntity": "",
       "option": {
         "entityId": {
           "label": "エンティティID"
@@ -3394,6 +3474,16 @@
       "name": "",
       "description": "",
       "option": {
+        "layoutMode": {
+          "label": "レイアウト",
+          "option": {
+            "automatic": "自動",
+            "custom": "カスタムレイアウト"
+          }
+        },
+        "customLayout": {
+          "label": "カスタムレイアウト"
+        },
         "presentation": {
           "label": "",
           "option": {
@@ -3417,6 +3507,26 @@
           "label": "",
           "description": "",
           "placeholder": ""
+        },
+        "groupByDevice": {
+          "label": "",
+          "description": ""
+        },
+        "readingOrder": {
+          "label": "",
+          "description": "",
+          "option": {
+            "automatic": "",
+            "manual": ""
+          }
+        },
+        "showDeviceKeyValue": {
+          "label": "",
+          "description": ""
+        },
+        "showDeviceGraph": {
+          "label": "",
+          "description": ""
         },
         "showSummary": {
           "label": ""
@@ -3460,6 +3570,7 @@
         "button": "",
         "input_boolean": "",
         "input_select": "",
+        "number": "",
         "person": "人",
         "binary_sensor": "",
         "sensor": "",
@@ -3471,6 +3582,13 @@
         "add": {
           "rooms": "",
           "entity": "",
+          "device": "デバイス",
+          "deviceLabel": "",
+          "devicePlaceholder": "",
+          "noDevices": "",
+          "duplicateDevice": "",
+          "deviceName": "",
+          "deviceEntities": "",
           "roomsLabel": "",
           "roomsPlaceholder": "",
           "entityLabel": "",
@@ -3483,6 +3601,7 @@
         "kind": {
           "entity": "",
           "room": "",
+          "device": "デバイス",
           "mergedRooms": "",
           "unknown": ""
         },
@@ -3505,6 +3624,241 @@
           "offline": "オフライン"
         },
         "otherSource": ""
+      },
+      "number": {
+        "decrease": "",
+        "increase": ""
+      },
+      "camera": {
+        "live": "ライブ",
+        "connecting": "",
+        "reconnecting": ""
+      },
+      "layout": {
+        "missing": "",
+        "emptyCard": "",
+        "empty": "",
+        "emptyEditing": "",
+        "summary": "",
+        "edit": "レイアウトを編集",
+        "needsIntegration": "",
+        "editor": {
+          "title": "レイアウトを編集",
+          "addCard": "",
+          "templateDevice": "",
+          "addTemplate": "",
+          "clear": "",
+          "preset": {
+            "plug": "",
+            "fan": "",
+            "climate": "",
+            "printer": "",
+            "overview": ""
+          },
+          "canvasEmpty": "",
+          "previewHint": "",
+          "noSelection": "",
+          "untitledCard": "",
+          "resize": "",
+          "moveElement": "",
+          "numberedCard": "",
+          "moveToCard": "",
+          "insert": "",
+          "insertElement": "{view} を追加",
+          "selectCardFirst": "",
+          "card": "",
+          "cardActions": "",
+          "elementOfCard": "",
+          "elementStyle": "",
+          "styleLikeCard": "",
+          "addEntity": "",
+          "advancedOptions": "高度な設定",
+          "chooseEntity": "",
+          "moveCard": "",
+          "resizeElement": "",
+          "cardTitle": "",
+          "elements": "",
+          "addElement": "",
+          "onCard": "",
+          "elementLabel": "ラベル",
+          "view": "",
+          "showLabel": "ラベルを表示",
+          "showIcon": "",
+          "icon": "アイコン",
+          "iconReset": "",
+          "viewGroups": {
+            "controls": "操作",
+            "readings": ""
+          },
+          "views": {
+            "control": "",
+            "tile": "",
+            "slider": "",
+            "pill": "",
+            "button": "",
+            "camera": "",
+            "value": "値",
+            "group": "",
+            "chip": "",
+            "row": "",
+            "graph": "",
+            "status": "ステータス",
+            "battery": "",
+            "progress": "",
+            "heading": "",
+            "divider": "",
+            "spacer": ""
+          },
+          "removeElement": "",
+          "removeCard": "",
+          "missingEntity": "",
+          "sectionParts": "",
+          "parts": {
+            "icon": "アイコン",
+            "cover": "カバー",
+            "artist": "",
+            "progress": "",
+            "skip": "",
+            "volume": "",
+            "power": "",
+            "currentTemperature": "",
+            "stepper": "",
+            "modes": "",
+            "status": ""
+          },
+          "missingEntityHint": "",
+          "elementEntity": "",
+          "cardColors": "",
+          "colorsNeutral": "",
+          "colorsState": "",
+          "accent": "",
+          "readOnly": "",
+          "readOnlyHint": "",
+          "readOnlyCardHint": "",
+          "duplicate": "",
+          "duplicateCard": "",
+          "saveTemplate": "",
+          "templateName": "",
+          "save": "保存",
+          "cancel": "キャンセル",
+          "myTemplates": "",
+          "deleteTemplate": "",
+          "undo": "元に戻す",
+          "redo": "",
+          "share": "共有",
+          "shareHint": "",
+          "copied": "コピーしました",
+          "copyLayout": "",
+          "download": "ダウンロード",
+          "importLayout": "",
+          "importPlaceholder": "",
+          "notApplied": "",
+          "noRoom": "",
+          "cardTooSmall": "",
+          "invalidPlacement": "",
+          "importInvalid": "",
+          "importApply": "",
+          "color": "",
+          "noColor": "",
+          "colorSaturation": "",
+          "colorHue": "",
+          "colorAlpha": "",
+          "colorFormat": "",
+          "customColor": "カスタム",
+          "colors": {
+            "primary": "",
+            "secondary": "",
+            "red": "",
+            "orange": "",
+            "yellow": "",
+            "green": "",
+            "teal": "",
+            "blue": "",
+            "violet": "",
+            "pink": "",
+            "gray": ""
+          },
+          "rulesHint": "",
+          "ruleOperator": "",
+          "ruleValue": "値",
+          "removeRule": "",
+          "addRule": "",
+          "groupEntities": "",
+          "groupEntitiesHint": "",
+          "aggregate": "",
+          "aggregates": {
+            "sum": "",
+            "avg": "",
+            "min": "最小",
+            "max": "最大値",
+            "on": ""
+          },
+          "sectionGraph": "",
+          "graphRange": "時間範囲",
+          "ranges": {
+            "1": "",
+            "6": "",
+            "24": "",
+            "168": "7 日"
+          },
+          "graphLines": "",
+          "showMinMax": "",
+          "graphScale": "",
+          "graphScaleHint": "",
+          "graphScaleMin": "",
+          "graphScaleMax": "",
+          "cameraLive": "",
+          "cameraLiveHint": "",
+          "sectionFormat": "",
+          "decimals": "",
+          "auto": "自動",
+          "factor": "",
+          "unit": "単位",
+          "sectionRules": "",
+          "sectionVisibility": "",
+          "condition": "",
+          "conditionEntity": "",
+          "conditionOwnEntity": "",
+          "conditionValue": "",
+          "conditionCollapse": "",
+          "conditionCollapseHint": "",
+          "headingText": "",
+          "align": "",
+          "alignAuto": "自動",
+          "alignStart": "左寄せ",
+          "alignCenter": "中央寄せ",
+          "alignEnd": "右寄せ"
+        }
+      },
+      "device": {
+        "device": "デバイス",
+        "onThisDevice": "",
+        "showDetails": "",
+        "run": "{name} を実行",
+        "step": "",
+        "turnOff": "",
+        "online": "オンライン",
+        "offline": "",
+        "battery": "",
+        "batteryLow": "",
+        "batteryWarning": "",
+        "slider": {
+          "brightness": "",
+          "speed": "スピード",
+          "position": ""
+        },
+        "toggle": "",
+        "media": {
+          "previous": "",
+          "next": "",
+          "play": "",
+          "pause": "",
+          "volume": ""
+        },
+        "decrease": "",
+        "increase": "",
+        "more": "{count} 以上",
+        "moreDetails": ""
       },
       "live": {
         "loading": "",
@@ -4259,6 +4613,9 @@
       }
     },
     "common": {
+      "refreshInterval": {
+        "label": ""
+      },
       "location": {
         "query": "都市／郵便番号",
         "latitude": "緯度",
@@ -5208,8 +5565,20 @@
         "hideDescription": {
           "label": "詳細を非表示"
         },
+        "hideFeedTitle": {
+          "label": ""
+        },
+        "hideBackgroundImage": {
+          "label": ""
+        },
         "showPosterImage": {
           "label": "ポスターの画像を表示"
+        },
+        "thumbnailWidth": {
+          "label": ""
+        },
+        "thumbnailHeight": {
+          "label": ""
         }
       },
       "error": {
@@ -5584,6 +5953,7 @@
       },
       "openService": "通知サービスを開く",
       "deleteNotification": "Goティフィスから通知を削除",
+      "dismissNotification": "",
       "deleteFailed": "通知を削除できませんでした",
       "deleteFailedMessage": "通知を削除できませんでした。もう一度やり直してください。"
     },
@@ -6366,6 +6736,61 @@
       "plain": "カードの背景を削除",
       "resetView": "表示をリセット",
       "allHidden": "すべてのメトリックはこのビューで非表示になります。このビューをカスタマイズして復元します。"
+    },
+    "metricGraph": {
+      "name": "",
+      "description": "",
+      "empty": "",
+      "editorHelp": "",
+      "source": "連携機能",
+      "type": {
+        "label": "",
+        "stats": "",
+        "smartHome": ""
+      },
+      "metric": "値",
+      "noMetrics": "",
+      "add": "",
+      "label": "カスタムラベル",
+      "color": "",
+      "moveUp": "上に移動",
+      "moveDown": "下へ移動",
+      "remove": "",
+      "unavailable": "",
+      "median": "",
+      "fetchFailed": "",
+      "collecting": "",
+      "option": {
+        "entries": {
+          "label": ""
+        },
+        "layout": {
+          "label": "レイアウト",
+          "option": {
+            "cards": "",
+            "combined": ""
+          }
+        },
+        "cardLayout": {
+          "label": "",
+          "description": ""
+        },
+        "timeRange": {
+          "label": "時間範囲",
+          "option": {
+            "15m": "15 分",
+            "1h": "1 時間",
+            "6h": "",
+            "24h": ""
+          }
+        },
+        "hasShadow": {
+          "label": "グラフのシェーディングを有効にする"
+        },
+        "labelDisplayMode": {
+          "label": "ラベル表示モード"
+        }
+      }
     },
     "wazuh": {
       "name": "",
@@ -7279,9 +7704,13 @@
                 "allAdded": "すべての組み込み制御は、すでにヘッダーにあります。",
                 "add": "{item} を追加",
                 "boardShortcut": "ボードショートカット",
+                "widget": "ウィジェット",
                 "chooseBoard": "ボードを選択"
               },
               "configuration": {
+                "widgetKind": "ウィジェット",
+                "widgetOptions": "オプション",
+                "boardOnly": "",
                 "description": "このコントロールは、ライブヘッダーと同じサイズを維持します。",
                 "searchDisplay": {
                   "input": "検索バー",
@@ -7310,7 +7739,9 @@
                 "settings": "設定",
                 "themeToggle": "テーマの切り替え",
                 "user": "アカウント",
-                "boardUnavailable": "ボードが利用できません"
+                "boardUnavailable": "ボードが利用できません",
+                "notifications": "通知",
+                "widget": "ウィジェット"
               }
             },
             "item": {
@@ -7325,6 +7756,17 @@
               "search": "検索",
               "firstDayOfWeek": "週の初日",
               "accessibility": "アクセシビリティ",
+              "signInInformation": {
+                "title": "",
+                "provider": "プロバイダー",
+                "subject": "Subject",
+                "email": "",
+                "homarrGroups": "",
+                "empty": "",
+                "noGroups": "なし",
+                "copy": "コピー",
+                "copied": "コピーしました"
+              },
               "oauthConnections": {
                 "title": "OAuth接続",
                 "description": "これらのクライアントは、OAuth を通じてアカウントの API 資格情報を取得しました。 認証情報は Homarr の HTTP API と MCP で動作します。自動的に失効することはなく、サインアウト後も有効になります。",

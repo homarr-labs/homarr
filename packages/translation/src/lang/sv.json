@@ -812,6 +812,12 @@
           "label": "Använd annan URL för ping",
           "description": "Användbart om Homarr kan komma åt appen direkt via ett internt host-namn eller nätverk för att undvika bandbreddsanvändning hos internetleverantör"
         }
+      },
+      "dockerContainer": {
+        "label": "",
+        "description": "",
+        "placeholder": "",
+        "unavailable": ""
       }
     },
     "action": {
@@ -890,6 +896,7 @@
       "deleteConfirm": "Är du säker på att du vill ta bort \"{name}\"? Den här åtgärden kan inte ångras.",
       "duplicate": "Duplicera",
       "aiPrompt": "Designa med AI",
+      "createAssisted": "",
       "copyAiPrompt": "Kopiera AI-prompt",
       "enable": "Aktivera",
       "disable": "Inaktivera",
@@ -955,6 +962,20 @@
     },
     "workbench": {
       "configure": "Konfigurera",
+      "assisted": {
+        "modeLabel": "",
+        "mode": "",
+        "advancedMode": "Avancerat",
+        "description": "",
+        "test": "",
+        "testDescription": "",
+        "importRequired": "",
+        "previewRequired": "",
+        "finalPreview": "",
+        "evidenceHelp": "",
+        "invalidSources": "",
+        "incompatibleSources": ""
+      },
       "sectionNavigation": "Anpassade widgetsektioner",
       "widgetPreview": "Förhandsgranskning av widget",
       "generalInformation": "Allmän information",
@@ -1097,9 +1118,11 @@
       "ai": {
         "title": "Skapa eller fixa med någon AI",
         "description": "Lägg till en API-docs URL först om du har en. För korrigeringar, kör Förhandsgranska om möjligt. Kopiera prompten till någon AI; den kan be om saknade detaljer. Klistra in dess slutliga JSON här.",
+        "assistedDescription": "",
         "request": "Vad ska denna widget göra?",
         "documentationUrl": "API dokumentations-URL (valfritt)",
         "paste": "Klistra in",
+        "pasteResponse": "",
         "response": "AI svar",
         "manualCopyDescription": "Åtkomst till urklipp är inte tillgänglig. Välj prompten nedan och kopiera den manuellt.",
         "manualPasteDescription": "Åtkomst till urklipp är otillgänglig eller det kopierade svaret behöver korrigeras. Klistra in AI: s JSON svar här.",
@@ -1304,6 +1327,38 @@
     "useCss": "",
     "importCss": "Importera CSS från Workshop",
     "importCssConfirm": "Ersätt nuvarande anpassade CSS med \"{title}\"? Ingenting sparas tills du sparar foruminställningarna.",
+    "theme": {
+      "label": "Tema",
+      "browse": "",
+      "browseHint": "",
+      "search": "",
+      "listLabel": "",
+      "empty": "",
+      "review": "",
+      "reviewCss": "",
+      "cssContent": "",
+      "importConfirm": "",
+      "cssWarning": "",
+      "useCss": "",
+      "usePreset": "",
+      "defaultPreset": "Standard",
+      "noCss": "",
+      "noChanges": "",
+      "json": "",
+      "copyJson": "",
+      "pasteJson": "",
+      "copied": "",
+      "clipboardEmpty": "",
+      "manualPaste": "",
+      "manualCopy": "",
+      "backToThemes": "",
+      "loadDraft": "",
+      "share": "",
+      "shareHint": "",
+      "title": "",
+      "description": "Beskrivning",
+      "published": ""
+    },
     "screenshotAlt": "{title} skärmdump {count, number}",
     "screenshotViewer": "{title} skärmdump visare",
     "screenshotsLabel": "{title} skärmdumpar",
@@ -1314,6 +1369,7 @@
     "hideScreenshotThumbnails": "Dölj miniatyrer för skärmdump",
     "closeScreenshotViewer": "Stäng skärmdump viewer",
     "technicalDetails": "Tekniska detaljer",
+    "integrations": "Integrationer",
     "sourceCode": "Verkstad post",
     "report": "Rapportera",
     "reportTitle": "Rapportera inlämning",
@@ -1332,6 +1388,12 @@
       "copyright": "Upphovsrätt",
       "inappropriate": "Olämplig",
       "other": "Annat"
+    },
+    "share": {
+      "title": "",
+      "description": "",
+      "action": "",
+      "dismiss": ""
     },
     "publish": {
       "title": "Publicera till Workshop",
@@ -1897,9 +1959,19 @@
     }
   },
   "common": {
+    "tablerIconPicker": {
+      "auto": "Automatiskt",
+      "chosen": "",
+      "search": "",
+      "category": "Kategorier (eller extra information)",
+      "allCategories": "",
+      "count": "",
+      "none": ""
+    },
     "success": "Lyckades",
     "beta": "Beta",
     "error": "Fel",
+    "loadError": "",
     "action": {
       "add": "Lägg till",
       "apply": "Använd",
@@ -2220,6 +2292,7 @@
         "tablet": "",
         "mobile": "Mobil",
         "includeCustomCss": "",
+        "customCssHint": "",
         "groups": {
           "layout": "",
           "typography": "",
@@ -2491,7 +2564,12 @@
         "integration": "Redigera integration"
       },
       "app": {
-        "propagationNotice": "Ändringar av denna app tillämpas överallt där den används på alla instrumentpaneler."
+        "propagationNotice": "Ändringar av denna app tillämpas överallt där den används på alla instrumentpaneler.",
+        "confirmDiscard": {
+          "title": "",
+          "message": "",
+          "confirm": ""
+        }
       },
       "integration": {
         "action": "Redigera kontakt",
@@ -2629,7 +2707,8 @@
           "start": "",
           "stop": ""
         },
-        "stopped": ""
+        "stopped": "",
+        "notFound": ""
       },
       "error": {
         "notFound": {
@@ -3356,6 +3435,7 @@
     "smartHome-entityState": {
       "name": "Entitetstillstånd",
       "description": "Visa en entitets tillstånd och gör det valfritt möjligt att växla det",
+      "selectEntity": "",
       "option": {
         "entityId": {
           "label": "ID för entitet"
@@ -3394,6 +3474,16 @@
       "name": "",
       "description": "",
       "option": {
+        "layoutMode": {
+          "label": "",
+          "option": {
+            "automatic": "Automatisk",
+            "custom": "Anpassad layout"
+          }
+        },
+        "customLayout": {
+          "label": "Anpassad layout"
+        },
         "presentation": {
           "label": "",
           "option": {
@@ -3417,6 +3507,26 @@
           "label": "",
           "description": "",
           "placeholder": ""
+        },
+        "groupByDevice": {
+          "label": "",
+          "description": ""
+        },
+        "readingOrder": {
+          "label": "",
+          "description": "",
+          "option": {
+            "automatic": "",
+            "manual": ""
+          }
+        },
+        "showDeviceKeyValue": {
+          "label": "",
+          "description": ""
+        },
+        "showDeviceGraph": {
+          "label": "",
+          "description": ""
         },
         "showSummary": {
           "label": ""
@@ -3460,6 +3570,7 @@
         "button": "",
         "input_boolean": "",
         "input_select": "",
+        "number": "",
         "person": "Personer",
         "binary_sensor": "",
         "sensor": "",
@@ -3471,6 +3582,13 @@
         "add": {
           "rooms": "",
           "entity": "",
+          "device": "",
+          "deviceLabel": "",
+          "devicePlaceholder": "",
+          "noDevices": "",
+          "duplicateDevice": "",
+          "deviceName": "",
+          "deviceEntities": "",
           "roomsLabel": "",
           "roomsPlaceholder": "",
           "entityLabel": "",
@@ -3483,6 +3601,7 @@
         "kind": {
           "entity": "",
           "room": "",
+          "device": "",
           "mergedRooms": "",
           "unknown": ""
         },
@@ -3505,6 +3624,241 @@
           "offline": ""
         },
         "otherSource": ""
+      },
+      "number": {
+        "decrease": "",
+        "increase": ""
+      },
+      "camera": {
+        "live": "",
+        "connecting": "",
+        "reconnecting": ""
+      },
+      "layout": {
+        "missing": "",
+        "emptyCard": "",
+        "empty": "",
+        "emptyEditing": "",
+        "summary": "",
+        "edit": "Redigera layout",
+        "needsIntegration": "",
+        "editor": {
+          "title": "Redigera layout",
+          "addCard": "",
+          "templateDevice": "",
+          "addTemplate": "",
+          "clear": "",
+          "preset": {
+            "plug": "",
+            "fan": "",
+            "climate": "",
+            "printer": "",
+            "overview": ""
+          },
+          "canvasEmpty": "",
+          "previewHint": "",
+          "noSelection": "",
+          "untitledCard": "",
+          "resize": "",
+          "moveElement": "",
+          "numberedCard": "",
+          "moveToCard": "",
+          "insert": "",
+          "insertElement": "Lägg till {view}",
+          "selectCardFirst": "",
+          "card": "",
+          "cardActions": "",
+          "elementOfCard": "",
+          "elementStyle": "",
+          "styleLikeCard": "",
+          "addEntity": "",
+          "advancedOptions": "Avancerade inställningar",
+          "chooseEntity": "",
+          "moveCard": "",
+          "resizeElement": "",
+          "cardTitle": "",
+          "elements": "",
+          "addElement": "",
+          "onCard": "",
+          "elementLabel": "Etikett",
+          "view": "",
+          "showLabel": "Visa etikett",
+          "showIcon": "",
+          "icon": "Ikon",
+          "iconReset": "",
+          "viewGroups": {
+            "controls": "",
+            "readings": ""
+          },
+          "views": {
+            "control": "",
+            "tile": "",
+            "slider": "",
+            "pill": "",
+            "button": "",
+            "camera": "",
+            "value": "Värde",
+            "group": "",
+            "chip": "",
+            "row": "",
+            "graph": "",
+            "status": "",
+            "battery": "",
+            "progress": "",
+            "heading": "",
+            "divider": "",
+            "spacer": ""
+          },
+          "removeElement": "",
+          "removeCard": "",
+          "missingEntity": "",
+          "sectionParts": "",
+          "parts": {
+            "icon": "Ikon",
+            "cover": "Täck",
+            "artist": "",
+            "progress": "",
+            "skip": "",
+            "volume": "",
+            "power": "",
+            "currentTemperature": "",
+            "stepper": "",
+            "modes": "",
+            "status": ""
+          },
+          "missingEntityHint": "",
+          "elementEntity": "",
+          "cardColors": "",
+          "colorsNeutral": "",
+          "colorsState": "",
+          "accent": "",
+          "readOnly": "",
+          "readOnlyHint": "",
+          "readOnlyCardHint": "",
+          "duplicate": "",
+          "duplicateCard": "",
+          "saveTemplate": "",
+          "templateName": "",
+          "save": "Spara",
+          "cancel": "Avbryt",
+          "myTemplates": "",
+          "deleteTemplate": "",
+          "undo": "Ångra",
+          "redo": "Gör om",
+          "share": "Dela",
+          "shareHint": "",
+          "copied": "Kopierad",
+          "copyLayout": "",
+          "download": "Hämta",
+          "importLayout": "",
+          "importPlaceholder": "",
+          "notApplied": "",
+          "noRoom": "",
+          "cardTooSmall": "",
+          "invalidPlacement": "",
+          "importInvalid": "",
+          "importApply": "",
+          "color": "",
+          "noColor": "",
+          "colorSaturation": "",
+          "colorHue": "",
+          "colorAlpha": "",
+          "colorFormat": "",
+          "customColor": "Anpassad",
+          "colors": {
+            "primary": "",
+            "secondary": "",
+            "red": "",
+            "orange": "",
+            "yellow": "",
+            "green": "",
+            "teal": "",
+            "blue": "",
+            "violet": "",
+            "pink": "",
+            "gray": ""
+          },
+          "rulesHint": "",
+          "ruleOperator": "",
+          "ruleValue": "Värde",
+          "removeRule": "",
+          "addRule": "",
+          "groupEntities": "",
+          "groupEntitiesHint": "",
+          "aggregate": "",
+          "aggregates": {
+            "sum": "",
+            "avg": "",
+            "min": "Minsta",
+            "max": "Maximal",
+            "on": ""
+          },
+          "sectionGraph": "",
+          "graphRange": "Tidsintervall",
+          "ranges": {
+            "1": "",
+            "6": "",
+            "24": "",
+            "168": ""
+          },
+          "graphLines": "",
+          "showMinMax": "",
+          "graphScale": "",
+          "graphScaleHint": "",
+          "graphScaleMin": "",
+          "graphScaleMax": "",
+          "cameraLive": "",
+          "cameraLiveHint": "",
+          "sectionFormat": "",
+          "decimals": "",
+          "auto": "Automatiskt",
+          "factor": "",
+          "unit": "Enhet",
+          "sectionRules": "",
+          "sectionVisibility": "",
+          "condition": "",
+          "conditionEntity": "",
+          "conditionOwnEntity": "",
+          "conditionValue": "",
+          "conditionCollapse": "",
+          "conditionCollapseHint": "",
+          "headingText": "",
+          "align": "",
+          "alignAuto": "Automatiskt",
+          "alignStart": "Vänster",
+          "alignCenter": "Centrera",
+          "alignEnd": "Höger"
+        }
+      },
+      "device": {
+        "device": "",
+        "onThisDevice": "",
+        "showDetails": "",
+        "run": "",
+        "step": "",
+        "turnOff": "",
+        "online": "",
+        "offline": "",
+        "battery": "",
+        "batteryLow": "",
+        "batteryWarning": "",
+        "slider": {
+          "brightness": "",
+          "speed": "",
+          "position": ""
+        },
+        "toggle": "",
+        "media": {
+          "previous": "",
+          "next": "",
+          "play": "",
+          "pause": "",
+          "volume": ""
+        },
+        "decrease": "",
+        "increase": "",
+        "more": "{count} mer",
+        "moreDetails": ""
       },
       "live": {
         "loading": "",
@@ -4259,6 +4613,9 @@
       }
     },
     "common": {
+      "refreshInterval": {
+        "label": ""
+      },
       "location": {
         "query": "Stad/postnummer",
         "latitude": "Latitud",
@@ -5208,8 +5565,20 @@
         "hideDescription": {
           "label": "Dölj beskrivning"
         },
+        "hideFeedTitle": {
+          "label": ""
+        },
+        "hideBackgroundImage": {
+          "label": ""
+        },
         "showPosterImage": {
           "label": "Visa affischbild"
+        },
+        "thumbnailWidth": {
+          "label": ""
+        },
+        "thumbnailHeight": {
+          "label": ""
         }
       },
       "error": {
@@ -5584,6 +5953,7 @@
       },
       "openService": "Öppna meddelandetjänst",
       "deleteNotification": "Ta bort avisering från Gotify",
+      "dismissNotification": "",
       "deleteFailed": "Kunde inte ta bort avisering",
       "deleteFailedMessage": "Meddelandet kunde inte raderas. Försök igen."
     },
@@ -6366,6 +6736,61 @@
       "plain": "Ta bort kortbakgrunder",
       "resetView": "Återställ vy",
       "allHidden": "Alla mätvärden är dolda i den här vyn. Använd Anpassa denna vy för att återställa dem."
+    },
+    "metricGraph": {
+      "name": "",
+      "description": "",
+      "empty": "",
+      "editorHelp": "",
+      "source": "",
+      "type": {
+        "label": "",
+        "stats": "",
+        "smartHome": ""
+      },
+      "metric": "Värde",
+      "noMetrics": "",
+      "add": "",
+      "label": "Anpassad etikett",
+      "color": "",
+      "moveUp": "Flytta uppåt",
+      "moveDown": "Flytta nedåt",
+      "remove": "",
+      "unavailable": "",
+      "median": "",
+      "fetchFailed": "",
+      "collecting": "",
+      "option": {
+        "entries": {
+          "label": ""
+        },
+        "layout": {
+          "label": "",
+          "option": {
+            "cards": "",
+            "combined": ""
+          }
+        },
+        "cardLayout": {
+          "label": "",
+          "description": ""
+        },
+        "timeRange": {
+          "label": "Tidsintervall",
+          "option": {
+            "15m": "",
+            "1h": "",
+            "6h": "",
+            "24h": ""
+          }
+        },
+        "hasShadow": {
+          "label": ""
+        },
+        "labelDisplayMode": {
+          "label": ""
+        }
+      }
     },
     "wazuh": {
       "name": "",
@@ -7279,9 +7704,13 @@
                 "allAdded": "Varje inbyggd kontroll finns redan i ditt huvud.",
                 "add": "Lägg till {item}",
                 "boardShortcut": "Genväg till tavlan",
+                "widget": "",
                 "chooseBoard": "Välj en tavla"
               },
               "configuration": {
+                "widgetKind": "",
+                "widgetOptions": "Alternativ",
+                "boardOnly": "",
                 "description": "Denna kontroll förblir samma storlek som den gör i live-huvudet.",
                 "searchDisplay": {
                   "input": "Sök i fältet",
@@ -7310,7 +7739,9 @@
                 "settings": "Dina inställningar",
                 "themeToggle": "Växla tema",
                 "user": "Konto",
-                "boardUnavailable": "Brädan är inte tillgänglig"
+                "boardUnavailable": "Brädan är inte tillgänglig",
+                "notifications": "",
+                "widget": ""
               }
             },
             "item": {
@@ -7325,6 +7756,17 @@
               "search": "Sökning",
               "firstDayOfWeek": "Första dag på veckan",
               "accessibility": "Tillgänglighet",
+              "signInInformation": {
+                "title": "",
+                "provider": "Leverantör",
+                "subject": "",
+                "email": "",
+                "homarrGroups": "",
+                "empty": "",
+                "noGroups": "",
+                "copy": "Kopiera",
+                "copied": "Kopierad"
+              },
               "oauthConnections": {
                 "title": "OAuth anslutningar",
                 "description": "Dessa klienter erhöll API-uppgifter för ditt konto genom OAuth. Referenserna fungerar med Homarr's HTTP API såväl som MCP, upphör inte automatiskt och förblir giltiga efter att du loggat ut.",

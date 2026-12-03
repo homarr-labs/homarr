@@ -32,7 +32,7 @@ import {
 } from "@homarr/api/query-cache";
 import { createHeadersCallbackForSource, getTrpcUrl } from "@homarr/api/shared";
 import { useSession } from "@homarr/auth/client";
-import { env } from "@homarr/common/env";
+import { env } from "@homarr/common/env-client";
 import { showWarningNotification } from "@homarr/notifications";
 import { DemoReadOnlyProvider } from "@homarr/widgets/demo-read-only";
 import { widgetQueryRefetchIntervals } from "@homarr/widgets/refetch-intervals";
@@ -198,7 +198,9 @@ const ScopedTRPCReactProvider = ({ children, demoReadOnly }: PropsWithChildren<{
         splitLink({
           condition: ({ type }) => type === "subscription",
           true: splitLink({
-            condition: ({ path }) => path === "widget.beszel.subscribeSystemStats",
+            // Served by the Next.js server itself: camera sessions run where the integrations' connections live.
+            condition: ({ path }) =>
+              path === "widget.beszel.subscribeSystemStats" || path === "widget.smartHome.cameraWebRtc",
             true: httpSubscriptionLink({
               url: getTrpcUrl(),
               transformer: superjson,
@@ -210,34 +212,43 @@ const ScopedTRPCReactProvider = ({ children, demoReadOnly }: PropsWithChildren<{
             }),
           }),
           false: splitLink({
-            condition: ({ input }) => isNonJsonSerializable(input),
+            condition: ({ path }) => path === "customWidget.optionRequest",
             true: httpLink({
-              transformer: {
-                serialize(object: unknown) {
-                  return object;
-                },
-                deserialize(data: SuperJSONResult) {
-                  return superjson.deserialize<unknown>(data);
-                },
-              },
+              transformer: superjson,
               url: getTrpcUrl(),
-              headers: createHeadersCallbackForSource("nextjs-react (form-data)"),
+              headers: createHeadersCallbackForSource("nextjs-react (json)"),
+              methodOverride: "POST",
             }),
             false: splitLink({
-              // Release batches can exceed the URL limit even as a single operation.
-              condition: ({ path }) => path === "widget.releases.getLatest",
-              true: httpBatchStreamLink({
-                transformer: superjson,
+              condition: ({ input }) => isNonJsonSerializable(input),
+              true: httpLink({
+                transformer: {
+                  serialize(object: unknown) {
+                    return object;
+                  },
+                  deserialize(data: SuperJSONResult) {
+                    return superjson.deserialize<unknown>(data);
+                  },
+                },
                 url: getTrpcUrl(),
-                methodOverride: "POST",
-                maxURLLength: 2083,
-                headers: createHeadersCallbackForSource("nextjs-react (json)"),
+                headers: createHeadersCallbackForSource("nextjs-react (form-data)"),
               }),
-              false: httpBatchStreamLink({
-                transformer: superjson,
-                url: getTrpcUrl(),
-                maxURLLength: 2083,
-                headers: createHeadersCallbackForSource("nextjs-react (json)"),
+              false: splitLink({
+                // Release batches can exceed the URL limit even as a single operation.
+                condition: ({ path }) => path === "widget.releases.getLatest",
+                true: httpBatchStreamLink({
+                  transformer: superjson,
+                  url: getTrpcUrl(),
+                  methodOverride: "POST",
+                  maxURLLength: 2083,
+                  headers: createHeadersCallbackForSource("nextjs-react (json)"),
+                }),
+                false: httpBatchStreamLink({
+                  transformer: superjson,
+                  url: getTrpcUrl(),
+                  maxURLLength: 2083,
+                  headers: createHeadersCallbackForSource("nextjs-react (json)"),
+                }),
               }),
             }),
           }),

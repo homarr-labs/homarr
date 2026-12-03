@@ -1,14 +1,17 @@
-name: "[Crowdin] Upload translations"
+name: Crowdin translation upload
 permissions:
   contents: read
 
 on:
   workflow_dispatch:
+    inputs:
+      reviewed_commit:
+        description: Optional dev commit whose reviewed locale changes should be approved in Crowdin
+        type: string
   push:
     paths:
       - "packages/translation/src/lang/**"
       - "crowdin.yml"
-      - ".github/workflows/crowdin-upload.yml"
     branches: [dev]
 
 concurrency:
@@ -30,13 +33,35 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           ref: dev
+          fetch-depth: 0
           persist-credentials: false
+
+      - name: Stage reviewed translation changes
+        id: reviewed
+        env:
+          REVIEWED_COMMIT: ${{ inputs.reviewed_commit || (github.event_name == 'push' && github.sha) || '' }}
+          REVIEWED_BASE: ${{ github.event.before || '' }}
+        run: python3 .github/scripts/stage-reviewed-translations.py
 
       - name: Upload Crowdin translations
         uses: crowdin/github-action@d651c77756acbe11a31d77a6fb79d8a239e1e05a # v3.6.0
         with:
           upload_sources: true
+          upload_translations: ${{ steps.reviewed.outputs.staged != 'true' }}
+          download_translations: false
+        env:
+          CROWDIN_PROJECT_ID: ${{ secrets.CROWDIN_PROJECT_ID }}
+          CROWDIN_PERSONAL_TOKEN: ${{ secrets.CROWDIN_PERSONAL_TOKEN }}
+
+      - name: Upload and approve reviewed changes
+        if: steps.reviewed.outputs.staged == 'true'
+        uses: crowdin/github-action@d651c77756acbe11a31d77a6fb79d8a239e1e05a # v3.6.0
+        with:
+          base_path: .crowdin-reviewed
+          upload_sources: false
           upload_translations: true
+          auto_approve_imported: true
+          import_eq_suggestions: true
           download_translations: false
         env:
           CROWDIN_PROJECT_ID: ${{ secrets.CROWDIN_PROJECT_ID }}

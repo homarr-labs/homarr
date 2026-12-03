@@ -812,6 +812,12 @@
           "label": "Käytä erillistä ping-osoitetta",
           "description": "Vähentää Internet-yhteyden kuormitusta, jos Homarr voi käyttää paikallista isäntänimeä tai lähiverkkoa"
         }
+      },
+      "dockerContainer": {
+        "label": "",
+        "description": "",
+        "placeholder": "",
+        "unavailable": ""
       }
     },
     "action": {
@@ -890,6 +896,7 @@
       "deleteConfirm": "Haluatko varmasti poistaa \"{name}\"? Tätä toimintoa ei voi peruuttaa.",
       "duplicate": "Monista",
       "aiPrompt": "Suunnittelu tekoälyn kanssa",
+      "createAssisted": "",
       "copyAiPrompt": "Kopioi AI-kehoteprompt",
       "enable": "Ota käyttöön",
       "disable": "Poista käytöstä",
@@ -955,6 +962,20 @@
     },
     "workbench": {
       "configure": "Määritä",
+      "assisted": {
+        "modeLabel": "",
+        "mode": "",
+        "advancedMode": "Lisäasetukset",
+        "description": "",
+        "test": "",
+        "testDescription": "",
+        "importRequired": "",
+        "previewRequired": "",
+        "finalPreview": "",
+        "evidenceHelp": "",
+        "invalidSources": "",
+        "incompatibleSources": ""
+      },
       "sectionNavigation": "Mukautetut widgettien osat",
       "widgetPreview": "Widgetin esikatselu",
       "generalInformation": "Yleiset tiedot",
@@ -1097,9 +1118,11 @@
       "ai": {
         "title": "Luo tai korjaa millä tahansa tekoälyllä",
         "description": "Lisää API docs URL ensimmäiseksi, jos sinulla on yksi. Suorita korjauksia varten esikatselu, jos mahdollista. Kopioi kehotus mihin tahansa AI; se voi pyytää puuttuvia tietoja. Liitä lopullinen JSON tähän.",
+        "assistedDescription": "",
         "request": "Mitä tämän widgetin pitäisi tehdä?",
         "documentationUrl": "API-dokumentaation URL (valinnainen)",
         "paste": "Liitä",
+        "pasteResponse": "",
         "response": "tekoälyn vastaus",
         "manualCopyDescription": "Leikepöydän käyttö ei ole käytettävissä. Valitse alla oleva kehotus ja kopioi se manuaalisesti.",
         "manualPasteDescription": "Leikepöydän käyttö ei ole käytettävissä tai kopioitu vastaus tarvitsee korjausta. Liitä AI:n JSON vastaus tähän.",
@@ -1304,6 +1327,38 @@
     "useCss": "",
     "importCss": "Tuo CSS Workshopista",
     "importCssConfirm": "Korvaa nykyinen mukautettu CSS \"{title}\"? Mitään ei tallenneta, ennen kuin tallennat taulun asetukset.",
+    "theme": {
+      "label": "Teema",
+      "browse": "",
+      "browseHint": "",
+      "search": "",
+      "listLabel": "",
+      "empty": "",
+      "review": "",
+      "reviewCss": "",
+      "cssContent": "",
+      "importConfirm": "",
+      "cssWarning": "",
+      "useCss": "",
+      "usePreset": "",
+      "defaultPreset": "Oletus",
+      "noCss": "",
+      "noChanges": "",
+      "json": "",
+      "copyJson": "",
+      "pasteJson": "",
+      "copied": "",
+      "clipboardEmpty": "",
+      "manualPaste": "",
+      "manualCopy": "",
+      "backToThemes": "",
+      "loadDraft": "",
+      "share": "",
+      "shareHint": "",
+      "title": "",
+      "description": "Kuvaus",
+      "published": ""
+    },
     "screenshotAlt": "{title} kuvakaappaus {count, number}",
     "screenshotViewer": "{title} kuvakaappauksen katselin",
     "screenshotsLabel": "{title} kuvakaappausta",
@@ -1314,6 +1369,7 @@
     "hideScreenshotThumbnails": "Piilota kuvakaappaukset",
     "closeScreenshotViewer": "Sulje kuvakaappauksen katsoja",
     "technicalDetails": "Tekniset tiedot",
+    "integrations": "Integraatiot",
     "sourceCode": "Huoltopisteen merkintä",
     "report": "Raportoi",
     "reportTitle": "Raportin toimittaminen",
@@ -1332,6 +1388,12 @@
       "copyright": "Tekijänoikeus",
       "inappropriate": "Epäasianmukainen",
       "other": "Muut"
+    },
+    "share": {
+      "title": "",
+      "description": "",
+      "action": "",
+      "dismiss": ""
     },
     "publish": {
       "title": "Julkaise työpajaan",
@@ -1897,9 +1959,19 @@
     }
   },
   "common": {
+    "tablerIconPicker": {
+      "auto": "Automaattinen",
+      "chosen": "",
+      "search": "",
+      "category": "Kategoria",
+      "allCategories": "",
+      "count": "",
+      "none": ""
+    },
     "success": "",
     "beta": "",
     "error": "",
+    "loadError": "",
     "action": {
       "add": "Lisää",
       "apply": "",
@@ -2220,6 +2292,7 @@
         "tablet": "",
         "mobile": "Mobiili",
         "includeCustomCss": "",
+        "customCssHint": "",
         "groups": {
           "layout": "",
           "typography": "",
@@ -2491,7 +2564,12 @@
         "integration": "Muokkaa integraatiota"
       },
       "app": {
-        "propagationNotice": "Sovellukseen tehtävät muutokset koskevat kaikkia paneeleita, joissa sitä käytetään kaikissa kojelautaissa."
+        "propagationNotice": "Sovellukseen tehtävät muutokset koskevat kaikkia paneeleita, joissa sitä käytetään kaikissa kojelautaissa.",
+        "confirmDiscard": {
+          "title": "",
+          "message": "",
+          "confirm": ""
+        }
       },
       "integration": {
         "action": "Muokkaa yhteyttä",
@@ -2629,7 +2707,8 @@
           "start": "",
           "stop": ""
         },
-        "stopped": ""
+        "stopped": "",
+        "notFound": ""
       },
       "error": {
         "notFound": {
@@ -3356,6 +3435,7 @@
     "smartHome-entityState": {
       "name": "",
       "description": "",
+      "selectEntity": "",
       "option": {
         "entityId": {
           "label": ""
@@ -3394,6 +3474,16 @@
       "name": "",
       "description": "",
       "option": {
+        "layoutMode": {
+          "label": "Asettelu",
+          "option": {
+            "automatic": "Automaattinen",
+            "custom": "Mukautettu asettelu"
+          }
+        },
+        "customLayout": {
+          "label": "Mukautettu asettelu"
+        },
         "presentation": {
           "label": "",
           "option": {
@@ -3417,6 +3507,26 @@
           "label": "",
           "description": "",
           "placeholder": ""
+        },
+        "groupByDevice": {
+          "label": "",
+          "description": ""
+        },
+        "readingOrder": {
+          "label": "",
+          "description": "",
+          "option": {
+            "automatic": "",
+            "manual": ""
+          }
+        },
+        "showDeviceKeyValue": {
+          "label": "",
+          "description": ""
+        },
+        "showDeviceGraph": {
+          "label": "",
+          "description": ""
         },
         "showSummary": {
           "label": ""
@@ -3460,6 +3570,7 @@
         "button": "",
         "input_boolean": "",
         "input_select": "",
+        "number": "",
         "person": "Ihmiset",
         "binary_sensor": "",
         "sensor": "",
@@ -3471,6 +3582,13 @@
         "add": {
           "rooms": "",
           "entity": "",
+          "device": "Device",
+          "deviceLabel": "",
+          "devicePlaceholder": "",
+          "noDevices": "",
+          "duplicateDevice": "",
+          "deviceName": "",
+          "deviceEntities": "",
           "roomsLabel": "",
           "roomsPlaceholder": "",
           "entityLabel": "",
@@ -3483,6 +3601,7 @@
         "kind": {
           "entity": "",
           "room": "",
+          "device": "Device",
           "mergedRooms": "",
           "unknown": ""
         },
@@ -3505,6 +3624,241 @@
           "offline": "offline-tilassa"
         },
         "otherSource": ""
+      },
+      "number": {
+        "decrease": "",
+        "increase": ""
+      },
+      "camera": {
+        "live": "Suora",
+        "connecting": "",
+        "reconnecting": ""
+      },
+      "layout": {
+        "missing": "",
+        "emptyCard": "",
+        "empty": "",
+        "emptyEditing": "",
+        "summary": "",
+        "edit": "Muokkaa asettelua",
+        "needsIntegration": "",
+        "editor": {
+          "title": "Muokkaa asettelua",
+          "addCard": "",
+          "templateDevice": "",
+          "addTemplate": "",
+          "clear": "",
+          "preset": {
+            "plug": "",
+            "fan": "",
+            "climate": "",
+            "printer": "",
+            "overview": ""
+          },
+          "canvasEmpty": "",
+          "previewHint": "",
+          "noSelection": "",
+          "untitledCard": "",
+          "resize": "",
+          "moveElement": "",
+          "numberedCard": "",
+          "moveToCard": "",
+          "insert": "",
+          "insertElement": "Lisää {view}",
+          "selectCardFirst": "",
+          "card": "",
+          "cardActions": "",
+          "elementOfCard": "",
+          "elementStyle": "",
+          "styleLikeCard": "",
+          "addEntity": "",
+          "advancedOptions": "Lisäasetukset",
+          "chooseEntity": "",
+          "moveCard": "",
+          "resizeElement": "",
+          "cardTitle": "",
+          "elements": "",
+          "addElement": "",
+          "onCard": "",
+          "elementLabel": "Tunniste",
+          "view": "",
+          "showLabel": "Näytä tunniste",
+          "showIcon": "",
+          "icon": "Kuvake",
+          "iconReset": "",
+          "viewGroups": {
+            "controls": "Toiminnot",
+            "readings": ""
+          },
+          "views": {
+            "control": "",
+            "tile": "",
+            "slider": "",
+            "pill": "",
+            "button": "",
+            "camera": "",
+            "value": "Arvo",
+            "group": "",
+            "chip": "",
+            "row": "",
+            "graph": "",
+            "status": "Tila",
+            "battery": "",
+            "progress": "",
+            "heading": "",
+            "divider": "",
+            "spacer": ""
+          },
+          "removeElement": "",
+          "removeCard": "",
+          "missingEntity": "",
+          "sectionParts": "",
+          "parts": {
+            "icon": "Kuvake",
+            "cover": "Kansi",
+            "artist": "",
+            "progress": "",
+            "skip": "",
+            "volume": "",
+            "power": "",
+            "currentTemperature": "",
+            "stepper": "",
+            "modes": "",
+            "status": ""
+          },
+          "missingEntityHint": "",
+          "elementEntity": "",
+          "cardColors": "",
+          "colorsNeutral": "",
+          "colorsState": "",
+          "accent": "",
+          "readOnly": "",
+          "readOnlyHint": "",
+          "readOnlyCardHint": "",
+          "duplicate": "",
+          "duplicateCard": "",
+          "saveTemplate": "",
+          "templateName": "",
+          "save": "Tallenna",
+          "cancel": "Peru",
+          "myTemplates": "",
+          "deleteTemplate": "",
+          "undo": "Kumoa",
+          "redo": "Toista",
+          "share": "Jaa",
+          "shareHint": "",
+          "copied": "Kopioitu",
+          "copyLayout": "",
+          "download": "Lataus",
+          "importLayout": "",
+          "importPlaceholder": "",
+          "notApplied": "",
+          "noRoom": "",
+          "cardTooSmall": "",
+          "invalidPlacement": "",
+          "importInvalid": "",
+          "importApply": "",
+          "color": "",
+          "noColor": "",
+          "colorSaturation": "",
+          "colorHue": "",
+          "colorAlpha": "",
+          "colorFormat": "",
+          "customColor": "Mukautettu",
+          "colors": {
+            "primary": "",
+            "secondary": "",
+            "red": "",
+            "orange": "",
+            "yellow": "",
+            "green": "",
+            "teal": "",
+            "blue": "",
+            "violet": "",
+            "pink": "",
+            "gray": ""
+          },
+          "rulesHint": "",
+          "ruleOperator": "",
+          "ruleValue": "Arvo",
+          "removeRule": "",
+          "addRule": "",
+          "groupEntities": "",
+          "groupEntitiesHint": "",
+          "aggregate": "",
+          "aggregates": {
+            "sum": "",
+            "avg": "",
+            "min": "Minimi",
+            "max": "Maksimi",
+            "on": ""
+          },
+          "sectionGraph": "",
+          "graphRange": "Aikaväli",
+          "ranges": {
+            "1": "",
+            "6": "",
+            "24": "",
+            "168": ""
+          },
+          "graphLines": "",
+          "showMinMax": "",
+          "graphScale": "",
+          "graphScaleHint": "",
+          "graphScaleMin": "",
+          "graphScaleMax": "",
+          "cameraLive": "",
+          "cameraLiveHint": "",
+          "sectionFormat": "",
+          "decimals": "",
+          "auto": "Automaattinen",
+          "factor": "",
+          "unit": "Yksikkö",
+          "sectionRules": "",
+          "sectionVisibility": "",
+          "condition": "",
+          "conditionEntity": "",
+          "conditionOwnEntity": "",
+          "conditionValue": "",
+          "conditionCollapse": "",
+          "conditionCollapseHint": "",
+          "headingText": "",
+          "align": "",
+          "alignAuto": "Automaattinen",
+          "alignStart": "Vasen",
+          "alignCenter": "Keskitetty",
+          "alignEnd": "Oikea"
+        }
+      },
+      "device": {
+        "device": "Device",
+        "onThisDevice": "",
+        "showDetails": "",
+        "run": "",
+        "step": "",
+        "turnOff": "",
+        "online": "Paikalla",
+        "offline": "",
+        "battery": "",
+        "batteryLow": "",
+        "batteryWarning": "",
+        "slider": {
+          "brightness": "",
+          "speed": "Nopeus",
+          "position": ""
+        },
+        "toggle": "",
+        "media": {
+          "previous": "",
+          "next": "",
+          "play": "",
+          "pause": "",
+          "volume": ""
+        },
+        "decrease": "",
+        "increase": "",
+        "more": "{count} lisää",
+        "moreDetails": ""
       },
       "live": {
         "loading": "",
@@ -4259,6 +4613,9 @@
       }
     },
     "common": {
+      "refreshInterval": {
+        "label": ""
+      },
       "location": {
         "query": "Kaupunki/postinumero",
         "latitude": "Leveysaste",
@@ -5208,7 +5565,19 @@
         "hideDescription": {
           "label": ""
         },
+        "hideFeedTitle": {
+          "label": ""
+        },
+        "hideBackgroundImage": {
+          "label": ""
+        },
         "showPosterImage": {
+          "label": ""
+        },
+        "thumbnailWidth": {
+          "label": ""
+        },
+        "thumbnailHeight": {
           "label": ""
         }
       },
@@ -5584,6 +5953,7 @@
       },
       "openService": "Avaa ilmoituspalvelu",
       "deleteNotification": "Poista ilmoitus Gotifysta",
+      "dismissNotification": "",
       "deleteFailed": "Ilmoitusta ei voitu poistaa",
       "deleteFailedMessage": "Ilmoitusta ei voitu poistaa. Yritä uudelleen."
     },
@@ -6366,6 +6736,61 @@
       "plain": "Poista kortin taustat",
       "resetView": "Nollaa näkymä",
       "allHidden": "Kaikki mittarit on piilotettu tähän näkymään. Käytä Muokkaa tätä näkymää palauttaaksesi ne."
+    },
+    "metricGraph": {
+      "name": "",
+      "description": "",
+      "empty": "",
+      "editorHelp": "",
+      "source": "Integraatio",
+      "type": {
+        "label": "",
+        "stats": "",
+        "smartHome": ""
+      },
+      "metric": "Arvo",
+      "noMetrics": "",
+      "add": "",
+      "label": "Mukautettu tunniste",
+      "color": "",
+      "moveUp": "Siirrä ylös",
+      "moveDown": "Siirrä alas",
+      "remove": "",
+      "unavailable": "",
+      "median": "",
+      "fetchFailed": "",
+      "collecting": "",
+      "option": {
+        "entries": {
+          "label": ""
+        },
+        "layout": {
+          "label": "Asettelu",
+          "option": {
+            "cards": "",
+            "combined": ""
+          }
+        },
+        "cardLayout": {
+          "label": "",
+          "description": ""
+        },
+        "timeRange": {
+          "label": "Aikaväli",
+          "option": {
+            "15m": "15 minuuttia",
+            "1h": "",
+            "6h": "",
+            "24h": ""
+          }
+        },
+        "hasShadow": {
+          "label": ""
+        },
+        "labelDisplayMode": {
+          "label": ""
+        }
+      }
     },
     "wazuh": {
       "name": "",
@@ -7279,9 +7704,13 @@
                 "allAdded": "Jokainen sisäänrakennettu ohjaus on jo otsikossasi.",
                 "add": "Lisää {item}",
                 "boardShortcut": "Pikakuvake pöydälle",
+                "widget": "Pienoisohjelma",
                 "chooseBoard": "Valitse lauta"
               },
               "configuration": {
+                "widgetKind": "Pienoisohjelma",
+                "widgetOptions": "Valinnat",
+                "boardOnly": "",
                 "description": "Tämä ohjaus pysyy samankokoisena kuin se tekee elävässä otsikossa.",
                 "searchDisplay": {
                   "input": "Hakupalkki",
@@ -7310,7 +7739,9 @@
                 "settings": "Omat asetukset",
                 "themeToggle": "Vaihda teema",
                 "user": "Tili",
-                "boardUnavailable": "Lauta ei käytettävissä"
+                "boardUnavailable": "Lauta ei käytettävissä",
+                "notifications": "Ilmoitukset",
+                "widget": "Pienoisohjelma"
               }
             },
             "item": {
@@ -7325,6 +7756,17 @@
               "search": "Haku",
               "firstDayOfWeek": "Viikon ensimmäinen päivä",
               "accessibility": "Esteettömyys",
+              "signInInformation": {
+                "title": "",
+                "provider": "Tarjoaja",
+                "subject": "",
+                "email": "",
+                "homarrGroups": "",
+                "empty": "",
+                "noGroups": "Ei mitään",
+                "copy": "Kopioi",
+                "copied": "Kopioitu"
+              },
               "oauthConnections": {
                 "title": "OAuth yhteydet",
                 "description": "Nämä asiakkaat saivat API käyttäjätunnukset tilillesi OAuthin kautta. Kirjautumistiedot toimivat Homarr's HTTP API:n sekä MCP:n kanssa, eivät vanhene automaattisesti, ja pysyvät voimassa kirjautumisen jälkeen.",
