@@ -3,6 +3,7 @@ import axios, { isAxiosError } from "axios";
 import { HttpCookieAgent, HttpsCookieAgent } from "http-cookie-agent/http";
 import { z } from "zod/v4";
 
+import { matchErrorCode, RequestError } from "@homarr/common/server";
 import {
   getAllTrustedCertificatesAsync,
   getTrustedCertificateHostnamesAsync,
@@ -18,6 +19,7 @@ import Unifi from "@homarr/node-unifi";
 
 import { HandleIntegrationErrors } from "../base/errors/decorator";
 import { integrationAxiosHttpErrorHandler } from "../base/errors/http";
+import { IntegrationRequestError } from "../base/errors/http/integration-request-error";
 import type { IntegrationTestingInput } from "../base/integration";
 import { Integration } from "../base/integration";
 import { createSessionStore } from "../base/session-store";
@@ -186,8 +188,8 @@ export class UnifiControllerIntegration extends Integration implements NetworkCo
         port,
         username: this.getSecretValue("username"),
         password: this.getSecretValue("password"),
-        createAxiosInstance({ cookies }) {
-          return axios.create({
+        createAxiosInstance: ({ cookies }) => {
+          const instance = axios.create({
             adapter: "http",
             signal: getHttpRequestSignal(),
             httpAgent: new HttpCookieAgent({ cookies }),
@@ -197,6 +199,18 @@ export class UnifiControllerIntegration extends Integration implements NetworkCo
               ...certificateOptions,
             }),
           });
+
+          instance.interceptors.response.use(undefined, (error: unknown) => {
+            if (!isAxiosError(error) || !error.code) throw error;
+            const requestError = matchErrorCode(error.code);
+            if (requestError?.type !== "certificate") throw error;
+
+            throw new IntegrationRequestError(this.publicIntegration, {
+              cause: new RequestError<"certificate">(requestError, { cause: error }),
+              url: `https://${url.hostname}:${port}`,
+            });
+          });
+          return instance;
         },
       });
 
