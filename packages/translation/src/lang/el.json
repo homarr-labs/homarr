@@ -1959,6 +1959,15 @@
     }
   },
   "common": {
+    "tablerIconPicker": {
+      "auto": "Αυτόματο",
+      "chosen": "",
+      "search": "",
+      "category": "Κατηγορίες (ή επιπλέον πληροφορίες)",
+      "allCategories": "",
+      "count": "",
+      "none": ""
+    },
     "success": "Επιτυχία",
     "beta": "Beta",
     "error": "Σφάλμα",
@@ -1981,6 +1990,7 @@
       "discard": "Απόρριψη",
       "close": "Κλείσιμο",
       "confirm": "Επιβεβαίωση",
+      "confirmAgain": "",
       "continue": "Συνέχεια",
       "previous": "Προηγούμενο",
       "next": "Επόμενο",
@@ -3465,6 +3475,16 @@
       "name": "",
       "description": "",
       "option": {
+        "layoutMode": {
+          "label": "Διάταξη",
+          "option": {
+            "automatic": "Αυτόματο",
+            "custom": "Προσαρμοσμένη διάταξη"
+          }
+        },
+        "customLayout": {
+          "label": "Προσαρμοσμένη διάταξη"
+        },
         "presentation": {
           "label": "",
           "option": {
@@ -3488,6 +3508,26 @@
           "label": "",
           "description": "",
           "placeholder": ""
+        },
+        "groupByDevice": {
+          "label": "",
+          "description": ""
+        },
+        "readingOrder": {
+          "label": "",
+          "description": "",
+          "option": {
+            "automatic": "",
+            "manual": ""
+          }
+        },
+        "showDeviceKeyValue": {
+          "label": "",
+          "description": ""
+        },
+        "showDeviceGraph": {
+          "label": "",
+          "description": ""
         },
         "showSummary": {
           "label": ""
@@ -3531,6 +3571,7 @@
         "button": "",
         "input_boolean": "",
         "input_select": "",
+        "number": "",
         "person": "Άτομα",
         "binary_sensor": "",
         "sensor": "",
@@ -3542,6 +3583,13 @@
         "add": {
           "rooms": "",
           "entity": "",
+          "device": "",
+          "deviceLabel": "",
+          "devicePlaceholder": "",
+          "noDevices": "",
+          "duplicateDevice": "",
+          "deviceName": "",
+          "deviceEntities": "Εμφάνιση",
           "roomsLabel": "",
           "roomsPlaceholder": "",
           "entityLabel": "",
@@ -3554,6 +3602,7 @@
         "kind": {
           "entity": "",
           "room": "",
+          "device": "",
           "mergedRooms": "",
           "unknown": ""
         },
@@ -3576,6 +3625,241 @@
           "offline": "αποσυνδεδεμένος"
         },
         "otherSource": ""
+      },
+      "number": {
+        "decrease": "",
+        "increase": ""
+      },
+      "camera": {
+        "live": "Ζωντανά",
+        "connecting": "",
+        "reconnecting": ""
+      },
+      "layout": {
+        "missing": "",
+        "emptyCard": "",
+        "empty": "",
+        "emptyEditing": "",
+        "summary": "",
+        "edit": "Επεξεργασία διάταξης",
+        "needsIntegration": "",
+        "editor": {
+          "title": "Επεξεργασία διάταξης",
+          "addCard": "",
+          "templateDevice": "",
+          "addTemplate": "",
+          "clear": "",
+          "preset": {
+            "plug": "",
+            "fan": "",
+            "climate": "",
+            "printer": "",
+            "overview": ""
+          },
+          "canvasEmpty": "",
+          "previewHint": "",
+          "noSelection": "",
+          "untitledCard": "",
+          "resize": "",
+          "moveElement": "",
+          "numberedCard": "",
+          "moveToCard": "",
+          "insert": "",
+          "insertElement": "Προσθήκη {view}",
+          "selectCardFirst": "",
+          "card": "",
+          "cardActions": "",
+          "elementOfCard": "",
+          "elementStyle": "",
+          "styleLikeCard": "",
+          "addEntity": "",
+          "advancedOptions": "Προηγμένες επιλογές",
+          "chooseEntity": "",
+          "moveCard": "",
+          "resizeElement": "",
+          "cardTitle": "",
+          "elements": "",
+          "addElement": "",
+          "onCard": "",
+          "elementLabel": "Ετικέτα",
+          "view": "",
+          "showLabel": "Εμφάνιση ετικέτας",
+          "showIcon": "",
+          "icon": "Εικονίδιο",
+          "iconReset": "",
+          "viewGroups": {
+            "controls": "",
+            "readings": ""
+          },
+          "views": {
+            "control": "",
+            "tile": "",
+            "slider": "",
+            "pill": "",
+            "button": "",
+            "camera": "",
+            "value": "Τιμή",
+            "group": "",
+            "chip": "",
+            "row": "",
+            "graph": "",
+            "status": "Κατάσταση",
+            "battery": "",
+            "progress": "",
+            "heading": "",
+            "divider": "",
+            "spacer": ""
+          },
+          "removeElement": "",
+          "removeCard": "",
+          "missingEntity": "",
+          "sectionParts": "Εμφάνιση",
+          "parts": {
+            "icon": "Εικονίδιο",
+            "cover": "",
+            "artist": "",
+            "progress": "",
+            "skip": "",
+            "volume": "",
+            "power": "",
+            "currentTemperature": "",
+            "stepper": "",
+            "modes": "",
+            "status": ""
+          },
+          "missingEntityHint": "",
+          "elementEntity": "",
+          "cardColors": "",
+          "colorsNeutral": "",
+          "colorsState": "",
+          "accent": "",
+          "readOnly": "",
+          "readOnlyHint": "",
+          "readOnlyCardHint": "",
+          "duplicate": "",
+          "duplicateCard": "",
+          "saveTemplate": "",
+          "templateName": "",
+          "save": "Αποθήκευση",
+          "cancel": "Ακύρωση",
+          "myTemplates": "",
+          "deleteTemplate": "",
+          "undo": "Αναίρεση",
+          "redo": "Επανάληψη",
+          "share": "Κοινοποίηση",
+          "shareHint": "",
+          "copied": "Αντιγράφηκε",
+          "copyLayout": "",
+          "download": "Λήψη",
+          "importLayout": "",
+          "importPlaceholder": "",
+          "notApplied": "",
+          "noRoom": "",
+          "cardTooSmall": "",
+          "invalidPlacement": "",
+          "importInvalid": "",
+          "importApply": "",
+          "color": "",
+          "noColor": "",
+          "colorSaturation": "",
+          "colorHue": "",
+          "colorAlpha": "",
+          "colorFormat": "",
+          "customColor": "Προσαρμοσμένο",
+          "colors": {
+            "primary": "",
+            "secondary": "",
+            "red": "",
+            "orange": "",
+            "yellow": "",
+            "green": "",
+            "teal": "",
+            "blue": "",
+            "violet": "",
+            "pink": "",
+            "gray": ""
+          },
+          "rulesHint": "",
+          "ruleOperator": "",
+          "ruleValue": "Τιμή",
+          "removeRule": "",
+          "addRule": "",
+          "groupEntities": "",
+          "groupEntitiesHint": "",
+          "aggregate": "",
+          "aggregates": {
+            "sum": "",
+            "avg": "",
+            "min": "Ελάχιστο",
+            "max": "Μέγιστο",
+            "on": ""
+          },
+          "sectionGraph": "",
+          "graphRange": "Χρονικό εύρος",
+          "ranges": {
+            "1": "",
+            "6": "",
+            "24": "",
+            "168": ""
+          },
+          "graphLines": "",
+          "showMinMax": "",
+          "graphScale": "",
+          "graphScaleHint": "",
+          "graphScaleMin": "",
+          "graphScaleMax": "",
+          "cameraLive": "",
+          "cameraLiveHint": "",
+          "sectionFormat": "",
+          "decimals": "",
+          "auto": "Αυτόματο",
+          "factor": "",
+          "unit": "Μονάδα",
+          "sectionRules": "",
+          "sectionVisibility": "",
+          "condition": "",
+          "conditionEntity": "",
+          "conditionOwnEntity": "",
+          "conditionValue": "",
+          "conditionCollapse": "",
+          "conditionCollapseHint": "",
+          "headingText": "",
+          "align": "",
+          "alignAuto": "Αυτόματο",
+          "alignStart": "Αριστερά",
+          "alignCenter": "Κέντρο",
+          "alignEnd": "Δεξιά"
+        }
+      },
+      "device": {
+        "device": "",
+        "onThisDevice": "",
+        "showDetails": "",
+        "run": "",
+        "step": "",
+        "turnOff": "",
+        "online": "Συνδεδεμένος",
+        "offline": "",
+        "battery": "",
+        "batteryLow": "",
+        "batteryWarning": "",
+        "slider": {
+          "brightness": "",
+          "speed": "Ταχύτητα",
+          "position": ""
+        },
+        "toggle": "",
+        "media": {
+          "previous": "",
+          "next": "",
+          "play": "",
+          "pause": "",
+          "volume": ""
+        },
+        "decrease": "",
+        "increase": "",
+        "more": "",
+        "moreDetails": ""
       },
       "live": {
         "loading": "",
@@ -6453,6 +6737,61 @@
       "plain": "Αφαίρεση φόντου κάρτας",
       "resetView": "Επαναφορά προβολής",
       "allHidden": "Όλες οι μετρήσεις είναι κρυμμένες σε αυτήν την προβολή. Χρησιμοποιήστε Προσαρμογή αυτής της προβολής για επαναφορά τους."
+    },
+    "metricGraph": {
+      "name": "",
+      "description": "",
+      "empty": "",
+      "editorHelp": "",
+      "source": "Ενσωμάτωση",
+      "type": {
+        "label": "",
+        "stats": "",
+        "smartHome": ""
+      },
+      "metric": "Τιμή",
+      "noMetrics": "",
+      "add": "",
+      "label": "Προσαρμοσμένη ετικέτα",
+      "color": "",
+      "moveUp": "Μετακίνηση επάνω",
+      "moveDown": "Μετακίνηση κάτω",
+      "remove": "",
+      "unavailable": "",
+      "median": "",
+      "fetchFailed": "",
+      "collecting": "",
+      "option": {
+        "entries": {
+          "label": ""
+        },
+        "layout": {
+          "label": "Διάταξη",
+          "option": {
+            "cards": "",
+            "combined": ""
+          }
+        },
+        "cardLayout": {
+          "label": "",
+          "description": ""
+        },
+        "timeRange": {
+          "label": "Χρονικό εύρος",
+          "option": {
+            "15m": "",
+            "1h": "",
+            "6h": "",
+            "24h": ""
+          }
+        },
+        "hasShadow": {
+          "label": ""
+        },
+        "labelDisplayMode": {
+          "label": ""
+        }
+      }
     },
     "wazuh": {
       "name": "",

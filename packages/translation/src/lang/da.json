@@ -1959,6 +1959,15 @@
     }
   },
   "common": {
+    "tablerIconPicker": {
+      "auto": "Automatisk",
+      "chosen": "",
+      "search": "",
+      "category": "Kategorier (ekstra information)",
+      "allCategories": "",
+      "count": "",
+      "none": ""
+    },
     "success": "Lykkedes",
     "beta": "Beta",
     "error": "Fejl",
@@ -1981,6 +1990,7 @@
       "discard": "Kassér",
       "close": "Luk",
       "confirm": "Bekræft",
+      "confirmAgain": "",
       "continue": "Forsæt",
       "previous": "Forrige",
       "next": "Næste",
@@ -3465,6 +3475,16 @@
       "name": "",
       "description": "",
       "option": {
+        "layoutMode": {
+          "label": "Layout",
+          "option": {
+            "automatic": "Automatisk",
+            "custom": "Tilpasset layout"
+          }
+        },
+        "customLayout": {
+          "label": "Tilpasset layout"
+        },
         "presentation": {
           "label": "",
           "option": {
@@ -3488,6 +3508,26 @@
           "label": "",
           "description": "",
           "placeholder": ""
+        },
+        "groupByDevice": {
+          "label": "",
+          "description": ""
+        },
+        "readingOrder": {
+          "label": "",
+          "description": "",
+          "option": {
+            "automatic": "",
+            "manual": ""
+          }
+        },
+        "showDeviceKeyValue": {
+          "label": "",
+          "description": ""
+        },
+        "showDeviceGraph": {
+          "label": "",
+          "description": ""
         },
         "showSummary": {
           "label": ""
@@ -3531,6 +3571,7 @@
         "button": "",
         "input_boolean": "",
         "input_select": "",
+        "number": "",
         "person": "Personer",
         "binary_sensor": "",
         "sensor": "",
@@ -3542,6 +3583,13 @@
         "add": {
           "rooms": "",
           "entity": "",
+          "device": "Enhed",
+          "deviceLabel": "",
+          "devicePlaceholder": "",
+          "noDevices": "",
+          "duplicateDevice": "",
+          "deviceName": "",
+          "deviceEntities": "",
           "roomsLabel": "",
           "roomsPlaceholder": "",
           "entityLabel": "",
@@ -3554,6 +3602,7 @@
         "kind": {
           "entity": "",
           "room": "",
+          "device": "Enhed",
           "mergedRooms": "",
           "unknown": ""
         },
@@ -3576,6 +3625,241 @@
           "offline": "offline"
         },
         "otherSource": ""
+      },
+      "number": {
+        "decrease": "",
+        "increase": ""
+      },
+      "camera": {
+        "live": "Levende",
+        "connecting": "",
+        "reconnecting": ""
+      },
+      "layout": {
+        "missing": "",
+        "emptyCard": "",
+        "empty": "",
+        "emptyEditing": "",
+        "summary": "",
+        "edit": "Rediger layout",
+        "needsIntegration": "",
+        "editor": {
+          "title": "Rediger layout",
+          "addCard": "",
+          "templateDevice": "",
+          "addTemplate": "",
+          "clear": "",
+          "preset": {
+            "plug": "",
+            "fan": "",
+            "climate": "",
+            "printer": "",
+            "overview": ""
+          },
+          "canvasEmpty": "",
+          "previewHint": "",
+          "noSelection": "",
+          "untitledCard": "",
+          "resize": "",
+          "moveElement": "",
+          "numberedCard": "",
+          "moveToCard": "",
+          "insert": "",
+          "insertElement": "Tilføj {view}",
+          "selectCardFirst": "",
+          "card": "",
+          "cardActions": "",
+          "elementOfCard": "",
+          "elementStyle": "",
+          "styleLikeCard": "",
+          "addEntity": "",
+          "advancedOptions": "Avancerede indstillinger",
+          "chooseEntity": "",
+          "moveCard": "",
+          "resizeElement": "",
+          "cardTitle": "",
+          "elements": "",
+          "addElement": "",
+          "onCard": "",
+          "elementLabel": "Etiket",
+          "view": "",
+          "showLabel": "Vis etiket",
+          "showIcon": "",
+          "icon": "Ikon",
+          "iconReset": "",
+          "viewGroups": {
+            "controls": "Styring",
+            "readings": ""
+          },
+          "views": {
+            "control": "",
+            "tile": "",
+            "slider": "",
+            "pill": "",
+            "button": "",
+            "camera": "",
+            "value": "Værdi",
+            "group": "",
+            "chip": "",
+            "row": "",
+            "graph": "",
+            "status": "Status",
+            "battery": "",
+            "progress": "",
+            "heading": "",
+            "divider": "",
+            "spacer": ""
+          },
+          "removeElement": "",
+          "removeCard": "",
+          "missingEntity": "",
+          "sectionParts": "",
+          "parts": {
+            "icon": "Ikon",
+            "cover": "Omslag",
+            "artist": "",
+            "progress": "",
+            "skip": "",
+            "volume": "",
+            "power": "",
+            "currentTemperature": "",
+            "stepper": "",
+            "modes": "",
+            "status": ""
+          },
+          "missingEntityHint": "",
+          "elementEntity": "",
+          "cardColors": "Farver",
+          "colorsNeutral": "",
+          "colorsState": "",
+          "accent": "",
+          "readOnly": "",
+          "readOnlyHint": "",
+          "readOnlyCardHint": "",
+          "duplicate": "",
+          "duplicateCard": "",
+          "saveTemplate": "",
+          "templateName": "",
+          "save": "Gem",
+          "cancel": "Annullér",
+          "myTemplates": "",
+          "deleteTemplate": "",
+          "undo": "Fortryd",
+          "redo": "Gendan",
+          "share": "Del",
+          "shareHint": "",
+          "copied": "Kopieret",
+          "copyLayout": "",
+          "download": "Download",
+          "importLayout": "",
+          "importPlaceholder": "",
+          "notApplied": "",
+          "noRoom": "",
+          "cardTooSmall": "",
+          "invalidPlacement": "",
+          "importInvalid": "",
+          "importApply": "",
+          "color": "",
+          "noColor": "",
+          "colorSaturation": "",
+          "colorHue": "",
+          "colorAlpha": "",
+          "colorFormat": "",
+          "customColor": "Tilpasset",
+          "colors": {
+            "primary": "",
+            "secondary": "",
+            "red": "",
+            "orange": "",
+            "yellow": "",
+            "green": "",
+            "teal": "",
+            "blue": "",
+            "violet": "",
+            "pink": "",
+            "gray": ""
+          },
+          "rulesHint": "",
+          "ruleOperator": "",
+          "ruleValue": "Værdi",
+          "removeRule": "",
+          "addRule": "",
+          "groupEntities": "",
+          "groupEntitiesHint": "",
+          "aggregate": "",
+          "aggregates": {
+            "sum": "",
+            "avg": "",
+            "min": "Mindste",
+            "max": "Maksimum",
+            "on": ""
+          },
+          "sectionGraph": "",
+          "graphRange": "Tidsinterval",
+          "ranges": {
+            "1": "",
+            "6": "",
+            "24": "",
+            "168": "7 dage"
+          },
+          "graphLines": "",
+          "showMinMax": "",
+          "graphScale": "",
+          "graphScaleHint": "",
+          "graphScaleMin": "",
+          "graphScaleMax": "",
+          "cameraLive": "",
+          "cameraLiveHint": "",
+          "sectionFormat": "",
+          "decimals": "",
+          "auto": "Automatisk",
+          "factor": "",
+          "unit": "Enhed",
+          "sectionRules": "",
+          "sectionVisibility": "",
+          "condition": "",
+          "conditionEntity": "",
+          "conditionOwnEntity": "",
+          "conditionValue": "",
+          "conditionCollapse": "",
+          "conditionCollapseHint": "",
+          "headingText": "",
+          "align": "",
+          "alignAuto": "Automatisk",
+          "alignStart": "Venstre",
+          "alignCenter": "Centrer",
+          "alignEnd": "Højre"
+        }
+      },
+      "device": {
+        "device": "Enhed",
+        "onThisDevice": "",
+        "showDetails": "",
+        "run": "Kør {name}",
+        "step": "",
+        "turnOff": "",
+        "online": "Online",
+        "offline": "",
+        "battery": "",
+        "batteryLow": "",
+        "batteryWarning": "",
+        "slider": {
+          "brightness": "",
+          "speed": "Hastighed",
+          "position": ""
+        },
+        "toggle": "",
+        "media": {
+          "previous": "",
+          "next": "",
+          "play": "",
+          "pause": "",
+          "volume": ""
+        },
+        "decrease": "",
+        "increase": "",
+        "more": "{count} mere",
+        "moreDetails": ""
       },
       "live": {
         "loading": "",
@@ -6453,6 +6737,61 @@
       "plain": "Fjern kort baggrunde",
       "resetView": "Nulstil visning",
       "allHidden": "Alle målinger er skjult i denne visning. Brug Tilpas denne visning for at gendanne dem."
+    },
+    "metricGraph": {
+      "name": "",
+      "description": "",
+      "empty": "",
+      "editorHelp": "",
+      "source": "Integration",
+      "type": {
+        "label": "",
+        "stats": "",
+        "smartHome": ""
+      },
+      "metric": "Værdi",
+      "noMetrics": "",
+      "add": "",
+      "label": "Tilpasset etiket",
+      "color": "",
+      "moveUp": "Flyt op",
+      "moveDown": "Flyt ned",
+      "remove": "",
+      "unavailable": "",
+      "median": "",
+      "fetchFailed": "",
+      "collecting": "",
+      "option": {
+        "entries": {
+          "label": ""
+        },
+        "layout": {
+          "label": "Layout",
+          "option": {
+            "cards": "",
+            "combined": ""
+          }
+        },
+        "cardLayout": {
+          "label": "",
+          "description": ""
+        },
+        "timeRange": {
+          "label": "Tidsinterval",
+          "option": {
+            "15m": "15 minutter",
+            "1h": "1 time",
+            "6h": "",
+            "24h": ""
+          }
+        },
+        "hasShadow": {
+          "label": "Aktiver diagramskygge"
+        },
+        "labelDisplayMode": {
+          "label": "Label visningstilstand"
+        }
+      }
     },
     "wazuh": {
       "name": "",

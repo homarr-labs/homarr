@@ -22,6 +22,7 @@
     "./demo-read-only": "./src/demo-read-only.tsx",
     "./activity": "./src/activity.tsx",
     "./assistant/context": "./src/assistant/context.tsx",
+    "./board-query-hydration": "./src/board-query-hydration.tsx",
     "./catalog": "./src/catalog.ts",
     "./definition": "./src/definition.ts",
     "./errors": "./src/errors/component.tsx",
