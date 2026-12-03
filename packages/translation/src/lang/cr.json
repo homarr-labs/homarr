@@ -1990,6 +1990,7 @@
       "discard": "crwdns536:0crwdne536:0",
       "close": "crwdns3384:0crwdne3384:0",
       "confirm": "crwdns538:0crwdne538:0",
+      "confirmAgain": "crwdns13693:0crwdne13693:0",
       "continue": "crwdns540:0crwdne540:0",
       "previous": "crwdns542:0crwdne542:0",
       "next": "crwdns544:0crwdne544:0",
