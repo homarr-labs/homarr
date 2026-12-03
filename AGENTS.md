@@ -31,8 +31,8 @@
 
 ## Integration contributions
 
-- Ship the saved integration and support for the existing [Statistics widget](packages/widgets/src/stats/index.ts) as the baseline. Follow [Youtarr's Stats provider](packages/integrations/src/stats/providers/youtarr.ts) for a read-only integration. Register the provider and update [widget compatibility](packages/definitions/src/widget-integration-map.ts) and the generated [Workshop integration kinds](apps/workshop/generate-integration-kinds.mts) as applicable.
-- Verify the saved connection and that its metrics can be selected and rendered in Statistics. A richer service-specific view can ship later as a [Workshop Custom Widget](.agents/skills/homarr-custom-widget/SKILL.md) using that saved integration. Link the listing when it exists. A new built-in widget needs a separate justification for behavior that Statistics and Custom Widgets cannot cover.
+- Reuse an existing widget when it covers the use case; start with [Statistics](packages/widgets/src/stats/index.ts) for metrics. For read-only Statistics support, follow [Youtarr's Stats provider](packages/integrations/src/stats/providers/youtarr.ts) and register the provider. Update [widget compatibility](packages/definitions/src/widget-integration-map.ts) and the generated [Workshop integration kinds](apps/workshop/generate-integration-kinds.mts) as applicable.
+- Verify the saved connection and its behavior in the chosen widget. For a service-specific view, prefer a [Workshop Custom Widget](.agents/skills/homarr-custom-widget/SKILL.md) using the saved integration. Link the listing from the PR and setup guide when available. Add a built-in widget only when existing widgets and Custom Widgets cannot cover the use case; explain the gap in the PR.
 - When changing integration request lifetimes or caching, check the [shared request rules](.agents/skills/codebase-context/references/architecture.md#integrations) for cache identity, deadlines, and cancellation.
 
 ## Upgrades and persisted data
@@ -54,7 +54,7 @@
 ## AI-assisted pull requests
 
 - Check the [PR template](.github/pull_request_template.md) for the target branch and contribution checks.
-- For user-visible changes, use the [agent-browser evidence workflow](docs/agents/local-development.md#capture-before-and-after-evidence) to compare unmodified `dev` (or the unchanged target base) with the PR head. Match the fixture and show the affected interaction. For a new integration, show the base picker without the integration, then show its Statistics selection and rendered metrics on the head. Label the difference in the evidence table.
+- For user-visible changes, use the [agent-browser evidence workflow](docs/agents/local-development.md#capture-before-and-after-evidence) to compare unmodified `dev` (or the unchanged target base) with the PR head. Match the fixture and show the affected interaction. For a new integration, show the base picker without the integration, then show the saved integration working in the chosen widget on the head. Label the difference in the evidence table.
 - When matching an upstream service, use the reporter's reference and upstream version. State which behavior you reproduced, what a substitute fixture proves, and any differences that still need reporter confirmation.
 - Open the PR body with a before/after table. Use `gh pr create --attach` or `gh pr edit --attach` for body uploads. For evidence uploaded in a comment, put the resulting asset URLs in the PR body table. Read back the published body and verify the images render. Keep captures and one-off scripts out of the commit.
 - For changes with no user-visible effect, state that in one line in place of the table. Keep the body focused on the problem, resulting behavior, and relevant validation.

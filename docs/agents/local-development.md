@@ -13,7 +13,7 @@ Use a source dev server to reproduce the issue and iterate. Use the published PR
 
 ## Isolate concurrent reproductions
 
-Allocate a different SQLite file, app port, Redis endpoint, and named browser session per worker. The [development Compose service](../../development/development.docker-compose.yml) has a fixed Redis container name and port. For each additional worker, use a separately named Redis container with its own host port bound to loopback. Set `REDIS_IS_EXTERNAL=true`, `REDIS_HOST=127.0.0.1`, and `REDIS_PORT` to that port. Redis database indexes do not isolate pub/sub channels.
+Allocate a different SQLite file, app port, Redis endpoint, and named browser session per worker. For the first worker, start Redis with `bun run docker:dev:up`; the [development Compose service](../../development/development.docker-compose.yml) has a fixed container name and port. For each additional worker, use a separately named Redis container with its own host port bound to loopback. Set `REDIS_IS_EXTERNAL=true`, `REDIS_HOST=127.0.0.1`, and `REDIS_PORT` to that port. Redis database indexes do not isolate pub/sub channels.
 
 ## Reproduce in the browser
 
@@ -32,11 +32,11 @@ agent-browser open http://127.0.0.1:3100
 agent-browser snapshot -i
 ```
 
-Use the allocated local URL. On the unchanged base, navigate to the reported state and capture `agent-browser screenshot "$evidence_dir/before.png"`. Repeat on the PR head and capture `after.png`. Use fresh snapshots after interaction or navigation. Match the route, account permissions, fixture data, theme, viewport, and settings. For keyboard and touch changes, exercise the affected input mode. Show the open menu or tooltip, the result after save and reload, or the relevant timing states as applicable. Use a short recording when a screenshot cannot show the transition.
+Use the allocated local URL. If Chromium fails to start with a sandbox error on an isolated Linux host, pass `--args "--no-sandbox"` on the first `agent-browser open`. On the unchanged base, navigate to the reported state and capture `agent-browser screenshot "$evidence_dir/before.png"`. Repeat on the PR head and capture `after.png`. Use fresh snapshots after interaction or navigation. Match the route, account permissions, fixture data, theme, viewport, and settings. For keyboard and touch changes, exercise the affected input mode. Show the open menu or tooltip, the result after save and reload, or the relevant timing states as applicable. Use a short recording when a screenshot cannot show the transition.
 
-For a new integration, capture the base picker showing that the integration is unavailable. On the head, add the saved integration and reach the Statistics widget through its normal selection flow. Capture the available metrics and actual values from a safe fixture or test service. Label the base and head states in the table and describe what the fixture verifies.
+For a new integration, capture the base picker showing that the integration is unavailable. On the head, save the integration and show it working in the chosen widget through its normal flow with a safe fixture or test service. For Statistics, capture metric selection and rendered values. Label the base and head states in the table and describe what the fixture verifies.
 
-Inspect both captures before uploading. Check the installed `gh` command's help for `--attach` support. Use [PR create](https://cli.github.com/manual/gh_pr_create) or [PR edit](https://cli.github.com/manual/gh_pr_edit) with `--attach` and the body references. A [PR comment](https://cli.github.com/manual/gh_pr_comment) upload rewrites only the comment. To use those assets in the table, paste the resulting URLs into the PR body and verify the published result.
+Inspect both captures before uploading. `--attach` requires `gh` 2.99.0 or later; check the installed command's help for support. Use [PR create](https://cli.github.com/manual/gh_pr_create) or [PR edit](https://cli.github.com/manual/gh_pr_edit) with `--attach` and the body references. A [PR comment](https://cli.github.com/manual/gh_pr_comment) upload rewrites only the comment. To use those assets in the table, paste the resulting URLs into the PR body and verify the published result.
 
 Close the named browser session with `agent-browser close`.
 
