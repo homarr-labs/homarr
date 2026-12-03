@@ -1,4 +1,5 @@
 import { fetchWithTrustedCertificatesAsync } from "@homarr/core/infrastructure/http";
+import { withTimeoutAsync } from "@homarr/core/infrastructure/http/timeout";
 
 import type { IconRepositoryLicense } from "../types/icon-repository-license";
 import type { RepositoryIcon } from "../types/repository-icon";
@@ -18,10 +19,12 @@ export class JsdelivrIconRepository extends IconRepository {
   }
 
   protected async getAllIconsInternalAsync(etag?: string): Promise<RepositoryIconGroup> {
-    const response = await fetchWithTrustedCertificatesAsync(this.repositoryIndexingUrl, {
-      signal: AbortSignal.timeout(10_000),
-      headers: etag === undefined ? undefined : { "If-None-Match": etag },
-    });
+    const response = await withTimeoutAsync((signal) =>
+      fetchWithTrustedCertificatesAsync(this.repositoryIndexingUrl, {
+        signal,
+        headers: etag === undefined ? undefined : { "If-None-Match": etag },
+      }),
+    );
     if (response.status === 304 && etag !== undefined) return { status: "unchanged", slug: this.slug };
     if (!response.ok) {
       await response.body?.cancel();

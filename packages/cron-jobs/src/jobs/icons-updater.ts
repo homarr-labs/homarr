@@ -1,17 +1,21 @@
 import { createId, splitToChunksWithNItems, Stopwatch } from "@homarr/common";
 import { env } from "@homarr/common/env";
 import { createLogger } from "@homarr/core/infrastructure/logs";
+import { ErrorWithMetadata } from "@homarr/core/infrastructure/logs/error";
 import { EVERY_WEEK } from "@homarr/cron-jobs-core/expressions";
 import type { InferInsertModel, SQL } from "@homarr/db";
-import { db, executeWritePlanAsync, inArray } from "@homarr/db";
+import { and, count, db, eq, executeWritePlanAsync, inArray } from "@homarr/db";
 import { iconRepositories, icons, serverSettings } from "@homarr/db/schema";
+import type { IconCatalogValidator } from "@homarr/icons";
 import { fetchIconsAsync, getIconCatalogStateAsync, iconCatalogSettingKey } from "@homarr/icons";
 import { createLockChannel } from "@homarr/redis";
 
 import { createCronJob } from "../lib";
 
 const logger = createLogger({ module: "iconsUpdaterJobs" });
-const lock = createLockChannel("icons-updater:lock");
+const lock = createLockChannel("icons-updater:lock", { useBoundedCacheClient: true });
+const lockTtlSeconds = 120;
+const lockRenewalIntervalMs = 30_000;
 
 export const iconsUpdaterJob = createCronJob("iconsUpdater", EVERY_WEEK, {
   runOnStart: true,
@@ -19,30 +23,70 @@ export const iconsUpdaterJob = createCronJob("iconsUpdater", EVERY_WEEK, {
 }).withCallback(async () => {
   if (env.NO_EXTERNAL_CONNECTION) return;
 
-  const token = await lock.acquireAsync(120);
+  const token = await lock.acquireAsync(lockTtlSeconds).catch((cause: unknown) => {
+    logger.warn(new ErrorWithMetadata("Unable to acquire the icon updater lock", {}, { cause }));
+    return undefined;
+  });
   if (token === null) return;
+
+  if (token === undefined) {
+    await refreshIconsAsync(async () => true);
+    return;
+  }
+
+  let lockLost = false;
+  const renewLockAsync = async () => {
+    if (lockLost) return false;
+    try {
+      if (!(await lock.renewAsync(token, lockTtlSeconds))) lockLost = true;
+    } catch (cause) {
+      logger.warn(new ErrorWithMetadata("Unable to renew the icon updater lock", {}, { cause }));
+    }
+    return !lockLost;
+  };
+  const renewal = setInterval(() => void renewLockAsync(), lockRenewalIntervalMs);
+  renewal.unref();
   try {
-    await refreshIconsAsync();
+    await refreshIconsAsync(renewLockAsync);
   } finally {
-    await lock.releaseAsync(token);
+    clearInterval(renewal);
+    await lock.releaseAsync(token).catch((cause: unknown) => {
+      logger.warn(new ErrorWithMetadata("Unable to release the icon updater lock", {}, { cause }));
+    });
   }
 });
 
-async function refreshIconsAsync() {
+async function refreshIconsAsync(canWriteAsync: () => Promise<boolean>) {
   logger.info("Updating icon repository cache...");
   const stopWatch = new Stopwatch();
-  const [state, repositories] = await Promise.all([getIconCatalogStateAsync(db), db.query.iconRepositories.findMany()]);
-  const etags: Record<string, string> = {};
-  for (const { slug } of repositories) {
-    const etag = state?.etags[slug];
-    if (etag !== undefined) etags[slug] = etag;
+  const [catalog, repositories] = await Promise.all([
+    getIconCatalogStateAsync(db),
+    db.query.iconRepositories.findMany(),
+  ]);
+  const validatorCandidates = new Map<string, IconCatalogValidator>();
+  for (const { id, slug } of repositories) {
+    const validator = catalog?.state.etags[slug];
+    if (validator && typeof validator !== "string" && validator.repositoryId === id) {
+      validatorCandidates.set(slug, validator);
+    }
   }
+  const candidateIds = [...validatorCandidates.values()].map(({ repositoryId }) => repositoryId);
+  const counts = await db
+    .select({ repositoryId: icons.iconRepositoryId, iconCount: count() })
+    .from(icons)
+    .where(inArray(icons.iconRepositoryId, candidateIds))
+    .groupBy(icons.iconRepositoryId);
+  const countsById = new Map(counts.map(({ repositoryId, iconCount }) => [repositoryId, iconCount]));
+  const validValidators = [...validatorCandidates].filter(
+    ([, { repositoryId, iconCount }]) => (countsById.get(repositoryId) ?? 0) === iconCount,
+  );
+  const etags = Object.fromEntries(validValidators.map(([slug, validator]) => [slug, validator.etag]));
 
   const groups = await fetchIconsAsync(etags);
   const refreshed = groups.filter((group) => group.status === "updated");
   logger.info("Fetched icons from repositories", {
     repositoryCount: groups.length,
-    iconCount: refreshed.reduce((count, group) => count + group.icons.length, 0),
+    iconCount: refreshed.reduce((total, group) => total + group.icons.length, 0),
     unchanged: groups.filter((group) => group.status === "unchanged").length,
     duration: stopWatch.getElapsedInFormattedMilliseconds(),
   });
@@ -53,16 +97,14 @@ async function refreshIconsAsync() {
   const removedRepositories = repositories.filter((repository) => !activeSlugs.has(repository.slug));
   const refreshedIds = repositories.filter((repository) => refreshedSlugs.has(repository.slug)).map(({ id }) => id);
   const currentIcons = await db.query.icons.findMany({
-    columns: { id: true, checksum: true, iconRepositoryId: true },
+    columns: { id: true, name: true, url: true, checksum: true, iconRepositoryId: true },
     where: inArray(icons.iconRepositoryId, refreshedIds),
   });
   const iconsByRepository = Map.groupBy(currentIcons, (icon) => icon.iconRepositoryId);
   const newRepositories: InferInsertModel<typeof iconRepositories>[] = [];
   const newIcons: InferInsertModel<typeof icons>[] = [];
   const removedIconIds: string[] = [];
-  let catalogChanged = removedRepositories.some((repository) => repository.slug !== "local");
-
-  for (const repository of removedRepositories) delete etags[repository.slug];
+  const nextValidators = new Map(validValidators.filter(([slug]) => activeSlugs.has(slug)));
 
   for (const group of refreshed) {
     const matchingRepository = repositories.find((repository) => repository.slug === group.slug);
@@ -70,26 +112,32 @@ async function refreshIconsAsync() {
     if (!matchingRepository) newRepositories.push({ id: iconRepositoryId, slug: group.slug });
 
     const persisted = iconsByRepository.get(iconRepositoryId) ?? [];
-    const incomingChecksums = new Set(group.icons.map((icon) => icon.checksum));
-    const persistedChecksums = new Set(persisted.map((icon) => icon.checksum));
-    const removed = persisted.filter((icon) => !incomingChecksums.has(icon.checksum));
-    const added = group.icons.filter((icon) => !persistedChecksums.has(icon.checksum));
+    const incoming = group.icons.map((icon) => ({
+      name: icon.fileNameWithExtension,
+      url: icon.imageUrl,
+      checksum: icon.checksum,
+    }));
+    const incomingKeys = new Set(incoming.map(getIconKey));
+    const persistedKeys = new Set(persisted.map(getIconKey));
+    const removed = persisted.filter((icon) => !incomingKeys.has(getIconKey(icon)));
+    const added = incoming.filter((icon) => !persistedKeys.has(getIconKey(icon)));
 
-    if (group.slug !== "local" && (!matchingRepository || removed.length > 0 || added.length > 0)) {
-      catalogChanged = true;
-    }
     for (const icon of removed) removedIconIds.push(icon.id);
     for (const icon of added) {
       newIcons.push({
+        ...icon,
         id: createId(),
-        checksum: icon.checksum,
-        name: icon.fileNameWithExtension,
-        url: icon.imageUrl,
         iconRepositoryId,
       });
     }
-    if (group.etag === undefined) delete etags[group.slug];
-    else etags[group.slug] = group.etag;
+    if (group.etag === undefined) nextValidators.delete(group.slug);
+    else {
+      nextValidators.set(group.slug, {
+        etag: group.etag,
+        repositoryId: iconRepositoryId,
+        iconCount: persisted.length - removed.length + added.length,
+      });
+    }
   }
 
   const plan: SQL[] = [];
@@ -115,25 +163,38 @@ async function refreshIconsAsync() {
     plan.push(db.insert(icons).values(chunk).getSQL());
   }
 
-  let revision = state?.revision;
-  if (catalogChanged || revision === undefined) revision = createId();
-  const value = JSON.stringify({ revision, etags });
-  if (value !== JSON.stringify(state)) {
-    // Commit the validators and cache revision together with the catalog rows.
-    plan.push(
-      db
-        .insert(serverSettings)
-        .values({ settingKey: iconCatalogSettingKey, value })
-        .onConflictDoUpdate({ target: serverSettings.settingKey, set: { value } })
-        .getSQL(),
-    );
-  }
+  let revision = catalog?.state.revision;
+  if (plan.length > 0 || revision === undefined) revision = createId();
+  const value = JSON.stringify({
+    revision,
+    etags: Object.fromEntries([...nextValidators].toSorted(([left], [right]) => left.localeCompare(right))),
+  });
+  if (value !== catalog?.value) {
+    if (!(await canWriteAsync())) {
+      logger.info("Skipped icon catalog write because the Redis lock was lost");
+      return;
+    }
 
-  await executeWritePlanAsync(db, plan);
+    const guard = catalog
+      ? db
+          .update(serverSettings)
+          .set({ value })
+          .where(and(eq(serverSettings.settingKey, iconCatalogSettingKey), eq(serverSettings.value, catalog.value)))
+      : db.insert(serverSettings).values({ settingKey: iconCatalogSettingKey, value }).onConflictDoNothing();
+    const applied = await executeWritePlanAsync(db, plan, guard.returning().getSQL());
+    if (!applied) {
+      logger.info("Skipped icon catalog write because the database catalog changed");
+      return;
+    }
+  }
 
   logger.info("Updated icons in database", {
     duration: stopWatch.getElapsedInFormattedMilliseconds(),
     added: newIcons.length,
     deleted: removedIconIds.length,
   });
+}
+
+function getIconKey({ name, url, checksum }: Pick<InferInsertModel<typeof icons>, "name" | "url" | "checksum">) {
+  return JSON.stringify([name, url, checksum]);
 }

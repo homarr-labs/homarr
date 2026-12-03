@@ -4,9 +4,15 @@ import { icons } from "@homarr/db/schema";
 
 export const iconCatalogSettingKey = "iconCatalogCache";
 
+export interface IconCatalogValidator {
+  etag: string;
+  repositoryId: string;
+  iconCount: number;
+}
+
 interface IconCatalogState {
   revision: string;
-  etags: Record<string, string>;
+  etags: Record<string, IconCatalogValidator | string>;
 }
 
 export async function getIconCatalogStateAsync(database: Database) {
@@ -14,7 +20,7 @@ export async function getIconCatalogStateAsync(database: Database) {
     columns: { value: true },
     where: (table, { eq }) => eq(table.settingKey, iconCatalogSettingKey),
   });
-  return row && (JSON.parse(row.value) as IconCatalogState);
+  return row && { value: row.value, state: JSON.parse(row.value) as IconCatalogState };
 }
 
 const readIconGroupsAsync = (database: Database, scope: "all" | "local" | "external", limit?: number) =>
@@ -95,11 +101,11 @@ export async function findIconsAsync(database: Database, searchText: string, lim
     return { icons: groups, countIcons };
   }
 
-  const [state, local] = await Promise.all([
+  const [catalog, local] = await Promise.all([
     getIconCatalogStateAsync(database),
     readIconGroupsAsync(database, "local"),
   ]);
-  const external = await getExternalCatalogAsync(database, state?.revision);
+  const external = await getExternalCatalogAsync(database, catalog?.state.revision);
   const countIcons = [...local, ...external].reduce((count, group) => count + group.icons.length, 0);
 
   // Every accepted rank requires each search token to occur in the compact name.

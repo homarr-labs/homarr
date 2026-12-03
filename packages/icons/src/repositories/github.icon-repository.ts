@@ -1,4 +1,5 @@
 import { fetchWithTrustedCertificatesAsync } from "@homarr/core/infrastructure/http";
+import { withTimeoutAsync } from "@homarr/core/infrastructure/http/timeout";
 import { ErrorWithMetadata } from "@homarr/core/infrastructure/logs/error";
 
 import type { IconRepositoryLicense } from "../types/icon-repository-license";
@@ -24,10 +25,12 @@ export class GitHubIconRepository extends IconRepository {
       throw new Error("Repository URLs are required for this repository");
     }
 
-    const response = await fetchWithTrustedCertificatesAsync(url, {
-      signal: AbortSignal.timeout(10_000),
-      headers: etag === undefined ? undefined : { "If-None-Match": etag },
-    });
+    const response = await withTimeoutAsync((signal) =>
+      fetchWithTrustedCertificatesAsync(url, {
+        signal,
+        headers: etag === undefined ? undefined : { "If-None-Match": etag },
+      }),
+    );
     if (response.status === 304 && etag !== undefined) return { status: "unchanged", slug: this.slug };
     if (!response.ok) {
       await response.body?.cancel();
