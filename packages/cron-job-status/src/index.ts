@@ -7,4 +7,6 @@ export interface TaskStatus {
   lastExecutionStatus: "success" | "error" | null;
 }
 
-export const createCronJobStatusChannel = (name: string) => createSubPubChannel<TaskStatus>(`cron-job-status:${name}`);
+export const getCronJobStatusChannelName = (name: string) => `cron-job-status:${name}`;
+export const createCronJobStatusChannel = (name: string) =>
+  createSubPubChannel<TaskStatus>(getCronJobStatusChannelName(name));

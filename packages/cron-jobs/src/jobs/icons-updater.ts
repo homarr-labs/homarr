@@ -2,6 +2,7 @@ import { createId, splitToChunksWithNItems, Stopwatch } from "@homarr/common";
 import { env } from "@homarr/common/env";
 import { createLogger } from "@homarr/core/infrastructure/logs";
 import { ErrorWithMetadata } from "@homarr/core/infrastructure/logs/error";
+import { publishLockOwnedStatusAsync } from "@homarr/cron-job-status/publisher";
 import { EVERY_WEEK } from "@homarr/cron-jobs-core/expressions";
 import type { InferInsertModel, SQL } from "@homarr/db";
 import { and, count, db, eq, executeWritePlanAsync, inArray } from "@homarr/db";
@@ -13,11 +14,12 @@ import { createLockChannel } from "@homarr/redis";
 import { createCronJob } from "../lib";
 
 const logger = createLogger({ module: "iconsUpdaterJobs" });
+const jobName = "iconsUpdater";
 const lock = createLockChannel("icons-updater:lock", { useBoundedCacheClient: true });
 const lockTtlSeconds = 120;
 const lockRenewalIntervalMs = 30_000;
 
-export const iconsUpdaterJob = createCronJob("iconsUpdater", EVERY_WEEK, {
+export const iconsUpdaterJob = createCronJob(jobName, EVERY_WEEK, {
   runOnStart: true,
   expectedMaximumDurationInMillis: 10 * 1000,
 }).withCallback({ prepareAsync: prepareIconRefreshAsync });
@@ -47,8 +49,18 @@ async function prepareIconRefreshAsync() {
   };
   const renewal = setInterval(() => void renewLockAsync(), lockRenewalIntervalMs);
   renewal.unref();
+  const publishStatusAsync = async (status: "running" | "success" | "error") => {
+    await publishLockOwnedStatusAsync(jobName, lock, token, status).catch((cause: unknown) => {
+      logger.warn(new ErrorWithMetadata("Unable to publish the icon updater status", { status }, { cause }));
+    });
+  };
   return {
     runAsync: () => refreshIconsAsync(renewLockAsync),
+    status: {
+      onStartAsync: () => publishStatusAsync("running"),
+      onSuccessAsync: () => publishStatusAsync("success"),
+      onErrorAsync: () => publishStatusAsync("error"),
+    },
     cleanupAsync: async () => {
       clearInterval(renewal);
       await lock.releaseAsync(token).catch((cause: unknown) => {

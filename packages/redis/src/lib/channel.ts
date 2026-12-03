@@ -33,14 +33,18 @@ const selectRedisClient = (options: RedisChannelOptions) => {
   return getSetClient;
 };
 
+const getSubPubChannelNames = (name: string) => ({
+  lastChannelName: `pubSub:last:${name}`,
+  channelName: `pubSub:${name}`,
+});
+
 /**
  * Creates a new pub/sub channel.
  * @param name name of the channel
  * @returns pub/sub channel object
  */
 export const createSubPubChannel = <TData>(name: string, { persist }: { persist: boolean } = { persist: true }) => {
-  const lastChannelName = `pubSub:last:${name}`;
-  const channelName = `pubSub:${name}`;
+  const { lastChannelName, channelName } = getSubPubChannelNames(name);
   return {
     /**
      * Subscribes to the channel and calls the callback with the last data saved - when present.
@@ -253,6 +257,27 @@ export const createLockChannel = (name: string, options: RedisChannelOptions = {
         targetName,
         token,
         superjson.stringify(data),
+      );
+      return result === 1;
+    },
+    publishPersistentIfOwnedAsync: async <TData>(
+      token: string,
+      targetName: string,
+      update: (previous: TData | null) => TData,
+    ) => {
+      if (!selectedClient) return false;
+      const { lastChannelName, channelName } = getSubPubChannelNames(targetName);
+      const client = await requireReadyRedisConnectionAsync(selectedClient);
+      const previous = await client.get(lastChannelName);
+      const serialized = superjson.stringify(update(previous ? superjson.parse<TData>(previous) : null));
+      const result = await client.eval(
+        "if redis.call('get', KEYS[1]) ~= ARGV[1] then return 0 end redis.call('set', KEYS[2], ARGV[2]) redis.call('publish', ARGV[3], ARGV[2]) return 1",
+        2,
+        name,
+        lastChannelName,
+        token,
+        serialized,
+        channelName,
       );
       return result === 1;
     },
