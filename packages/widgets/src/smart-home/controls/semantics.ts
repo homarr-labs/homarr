@@ -589,6 +589,7 @@ export const getPrimaryAction = (entity: HaEntity): HaAction | null => {
     case "lock":
       return entity.state === "locked" ? { type: "unlock" } : { type: "lock" };
     case "media_player":
+      if (entity.state === "off") return null;
       if (supportsSmartHomeAction(entity, { type: "mediaPlayPause" })) return { type: "mediaPlayPause" };
       return null;
     case "scene":

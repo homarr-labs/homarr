@@ -3879,6 +3879,15 @@
         "empty": "No blocks yet",
         "add": "Add block",
         "close": "Close block editor"
+      },
+      "media": {
+        "controls": "{name} controls",
+        "turnOn": "Turn on {name}",
+        "turnOff": "Turn off {name}",
+        "mute": "Mute {name}",
+        "unmute": "Unmute {name}",
+        "input": "{name} input",
+        "inputPlaceholder": "Input"
       }
     },
     "smartHome-executeAutomation": {

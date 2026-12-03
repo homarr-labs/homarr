@@ -6,6 +6,7 @@ import { useI18n } from "@homarr/translation/client";
 
 import { getDeviceBattery, getDeviceEntityLabel, isDeviceOffline, isLowBattery } from "../device-groups";
 import type { DevicePanelItem } from "../device-groups";
+import { MediaActions } from "../media-actions";
 import { formatEntityState, formatRelativeTime } from "../semantics";
 import { useSmartHomeAreas, useSmartHomeInteractionBlock } from "../store";
 import { isSensorLike } from "../technical/meta";
@@ -91,6 +92,7 @@ export function DeviceDetail({ device, opened, onClose }: DeviceDetailProps) {
                     className={classes.deviceDetailCell}
                     data-main={entity === device.primary}
                     data-code={entityNeedsCode(entity)}
+                    data-domain={entity.domain}
                   >
                     {/* Locks and alarms that need a code ask for it here, as their own details do; closing the
                         dialog clears it. */}
@@ -106,6 +108,7 @@ export function DeviceDetail({ device, opened, onClose }: DeviceDetailProps) {
                         )}
                       </Measured>
                     </CodePrompt>
+                    {entity.domain === "media_player" && <MediaActions entity={asShown(entity, device)} />}
                   </div>
                 ))}
               </div>

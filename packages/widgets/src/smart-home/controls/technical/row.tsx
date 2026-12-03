@@ -47,6 +47,7 @@ import { Spark } from "./spark";
 import classes from "./styles.module.css";
 import type { EntityRun } from "./use-run";
 import { useEntityRun } from "./use-run";
+import { MediaDetailsTrigger } from "../media-actions";
 
 interface ControlProps {
   entity: HaEntity;
@@ -150,6 +151,7 @@ export function RowControl({ entity, run, level }: ControlProps) {
       return (
         <div className={classes.cluster}>
           {level === 2 &&
+            entity.state !== "off" &&
             attributes.volume !== undefined &&
             supportsSmartHomeAction(entity, { type: "setVolume", value: attributes.volume }) && (
               <InlineSlider
@@ -161,6 +163,7 @@ export function RowControl({ entity, run, level }: ControlProps) {
               />
             )}
           <MediaTransport entity={entity} run={run} level={level} />
+          {openDetails && <MediaDetailsTrigger name={entity.name} onOpen={openDetails} />}
         </div>
       );
     case "lock": {

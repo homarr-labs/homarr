@@ -92,6 +92,10 @@
   max-height: 256px;
 }
 
+.detailStage[data-domain="media_player"] {
+  max-height: none;
+}
+
 @container (min-width: 44rem) {
   .detailLayout {
     grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -2475,8 +2479,14 @@ button.deviceRowMain:hover {
   grid-row: span 3;
 }
 
-.deviceDetailCell[data-code="true"] > .measured {
+.deviceDetailCell[data-domain="media_player"] {
+  display: flex;
+  flex-direction: column;
+}
+
+.deviceDetailCell:is([data-code="true"], [data-domain="media_player"]) > .measured {
   flex: 1;
+  min-height: 0;
 }
 
 .deviceDetailReadings {

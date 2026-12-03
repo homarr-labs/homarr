@@ -2,7 +2,7 @@
 
 import { useCallback, useContext, useEffect, useMemo, useRef, useState } from "react";
 import type { ReactNode, SyntheticEvent } from "react";
-import { ActionIcon, Box, Group, Modal, Popover, Slider, Text } from "@mantine/core";
+import { ActionIcon, Box, Group, Modal, Popover, ScrollArea, Slider, Text } from "@mantine/core";
 import { useInterval } from "@mantine/hooks";
 import {
   IconAirConditioning,
@@ -65,6 +65,7 @@ import {
 } from "../semantics";
 import { useCameraLive } from "../camera-live";
 import { useSmartHomeIntegrationId } from "../live";
+import { MEDIA_DETAILS_BUTTON_SIZE, MediaActions, MediaDetailsTrigger } from "../media-actions";
 import { SmartHomeInteractionProvider, useSmartHomeEntity, useSmartHomeInteractionBlock } from "../store";
 import type { HaAction, HaDomain, HaEntity } from "../types";
 import { Dial, HoldButton, KeyButton, PillSlider, RoundButton } from "./controls";
@@ -92,6 +93,7 @@ import {
   TileEntityContext,
   useCodeGate,
   useDeviceControlDisabled,
+  useEntityDetailOpener,
   useLoadableImage,
   useRunner,
   useShowsPart,
@@ -891,6 +893,8 @@ function MediaControl({ entity, width, height }: ControlProps) {
   const tMedia = useI18n("widget.smartHome-controls.device.media");
   const theme = useEntityTheme(entity);
   const { run, pending } = useRunner(entity);
+  const openDetails = useEntityDetailOpener(entity.id);
+  const detailsTrigger = openDetails && <MediaDetailsTrigger name={entity.name} onOpen={openDetails} />;
   const tier = getTier(width, height);
   const attributes = entity.attributes;
   const artwork = useLoadableImage(attributes.artworkUrl);
@@ -898,6 +902,7 @@ function MediaControl({ entity, width, height }: ControlProps) {
   const idle = !(playing || entity.state === "paused");
   const volume = Math.round((attributes.volume ?? 0) * 100);
   const duration = attributes.mediaDuration ?? 0;
+  const transportDisabled = theme.unavailable || entity.state === "off";
   const canPlayPause = supportsSmartHomeAction(entity, { type: "mediaPlayPause" });
   // Parts the layout element switched off are treated like ones the player does not have.
   const showsCover = useShowsPart("cover");
@@ -940,7 +945,7 @@ function MediaControl({ entity, width, height }: ControlProps) {
         entity={entity}
         volume={volume}
         onCover={onCover}
-        disabled={theme.unavailable}
+        disabled={transportDisabled}
         onCommit={(value) => void run({ type: "setVolume", value: value / 100 })}
       />
     ) : null;
@@ -953,7 +958,9 @@ function MediaControl({ entity, width, height }: ControlProps) {
     const miniMain = transportButtons.compact.main;
     // The button row with its room around it.
     const miniRow = miniMain + MINI_TRANSPORT_PAD * 2;
-    const miniRowWidth = miniWidth - MINI_TRANSPORT_PAD * 2;
+    const miniRowWidth =
+      miniWidth - MINI_TRANSPORT_PAD * 2 - (openDetails ? MEDIA_DETAILS_BUTTON_SIZE + WIDE_BUTTON_GAP : 0);
+    const miniPlay = !openDetails || miniRowWidth >= miniMain;
     // Only the skip buttons the player supports need room: play and one skip fit where two would not.
     const miniSkips = Number(canPrevious) + Number(canNext);
     const miniSide =
@@ -1003,31 +1010,34 @@ function MediaControl({ entity, width, height }: ControlProps) {
               <RoundButton
                 size={miniSide}
                 label={tMedia("previous", { name: entity.name })}
-                disabled={theme.unavailable}
+                disabled={transportDisabled}
                 onClick={() => void run({ type: "mediaPrevious" })}
               >
                 <IconPlayerSkipBack size={skipIcon} fill="currentColor" />
               </RoundButton>
             ) : null}
-            <RoundButton
-              size="lg"
-              label={tMedia(playing ? "pause" : "play", { name: entity.name })}
-              pending={pending}
-              disabled={theme.unavailable || !canPlayPause}
-              onClick={toggle}
-            >
-              {playGlyph}
-            </RoundButton>
+            {miniPlay && (
+              <RoundButton
+                size="lg"
+                label={tMedia(playing ? "pause" : "play", { name: entity.name })}
+                pending={pending}
+                disabled={transportDisabled || !canPlayPause}
+                onClick={toggle}
+              >
+                {playGlyph}
+              </RoundButton>
+            )}
             {canNext && miniSide ? (
               <RoundButton
                 size={miniSide}
                 label={tMedia("next", { name: entity.name })}
-                disabled={theme.unavailable}
+                disabled={transportDisabled}
                 onClick={() => void run({ type: "mediaNext" })}
               >
                 <IconPlayerSkipForward size={skipIcon} fill="currentColor" />
               </RoundButton>
             ) : null}
+            {detailsTrigger}
           </div>
         </div>
       </Tile>
@@ -1037,17 +1047,18 @@ function MediaControl({ entity, width, height }: ControlProps) {
   if (tier === "wide") {
     // One width budget for the row: the title keeps room to be read. What does not fit goes in this order: the
     // volume moves onto the cover (or goes when there is none), then "previous", then "next", then the cover.
-    const rowWidth = width - TILE_PADDING * 2;
+    const availableRowWidth = width - TILE_PADDING * 2;
     const artSize = Math.min(height - 24, 56);
     let withArt = showsCover;
     let withPrevious = canPrevious;
     let withNext = canNext;
     let volumePlace: "row" | "cover" | null = canSetVolume && attributes.volume !== undefined ? "row" : null;
     const titleRoom = () =>
-      rowWidth -
+      availableRowWidth -
       (withArt ? artSize + WIDE_ROW_GAP : 0) -
       WIDE_ROW_GAP -
       WIDE_PLAY_SIZE -
+      (openDetails ? MEDIA_DETAILS_BUTTON_SIZE + WIDE_BUTTON_GAP : 0) -
       (Number(withPrevious) + Number(withNext)) * (transportButtons.compact.side + WIDE_BUTTON_GAP) -
       (volumePlace === "row" ? WIDE_VOLUME_SIZE + WIDE_BUTTON_GAP : 0);
     if (titleRoom() < WIDE_TITLE_MIN && volumePlace === "row") volumePlace = withArt ? "cover" : null;
@@ -1089,7 +1100,7 @@ function MediaControl({ entity, width, height }: ControlProps) {
               <RoundButton
                 size="sm"
                 label={tMedia("previous", { name: entity.name })}
-                disabled={theme.unavailable}
+                disabled={transportDisabled}
                 onClick={() => void run({ type: "mediaPrevious" })}
               >
                 <IconPlayerSkipBack size={17} fill="currentColor" />
@@ -1099,7 +1110,7 @@ function MediaControl({ entity, width, height }: ControlProps) {
               size="lg"
               label={tMedia(playing ? "pause" : "play", { name: entity.name })}
               pending={pending}
-              disabled={theme.unavailable || !canPlayPause}
+              disabled={transportDisabled || !canPlayPause}
               onClick={toggle}
             >
               {playGlyph}
@@ -1108,13 +1119,14 @@ function MediaControl({ entity, width, height }: ControlProps) {
               <RoundButton
                 size="sm"
                 label={tMedia("next", { name: entity.name })}
-                disabled={theme.unavailable}
+                disabled={transportDisabled}
                 onClick={() => void run({ type: "mediaNext" })}
               >
                 <IconPlayerSkipForward size={17} fill="currentColor" />
               </RoundButton>
             ) : null}
             {volumePlace === "row" ? volumeButton(false) : null}
+            {detailsTrigger}
           </div>
         </div>
       </Tile>
@@ -1196,6 +1208,7 @@ function MediaControl({ entity, width, height }: ControlProps) {
             <span className={classes.state}>{subtitle}</span>
           </div>
           {volumeOnCover ? null : volumeButton(false)}
+          {detailsTrigger}
         </div>
         {showProgress && <MediaProgress entity={entity} />}
         <div className={classes.transportBig} style={{ gap: transportGap }}>
@@ -1203,7 +1216,7 @@ function MediaControl({ entity, width, height }: ControlProps) {
             <RoundButton
               size={sideSize}
               label={tMedia("previous", { name: entity.name })}
-              disabled={theme.unavailable}
+              disabled={transportDisabled}
               onClick={() => void run({ type: "mediaPrevious" })}
             >
               <IconPlayerSkipBack size={skipIconSize} fill="currentColor" />
@@ -1213,7 +1226,7 @@ function MediaControl({ entity, width, height }: ControlProps) {
             size={roomyTransport ? "xl" : "lg"}
             label={tMedia(playing ? "pause" : "play", { name: entity.name })}
             pending={pending}
-            disabled={theme.unavailable || !canPlayPause}
+            disabled={transportDisabled || !canPlayPause}
             onClick={toggle}
           >
             {playGlyph}
@@ -1222,7 +1235,7 @@ function MediaControl({ entity, width, height }: ControlProps) {
             <RoundButton
               size={sideSize}
               label={tMedia("next", { name: entity.name })}
-              disabled={theme.unavailable}
+              disabled={transportDisabled}
               onClick={() => void run({ type: "mediaNext" })}
             >
               <IconPlayerSkipForward size={skipIconSize} fill="currentColor" />
@@ -2026,7 +2039,7 @@ const detailHeights: Partial<Record<HaDomain, number>> = {
   camera: 260,
   climate: 280,
   light: 240,
-  media_player: 280,
+  media_player: 320,
   sensor: 160,
   weather: 220,
 };
@@ -2063,6 +2076,7 @@ export function EntityDetail({ entityId, onClose, onOpen }: EntityDetailProps) {
       closeButtonProps={{ "aria-label": t("common.action.close"), size: 44 }}
       centered
       size="60rem"
+      scrollAreaComponent={entity?.domain === "media_player" ? ScrollArea.Autosize : undefined}
       xOffset="max(12px, env(safe-area-inset-left), env(safe-area-inset-right))"
       yOffset="max(12px, env(safe-area-inset-top), env(safe-area-inset-bottom))"
       classNames={{ content: classes.detailModal, title: classes.detailModalTitle }}
@@ -2074,11 +2088,16 @@ export function EntityDetail({ entityId, onClose, onOpen }: EntityDetailProps) {
             <div className={classes.detailLayout}>
               <div className={classes.detailControls}>
                 <CodePrompt key={`${entity.id}:${codeSession}`} entity={entity}>
-                  <div className={classes.detailStage} style={{ height: detailHeights[entity.domain] ?? 180 }}>
+                  <div
+                    className={classes.detailStage}
+                    data-domain={entity.domain}
+                    style={{ height: detailHeights[entity.domain] ?? 180 }}
+                  >
                     <Measured>
                       {(w, h) => <EntityControl entity={entity} width={w} height={h} details={false} />}
                     </Measured>
                   </div>
+                  {entity.domain === "media_player" && <MediaActions entity={entity} />}
                 </CodePrompt>
               </div>
               <div className={classes.detailInformation}>

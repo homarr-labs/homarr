@@ -88,6 +88,7 @@ export interface HaAttributes {
   mediaArtist?: string;
   mediaAlbum?: string;
   mediaSource?: string;
+  sources?: string[];
   artworkUrl?: string;
   volume?: number;
   isMuted?: boolean;
@@ -178,6 +179,8 @@ export type HaAction =
   | { type: "mediaNext" }
   | { type: "mediaPrevious" }
   | { type: "setVolume"; value: number }
+  | { type: "setMuted"; value: boolean }
+  | { type: "selectSource"; value: string }
   | { type: "trigger" }
   | { type: "selectOption"; value: string }
   | { type: "setValue"; value: number }
