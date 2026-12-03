@@ -6048,8 +6048,8 @@
         }
       },
       "status": {
-        "up": "Total envoyé",
-        "down": "Vitesse de téléchargement",
+        "up": "En ligne",
+        "down": "Hors ligne",
         "pending": "En attente",
         "maintenance": "",
         "stale": "",
