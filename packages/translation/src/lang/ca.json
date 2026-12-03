@@ -2389,6 +2389,14 @@
       "text": "És possible que alguns navegadors bloquegin l'obertura massiva de pestanyes per motius de seguretat. Homarr no ha pogut obrir totes les finestres perquè el navegador ha bloquejat aquesta acció. Permeteu «Obrir finestres emergents» i torneu-ho a provar."
     },
     "container": {
+      "tabs": {
+        "label": "",
+        "add": "",
+        "addTo": "",
+        "rename": "",
+        "remove": "",
+        "name": ""
+      },
       "untitled": "Contenidor sense títol",
       "action": {
         "create": "Contenidor nou",
@@ -2496,7 +2504,8 @@
         },
         "error": {
           "title": "No s'ha pogut afegir l'element",
-          "message": "No s'ha pogut afegir l'element a aquest tauler"
+          "message": "No s'ha pogut afegir l'element a aquest tauler",
+          "noSpace": ""
         }
       }
     },
@@ -2516,6 +2525,7 @@
       "moveTo": "Mou els elements seleccionats",
       "clear": "Esborra la selecció",
       "clearShortcut": "Esborra la selecció (Escapada)",
+      "keyboardToggle": "",
       "saveErrorTitle": "No s'han pogut actualitzar els elements",
       "saveErrorMessage": "No s'han pogut desar els canvis. S'ha actualitzat el tauler.",
       "moveUnavailableTitle": "No s'han pogut moure els elements seleccionats",

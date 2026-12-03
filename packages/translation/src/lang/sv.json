@@ -2389,6 +2389,14 @@
       "text": "Vissa webbläsare kan blockera bulk-öppning av flikar av säkerhetsskäl. Homarr kunde inte öppna alla fönster, eftersom din webbläsare blockerade denna åtgärd. Vänligen tillåta \"Öppna popup-fönster\" och försök igen."
     },
     "container": {
+      "tabs": {
+        "label": "",
+        "add": "",
+        "addTo": "",
+        "rename": "",
+        "remove": "",
+        "name": ""
+      },
       "untitled": "Namnlös behållare",
       "action": {
         "create": "Ny behållare",
@@ -2496,7 +2504,8 @@
         },
         "error": {
           "title": "Kunde inte lägga till objekt",
-          "message": "Objektet kunde inte läggas till i denna tavla"
+          "message": "Objektet kunde inte läggas till i denna tavla",
+          "noSpace": ""
         }
       }
     },
@@ -2516,6 +2525,7 @@
       "moveTo": "Flytta valda objekt",
       "clear": "Rensa markering",
       "clearShortcut": "Rensa markering (Escape)",
+      "keyboardToggle": "",
       "saveErrorTitle": "Det gick inte att uppdatera objekt",
       "saveErrorMessage": "Ändringarna kunde inte sparas. Tavlan har uppdaterats.",
       "moveUnavailableTitle": "Kunde inte flytta valda objekt",

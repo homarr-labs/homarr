@@ -2389,6 +2389,14 @@
       "text": "Jotkin selaimet voivat turvallisuussyistä estää välilehtien massa-avaamisen. Homarr ei voinut avata kaikkia ikkunoita, koska selaimesi esti toimenpiteen. Salli ponnahdusikkunoiden avaaminen ja yritä uudelleen."
     },
     "container": {
+      "tabs": {
+        "label": "",
+        "add": "",
+        "addTo": "",
+        "rename": "",
+        "remove": "",
+        "name": ""
+      },
       "untitled": "Nimetön kontti",
       "action": {
         "create": "Uusi säiliö",
@@ -2496,7 +2504,8 @@
         },
         "error": {
           "title": "Kohdetta ei voi lisätä",
-          "message": "Kohdetta ei voitu lisätä tälle pöydälle"
+          "message": "Kohdetta ei voitu lisätä tälle pöydälle",
+          "noSpace": ""
         }
       }
     },
@@ -2516,6 +2525,7 @@
       "moveTo": "Siirrä valitut kohteet",
       "clear": "Tyhjennä valinta",
       "clearShortcut": "Tyhjennä valinta (kuva)",
+      "keyboardToggle": "",
       "saveErrorTitle": "Kohdetta ei voi päivittää",
       "saveErrorMessage": "Muutoksia ei voitu tallentaa. Lauta päivitettiin.",
       "moveUnavailableTitle": "Valittuja kohteita ei voi siirtää",

@@ -2389,6 +2389,14 @@
       "text": "Einige Browser können aus Sicherheitsgründen das gleichzeitige Öffnen von mehreren Tabs blockieren. Homarr konnte nicht alle Fenster öffnen, weil Ihr Browser diese Aktion blockiert hat. Bitte erlauben Sie \"Pop-up Fenster öffnen\" und versuchen Sie es erneut."
     },
     "container": {
+      "tabs": {
+        "label": "",
+        "add": "",
+        "addTo": "",
+        "rename": "",
+        "remove": "",
+        "name": ""
+      },
       "untitled": "Unbenannter Container",
       "action": {
         "create": "Neuer Container",
@@ -2496,7 +2504,8 @@
         },
         "error": {
           "title": "Kann Element nicht hinzufügen",
-          "message": "Der Artikel konnte diesem Board nicht hinzugefügt werden"
+          "message": "Der Artikel konnte diesem Board nicht hinzugefügt werden",
+          "noSpace": ""
         }
       }
     },
@@ -2516,6 +2525,7 @@
       "moveTo": "Ausgewählte Elemente verschieben",
       "clear": "Auswahl löschen",
       "clearShortcut": "Auswahl löschen (Escape)",
+      "keyboardToggle": "",
       "saveErrorTitle": "Artikel konnten nicht aktualisiert werden",
       "saveErrorMessage": "Die Änderungen konnten nicht gespeichert werden. Das Board wurde aktualisiert.",
       "moveUnavailableTitle": "Ausgewählte Elemente können nicht verschoben werden",

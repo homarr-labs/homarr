@@ -2389,6 +2389,14 @@
       "text": "Egyes böngészők biztonsági okokból letilthatják több lap egyidejű megnyitását. A Homarr nem tudta megnyitni az összes lapot, mert a böngésződ letiltotta a műveletet. Engedélyezd az előugró ablakokat, majd próbáld újra."
     },
     "container": {
+      "tabs": {
+        "label": "",
+        "add": "",
+        "addTo": "",
+        "rename": "",
+        "remove": "",
+        "name": ""
+      },
       "untitled": "Névtelen tároló",
       "action": {
         "create": "Új tároló",
@@ -2496,7 +2504,8 @@
         },
         "error": {
           "title": "Nem sikerült hozzáadni az elemet",
-          "message": "Az elemet nem sikerült hozzáadni ehhez a táblához"
+          "message": "Az elemet nem sikerült hozzáadni ehhez a táblához",
+          "noSpace": ""
         }
       }
     },
@@ -2516,6 +2525,7 @@
       "moveTo": "Kiválasztott elemek áthelyezése",
       "clear": "Kijelölés törlése",
       "clearShortcut": "Kijelölés törlése (Escape)",
+      "keyboardToggle": "",
       "saveErrorTitle": "Nem sikerült frissíteni az elemeket",
       "saveErrorMessage": "A módosításokat nem sikerült menteni. A tábla frissítve lett.",
       "moveUnavailableTitle": "Nem sikerült áthelyezni a kiválasztott elemeket",

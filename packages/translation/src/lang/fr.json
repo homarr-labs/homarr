@@ -2389,6 +2389,14 @@
       "text": "Certains navigateurs peuvent bloquer l'ouverture en masse d'onglets pour des raisons de sécurité. Homarr n'a pas pu ouvrir toutes les fenêtres, car votre navigateur a bloqué cette action. Veuillez autoriser \"Ouvrir les fenêtres pop-ups\" et réessayer."
     },
     "container": {
+      "tabs": {
+        "label": "",
+        "add": "",
+        "addTo": "",
+        "rename": "",
+        "remove": "",
+        "name": ""
+      },
       "untitled": "Conteneur sans titre",
       "action": {
         "create": "Nouveau conteneur",
@@ -2496,7 +2504,8 @@
         },
         "error": {
           "title": "Impossible d'ajouter l'élément",
-          "message": "L'élément n'a pas pu être ajouté à ce tableau"
+          "message": "L'élément n'a pas pu être ajouté à ce tableau",
+          "noSpace": ""
         }
       }
     },
@@ -2516,6 +2525,7 @@
       "moveTo": "Déplacer les éléments sélectionnés",
       "clear": "Effacer la sélection",
       "clearShortcut": "Effacer la sélection (paysage)",
+      "keyboardToggle": "",
       "saveErrorTitle": "Impossible de mettre à jour les éléments",
       "saveErrorMessage": "Les modifications n'ont pas pu être enregistrées. Le tableau a été actualisé.",
       "moveUnavailableTitle": "Impossible de déplacer les éléments sélectionnés",

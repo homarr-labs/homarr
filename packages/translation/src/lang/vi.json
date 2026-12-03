@@ -2389,6 +2389,14 @@
       "text": "Một số trình duyệt có thể chặn việc mở hàng loạt thẻ vì lý do bảo mật. Homarr không thể mở tất cả cửa sổ vì trình duyệt đã chặn thao tác này. Vui lòng cho phép \"Mở cửa sổ bật lên\" rồi thử lại."
     },
     "container": {
+      "tabs": {
+        "label": "",
+        "add": "",
+        "addTo": "",
+        "rename": "",
+        "remove": "",
+        "name": ""
+      },
       "untitled": "Vùng chứa chưa có tiêu đề",
       "action": {
         "create": "Vùng chứa mới",
@@ -2496,7 +2504,8 @@
         },
         "error": {
           "title": "Không thể thêm mục",
-          "message": "Không thể thêm mục vào bảng này"
+          "message": "Không thể thêm mục vào bảng này",
+          "noSpace": ""
         }
       }
     },
@@ -2516,6 +2525,7 @@
       "moveTo": "Di chuyển các mục đã chọn",
       "clear": "Xóa lựa chọn",
       "clearShortcut": "Xóa lựa chọn (Escape)",
+      "keyboardToggle": "",
       "saveErrorTitle": "Không thể cập nhật các mục",
       "saveErrorMessage": "Không thể lưu thay đổi. Bảng đã được làm mới.",
       "moveUnavailableTitle": "Không thể di chuyển các mục đã chọn",

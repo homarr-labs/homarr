@@ -2389,6 +2389,14 @@
       "text": "Sommige browsers blokkeren om veiligheidsredenen het bulk openen van tabbladen. Homarr kon niet alle vensters openen, omdat je browser deze actie blokkeerde. Sta \"Pop-upvensters openen\" toe en probeer het opnieuw."
     },
     "container": {
+      "tabs": {
+        "label": "",
+        "add": "",
+        "addTo": "",
+        "rename": "",
+        "remove": "",
+        "name": ""
+      },
       "untitled": "Naamloze container",
       "action": {
         "create": "Nieuwe container",
@@ -2496,7 +2504,8 @@
         },
         "error": {
           "title": "Kan item niet toevoegen",
-          "message": "Het item kon niet aan dit bord worden toegevoegd"
+          "message": "Het item kon niet aan dit bord worden toegevoegd",
+          "noSpace": ""
         }
       }
     },
@@ -2516,6 +2525,7 @@
       "moveTo": "Geselecteerde items verplaatsen",
       "clear": "Selectie wissen",
       "clearShortcut": "Selectie wissen (Escape)",
+      "keyboardToggle": "",
       "saveErrorTitle": "Kan items niet bijwerken",
       "saveErrorMessage": "De wijzigingen konden niet worden opgeslagen. Het bord is vernieuwd.",
       "moveUnavailableTitle": "Kan geselecteerde items niet verplaatsen",
