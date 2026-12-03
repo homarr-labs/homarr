@@ -1,10 +1,9 @@
 import type { Metadata } from "next";
-import { Suspense } from "react";
 import type { JSX } from "react";
 import { notFound, redirect } from "next/navigation";
 import { TRPCError } from "@trpc/server";
 
-import { defaultShouldDehydrateQuery, dehydrate, HydrationBoundary } from "@tanstack/react-query";
+import { defaultShouldDehydrateQuery, dehydrate } from "@tanstack/react-query";
 import { getRscServerSettingsAsync } from "@homarr/api/server-settings-server";
 import { getQueryClient } from "@homarr/api/server";
 import { IntegrationProvider } from "@homarr/auth/client";
@@ -17,6 +16,7 @@ import { isNullOrWhitespace } from "@homarr/common";
 import type { WidgetKind } from "@homarr/definitions";
 import { prepareIntegrationResponseCacheAsync } from "@homarr/redis";
 import { getI18n } from "@homarr/translation/server";
+import { BoardQueryHydrationBoundary } from "@homarr/widgets/board-query-hydration";
 import { prefetchForKind } from "@homarr/widgets/prefetch";
 import { prefetchInitialWidgetData } from "@homarr/widgets/server-prefetch";
 
@@ -39,16 +39,6 @@ interface Props<TParams extends Params> {
   getInitialBoardAsync: (params: TParams) => Promise<Board>;
   notFoundComponent?: () => Promise<JSX.Element>;
 }
-
-const BoardWithIntegrations = async ({
-  integrationsPromise,
-}: {
-  integrationsPromise: ReturnType<typeof getIntegrationsWithPermissionsAsync>;
-}) => (
-  <IntegrationProvider integrations={await integrationsPromise}>
-    <ClientBoard />
-  </IntegrationProvider>
-);
 
 export const createBoardContentPage = <TParams extends Record<string, unknown>>({
   getInitialBoardAsync: getInitialBoard,
@@ -162,7 +152,7 @@ export const createBoardContentPage = <TParams extends Record<string, unknown>>(
       return (
         <>
           <WidgetResourcePreload />
-          <HydrationBoundary
+          <BoardQueryHydrationBoundary
             state={dehydrate(queryClient, {
               shouldDehydrateQuery: (query) =>
                 defaultShouldDehydrateQuery(query) ||
@@ -172,10 +162,10 @@ export const createBoardContentPage = <TParams extends Record<string, unknown>>(
             {restoredRefreshes.length > 0 && (
               <CachedWidgetRefresh queryHashes={restoredRefreshes.map(({ queryHash }) => queryHash)} />
             )}
-            <Suspense fallback={null}>
-              <BoardWithIntegrations integrationsPromise={integrationsPromise} />
-            </Suspense>
-          </HydrationBoundary>
+            <IntegrationProvider integrations={integrations}>
+              <ClientBoard />
+            </IntegrationProvider>
+          </BoardQueryHydrationBoundary>
         </>
       );
     },
