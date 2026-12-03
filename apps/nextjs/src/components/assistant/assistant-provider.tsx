@@ -207,9 +207,9 @@ const AssistantPreferencesProvider = ({ children, active }: PropsWithChildren<{ 
           }),
     };
   }, []);
-  const getRequestHeaders = useCallbackRef(async (): Promise<Record<string, string>> => {
+  const getRequestHeaders = useCallbackRef(async (signal?: AbortSignal): Promise<Record<string, string>> => {
     if (data?.provider !== "homarr") return {};
-    const token = await workshopClient.getFreshAuthToken();
+    const token = await workshopClient.getFreshAuthToken(signal);
     if (!token) throw new Error(t("providerQuota.signInRequired"));
     return { [assistantHomarrProviderTokenHeader]: token };
   });
@@ -306,10 +306,11 @@ const AssistantPreferencesProvider = ({ children, active }: PropsWithChildren<{ 
     [],
   );
 
+  const providerUserId = providerUser?.id;
   useEffect(() => {
-    if (!active || !providerAuthReady || data?.provider !== "homarr" || !providerUser) return;
+    if (!active || !providerAuthReady || data?.provider !== "homarr" || !providerUserId) return;
     void refreshQuota();
-  }, [active, data?.provider, providerAuthReady, providerUser, refreshQuota]);
+  }, [active, data?.provider, providerAuthReady, providerUserId, refreshQuota]);
 
   useEffect(() => {
     if (!active || data?.provider !== "homarr" || !providerUser || !quota) return;
@@ -545,7 +546,8 @@ const AssistantThreadRuntime = () => {
         body: getRequestBody,
         fetch: async (input, init) => {
           const headers = new Headers(init?.headers);
-          for (const [name, value] of Object.entries(await getRequestHeaders())) headers.set(name, value);
+          for (const [name, value] of Object.entries(await getRequestHeaders(init?.signal ?? undefined)))
+            headers.set(name, value);
           return globalThis.fetch(input, { ...init, headers, body: prepareAssistantRequestBody(init?.body) });
         },
       }),

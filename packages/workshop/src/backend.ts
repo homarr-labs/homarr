@@ -1,5 +1,5 @@
 import PocketBase, { ClientResponseError, isTokenExpired } from "pocketbase";
-import type { RecordService } from "pocketbase";
+import type { RecordAuthResponse, RecordService } from "pocketbase";
 import {
   keepPreviousData,
   mutationOptions,
@@ -315,24 +315,47 @@ export class WorkshopBackend {
     const pendingRefresh = this.pendingAuthRefreshes.get(token);
     if (pendingRefresh) return pendingRefresh;
 
+    const isCurrentSession = () => this.pocketBase.authStore.token === token;
     const refresh = (async () => {
       try {
-        await this.pocketBase.collection("users").authRefresh();
-        return this.currentUser;
+        const auth = await this.pocketBase.send<RecordAuthResponse>("/api/collections/users/auth-refresh", {
+          method: "POST",
+          headers: { Authorization: token },
+          signal: requestSignal(),
+          requestKey: null,
+        });
+        if (isCurrentSession()) this.pocketBase.authStore.save(auth.token, auth.record);
       } catch (error) {
-        if (error instanceof ClientResponseError && (error.status === 401 || error.status === 403)) {
+        if (
+          isCurrentSession() &&
+          error instanceof ClientResponseError &&
+          (error.status === 401 || error.status === 403)
+        ) {
           this.pocketBase.authStore.clear();
           return null;
         }
-        return this.currentUser;
       }
+      if (isCurrentSession() && !this.pocketBase.authStore.isValid) this.pocketBase.authStore.clear();
+      return this.currentUser;
     })().finally(() => this.pendingAuthRefreshes.delete(token));
     this.pendingAuthRefreshes.set(token, refresh);
     return refresh;
   }
 
-  public async getFreshAuthToken() {
-    if (isTokenExpired(this.pocketBase.authStore.token, authRefreshWindowSeconds)) await this.refreshAuth();
+  public async getFreshAuthToken(signal?: AbortSignal) {
+    if (isTokenExpired(this.pocketBase.authStore.token, authRefreshWindowSeconds)) {
+      const refresh = this.refreshAuth();
+      if (!signal) await refresh;
+      else {
+        signal.throwIfAborted();
+        await Promise.race([
+          refresh,
+          new Promise<never>((_, reject) =>
+            signal.addEventListener("abort", () => reject(signal.reason as Error), { once: true }),
+          ),
+        ]);
+      }
+    }
     return this.authToken;
   }
 
