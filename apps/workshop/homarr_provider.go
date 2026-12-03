@@ -493,6 +493,9 @@ func sanitizeProviderPayload(payload map[string]any, upstreamModelID string) err
 	providerPreferences := map[string]any{
 		"allow_fallbacks": false,
 	}
+	if strings.HasPrefix(upstreamModelID, "openai/") {
+		providerPreferences["only"] = []string{"openai"}
+	}
 	if upstreamModelID == terraOpenRouterModelID || upstreamModelID == solOpenRouterModelID {
 		delete(payload, "reasoning_effort")
 		delete(payload, "include_reasoning")
