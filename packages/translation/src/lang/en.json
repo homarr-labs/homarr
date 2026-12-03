@@ -6256,8 +6256,6 @@
       "card": {
         "memory": "MEM",
         "network": "NET",
-        "up": "UP",
-        "down": "DOWN",
         "memoryTooltip": "{used} / {available} ({percent}%)"
       }
     },
