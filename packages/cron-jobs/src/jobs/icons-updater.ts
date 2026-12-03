@@ -20,18 +20,19 @@ const lockRenewalIntervalMs = 30_000;
 export const iconsUpdaterJob = createCronJob("iconsUpdater", EVERY_WEEK, {
   runOnStart: true,
   expectedMaximumDurationInMillis: 10 * 1000,
-}).withCallback(async () => {
-  if (env.NO_EXTERNAL_CONNECTION) return;
+}).withCallback({ prepareAsync: prepareIconRefreshAsync });
+
+async function prepareIconRefreshAsync() {
+  if (env.NO_EXTERNAL_CONNECTION) return null;
 
   const token = await lock.acquireAsync(lockTtlSeconds).catch((cause: unknown) => {
     logger.warn(new ErrorWithMetadata("Unable to acquire the icon updater lock", {}, { cause }));
     return undefined;
   });
-  if (token === null) return;
+  if (token === null) return null;
 
   if (token === undefined) {
-    await refreshIconsAsync(async () => true);
-    return;
+    return { runAsync: () => refreshIconsAsync(async () => true) };
   }
 
   let lockLost = false;
@@ -46,15 +47,16 @@ export const iconsUpdaterJob = createCronJob("iconsUpdater", EVERY_WEEK, {
   };
   const renewal = setInterval(() => void renewLockAsync(), lockRenewalIntervalMs);
   renewal.unref();
-  try {
-    await refreshIconsAsync(renewLockAsync);
-  } finally {
-    clearInterval(renewal);
-    await lock.releaseAsync(token).catch((cause: unknown) => {
-      logger.warn(new ErrorWithMetadata("Unable to release the icon updater lock", {}, { cause }));
-    });
-  }
-});
+  return {
+    runAsync: () => refreshIconsAsync(renewLockAsync),
+    cleanupAsync: async () => {
+      clearInterval(renewal);
+      await lock.releaseAsync(token).catch((cause: unknown) => {
+        logger.warn(new ErrorWithMetadata("Unable to release the icon updater lock", {}, { cause }));
+      });
+    },
+  };
+}
 
 async function refreshIconsAsync(canWriteAsync: () => Promise<boolean>) {
   logger.info("Updating icon repository cache...");

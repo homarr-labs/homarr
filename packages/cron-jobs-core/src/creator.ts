@@ -24,6 +24,13 @@ interface CreateCronJobOptions {
   beforeStart?: () => MaybePromise<void>;
 }
 
+type CronJobCallback = () => MaybePromise<void>;
+
+interface CronJobExecution {
+  runAsync: CronJobCallback;
+  cleanupAsync?: CronJobCallback;
+}
+
 const createCallback = <TAllowedNames extends string, TName extends TAllowedNames>(
   name: TName,
   defaultCronExpression: string,
@@ -31,16 +38,20 @@ const createCallback = <TAllowedNames extends string, TName extends TAllowedName
   creatorOptions: CreateCronJobCreatorOptions<TAllowedNames>,
 ) => {
   const expectedMaximumDurationInMillis = options.expectedMaximumDurationInMillis ?? 2500;
-  return (callback: () => MaybePromise<void>) => {
+  return (callback: CronJobCallback | { prepareAsync: () => MaybePromise<CronJobExecution | null> }) => {
     const catchingCallbackAsync = async () => {
+      let execution: CronJobExecution | null | undefined;
       try {
+        execution = typeof callback === "function" ? { runAsync: callback } : await callback.prepareAsync();
+        if (!execution) return;
+
         creatorOptions.logger.logDebug("The callback of cron job started", {
           name,
         });
         const stopwatch = new Stopwatch();
         await creatorOptions.beforeCallback?.(name);
         const beforeCallbackTook = stopwatch.getElapsedInHumanWords();
-        await callback();
+        await execution.runAsync();
         const callbackTook = stopwatch.getElapsedInHumanWords();
         creatorOptions.logger.logDebug("The callback of cron job succeeded", {
           name,
@@ -67,7 +78,9 @@ const createCallback = <TAllowedNames extends string, TName extends TAllowedName
             { cause: error },
           ),
         );
-        await creatorOptions.onCallbackError?.(name, error);
+        if (execution) await creatorOptions.onCallbackError?.(name, error);
+      } finally {
+        await execution?.cleanupAsync?.();
       }
     };
 
