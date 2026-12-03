@@ -2389,6 +2389,14 @@
       "text": "Drošības apsvērumu dēļ dažas pārlūkprogrammas var bloķēt ciļņu masveida atvēršanu. Homarr neizdevās atvērt visus logus, jo pārlūkprogramma bloķēja šo darbību. Atļaujiet “Atvērt uznirstošos logus” un mēģiniet vēlreiz."
     },
     "container": {
+      "tabs": {
+        "label": "",
+        "add": "",
+        "addTo": "",
+        "rename": "",
+        "remove": "",
+        "name": ""
+      },
       "untitled": "Konteiners bez nosaukuma",
       "action": {
         "create": "Jauns konteiners",
@@ -2496,7 +2504,8 @@
         },
         "error": {
           "title": "Neizdevās pievienot vienumu",
-          "message": "Vienumu neizdevās pievienot šim panelim"
+          "message": "Vienumu neizdevās pievienot šim panelim",
+          "noSpace": ""
         }
       }
     },
@@ -2516,6 +2525,7 @@
       "moveTo": "Pārvietot atlasītos vienumus",
       "clear": "Notīrīt atlasi",
       "clearShortcut": "Notīrīt atlasi (Escape)",
+      "keyboardToggle": "",
       "saveErrorTitle": "Neizdevās atjaunināt vienumus",
       "saveErrorMessage": "Izmaiņas neizdevās saglabāt. Panelis tika atsvaidzināts.",
       "moveUnavailableTitle": "Neizdevās pārvietot atlasītos vienumus",

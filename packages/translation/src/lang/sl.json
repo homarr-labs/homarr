@@ -2389,6 +2389,14 @@
       "text": "Nekateri brskalniki lahko zaradi varnostnih razlogov blokirajo množično odpiranje zavihkov. Homarr ni mogel odpreti vseh oken, ker je brskalnik to dejanje blokiral. Dovolite »Odpri pojavna okna« in poskusite znova."
     },
     "container": {
+      "tabs": {
+        "label": "",
+        "add": "",
+        "addTo": "",
+        "rename": "",
+        "remove": "",
+        "name": ""
+      },
       "untitled": "Vsebnik brez naslova",
       "action": {
         "create": "Nov vsebnik",
@@ -2496,7 +2504,8 @@
         },
         "error": {
           "title": "Elementa ni bilo mogoče dodati",
-          "message": "Elementa ni bilo mogoče dodati na to nadzorno ploščo"
+          "message": "Elementa ni bilo mogoče dodati na to nadzorno ploščo",
+          "noSpace": ""
         }
       }
     },
@@ -2516,6 +2525,7 @@
       "moveTo": "Premakni izbrane elemente",
       "clear": "Počisti izbor",
       "clearShortcut": "Počisti izbor (Escape)",
+      "keyboardToggle": "",
       "saveErrorTitle": "Elementov ni bilo mogoče posodobiti",
       "saveErrorMessage": "Sprememb ni bilo mogoče shraniti. Nadzorna plošča je bila osvežena.",
       "moveUnavailableTitle": "Izbranih elementov ni bilo mogoče premakniti",

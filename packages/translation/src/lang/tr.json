@@ -2389,6 +2389,14 @@
       "text": "Bazı tarayıcılar güvenlik nedeniyle sekmelerin toplu olarak açılmasını engelleyebilir. Homarr tüm pencereleri açamadı, çünkü tarayıcınız bu eylemi engelledi. Lütfen \"Açılır pencereleri aç\"a izin verin ve tekrar deneyin."
     },
     "container": {
+      "tabs": {
+        "label": "",
+        "add": "",
+        "addTo": "",
+        "rename": "",
+        "remove": "",
+        "name": ""
+      },
       "untitled": "Başlıksız konteyner",
       "action": {
         "create": "Yeni konteyner",
@@ -2496,7 +2504,8 @@
         },
         "error": {
           "title": "Öğe eklenemiyor",
-          "message": "Öğe bu panele eklenemedi"
+          "message": "Öğe bu panele eklenemedi",
+          "noSpace": ""
         }
       }
     },
@@ -2516,6 +2525,7 @@
       "moveTo": "Seçilen öğeleri taşı",
       "clear": "Seçimi temizle",
       "clearShortcut": "Seçimi temizle (Escape)",
+      "keyboardToggle": "",
       "saveErrorTitle": "Öğeler güncellenemiyor",
       "saveErrorMessage": "Değişiklikler kaydedilemedi. Panel yenilendi.",
       "moveUnavailableTitle": "Seçilen öğeler taşınamıyor",

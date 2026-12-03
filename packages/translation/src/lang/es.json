@@ -2389,6 +2389,14 @@
       "text": "Algunos navegadores pueden bloquear la apertura masiva de nuevas pestañas por razones de seguridad. Homarr no pudo abrir todas las ventanas, porque tu navegador bloqueó esta acción. Por favor, permite \"Abrir ventanas emergentes\" y vuelve a intentarlo."
     },
     "container": {
+      "tabs": {
+        "label": "",
+        "add": "",
+        "addTo": "",
+        "rename": "",
+        "remove": "",
+        "name": ""
+      },
       "untitled": "Contenedor sin título",
       "action": {
         "create": "Nuevo contenedor",
@@ -2496,7 +2504,8 @@
         },
         "error": {
           "title": "No se puede agregar el artículo",
-          "message": "El elemento no pudo ser añadido a este tablero"
+          "message": "El elemento no pudo ser añadido a este tablero",
+          "noSpace": ""
         }
       }
     },
@@ -2516,6 +2525,7 @@
       "moveTo": "Mover elementos seleccionados",
       "clear": "Borrar selección",
       "clearShortcut": "Borrar selección (Escape)",
+      "keyboardToggle": "",
       "saveErrorTitle": "No se pueden actualizar los artículos",
       "saveErrorMessage": "No se han podido guardar los cambios. El tablero ha sido actualizado.",
       "moveUnavailableTitle": "No se puede mover los elementos seleccionados",

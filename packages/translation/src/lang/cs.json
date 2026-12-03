@@ -2389,6 +2389,14 @@
       "text": "Některé prohlížeče mohou z bezpečnostních důvodů blokovat hromadné otevírání panelů. Homarr nemohl otevřít všechna okna, protože váš prohlížeč tuto akci zablokoval. Povolte prosím možnost \"Otevřít vyskakovací okna\" a zkuste to znovu."
     },
     "container": {
+      "tabs": {
+        "label": "",
+        "add": "",
+        "addTo": "",
+        "rename": "",
+        "remove": "",
+        "name": ""
+      },
       "untitled": "Kontejner bez názvu",
       "action": {
         "create": "Nový kontejner",
@@ -2496,7 +2504,8 @@
         },
         "error": {
           "title": "Položku nelze přidat",
-          "message": "Položka nemohla být přidána do tohoto fóra"
+          "message": "Položka nemohla být přidána do tohoto fóra",
+          "noSpace": ""
         }
       }
     },
@@ -2516,6 +2525,7 @@
       "moveTo": "Přesunout vybrané položky",
       "clear": "Vymazat výběr",
       "clearShortcut": "Vymazat výběr (Escape)",
+      "keyboardToggle": "",
       "saveErrorTitle": "Položky nelze aktualizovat",
       "saveErrorMessage": "Změny nelze uložit. Tabule byla obnovena.",
       "moveUnavailableTitle": "Nelze přesunout vybrané položky",

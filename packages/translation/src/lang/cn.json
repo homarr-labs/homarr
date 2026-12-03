@@ -2389,6 +2389,14 @@
       "text": "某些浏览器可能出于安全原因阻止批量打开标签页。由于您的浏览器阻止了此操作，Homarr 无法打开所有窗口。请允许「打开弹出窗口」后重试。"
     },
     "container": {
+      "tabs": {
+        "label": "",
+        "add": "",
+        "addTo": "",
+        "rename": "",
+        "remove": "",
+        "name": ""
+      },
       "untitled": "无标题容器",
       "action": {
         "create": "新容器",
@@ -2496,7 +2504,8 @@
         },
         "error": {
           "title": "无法添加项目",
-          "message": "无法将此项目添加到此看板。"
+          "message": "无法将此项目添加到此看板。",
+          "noSpace": ""
         }
       }
     },
@@ -2516,6 +2525,7 @@
       "moveTo": "移动选中项目",
       "clear": "清除选择",
       "clearShortcut": "清除选择（Escape）",
+      "keyboardToggle": "",
       "saveErrorTitle": "无法更新项目",
       "saveErrorMessage": "无法保存更改。看板已刷新。",
       "moveUnavailableTitle": "无法移动选中的项目",

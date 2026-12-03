@@ -2389,6 +2389,14 @@
       "text": "Noen nettlesere kan blokkere åpning av faner av sikkerhetsgrunner. Homarr kunne ikke åpne alle vinduer, fordi nettleseren din blokkerte denne handlingen. Vennligst tillat \"Åpne pop-up vinduer\" og prøv på nytt."
     },
     "container": {
+      "tabs": {
+        "label": "",
+        "add": "",
+        "addTo": "",
+        "rename": "",
+        "remove": "",
+        "name": ""
+      },
       "untitled": "Beholder uten navn",
       "action": {
         "create": "Ny beholder",
@@ -2496,7 +2504,8 @@
         },
         "error": {
           "title": "Kan ikke legge til element",
-          "message": "Elementet kunne ikke legges til denne tavlen"
+          "message": "Elementet kunne ikke legges til denne tavlen",
+          "noSpace": ""
         }
       }
     },
@@ -2516,6 +2525,7 @@
       "moveTo": "Flytt valgte elementer",
       "clear": "Tøm valg",
       "clearShortcut": "Nullstill valg (landskap)",
+      "keyboardToggle": "",
       "saveErrorTitle": "Kan ikke oppdatere elementer",
       "saveErrorMessage": "Endringene kunne ikke lagres. Tavlen ble oppdatert.",
       "moveUnavailableTitle": "Kan ikke flytte valgte elementer",
