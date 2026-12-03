@@ -280,10 +280,18 @@ const authRefreshWindowSeconds = 5 * 60;
 export class WorkshopBackend {
   public readonly pocketBase: TypedWorkshopPocketBase;
   private readonly pendingAuthRefreshes = new Map<string, Promise<WorkshopUser | null>>();
+  private sessionGeneration = 0;
+  private sessionUserId: string | undefined;
 
   public constructor(public readonly baseUrl = WORKSHOP_API_URL) {
     this.pocketBase = new PocketBase(baseUrl.replace(/\/$/u, "")) as TypedWorkshopPocketBase;
     this.pocketBase.autoCancellation(false);
+    this.pocketBase.authStore.onChange((token, record) => {
+      const userId = token ? record?.id : undefined;
+      if (userId === this.sessionUserId) return;
+      this.sessionUserId = userId;
+      this.sessionGeneration++;
+    }, true);
   }
 
   public get currentUser(): WorkshopUser | null {
@@ -343,7 +351,7 @@ export class WorkshopBackend {
   }
 
   public async getFreshAuthToken(signal?: AbortSignal) {
-    const userId = this.currentUser?.id;
+    const generation = this.sessionGeneration;
     if (isTokenExpired(this.pocketBase.authStore.token, authRefreshWindowSeconds)) {
       const refresh = this.refreshAuth();
       if (!signal) await refresh;
@@ -357,7 +365,7 @@ export class WorkshopBackend {
         ]);
       }
     }
-    if (this.currentUser?.id !== userId) return null;
+    if (this.sessionGeneration !== generation) return null;
     return this.authToken;
   }
 
