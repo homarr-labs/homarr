@@ -2389,14 +2389,6 @@
       "text": "某些瀏覽器可能會因安全性考量而阻止批量開啟分頁，Homarr 無法開啟所有視窗，因為您的瀏覽器已封鎖此操作，請允許「開啟彈出式視窗」，然後重試"
     },
     "container": {
-      "tabs": {
-        "label": "",
-        "add": "",
-        "addTo": "",
-        "rename": "",
-        "remove": "",
-        "name": ""
-      },
       "untitled": "未命名容器",
       "action": {
         "create": "新容器",
@@ -2504,8 +2496,7 @@
         },
         "error": {
           "title": "無法新增項目",
-          "message": "無法將項目新增至此面板",
-          "noSpace": ""
+          "message": "無法將項目新增至此面板"
         }
       }
     },
@@ -2525,7 +2516,6 @@
       "moveTo": "移動所選項目",
       "clear": "清除選取項目",
       "clearShortcut": "清除選取項目（Escape）",
-      "keyboardToggle": "",
       "saveErrorTitle": "無法更新項目",
       "saveErrorMessage": "無法儲存變更。面板已重新整理。",
       "moveUnavailableTitle": "無法移動所選項目",
@@ -6265,8 +6255,6 @@
       "card": {
         "memory": "記憶體",
         "network": "網路",
-        "up": "上傳",
-        "down": "下載",
         "memoryTooltip": "{used} / {available}（{percent}%）"
       }
     },

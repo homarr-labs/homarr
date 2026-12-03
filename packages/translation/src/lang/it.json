@@ -2389,14 +2389,6 @@
       "text": "Alcuni browser potrebbero bloccare l'apertura multipla delle schede per motivi di sicurezza. Homarr non è riuscito ad aprire tutte le finestre perché il browser ha bloccato questa azione. Consenti l'apertura di finestre pop-up e riprova."
     },
     "container": {
-      "tabs": {
-        "label": "",
-        "add": "",
-        "addTo": "",
-        "rename": "",
-        "remove": "",
-        "name": ""
-      },
       "untitled": "Contenitore senza titolo",
       "action": {
         "create": "Nuovo contenitore",
@@ -2504,8 +2496,7 @@
         },
         "error": {
           "title": "Impossibile aggiungere l'elemento",
-          "message": "L'elemento non può essere aggiunto a questa scheda",
-          "noSpace": ""
+          "message": "L'elemento non può essere aggiunto a questa scheda"
         }
       }
     },
@@ -2525,7 +2516,6 @@
       "moveTo": "Sposta gli elementi selezionati",
       "clear": "Cancella selezione",
       "clearShortcut": "Cancella selezione (Escape)",
-      "keyboardToggle": "",
       "saveErrorTitle": "Impossibile aggiornare gli elementi",
       "saveErrorMessage": "Le modifiche non possono essere salvate. La scheda è stata aggiornata.",
       "moveUnavailableTitle": "Impossibile spostare gli elementi selezionati",
@@ -6265,8 +6255,6 @@
       "card": {
         "memory": "MEM",
         "network": "NET",
-        "up": "SU",
-        "down": "DOWN",
         "memoryTooltip": ""
       }
     },

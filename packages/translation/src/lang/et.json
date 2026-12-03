@@ -2389,14 +2389,6 @@
       "text": "Mõni brauser võib turvakaalutlustel blokeerida vahekaartide hulgiavamise. Homarr ei saanud kõiki aknaid avada, sest brauser blokeeris selle toimingu. Luba „Hüpikakende avamine“ ja proovi uuesti."
     },
     "container": {
-      "tabs": {
-        "label": "",
-        "add": "",
-        "addTo": "",
-        "rename": "",
-        "remove": "",
-        "name": ""
-      },
       "untitled": "Nimetu konteiner",
       "action": {
         "create": "Loo uus konteiner",
@@ -2504,8 +2496,7 @@
         },
         "error": {
           "title": "Üksust ei saanud lisada",
-          "message": "Üksust ei saanud sellele paneelile lisada",
-          "noSpace": ""
+          "message": "Üksust ei saanud sellele paneelile lisada"
         }
       }
     },
@@ -2525,7 +2516,6 @@
       "moveTo": "Liiguta valitud üksusi",
       "clear": "Tühjenda valik",
       "clearShortcut": "Tühjenda valik (Escape)",
-      "keyboardToggle": "",
       "saveErrorTitle": "Üksusi ei saanud uuendada",
       "saveErrorMessage": "Muudatusi ei saanud salvestada. Paneel värskendati.",
       "moveUnavailableTitle": "Valitud üksusi ei saanud liigutada",
@@ -6265,8 +6255,6 @@
       "card": {
         "memory": "MÄLU",
         "network": "VÕRK",
-        "up": "ÜLES",
-        "down": "ALLA",
         "memoryTooltip": "{used} / {available} ({percent}%)"
       }
     },

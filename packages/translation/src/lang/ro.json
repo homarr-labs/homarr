@@ -2389,14 +2389,6 @@
       "text": "Unele browsere pot bloca deschiderea în bloc a filelor din motive de securitate. Homarr nu a putut deschide toate ferestrele, deoarece browserul dvs. a blocat această acțiune. Permiteți \"Deschideți ferestrele pop-up\" și reîncercați."
     },
     "container": {
-      "tabs": {
-        "label": "",
-        "add": "",
-        "addTo": "",
-        "rename": "",
-        "remove": "",
-        "name": ""
-      },
       "untitled": "Container fără titlu",
       "action": {
         "create": "Container nou",
@@ -2504,8 +2496,7 @@
         },
         "error": {
           "title": "Imposibil de adăugat elementul",
-          "message": "Elementul nu a putut fi adăugat la această secţiune",
-          "noSpace": ""
+          "message": "Elementul nu a putut fi adăugat la această secţiune"
         }
       }
     },
@@ -2525,7 +2516,6 @@
       "moveTo": "Mută elementele selectate",
       "clear": "Ștergeți selecția",
       "clearShortcut": "Șterge selecția (Escape)",
-      "keyboardToggle": "",
       "saveErrorTitle": "Imposibil de actualizat elementele",
       "saveErrorMessage": "Modificările nu au putut fi salvate. Secţiunea a fost reîmprospătată.",
       "moveUnavailableTitle": "Imposibil de mutat elementele selectate",
@@ -6265,8 +6255,6 @@
       "card": {
         "memory": "",
         "network": "",
-        "up": "PLU",
-        "down": "JOS",
         "memoryTooltip": ""
       }
     },

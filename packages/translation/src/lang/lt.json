@@ -2389,14 +2389,6 @@
       "text": "Kai kurios naršyklės saugumo sumetimais gali blokuoti masinį skirtukų atidarymą. „Homarr“ nepavyko atidaryti visų langų, nes naršyklė užblokavo šį veiksmą. Leiskite parinktį „Atidaryti iššokančiuosius langus“ ir bandykite dar kartą."
     },
     "container": {
-      "tabs": {
-        "label": "",
-        "add": "",
-        "addTo": "",
-        "rename": "",
-        "remove": "",
-        "name": ""
-      },
       "untitled": "Konteineris be pavadinimo",
       "action": {
         "create": "Naujas konteineris",
@@ -2504,8 +2496,7 @@
         },
         "error": {
           "title": "Nepavyko pridėti elemento",
-          "message": "Nepavyko pridėti elemento prie šios lentos",
-          "noSpace": ""
+          "message": "Nepavyko pridėti elemento prie šios lentos"
         }
       }
     },
@@ -2525,7 +2516,6 @@
       "moveTo": "Perkelti pasirinktus elementus",
       "clear": "Išvalyti pasirinkimą",
       "clearShortcut": "Išvalyti pasirinkimą (Escape)",
-      "keyboardToggle": "",
       "saveErrorTitle": "Nepavyko atnaujinti elementų",
       "saveErrorMessage": "Nepavyko išsaugoti pakeitimų. Lenta atnaujinta.",
       "moveUnavailableTitle": "Nepavyko perkelti pasirinktų elementų",
@@ -6265,8 +6255,6 @@
       "card": {
         "memory": "ATM",
         "network": "TINK",
-        "up": "",
-        "down": "ŽEMYN",
         "memoryTooltip": "{used} / {available} ({percent}%)"
       }
     },

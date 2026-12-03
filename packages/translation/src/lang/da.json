@@ -2389,14 +2389,6 @@
       "text": "Nogle browsere kan blokere bulk-åbning af faner af sikkerhedsmæssige årsager. Homarr kunne ikke åbne alle vinduer, fordi din browser blokerede denne handling. Tillad venligst \"Åbn pop op-vinduer\" og prøv igen."
     },
     "container": {
-      "tabs": {
-        "label": "",
-        "add": "",
-        "addTo": "",
-        "rename": "",
-        "remove": "",
-        "name": ""
-      },
       "untitled": "Unavngivet beholder",
       "action": {
         "create": "Ny beholder",
@@ -2504,8 +2496,7 @@
         },
         "error": {
           "title": "Kan ikke tilføje element",
-          "message": "Elementet kunne ikke tilføjes til denne tavle",
-          "noSpace": ""
+          "message": "Elementet kunne ikke tilføjes til denne tavle"
         }
       }
     },
@@ -2525,7 +2516,6 @@
       "moveTo": "Flyt markerede elementer",
       "clear": "Ryd valg",
       "clearShortcut": "Ryd valg (Escape)",
-      "keyboardToggle": "",
       "saveErrorTitle": "Kan ikke opdatere elementer",
       "saveErrorMessage": "Ændringerne kunne ikke gemmes. Bestyrelsen blev genopfrisket.",
       "moveUnavailableTitle": "Kan ikke flytte valgte elementer",
@@ -6265,8 +6255,6 @@
       "card": {
         "memory": "MEM",
         "network": "NET",
-        "up": "OP",
-        "down": "NED",
         "memoryTooltip": ""
       }
     },

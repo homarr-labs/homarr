@@ -2389,14 +2389,6 @@
       "text": "一部のブラウザーはセキュリティ上の理由からタブの一括開封をブロックすることがあります。 あなたのブラウザがこの操作をブロックしたため、Homarr はすべてのウィンドウを開くことができませんでした。「ポップアップウィンドウを開く」を許可して再試行してください。"
     },
     "container": {
-      "tabs": {
-        "label": "",
-        "add": "",
-        "addTo": "",
-        "rename": "",
-        "remove": "",
-        "name": ""
-      },
       "untitled": "無題のコンテナ",
       "action": {
         "create": "新しいコンテナ",
@@ -2504,8 +2496,7 @@
         },
         "error": {
           "title": "アイテムを追加できません",
-          "message": "このアイテムはこのボードに追加できませんでした",
-          "noSpace": ""
+          "message": "このアイテムはこのボードに追加できませんでした"
         }
       }
     },
@@ -2525,7 +2516,6 @@
       "moveTo": "選択したアイテムを移動",
       "clear": "選択をクリア",
       "clearShortcut": "選択をクリア (エスケープ)",
-      "keyboardToggle": "",
       "saveErrorTitle": "アイテムを更新できません",
       "saveErrorMessage": "変更を保存できませんでした。ボードが更新されました。",
       "moveUnavailableTitle": "選択したアイテムを移動できません",
@@ -6265,8 +6255,6 @@
       "card": {
         "memory": "MEM",
         "network": "NET",
-        "up": "UP",
-        "down": "DOWN",
         "memoryTooltip": ""
       }
     },

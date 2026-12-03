@@ -2389,14 +2389,6 @@
       "text": "Neki preglednici mogu iz sigurnosnih razloga blokirati masovno otvaranje kartica. Homarr nije mogao otvoriti sve prozore jer je preglednik blokirao ovu radnju. Dopustite opciju „Otvori skočne prozore” i pokušajte ponovno."
     },
     "container": {
-      "tabs": {
-        "label": "",
-        "add": "",
-        "addTo": "",
-        "rename": "",
-        "remove": "",
-        "name": ""
-      },
       "untitled": "Spremnik bez naslova",
       "action": {
         "create": "Novi spremnik",
@@ -2504,8 +2496,7 @@
         },
         "error": {
           "title": "Stavku nije moguće dodati",
-          "message": "Stavku nije moguće dodati na ovu ploču",
-          "noSpace": ""
+          "message": "Stavku nije moguće dodati na ovu ploču"
         }
       }
     },
@@ -2525,7 +2516,6 @@
       "moveTo": "Premjesti odabrane stavke",
       "clear": "Izbriši odabir",
       "clearShortcut": "Izbriši odabir (Escape)",
-      "keyboardToggle": "",
       "saveErrorTitle": "Stavke nije moguće ažurirati",
       "saveErrorMessage": "Promjene nije moguće spremiti. Ploča je osvježena.",
       "moveUnavailableTitle": "Odabrane stavke nije moguće premjestiti",
@@ -6265,8 +6255,6 @@
       "card": {
         "memory": "MEM",
         "network": "MREŽA",
-        "up": "GORE",
-        "down": "DOLJE",
         "memoryTooltip": "{used} / {available} ({percent}%)"
       }
     },

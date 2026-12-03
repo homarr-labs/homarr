@@ -2389,14 +2389,6 @@
       "text": "Niektoré prehliadače môžu z bezpečnostných dôvodov blokovať hromadné otváranie kariet. Homarr nemohol otvoriť všetky okná, pretože váš prehliadač túto akciu zablokoval. Povoľte možnosť „Otvoriť kontextové okná“ a skúste to znova."
     },
     "container": {
-      "tabs": {
-        "label": "",
-        "add": "",
-        "addTo": "",
-        "rename": "",
-        "remove": "",
-        "name": ""
-      },
       "untitled": "Nepomenovaný kontajner",
       "action": {
         "create": "Nový kontajner",
@@ -2504,8 +2496,7 @@
         },
         "error": {
           "title": "Položku sa nepodarilo pridať",
-          "message": "Položku sa nepodarilo pridať na túto nástenku",
-          "noSpace": ""
+          "message": "Položku sa nepodarilo pridať na túto nástenku"
         }
       }
     },
@@ -2525,7 +2516,6 @@
       "moveTo": "Presunúť vybrané položky",
       "clear": "Zrušiť výber",
       "clearShortcut": "Zrušiť výber (Escape)",
-      "keyboardToggle": "",
       "saveErrorTitle": "Položky sa nepodarilo aktualizovať",
       "saveErrorMessage": "Zmeny sa nepodarilo uložiť. Nástenka bola obnovená.",
       "moveUnavailableTitle": "Vybrané položky sa nepodarilo presunúť",
@@ -6265,8 +6255,6 @@
       "card": {
         "memory": "",
         "network": "",
-        "up": "",
-        "down": "",
         "memoryTooltip": "{used} / {available} ({percent} %)"
       }
     },
