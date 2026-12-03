@@ -812,6 +812,12 @@
           "label": "Utilitza una URL diferent per al ping",
           "description": "Útil si Homarr pot accedir directament utilitzant un nom d'amfitrió intern o xarxa per evitar l'ús d'ample de banda del ISP"
         }
+      },
+      "dockerContainer": {
+        "label": "",
+        "description": "",
+        "placeholder": "",
+        "unavailable": ""
       }
     },
     "action": {
@@ -890,6 +896,7 @@
       "deleteConfirm": "Segur que vols eliminar «{name}»? Aquesta acció no es pot desfer.",
       "duplicate": "Duplica",
       "aiPrompt": "Dissenya amb IA",
+      "createAssisted": "",
       "copyAiPrompt": "Copia la indicació per a la IA",
       "enable": "Activa",
       "disable": "Desactiva",
@@ -955,6 +962,20 @@
     },
     "workbench": {
       "configure": "Configura",
+      "assisted": {
+        "modeLabel": "",
+        "mode": "",
+        "advancedMode": "",
+        "description": "",
+        "test": "",
+        "testDescription": "",
+        "importRequired": "",
+        "previewRequired": "",
+        "finalPreview": "",
+        "evidenceHelp": "",
+        "invalidSources": "",
+        "incompatibleSources": ""
+      },
       "sectionNavigation": "Seccions dels ginys personalitzats",
       "widgetPreview": "Vista prèvia del giny",
       "generalInformation": "Informació general",
@@ -1097,9 +1118,11 @@
       "ai": {
         "title": "Crea o corregeix amb qualsevol IA",
         "description": "Afegiu primer una URL de documentació de l'API si en teniu una. Per a les correccions, executeu la vista prèvia si és possible. Copieu la sol·licitud a qualsevol IA; pot demanar els detalls que faltin. Enganxeu aquí el JSON final.",
+        "assistedDescription": "",
         "request": "Què hauria de fer aquest giny?",
         "documentationUrl": "URL de la documentació de l'API (opcional)",
         "paste": "Enganxa",
+        "pasteResponse": "",
         "response": "Resposta de la IA",
         "manualCopyDescription": "L'accés al porta-retalls no està disponible. Seleccioneu la sol·licitud següent i copieu-la manualment.",
         "manualPasteDescription": "L'accés al porta-retalls no està disponible o cal corregir la resposta copiada. Enganxeu aquí la resposta JSON de la IA.",
@@ -1304,6 +1327,38 @@
     "useCss": "Importa CSS",
     "importCss": "Importa CSS del taller",
     "importCssConfirm": "Voleu reemplaçar el CSS personalitzat actual per «{title}»? No es desa res fins que no deseu la configuració del tauler.",
+    "theme": {
+      "label": "",
+      "browse": "",
+      "browseHint": "",
+      "search": "",
+      "listLabel": "",
+      "empty": "",
+      "review": "",
+      "reviewCss": "",
+      "cssContent": "",
+      "importConfirm": "",
+      "cssWarning": "",
+      "useCss": "",
+      "usePreset": "",
+      "defaultPreset": "",
+      "noCss": "",
+      "noChanges": "",
+      "json": "",
+      "copyJson": "",
+      "pasteJson": "",
+      "copied": "",
+      "clipboardEmpty": "",
+      "manualPaste": "",
+      "manualCopy": "",
+      "backToThemes": "",
+      "loadDraft": "",
+      "share": "",
+      "shareHint": "",
+      "title": "",
+      "description": "Descripció",
+      "published": ""
+    },
     "screenshotAlt": "Captura de pantalla de {title}, {count, number}",
     "screenshotViewer": "Visor de captures de pantalla de {title}",
     "screenshotsLabel": "Captures de pantalla de {title}",
@@ -1314,6 +1369,7 @@
     "hideScreenshotThumbnails": "Amaga les miniatures de les captures de pantalla",
     "closeScreenshotViewer": "Tanca el visor de captures de pantalla",
     "technicalDetails": "Detalls tècnics",
+    "integrations": "Integracions",
     "sourceCode": "Entrada del taller",
     "report": "Informa",
     "reportTitle": "Informa de l'enviament",
@@ -1332,6 +1388,12 @@
       "copyright": "Drets d'autor",
       "inappropriate": "Inadequat",
       "other": "Altres"
+    },
+    "share": {
+      "title": "",
+      "description": "",
+      "action": "",
+      "dismiss": ""
     },
     "publish": {
       "title": "Publica al taller",
@@ -1897,9 +1959,19 @@
     }
   },
   "common": {
+    "tablerIconPicker": {
+      "auto": "",
+      "chosen": "",
+      "search": "",
+      "category": "Categories (o informació extra)",
+      "allCategories": "",
+      "count": "",
+      "none": ""
+    },
     "success": "Correcte",
     "beta": "Beta",
     "error": "Error",
+    "loadError": "",
     "action": {
       "add": "Afegeix",
       "apply": "Aplica",
@@ -1918,6 +1990,7 @@
       "discard": "Descarta",
       "close": "Tanca",
       "confirm": "Confirma",
+      "confirmAgain": "",
       "continue": "Continua",
       "previous": "Anterior",
       "next": "Següent",
@@ -2220,6 +2293,7 @@
         "tablet": "",
         "mobile": "",
         "includeCustomCss": "",
+        "customCssHint": "",
         "groups": {
           "layout": "",
           "typography": "",
@@ -2301,6 +2375,10 @@
       "scrollable": {
         "label": "Desplaçable",
         "description": "Mantén aquest contenidor amb la mida establerta i desplaça'n el contingut en lloc d'ampliar-lo per encabir-lo."
+      },
+      "autoExpand": {
+        "label": "",
+        "description": ""
       }
     },
     "action": {
@@ -2311,6 +2389,14 @@
       "text": "És possible que alguns navegadors bloquegin l'obertura massiva de pestanyes per motius de seguretat. Homarr no ha pogut obrir totes les finestres perquè el navegador ha bloquejat aquesta acció. Permeteu «Obrir finestres emergents» i torneu-ho a provar."
     },
     "container": {
+      "tabs": {
+        "label": "",
+        "add": "",
+        "addTo": "",
+        "rename": "",
+        "remove": "",
+        "name": ""
+      },
       "untitled": "Contenidor sense títol",
       "action": {
         "create": "Contenidor nou",
@@ -2325,10 +2411,27 @@
         },
         "borderColor": {
           "label": "Color de la vora"
+        },
+        "autoExpand": {
+          "item": {
+            "label": "",
+            "placeholder": ""
+          },
+          "inactiveDisplay": {
+            "collapsed": "",
+            "hidden": ""
+          },
+          "fitToContent": {
+            "label": "",
+            "description": ""
+          }
         }
       },
       "remove": {
         "message": "Voleu eliminar aquest contenidor? El contingut es mourà a l'àrea circumdant."
+      },
+      "editBar": {
+        "edit": ""
       }
     }
   },
@@ -2401,7 +2504,8 @@
         },
         "error": {
           "title": "No s'ha pogut afegir l'element",
-          "message": "No s'ha pogut afegir l'element a aquest tauler"
+          "message": "No s'ha pogut afegir l'element a aquest tauler",
+          "noSpace": ""
         }
       }
     },
@@ -2421,6 +2525,7 @@
       "moveTo": "Mou els elements seleccionats",
       "clear": "Esborra la selecció",
       "clearShortcut": "Esborra la selecció (Escapada)",
+      "keyboardToggle": "",
       "saveErrorTitle": "No s'han pogut actualitzar els elements",
       "saveErrorMessage": "No s'han pogut desar els canvis. S'ha actualitzat el tauler.",
       "moveUnavailableTitle": "No s'han pogut moure els elements seleccionats",
@@ -2470,7 +2575,12 @@
         "integration": "Edita la integració"
       },
       "app": {
-        "propagationNotice": "Els canvis d'aquesta aplicació s'aplicaran a tot arreu on s'utilitzi, en tots els taulers."
+        "propagationNotice": "Els canvis d'aquesta aplicació s'aplicaran a tot arreu on s'utilitzi, en tots els taulers.",
+        "confirmDiscard": {
+          "title": "",
+          "message": "",
+          "confirm": ""
+        }
       },
       "integration": {
         "action": "Edita la connexió",
@@ -2608,7 +2718,8 @@
           "start": "",
           "stop": ""
         },
-        "stopped": ""
+        "stopped": "",
+        "notFound": ""
       },
       "error": {
         "notFound": {
@@ -3335,6 +3446,7 @@
     "smartHome-entityState": {
       "name": "Estat de l'entitat",
       "description": "Mostra l'estat d'una entitat i, opcionalment, commuta-la",
+      "selectEntity": "",
       "option": {
         "entityId": {
           "label": "ID de l'entitat"
@@ -3373,6 +3485,16 @@
       "name": "",
       "description": "",
       "option": {
+        "layoutMode": {
+          "label": "",
+          "option": {
+            "automatic": "",
+            "custom": ""
+          }
+        },
+        "customLayout": {
+          "label": ""
+        },
         "presentation": {
           "label": "",
           "option": {
@@ -3396,6 +3518,26 @@
           "label": "",
           "description": "",
           "placeholder": ""
+        },
+        "groupByDevice": {
+          "label": "",
+          "description": ""
+        },
+        "readingOrder": {
+          "label": "",
+          "description": "",
+          "option": {
+            "automatic": "",
+            "manual": ""
+          }
+        },
+        "showDeviceKeyValue": {
+          "label": "",
+          "description": ""
+        },
+        "showDeviceGraph": {
+          "label": "",
+          "description": ""
         },
         "showSummary": {
           "label": ""
@@ -3439,6 +3581,7 @@
         "button": "",
         "input_boolean": "",
         "input_select": "",
+        "number": "",
         "person": "",
         "binary_sensor": "",
         "sensor": "",
@@ -3450,6 +3593,13 @@
         "add": {
           "rooms": "",
           "entity": "",
+          "device": "",
+          "deviceLabel": "",
+          "devicePlaceholder": "",
+          "noDevices": "",
+          "duplicateDevice": "",
+          "deviceName": "",
+          "deviceEntities": "",
           "roomsLabel": "",
           "roomsPlaceholder": "",
           "entityLabel": "",
@@ -3462,6 +3612,7 @@
         "kind": {
           "entity": "",
           "room": "",
+          "device": "",
           "mergedRooms": "",
           "unknown": ""
         },
@@ -3484,6 +3635,241 @@
           "offline": ""
         },
         "otherSource": ""
+      },
+      "number": {
+        "decrease": "",
+        "increase": ""
+      },
+      "camera": {
+        "live": "",
+        "connecting": "",
+        "reconnecting": ""
+      },
+      "layout": {
+        "missing": "",
+        "emptyCard": "",
+        "empty": "",
+        "emptyEditing": "",
+        "summary": "",
+        "edit": "",
+        "needsIntegration": "",
+        "editor": {
+          "title": "",
+          "addCard": "",
+          "templateDevice": "",
+          "addTemplate": "",
+          "clear": "",
+          "preset": {
+            "plug": "",
+            "fan": "",
+            "climate": "",
+            "printer": "",
+            "overview": ""
+          },
+          "canvasEmpty": "",
+          "previewHint": "",
+          "noSelection": "",
+          "untitledCard": "",
+          "resize": "",
+          "moveElement": "",
+          "numberedCard": "",
+          "moveToCard": "",
+          "insert": "",
+          "insertElement": "",
+          "selectCardFirst": "",
+          "card": "",
+          "cardActions": "",
+          "elementOfCard": "",
+          "elementStyle": "",
+          "styleLikeCard": "",
+          "addEntity": "",
+          "advancedOptions": "",
+          "chooseEntity": "",
+          "moveCard": "",
+          "resizeElement": "",
+          "cardTitle": "",
+          "elements": "",
+          "addElement": "",
+          "onCard": "",
+          "elementLabel": "",
+          "view": "",
+          "showLabel": "",
+          "showIcon": "",
+          "icon": "",
+          "iconReset": "",
+          "viewGroups": {
+            "controls": "",
+            "readings": ""
+          },
+          "views": {
+            "control": "",
+            "tile": "",
+            "slider": "",
+            "pill": "",
+            "button": "",
+            "camera": "",
+            "value": "",
+            "group": "",
+            "chip": "",
+            "row": "",
+            "graph": "",
+            "status": "Estat",
+            "battery": "",
+            "progress": "",
+            "heading": "",
+            "divider": "",
+            "spacer": ""
+          },
+          "removeElement": "",
+          "removeCard": "",
+          "missingEntity": "",
+          "sectionParts": "",
+          "parts": {
+            "icon": "",
+            "cover": "",
+            "artist": "",
+            "progress": "",
+            "skip": "",
+            "volume": "",
+            "power": "",
+            "currentTemperature": "",
+            "stepper": "",
+            "modes": "",
+            "status": ""
+          },
+          "missingEntityHint": "",
+          "elementEntity": "",
+          "cardColors": "",
+          "colorsNeutral": "",
+          "colorsState": "",
+          "accent": "",
+          "readOnly": "",
+          "readOnlyHint": "",
+          "readOnlyCardHint": "",
+          "duplicate": "",
+          "duplicateCard": "",
+          "saveTemplate": "",
+          "templateName": "",
+          "save": "",
+          "cancel": "",
+          "myTemplates": "",
+          "deleteTemplate": "",
+          "undo": "",
+          "redo": "",
+          "share": "",
+          "shareHint": "",
+          "copied": "",
+          "copyLayout": "",
+          "download": "",
+          "importLayout": "",
+          "importPlaceholder": "",
+          "notApplied": "",
+          "noRoom": "",
+          "cardTooSmall": "",
+          "invalidPlacement": "",
+          "importInvalid": "",
+          "importApply": "",
+          "color": "",
+          "noColor": "",
+          "colorSaturation": "",
+          "colorHue": "",
+          "colorAlpha": "",
+          "colorFormat": "",
+          "customColor": "",
+          "colors": {
+            "primary": "",
+            "secondary": "",
+            "red": "",
+            "orange": "",
+            "yellow": "",
+            "green": "",
+            "teal": "",
+            "blue": "",
+            "violet": "",
+            "pink": "",
+            "gray": ""
+          },
+          "rulesHint": "",
+          "ruleOperator": "",
+          "ruleValue": "",
+          "removeRule": "",
+          "addRule": "",
+          "groupEntities": "",
+          "groupEntitiesHint": "",
+          "aggregate": "",
+          "aggregates": {
+            "sum": "",
+            "avg": "",
+            "min": "",
+            "max": "",
+            "on": ""
+          },
+          "sectionGraph": "",
+          "graphRange": "",
+          "ranges": {
+            "1": "",
+            "6": "",
+            "24": "",
+            "168": ""
+          },
+          "graphLines": "",
+          "showMinMax": "",
+          "graphScale": "",
+          "graphScaleHint": "",
+          "graphScaleMin": "",
+          "graphScaleMax": "",
+          "cameraLive": "",
+          "cameraLiveHint": "",
+          "sectionFormat": "",
+          "decimals": "",
+          "auto": "",
+          "factor": "",
+          "unit": "",
+          "sectionRules": "",
+          "sectionVisibility": "",
+          "condition": "",
+          "conditionEntity": "",
+          "conditionOwnEntity": "",
+          "conditionValue": "",
+          "conditionCollapse": "",
+          "conditionCollapseHint": "",
+          "headingText": "",
+          "align": "",
+          "alignAuto": "",
+          "alignStart": "",
+          "alignCenter": "",
+          "alignEnd": ""
+        }
+      },
+      "device": {
+        "device": "",
+        "onThisDevice": "",
+        "showDetails": "",
+        "run": "",
+        "step": "",
+        "turnOff": "",
+        "online": "",
+        "offline": "",
+        "battery": "",
+        "batteryLow": "",
+        "batteryWarning": "",
+        "slider": {
+          "brightness": "",
+          "speed": "",
+          "position": ""
+        },
+        "toggle": "",
+        "media": {
+          "previous": "",
+          "next": "",
+          "play": "",
+          "pause": "",
+          "volume": ""
+        },
+        "decrease": "",
+        "increase": "",
+        "more": "",
+        "moreDetails": ""
       },
       "live": {
         "loading": "",
@@ -4238,6 +4624,9 @@
       }
     },
     "common": {
+      "refreshInterval": {
+        "label": ""
+      },
       "location": {
         "query": "Ciutat / Codi postal",
         "latitude": "Latitud",
@@ -4369,6 +4758,10 @@
         "showLocation": {
           "label": "Mostra la ubicació",
           "description": "Mostra si la transmissió és a la vostra LAN o WAN"
+        },
+        "detailedSessionLimit": {
+          "label": "",
+          "description": ""
         }
       },
       "footer": {
@@ -4401,6 +4794,10 @@
           "transcode": "",
           "containerChanged": "",
           "position": "",
+          "progress": "Progrés de la descàrrega",
+          "endsAt": "",
+          "episode": "",
+          "album": "",
           "unknown": ""
         },
         "metadata": {
@@ -4954,7 +5351,18 @@
       "contextMenu": {
         "copyName": "Copia el nom",
         "copyId": "Copia l'ID",
+        "setCategory": "",
+        "setLabels": "",
         "clearFilters": "Esborra els filtres"
+      },
+      "setCategory": {
+        "none": "",
+        "loadFailed": "",
+        "labels": "",
+        "labelsDescription": "",
+        "labelsLoadFailed": "",
+        "delugePluginRequired": "",
+        "transmissionUnsupported": ""
       },
       "footer": {
         "filter": "Filtra les baixades"
@@ -5168,8 +5576,20 @@
         "hideDescription": {
           "label": "Amaga la descripció"
         },
+        "hideFeedTitle": {
+          "label": ""
+        },
+        "hideBackgroundImage": {
+          "label": ""
+        },
         "showPosterImage": {
           "label": "Mostra la imatge del pòster"
+        },
+        "thumbnailWidth": {
+          "label": ""
+        },
+        "thumbnailHeight": {
+          "label": ""
         }
       },
       "error": {
@@ -5544,6 +5964,7 @@
       },
       "openService": "Obre el servei de notificacions",
       "deleteNotification": "Elimina la notificació de Gotify",
+      "dismissNotification": "",
       "deleteFailed": "No s'ha pogut eliminar la notificació",
       "deleteFailedMessage": "No s'ha pogut eliminar la notificació. Torna-ho a provar."
     },
@@ -6326,6 +6747,61 @@
       "plain": "Elimina els fons de les targetes",
       "resetView": "Restableix la vista",
       "allHidden": "Totes les mètriques estan ocultes en aquesta vista. Utilitza «Personalitza aquesta vista» per restaurar-les."
+    },
+    "metricGraph": {
+      "name": "",
+      "description": "",
+      "empty": "",
+      "editorHelp": "",
+      "source": "",
+      "type": {
+        "label": "",
+        "stats": "",
+        "smartHome": ""
+      },
+      "metric": "",
+      "noMetrics": "",
+      "add": "",
+      "label": "",
+      "color": "",
+      "moveUp": "",
+      "moveDown": "",
+      "remove": "",
+      "unavailable": "",
+      "median": "",
+      "fetchFailed": "",
+      "collecting": "",
+      "option": {
+        "entries": {
+          "label": ""
+        },
+        "layout": {
+          "label": "",
+          "option": {
+            "cards": "",
+            "combined": ""
+          }
+        },
+        "cardLayout": {
+          "label": "",
+          "description": ""
+        },
+        "timeRange": {
+          "label": "",
+          "option": {
+            "15m": "",
+            "1h": "",
+            "6h": "",
+            "24h": ""
+          }
+        },
+        "hasShadow": {
+          "label": ""
+        },
+        "labelDisplayMode": {
+          "label": ""
+        }
+      }
     },
     "wazuh": {
       "name": "",
@@ -7239,9 +7715,13 @@
                 "allAdded": "Tots els controls integrats ja són a la teva capçalera.",
                 "add": "Afegeix {item}",
                 "boardShortcut": "Drecera del tauler",
+                "widget": "",
                 "chooseBoard": "Tria un tauler"
               },
               "configuration": {
+                "widgetKind": "",
+                "widgetOptions": "",
+                "boardOnly": "",
                 "description": "Aquest control manté la mateixa mida que té a la capçalera activa.",
                 "searchDisplay": {
                   "input": "Barra de cerca",
@@ -7270,7 +7750,9 @@
                 "settings": "La teva configuració",
                 "themeToggle": "Canvia el tema",
                 "user": "Compte",
-                "boardUnavailable": "Tauler no disponible"
+                "boardUnavailable": "Tauler no disponible",
+                "notifications": "",
+                "widget": ""
               }
             },
             "item": {
@@ -7285,6 +7767,17 @@
               "search": "Cerca",
               "firstDayOfWeek": "Primer dia de la setmana",
               "accessibility": "Accessibilitat",
+              "signInInformation": {
+                "title": "",
+                "provider": "",
+                "subject": "",
+                "email": "",
+                "homarrGroups": "",
+                "empty": "",
+                "noGroups": "",
+                "copy": "",
+                "copied": ""
+              },
               "oauthConnections": {
                 "title": "",
                 "description": "",

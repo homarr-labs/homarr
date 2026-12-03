@@ -20,7 +20,7 @@ export const NetworkTrafficChart = ({
   advanced?: boolean;
 }) => {
   const chartData = usageOverTime.map((usage, index) => ({ index, usage }));
-  const t = useI18n("widget.systemResources.card");
+  const t = useI18n("widget.speedtestTracker");
   const { formatByteRate } = useByteFormatter();
 
   const max = Math.max(...usageOverTime);
@@ -30,11 +30,10 @@ export const NetworkTrafficChart = ({
   return (
     <CommonChart
       data={chartData}
-      dataKey={"index"}
       series={[{ name: "usage", color: "yellow.5" }]}
-      title={isUp ? t("up") : t("down")}
+      title={isUp ? t("upload") : t("download")}
       icon={isUp ? IconArrowUp : IconArrowDown}
-      yAxisProps={{ domain: [0, upperBound] }}
+      yDomain={[0, upperBound]}
       lastValue={formatByteRate(Math.round(latest))}
       chartType={hasShadow ? "area" : "line"}
       labelDisplayMode={labelDisplayMode}

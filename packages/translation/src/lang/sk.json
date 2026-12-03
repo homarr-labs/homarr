@@ -812,6 +812,12 @@
           "label": "Na ping použite inú adresu URL",
           "description": "Užitočné, ak môže Homarr priamo pristupovať pomocou interného názvu hostiteľa alebo siete, aby sa zabránilo využívaniu šírky pásma ISP"
         }
+      },
+      "dockerContainer": {
+        "label": "",
+        "description": "",
+        "placeholder": "",
+        "unavailable": ""
       }
     },
     "action": {
@@ -890,6 +896,7 @@
       "deleteConfirm": "Naozaj chcete odstrániť \"{name}\"? Táto akcia sa nedá vrátiť späť.",
       "duplicate": "Duplikovať",
       "aiPrompt": "Navrhovať pomocou AI",
+      "createAssisted": "",
       "copyAiPrompt": "Kopírovať AI prompt",
       "enable": "Povoliť",
       "disable": "Zakázať",
@@ -955,6 +962,20 @@
     },
     "workbench": {
       "configure": "Konfigurovať",
+      "assisted": {
+        "modeLabel": "",
+        "mode": "",
+        "advancedMode": "",
+        "description": "",
+        "test": "",
+        "testDescription": "",
+        "importRequired": "",
+        "previewRequired": "",
+        "finalPreview": "",
+        "evidenceHelp": "",
+        "invalidSources": "",
+        "incompatibleSources": ""
+      },
       "sectionNavigation": "Sekcie vlastnej miniaplikácie",
       "widgetPreview": "Náhľad miniaplikácie",
       "generalInformation": "Všeobecné informácie",
@@ -1097,9 +1118,11 @@
       "ai": {
         "title": "Vytvoriť alebo opraviť pomocou ľubovoľnej AI",
         "description": "Ak máte URL dokumentácie API, najprv ju pridajte. Pri opravách, ak je to možné, spustite náhľad. Skopírujte výzvu do ľubovoľnej AI; môže si vyžiadať chýbajúce údaje. Sem vložte jej výsledný JSON.",
+        "assistedDescription": "",
         "request": "Čo má táto miniaplikácia robiť?",
         "documentationUrl": "URL dokumentácie API (voliteľné)",
         "paste": "Vložiť",
+        "pasteResponse": "",
         "response": "Odpoveď AI",
         "manualCopyDescription": "Prístup k schránke nie je k dispozícii. Vyberte výzvu nižšie a skopírujte ju manuálne.",
         "manualPasteDescription": "Prístup k schránke nie je k dispozícii alebo skopírovaná odpoveď vyžaduje opravu. Sem vložte odpoveď AI vo formáte JSON.",
@@ -1304,6 +1327,38 @@
     "useCss": "Importovať CSS",
     "importCss": "Importovať CSS z dielne",
     "importCssConfirm": "Nahradiť aktuálne vlastné CSS za „{title}“? Nič sa neuloží, kým neuložíte nastavenia nástenky.",
+    "theme": {
+      "label": "",
+      "browse": "",
+      "browseHint": "",
+      "search": "",
+      "listLabel": "",
+      "empty": "",
+      "review": "",
+      "reviewCss": "",
+      "cssContent": "",
+      "importConfirm": "",
+      "cssWarning": "",
+      "useCss": "",
+      "usePreset": "",
+      "defaultPreset": "",
+      "noCss": "",
+      "noChanges": "",
+      "json": "",
+      "copyJson": "",
+      "pasteJson": "",
+      "copied": "",
+      "clipboardEmpty": "",
+      "manualPaste": "",
+      "manualCopy": "",
+      "backToThemes": "",
+      "loadDraft": "",
+      "share": "",
+      "shareHint": "",
+      "title": "",
+      "description": "Popis",
+      "published": ""
+    },
     "screenshotAlt": "Snímka obrazovky {title} {count, number}",
     "screenshotViewer": "Prehliadač snímok obrazovky {title}",
     "screenshotsLabel": "Snímky obrazovky {title}",
@@ -1314,6 +1369,7 @@
     "hideScreenshotThumbnails": "Skryť miniatúry snímok obrazovky",
     "closeScreenshotViewer": "Zavrieť prehliadač snímok obrazovky",
     "technicalDetails": "Technické podrobnosti",
+    "integrations": "Integrácie",
     "sourceCode": "Položka dielne",
     "report": "Nahlásiť",
     "reportTitle": "Nahlásiť odoslanie",
@@ -1332,6 +1388,12 @@
       "copyright": "Autorské práva",
       "inappropriate": "Nevhodné",
       "other": "Iné"
+    },
+    "share": {
+      "title": "",
+      "description": "",
+      "action": "",
+      "dismiss": ""
     },
     "publish": {
       "title": "Publikovať v dielni",
@@ -1897,9 +1959,19 @@
     }
   },
   "common": {
+    "tablerIconPicker": {
+      "auto": "",
+      "chosen": "",
+      "search": "",
+      "category": "Kategórie (alebo ďalšie informácie)",
+      "allCategories": "",
+      "count": "",
+      "none": ""
+    },
     "success": "",
     "beta": "Beta",
     "error": "Chyba",
+    "loadError": "",
     "action": {
       "add": "Pridať",
       "apply": "Použiť",
@@ -1918,6 +1990,7 @@
       "discard": "Zahodiť",
       "close": "Zavrieť",
       "confirm": "Potvrďte",
+      "confirmAgain": "",
       "continue": "Pokračovať",
       "previous": "Predchádzajúci",
       "next": "Ďalej",
@@ -2220,6 +2293,7 @@
         "tablet": "",
         "mobile": "Mobilná",
         "includeCustomCss": "",
+        "customCssHint": "",
         "groups": {
           "layout": "",
           "typography": "",
@@ -2301,6 +2375,10 @@
       "scrollable": {
         "label": "Posúvateľné",
         "description": "Ponechať tento kontajner v nastavenej veľkosti a namiesto jeho zväčšovania posúvať jeho obsah."
+      },
+      "autoExpand": {
+        "label": "",
+        "description": ""
       }
     },
     "action": {
@@ -2311,6 +2389,14 @@
       "text": "Niektoré prehliadače môžu z bezpečnostných dôvodov blokovať hromadné otváranie kariet. Homarr nemohol otvoriť všetky okná, pretože váš prehliadač túto akciu zablokoval. Povoľte možnosť „Otvoriť kontextové okná“ a skúste to znova."
     },
     "container": {
+      "tabs": {
+        "label": "",
+        "add": "",
+        "addTo": "",
+        "rename": "",
+        "remove": "",
+        "name": ""
+      },
       "untitled": "Nepomenovaný kontajner",
       "action": {
         "create": "Nový kontajner",
@@ -2325,10 +2411,27 @@
         },
         "borderColor": {
           "label": "Farba okraja"
+        },
+        "autoExpand": {
+          "item": {
+            "label": "",
+            "placeholder": ""
+          },
+          "inactiveDisplay": {
+            "collapsed": "",
+            "hidden": ""
+          },
+          "fitToContent": {
+            "label": "",
+            "description": ""
+          }
         }
       },
       "remove": {
         "message": "Odstrániť tento kontajner? Jeho obsah sa presunie do okolitého priestoru."
+      },
+      "editBar": {
+        "edit": "Upraviť"
       }
     }
   },
@@ -2401,7 +2504,8 @@
         },
         "error": {
           "title": "Položku sa nepodarilo pridať",
-          "message": "Položku sa nepodarilo pridať na túto nástenku"
+          "message": "Položku sa nepodarilo pridať na túto nástenku",
+          "noSpace": ""
         }
       }
     },
@@ -2421,6 +2525,7 @@
       "moveTo": "Presunúť vybrané položky",
       "clear": "Zrušiť výber",
       "clearShortcut": "Zrušiť výber (Escape)",
+      "keyboardToggle": "",
       "saveErrorTitle": "Položky sa nepodarilo aktualizovať",
       "saveErrorMessage": "Zmeny sa nepodarilo uložiť. Nástenka bola obnovená.",
       "moveUnavailableTitle": "Vybrané položky sa nepodarilo presunúť",
@@ -2470,7 +2575,12 @@
         "integration": "Upraviť integráciu"
       },
       "app": {
-        "propagationNotice": "Zmeny tejto aplikácie sa prejavia všade, kde sa používa na všetkých nástenkách."
+        "propagationNotice": "Zmeny tejto aplikácie sa prejavia všade, kde sa používa na všetkých nástenkách.",
+        "confirmDiscard": {
+          "title": "",
+          "message": "",
+          "confirm": ""
+        }
       },
       "integration": {
         "action": "Upraviť pripojenie",
@@ -2608,7 +2718,8 @@
           "start": "",
           "stop": ""
         },
-        "stopped": ""
+        "stopped": "",
+        "notFound": ""
       },
       "error": {
         "notFound": {
@@ -3335,6 +3446,7 @@
     "smartHome-entityState": {
       "name": "Stav subjektu",
       "description": "Zobrazenie stavu entity a jej voliteľné prepínanie",
+      "selectEntity": "",
       "option": {
         "entityId": {
           "label": "ID subjektu"
@@ -3373,6 +3485,16 @@
       "name": "",
       "description": "",
       "option": {
+        "layoutMode": {
+          "label": "Rozloženie",
+          "option": {
+            "automatic": "",
+            "custom": ""
+          }
+        },
+        "customLayout": {
+          "label": ""
+        },
         "presentation": {
           "label": "",
           "option": {
@@ -3396,6 +3518,26 @@
           "label": "",
           "description": "",
           "placeholder": ""
+        },
+        "groupByDevice": {
+          "label": "",
+          "description": ""
+        },
+        "readingOrder": {
+          "label": "",
+          "description": "",
+          "option": {
+            "automatic": "",
+            "manual": ""
+          }
+        },
+        "showDeviceKeyValue": {
+          "label": "",
+          "description": ""
+        },
+        "showDeviceGraph": {
+          "label": "",
+          "description": ""
         },
         "showSummary": {
           "label": ""
@@ -3439,6 +3581,7 @@
         "button": "",
         "input_boolean": "",
         "input_select": "",
+        "number": "",
         "person": "",
         "binary_sensor": "",
         "sensor": "",
@@ -3450,6 +3593,13 @@
         "add": {
           "rooms": "",
           "entity": "",
+          "device": "",
+          "deviceLabel": "",
+          "devicePlaceholder": "",
+          "noDevices": "",
+          "duplicateDevice": "",
+          "deviceName": "",
+          "deviceEntities": "",
           "roomsLabel": "",
           "roomsPlaceholder": "",
           "entityLabel": "",
@@ -3462,6 +3612,7 @@
         "kind": {
           "entity": "",
           "room": "",
+          "device": "",
           "mergedRooms": "",
           "unknown": ""
         },
@@ -3484,6 +3635,241 @@
           "offline": "odpojené"
         },
         "otherSource": ""
+      },
+      "number": {
+        "decrease": "",
+        "increase": ""
+      },
+      "camera": {
+        "live": "",
+        "connecting": "",
+        "reconnecting": ""
+      },
+      "layout": {
+        "missing": "",
+        "emptyCard": "",
+        "empty": "",
+        "emptyEditing": "",
+        "summary": "",
+        "edit": "",
+        "needsIntegration": "",
+        "editor": {
+          "title": "",
+          "addCard": "",
+          "templateDevice": "",
+          "addTemplate": "",
+          "clear": "",
+          "preset": {
+            "plug": "",
+            "fan": "",
+            "climate": "",
+            "printer": "",
+            "overview": ""
+          },
+          "canvasEmpty": "",
+          "previewHint": "",
+          "noSelection": "",
+          "untitledCard": "",
+          "resize": "",
+          "moveElement": "",
+          "numberedCard": "",
+          "moveToCard": "",
+          "insert": "",
+          "insertElement": "Pridajte {view}",
+          "selectCardFirst": "",
+          "card": "",
+          "cardActions": "",
+          "elementOfCard": "",
+          "elementStyle": "",
+          "styleLikeCard": "",
+          "addEntity": "",
+          "advancedOptions": "Pokročilé možnosti",
+          "chooseEntity": "",
+          "moveCard": "",
+          "resizeElement": "",
+          "cardTitle": "",
+          "elements": "",
+          "addElement": "",
+          "onCard": "",
+          "elementLabel": "",
+          "view": "",
+          "showLabel": "",
+          "showIcon": "",
+          "icon": "",
+          "iconReset": "",
+          "viewGroups": {
+            "controls": "Ovládacie prvky",
+            "readings": ""
+          },
+          "views": {
+            "control": "",
+            "tile": "",
+            "slider": "",
+            "pill": "",
+            "button": "",
+            "camera": "",
+            "value": "",
+            "group": "",
+            "chip": "",
+            "row": "",
+            "graph": "",
+            "status": "Stav",
+            "battery": "",
+            "progress": "",
+            "heading": "",
+            "divider": "",
+            "spacer": ""
+          },
+          "removeElement": "",
+          "removeCard": "",
+          "missingEntity": "",
+          "sectionParts": "",
+          "parts": {
+            "icon": "",
+            "cover": "Obálka",
+            "artist": "",
+            "progress": "",
+            "skip": "",
+            "volume": "",
+            "power": "",
+            "currentTemperature": "",
+            "stepper": "",
+            "modes": "",
+            "status": ""
+          },
+          "missingEntityHint": "",
+          "elementEntity": "",
+          "cardColors": "Farby",
+          "colorsNeutral": "",
+          "colorsState": "",
+          "accent": "",
+          "readOnly": "",
+          "readOnlyHint": "",
+          "readOnlyCardHint": "",
+          "duplicate": "",
+          "duplicateCard": "",
+          "saveTemplate": "",
+          "templateName": "",
+          "save": "Uložiť",
+          "cancel": "Zrušiť",
+          "myTemplates": "",
+          "deleteTemplate": "",
+          "undo": "",
+          "redo": "",
+          "share": "",
+          "shareHint": "",
+          "copied": "",
+          "copyLayout": "",
+          "download": "",
+          "importLayout": "",
+          "importPlaceholder": "",
+          "notApplied": "",
+          "noRoom": "",
+          "cardTooSmall": "",
+          "invalidPlacement": "",
+          "importInvalid": "",
+          "importApply": "",
+          "color": "",
+          "noColor": "",
+          "colorSaturation": "",
+          "colorHue": "",
+          "colorAlpha": "",
+          "colorFormat": "",
+          "customColor": "",
+          "colors": {
+            "primary": "",
+            "secondary": "",
+            "red": "",
+            "orange": "",
+            "yellow": "",
+            "green": "",
+            "teal": "",
+            "blue": "",
+            "violet": "",
+            "pink": "",
+            "gray": ""
+          },
+          "rulesHint": "",
+          "ruleOperator": "",
+          "ruleValue": "",
+          "removeRule": "",
+          "addRule": "",
+          "groupEntities": "",
+          "groupEntitiesHint": "",
+          "aggregate": "",
+          "aggregates": {
+            "sum": "",
+            "avg": "",
+            "min": "",
+            "max": "",
+            "on": ""
+          },
+          "sectionGraph": "",
+          "graphRange": "",
+          "ranges": {
+            "1": "",
+            "6": "",
+            "24": "",
+            "168": "7 dní"
+          },
+          "graphLines": "",
+          "showMinMax": "",
+          "graphScale": "",
+          "graphScaleHint": "",
+          "graphScaleMin": "",
+          "graphScaleMax": "",
+          "cameraLive": "",
+          "cameraLiveHint": "",
+          "sectionFormat": "",
+          "decimals": "",
+          "auto": "",
+          "factor": "",
+          "unit": "",
+          "sectionRules": "",
+          "sectionVisibility": "",
+          "condition": "",
+          "conditionEntity": "",
+          "conditionOwnEntity": "",
+          "conditionValue": "",
+          "conditionCollapse": "",
+          "conditionCollapseHint": "",
+          "headingText": "",
+          "align": "",
+          "alignAuto": "",
+          "alignStart": "Vľavo",
+          "alignCenter": "Na stred",
+          "alignEnd": "Vpravo"
+        }
+      },
+      "device": {
+        "device": "",
+        "onThisDevice": "",
+        "showDetails": "",
+        "run": "Spustite {name}",
+        "step": "",
+        "turnOff": "",
+        "online": "Online",
+        "offline": "",
+        "battery": "",
+        "batteryLow": "",
+        "batteryWarning": "",
+        "slider": {
+          "brightness": "",
+          "speed": "",
+          "position": ""
+        },
+        "toggle": "",
+        "media": {
+          "previous": "",
+          "next": "",
+          "play": "",
+          "pause": "",
+          "volume": ""
+        },
+        "decrease": "",
+        "increase": "",
+        "more": "",
+        "moreDetails": ""
       },
       "live": {
         "loading": "",
@@ -4238,6 +4624,9 @@
       }
     },
     "common": {
+      "refreshInterval": {
+        "label": ""
+      },
       "location": {
         "query": "Mesto / PSČ",
         "latitude": "Zemepisná šírka",
@@ -4369,6 +4758,10 @@
         "showLocation": {
           "label": "",
           "description": ""
+        },
+        "detailedSessionLimit": {
+          "label": "",
+          "description": ""
         }
       },
       "footer": {
@@ -4401,6 +4794,10 @@
           "transcode": "",
           "containerChanged": "",
           "position": "",
+          "progress": "Priebeh sťahovania",
+          "endsAt": "",
+          "episode": "",
+          "album": "",
           "unknown": ""
         },
         "metadata": {
@@ -4954,7 +5351,18 @@
       "contextMenu": {
         "copyName": "",
         "copyId": "",
+        "setCategory": "",
+        "setLabels": "",
         "clearFilters": ""
+      },
+      "setCategory": {
+        "none": "",
+        "loadFailed": "",
+        "labels": "",
+        "labelsDescription": "",
+        "labelsLoadFailed": "",
+        "delugePluginRequired": "",
+        "transmissionUnsupported": ""
       },
       "footer": {
         "filter": ""
@@ -5168,7 +5576,19 @@
         "hideDescription": {
           "label": ""
         },
+        "hideFeedTitle": {
+          "label": ""
+        },
+        "hideBackgroundImage": {
+          "label": ""
+        },
         "showPosterImage": {
+          "label": ""
+        },
+        "thumbnailWidth": {
+          "label": ""
+        },
+        "thumbnailHeight": {
           "label": ""
         }
       },
@@ -5544,6 +5964,7 @@
       },
       "openService": "Otvoriť službu oznámení",
       "deleteNotification": "Odstrániť oznámenie z Gotify",
+      "dismissNotification": "",
       "deleteFailed": "Oznámenie sa nepodarilo odstrániť",
       "deleteFailedMessage": "Oznámenie sa nepodarilo odstrániť. Skúste to znova."
     },
@@ -6326,6 +6747,61 @@
       "plain": "Odstrániť pozadia kariet",
       "resetView": "Obnoviť zobrazenie",
       "allHidden": "V tomto zobrazení sú skryté všetky metriky. Obnovte ich pomocou možnosti Prispôsobiť toto zobrazenie."
+    },
+    "metricGraph": {
+      "name": "",
+      "description": "",
+      "empty": "",
+      "editorHelp": "",
+      "source": "Integrácia",
+      "type": {
+        "label": "",
+        "stats": "",
+        "smartHome": ""
+      },
+      "metric": "",
+      "noMetrics": "",
+      "add": "",
+      "label": "",
+      "color": "",
+      "moveUp": "Posunúť nahor",
+      "moveDown": "Posunúť nadol",
+      "remove": "",
+      "unavailable": "",
+      "median": "",
+      "fetchFailed": "",
+      "collecting": "",
+      "option": {
+        "entries": {
+          "label": ""
+        },
+        "layout": {
+          "label": "Rozloženie",
+          "option": {
+            "cards": "",
+            "combined": ""
+          }
+        },
+        "cardLayout": {
+          "label": "",
+          "description": ""
+        },
+        "timeRange": {
+          "label": "",
+          "option": {
+            "15m": "15 minút",
+            "1h": "1 hodina",
+            "6h": "",
+            "24h": ""
+          }
+        },
+        "hasShadow": {
+          "label": ""
+        },
+        "labelDisplayMode": {
+          "label": ""
+        }
+      }
     },
     "wazuh": {
       "name": "",
@@ -7239,9 +7715,13 @@
                 "allAdded": "Všetky vstavané ovládacie prvky už máte v hlavičke.",
                 "add": "Pridajte {item}",
                 "boardShortcut": "Skratka dosky",
+                "widget": "",
                 "chooseBoard": "Vybrať dosku"
               },
               "configuration": {
+                "widgetKind": "",
+                "widgetOptions": "",
+                "boardOnly": "",
                 "description": "Tento ovládací prvok zostáva rovnako veľký ako v aktívnej hlavičke.",
                 "searchDisplay": {
                   "input": "Panel vyhľadávania",
@@ -7270,7 +7750,9 @@
                 "settings": "Vaše nastavenia",
                 "themeToggle": "Prepnúť tému",
                 "user": "Účet",
-                "boardUnavailable": "Doska nie je k dispozícii"
+                "boardUnavailable": "Doska nie je k dispozícii",
+                "notifications": "",
+                "widget": ""
               }
             },
             "item": {
@@ -7285,6 +7767,17 @@
               "search": "Hladať",
               "firstDayOfWeek": "Prvý deň v týždni",
               "accessibility": "Prístupnosť",
+              "signInInformation": {
+                "title": "",
+                "provider": "Poskytovateľ",
+                "subject": "Predmet",
+                "email": "",
+                "homarrGroups": "",
+                "empty": "",
+                "noGroups": "Žiadne",
+                "copy": "",
+                "copied": ""
+              },
               "oauthConnections": {
                 "title": "",
                 "description": "",

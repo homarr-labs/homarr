@@ -1,4 +1,4 @@
-.list {
+.list.list {
   flex-wrap: nowrap;
   min-width: 0;
   overflow-x: auto;
@@ -12,6 +12,15 @@
 .tab {
   flex-shrink: 0;
   white-space: nowrap;
+}
+
+/* Keep Mantine's focus outline inside the scrolling tab list. */
+.list .tab:focus {
+  outline-offset: -4px;
+}
+
+.tab[aria-selected="true"]:focus {
+  outline-color: currentColor;
 }
 
 @media (hover: none) {

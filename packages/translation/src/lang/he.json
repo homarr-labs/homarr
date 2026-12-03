@@ -812,6 +812,12 @@
           "label": "השתמש בקישור שונה עבור פינג",
           "description": "שימושי אם Homarr יכול לגשת ישירות באמצעות שם מארח פנימי או רשת כדי למנוע שימוש ברוחב פס של ספק שירותי האינטרנט"
         }
+      },
+      "dockerContainer": {
+        "label": "",
+        "description": "",
+        "placeholder": "",
+        "unavailable": ""
       }
     },
     "action": {
@@ -890,6 +896,7 @@
       "deleteConfirm": "",
       "duplicate": "",
       "aiPrompt": "עיצוב באמצעות AI",
+      "createAssisted": "",
       "copyAiPrompt": "",
       "enable": "",
       "disable": "",
@@ -955,6 +962,20 @@
     },
     "workbench": {
       "configure": "הגדרה",
+      "assisted": {
+        "modeLabel": "",
+        "mode": "",
+        "advancedMode": "",
+        "description": "",
+        "test": "",
+        "testDescription": "",
+        "importRequired": "",
+        "previewRequired": "",
+        "finalPreview": "",
+        "evidenceHelp": "",
+        "invalidSources": "",
+        "incompatibleSources": ""
+      },
       "sectionNavigation": "מקטעי יישומונים מותאמים אישית",
       "widgetPreview": "תצוגה מקדימה של היישומון",
       "generalInformation": "מידע כללי",
@@ -1097,9 +1118,11 @@
       "ai": {
         "title": "יצירה או תיקון באמצעות כל AI",
         "description": "הוסיפו תחילה כתובת URL של תיעוד API, אם יש לכם כזו. לצורך תיקונים, הריצו תצוגה מקדימה אם אפשר. העתיקו את ההנחיה לכל AI; הוא יכול לבקש פרטים חסרים. הדביקו כאן את ה-JSON הסופי שלו.",
+        "assistedDescription": "",
         "request": "מה היישומון הזה צריך לעשות?",
         "documentationUrl": "כתובת URL של תיעוד API (אופציונלי)",
         "paste": "הדבקה",
+        "pasteResponse": "",
         "response": "תגובת AI",
         "manualCopyDescription": "הגישה ללוח נכשלה. בחרו את ההנחיה למטה והעתיקו אותה ידנית.",
         "manualPasteDescription": "הגישה ללוח אינה זמינה או שהתגובה שהועתקה דורשת תיקון. הדביקו כאן את תגובת ה-JSON של ה-AI.",
@@ -1304,6 +1327,38 @@
     "useCss": "ייבוא CSS",
     "importCss": "ייבוא CSS מהסדנה",
     "importCssConfirm": "להחליף את ה-CSS המותאם אישית הנוכחי ב-\"{title}\"? דבר לא יישמר עד שתשמרו את הגדרות הלוח.",
+    "theme": {
+      "label": "",
+      "browse": "",
+      "browseHint": "",
+      "search": "",
+      "listLabel": "",
+      "empty": "",
+      "review": "",
+      "reviewCss": "",
+      "cssContent": "",
+      "importConfirm": "",
+      "cssWarning": "",
+      "useCss": "",
+      "usePreset": "",
+      "defaultPreset": "",
+      "noCss": "",
+      "noChanges": "",
+      "json": "",
+      "copyJson": "",
+      "pasteJson": "",
+      "copied": "",
+      "clipboardEmpty": "",
+      "manualPaste": "",
+      "manualCopy": "",
+      "backToThemes": "",
+      "loadDraft": "",
+      "share": "",
+      "shareHint": "",
+      "title": "",
+      "description": "תיאור",
+      "published": ""
+    },
     "screenshotAlt": "צילום מסך של {title}, {count, number}",
     "screenshotViewer": "מציג צילומי מסך של {title}",
     "screenshotsLabel": "צילומי מסך של {title}",
@@ -1314,6 +1369,7 @@
     "hideScreenshotThumbnails": "הסתרת תמונות ממוזערות של צילומי מסך",
     "closeScreenshotViewer": "סגירת מציג צילומי המסך",
     "technicalDetails": "פרטים טכניים",
+    "integrations": "אינטגרציות",
     "sourceCode": "רשומה בסדנה",
     "report": "דיווח",
     "reportTitle": "דיווח על שליחה",
@@ -1332,6 +1388,12 @@
       "copyright": "זכויות יוצרים",
       "inappropriate": "לא הולם",
       "other": "אחר"
+    },
+    "share": {
+      "title": "",
+      "description": "",
+      "action": "",
+      "dismiss": ""
     },
     "publish": {
       "title": "פרסום בסדנה",
@@ -1897,9 +1959,19 @@
     }
   },
   "common": {
+    "tablerIconPicker": {
+      "auto": "",
+      "chosen": "",
+      "search": "",
+      "category": "קטגוריות (או מידע נוסף)",
+      "allCategories": "",
+      "count": "",
+      "none": ""
+    },
     "success": "הצלחה",
     "beta": "בטא",
     "error": "שגיאה",
+    "loadError": "",
     "action": {
       "add": "הוסף",
       "apply": "החל",
@@ -1918,6 +1990,7 @@
       "discard": "ביטול",
       "close": "סגור",
       "confirm": "לאשר",
+      "confirmAgain": "",
       "continue": "המשך",
       "previous": "הקודם",
       "next": "הבא",
@@ -2220,6 +2293,7 @@
         "tablet": "",
         "mobile": "מכשיר נייד",
         "includeCustomCss": "",
+        "customCssHint": "",
         "groups": {
           "layout": "",
           "typography": "",
@@ -2301,6 +2375,10 @@
       "scrollable": {
         "label": "ניתן לגלילה",
         "description": "שמירת המכל בגודל שהוגדר וגלילה בתוכן שלו במקום הגדלתו כדי להכיל את התוכן."
+      },
+      "autoExpand": {
+        "label": "",
+        "description": ""
       }
     },
     "action": {
@@ -2311,6 +2389,14 @@
       "text": "דפדפנים מסוימים עשויים לחסום פתיחה בכמות גדולה של כרטיסיות מסיבות אבטחה. Homarr לא הצליח לפתוח את כל החלונות, מכיוון שהדפדפן שלך חסם את הפעולה הזו. אפשר \"פתח חלונות קופצים\" ונסה שוב."
     },
     "container": {
+      "tabs": {
+        "label": "",
+        "add": "",
+        "addTo": "",
+        "rename": "",
+        "remove": "",
+        "name": ""
+      },
       "untitled": "מכל ללא שם",
       "action": {
         "create": "מכל חדש",
@@ -2325,10 +2411,27 @@
         },
         "borderColor": {
           "label": "צבע מסגרת"
+        },
+        "autoExpand": {
+          "item": {
+            "label": "",
+            "placeholder": ""
+          },
+          "inactiveDisplay": {
+            "collapsed": "",
+            "hidden": "מוסתר"
+          },
+          "fitToContent": {
+            "label": "",
+            "description": ""
+          }
         }
       },
       "remove": {
         "message": "להסיר את המכל הזה? התוכן שלו יועבר לאזור המקיף אותו."
+      },
+      "editBar": {
+        "edit": "עריכה"
       }
     }
   },
@@ -2401,7 +2504,8 @@
         },
         "error": {
           "title": "לא ניתן להוסיף פריט",
-          "message": "לא ניתן היה להוסיף את הפריט ללוח הזה"
+          "message": "לא ניתן היה להוסיף את הפריט ללוח הזה",
+          "noSpace": ""
         }
       }
     },
@@ -2421,6 +2525,7 @@
       "moveTo": "העברת הפריטים שנבחרו",
       "clear": "ניקוי הבחירה",
       "clearShortcut": "ניקוי הבחירה (Escape)",
+      "keyboardToggle": "",
       "saveErrorTitle": "לא ניתן לעדכן פריטים",
       "saveErrorMessage": "לא ניתן היה לשמור את השינויים. הלוח רוענן.",
       "moveUnavailableTitle": "לא ניתן להעביר את הפריטים שנבחרו",
@@ -2470,7 +2575,12 @@
         "integration": "עריכת אינטגרציה"
       },
       "app": {
-        "propagationNotice": ""
+        "propagationNotice": "",
+        "confirmDiscard": {
+          "title": "",
+          "message": "",
+          "confirm": ""
+        }
       },
       "integration": {
         "action": "עריכת חיבור",
@@ -2608,7 +2718,8 @@
           "start": "",
           "stop": ""
         },
-        "stopped": ""
+        "stopped": "",
+        "notFound": ""
       },
       "error": {
         "notFound": {
@@ -3335,6 +3446,7 @@
     "smartHome-entityState": {
       "name": "מצב ישות",
       "description": "הצג את המצב של ישות והחלף אותו באופן אופציונלי",
+      "selectEntity": "",
       "option": {
         "entityId": {
           "label": "מזהה ישות"
@@ -3373,6 +3485,16 @@
       "name": "",
       "description": "",
       "option": {
+        "layoutMode": {
+          "label": "פריסה",
+          "option": {
+            "automatic": "",
+            "custom": ""
+          }
+        },
+        "customLayout": {
+          "label": ""
+        },
         "presentation": {
           "label": "",
           "option": {
@@ -3396,6 +3518,26 @@
           "label": "",
           "description": "",
           "placeholder": ""
+        },
+        "groupByDevice": {
+          "label": "",
+          "description": ""
+        },
+        "readingOrder": {
+          "label": "",
+          "description": "",
+          "option": {
+            "automatic": "",
+            "manual": ""
+          }
+        },
+        "showDeviceKeyValue": {
+          "label": "",
+          "description": ""
+        },
+        "showDeviceGraph": {
+          "label": "",
+          "description": ""
         },
         "showSummary": {
           "label": ""
@@ -3439,6 +3581,7 @@
         "button": "",
         "input_boolean": "",
         "input_select": "",
+        "number": "",
         "person": "",
         "binary_sensor": "",
         "sensor": "",
@@ -3450,6 +3593,13 @@
         "add": {
           "rooms": "",
           "entity": "",
+          "device": "",
+          "deviceLabel": "",
+          "devicePlaceholder": "",
+          "noDevices": "",
+          "duplicateDevice": "",
+          "deviceName": "",
+          "deviceEntities": "",
           "roomsLabel": "",
           "roomsPlaceholder": "",
           "entityLabel": "",
@@ -3462,6 +3612,7 @@
         "kind": {
           "entity": "",
           "room": "",
+          "device": "",
           "mergedRooms": "",
           "unknown": ""
         },
@@ -3484,6 +3635,241 @@
           "offline": "לא מקוון"
         },
         "otherSource": ""
+      },
+      "number": {
+        "decrease": "",
+        "increase": ""
+      },
+      "camera": {
+        "live": "",
+        "connecting": "",
+        "reconnecting": ""
+      },
+      "layout": {
+        "missing": "",
+        "emptyCard": "",
+        "empty": "",
+        "emptyEditing": "",
+        "summary": "",
+        "edit": "",
+        "needsIntegration": "",
+        "editor": {
+          "title": "",
+          "addCard": "",
+          "templateDevice": "",
+          "addTemplate": "",
+          "clear": "",
+          "preset": {
+            "plug": "",
+            "fan": "",
+            "climate": "",
+            "printer": "",
+            "overview": ""
+          },
+          "canvasEmpty": "",
+          "previewHint": "",
+          "noSelection": "",
+          "untitledCard": "",
+          "resize": "",
+          "moveElement": "",
+          "numberedCard": "",
+          "moveToCard": "",
+          "insert": "",
+          "insertElement": "הוסף {view}",
+          "selectCardFirst": "",
+          "card": "",
+          "cardActions": "",
+          "elementOfCard": "",
+          "elementStyle": "",
+          "styleLikeCard": "",
+          "addEntity": "",
+          "advancedOptions": "אפשרויות מתקדמות",
+          "chooseEntity": "",
+          "moveCard": "",
+          "resizeElement": "",
+          "cardTitle": "",
+          "elements": "",
+          "addElement": "",
+          "onCard": "",
+          "elementLabel": "",
+          "view": "",
+          "showLabel": "",
+          "showIcon": "",
+          "icon": "",
+          "iconReset": "",
+          "viewGroups": {
+            "controls": "פקדים",
+            "readings": ""
+          },
+          "views": {
+            "control": "",
+            "tile": "",
+            "slider": "",
+            "pill": "",
+            "button": "",
+            "camera": "",
+            "value": "",
+            "group": "",
+            "chip": "",
+            "row": "",
+            "graph": "",
+            "status": "מצב",
+            "battery": "",
+            "progress": "",
+            "heading": "",
+            "divider": "",
+            "spacer": ""
+          },
+          "removeElement": "",
+          "removeCard": "",
+          "missingEntity": "",
+          "sectionParts": "",
+          "parts": {
+            "icon": "",
+            "cover": "כיסוי",
+            "artist": "",
+            "progress": "",
+            "skip": "",
+            "volume": "",
+            "power": "",
+            "currentTemperature": "",
+            "stepper": "",
+            "modes": "",
+            "status": ""
+          },
+          "missingEntityHint": "",
+          "elementEntity": "",
+          "cardColors": "צבעים",
+          "colorsNeutral": "",
+          "colorsState": "",
+          "accent": "",
+          "readOnly": "",
+          "readOnlyHint": "",
+          "readOnlyCardHint": "",
+          "duplicate": "",
+          "duplicateCard": "",
+          "saveTemplate": "",
+          "templateName": "",
+          "save": "שמור",
+          "cancel": "בטל",
+          "myTemplates": "",
+          "deleteTemplate": "",
+          "undo": "",
+          "redo": "",
+          "share": "",
+          "shareHint": "",
+          "copied": "",
+          "copyLayout": "",
+          "download": "",
+          "importLayout": "",
+          "importPlaceholder": "",
+          "notApplied": "",
+          "noRoom": "",
+          "cardTooSmall": "",
+          "invalidPlacement": "",
+          "importInvalid": "",
+          "importApply": "",
+          "color": "",
+          "noColor": "",
+          "colorSaturation": "",
+          "colorHue": "",
+          "colorAlpha": "",
+          "colorFormat": "",
+          "customColor": "",
+          "colors": {
+            "primary": "",
+            "secondary": "",
+            "red": "",
+            "orange": "",
+            "yellow": "",
+            "green": "",
+            "teal": "",
+            "blue": "",
+            "violet": "",
+            "pink": "",
+            "gray": ""
+          },
+          "rulesHint": "",
+          "ruleOperator": "",
+          "ruleValue": "",
+          "removeRule": "",
+          "addRule": "",
+          "groupEntities": "",
+          "groupEntitiesHint": "",
+          "aggregate": "",
+          "aggregates": {
+            "sum": "",
+            "avg": "",
+            "min": "",
+            "max": "",
+            "on": ""
+          },
+          "sectionGraph": "",
+          "graphRange": "",
+          "ranges": {
+            "1": "",
+            "6": "",
+            "24": "",
+            "168": ""
+          },
+          "graphLines": "",
+          "showMinMax": "",
+          "graphScale": "",
+          "graphScaleHint": "",
+          "graphScaleMin": "",
+          "graphScaleMax": "",
+          "cameraLive": "",
+          "cameraLiveHint": "",
+          "sectionFormat": "",
+          "decimals": "",
+          "auto": "",
+          "factor": "",
+          "unit": "",
+          "sectionRules": "",
+          "sectionVisibility": "",
+          "condition": "",
+          "conditionEntity": "",
+          "conditionOwnEntity": "",
+          "conditionValue": "",
+          "conditionCollapse": "",
+          "conditionCollapseHint": "",
+          "headingText": "",
+          "align": "",
+          "alignAuto": "",
+          "alignStart": "שמאל",
+          "alignCenter": "מרכז",
+          "alignEnd": "ימין"
+        }
+      },
+      "device": {
+        "device": "",
+        "onThisDevice": "",
+        "showDetails": "",
+        "run": "הפעל {name}",
+        "step": "",
+        "turnOff": "",
+        "online": "מקוון",
+        "offline": "",
+        "battery": "",
+        "batteryLow": "",
+        "batteryWarning": "",
+        "slider": {
+          "brightness": "",
+          "speed": "",
+          "position": ""
+        },
+        "toggle": "",
+        "media": {
+          "previous": "",
+          "next": "",
+          "play": "",
+          "pause": "",
+          "volume": ""
+        },
+        "decrease": "",
+        "increase": "",
+        "more": "",
+        "moreDetails": ""
       },
       "live": {
         "loading": "",
@@ -4238,6 +4624,9 @@
       }
     },
     "common": {
+      "refreshInterval": {
+        "label": ""
+      },
       "location": {
         "query": "עיר / מיקוד",
         "latitude": "קו רוחב",
@@ -4369,6 +4758,10 @@
         "showLocation": {
           "label": "",
           "description": ""
+        },
+        "detailedSessionLimit": {
+          "label": "",
+          "description": ""
         }
       },
       "footer": {
@@ -4401,6 +4794,10 @@
           "transcode": "",
           "containerChanged": "",
           "position": "",
+          "progress": "התקדמות ההורדה",
+          "endsAt": "",
+          "episode": "",
+          "album": "",
           "unknown": ""
         },
         "metadata": {
@@ -4954,7 +5351,18 @@
       "contextMenu": {
         "copyName": "",
         "copyId": "",
+        "setCategory": "",
+        "setLabels": "",
         "clearFilters": ""
+      },
+      "setCategory": {
+        "none": "",
+        "loadFailed": "",
+        "labels": "",
+        "labelsDescription": "",
+        "labelsLoadFailed": "",
+        "delugePluginRequired": "",
+        "transmissionUnsupported": ""
       },
       "footer": {
         "filter": ""
@@ -5168,8 +5576,20 @@
         "hideDescription": {
           "label": "הסתר תיאור"
         },
+        "hideFeedTitle": {
+          "label": ""
+        },
+        "hideBackgroundImage": {
+          "label": ""
+        },
         "showPosterImage": {
           "label": "הצג תמונת פוסטר"
+        },
+        "thumbnailWidth": {
+          "label": ""
+        },
+        "thumbnailHeight": {
+          "label": ""
         }
       },
       "error": {
@@ -5544,6 +5964,7 @@
       },
       "openService": "פתח שירות התראות",
       "deleteNotification": "מחק התראה מ-Gotify",
+      "dismissNotification": "",
       "deleteFailed": "לא ניתן למחוק את ההתראה",
       "deleteFailedMessage": "לא ניתן למחוק את ההתראה. נסה שוב."
     },
@@ -6326,6 +6747,61 @@
       "plain": "הסר רקעי כרטיסים",
       "resetView": "אפס תצוגה",
       "allHidden": "כל המדדים מוסתרים בתצוגה זו. השתמש בהתאמה אישית של תצוגה זו כדי לשחזר אותם."
+    },
+    "metricGraph": {
+      "name": "",
+      "description": "",
+      "empty": "",
+      "editorHelp": "",
+      "source": "אינטגרציה",
+      "type": {
+        "label": "",
+        "stats": "",
+        "smartHome": ""
+      },
+      "metric": "",
+      "noMetrics": "",
+      "add": "",
+      "label": "",
+      "color": "",
+      "moveUp": "הזזה למעלה",
+      "moveDown": "הזזה למטה",
+      "remove": "",
+      "unavailable": "",
+      "median": "",
+      "fetchFailed": "",
+      "collecting": "",
+      "option": {
+        "entries": {
+          "label": ""
+        },
+        "layout": {
+          "label": "פריסה",
+          "option": {
+            "cards": "",
+            "combined": ""
+          }
+        },
+        "cardLayout": {
+          "label": "",
+          "description": ""
+        },
+        "timeRange": {
+          "label": "",
+          "option": {
+            "15m": "15 דקות",
+            "1h": "",
+            "6h": "",
+            "24h": ""
+          }
+        },
+        "hasShadow": {
+          "label": "הפעלת הצללת תרשים"
+        },
+        "labelDisplayMode": {
+          "label": "מצב תצוגת תוויות"
+        }
+      }
     },
     "wazuh": {
       "name": "",
@@ -7239,9 +7715,13 @@
                 "allAdded": "כל הפקדים המובנים כבר נמצאים בכותרת שלך.",
                 "add": "הוסף {item}",
                 "boardShortcut": "קיצור דרך ללוח",
+                "widget": "",
                 "chooseBoard": "בחירת לוח"
               },
               "configuration": {
+                "widgetKind": "",
+                "widgetOptions": "",
+                "boardOnly": "",
                 "description": "פקד זה נשאר באותו גודל כמו בכותרת הפעילה.",
                 "searchDisplay": {
                   "input": "סרגל חיפוש",
@@ -7270,7 +7750,9 @@
                 "settings": "ההגדרות שלך",
                 "themeToggle": "החלפת ערכת נושא",
                 "user": "חשבון",
-                "boardUnavailable": "הלוח אינו זמין"
+                "boardUnavailable": "הלוח אינו זמין",
+                "notifications": "התראות",
+                "widget": ""
               }
             },
             "item": {
@@ -7285,6 +7767,17 @@
               "search": "חיפוש",
               "firstDayOfWeek": "היום הראשון בשבוע",
               "accessibility": "נגישות",
+              "signInInformation": {
+                "title": "",
+                "provider": "ספק",
+                "subject": "נושא",
+                "email": "",
+                "homarrGroups": "",
+                "empty": "",
+                "noGroups": "ללא",
+                "copy": "",
+                "copied": ""
+              },
               "oauthConnections": {
                 "title": "",
                 "description": "",

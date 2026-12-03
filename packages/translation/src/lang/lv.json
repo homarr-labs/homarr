@@ -812,6 +812,12 @@
           "label": "Izmantot citu URL ping pārbaudei",
           "description": "Noderīgi, ja Homarr var piekļūt tieši, izmantojot iekšēju resursdatora nosaukumu vai tīklu, lai izvairītos no interneta pakalpojumu sniedzēja joslas platuma izmantošanas"
         }
+      },
+      "dockerContainer": {
+        "label": "",
+        "description": "",
+        "placeholder": "",
+        "unavailable": ""
       }
     },
     "action": {
@@ -890,6 +896,7 @@
       "deleteConfirm": "Vai tiešām vēlaties dzēst \"{name}\"? Šo darbību nevar atsaukt.",
       "duplicate": "Dublēt",
       "aiPrompt": "Veidot ar MI",
+      "createAssisted": "",
       "copyAiPrompt": "Kopēt MI uzvedni",
       "enable": "Iespējot",
       "disable": "Atspējot",
@@ -955,6 +962,20 @@
     },
     "workbench": {
       "configure": "Konfigurēt",
+      "assisted": {
+        "modeLabel": "",
+        "mode": "",
+        "advancedMode": "",
+        "description": "",
+        "test": "",
+        "testDescription": "",
+        "importRequired": "",
+        "previewRequired": "",
+        "finalPreview": "",
+        "evidenceHelp": "",
+        "invalidSources": "",
+        "incompatibleSources": ""
+      },
       "sectionNavigation": "Pielāgotā logrīka sadaļas",
       "widgetPreview": "Logrīka priekšskatījums",
       "generalInformation": "Vispārīga informācija",
@@ -1097,9 +1118,11 @@
       "ai": {
         "title": "Izveidojiet vai labojiet ar jebkuru MI",
         "description": "Vispirms pievienojiet API dokumentācijas URL, ja tāds ir. Labojumu gadījumā, ja iespējams, palaidiet priekšskatījumu. Kopējiet uzvedni jebkurā MI; tas var lūgt trūkstošo informāciju. Ielīmējiet tā galīgo JSON šeit.",
+        "assistedDescription": "",
         "request": "Ko šim logrīkam vajadzētu darīt?",
         "documentationUrl": "API dokumentācijas URL (neobligāti)",
         "paste": "Ielīmēt",
+        "pasteResponse": "",
         "response": "MI atbilde",
         "manualCopyDescription": "Starpliktuves piekļuve nav pieejama. Atlasiet tālāk redzamo uzvedni un kopējiet to manuāli.",
         "manualPasteDescription": "Starpliktuves piekļuve nav pieejama vai nokopētā atbilde ir jālabo. Ielīmējiet MI JSON atbildi šeit.",
@@ -1304,6 +1327,38 @@
     "useCss": "Importēt CSS",
     "importCss": "Importēt CSS no Workshop",
     "importCssConfirm": "Vai aizstāt pašreizējo pielāgoto CSS ar “{title}”? Nekas netiek saglabāts, kamēr nesaglabājat paneļa iestatījumus.",
+    "theme": {
+      "label": "",
+      "browse": "",
+      "browseHint": "",
+      "search": "",
+      "listLabel": "",
+      "empty": "",
+      "review": "",
+      "reviewCss": "",
+      "cssContent": "",
+      "importConfirm": "",
+      "cssWarning": "",
+      "useCss": "",
+      "usePreset": "",
+      "defaultPreset": "",
+      "noCss": "",
+      "noChanges": "",
+      "json": "",
+      "copyJson": "",
+      "pasteJson": "",
+      "copied": "",
+      "clipboardEmpty": "",
+      "manualPaste": "",
+      "manualCopy": "",
+      "backToThemes": "",
+      "loadDraft": "",
+      "share": "",
+      "shareHint": "",
+      "title": "",
+      "description": "Apraksts",
+      "published": ""
+    },
     "screenshotAlt": "{title} ekrānuzņēmums {count, number}",
     "screenshotViewer": "{title} ekrānuzņēmumu skatītājs",
     "screenshotsLabel": "{title} ekrānuzņēmumi",
@@ -1314,6 +1369,7 @@
     "hideScreenshotThumbnails": "Paslēpt ekrānuzņēmumu sīktēlus",
     "closeScreenshotViewer": "Aizvērt ekrānuzņēmumu skatītāju",
     "technicalDetails": "Tehniskā informācija",
+    "integrations": "Integrācijas",
     "sourceCode": "Workshop ieraksts",
     "report": "Ziņot",
     "reportTitle": "Ziņot par iesniegumu",
@@ -1332,6 +1388,12 @@
       "copyright": "Autortiesības",
       "inappropriate": "Nepiemērots",
       "other": "Cits"
+    },
+    "share": {
+      "title": "",
+      "description": "",
+      "action": "",
+      "dismiss": ""
     },
     "publish": {
       "title": "Publicēt Workshop",
@@ -1897,9 +1959,19 @@
     }
   },
   "common": {
+    "tablerIconPicker": {
+      "auto": "",
+      "chosen": "",
+      "search": "",
+      "category": "Kategorijas (vai papildu informācija)",
+      "allCategories": "",
+      "count": "",
+      "none": ""
+    },
     "success": "Veiksmīgi",
     "beta": "Beta",
     "error": "Kļūda",
+    "loadError": "",
     "action": {
       "add": "Pievienot",
       "apply": "Lietot",
@@ -1918,6 +1990,7 @@
       "discard": "Atmest",
       "close": "Aizvērt",
       "confirm": "Apstipriniet",
+      "confirmAgain": "",
       "continue": "Turpināt",
       "previous": "Iepriekšējais",
       "next": "Nākamais",
@@ -2220,6 +2293,7 @@
         "tablet": "",
         "mobile": "",
         "includeCustomCss": "",
+        "customCssHint": "",
         "groups": {
           "layout": "",
           "typography": "",
@@ -2301,6 +2375,10 @@
       "scrollable": {
         "label": "Ritināms",
         "description": "Saglabāt šī konteinera iestatīto izmēru un ritināt tā saturu, nevis palielināt konteineru, lai saturs ietilptu."
+      },
+      "autoExpand": {
+        "label": "",
+        "description": ""
       }
     },
     "action": {
@@ -2311,6 +2389,14 @@
       "text": "Drošības apsvērumu dēļ dažas pārlūkprogrammas var bloķēt ciļņu masveida atvēršanu. Homarr neizdevās atvērt visus logus, jo pārlūkprogramma bloķēja šo darbību. Atļaujiet “Atvērt uznirstošos logus” un mēģiniet vēlreiz."
     },
     "container": {
+      "tabs": {
+        "label": "",
+        "add": "",
+        "addTo": "",
+        "rename": "",
+        "remove": "",
+        "name": ""
+      },
       "untitled": "Konteiners bez nosaukuma",
       "action": {
         "create": "Jauns konteiners",
@@ -2325,10 +2411,27 @@
         },
         "borderColor": {
           "label": "Apmales krāsa"
+        },
+        "autoExpand": {
+          "item": {
+            "label": "",
+            "placeholder": ""
+          },
+          "inactiveDisplay": {
+            "collapsed": "",
+            "hidden": ""
+          },
+          "fitToContent": {
+            "label": "",
+            "description": ""
+          }
         }
       },
       "remove": {
         "message": "Noņemt šo konteineru? Tā saturs tiks pārvietots apkārtējā apgabalā."
+      },
+      "editBar": {
+        "edit": "Rediģēt"
       }
     }
   },
@@ -2401,7 +2504,8 @@
         },
         "error": {
           "title": "Neizdevās pievienot vienumu",
-          "message": "Vienumu neizdevās pievienot šim panelim"
+          "message": "Vienumu neizdevās pievienot šim panelim",
+          "noSpace": ""
         }
       }
     },
@@ -2421,6 +2525,7 @@
       "moveTo": "Pārvietot atlasītos vienumus",
       "clear": "Notīrīt atlasi",
       "clearShortcut": "Notīrīt atlasi (Escape)",
+      "keyboardToggle": "",
       "saveErrorTitle": "Neizdevās atjaunināt vienumus",
       "saveErrorMessage": "Izmaiņas neizdevās saglabāt. Panelis tika atsvaidzināts.",
       "moveUnavailableTitle": "Neizdevās pārvietot atlasītos vienumus",
@@ -2470,7 +2575,12 @@
         "integration": "Rediģēt integrāciju"
       },
       "app": {
-        "propagationNotice": "Izmaiņas šajā lietotnē tiks piemērotas visur, kur tā tiek izmantota visos informācijas paneļos."
+        "propagationNotice": "Izmaiņas šajā lietotnē tiks piemērotas visur, kur tā tiek izmantota visos informācijas paneļos.",
+        "confirmDiscard": {
+          "title": "",
+          "message": "",
+          "confirm": ""
+        }
       },
       "integration": {
         "action": "Rediģēt savienojumu",
@@ -2608,7 +2718,8 @@
           "start": "",
           "stop": ""
         },
-        "stopped": ""
+        "stopped": "",
+        "notFound": ""
       },
       "error": {
         "notFound": {
@@ -3335,6 +3446,7 @@
     "smartHome-entityState": {
       "name": "Vienības stāvoklis",
       "description": "Parādīt vienības stāvokli un pēc izvēles to pārslēgt",
+      "selectEntity": "",
       "option": {
         "entityId": {
           "label": "Vienības ID"
@@ -3373,6 +3485,16 @@
       "name": "",
       "description": "",
       "option": {
+        "layoutMode": {
+          "label": "Izkārtojums",
+          "option": {
+            "automatic": "",
+            "custom": ""
+          }
+        },
+        "customLayout": {
+          "label": ""
+        },
         "presentation": {
           "label": "",
           "option": {
@@ -3396,6 +3518,26 @@
           "label": "",
           "description": "",
           "placeholder": ""
+        },
+        "groupByDevice": {
+          "label": "",
+          "description": ""
+        },
+        "readingOrder": {
+          "label": "",
+          "description": "",
+          "option": {
+            "automatic": "",
+            "manual": ""
+          }
+        },
+        "showDeviceKeyValue": {
+          "label": "",
+          "description": ""
+        },
+        "showDeviceGraph": {
+          "label": "",
+          "description": ""
         },
         "showSummary": {
           "label": ""
@@ -3439,6 +3581,7 @@
         "button": "",
         "input_boolean": "",
         "input_select": "",
+        "number": "",
         "person": "",
         "binary_sensor": "",
         "sensor": "",
@@ -3450,6 +3593,13 @@
         "add": {
           "rooms": "",
           "entity": "",
+          "device": "",
+          "deviceLabel": "",
+          "devicePlaceholder": "",
+          "noDevices": "",
+          "duplicateDevice": "",
+          "deviceName": "",
+          "deviceEntities": "",
           "roomsLabel": "",
           "roomsPlaceholder": "",
           "entityLabel": "",
@@ -3462,6 +3612,7 @@
         "kind": {
           "entity": "",
           "room": "",
+          "device": "",
           "mergedRooms": "",
           "unknown": ""
         },
@@ -3484,6 +3635,241 @@
           "offline": ""
         },
         "otherSource": ""
+      },
+      "number": {
+        "decrease": "",
+        "increase": ""
+      },
+      "camera": {
+        "live": "",
+        "connecting": "",
+        "reconnecting": ""
+      },
+      "layout": {
+        "missing": "",
+        "emptyCard": "",
+        "empty": "",
+        "emptyEditing": "",
+        "summary": "",
+        "edit": "",
+        "needsIntegration": "",
+        "editor": {
+          "title": "",
+          "addCard": "",
+          "templateDevice": "",
+          "addTemplate": "",
+          "clear": "",
+          "preset": {
+            "plug": "",
+            "fan": "",
+            "climate": "",
+            "printer": "",
+            "overview": ""
+          },
+          "canvasEmpty": "",
+          "previewHint": "",
+          "noSelection": "",
+          "untitledCard": "",
+          "resize": "",
+          "moveElement": "",
+          "numberedCard": "",
+          "moveToCard": "",
+          "insert": "",
+          "insertElement": "",
+          "selectCardFirst": "",
+          "card": "",
+          "cardActions": "",
+          "elementOfCard": "",
+          "elementStyle": "",
+          "styleLikeCard": "",
+          "addEntity": "",
+          "advancedOptions": "",
+          "chooseEntity": "",
+          "moveCard": "",
+          "resizeElement": "",
+          "cardTitle": "",
+          "elements": "",
+          "addElement": "",
+          "onCard": "",
+          "elementLabel": "",
+          "view": "",
+          "showLabel": "",
+          "showIcon": "",
+          "icon": "",
+          "iconReset": "",
+          "viewGroups": {
+            "controls": "",
+            "readings": ""
+          },
+          "views": {
+            "control": "",
+            "tile": "",
+            "slider": "",
+            "pill": "",
+            "button": "",
+            "camera": "",
+            "value": "",
+            "group": "",
+            "chip": "",
+            "row": "",
+            "graph": "",
+            "status": "Statuss",
+            "battery": "",
+            "progress": "",
+            "heading": "",
+            "divider": "",
+            "spacer": ""
+          },
+          "removeElement": "",
+          "removeCard": "",
+          "missingEntity": "",
+          "sectionParts": "",
+          "parts": {
+            "icon": "",
+            "cover": "",
+            "artist": "",
+            "progress": "",
+            "skip": "",
+            "volume": "",
+            "power": "",
+            "currentTemperature": "",
+            "stepper": "",
+            "modes": "",
+            "status": ""
+          },
+          "missingEntityHint": "",
+          "elementEntity": "",
+          "cardColors": "",
+          "colorsNeutral": "",
+          "colorsState": "",
+          "accent": "",
+          "readOnly": "",
+          "readOnlyHint": "",
+          "readOnlyCardHint": "",
+          "duplicate": "",
+          "duplicateCard": "",
+          "saveTemplate": "",
+          "templateName": "",
+          "save": "Saglabāt",
+          "cancel": "Atcelt",
+          "myTemplates": "",
+          "deleteTemplate": "",
+          "undo": "",
+          "redo": "",
+          "share": "",
+          "shareHint": "",
+          "copied": "",
+          "copyLayout": "",
+          "download": "",
+          "importLayout": "",
+          "importPlaceholder": "",
+          "notApplied": "",
+          "noRoom": "",
+          "cardTooSmall": "",
+          "invalidPlacement": "",
+          "importInvalid": "",
+          "importApply": "",
+          "color": "",
+          "noColor": "",
+          "colorSaturation": "",
+          "colorHue": "",
+          "colorAlpha": "",
+          "colorFormat": "",
+          "customColor": "",
+          "colors": {
+            "primary": "",
+            "secondary": "",
+            "red": "",
+            "orange": "",
+            "yellow": "",
+            "green": "",
+            "teal": "",
+            "blue": "",
+            "violet": "",
+            "pink": "",
+            "gray": ""
+          },
+          "rulesHint": "",
+          "ruleOperator": "",
+          "ruleValue": "",
+          "removeRule": "",
+          "addRule": "",
+          "groupEntities": "",
+          "groupEntitiesHint": "",
+          "aggregate": "",
+          "aggregates": {
+            "sum": "",
+            "avg": "",
+            "min": "",
+            "max": "",
+            "on": ""
+          },
+          "sectionGraph": "",
+          "graphRange": "",
+          "ranges": {
+            "1": "",
+            "6": "",
+            "24": "",
+            "168": ""
+          },
+          "graphLines": "",
+          "showMinMax": "",
+          "graphScale": "",
+          "graphScaleHint": "",
+          "graphScaleMin": "",
+          "graphScaleMax": "",
+          "cameraLive": "",
+          "cameraLiveHint": "",
+          "sectionFormat": "",
+          "decimals": "",
+          "auto": "",
+          "factor": "",
+          "unit": "",
+          "sectionRules": "",
+          "sectionVisibility": "",
+          "condition": "",
+          "conditionEntity": "",
+          "conditionOwnEntity": "",
+          "conditionValue": "",
+          "conditionCollapse": "",
+          "conditionCollapseHint": "",
+          "headingText": "",
+          "align": "",
+          "alignAuto": "",
+          "alignStart": "Pa kreisi",
+          "alignCenter": "Centrā",
+          "alignEnd": "Pa labi"
+        }
+      },
+      "device": {
+        "device": "",
+        "onThisDevice": "",
+        "showDetails": "",
+        "run": "",
+        "step": "",
+        "turnOff": "",
+        "online": "",
+        "offline": "",
+        "battery": "",
+        "batteryLow": "",
+        "batteryWarning": "",
+        "slider": {
+          "brightness": "",
+          "speed": "",
+          "position": ""
+        },
+        "toggle": "",
+        "media": {
+          "previous": "",
+          "next": "",
+          "play": "",
+          "pause": "",
+          "volume": ""
+        },
+        "decrease": "",
+        "increase": "",
+        "more": "",
+        "moreDetails": ""
       },
       "live": {
         "loading": "",
@@ -4238,6 +4624,9 @@
       }
     },
     "common": {
+      "refreshInterval": {
+        "label": ""
+      },
       "location": {
         "query": "Pilsēta / pasta indekss",
         "latitude": "Platums",
@@ -4369,6 +4758,10 @@
         "showLocation": {
           "label": "Rādīt atrašanās vietu",
           "description": "Rādīt, vai straume atrodas jūsu LAN vai WAN tīklā"
+        },
+        "detailedSessionLimit": {
+          "label": "",
+          "description": ""
         }
       },
       "footer": {
@@ -4401,6 +4794,10 @@
           "transcode": "",
           "containerChanged": "",
           "position": "",
+          "progress": "Lejupielādes progress",
+          "endsAt": "",
+          "episode": "",
+          "album": "",
           "unknown": ""
         },
         "metadata": {
@@ -4954,7 +5351,18 @@
       "contextMenu": {
         "copyName": "Kopēt nosaukumu",
         "copyId": "Kopēt ID",
+        "setCategory": "",
+        "setLabels": "",
         "clearFilters": "Notīrīt filtrus"
+      },
+      "setCategory": {
+        "none": "",
+        "loadFailed": "",
+        "labels": "",
+        "labelsDescription": "",
+        "labelsLoadFailed": "",
+        "delugePluginRequired": "",
+        "transmissionUnsupported": ""
       },
       "footer": {
         "filter": "Filtrēt lejupielādes"
@@ -5168,8 +5576,20 @@
         "hideDescription": {
           "label": "Paslēpt aprakstu"
         },
+        "hideFeedTitle": {
+          "label": ""
+        },
+        "hideBackgroundImage": {
+          "label": ""
+        },
         "showPosterImage": {
           "label": "Rādīt plakāta attēlu"
+        },
+        "thumbnailWidth": {
+          "label": ""
+        },
+        "thumbnailHeight": {
+          "label": ""
         }
       },
       "error": {
@@ -5544,6 +5964,7 @@
       },
       "openService": "Atvērt paziņojumu pakalpojumu",
       "deleteNotification": "Dzēst paziņojumu no Gotify",
+      "dismissNotification": "",
       "deleteFailed": "Neizdevās dzēst paziņojumu",
       "deleteFailedMessage": "Paziņojumu nevarēja izdzēst. Lūdzu, mēģiniet vēlreiz."
     },
@@ -6326,6 +6747,61 @@
       "plain": "Noņemt karšu fonus",
       "resetView": "Atiestatīt skatu",
       "allHidden": "Šajā skatā visas metrikas ir paslēptas. Izmantojiet “Pielāgot šo skatu”, lai tās atjaunotu."
+    },
+    "metricGraph": {
+      "name": "",
+      "description": "",
+      "empty": "",
+      "editorHelp": "",
+      "source": "Integrācija",
+      "type": {
+        "label": "",
+        "stats": "",
+        "smartHome": ""
+      },
+      "metric": "",
+      "noMetrics": "",
+      "add": "",
+      "label": "",
+      "color": "",
+      "moveUp": "Virzīt augšup",
+      "moveDown": "Virzīt lejup",
+      "remove": "",
+      "unavailable": "",
+      "median": "",
+      "fetchFailed": "",
+      "collecting": "",
+      "option": {
+        "entries": {
+          "label": ""
+        },
+        "layout": {
+          "label": "Izkārtojums",
+          "option": {
+            "cards": "",
+            "combined": ""
+          }
+        },
+        "cardLayout": {
+          "label": "",
+          "description": ""
+        },
+        "timeRange": {
+          "label": "",
+          "option": {
+            "15m": "",
+            "1h": "",
+            "6h": "",
+            "24h": ""
+          }
+        },
+        "hasShadow": {
+          "label": ""
+        },
+        "labelDisplayMode": {
+          "label": ""
+        }
+      }
     },
     "wazuh": {
       "name": "",
@@ -7239,9 +7715,13 @@
                 "allAdded": "Visas iebūvētās vadīklas jau atrodas jūsu galvenē.",
                 "add": "Pievienot {item}",
                 "boardShortcut": "Paneļa saīsne",
+                "widget": "",
                 "chooseBoard": "Izvēlēties paneli"
               },
               "configuration": {
+                "widgetKind": "",
+                "widgetOptions": "",
+                "boardOnly": "",
                 "description": "Šī vadīkla saglabā tādu pašu izmēru kā aktīvajā galvenē.",
                 "searchDisplay": {
                   "input": "Meklēšanas josla",
@@ -7270,7 +7750,9 @@
                 "settings": "Jūsu iestatījumi",
                 "themeToggle": "Pārslēgt motīvu",
                 "user": "Konts",
-                "boardUnavailable": "Panelis nav pieejams"
+                "boardUnavailable": "Panelis nav pieejams",
+                "notifications": "",
+                "widget": ""
               }
             },
             "item": {
@@ -7285,6 +7767,17 @@
               "search": "Meklēšana",
               "firstDayOfWeek": "Nedēļas pirmā diena",
               "accessibility": "Piekļūstamība",
+              "signInInformation": {
+                "title": "",
+                "provider": "",
+                "subject": "",
+                "email": "",
+                "homarrGroups": "",
+                "empty": "",
+                "noGroups": "",
+                "copy": "",
+                "copied": ""
+              },
               "oauthConnections": {
                 "title": "",
                 "description": "",

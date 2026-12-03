@@ -812,6 +812,12 @@
           "label": "Uporabi drug URL za preverjanje dosegljivosti",
           "description": "Uporabno, če lahko Homarr neposredno dostopa do notranjega gostiteljskega imena ali omrežja, da se izogne porabi pasovne širine ponudnika internetnih storitev"
         }
+      },
+      "dockerContainer": {
+        "label": "",
+        "description": "",
+        "placeholder": "",
+        "unavailable": ""
       }
     },
     "action": {
@@ -890,6 +896,7 @@
       "deleteConfirm": "Ali ste prepričani, da želite izbrisati »{name}«? Tega dejanja ni mogoče razveljaviti.",
       "duplicate": "Podvoji",
       "aiPrompt": "Oblikuj z UI",
+      "createAssisted": "",
       "copyAiPrompt": "Kopiraj poziv AI",
       "enable": "Omogoči",
       "disable": "Onemogoči",
@@ -955,6 +962,20 @@
     },
     "workbench": {
       "configure": "Konfiguriraj",
+      "assisted": {
+        "modeLabel": "",
+        "mode": "",
+        "advancedMode": "",
+        "description": "",
+        "test": "",
+        "testDescription": "",
+        "importRequired": "",
+        "previewRequired": "",
+        "finalPreview": "",
+        "evidenceHelp": "",
+        "invalidSources": "",
+        "incompatibleSources": ""
+      },
       "sectionNavigation": "Razdelki prilagojenega gradnika",
       "widgetPreview": "Predogled gradnika",
       "generalInformation": "Splošne informacije",
@@ -1097,9 +1118,11 @@
       "ai": {
         "title": "Ustvarite ali popravite s katerim koli UI",
         "description": "Najprej dodajte URL dokumentacije API, če ga imate. Za popravke po možnosti zaženite predogled. Poziv kopirajte v kateri koli UI; ta lahko zahteva manjkajoče podrobnosti. Končni JSON prilepite sem.",
+        "assistedDescription": "",
         "request": "Kaj naj ta gradnik počne?",
         "documentationUrl": "URL dokumentacije API (izbirno)",
         "paste": "Prilepi",
+        "pasteResponse": "",
         "response": "Odgovor UI",
         "manualCopyDescription": "Dostop do odložišča ni na voljo. Izberite spodnji poziv in ga ročno kopirajte.",
         "manualPasteDescription": "Dostop do odložišča ni na voljo ali pa je treba kopirani odgovor popraviti. Sem prilepite odgovor UI v obliki JSON.",
@@ -1304,6 +1327,38 @@
     "useCss": "Uvozi CSS",
     "importCss": "Uvozi CSS iz delavnice",
     "importCssConfirm": "Zamenjam trenutni CSS z »{title}«? Nič ni shranjeno, dokler ne shranite nastavitev nadzorne plošče.",
+    "theme": {
+      "label": "",
+      "browse": "",
+      "browseHint": "",
+      "search": "",
+      "listLabel": "",
+      "empty": "",
+      "review": "",
+      "reviewCss": "",
+      "cssContent": "",
+      "importConfirm": "",
+      "cssWarning": "",
+      "useCss": "",
+      "usePreset": "",
+      "defaultPreset": "",
+      "noCss": "",
+      "noChanges": "",
+      "json": "",
+      "copyJson": "",
+      "pasteJson": "",
+      "copied": "",
+      "clipboardEmpty": "",
+      "manualPaste": "",
+      "manualCopy": "",
+      "backToThemes": "",
+      "loadDraft": "",
+      "share": "",
+      "shareHint": "",
+      "title": "",
+      "description": "Opis",
+      "published": ""
+    },
     "screenshotAlt": "Posnetek zaslona {title}, {count, number}",
     "screenshotViewer": "Pregledovalnik posnetkov zaslona {title}",
     "screenshotsLabel": "Posnetki zaslona {title}",
@@ -1314,6 +1369,7 @@
     "hideScreenshotThumbnails": "Skrij sličice posnetkov zaslona",
     "closeScreenshotViewer": "Zapri pregledovalnik posnetkov zaslona",
     "technicalDetails": "Tehnične podrobnosti",
+    "integrations": "",
     "sourceCode": "Vnos v delavnici",
     "report": "Prijavi",
     "reportTitle": "Prijavi prispevek",
@@ -1332,6 +1388,12 @@
       "copyright": "Avtorske pravice",
       "inappropriate": "Neprimerno",
       "other": "Drugo"
+    },
+    "share": {
+      "title": "",
+      "description": "",
+      "action": "",
+      "dismiss": ""
     },
     "publish": {
       "title": "Objavi v delavnici",
@@ -1897,9 +1959,19 @@
     }
   },
   "common": {
+    "tablerIconPicker": {
+      "auto": "",
+      "chosen": "",
+      "search": "",
+      "category": "Kategorije (ali dodatne informacije)",
+      "allCategories": "",
+      "count": "",
+      "none": ""
+    },
     "success": "Uspeh",
     "beta": "Preizkusna",
     "error": "Napaka",
+    "loadError": "",
     "action": {
       "add": "Dodaj",
       "apply": "Uporabi",
@@ -1918,6 +1990,7 @@
       "discard": "Zapusti",
       "close": "Zapri",
       "confirm": "Potrdi",
+      "confirmAgain": "",
       "continue": "Nadaljuj",
       "previous": "Prejšnji",
       "next": "Naslednji",
@@ -2220,6 +2293,7 @@
         "tablet": "",
         "mobile": "",
         "includeCustomCss": "",
+        "customCssHint": "",
         "groups": {
           "layout": "",
           "typography": "",
@@ -2301,6 +2375,10 @@
       "scrollable": {
         "label": "Z drsnim trakom",
         "description": "Ohrani nastavljeno velikost vsebnika in pomikaj njegovo vsebino, namesto da bi vsebnik zrasel, da bi jo vseboval."
+      },
+      "autoExpand": {
+        "label": "",
+        "description": ""
       }
     },
     "action": {
@@ -2311,6 +2389,14 @@
       "text": "Nekateri brskalniki lahko zaradi varnostnih razlogov blokirajo množično odpiranje zavihkov. Homarr ni mogel odpreti vseh oken, ker je brskalnik to dejanje blokiral. Dovolite »Odpri pojavna okna« in poskusite znova."
     },
     "container": {
+      "tabs": {
+        "label": "",
+        "add": "",
+        "addTo": "",
+        "rename": "",
+        "remove": "",
+        "name": ""
+      },
       "untitled": "Vsebnik brez naslova",
       "action": {
         "create": "Nov vsebnik",
@@ -2325,10 +2411,27 @@
         },
         "borderColor": {
           "label": "Barva obrobe"
+        },
+        "autoExpand": {
+          "item": {
+            "label": "",
+            "placeholder": ""
+          },
+          "inactiveDisplay": {
+            "collapsed": "",
+            "hidden": ""
+          },
+          "fitToContent": {
+            "label": "",
+            "description": ""
+          }
         }
       },
       "remove": {
         "message": "Odstranim ta vsebnik? Njegova vsebina bo premaknjena v okoliško območje."
+      },
+      "editBar": {
+        "edit": "Uredi"
       }
     }
   },
@@ -2401,7 +2504,8 @@
         },
         "error": {
           "title": "Elementa ni bilo mogoče dodati",
-          "message": "Elementa ni bilo mogoče dodati na to nadzorno ploščo"
+          "message": "Elementa ni bilo mogoče dodati na to nadzorno ploščo",
+          "noSpace": ""
         }
       }
     },
@@ -2421,6 +2525,7 @@
       "moveTo": "Premakni izbrane elemente",
       "clear": "Počisti izbor",
       "clearShortcut": "Počisti izbor (Escape)",
+      "keyboardToggle": "",
       "saveErrorTitle": "Elementov ni bilo mogoče posodobiti",
       "saveErrorMessage": "Sprememb ni bilo mogoče shraniti. Nadzorna plošča je bila osvežena.",
       "moveUnavailableTitle": "Izbranih elementov ni bilo mogoče premakniti",
@@ -2470,7 +2575,12 @@
         "integration": "Uredi integracijo"
       },
       "app": {
-        "propagationNotice": "Spremembe te aplikacije bodo uporabljene povsod, kjer se uporablja na vseh nadzornih ploščah."
+        "propagationNotice": "Spremembe te aplikacije bodo uporabljene povsod, kjer se uporablja na vseh nadzornih ploščah.",
+        "confirmDiscard": {
+          "title": "",
+          "message": "",
+          "confirm": ""
+        }
       },
       "integration": {
         "action": "Uredi povezavo",
@@ -2608,7 +2718,8 @@
           "start": "",
           "stop": ""
         },
-        "stopped": ""
+        "stopped": "",
+        "notFound": ""
       },
       "error": {
         "notFound": {
@@ -3335,6 +3446,7 @@
     "smartHome-entityState": {
       "name": "Stanje entitete",
       "description": "Prikažite stanje entitete in jo po želji preklopite",
+      "selectEntity": "",
       "option": {
         "entityId": {
           "label": "ID subjekta"
@@ -3373,6 +3485,16 @@
       "name": "",
       "description": "",
       "option": {
+        "layoutMode": {
+          "label": "Postavitev",
+          "option": {
+            "automatic": "",
+            "custom": ""
+          }
+        },
+        "customLayout": {
+          "label": ""
+        },
         "presentation": {
           "label": "",
           "option": {
@@ -3396,6 +3518,26 @@
           "label": "",
           "description": "",
           "placeholder": ""
+        },
+        "groupByDevice": {
+          "label": "",
+          "description": ""
+        },
+        "readingOrder": {
+          "label": "",
+          "description": "",
+          "option": {
+            "automatic": "",
+            "manual": ""
+          }
+        },
+        "showDeviceKeyValue": {
+          "label": "",
+          "description": ""
+        },
+        "showDeviceGraph": {
+          "label": "",
+          "description": ""
         },
         "showSummary": {
           "label": ""
@@ -3439,6 +3581,7 @@
         "button": "",
         "input_boolean": "",
         "input_select": "",
+        "number": "",
         "person": "",
         "binary_sensor": "",
         "sensor": "",
@@ -3450,6 +3593,13 @@
         "add": {
           "rooms": "",
           "entity": "",
+          "device": "",
+          "deviceLabel": "",
+          "devicePlaceholder": "",
+          "noDevices": "",
+          "duplicateDevice": "",
+          "deviceName": "",
+          "deviceEntities": "",
           "roomsLabel": "",
           "roomsPlaceholder": "",
           "entityLabel": "",
@@ -3462,6 +3612,7 @@
         "kind": {
           "entity": "",
           "room": "",
+          "device": "",
           "mergedRooms": "",
           "unknown": ""
         },
@@ -3484,6 +3635,241 @@
           "offline": ""
         },
         "otherSource": ""
+      },
+      "number": {
+        "decrease": "",
+        "increase": ""
+      },
+      "camera": {
+        "live": "",
+        "connecting": "",
+        "reconnecting": ""
+      },
+      "layout": {
+        "missing": "",
+        "emptyCard": "",
+        "empty": "",
+        "emptyEditing": "",
+        "summary": "",
+        "edit": "",
+        "needsIntegration": "",
+        "editor": {
+          "title": "",
+          "addCard": "",
+          "templateDevice": "",
+          "addTemplate": "",
+          "clear": "",
+          "preset": {
+            "plug": "",
+            "fan": "",
+            "climate": "",
+            "printer": "",
+            "overview": ""
+          },
+          "canvasEmpty": "",
+          "previewHint": "",
+          "noSelection": "",
+          "untitledCard": "",
+          "resize": "",
+          "moveElement": "",
+          "numberedCard": "",
+          "moveToCard": "",
+          "insert": "",
+          "insertElement": "",
+          "selectCardFirst": "",
+          "card": "",
+          "cardActions": "",
+          "elementOfCard": "",
+          "elementStyle": "",
+          "styleLikeCard": "",
+          "addEntity": "",
+          "advancedOptions": "",
+          "chooseEntity": "",
+          "moveCard": "",
+          "resizeElement": "",
+          "cardTitle": "",
+          "elements": "",
+          "addElement": "",
+          "onCard": "",
+          "elementLabel": "",
+          "view": "",
+          "showLabel": "",
+          "showIcon": "",
+          "icon": "",
+          "iconReset": "",
+          "viewGroups": {
+            "controls": "",
+            "readings": ""
+          },
+          "views": {
+            "control": "",
+            "tile": "",
+            "slider": "",
+            "pill": "",
+            "button": "",
+            "camera": "",
+            "value": "",
+            "group": "",
+            "chip": "",
+            "row": "",
+            "graph": "",
+            "status": "Stanje",
+            "battery": "",
+            "progress": "",
+            "heading": "",
+            "divider": "",
+            "spacer": ""
+          },
+          "removeElement": "",
+          "removeCard": "",
+          "missingEntity": "",
+          "sectionParts": "",
+          "parts": {
+            "icon": "",
+            "cover": "",
+            "artist": "",
+            "progress": "",
+            "skip": "",
+            "volume": "",
+            "power": "",
+            "currentTemperature": "",
+            "stepper": "",
+            "modes": "",
+            "status": ""
+          },
+          "missingEntityHint": "",
+          "elementEntity": "",
+          "cardColors": "",
+          "colorsNeutral": "",
+          "colorsState": "",
+          "accent": "",
+          "readOnly": "",
+          "readOnlyHint": "",
+          "readOnlyCardHint": "",
+          "duplicate": "",
+          "duplicateCard": "",
+          "saveTemplate": "",
+          "templateName": "",
+          "save": "Shrani",
+          "cancel": "Prekliči",
+          "myTemplates": "",
+          "deleteTemplate": "",
+          "undo": "",
+          "redo": "",
+          "share": "",
+          "shareHint": "",
+          "copied": "",
+          "copyLayout": "",
+          "download": "",
+          "importLayout": "",
+          "importPlaceholder": "",
+          "notApplied": "",
+          "noRoom": "",
+          "cardTooSmall": "",
+          "invalidPlacement": "",
+          "importInvalid": "",
+          "importApply": "",
+          "color": "",
+          "noColor": "",
+          "colorSaturation": "",
+          "colorHue": "",
+          "colorAlpha": "",
+          "colorFormat": "",
+          "customColor": "",
+          "colors": {
+            "primary": "",
+            "secondary": "",
+            "red": "",
+            "orange": "",
+            "yellow": "",
+            "green": "",
+            "teal": "",
+            "blue": "",
+            "violet": "",
+            "pink": "",
+            "gray": ""
+          },
+          "rulesHint": "",
+          "ruleOperator": "",
+          "ruleValue": "",
+          "removeRule": "",
+          "addRule": "",
+          "groupEntities": "",
+          "groupEntitiesHint": "",
+          "aggregate": "",
+          "aggregates": {
+            "sum": "",
+            "avg": "",
+            "min": "",
+            "max": "",
+            "on": ""
+          },
+          "sectionGraph": "",
+          "graphRange": "",
+          "ranges": {
+            "1": "",
+            "6": "",
+            "24": "",
+            "168": ""
+          },
+          "graphLines": "",
+          "showMinMax": "",
+          "graphScale": "",
+          "graphScaleHint": "",
+          "graphScaleMin": "",
+          "graphScaleMax": "",
+          "cameraLive": "",
+          "cameraLiveHint": "",
+          "sectionFormat": "",
+          "decimals": "",
+          "auto": "",
+          "factor": "",
+          "unit": "",
+          "sectionRules": "",
+          "sectionVisibility": "",
+          "condition": "",
+          "conditionEntity": "",
+          "conditionOwnEntity": "",
+          "conditionValue": "",
+          "conditionCollapse": "",
+          "conditionCollapseHint": "",
+          "headingText": "",
+          "align": "",
+          "alignAuto": "",
+          "alignStart": "Leva stran",
+          "alignCenter": "",
+          "alignEnd": "Desno"
+        }
+      },
+      "device": {
+        "device": "",
+        "onThisDevice": "",
+        "showDetails": "",
+        "run": "",
+        "step": "",
+        "turnOff": "",
+        "online": "",
+        "offline": "",
+        "battery": "",
+        "batteryLow": "",
+        "batteryWarning": "",
+        "slider": {
+          "brightness": "",
+          "speed": "",
+          "position": ""
+        },
+        "toggle": "",
+        "media": {
+          "previous": "",
+          "next": "",
+          "play": "",
+          "pause": "",
+          "volume": ""
+        },
+        "decrease": "",
+        "increase": "",
+        "more": "",
+        "moreDetails": ""
       },
       "live": {
         "loading": "",
@@ -4238,6 +4624,9 @@
       }
     },
     "common": {
+      "refreshInterval": {
+        "label": ""
+      },
       "location": {
         "query": "Mesto / poštna številka",
         "latitude": "Zemljepisna širina",
@@ -4369,6 +4758,10 @@
         "showLocation": {
           "label": "Prikaži lokacijo",
           "description": "Prikaži, ali je tok v vašem omrežju LAN ali WAN"
+        },
+        "detailedSessionLimit": {
+          "label": "",
+          "description": ""
         }
       },
       "footer": {
@@ -4401,6 +4794,10 @@
           "transcode": "",
           "containerChanged": "",
           "position": "",
+          "progress": "Napredek prenosa",
+          "endsAt": "",
+          "episode": "",
+          "album": "",
           "unknown": ""
         },
         "metadata": {
@@ -4954,7 +5351,18 @@
       "contextMenu": {
         "copyName": "Kopiraj ime",
         "copyId": "Kopiraj ID",
+        "setCategory": "",
+        "setLabels": "",
         "clearFilters": "Počisti filtre"
+      },
+      "setCategory": {
+        "none": "",
+        "loadFailed": "",
+        "labels": "",
+        "labelsDescription": "",
+        "labelsLoadFailed": "",
+        "delugePluginRequired": "",
+        "transmissionUnsupported": ""
       },
       "footer": {
         "filter": "Filtriraj prenose"
@@ -5168,8 +5576,20 @@
         "hideDescription": {
           "label": "Skrij opis"
         },
+        "hideFeedTitle": {
+          "label": ""
+        },
+        "hideBackgroundImage": {
+          "label": ""
+        },
         "showPosterImage": {
           "label": "Prikaži sliko plakata"
+        },
+        "thumbnailWidth": {
+          "label": ""
+        },
+        "thumbnailHeight": {
+          "label": ""
         }
       },
       "error": {
@@ -5544,6 +5964,7 @@
       },
       "openService": "Odpri storitev obvestil",
       "deleteNotification": "Izbriši obvestilo iz Gotifyja",
+      "dismissNotification": "",
       "deleteFailed": "Obvestila ni mogoče izbrisati",
       "deleteFailedMessage": "Obvestila ni bilo mogoče izbrisati. Poskusite znova."
     },
@@ -6326,6 +6747,61 @@
       "plain": "Odstrani ozadja kartic",
       "resetView": "Ponastavi pogled",
       "allHidden": "V tem pogledu so vse meritve skrite. Uporabite »Prilagodi ta pogled«, da jih obnovite."
+    },
+    "metricGraph": {
+      "name": "",
+      "description": "",
+      "empty": "",
+      "editorHelp": "",
+      "source": "Integracija",
+      "type": {
+        "label": "",
+        "stats": "",
+        "smartHome": ""
+      },
+      "metric": "",
+      "noMetrics": "",
+      "add": "",
+      "label": "",
+      "color": "",
+      "moveUp": "Premaknite se navzgor",
+      "moveDown": "Premaknite se navzdol",
+      "remove": "",
+      "unavailable": "",
+      "median": "",
+      "fetchFailed": "",
+      "collecting": "",
+      "option": {
+        "entries": {
+          "label": ""
+        },
+        "layout": {
+          "label": "Postavitev",
+          "option": {
+            "cards": "",
+            "combined": ""
+          }
+        },
+        "cardLayout": {
+          "label": "",
+          "description": ""
+        },
+        "timeRange": {
+          "label": "",
+          "option": {
+            "15m": "",
+            "1h": "",
+            "6h": "",
+            "24h": ""
+          }
+        },
+        "hasShadow": {
+          "label": ""
+        },
+        "labelDisplayMode": {
+          "label": ""
+        }
+      }
     },
     "wazuh": {
       "name": "",
@@ -7239,9 +7715,13 @@
                 "allAdded": "Vsi vgrajeni kontrolniki so že v vaši glavi.",
                 "add": "Dodaj {item}",
                 "boardShortcut": "Bližnjica do nadzorne plošče",
+                "widget": "",
                 "chooseBoard": "Izberite nadzorno ploščo"
               },
               "configuration": {
+                "widgetKind": "",
+                "widgetOptions": "",
+                "boardOnly": "",
                 "description": "Ta kontrolnik ostane enako velik kot v glavi v živo.",
                 "searchDisplay": {
                   "input": "Iskalna vrstica",
@@ -7270,7 +7750,9 @@
                 "settings": "Vaše nastavitve",
                 "themeToggle": "Preklopi temo",
                 "user": "Račun",
-                "boardUnavailable": "Nadzorna plošča ni na voljo"
+                "boardUnavailable": "Nadzorna plošča ni na voljo",
+                "notifications": "",
+                "widget": ""
               }
             },
             "item": {
@@ -7285,6 +7767,17 @@
               "search": "Iskanje",
               "firstDayOfWeek": "Prvi dan v tednu",
               "accessibility": "Dostopnost",
+              "signInInformation": {
+                "title": "",
+                "provider": "",
+                "subject": "",
+                "email": "",
+                "homarrGroups": "",
+                "empty": "",
+                "noGroups": "",
+                "copy": "",
+                "copied": ""
+              },
               "oauthConnections": {
                 "title": "",
                 "description": "",

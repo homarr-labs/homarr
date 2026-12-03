@@ -812,6 +812,12 @@
           "label": "为ping使用不同的 URL",
           "description": "Homarr 可以使用内部主机名或网络直接访问以避免ISP的带宽使用"
         }
+      },
+      "dockerContainer": {
+        "label": "Docker 容器",
+        "description": "",
+        "placeholder": "",
+        "unavailable": ""
       }
     },
     "action": {
@@ -890,6 +896,7 @@
       "deleteConfirm": "确定要删除“{name}”吗？此操作不可撤销。",
       "duplicate": "复制",
       "aiPrompt": "使用 AI 设计",
+      "createAssisted": "",
       "copyAiPrompt": "复制 AI 提示词",
       "enable": "启用",
       "disable": "禁用",
@@ -955,6 +962,20 @@
     },
     "workbench": {
       "configure": "配置",
+      "assisted": {
+        "modeLabel": "",
+        "mode": "",
+        "advancedMode": "高级",
+        "description": "",
+        "test": "",
+        "testDescription": "",
+        "importRequired": "",
+        "previewRequired": "",
+        "finalPreview": "",
+        "evidenceHelp": "",
+        "invalidSources": "",
+        "incompatibleSources": ""
+      },
       "sectionNavigation": "自定义小部件部分",
       "widgetPreview": "小部件预览",
       "generalInformation": "基本信息",
@@ -1097,9 +1118,11 @@
       "ai": {
         "title": "用任意 AI 创建或修复",
         "description": "如有 API 文档 URL 请先添加。若要修复，请尽量先运行预览。将提示词复制到任意 AI（它可以追问缺失的细节），再把返回的最终 JSON 粘贴到这里。",
+        "assistedDescription": "",
         "request": "这个小部件应该做什么？",
         "documentationUrl": "API 文档 URL (可选)",
         "paste": "粘贴",
+        "pasteResponse": "",
         "response": "AI 响应",
         "manualCopyDescription": "剪贴板不可用。请选中下方提示词手动复制。",
         "manualPasteDescription": "剪贴板不可用，或复制的响应需要修正。请在此粘贴 AI 返回的 JSON。",
@@ -1304,6 +1327,38 @@
     "useCss": "导入 CSS",
     "importCss": "从工坊导入 CSS",
     "importCssConfirm": "要将当前自定义 CSS 替换为“{title}”吗？在保存看板设置之前不会保存任何更改。",
+    "theme": {
+      "label": "主题",
+      "browse": "",
+      "browseHint": "",
+      "search": "",
+      "listLabel": "",
+      "empty": "",
+      "review": "",
+      "reviewCss": "",
+      "cssContent": "自定义 CSS",
+      "importConfirm": "",
+      "cssWarning": "",
+      "useCss": "",
+      "usePreset": "",
+      "defaultPreset": "默认值",
+      "noCss": "",
+      "noChanges": "",
+      "json": "",
+      "copyJson": "",
+      "pasteJson": "",
+      "copied": "",
+      "clipboardEmpty": "",
+      "manualPaste": "",
+      "manualCopy": "",
+      "backToThemes": "",
+      "loadDraft": "",
+      "share": "",
+      "shareHint": "",
+      "title": "",
+      "description": "描述",
+      "published": ""
+    },
     "screenshotAlt": "{title} 截图 {count, number}",
     "screenshotViewer": "{title} 截图查看器",
     "screenshotsLabel": "{title} 截图",
@@ -1314,6 +1369,7 @@
     "hideScreenshotThumbnails": "隐藏截图缩略图",
     "closeScreenshotViewer": "关闭截图查看器",
     "technicalDetails": "技术细节",
+    "integrations": "集成",
     "sourceCode": "工坊条目",
     "report": "举报",
     "reportTitle": "举报提交项",
@@ -1332,6 +1388,12 @@
       "copyright": "版权",
       "inappropriate": "不适当的",
       "other": "其它"
+    },
+    "share": {
+      "title": "",
+      "description": "",
+      "action": "",
+      "dismiss": ""
     },
     "publish": {
       "title": "发布到工坊",
@@ -1897,9 +1959,19 @@
     }
   },
   "common": {
+    "tablerIconPicker": {
+      "auto": "自动",
+      "chosen": "图标：{name}",
+      "search": "搜索图标",
+      "category": "分类",
+      "allCategories": "全部分类",
+      "count": "{count, plural, one {# 个图标} other {# 个图标}}",
+      "none": "未找到图标"
+    },
     "success": "成功",
     "beta": "测试版",
     "error": "错误",
+    "loadError": "",
     "action": {
       "add": "添加",
       "apply": "应用",
@@ -1918,6 +1990,7 @@
       "discard": "放弃",
       "close": "关闭",
       "confirm": "确认",
+      "confirmAgain": "",
       "continue": "继续",
       "previous": "上一步",
       "next": "下一步",
@@ -2220,6 +2293,7 @@
         "tablet": "",
         "mobile": "移动端",
         "includeCustomCss": "",
+        "customCssHint": "",
         "groups": {
           "layout": "",
           "typography": "",
@@ -2301,6 +2375,10 @@
       "scrollable": {
         "label": "可滚动",
         "description": "让此容器保持设定大小并滚动其内容，而不是自动撑大以容纳它们。"
+      },
+      "autoExpand": {
+        "label": "",
+        "description": ""
       }
     },
     "action": {
@@ -2311,6 +2389,14 @@
       "text": "某些浏览器可能出于安全原因阻止批量打开标签页。由于您的浏览器阻止了此操作，Homarr 无法打开所有窗口。请允许「打开弹出窗口」后重试。"
     },
     "container": {
+      "tabs": {
+        "label": "",
+        "add": "",
+        "addTo": "",
+        "rename": "",
+        "remove": "",
+        "name": ""
+      },
       "untitled": "无标题容器",
       "action": {
         "create": "新容器",
@@ -2325,10 +2411,27 @@
         },
         "borderColor": {
           "label": "边框颜色"
+        },
+        "autoExpand": {
+          "item": {
+            "label": "",
+            "placeholder": ""
+          },
+          "inactiveDisplay": {
+            "collapsed": "",
+            "hidden": "已隐藏"
+          },
+          "fitToContent": {
+            "label": "",
+            "description": ""
+          }
         }
       },
       "remove": {
         "message": "移除此容器？其中的内容将移入周围区域。"
+      },
+      "editBar": {
+        "edit": "编辑"
       }
     }
   },
@@ -2401,7 +2504,8 @@
         },
         "error": {
           "title": "无法添加项目",
-          "message": "无法将此项目添加到此看板。"
+          "message": "无法将此项目添加到此看板。",
+          "noSpace": ""
         }
       }
     },
@@ -2421,6 +2525,7 @@
       "moveTo": "移动选中项目",
       "clear": "清除选择",
       "clearShortcut": "清除选择（Escape）",
+      "keyboardToggle": "",
       "saveErrorTitle": "无法更新项目",
       "saveErrorMessage": "无法保存更改。看板已刷新。",
       "moveUnavailableTitle": "无法移动选中的项目",
@@ -2470,7 +2575,12 @@
         "integration": "编辑集成"
       },
       "app": {
-        "propagationNotice": "对此应用的更改将应用于所有看板中使用该应用的位置。"
+        "propagationNotice": "对此应用的更改将应用于所有看板中使用该应用的位置。",
+        "confirmDiscard": {
+          "title": "",
+          "message": "",
+          "confirm": ""
+        }
       },
       "integration": {
         "action": "编辑连接",
@@ -2608,7 +2718,8 @@
           "start": "",
           "stop": ""
         },
-        "stopped": ""
+        "stopped": "",
+        "notFound": ""
       },
       "error": {
         "notFound": {
@@ -3335,6 +3446,7 @@
     "smartHome-entityState": {
       "name": "实体状态",
       "description": "显示实体状态并可选切换",
+      "selectEntity": "",
       "option": {
         "entityId": {
           "label": "实体 ID"
@@ -3373,6 +3485,16 @@
       "name": "",
       "description": "",
       "option": {
+        "layoutMode": {
+          "label": "布局",
+          "option": {
+            "automatic": "自动",
+            "custom": "自定义布局"
+          }
+        },
+        "customLayout": {
+          "label": "自定义布局"
+        },
         "presentation": {
           "label": "",
           "option": {
@@ -3396,6 +3518,26 @@
           "label": "",
           "description": "",
           "placeholder": ""
+        },
+        "groupByDevice": {
+          "label": "按设备分组",
+          "description": "每台设备显示为一张卡片或一行，并展示其读数"
+        },
+        "readingOrder": {
+          "label": "设备数据的显示顺序",
+          "description": "设备卡片优先显示哪些数据，空间不足时保留哪些",
+          "option": {
+            "automatic": "自动（控件和关键数值优先）",
+            "manual": "手动（按所选实体的顺序）"
+          }
+        },
+        "showDeviceKeyValue": {
+          "label": "在标题栏显示关键数值",
+          "description": "在设备状态旁重复显示其主要测量值，例如插座的功率"
+        },
+        "showDeviceGraph": {
+          "label": "显示趋势图",
+          "description": "在设备数值后方绘制其关键测量值最近 24 小时的趋势"
         },
         "showSummary": {
           "label": "显示摘要"
@@ -3439,6 +3581,7 @@
         "button": "",
         "input_boolean": "",
         "input_select": "",
+        "number": "数值",
         "person": "人员",
         "binary_sensor": "",
         "sensor": "",
@@ -3450,6 +3593,13 @@
         "add": {
           "rooms": "",
           "entity": "实体",
+          "device": "设备",
+          "deviceLabel": "要添加的设备",
+          "devicePlaceholder": "搜索设备",
+          "noDevices": "未找到设备",
+          "duplicateDevice": "该设备已是一个区块",
+          "deviceName": "卡片上的名称",
+          "deviceEntities": "显示",
           "roomsLabel": "",
           "roomsPlaceholder": "",
           "entityLabel": "",
@@ -3462,6 +3612,7 @@
         "kind": {
           "entity": "实体",
           "room": "",
+          "device": "设备",
           "mergedRooms": "",
           "unknown": ""
         },
@@ -3484,6 +3635,241 @@
           "offline": "离线"
         },
         "otherSource": ""
+      },
+      "number": {
+        "decrease": "减小 {name}",
+        "increase": "增大 {name}"
+      },
+      "camera": {
+        "live": "实时模式",
+        "connecting": "正在连接…",
+        "reconnecting": "正在重新连接…"
+      },
+      "layout": {
+        "missing": "不可用",
+        "emptyCard": "暂无元素",
+        "empty": "此布局还没有卡片",
+        "emptyEditing": "打开布局编辑器以添加卡片",
+        "summary": "{cards} 张卡片 · {elements} 个元素",
+        "edit": "编辑布局",
+        "needsIntegration": "请先选择一个集成",
+        "editor": {
+          "title": "编辑布局",
+          "addCard": "添加卡片",
+          "templateDevice": "用于模板的设备",
+          "addTemplate": "从模板添加",
+          "clear": "清空布局",
+          "preset": {
+            "plug": "智能插座",
+            "fan": "风扇",
+            "climate": "室内环境",
+            "printer": "3D 打印机",
+            "overview": "设备概览"
+          },
+          "canvasEmpty": "添加一张卡片，或选择设备并从模板添加",
+          "previewHint": "按小组件尺寸（{width} × {height} px）显示。布局始终填满整个小组件。",
+          "noSelection": "选择一张卡片以修改其名称和元素。通过顶部的把手移动卡片，在卡片内或卡片间拖动元素，并从角落调整两者的大小。",
+          "untitledCard": "未命名卡片",
+          "resize": "调整卡片 {name} 的大小",
+          "moveElement": "移动 {name}",
+          "numberedCard": "卡片 {number}",
+          "moveToCard": "移动到卡片",
+          "insert": "添加到布局",
+          "insertElement": "添加 {view}",
+          "selectCardFirst": "请先选择一张卡片，或将元素拖到卡片上。",
+          "card": "卡片",
+          "cardActions": "卡片操作",
+          "elementOfCard": "{view} · {card}",
+          "elementStyle": "样式",
+          "styleLikeCard": "与卡片一致",
+          "addEntity": "添加实体…",
+          "advancedOptions": "高级选项",
+          "chooseEntity": "选择实体",
+          "moveCard": "移动卡片 {name}",
+          "resizeElement": "调整 {name} 的大小",
+          "cardTitle": "卡片名称",
+          "elements": "元素",
+          "addElement": "添加元素",
+          "onCard": "在此卡片上",
+          "elementLabel": "标签",
+          "view": "显示为",
+          "showLabel": "显示标签",
+          "showIcon": "显示图标",
+          "icon": "图标",
+          "iconReset": "使用实体的图标",
+          "viewGroups": {
+            "controls": "控制",
+            "readings": "读数"
+          },
+          "views": {
+            "control": "带标签滑块",
+            "tile": "大号控制",
+            "slider": "滑块",
+            "pill": "垂直滑块",
+            "button": "按钮",
+            "camera": "摄像头",
+            "value": "值",
+            "group": "组合数值",
+            "chip": "标签块",
+            "row": "行",
+            "graph": "图表",
+            "status": "状态",
+            "battery": "电池",
+            "progress": "进度条",
+            "heading": "标题",
+            "divider": "分隔线",
+            "spacer": "间隔"
+          },
+          "removeElement": "移除元素",
+          "removeCard": "移除卡片",
+          "missingEntity": "未找到实体",
+          "sectionParts": "显示",
+          "parts": {
+            "icon": "图标",
+            "cover": "封面",
+            "artist": "艺术家",
+            "progress": "播放进度条",
+            "skip": "上一首和下一首",
+            "volume": "音量",
+            "power": "电源按钮",
+            "currentTemperature": "当前温度",
+            "stepper": "加减按钮",
+            "modes": "模式按钮",
+            "status": "实时状态"
+          },
+          "missingEntityHint": "该实体已不存在或已被重命名。请选择此元素应显示的实体。",
+          "elementEntity": "实体",
+          "cardColors": "配色",
+          "colorsNeutral": "中性",
+          "colorsState": "按设备",
+          "accent": "卡片颜色",
+          "readOnly": "只读",
+          "readOnlyHint": "仅显示实体，不允许在此处进行控制",
+          "readOnlyCardHint": "此卡片上的任何内容均不可控制",
+          "duplicate": "复制",
+          "duplicateCard": "复制卡片",
+          "saveTemplate": "保存为模板",
+          "templateName": "模板名称",
+          "save": "保存",
+          "cancel": "取消",
+          "myTemplates": "我的模板",
+          "deleteTemplate": "删除模板 {name}",
+          "undo": "撤销",
+          "redo": "重做",
+          "share": "分享",
+          "shareHint": "复制或下载此布局（包括已保存的模板），以便在其他小组件中使用。",
+          "copied": "已复制",
+          "copyLayout": "复制布局",
+          "download": "下载",
+          "importLayout": "导入布局",
+          "importPlaceholder": "粘贴已复制的布局",
+          "notApplied": "未应用",
+          "noRoom": "小组件中没有足够空间容纳此卡片及其元素。",
+          "cardTooSmall": "在此尺寸下，卡片无法容纳其元素。",
+          "invalidPlacement": "请检查布局中是否有重叠项、重复 ID 或超出网格的项。",
+          "importInvalid": "这不是智能家居布局。",
+          "importApply": "导入并替换",
+          "color": "颜色",
+          "noColor": "无颜色",
+          "colorSaturation": "饱和度",
+          "colorHue": "色相",
+          "colorAlpha": "透明度",
+          "colorFormat": "颜色格式",
+          "customColor": "自定义",
+          "colors": {
+            "primary": "主色",
+            "secondary": "次色",
+            "red": "红色",
+            "orange": "橙色",
+            "yellow": "黄色",
+            "green": "绿色",
+            "teal": "青色",
+            "blue": "蓝色",
+            "violet": "紫色",
+            "pink": "粉色",
+            "gray": "灰色"
+          },
+          "rulesHint": "第一条匹配的规则决定显示值的颜色。数字按数值比较，文本仅支持 = 和 ≠。",
+          "ruleOperator": "比较方式",
+          "ruleValue": "值",
+          "removeRule": "删除规则",
+          "addRule": "添加规则",
+          "groupEntities": "实体",
+          "groupEntitiesHint": "合并为一个值",
+          "aggregate": "合并方式",
+          "aggregates": {
+            "sum": "求和",
+            "avg": "平均值",
+            "min": "最小值",
+            "max": "最大值",
+            "on": "开启数量"
+          },
+          "sectionGraph": "图表",
+          "graphRange": "时间范围",
+          "ranges": {
+            "1": "1 小时",
+            "6": "6 小时",
+            "24": "24 小时",
+            "168": "7 天"
+          },
+          "graphLines": "折线",
+          "showMinMax": "显示最小值、平均值和最大值",
+          "graphScale": "纵轴范围",
+          "graphScaleHint": "留空的边界会根据数据自动调整",
+          "graphScaleMin": "下限",
+          "graphScaleMax": "上限",
+          "cameraLive": "实时画面",
+          "cameraLiveHint": "当集成支持时（Home Assistant、Homey），摄像头在屏幕上时进行串流；否则显示快照",
+          "sectionFormat": "数字格式",
+          "decimals": "小数位数",
+          "auto": "自动",
+          "factor": "乘以",
+          "unit": "单位",
+          "sectionRules": "颜色规则",
+          "sectionVisibility": "可见性与控制",
+          "condition": "仅在以下情况显示",
+          "conditionEntity": "实体",
+          "conditionOwnEntity": "此元素的实体",
+          "conditionValue": "值，例如 on 或 25",
+          "conditionCollapse": "隐藏时释放其空间",
+          "conditionCollapseHint": "仅含隐藏元素的行会收缩，卡片的其他行会扩展填充",
+          "headingText": "文本",
+          "align": "对齐",
+          "alignAuto": "自动",
+          "alignStart": "左对齐",
+          "alignCenter": "居中",
+          "alignEnd": "右对齐"
+        }
+      },
+      "device": {
+        "device": "设备",
+        "onThisDevice": "在此设备上",
+        "showDetails": "{name}，{state}，显示详情",
+        "run": "运行 {name}",
+        "step": "{name}：级别 {level}/{steps}",
+        "turnOff": "关闭 {name}",
+        "online": "在线",
+        "offline": "自 {time} 起离线",
+        "battery": "电量 {level}%",
+        "batteryLow": "电量低（{level}%）",
+        "batteryWarning": "电量低",
+        "slider": {
+          "brightness": "亮度",
+          "speed": "速度",
+          "position": "位置"
+        },
+        "toggle": "切换 {name}",
+        "media": {
+          "previous": "{name} 上一曲",
+          "next": "{name} 下一曲",
+          "play": "播放 {name}",
+          "pause": "暂停 {name}",
+          "volume": "{name} 音量"
+        },
+        "decrease": "降低 {name}",
+        "increase": "提高 {name}",
+        "more": "还有 {count} 个",
+        "moreDetails": "还有 {count} 个，查看设备详情"
       },
       "live": {
         "loading": "",
@@ -3878,7 +4264,7 @@
             "name": "虚拟机"
           },
           "lxc": {
-            "name": "LXCs"
+            "name": "LXC 容器"
           },
           "storage": {
             "name": "存储"
@@ -4238,6 +4624,9 @@
       }
     },
     "common": {
+      "refreshInterval": {
+        "label": ""
+      },
       "location": {
         "query": "城市/邮编",
         "latitude": "纬度",
@@ -4369,6 +4758,10 @@
         "showLocation": {
           "label": "显示位置",
           "description": "显示流媒体是在局域网还是广域网"
+        },
+        "detailedSessionLimit": {
+          "label": "",
+          "description": ""
         }
       },
       "footer": {
@@ -4401,6 +4794,10 @@
           "transcode": "转码为 {target}",
           "containerChanged": "{container}（重封装）",
           "position": "",
+          "progress": "下载进度",
+          "endsAt": "",
+          "episode": "剧集",
+          "album": "相册",
           "unknown": "未知格式"
         },
         "metadata": {
@@ -4954,7 +5351,18 @@
       "contextMenu": {
         "copyName": "复制名称",
         "copyId": "复制 ID",
+        "setCategory": "",
+        "setLabels": "",
         "clearFilters": "清除筛选"
+      },
+      "setCategory": {
+        "none": "",
+        "loadFailed": "",
+        "labels": "",
+        "labelsDescription": "",
+        "labelsLoadFailed": "",
+        "delugePluginRequired": "",
+        "transmissionUnsupported": ""
       },
       "footer": {
         "filter": "筛选下载"
@@ -5168,8 +5576,20 @@
         "hideDescription": {
           "label": "隐藏描述"
         },
+        "hideFeedTitle": {
+          "label": ""
+        },
+        "hideBackgroundImage": {
+          "label": ""
+        },
         "showPosterImage": {
           "label": "显示封面图"
+        },
+        "thumbnailWidth": {
+          "label": ""
+        },
+        "thumbnailHeight": {
+          "label": ""
         }
       },
       "error": {
@@ -5544,6 +5964,7 @@
       },
       "openService": "打开通知服务",
       "deleteNotification": "从 Gotify 删除通知",
+      "dismissNotification": "",
       "deleteFailed": "无法删除通知",
       "deleteFailedMessage": "无法删除通知。请重试。"
     },
@@ -6326,6 +6747,61 @@
       "plain": "移除卡片背景",
       "resetView": "重置视图",
       "allHidden": "此视图中所有指标均已隐藏。使用「自定义此视图」可恢复显示。"
+    },
+    "metricGraph": {
+      "name": "指标图表",
+      "description": "以图表展示集成中最多四项指标随时间的变化，例如传感器读数或统计数据。",
+      "empty": "打开小部件设置，选择集成，然后添加最多四项指标。",
+      "editorHelp": "从为此小组件选择的集成中添加至多四个数值。",
+      "source": "集成",
+      "type": {
+        "label": "数值类型",
+        "stats": "统计数据",
+        "smartHome": "传感器"
+      },
+      "metric": "值",
+      "noMetrics": "此集成没有可用的数值",
+      "add": "添加数值",
+      "label": "自定义标签",
+      "color": "颜色",
+      "moveUp": "上移",
+      "moveDown": "下移",
+      "remove": "移除数值",
+      "unavailable": "不可用",
+      "median": "Ø {value}",
+      "fetchFailed": "无法获取数值",
+      "collecting": "正在收集历史数据…",
+      "option": {
+        "entries": {
+          "label": "数值"
+        },
+        "layout": {
+          "label": "布局",
+          "option": {
+            "cards": "每个数值一张卡片",
+            "combined": "共用一个图表"
+          }
+        },
+        "cardLayout": {
+          "label": "卡片布局",
+          "description": "当每个数值有独立图表时，设置卡片的排列方式。"
+        },
+        "timeRange": {
+          "label": "时间范围",
+          "option": {
+            "15m": "15 分钟",
+            "1h": "1 小时",
+            "6h": "6 小时",
+            "24h": "24 小时"
+          }
+        },
+        "hasShadow": {
+          "label": "启用图表阴影"
+        },
+        "labelDisplayMode": {
+          "label": "标签显示模式"
+        }
+      }
     },
     "wazuh": {
       "name": "",
@@ -7239,9 +7715,13 @@
                 "allAdded": "每个内置控件都已位于您的页眉中。",
                 "add": "添加 {item}",
                 "boardShortcut": "看板快捷方式",
+                "widget": "小部件",
                 "chooseBoard": "选择看板"
               },
               "configuration": {
+                "widgetKind": "小部件",
+                "widgetOptions": "选项",
+                "boardOnly": "",
                 "description": "此控件保持与实际页眉中相同的大小。",
                 "searchDisplay": {
                   "input": "搜索栏",
@@ -7270,7 +7750,9 @@
                 "settings": "您的设置",
                 "themeToggle": "切换主题",
                 "user": "账户",
-                "boardUnavailable": "看板不可用"
+                "boardUnavailable": "看板不可用",
+                "notifications": "通知",
+                "widget": "小部件"
               }
             },
             "item": {
@@ -7285,6 +7767,17 @@
               "search": "搜索",
               "firstDayOfWeek": "一周的第一天",
               "accessibility": "无障碍服务",
+              "signInInformation": {
+                "title": "",
+                "provider": "提供商",
+                "subject": "主体",
+                "email": "",
+                "homarrGroups": "",
+                "empty": "",
+                "noGroups": "无",
+                "copy": "复制",
+                "copied": "已复制"
+              },
               "oauthConnections": {
                 "title": "OAuth 连接",
                 "description": "这些客户通过 OAuth 获取您账户的 API 凭据。 凭据适用于Homarr的 HTTP API 和 MCP，它不会自动过期，并且在您退出后继续有效。",
@@ -7767,7 +8260,7 @@
               "label": "分析"
             },
             "ping": {
-              "label": "Pings"
+              "label": "Ping 检测"
             }
           },
           "action": {
@@ -7938,7 +8431,7 @@
                   "worksWith": "适用于：Cursor、Claude Desktop、VS Code Copilot、Windsurf、Claude Code",
                   "addToConfig": "添加到您的 MCP 客户端配置文件中：",
                   "cursor": "{name}：项目或全局设置中的 {file}",
-                  "claudeDesktop": "{name}: {file}",
+                  "claudeDesktop": "{name}：{file}",
                   "claudeCode": "{name}：{file} 或使用 {command}",
                   "vsCodeCopilot": "{name}：工作区设置中的 {file}",
                   "replaceHint": "将占位符替换为您在创建时收到的 API 密钥。"
@@ -8324,7 +8817,7 @@
         "namespaces": "命名空间",
         "ingresses": "入口",
         "services": "服务",
-        "pods": "Pods",
+        "pods": "Pod",
         "configmaps": "配置映射",
         "secrets": "密钥",
         "volumes": "卷"
@@ -8495,7 +8988,7 @@
             "label": "服务"
           },
           "pods": {
-            "label": "pods"
+            "label": "Pod"
           },
           "configmaps": {
             "label": "配置映射"

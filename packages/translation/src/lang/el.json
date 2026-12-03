@@ -812,6 +812,12 @@
           "label": "Χρήση διαφορετικής URL για ping",
           "description": "Χρήσιμο αν το Homarr μπορεί να έχει άμεση πρόσβαση μέσω εσωτερικού ονόματος κεντρικού υπολογιστή ή δικτύου, ώστε να αποφεύγεται η χρήση του εύρους ζώνης του παρόχου Internet"
         }
+      },
+      "dockerContainer": {
+        "label": "",
+        "description": "",
+        "placeholder": "",
+        "unavailable": ""
       }
     },
     "action": {
@@ -890,6 +896,7 @@
       "deleteConfirm": "Είστε βέβαιοι ότι θέλετε να διαγράψετε το \"{name}\"; Αυτή η ενέργεια δεν μπορεί να αναιρεθεί.",
       "duplicate": "Αντιγραφή",
       "aiPrompt": "Σχεδιασμός με τεχνητή νοημοσύνη",
+      "createAssisted": "",
       "copyAiPrompt": "Αντιγραφή προτροπής AI",
       "enable": "Ενεργοποίηση",
       "disable": "Απενεργοποίηση",
@@ -955,6 +962,20 @@
     },
     "workbench": {
       "configure": "Ρύθμιση",
+      "assisted": {
+        "modeLabel": "",
+        "mode": "",
+        "advancedMode": "Προχωρημένα",
+        "description": "",
+        "test": "",
+        "testDescription": "",
+        "importRequired": "",
+        "previewRequired": "",
+        "finalPreview": "",
+        "evidenceHelp": "",
+        "invalidSources": "",
+        "incompatibleSources": ""
+      },
       "sectionNavigation": "Προσαρμοσμένες ενότητες widget",
       "widgetPreview": "Προεπισκόπηση widget",
       "generalInformation": "Γενικές πληροφορίες",
@@ -1097,9 +1118,11 @@
       "ai": {
         "title": "Δημιουργία ή διόρθωση με οποιοδήποτε τεχνητή νοημοσύνη",
         "description": "Προσθέστε πρώτα μια διεύθυνση URL docs API αν διαθέτετε. Για επιδιορθώσεις, εκτελέστε προεπισκόπηση αν είναι δυνατόν. Αντιγράψτε την προτροπή σε οποιοδήποτε AI: μπορεί να ζητήσει τις πληροφορίες που λείπουν. Επικολλήστε την τελική της JSON εδώ.",
+        "assistedDescription": "",
         "request": "Τι πρέπει να κάνει αυτό το widget?",
         "documentationUrl": "URL τεκμηρίωσης API (προαιρετικό)",
         "paste": "Επικόλληση",
+        "pasteResponse": "",
         "response": "AI απάντηση",
         "manualCopyDescription": "Η πρόσβαση στο πρόχειρο δεν είναι διαθέσιμη. Επιλέξτε την παρακάτω προτροπή και αντιγράψτε την χειροκίνητα.",
         "manualPasteDescription": "Η πρόσβαση στο πρόχειρο δεν είναι διαθέσιμη ή η αντιγραμμένη απάντηση χρειάζεται διόρθωση. Επικολλήστε την απόκριση JSON της AI εδώ.",
@@ -1304,6 +1327,38 @@
     "useCss": "",
     "importCss": "Εισαγωγή CSS από το Workshop",
     "importCssConfirm": "Αντικαταστήστε το τρέχον προσαρμοσμένο CSS με το \"{title}\"? Τίποτα δεν αποθηκεύεται μέχρι να αποθηκεύσετε τις ρυθμίσεις του πίνακα.",
+    "theme": {
+      "label": "Θέμα",
+      "browse": "",
+      "browseHint": "",
+      "search": "",
+      "listLabel": "",
+      "empty": "",
+      "review": "",
+      "reviewCss": "",
+      "cssContent": "",
+      "importConfirm": "",
+      "cssWarning": "",
+      "useCss": "",
+      "usePreset": "",
+      "defaultPreset": "Προεπιλογή",
+      "noCss": "",
+      "noChanges": "",
+      "json": "",
+      "copyJson": "",
+      "pasteJson": "",
+      "copied": "",
+      "clipboardEmpty": "",
+      "manualPaste": "",
+      "manualCopy": "",
+      "backToThemes": "",
+      "loadDraft": "",
+      "share": "",
+      "shareHint": "",
+      "title": "",
+      "description": "Περιγραφή",
+      "published": ""
+    },
     "screenshotAlt": "{title} στιγμιότυπο οθόνης {count, number}",
     "screenshotViewer": "Πρόγραμμα προβολής στιγμιότυπων οθόνης για {title}",
     "screenshotsLabel": "Στιγμιότυπα οθόνης του {title}",
@@ -1314,6 +1369,7 @@
     "hideScreenshotThumbnails": "Απόκρυψη εικόνων επισκόπησης οθόνης",
     "closeScreenshotViewer": "Κλείσιμο προβολέα στιγμιότυπου οθόνης",
     "technicalDetails": "Τεχνικές λεπτομέρειες",
+    "integrations": "Ενσωματώσεις",
     "sourceCode": "Καταχώρηση εργαστηρίου",
     "report": "Αναφορά",
     "reportTitle": "Υποβολή έκθεσης",
@@ -1332,6 +1388,12 @@
       "copyright": "Πνευματικά δικαιώματα",
       "inappropriate": "Ακατάλληλο",
       "other": "Άλλο"
+    },
+    "share": {
+      "title": "",
+      "description": "",
+      "action": "",
+      "dismiss": ""
     },
     "publish": {
       "title": "Δημοσίευση στο Workshop",
@@ -1897,9 +1959,19 @@
     }
   },
   "common": {
+    "tablerIconPicker": {
+      "auto": "Αυτόματο",
+      "chosen": "",
+      "search": "",
+      "category": "Κατηγορίες (ή επιπλέον πληροφορίες)",
+      "allCategories": "",
+      "count": "",
+      "none": ""
+    },
     "success": "Επιτυχία",
     "beta": "Beta",
     "error": "Σφάλμα",
+    "loadError": "",
     "action": {
       "add": "Προσθήκη",
       "apply": "Εφαρμογή",
@@ -1918,6 +1990,7 @@
       "discard": "Απόρριψη",
       "close": "Κλείσιμο",
       "confirm": "Επιβεβαίωση",
+      "confirmAgain": "",
       "continue": "Συνέχεια",
       "previous": "Προηγούμενο",
       "next": "Επόμενο",
@@ -2220,6 +2293,7 @@
         "tablet": "",
         "mobile": "Κινητό",
         "includeCustomCss": "",
+        "customCssHint": "",
         "groups": {
           "layout": "",
           "typography": "",
@@ -2301,6 +2375,10 @@
       "scrollable": {
         "label": "Κύλιση",
         "description": "Κρατήστε αυτό το δοχείο στο καθορισμένο του μέγεθος και μετακινηθείτε τα περιεχόμενά του αντί να μεγαλώσετε για να τα χωρέσετε."
+      },
+      "autoExpand": {
+        "label": "",
+        "description": ""
       }
     },
     "action": {
@@ -2311,6 +2389,14 @@
       "text": "Μερικοί περιηγητές μπορεί να εμποδίσουν το άνοιγμα των καρτελών χύδην για λόγους ασφαλείας. Το Homarr δεν μπόρεσε να ανοίξει όλα τα παράθυρα, επειδή ο περιηγητής σας απέκλεισε αυτήν την ενέργεια. Παρακαλώ επιτρέψτε το \"Άνοιγμα αναδυόμενων παραθύρων\" και προσπαθήστε ξανά."
     },
     "container": {
+      "tabs": {
+        "label": "",
+        "add": "",
+        "addTo": "",
+        "rename": "",
+        "remove": "",
+        "name": ""
+      },
       "untitled": "Περιέκτης χωρίς τίτλο",
       "action": {
         "create": "Νέο δοχείο",
@@ -2325,10 +2411,27 @@
         },
         "borderColor": {
           "label": "Χρώμα περιγράμματος"
+        },
+        "autoExpand": {
+          "item": {
+            "label": "",
+            "placeholder": ""
+          },
+          "inactiveDisplay": {
+            "collapsed": "",
+            "hidden": ""
+          },
+          "fitToContent": {
+            "label": "",
+            "description": ""
+          }
         }
       },
       "remove": {
         "message": "Αφαιρέστε αυτό το εμπορευματοκιβώτιο? Το περιεχόμενό του θα κινηθεί στη γύρω περιοχή."
+      },
+      "editBar": {
+        "edit": "Επεξεργασία"
       }
     }
   },
@@ -2401,7 +2504,8 @@
         },
         "error": {
           "title": "Δεν είναι δυνατή η προσθήκη στοιχείου",
-          "message": "Το στοιχείο δεν μπορεί να προστεθεί σε αυτόν τον πίνακα"
+          "message": "Το στοιχείο δεν μπορεί να προστεθεί σε αυτόν τον πίνακα",
+          "noSpace": ""
         }
       }
     },
@@ -2421,6 +2525,7 @@
       "moveTo": "Μετακίνηση των επιλεγμένων αντικειμένων",
       "clear": "Καθαρισμός επιλογής",
       "clearShortcut": "Καθαρισμός επιλογής (οριζόντια)",
+      "keyboardToggle": "",
       "saveErrorTitle": "Δεν είναι δυνατή η ενημέρωση στοιχείων",
       "saveErrorMessage": "Δεν ήταν δυνατή η αποθήκευση των αλλαγών. Ο πίνακας ανανεώθηκε.",
       "moveUnavailableTitle": "Δεν είναι δυνατή η μετακίνηση των επιλεγμένων στοιχείων",
@@ -2470,7 +2575,12 @@
         "integration": "Επεξεργασία ενσωμάτωσης"
       },
       "app": {
-        "propagationNotice": "Οι αλλαγές σε αυτήν την εφαρμογή θα εφαρμοστούν παντού όπου χρησιμοποιείται σε όλους τους πίνακες."
+        "propagationNotice": "Οι αλλαγές σε αυτήν την εφαρμογή θα εφαρμοστούν παντού όπου χρησιμοποιείται σε όλους τους πίνακες.",
+        "confirmDiscard": {
+          "title": "",
+          "message": "",
+          "confirm": ""
+        }
       },
       "integration": {
         "action": "Επεξεργασία σύνδεσης",
@@ -2608,7 +2718,8 @@
           "start": "",
           "stop": ""
         },
-        "stopped": ""
+        "stopped": "",
+        "notFound": ""
       },
       "error": {
         "notFound": {
@@ -3335,6 +3446,7 @@
     "smartHome-entityState": {
       "name": "Κατάσταση οντότητας",
       "description": "Εμφανίζει την κατάσταση μιας οντότητας και επιτρέπει προαιρετικά την εναλλαγή της",
+      "selectEntity": "",
       "option": {
         "entityId": {
           "label": "Αναγνωριστικό οντότητας"
@@ -3373,6 +3485,16 @@
       "name": "",
       "description": "",
       "option": {
+        "layoutMode": {
+          "label": "Διάταξη",
+          "option": {
+            "automatic": "Αυτόματο",
+            "custom": "Προσαρμοσμένη διάταξη"
+          }
+        },
+        "customLayout": {
+          "label": "Προσαρμοσμένη διάταξη"
+        },
         "presentation": {
           "label": "",
           "option": {
@@ -3396,6 +3518,26 @@
           "label": "",
           "description": "",
           "placeholder": ""
+        },
+        "groupByDevice": {
+          "label": "",
+          "description": ""
+        },
+        "readingOrder": {
+          "label": "",
+          "description": "",
+          "option": {
+            "automatic": "",
+            "manual": ""
+          }
+        },
+        "showDeviceKeyValue": {
+          "label": "",
+          "description": ""
+        },
+        "showDeviceGraph": {
+          "label": "",
+          "description": ""
         },
         "showSummary": {
           "label": ""
@@ -3439,6 +3581,7 @@
         "button": "",
         "input_boolean": "",
         "input_select": "",
+        "number": "",
         "person": "Άτομα",
         "binary_sensor": "",
         "sensor": "",
@@ -3450,6 +3593,13 @@
         "add": {
           "rooms": "",
           "entity": "",
+          "device": "",
+          "deviceLabel": "",
+          "devicePlaceholder": "",
+          "noDevices": "",
+          "duplicateDevice": "",
+          "deviceName": "",
+          "deviceEntities": "Εμφάνιση",
           "roomsLabel": "",
           "roomsPlaceholder": "",
           "entityLabel": "",
@@ -3462,6 +3612,7 @@
         "kind": {
           "entity": "",
           "room": "",
+          "device": "",
           "mergedRooms": "",
           "unknown": ""
         },
@@ -3484,6 +3635,241 @@
           "offline": "αποσυνδεδεμένος"
         },
         "otherSource": ""
+      },
+      "number": {
+        "decrease": "",
+        "increase": ""
+      },
+      "camera": {
+        "live": "Ζωντανά",
+        "connecting": "",
+        "reconnecting": ""
+      },
+      "layout": {
+        "missing": "",
+        "emptyCard": "",
+        "empty": "",
+        "emptyEditing": "",
+        "summary": "",
+        "edit": "Επεξεργασία διάταξης",
+        "needsIntegration": "",
+        "editor": {
+          "title": "Επεξεργασία διάταξης",
+          "addCard": "",
+          "templateDevice": "",
+          "addTemplate": "",
+          "clear": "",
+          "preset": {
+            "plug": "",
+            "fan": "",
+            "climate": "",
+            "printer": "",
+            "overview": ""
+          },
+          "canvasEmpty": "",
+          "previewHint": "",
+          "noSelection": "",
+          "untitledCard": "",
+          "resize": "",
+          "moveElement": "",
+          "numberedCard": "",
+          "moveToCard": "",
+          "insert": "",
+          "insertElement": "Προσθήκη {view}",
+          "selectCardFirst": "",
+          "card": "",
+          "cardActions": "",
+          "elementOfCard": "",
+          "elementStyle": "",
+          "styleLikeCard": "",
+          "addEntity": "",
+          "advancedOptions": "Προηγμένες επιλογές",
+          "chooseEntity": "",
+          "moveCard": "",
+          "resizeElement": "",
+          "cardTitle": "",
+          "elements": "",
+          "addElement": "",
+          "onCard": "",
+          "elementLabel": "Ετικέτα",
+          "view": "",
+          "showLabel": "Εμφάνιση ετικέτας",
+          "showIcon": "",
+          "icon": "Εικονίδιο",
+          "iconReset": "",
+          "viewGroups": {
+            "controls": "",
+            "readings": ""
+          },
+          "views": {
+            "control": "",
+            "tile": "",
+            "slider": "",
+            "pill": "",
+            "button": "",
+            "camera": "",
+            "value": "Τιμή",
+            "group": "",
+            "chip": "",
+            "row": "",
+            "graph": "",
+            "status": "Κατάσταση",
+            "battery": "",
+            "progress": "",
+            "heading": "",
+            "divider": "",
+            "spacer": ""
+          },
+          "removeElement": "",
+          "removeCard": "",
+          "missingEntity": "",
+          "sectionParts": "Εμφάνιση",
+          "parts": {
+            "icon": "Εικονίδιο",
+            "cover": "",
+            "artist": "",
+            "progress": "",
+            "skip": "",
+            "volume": "",
+            "power": "",
+            "currentTemperature": "",
+            "stepper": "",
+            "modes": "",
+            "status": ""
+          },
+          "missingEntityHint": "",
+          "elementEntity": "",
+          "cardColors": "",
+          "colorsNeutral": "",
+          "colorsState": "",
+          "accent": "",
+          "readOnly": "",
+          "readOnlyHint": "",
+          "readOnlyCardHint": "",
+          "duplicate": "",
+          "duplicateCard": "",
+          "saveTemplate": "",
+          "templateName": "",
+          "save": "Αποθήκευση",
+          "cancel": "Ακύρωση",
+          "myTemplates": "",
+          "deleteTemplate": "",
+          "undo": "Αναίρεση",
+          "redo": "Επανάληψη",
+          "share": "Κοινοποίηση",
+          "shareHint": "",
+          "copied": "Αντιγράφηκε",
+          "copyLayout": "",
+          "download": "Λήψη",
+          "importLayout": "",
+          "importPlaceholder": "",
+          "notApplied": "",
+          "noRoom": "",
+          "cardTooSmall": "",
+          "invalidPlacement": "",
+          "importInvalid": "",
+          "importApply": "",
+          "color": "",
+          "noColor": "",
+          "colorSaturation": "",
+          "colorHue": "",
+          "colorAlpha": "",
+          "colorFormat": "",
+          "customColor": "Προσαρμοσμένο",
+          "colors": {
+            "primary": "",
+            "secondary": "",
+            "red": "",
+            "orange": "",
+            "yellow": "",
+            "green": "",
+            "teal": "",
+            "blue": "",
+            "violet": "",
+            "pink": "",
+            "gray": ""
+          },
+          "rulesHint": "",
+          "ruleOperator": "",
+          "ruleValue": "Τιμή",
+          "removeRule": "",
+          "addRule": "",
+          "groupEntities": "",
+          "groupEntitiesHint": "",
+          "aggregate": "",
+          "aggregates": {
+            "sum": "",
+            "avg": "",
+            "min": "Ελάχιστο",
+            "max": "Μέγιστο",
+            "on": ""
+          },
+          "sectionGraph": "",
+          "graphRange": "Χρονικό εύρος",
+          "ranges": {
+            "1": "",
+            "6": "",
+            "24": "",
+            "168": ""
+          },
+          "graphLines": "",
+          "showMinMax": "",
+          "graphScale": "",
+          "graphScaleHint": "",
+          "graphScaleMin": "",
+          "graphScaleMax": "",
+          "cameraLive": "",
+          "cameraLiveHint": "",
+          "sectionFormat": "",
+          "decimals": "",
+          "auto": "Αυτόματο",
+          "factor": "",
+          "unit": "Μονάδα",
+          "sectionRules": "",
+          "sectionVisibility": "",
+          "condition": "",
+          "conditionEntity": "",
+          "conditionOwnEntity": "",
+          "conditionValue": "",
+          "conditionCollapse": "",
+          "conditionCollapseHint": "",
+          "headingText": "",
+          "align": "",
+          "alignAuto": "Αυτόματο",
+          "alignStart": "Αριστερά",
+          "alignCenter": "Κέντρο",
+          "alignEnd": "Δεξιά"
+        }
+      },
+      "device": {
+        "device": "",
+        "onThisDevice": "",
+        "showDetails": "",
+        "run": "",
+        "step": "",
+        "turnOff": "",
+        "online": "Συνδεδεμένος",
+        "offline": "",
+        "battery": "",
+        "batteryLow": "",
+        "batteryWarning": "",
+        "slider": {
+          "brightness": "",
+          "speed": "Ταχύτητα",
+          "position": ""
+        },
+        "toggle": "",
+        "media": {
+          "previous": "",
+          "next": "",
+          "play": "",
+          "pause": "",
+          "volume": ""
+        },
+        "decrease": "",
+        "increase": "",
+        "more": "",
+        "moreDetails": ""
       },
       "live": {
         "loading": "",
@@ -4238,6 +4624,9 @@
       }
     },
     "common": {
+      "refreshInterval": {
+        "label": ""
+      },
       "location": {
         "query": "Πόλη / Ταχυδρομικός κώδικας",
         "latitude": "Γεωγραφικό πλάτος",
@@ -4369,6 +4758,10 @@
         "showLocation": {
           "label": "Εμφάνιση τοποθεσίας",
           "description": "Εμφάνιση αν η ροή βρίσκεται στο LAN ή στο WAN σας"
+        },
+        "detailedSessionLimit": {
+          "label": "",
+          "description": ""
         }
       },
       "footer": {
@@ -4401,6 +4794,10 @@
           "transcode": "",
           "containerChanged": "",
           "position": "",
+          "progress": "Πρόοδος λήψης",
+          "endsAt": "",
+          "episode": "",
+          "album": "",
           "unknown": ""
         },
         "metadata": {
@@ -4954,7 +5351,18 @@
       "contextMenu": {
         "copyName": "Αντιγραφή ονόματος",
         "copyId": "Αντιγραφή αναγνωριστικού",
+        "setCategory": "",
+        "setLabels": "",
         "clearFilters": "Εκκαθάριση φίλτρων"
+      },
+      "setCategory": {
+        "none": "",
+        "loadFailed": "",
+        "labels": "",
+        "labelsDescription": "",
+        "labelsLoadFailed": "",
+        "delugePluginRequired": "",
+        "transmissionUnsupported": ""
       },
       "footer": {
         "filter": "Φιλτράρισμα λήψεων"
@@ -5168,8 +5576,20 @@
         "hideDescription": {
           "label": "Απόκρυψη περιγραφής"
         },
+        "hideFeedTitle": {
+          "label": ""
+        },
+        "hideBackgroundImage": {
+          "label": ""
+        },
         "showPosterImage": {
           "label": "Εμφάνιση εικόνας αφίσας"
+        },
+        "thumbnailWidth": {
+          "label": ""
+        },
+        "thumbnailHeight": {
+          "label": ""
         }
       },
       "error": {
@@ -5544,6 +5964,7 @@
       },
       "openService": "Άνοιγμα υπηρεσίας ειδοποιήσεων",
       "deleteNotification": "Διαγραφή ειδοποίησης από Gotify",
+      "dismissNotification": "",
       "deleteFailed": "Αδυναμία διαγραφής ειδοποίησης",
       "deleteFailedMessage": "Δεν ήταν δυνατή η διαγραφή της ειδοποίησης. Παρακαλώ δοκιμάστε ξανά."
     },
@@ -6326,6 +6747,61 @@
       "plain": "Αφαίρεση φόντου κάρτας",
       "resetView": "Επαναφορά προβολής",
       "allHidden": "Όλες οι μετρήσεις είναι κρυμμένες σε αυτήν την προβολή. Χρησιμοποιήστε Προσαρμογή αυτής της προβολής για επαναφορά τους."
+    },
+    "metricGraph": {
+      "name": "",
+      "description": "",
+      "empty": "",
+      "editorHelp": "",
+      "source": "Ενσωμάτωση",
+      "type": {
+        "label": "",
+        "stats": "",
+        "smartHome": ""
+      },
+      "metric": "Τιμή",
+      "noMetrics": "",
+      "add": "",
+      "label": "Προσαρμοσμένη ετικέτα",
+      "color": "",
+      "moveUp": "Μετακίνηση επάνω",
+      "moveDown": "Μετακίνηση κάτω",
+      "remove": "",
+      "unavailable": "",
+      "median": "",
+      "fetchFailed": "",
+      "collecting": "",
+      "option": {
+        "entries": {
+          "label": ""
+        },
+        "layout": {
+          "label": "Διάταξη",
+          "option": {
+            "cards": "",
+            "combined": ""
+          }
+        },
+        "cardLayout": {
+          "label": "",
+          "description": ""
+        },
+        "timeRange": {
+          "label": "Χρονικό εύρος",
+          "option": {
+            "15m": "",
+            "1h": "",
+            "6h": "",
+            "24h": ""
+          }
+        },
+        "hasShadow": {
+          "label": ""
+        },
+        "labelDisplayMode": {
+          "label": ""
+        }
+      }
     },
     "wazuh": {
       "name": "",
@@ -7239,9 +7715,13 @@
                 "allAdded": "Κάθε ενσωματωμένο χειριστήριο είναι ήδη στην κεφαλίδα σας.",
                 "add": "Προσθήκη {item}",
                 "boardShortcut": "Συντόμευση σκακιέρας",
+                "widget": "",
                 "chooseBoard": "Επιλέξτε έναν πίνακα"
               },
               "configuration": {
+                "widgetKind": "",
+                "widgetOptions": "Επιλογές",
+                "boardOnly": "",
                 "description": "Αυτός ο έλεγχος παραμένει το ίδιο μέγεθος με το live header.",
                 "searchDisplay": {
                   "input": "Μπάρα αναζήτησης",
@@ -7270,7 +7750,9 @@
                 "settings": "Οι ρυθμίσεις σας",
                 "themeToggle": "Εναλλαγή θέματος",
                 "user": "Λογαριασμός",
-                "boardUnavailable": "Μη διαθέσιμη σκακιέρα"
+                "boardUnavailable": "Μη διαθέσιμη σκακιέρα",
+                "notifications": "Ειδοποιήσεις",
+                "widget": ""
               }
             },
             "item": {
@@ -7285,6 +7767,17 @@
               "search": "Αναζήτηση",
               "firstDayOfWeek": "Πρώτη ημέρα της εβδομάδας",
               "accessibility": "Προσβασιμότητα",
+              "signInInformation": {
+                "title": "",
+                "provider": "Πάροχος",
+                "subject": "",
+                "email": "",
+                "homarrGroups": "",
+                "empty": "",
+                "noGroups": "",
+                "copy": "Αντιγραφή",
+                "copied": "Αντιγράφηκε"
+              },
               "oauthConnections": {
                 "title": "OAuth συνδέσεις",
                 "description": "Αυτοί οι πελάτες απέκτησαν διαπιστευτήρια API για το λογαριασμό σας μέσω του OAuth. Τα διαπιστευτήρια λειτουργούν με το API HTTP του Homarr, καθώς και με το MCP, δεν λήγουν αυτόματα και παραμένουν έγκυρα αφού αποσυνδεθείτε.",

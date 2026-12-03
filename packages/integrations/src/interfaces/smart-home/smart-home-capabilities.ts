@@ -57,6 +57,7 @@ export const supportsSmartHomeAction = (entity: CapabilityEntity, action: SmartH
       return true;
     case "toggle":
       if (entity.domain === "cover") {
+        if (attributes.coverPositionUnknown) return false;
         const required = coverFeatures.open | coverFeatures.close;
         return ((attributes.supportedFeatures ?? 0) & required) === required;
       }

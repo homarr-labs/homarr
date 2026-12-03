@@ -106,12 +106,14 @@ const ActiveModal = ({ modal, state, handleCloseModal }: ActiveModalProps) => {
     content: presentationClasses.inspectorContent,
   });
 
+  const active = modal.id === state.current?.id;
   const handleClose = useCallback(() => {
+    if (!active) return;
     const canClose = modal.reference.onCloseRequest ? modal.reference.onCloseRequest() : true;
     if (canClose) {
       handleCloseModal();
     }
-  }, [handleCloseModal, modal.reference]);
+  }, [active, handleCloseModal, modal.reference]);
 
   return (
     <Modal
@@ -138,9 +140,10 @@ const ActiveModal = ({ modal, state, handleCloseModal }: ActiveModalProps) => {
           },
         };
       }}
-      trapFocus={modal.id === state.current?.id}
       classNames={presentationClassNames}
       {...otherModalProps}
+      trapFocus={active && (otherModalProps.trapFocus ?? true)}
+      closeOnEscape={active ? otherModalProps.closeOnEscape : false}
       title={translateIfNecessary(t, modal.props.defaultTitle)}
       opened={opened}
       onClose={handleClose}
@@ -171,6 +174,21 @@ export const useModalAction = <TModal extends ModalDefinition>(modal: TModal) =>
     openModal: (innerProps: inferInnerProps<TModal>, options: OpenModalOptions | void) => {
       // void actually is undefined
       context.openModalInner({ modal, innerProps, options: options ?? {} });
+    },
+  };
+};
+
+export const useLazyModalAction = <TModal extends ModalDefinition>(loadModal: () => Promise<TModal>) => {
+  const context = useContext(ModalContext);
+
+  if (!context) throw new Error("ModalContext is not provided");
+
+  return {
+    openModal: async (innerProps: inferInnerProps<TModal>, options: OpenModalOptions | void, signal: AbortSignal) => {
+      const modal = await loadModal();
+      if (signal.aborted) return false;
+      context.openModalInner({ modal, innerProps, options: options ?? {} });
+      return true;
     },
   };
 };

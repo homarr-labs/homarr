@@ -812,6 +812,12 @@
           "label": "Bruk annen URL for ping",
           "description": "Nyttig hvis Homarr kan få direkte tilgang med et internt vertsnavn eller nettverk for å unngå båndbreddebruk av ISP"
         }
+      },
+      "dockerContainer": {
+        "label": "",
+        "description": "",
+        "placeholder": "",
+        "unavailable": ""
       }
     },
     "action": {
@@ -890,6 +896,7 @@
       "deleteConfirm": "Er du sikker på at du vil slette \"{name}\"? Handlingen kan ikke angres.",
       "duplicate": "",
       "aiPrompt": "Design med AI",
+      "createAssisted": "",
       "copyAiPrompt": "Kopier AI ledetekst",
       "enable": "Aktiver",
       "disable": "Deaktiver",
@@ -955,6 +962,20 @@
     },
     "workbench": {
       "configure": "Konfigurer",
+      "assisted": {
+        "modeLabel": "",
+        "mode": "",
+        "advancedMode": "Avansert",
+        "description": "",
+        "test": "",
+        "testDescription": "",
+        "importRequired": "",
+        "previewRequired": "",
+        "finalPreview": "",
+        "evidenceHelp": "",
+        "invalidSources": "",
+        "incompatibleSources": ""
+      },
       "sectionNavigation": "Tilpassede widget-seksjoner",
       "widgetPreview": "Forhåndsvisning av widget",
       "generalInformation": "Generell informasjon",
@@ -1097,9 +1118,11 @@
       "ai": {
         "title": "Opprette eller løse med en AI",
         "description": "Legg til en URL for API-dokumentasjon først hvis du har en. For fikser, kjør forhåndsvisning om mulig. Kopier ledeteksten til en AI; det kan be om manglende detaljer. Lim inn den endelige JSONen.",
+        "assistedDescription": "",
         "request": "Hva skal denne widgeten?",
         "documentationUrl": "API dokumentasjonsURL (valgfritt)",
         "paste": "Lim",
+        "pasteResponse": "",
         "response": "AI respons",
         "manualCopyDescription": "Tilgang på utklippstavle er utilgjengelig. Velg ledeteksten nedenfor og kopier det manuelt.",
         "manualPasteDescription": "Utklippstavletilgang er ikke tilgjengelig, eller det kopierte svaret trenger korreksjon. Lim inn AIs JSON-svar her.",
@@ -1304,6 +1327,38 @@
     "useCss": "",
     "importCss": "Importer CSS fra Workshop",
     "importCssConfirm": "Erstatte gjeldende CSS med \"{title}\"? Ingenting er lagret inntil du lagrer styrets innstillinger.",
+    "theme": {
+      "label": "Tema",
+      "browse": "",
+      "browseHint": "",
+      "search": "",
+      "listLabel": "",
+      "empty": "",
+      "review": "",
+      "reviewCss": "",
+      "cssContent": "",
+      "importConfirm": "",
+      "cssWarning": "",
+      "useCss": "",
+      "usePreset": "",
+      "defaultPreset": "Standard",
+      "noCss": "",
+      "noChanges": "",
+      "json": "",
+      "copyJson": "",
+      "pasteJson": "",
+      "copied": "",
+      "clipboardEmpty": "",
+      "manualPaste": "",
+      "manualCopy": "",
+      "backToThemes": "",
+      "loadDraft": "",
+      "share": "",
+      "shareHint": "",
+      "title": "",
+      "description": "Beskrivelse",
+      "published": ""
+    },
     "screenshotAlt": "{title} skjermbilde {count, number}",
     "screenshotViewer": "{title} skjermbilde viser",
     "screenshotsLabel": "{title} skjermbilder",
@@ -1314,6 +1369,7 @@
     "hideScreenshotThumbnails": "Skjul miniatyrbilder for skjermbilde",
     "closeScreenshotViewer": "Lukk skjermbilde",
     "technicalDetails": "Tekniske detaljer",
+    "integrations": "Integrasjoner",
     "sourceCode": "Verksted oppføring",
     "report": "Rapporter",
     "reportTitle": "Rapporter innsending",
@@ -1332,6 +1388,12 @@
       "copyright": "Opphavsrett",
       "inappropriate": "Upassende",
       "other": "Andre"
+    },
+    "share": {
+      "title": "",
+      "description": "",
+      "action": "",
+      "dismiss": ""
     },
     "publish": {
       "title": "Publiser til Verksted",
@@ -1897,9 +1959,19 @@
     }
   },
   "common": {
+    "tablerIconPicker": {
+      "auto": "Auto",
+      "chosen": "",
+      "search": "",
+      "category": "Kategorier (eller ekstra informasjon)",
+      "allCategories": "",
+      "count": "",
+      "none": ""
+    },
     "success": "Suksess",
     "beta": "Beta",
     "error": "Feil",
+    "loadError": "",
     "action": {
       "add": "Legg til",
       "apply": "Bruk",
@@ -1918,6 +1990,7 @@
       "discard": "Forkast",
       "close": "Lukk",
       "confirm": "Bekreft",
+      "confirmAgain": "",
       "continue": "Fortsett",
       "previous": "Tidligere",
       "next": "Neste",
@@ -2220,6 +2293,7 @@
         "tablet": "",
         "mobile": "Mobil",
         "includeCustomCss": "",
+        "customCssHint": "",
         "groups": {
           "layout": "",
           "typography": "",
@@ -2301,6 +2375,10 @@
       "scrollable": {
         "label": "Rullbar",
         "description": "Behold denne beholderen i settets størrelse, og bland innholdet sitt i stedet for å vokse for å passe det."
+      },
+      "autoExpand": {
+        "label": "",
+        "description": ""
       }
     },
     "action": {
@@ -2311,6 +2389,14 @@
       "text": "Noen nettlesere kan blokkere åpning av faner av sikkerhetsgrunner. Homarr kunne ikke åpne alle vinduer, fordi nettleseren din blokkerte denne handlingen. Vennligst tillat \"Åpne pop-up vinduer\" og prøv på nytt."
     },
     "container": {
+      "tabs": {
+        "label": "",
+        "add": "",
+        "addTo": "",
+        "rename": "",
+        "remove": "",
+        "name": ""
+      },
       "untitled": "Beholder uten navn",
       "action": {
         "create": "Ny beholder",
@@ -2325,10 +2411,27 @@
         },
         "borderColor": {
           "label": "Grensefarge"
+        },
+        "autoExpand": {
+          "item": {
+            "label": "",
+            "placeholder": ""
+          },
+          "inactiveDisplay": {
+            "collapsed": "",
+            "hidden": "Skjult"
+          },
+          "fitToContent": {
+            "label": "",
+            "description": ""
+          }
         }
       },
       "remove": {
         "message": "Fjern denne beholderen? Innholdet flytter seg inn i området rundt."
+      },
+      "editBar": {
+        "edit": "Rediger"
       }
     }
   },
@@ -2401,7 +2504,8 @@
         },
         "error": {
           "title": "Kan ikke legge til element",
-          "message": "Elementet kunne ikke legges til denne tavlen"
+          "message": "Elementet kunne ikke legges til denne tavlen",
+          "noSpace": ""
         }
       }
     },
@@ -2421,6 +2525,7 @@
       "moveTo": "Flytt valgte elementer",
       "clear": "Tøm valg",
       "clearShortcut": "Nullstill valg (landskap)",
+      "keyboardToggle": "",
       "saveErrorTitle": "Kan ikke oppdatere elementer",
       "saveErrorMessage": "Endringene kunne ikke lagres. Tavlen ble oppdatert.",
       "moveUnavailableTitle": "Kan ikke flytte valgte elementer",
@@ -2470,7 +2575,12 @@
         "integration": "Rediger integrasjon"
       },
       "app": {
-        "propagationNotice": "Endringer i denne appen vil bli brukt overalt det brukes på tvers av alle dashbord."
+        "propagationNotice": "Endringer i denne appen vil bli brukt overalt det brukes på tvers av alle dashbord.",
+        "confirmDiscard": {
+          "title": "",
+          "message": "",
+          "confirm": ""
+        }
       },
       "integration": {
         "action": "Rediger forbindelse",
@@ -2608,7 +2718,8 @@
           "start": "",
           "stop": ""
         },
-        "stopped": ""
+        "stopped": "",
+        "notFound": ""
       },
       "error": {
         "notFound": {
@@ -3335,6 +3446,7 @@
     "smartHome-entityState": {
       "name": "Enhet status",
       "description": "Vis status for en enhet og aktiver det valgfritt",
+      "selectEntity": "",
       "option": {
         "entityId": {
           "label": "Enhets-ID"
@@ -3373,6 +3485,16 @@
       "name": "",
       "description": "",
       "option": {
+        "layoutMode": {
+          "label": "Oppsett",
+          "option": {
+            "automatic": "Automatisk",
+            "custom": "Egendefinert oppsett"
+          }
+        },
+        "customLayout": {
+          "label": "Egendefinert oppsett"
+        },
         "presentation": {
           "label": "",
           "option": {
@@ -3396,6 +3518,26 @@
           "label": "",
           "description": "",
           "placeholder": ""
+        },
+        "groupByDevice": {
+          "label": "",
+          "description": ""
+        },
+        "readingOrder": {
+          "label": "",
+          "description": "",
+          "option": {
+            "automatic": "",
+            "manual": ""
+          }
+        },
+        "showDeviceKeyValue": {
+          "label": "",
+          "description": ""
+        },
+        "showDeviceGraph": {
+          "label": "",
+          "description": ""
         },
         "showSummary": {
           "label": ""
@@ -3439,6 +3581,7 @@
         "button": "",
         "input_boolean": "",
         "input_select": "",
+        "number": "",
         "person": "Folk",
         "binary_sensor": "",
         "sensor": "",
@@ -3450,6 +3593,13 @@
         "add": {
           "rooms": "",
           "entity": "Enhet",
+          "device": "Enhet",
+          "deviceLabel": "",
+          "devicePlaceholder": "",
+          "noDevices": "",
+          "duplicateDevice": "",
+          "deviceName": "",
+          "deviceEntities": "Vis",
           "roomsLabel": "",
           "roomsPlaceholder": "",
           "entityLabel": "",
@@ -3462,6 +3612,7 @@
         "kind": {
           "entity": "Enhet",
           "room": "",
+          "device": "Enhet",
           "mergedRooms": "",
           "unknown": ""
         },
@@ -3484,6 +3635,241 @@
           "offline": "offline"
         },
         "otherSource": ""
+      },
+      "number": {
+        "decrease": "",
+        "increase": ""
+      },
+      "camera": {
+        "live": "Direkte",
+        "connecting": "",
+        "reconnecting": ""
+      },
+      "layout": {
+        "missing": "",
+        "emptyCard": "",
+        "empty": "",
+        "emptyEditing": "",
+        "summary": "",
+        "edit": "Rediger oppsett",
+        "needsIntegration": "",
+        "editor": {
+          "title": "Rediger oppsett",
+          "addCard": "",
+          "templateDevice": "",
+          "addTemplate": "",
+          "clear": "",
+          "preset": {
+            "plug": "",
+            "fan": "",
+            "climate": "",
+            "printer": "",
+            "overview": ""
+          },
+          "canvasEmpty": "",
+          "previewHint": "",
+          "noSelection": "",
+          "untitledCard": "",
+          "resize": "",
+          "moveElement": "",
+          "numberedCard": "",
+          "moveToCard": "",
+          "insert": "",
+          "insertElement": "Legg til {view}",
+          "selectCardFirst": "",
+          "card": "",
+          "cardActions": "",
+          "elementOfCard": "",
+          "elementStyle": "",
+          "styleLikeCard": "",
+          "addEntity": "",
+          "advancedOptions": "Avanserte innstillinger",
+          "chooseEntity": "",
+          "moveCard": "",
+          "resizeElement": "",
+          "cardTitle": "",
+          "elements": "",
+          "addElement": "",
+          "onCard": "",
+          "elementLabel": "Etikett",
+          "view": "",
+          "showLabel": "Vis etikett",
+          "showIcon": "",
+          "icon": "Ikon",
+          "iconReset": "",
+          "viewGroups": {
+            "controls": "Kontroller",
+            "readings": ""
+          },
+          "views": {
+            "control": "",
+            "tile": "",
+            "slider": "",
+            "pill": "",
+            "button": "",
+            "camera": "",
+            "value": "Verdi",
+            "group": "",
+            "chip": "",
+            "row": "",
+            "graph": "",
+            "status": "Status",
+            "battery": "",
+            "progress": "",
+            "heading": "",
+            "divider": "",
+            "spacer": ""
+          },
+          "removeElement": "",
+          "removeCard": "",
+          "missingEntity": "",
+          "sectionParts": "Vis",
+          "parts": {
+            "icon": "Ikon",
+            "cover": "Omslag",
+            "artist": "",
+            "progress": "",
+            "skip": "",
+            "volume": "",
+            "power": "",
+            "currentTemperature": "",
+            "stepper": "",
+            "modes": "",
+            "status": ""
+          },
+          "missingEntityHint": "",
+          "elementEntity": "Enhet",
+          "cardColors": "Farger",
+          "colorsNeutral": "",
+          "colorsState": "",
+          "accent": "",
+          "readOnly": "",
+          "readOnlyHint": "",
+          "readOnlyCardHint": "",
+          "duplicate": "",
+          "duplicateCard": "",
+          "saveTemplate": "",
+          "templateName": "",
+          "save": "Lagre",
+          "cancel": "Avbryt",
+          "myTemplates": "",
+          "deleteTemplate": "",
+          "undo": "Angre",
+          "redo": "Gjenta",
+          "share": "Del",
+          "shareHint": "",
+          "copied": "Kopiert",
+          "copyLayout": "",
+          "download": "Nedlasting",
+          "importLayout": "",
+          "importPlaceholder": "",
+          "notApplied": "",
+          "noRoom": "",
+          "cardTooSmall": "",
+          "invalidPlacement": "",
+          "importInvalid": "",
+          "importApply": "",
+          "color": "",
+          "noColor": "",
+          "colorSaturation": "",
+          "colorHue": "",
+          "colorAlpha": "",
+          "colorFormat": "",
+          "customColor": "Egendefinert",
+          "colors": {
+            "primary": "",
+            "secondary": "",
+            "red": "",
+            "orange": "",
+            "yellow": "",
+            "green": "",
+            "teal": "",
+            "blue": "",
+            "violet": "",
+            "pink": "",
+            "gray": ""
+          },
+          "rulesHint": "",
+          "ruleOperator": "",
+          "ruleValue": "Verdi",
+          "removeRule": "",
+          "addRule": "",
+          "groupEntities": "",
+          "groupEntitiesHint": "",
+          "aggregate": "",
+          "aggregates": {
+            "sum": "",
+            "avg": "",
+            "min": "",
+            "max": "Maksimum",
+            "on": ""
+          },
+          "sectionGraph": "",
+          "graphRange": "Tidsintervall",
+          "ranges": {
+            "1": "",
+            "6": "",
+            "24": "",
+            "168": "7 dager"
+          },
+          "graphLines": "",
+          "showMinMax": "",
+          "graphScale": "",
+          "graphScaleHint": "",
+          "graphScaleMin": "",
+          "graphScaleMax": "",
+          "cameraLive": "",
+          "cameraLiveHint": "",
+          "sectionFormat": "",
+          "decimals": "",
+          "auto": "Auto",
+          "factor": "",
+          "unit": "Enhet",
+          "sectionRules": "",
+          "sectionVisibility": "",
+          "condition": "",
+          "conditionEntity": "Enhet",
+          "conditionOwnEntity": "",
+          "conditionValue": "",
+          "conditionCollapse": "",
+          "conditionCollapseHint": "",
+          "headingText": "",
+          "align": "",
+          "alignAuto": "Auto",
+          "alignStart": "Venstre",
+          "alignCenter": "Midtstilt",
+          "alignEnd": "Høyre"
+        }
+      },
+      "device": {
+        "device": "Enhet",
+        "onThisDevice": "",
+        "showDetails": "",
+        "run": "Kjør {name}",
+        "step": "",
+        "turnOff": "",
+        "online": "Pålogget",
+        "offline": "",
+        "battery": "",
+        "batteryLow": "",
+        "batteryWarning": "",
+        "slider": {
+          "brightness": "",
+          "speed": "Hastighet",
+          "position": ""
+        },
+        "toggle": "",
+        "media": {
+          "previous": "",
+          "next": "",
+          "play": "",
+          "pause": "",
+          "volume": ""
+        },
+        "decrease": "",
+        "increase": "",
+        "more": "{count} mer",
+        "moreDetails": ""
       },
       "live": {
         "loading": "",
@@ -4238,6 +4624,9 @@
       }
     },
     "common": {
+      "refreshInterval": {
+        "label": ""
+      },
       "location": {
         "query": "By / Postnummer",
         "latitude": "Breddegrad",
@@ -4369,6 +4758,10 @@
         "showLocation": {
           "label": "Vis posisjon",
           "description": "Vis om strømmen er på din LAN eller WAN"
+        },
+        "detailedSessionLimit": {
+          "label": "",
+          "description": ""
         }
       },
       "footer": {
@@ -4401,6 +4794,10 @@
           "transcode": "",
           "containerChanged": "",
           "position": "",
+          "progress": "Nedlastings fremdrift",
+          "endsAt": "",
+          "episode": "",
+          "album": "Album ID",
           "unknown": ""
         },
         "metadata": {
@@ -4954,7 +5351,18 @@
       "contextMenu": {
         "copyName": "Kopier navn",
         "copyId": "Kopier ID",
+        "setCategory": "",
+        "setLabels": "",
         "clearFilters": "Nullstill filtre"
+      },
+      "setCategory": {
+        "none": "",
+        "loadFailed": "",
+        "labels": "",
+        "labelsDescription": "",
+        "labelsLoadFailed": "",
+        "delugePluginRequired": "",
+        "transmissionUnsupported": ""
       },
       "footer": {
         "filter": "Filtrer nedlastinger"
@@ -5168,8 +5576,20 @@
         "hideDescription": {
           "label": "Skjul beskrivelse"
         },
+        "hideFeedTitle": {
+          "label": ""
+        },
+        "hideBackgroundImage": {
+          "label": ""
+        },
         "showPosterImage": {
           "label": "Vis plakatbilde"
+        },
+        "thumbnailWidth": {
+          "label": ""
+        },
+        "thumbnailHeight": {
+          "label": ""
         }
       },
       "error": {
@@ -5544,6 +5964,7 @@
       },
       "openService": "Åpen varslingstjeneste",
       "deleteNotification": "Slett varsel fra Gotify",
+      "dismissNotification": "",
       "deleteFailed": "Kan ikke slette varsel",
       "deleteFailedMessage": "Varselet kunne ikke slettes. Vennligst prøv igjen."
     },
@@ -6326,6 +6747,61 @@
       "plain": "Fjern kortbakgrunner",
       "resetView": "Tilbakestille visning",
       "allHidden": "Alle måltall er skjult i denne visningen. Bruk Tilpass denne visningen for å gjenopprette dem."
+    },
+    "metricGraph": {
+      "name": "",
+      "description": "",
+      "empty": "",
+      "editorHelp": "",
+      "source": "Integrasjon",
+      "type": {
+        "label": "",
+        "stats": "",
+        "smartHome": ""
+      },
+      "metric": "Verdi",
+      "noMetrics": "",
+      "add": "",
+      "label": "Egendefinert etikett",
+      "color": "",
+      "moveUp": "Flytte opp",
+      "moveDown": "Flytt ned",
+      "remove": "",
+      "unavailable": "",
+      "median": "",
+      "fetchFailed": "",
+      "collecting": "",
+      "option": {
+        "entries": {
+          "label": ""
+        },
+        "layout": {
+          "label": "Oppsett",
+          "option": {
+            "cards": "",
+            "combined": ""
+          }
+        },
+        "cardLayout": {
+          "label": "",
+          "description": ""
+        },
+        "timeRange": {
+          "label": "Tidsintervall",
+          "option": {
+            "15m": "15 minutter",
+            "1h": "1 time",
+            "6h": "",
+            "24h": ""
+          }
+        },
+        "hasShadow": {
+          "label": "Aktiver skyggelegging i diagram"
+        },
+        "labelDisplayMode": {
+          "label": "Visningsmodus for etikett"
+        }
+      }
     },
     "wazuh": {
       "name": "",
@@ -7239,9 +7715,13 @@
                 "allAdded": "Alle innebygde kontroller finnes allerede i hodet.",
                 "add": "Legg til {item}",
                 "boardShortcut": "Snarvei for tavle",
+                "widget": "Moduler",
                 "chooseBoard": "Velg en tavle"
               },
               "configuration": {
+                "widgetKind": "Moduler",
+                "widgetOptions": "Alternativer",
+                "boardOnly": "",
                 "description": "Denne kontrollen forblir den samme størrelsen som den gjør i live header.",
                 "searchDisplay": {
                   "input": "Søk i bar",
@@ -7270,7 +7750,9 @@
                 "settings": "Dine innstillinger",
                 "themeToggle": "Veksle tema",
                 "user": "Konto",
-                "boardUnavailable": "Styret er utilgjengelig"
+                "boardUnavailable": "Styret er utilgjengelig",
+                "notifications": "Varsler",
+                "widget": "Moduler"
               }
             },
             "item": {
@@ -7285,6 +7767,17 @@
               "search": "Søk",
               "firstDayOfWeek": "Første dag i uken",
               "accessibility": "Hjelpemidler",
+              "signInInformation": {
+                "title": "",
+                "provider": "Leverandør",
+                "subject": "Emne",
+                "email": "",
+                "homarrGroups": "",
+                "empty": "",
+                "noGroups": "Ingen",
+                "copy": "Kopier",
+                "copied": "Kopiert"
+              },
               "oauthConnections": {
                 "title": "OAuth tilkoblinger",
                 "description": "Disse klientene skaffet API-legitimasjon for kontoen din gjennom OAuth. legitimasjonen fungerer med Homarrs HTTP API og MCP, går ikke ut automatisk, og forblir gyldig etter at du er logget ut.",

@@ -6,16 +6,34 @@ import { IconAdjustments, IconPower, IconVolume, IconVolumeOff } from "@tabler/i
 import { supportsSmartHomeAction } from "@homarr/integrations/types";
 import { useI18n } from "@homarr/translation/client";
 
+import { useDeviceControlDisabled, useRunner } from "./control-center/hooks";
+import { isUnavailable } from "./semantics";
 import type { HaAction, HaEntity } from "./types";
-import { useDeviceControlDisabled, useEntityDetailOpener, useRunner } from "./control-center/hooks";
-import { smartHomeActionIconVars } from "./control-center/theme";
 
-export function MediaActions({ entity, compact = false }: { entity: HaEntity; compact?: boolean }) {
+export const MEDIA_DETAILS_BUTTON_SIZE = 44;
+
+export function MediaDetailsTrigger({ name, onOpen }: { name: string; onOpen: () => void }) {
+  const t = useI18n("widget.smartHome-controls.media");
+  const label = t("controls", { name });
+  return (
+    <ActionIcon
+      vars={() => ({ root: { "--ai-size": `${MEDIA_DETAILS_BUTTON_SIZE}px` } })}
+      variant="subtle"
+      color="gray"
+      aria-label={label}
+      aria-haspopup="dialog"
+      title={label}
+      onClick={onOpen}
+    >
+      <IconAdjustments size={20} />
+    </ActionIcon>
+  );
+}
+
+export function MediaActions({ entity }: { entity: HaEntity }) {
   const t = useI18n("widget.smartHome-controls.media");
   const { run, pending } = useRunner(entity);
-  const open = useEntityDetailOpener(entity.id);
-  const unavailable = ["unknown", "unavailable"].includes(entity.state);
-  const disabled = useDeviceControlDisabled(unavailable);
+  const disabled = useDeviceControlDisabled(isUnavailable(entity) || entity.readOnly === true) || pending;
   const off = entity.state === "off";
   let power: HaAction = { type: "turnOff" };
   let powerLabel = t("turnOff", { name: entity.name });
@@ -23,65 +41,53 @@ export function MediaActions({ entity, compact = false }: { entity: HaEntity; co
     power = { type: "turnOn" };
     powerLabel = t("turnOn", { name: entity.name });
   }
-  const sources = [...new Set(entity.attributes.sources ?? [])].filter((source) => source.trim().length > 0);
-  const canSelectSource = sources.some((value) => supportsSmartHomeAction(entity, { type: "selectSource", value }));
-  let muteLabel = t("mute", { name: entity.name });
+  const canPower = supportsSmartHomeAction(entity, power);
+  const canMute = supportsSmartHomeAction(entity, { type: "setMuted", value: true });
+  const sources = [...new Set(entity.attributes.sources ?? [])].filter(
+    (value) => value.trim() && supportsSmartHomeAction(entity, { type: "selectSource", value }),
+  );
+  const muted = entity.attributes.isMuted ?? false;
   let MuteIcon = IconVolume;
-  if (entity.attributes.isMuted) {
-    muteLabel = t("unmute", { name: entity.name });
-    MuteIcon = IconVolumeOff;
-  }
-
-  if (compact) {
-    if (!open) return null;
-    return (
-      <ActionIcon
-        vars={smartHomeActionIconVars}
-        variant="subtle"
-        color="gray"
-        aria-label={t("controls", { name: entity.name })}
-        onClick={open}
-      >
-        <IconAdjustments size={20} />
-      </ActionIcon>
-    );
-  }
+  if (muted) MuteIcon = IconVolumeOff;
+  const muteLabel = t("mute", { name: entity.name });
+  const muteTitle = t(muted ? "unmute" : "mute", { name: entity.name });
+  if (!canPower && !canMute && sources.length === 0) return null;
 
   return (
-    <Group gap={8} w="100%" wrap="wrap">
-      {supportsSmartHomeAction(entity, power) && (
+    <Group gap={8} mt={8} wrap="wrap">
+      {canPower && (
         <ActionIcon
-          vars={smartHomeActionIconVars}
+          vars={() => ({ root: { "--ai-size": "44px" } })}
           variant="default"
           aria-label={powerLabel}
           title={powerLabel}
-          disabled={disabled || pending}
+          disabled={disabled}
           onClick={() => void run(power)}
         >
           <IconPower size={20} />
         </ActionIcon>
       )}
-      {supportsSmartHomeAction(entity, { type: "setMuted", value: true }) && (
+      {canMute && (
         <ActionIcon
-          vars={smartHomeActionIconVars}
+          vars={() => ({ root: { "--ai-size": "44px" } })}
           variant="default"
           aria-label={muteLabel}
-          title={muteLabel}
-          aria-pressed={entity.attributes.isMuted ?? false}
-          disabled={disabled || off || pending}
-          onClick={() => void run({ type: "setMuted", value: !entity.attributes.isMuted })}
+          title={muteTitle}
+          aria-pressed={muted}
+          disabled={disabled || off}
+          onClick={() => void run({ type: "setMuted", value: !muted })}
         >
           <MuteIcon size={20} />
         </ActionIcon>
       )}
-      {canSelectSource && (
+      {sources.length > 0 && (
         <Select
           aria-label={t("input", { name: entity.name })}
           placeholder={t("inputPlaceholder")}
           data={sources}
           value={entity.attributes.mediaSource ?? null}
           allowDeselect={false}
-          disabled={disabled || off || pending}
+          disabled={disabled || off}
           miw={100}
           flex={1}
           size="md"

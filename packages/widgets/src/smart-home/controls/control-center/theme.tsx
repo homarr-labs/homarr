@@ -13,7 +13,7 @@ import classes from "./styles.module.css";
 
 const darkInk = "#17181c";
 const darkOnColors = new Set(["yellow", "orange", "lime", "cyan", "teal"]);
-const untintedDomains = new Set(["sensor", "weather", "scene", "button", "input_select", "sun", "update"]);
+const untintedDomains = new Set(["sensor", "weather", "scene", "button", "input_select", "number", "sun", "update"]);
 
 export interface EntityTheme {
   palette: SmartHomeControlPalette;
@@ -34,7 +34,19 @@ const PaletteContext = createContext<SmartHomeControlPalette>("boring");
 export const PaletteProvider = PaletteContext.Provider;
 export const usePalette = () => useContext(PaletteContext);
 
-export const getTheme = (entity: HaEntity, palette: SmartHomeControlPalette): EntityTheme => {
+/** One color for everything that is on, instead of the primary color (a custom layout card's own color). */
+export interface OwnAccent {
+  accent: string;
+  onAccent: string;
+}
+const OwnAccentContext = createContext<OwnAccent | null>(null);
+export const OwnAccentProvider = OwnAccentContext.Provider;
+
+export const getTheme = (
+  entity: HaEntity,
+  palette: SmartHomeControlPalette,
+  ownAccent: OwnAccent | null = null,
+): EntityTheme => {
   const active = isEntityActive(entity);
   const unavailable = isUnavailable(entity);
   const rgb = entity.domain === "light" && entity.state === "on" ? entity.attributes.rgbColor : undefined;
@@ -44,8 +56,8 @@ export const getTheme = (entity: HaEntity, palette: SmartHomeControlPalette): En
   if (palette === "boring") {
     return {
       ...shared,
-      accent: "var(--mantine-primary-color-filled)",
-      onAccent: "var(--mantine-primary-color-contrast)",
+      accent: ownAccent?.accent ?? "var(--mantine-primary-color-filled)",
+      onAccent: ownAccent?.onAccent ?? "var(--mantine-primary-color-contrast)",
       swatch: lightColor,
       tinted: false,
     };
@@ -62,16 +74,13 @@ export const getTheme = (entity: HaEntity, palette: SmartHomeControlPalette): En
   };
 };
 
-export const useEntityTheme = (entity: HaEntity) => getTheme(entity, usePalette());
-
-// Board widgets already compensate for canvas scale; Mantine rem sizes would scale twice.
-export const smartHomeActionIconVars = () => ({ root: { "--ai-size": "44px" } });
+export const useEntityTheme = (entity: HaEntity) => getTheme(entity, usePalette(), useContext(OwnAccentContext));
 
 export const accentVars = (accent: string, onAccent: string) =>
   ({ "--accent": accent, "--on-accent": onAccent }) as CSSProperties;
 
-const tileStyle = (theme: EntityTheme, media: boolean | undefined) => {
-  const accent = media ? accentVars("#fff", darkInk) : accentVars(theme.accent, theme.onAccent);
+const tileStyle = (theme: EntityTheme) => {
+  const accent = accentVars(theme.accent, theme.onAccent);
   if (!theme.swatch) return accent;
   return { ...accent, "--swatch": theme.swatch } as CSSProperties;
 };
@@ -80,19 +89,18 @@ interface TileProps {
   theme: EntityTheme;
   children: ReactNode;
   bare?: boolean;
-  media?: boolean;
   className?: string;
   onClick?: (event: MouseEvent<HTMLButtonElement>) => void;
   label?: string;
 }
 
-export function Tile({ theme, children, bare, media, className, onClick, label }: TileProps) {
+export function Tile({ theme, children, bare, className, onClick, label }: TileProps) {
   const error = useSmartHomeEntityError(useContext(TileEntityContext) ?? "");
   const disabled = useDeviceControlDisabled(theme.unavailable);
   const openDetail = useDetailOpener();
   const common = {
     className: `${classes.tile} ${className ?? ""}`,
-    style: tileStyle(theme, media),
+    style: tileStyle(theme),
     title: error?.message,
     "data-error": error?.kind,
     "data-palette": theme.palette,
@@ -101,7 +109,6 @@ export function Tile({ theme, children, bare, media, className, onClick, label }
     "data-on": theme.active,
     "data-unavailable": theme.unavailable,
     "data-bare": bare ?? false,
-    "data-media": media ?? false,
     "data-controls-disabled": disabled,
   };
 

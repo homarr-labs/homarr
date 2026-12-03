@@ -2,7 +2,7 @@
 
 /* eslint-disable react/no-unstable-nested-components -- Widget modules and definition-bound fallbacks are loaded dynamically. */
 
-import { useEffect, useId, useRef, useState } from "react";
+import { useContext, useEffect, useId, useMemo, useRef, useState } from "react";
 import type { ComponentType, CSSProperties, FormEvent, PropsWithChildren } from "react";
 import {
   Alert,
@@ -37,9 +37,17 @@ import type { WidgetComponentProps, WidgetDefinition } from "../definition";
 import type { IntegrationSelectOption } from "../widget-integration-select";
 import type { EmbeddedAppEditFormHandle } from "./embedded-app-edit-form";
 import { EmbeddedAppEditForm } from "./embedded-app-edit-form";
+import { WidgetPreviewSizeContext } from "./preview-size-context";
+import type { WidgetContentSize } from "./preview-size-context";
 import { widgetEditorModalStyles } from "./styles";
-import { normalizeWidgetEditorState, useWidgetEditorForm, WidgetEditorFields } from "./widget-editor-form";
+import {
+  focusWidgetEditorError,
+  normalizeWidgetEditorState,
+  useWidgetEditorForm,
+  WidgetEditorFields,
+} from "./widget-editor-form";
 import { WidgetLivePreview } from "./widget-live-preview";
+import type { WidgetPreviewMode } from "./widget-live-preview";
 import classes from "./widget-edit-modal.module.css";
 
 export interface WidgetEditModalState {
@@ -93,6 +101,7 @@ export interface WidgetEditModalProps<TSort extends WidgetKind> {
   previewSectionId?: string;
   previewResize?: WidgetEditPreviewResizeOptions;
   previewWrapper?: ComponentType<PropsWithChildren>;
+  previewMode?: WidgetPreviewMode;
 }
 
 interface WidgetEditPreviewProps {
@@ -112,6 +121,7 @@ interface WidgetEditPreviewProps {
     onChange: (size: WidgetEditModalSize) => void;
   };
   PreviewWrapper?: ComponentType<PropsWithChildren>;
+  previewMode?: WidgetPreviewMode;
 }
 
 const normalizePreviewSize = (size: WidgetEditModalSize, maximumSize: WidgetEditModalSize): WidgetEditModalSize => ({
@@ -132,6 +142,7 @@ const WidgetEditPreview = ({
   onChangeOptions,
   resize,
   PreviewWrapper,
+  previewMode = "board",
 }: WidgetEditPreviewProps) => {
   const t = useI18n();
   const tItem = useI18n("item.edit");
@@ -147,6 +158,8 @@ const WidgetEditPreview = ({
   }>();
 
   useEffect(() => {
+    if (previewMode === "standalone") return;
+
     let item: HTMLElement | null = null;
     if (itemId) {
       item = document.querySelector<HTMLElement>(
@@ -191,19 +204,32 @@ const WidgetEditPreview = ({
       mutationObserver.disconnect();
       observer.disconnect();
     };
-  }, [itemId, sectionId, board?.id]);
+  }, [itemId, sectionId, board?.id, previewMode]);
 
-  const sourceWidth = Math.max(boardAppearance?.width ?? dimensions.width - 2 * (boardAppearance?.inset ?? 0), 1);
-  const sourceHeight = Math.max(boardAppearance?.height ?? dimensions.height - 2 * (boardAppearance?.inset ?? 0), 1);
+  let previewAppearance = boardAppearance;
   let displayScale = boardAppearance?.scale ?? dimensions.scale ?? 1;
+  if (previewMode === "standalone") {
+    previewAppearance = undefined;
+    displayScale = 1;
+  }
+  const sourceWidth = Math.max(previewAppearance?.width ?? dimensions.width - 2 * (previewAppearance?.inset ?? 0), 1);
+  const sourceHeight = Math.max(
+    previewAppearance?.height ?? dimensions.height - 2 * (previewAppearance?.inset ?? 0),
+    1,
+  );
   if (!Number.isFinite(displayScale) || displayScale <= 0) displayScale = 1;
   let previewScale = displayScale;
   if (availableWidth > 0 && availableHeight > 0) {
     previewScale = Math.min(availableWidth / sourceWidth, availableHeight / sourceHeight, displayScale);
   }
+  const roundedWidth = Math.round(sourceWidth * displayScale);
+  const roundedHeight = Math.round(sourceHeight * displayScale);
+  const reportSize = useContext(WidgetPreviewSizeContext)?.setSize;
+  useEffect(() => {
+    reportSize?.({ width: roundedWidth, height: roundedHeight });
+  }, [reportSize, roundedWidth, roundedHeight]);
   const previewWidth = sourceWidth * previewScale;
   const previewHeight = sourceHeight * previewScale;
-
   const hasIntegrationSupport = "supportedIntegrations" in definition;
   const integrationRequired = hasIntegrationSupport && definition.integrationsRequired !== false;
   const isMissingIntegration = integrationRequired && state.integrationIds.length === 0;
@@ -283,8 +309,8 @@ const WidgetEditPreview = ({
           <Box
             className={classes.previewViewport}
             style={{
-              ...boardAppearance?.style,
-              "--board-canvas-ui-scale": calculateBoardUiScale(previewScale),
+              ...previewAppearance?.style,
+              "--board-canvas-ui-scale": calculateBoardUiScale(displayScale),
               width: previewWidth,
               height: previewHeight,
             }}
@@ -299,12 +325,13 @@ const WidgetEditPreview = ({
               integrationData={integrationData}
               fallbackWidth={dimensions.width}
               fallbackHeight={dimensions.height}
-              displayScale={previewScale}
+              displayScale={displayScale}
               itemId={componentItemId}
               boardId={boardId}
               isEditMode={isPendingCustomWidget}
               onChangeOptions={onChangeOptions}
               PreviewWrapper={PreviewWrapper}
+              previewMode={previewMode}
               shellStyle={{
                 width: sourceWidth,
                 height: sourceHeight,
@@ -327,6 +354,8 @@ export const WidgetEditModal = createModal<WidgetEditModalProps<WidgetKind>>(({ 
   const tItem = useI18n("item.edit");
   const tCommon = useI18n("common");
   const board = useOptionalBoard();
+  let boardId = innerProps.boardId;
+  if (innerProps.previewMode !== "standalone") boardId ??= board?.id;
   const { data: session } = useSession();
   const appEditRef = useRef<EmbeddedAppEditFormHandle>(null);
   const integrationEditHandles = useRef(new Map<string, EmbeddedIntegrationEditFormHandle>());
@@ -336,6 +365,8 @@ export const WidgetEditModal = createModal<WidgetEditModalProps<WidgetKind>>(({ 
   const [mountedIntegrationIds, setMountedIntegrationIds] = useState<string[]>([]);
   const [activeIntegrationId, setActiveIntegrationId] = useState<string | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [contentSize, setContentSize] = useState<WidgetContentSize | null>(null);
+  const contentSizeContext = useMemo(() => ({ size: contentSize, setSize: setContentSize }), [contentSize]);
   const [previewSize, setPreviewSize] = useState<WidgetEditModalSize | null>(() => {
     const resize = innerProps.previewResize;
     if (!resize) return null;
@@ -350,7 +381,7 @@ export const WidgetEditModal = createModal<WidgetEditModalProps<WidgetKind>>(({ 
     integrationSupport: innerProps.integrationSupport,
     settings: innerProps.settings,
   });
-  useBoardDraftChanges(innerProps.boardId ?? board?.id, () => {
+  useBoardDraftChanges(boardId, () => {
     if (form.isDirty() || appEditRef.current?.isDirty()) return true;
     if (Array.from(integrationEditHandles.current.values()).some((handle) => handle.isDirty())) return true;
     const resize = innerProps.previewResize;
@@ -445,7 +476,10 @@ export const WidgetEditModal = createModal<WidgetEditModalProps<WidgetKind>>(({ 
         setIsSubmitting(false);
       }
     },
-    () => setActiveTab("widget"),
+    (errors, _values, event) => {
+      setActiveTab("widget");
+      focusWidgetEditorError(form, errors, event);
+    },
   );
 
   const onFormSubmit = (event: FormEvent<HTMLFormElement>) => {
@@ -484,13 +518,14 @@ export const WidgetEditModal = createModal<WidgetEditModalProps<WidgetKind>>(({ 
           definition={definition}
           state={form.values}
           itemId={innerProps.itemId}
-          boardId={innerProps.boardId ?? board?.id}
+          boardId={boardId}
           dimensions={previewDimensions}
           sectionId={innerProps.previewSectionId}
           integrationData={innerProps.integrationData}
           onChangeOptions={handlePreviewOptionsChange}
           resize={resizeControls}
           PreviewWrapper={innerProps.previewWrapper}
+          previewMode={innerProps.previewMode}
         />
       )}
       {innerProps.previewComponent && <Divider orientation="vertical" className={classes.previewDivider} />}
@@ -502,7 +537,7 @@ export const WidgetEditModal = createModal<WidgetEditModalProps<WidgetKind>>(({ 
         integrationSupport={innerProps.integrationSupport}
         settings={innerProps.settings}
         itemId={innerProps.itemId}
-        boardId={innerProps.boardId ?? board?.id}
+        boardId={boardId}
         formId={widgetFormId}
         canConfigureWidget={canConfigureWidget}
         onOpenNewIntegration={innerProps.onOpenNewIntegration}
@@ -519,98 +554,100 @@ export const WidgetEditModal = createModal<WidgetEditModalProps<WidgetKind>>(({ 
 
   return (
     <FormProvider form={form}>
-      <Stack gap={0} mih={0} flex={1}>
-        <Box p="md" pt={0} mih={0} flex={1} style={{ overflowY: "auto" }}>
-          {showResourceTabs ? (
-            <Tabs value={activeTab} onChange={setActiveTab} keepMounted keepMountedMode="display-none">
-              <Tabs.List grow>
-                <Tabs.Tab value="widget">{tItem("tab.widget")}</Tabs.Tab>
-                {showAppTab && <Tabs.Tab value="app">{tItem("tab.app")}</Tabs.Tab>}
-                {showIntegrationTab && <Tabs.Tab value="integration">{tItem("tab.integration")}</Tabs.Tab>}
-              </Tabs.List>
-              <Tabs.Panel value="widget" pt="sm">
-                {widgetFormContent}
-              </Tabs.Panel>
-              {showAppTab && (
-                <Tabs.Panel value="app" pt="sm">
-                  {appId && <EmbeddedAppEditForm appId={appId} handleRef={appEditRef} />}
+      <WidgetPreviewSizeContext.Provider value={contentSizeContext}>
+        <Stack gap={0} mih={0} flex={1}>
+          <Box p="md" pt={0} mih={0} flex={1} style={{ overflowY: "auto" }}>
+            {showResourceTabs ? (
+              <Tabs value={activeTab} onChange={setActiveTab} keepMounted keepMountedMode="display-none">
+                <Tabs.List grow>
+                  <Tabs.Tab value="widget">{tItem("tab.widget")}</Tabs.Tab>
+                  {showAppTab && <Tabs.Tab value="app">{tItem("tab.app")}</Tabs.Tab>}
+                  {showIntegrationTab && <Tabs.Tab value="integration">{tItem("tab.integration")}</Tabs.Tab>}
+                </Tabs.List>
+                <Tabs.Panel value="widget" pt="sm">
+                  {widgetFormContent}
                 </Tabs.Panel>
-              )}
-              {showIntegrationTab && (
-                <Tabs.Panel value="integration" pt="sm">
-                  <Stack>
-                    {displayedIntegrationId === null && (
-                      <>
-                        <Text size="sm" c="dimmed">
-                          {tItem("integration.description")}
-                        </Text>
-                        {selectedIntegrations.map((integration) => {
-                          const canEdit = editableIntegrationIds.includes(integration.id);
-                          return (
-                            <Group key={integration.id} justify="space-between" wrap="nowrap" gap="sm">
-                              <Group gap="sm" wrap="nowrap" style={{ minWidth: 0 }}>
-                                <IntegrationAvatar kind={integration.kind} size="sm" />
-                                <Stack gap={0} style={{ minWidth: 0 }}>
-                                  <Text fw={600} size="sm" truncate>
-                                    {integration.name}
+                {showAppTab && (
+                  <Tabs.Panel value="app" pt="sm">
+                    {appId && <EmbeddedAppEditForm appId={appId} handleRef={appEditRef} />}
+                  </Tabs.Panel>
+                )}
+                {showIntegrationTab && (
+                  <Tabs.Panel value="integration" pt="sm">
+                    <Stack>
+                      {displayedIntegrationId === null && (
+                        <>
+                          <Text size="sm" c="dimmed">
+                            {tItem("integration.description")}
+                          </Text>
+                          {selectedIntegrations.map((integration) => {
+                            const canEdit = editableIntegrationIds.includes(integration.id);
+                            return (
+                              <Group key={integration.id} justify="space-between" wrap="nowrap" gap="sm">
+                                <Group gap="sm" wrap="nowrap" style={{ minWidth: 0 }}>
+                                  <IntegrationAvatar kind={integration.kind} size="sm" />
+                                  <Stack gap={0} style={{ minWidth: 0 }}>
+                                    <Text fw={600} size="sm" truncate>
+                                      {integration.name}
+                                    </Text>
+                                    <Text size="xs" c="dimmed" truncate>
+                                      {integration.url}
+                                    </Text>
+                                  </Stack>
+                                </Group>
+                                {canEdit ? (
+                                  <Button
+                                    type="button"
+                                    variant="light"
+                                    leftSection={<IconPencil size={16} />}
+                                    onClick={() => beginEditingIntegration(integration.id)}
+                                    aria-label={tItem("integration.editLabel", { name: integration.name })}
+                                  >
+                                    {tItem("integration.action")}
+                                  </Button>
+                                ) : (
+                                  <Text size="xs" c="dimmed" ta="end">
+                                    {tItem("integration.fullAccessRequired")}
                                   </Text>
-                                  <Text size="xs" c="dimmed" truncate>
-                                    {integration.url}
-                                  </Text>
-                                </Stack>
+                                )}
                               </Group>
-                              {canEdit ? (
-                                <Button
-                                  type="button"
-                                  variant="light"
-                                  leftSection={<IconPencil size={16} />}
-                                  onClick={() => beginEditingIntegration(integration.id)}
-                                  aria-label={tItem("integration.editLabel", { name: integration.name })}
-                                >
-                                  {tItem("integration.action")}
-                                </Button>
-                              ) : (
-                                <Text size="xs" c="dimmed" ta="end">
-                                  {tItem("integration.fullAccessRequired")}
-                                </Text>
-                              )}
-                            </Group>
-                          );
-                        })}
-                      </>
-                    )}
-                    {displayedIntegrationId !== null && selectedIntegrations.length > 1 && (
-                      <Button
-                        type="button"
-                        variant="subtle"
-                        leftSection={<IconArrowLeft size={16} />}
-                        onClick={() => setActiveIntegrationId(null)}
-                        style={{ alignSelf: "start" }}
-                      >
-                        {tCommon("action.previous")}
-                      </Button>
-                    )}
-                    {integrationIdsToRender.map((integrationId) => (
-                      <Box key={integrationId} hidden={displayedIntegrationId !== integrationId}>
-                        {IntegrationEditForm && (
-                          <IntegrationEditForm
-                            integrationId={integrationId}
-                            handleRef={getIntegrationEditRef(integrationId)}
-                            onSuccess={innerProps.onIntegrationSaved}
-                          />
-                        )}
-                      </Box>
-                    ))}
-                  </Stack>
-                </Tabs.Panel>
-              )}
-            </Tabs>
-          ) : (
-            widgetFormContent
-          )}
-        </Box>
-        {footer}
-      </Stack>
+                            );
+                          })}
+                        </>
+                      )}
+                      {displayedIntegrationId !== null && selectedIntegrations.length > 1 && (
+                        <Button
+                          type="button"
+                          variant="subtle"
+                          leftSection={<IconArrowLeft size={16} />}
+                          onClick={() => setActiveIntegrationId(null)}
+                          style={{ alignSelf: "start" }}
+                        >
+                          {tCommon("action.previous")}
+                        </Button>
+                      )}
+                      {integrationIdsToRender.map((integrationId) => (
+                        <Box key={integrationId} hidden={displayedIntegrationId !== integrationId}>
+                          {IntegrationEditForm && (
+                            <IntegrationEditForm
+                              integrationId={integrationId}
+                              handleRef={getIntegrationEditRef(integrationId)}
+                              onSuccess={innerProps.onIntegrationSaved}
+                            />
+                          )}
+                        </Box>
+                      ))}
+                    </Stack>
+                  </Tabs.Panel>
+                )}
+              </Tabs>
+            ) : (
+              widgetFormContent
+            )}
+          </Box>
+          {footer}
+        </Stack>
+      </WidgetPreviewSizeContext.Provider>
     </FormProvider>
   );
 }).withOptions({

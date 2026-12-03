@@ -1,7 +1,6 @@
 import type { ComponentType, CSSProperties, MutableRefObject, PropsWithChildren } from "react";
 import { memo, Suspense, use, useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import { createPortal } from "react-dom";
-import dynamic from "next/dynamic";
 import { Box, Button, Center, Portal, Text } from "@mantine/core";
 import { useInViewport, useIsomorphicEffect } from "@mantine/hooks";
 import { QueryErrorResetBoundary, useQueryClient } from "@tanstack/react-query";
@@ -36,15 +35,12 @@ import { startAdvancedFocusEntrance } from "../advanced-focus/entrance";
 import { getAdvancedFocusClosePosition, getAdvancedFocusRect } from "../advanced-focus/geometry";
 import { AdvancedFocusManualSurface } from "../advanced-focus/manual-surface";
 import { redirectShiftWheel } from "../advanced-focus/wheel";
+import { useBoardEditorTools } from "../editor-tools";
 import { useBoardGridPortalHost } from "../sections/grid/grid-portal-host";
 import { useItemActions } from "./item-actions";
 import itemContentClasses from "./item-content.module.css";
 import { WidgetContextMenu } from "./widget-context-menu";
 import { removeWidgetDataQueries } from "./widget-query-recovery";
-
-const BoardItemMenu = dynamic(() => import("./item-menu").then((module) => module.BoardItemMenu), {
-  ssr: false,
-});
 
 interface BoardItemContentProps {
   item: SectionItem;
@@ -105,7 +101,12 @@ const getHydratedSnapshot = () => true;
 const getServerHydratedSnapshot = () => false;
 
 export const BoardItemContent = ({ item }: BoardItemContentProps) => {
-  const hydrated = useSyncExternalStore(subscribeToHydration, getHydratedSnapshot, getServerHydratedSnapshot);
+  const canRenderBeforeHydration = item.kind === "app" || item.kind === "bookmarks";
+  const canRenderWidget = useSyncExternalStore(
+    subscribeToHydration,
+    getHydratedSnapshot,
+    canRenderBeforeHydration ? getHydratedSnapshot : getServerHydratedSnapshot,
+  );
   const { ref, width: measuredWidth, height: measuredHeight } = useDeferredElementSize<HTMLDivElement>();
   const { getEntryRuntime } = useBoardGridPortalHost();
   const { widgetStateRef, widgetRuntimeRef } = getEntryRuntime(item.id, createBoardItemRuntime);
@@ -114,25 +115,31 @@ export const BoardItemContent = ({ item }: BoardItemContentProps) => {
 
   // App and bookmark HTML is already in the initial document. Other widget
   // modules render after hydration while their server queries already run.
-  if (!hydrated && item.kind !== "app" && item.kind !== "bookmarks") {
+  if (!canRenderWidget) {
     return <BoardItemPendingCard item={item} innerRef={ref} />;
   }
+
+  const content = (
+    <LoadedBoardItemContent
+      item={item}
+      width={width}
+      height={height}
+      widgetStateRef={widgetStateRef}
+      widgetRuntimeRef={widgetRuntimeRef}
+      contentRef={ref}
+    />
+  );
 
   return (
     <ErrorBoundary
       resetKeys={[item.kind]}
       fallbackRender={(fallbackProps) => <WidgetDefinitionLoadError {...fallbackProps} item={item} innerRef={ref} />}
     >
-      <Suspense fallback={<BoardItemPendingCard item={item} innerRef={ref} />}>
-        <LoadedBoardItemContent
-          item={item}
-          width={width}
-          height={height}
-          widgetStateRef={widgetStateRef}
-          widgetRuntimeRef={widgetRuntimeRef}
-          contentRef={ref}
-        />
-      </Suspense>
+      {item.kind === "app" ? (
+        content
+      ) : (
+        <Suspense fallback={<BoardItemPendingCard item={item} innerRef={ref} />}>{content}</Suspense>
+      )}
     </ErrorBoundary>
   );
 };
@@ -208,6 +215,7 @@ const ResolvedBoardItemContent = ({
   const boardCanvasScale = useBoardCanvasScale();
   const t = useI18n();
   const [isEditMode] = useEditMode();
+  const BoardItemMenu = useBoardEditorTools()?.BoardItemMenu;
   const settings = useSettings();
   const menuItem = useMemo(
     () => ({ ...item, options: reduceWidgetOptionsWithDefinition(definition, settings, item.options) }),
@@ -403,7 +411,9 @@ const ResolvedBoardItemContent = ({
 
   return (
     <>
-      {isEditMode && <BoardItemMenu item={menuItem} definition={definition} previewDimensions={previewDimensions} />}
+      {isEditMode && BoardItemMenu && (
+        <BoardItemMenu item={menuItem} definition={definition} previewDimensions={previewDimensions} />
+      )}
       <WidgetContextMenu
         item={item}
         definition={definition}

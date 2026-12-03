@@ -1,10 +1,20 @@
+/* The one card surface of every smart home presentation (device cards, tiles, custom layout cards), taken from the
+   board theme: a slightly deeper inset of the page color inside the widget, with the theme's border. The colors are
+   resolved again on every card (`[data-palette]`), so they follow the board opacity wherever it is set. */
+.root,
+.root [data-palette] {
+  --tile-bg: rgb(from var(--mantine-color-body) r g b / calc(var(--opacity, 1) * 0.62));
+  --tile-border: rgb(from var(--mantine-color-default-border) r g b / calc(var(--opacity, 1) * 0.8));
+}
+
 .root {
-  --tile-bg: light-dark(rgba(255, 255, 255, 0.72), rgba(24, 26, 33, 0.62));
-  --tile-border: light-dark(rgba(0, 0, 0, 0.08), rgba(255, 255, 255, 0.1));
-  --track: light-dark(rgba(0, 0, 0, 0.07), rgba(255, 255, 255, 0.12));
-  --track-strong: light-dark(rgba(0, 0, 0, 0.1), rgba(255, 255, 255, 0.15));
+  --tile-shadow:
+    inset 0 1px 0 light-dark(rgba(255, 255, 255, 0.7), rgba(255, 255, 255, 0.05)), 0 8px 22px -14px rgba(0, 0, 0, 0.45);
+  --tile-blur: blur(16px) saturate(1.4);
+  --track: color-mix(in srgb, var(--mantine-color-text) 10%, transparent);
+  --track-strong: color-mix(in srgb, var(--mantine-color-text) 14%, transparent);
   --ink: var(--mantine-color-text);
-  --secondary-ink: light-dark(var(--mantine-color-gray-7), var(--mantine-color-dark-1));
+  --secondary-ink: var(--mantine-color-dimmed);
   --spring: cubic-bezier(0.34, 1.56, 0.64, 1);
   --ease: cubic-bezier(0.22, 1, 0.36, 1);
   --accent: var(--mantine-color-blue-filled);
@@ -305,13 +315,6 @@
   color: inherit;
   font: inherit;
   text-align: left;
-  background: var(--tile-bg);
-  border: 1px solid var(--tile-border);
-  border-radius: var(--e-radius);
-  box-shadow:
-    inset 0 1px 0 light-dark(rgba(255, 255, 255, 0.7), rgba(255, 255, 255, 0.07)),
-    0 8px 22px -14px rgba(0, 0, 0, 0.45);
-  backdrop-filter: blur(16px) saturate(1.4);
   transition:
     background 0.35s var(--ease),
     border-color 0.35s var(--ease),
@@ -319,7 +322,18 @@
     opacity 0.3s;
 }
 
-.tile[data-active="true"] {
+/* The device card surface, shared by device cards and entity tiles; custom layout cards use the same tokens. */
+.tile,
+.device {
+  background: var(--tile-bg);
+  border: 1px solid var(--tile-border);
+  border-radius: var(--e-radius);
+  box-shadow: var(--tile-shadow);
+  backdrop-filter: var(--tile-blur);
+}
+
+.tile[data-active="true"],
+.device[data-active="true"] {
   background: color-mix(in srgb, var(--accent) 17%, var(--tile-bg));
   border-color: color-mix(in srgb, var(--accent) 40%, var(--tile-border));
 }
@@ -341,6 +355,28 @@
 
 .tile[data-bare="true"] {
   padding: 0;
+}
+
+/* A full tile placed inside another card (custom layout): the card is its frame, so the tile has no surface,
+   border or shadow of its own, in every state. It keeps its padding: its controls are laid out for it. */
+.embeddedTile .tile,
+.embeddedTile .tile[data-active="true"],
+.embeddedTile .tile[data-unavailable="true"] {
+  background: transparent;
+  border-color: transparent;
+  box-shadow: none;
+  backdrop-filter: none;
+}
+
+.embeddedTile {
+  height: 100%;
+}
+
+/* The card around an embedded tile already pads it; the tile's own padding would leave its controls less room.
+   The tile fits its parts to its size, so a button's hover growth and shadow may reach into the card's padding. */
+.embeddedTile .tile {
+  padding: 0;
+  overflow: visible;
 }
 
 button.tile {
@@ -534,6 +570,8 @@ button.tile:not(:disabled):active {
   right: 0;
   bottom: 0;
   left: 0;
+  /* A fill too short for its grip hides it instead of drawing it on the empty track. */
+  overflow: hidden;
   background: linear-gradient(180deg, color-mix(in srgb, var(--accent) 82%, #fff), var(--accent));
   transition:
     height 0.5s var(--ease),
@@ -552,25 +590,52 @@ button.tile:not(:disabled):active {
   transition: none;
 }
 
+/* The grip at the fill's edge: hidden at rest, it shows where to pull once the pointer is on the slider. */
 .pillFill::after {
   position: absolute;
-  top: 8px;
+  top: 11px;
   left: 50%;
-  width: 26px;
-  height: 4px;
+  width: 18px;
+  height: 3px;
   content: "";
   background: var(--on-accent);
-  border-radius: 2px;
-  opacity: 0.4;
-  transform: translateX(-50%);
+  border-radius: 999px;
+  opacity: 0;
+  transform: translateX(-50%) scaleX(0.4);
+  transition:
+    opacity 0.2s,
+    transform 0.2s var(--ease);
 }
 
 .pill[data-axis="horizontal"] .pillFill::after {
   top: 50%;
-  right: 8px;
+  right: 11px;
   left: auto;
-  width: 4px;
-  height: 40%;
+  width: 3px;
+  height: 18px;
+  max-height: 40%;
+  transform: translateY(-50%) scaleY(0.4);
+}
+
+@media (hover: hover) {
+  .pill:not([data-disabled="true"]):hover .pillFill::after {
+    opacity: 0.7;
+    transform: translateX(-50%);
+  }
+
+  .pill[data-axis="horizontal"]:not([data-disabled="true"]):hover .pillFill::after {
+    transform: translateY(-50%);
+  }
+}
+
+.pill:focus-visible .pillFill::after,
+.pill[data-dragging="true"] .pillFill::after {
+  opacity: 0.7;
+  transform: translateX(-50%);
+}
+
+.pill[data-axis="horizontal"]:focus-visible .pillFill::after,
+.pill[data-axis="horizontal"][data-dragging="true"] .pillFill::after {
   transform: translateY(-50%);
 }
 
@@ -604,7 +669,7 @@ button.tile:not(:disabled):active {
 }
 
 .fillSlider[data-high="false"] .pillFill::after {
-  opacity: 0;
+  display: none;
 }
 
 .miniOverlay {
@@ -1225,9 +1290,9 @@ button.tile:not(:disabled):active {
   display: grid;
   flex: none;
   overflow: hidden;
-  background: rgba(255, 255, 255, 0.15);
+  color: var(--secondary-ink);
+  background: var(--track);
   border-radius: var(--e-radius-inner);
-  box-shadow: 0 12px 26px -10px rgba(0, 0, 0, 0.7);
   place-items: center;
   transition: transform 0.6s var(--spring);
 }
@@ -1240,42 +1305,6 @@ button.tile:not(:disabled):active {
   width: 100%;
   height: 100%;
   object-fit: cover;
-}
-
-.tile[data-media="true"] {
-  --track: rgba(255, 255, 255, 0.18);
-  --tile-border: rgba(255, 255, 255, 0.16);
-  --ink: #fff;
-  --secondary-ink: #fff;
-
-  color: #fff;
-  background: linear-gradient(135deg, #4a3d6e, #1c1b28);
-  border-color: rgba(255, 255, 255, 0.16);
-}
-
-.mediaBg {
-  position: absolute;
-  top: -30%;
-  left: -30%;
-  width: 160%;
-  height: 160%;
-  object-fit: cover;
-  pointer-events: none;
-  filter: blur(26px) saturate(1.7);
-  opacity: 0.95;
-  transform: scale(1.1);
-}
-
-.mediaBg[data-idle="true"] {
-  filter: blur(26px) saturate(0.4);
-  opacity: 0.5;
-}
-
-.mediaShade {
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-  background: linear-gradient(180deg, rgba(0, 0, 0, 0.22), rgba(0, 0, 0, 0.5));
 }
 
 .mediaMini,
@@ -1299,6 +1328,89 @@ button.tile:not(:disabled):active {
   max-width: 100%;
 }
 
+/* Without cover and artist the tile is short: the title keeps to one line. */
+.mediaMiniHead[data-single="true"] .name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* The time bar spans the tile; centered like the rest, it would shrink to its two times and run them together. */
+.mediaMini .progress {
+  align-self: stretch;
+}
+
+/* Room for the buttons to grow on hover and for the play button's shadow (MINI_TRANSPORT_PAD in the tile). */
+.mediaMini .transport {
+  padding: 6px;
+}
+
+.mediaMiniHead {
+  display: flex;
+  /* When the tile is too short, the title row gives way, never the play button. */
+  flex: 0 1 auto;
+  gap: 8px;
+  align-items: center;
+  justify-content: center;
+  align-self: stretch;
+  min-width: 0;
+  min-height: 0;
+  overflow: hidden;
+}
+
+.mediaMiniText {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  max-width: 100%;
+  min-width: 0;
+}
+
+/* Beside the cover the text reads from the left, like a now-playing row. */
+.mediaMiniHead[data-art="true"] .mediaMiniText {
+  flex: 1;
+  align-items: flex-start;
+  text-align: left;
+}
+
+.mediaMiniText .state {
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* Volume behind an icon at the end of the title row; in the poster layout it sits in the corner. */
+.volumeButton {
+  flex: none;
+  color: var(--secondary-ink);
+}
+
+.artOverlay {
+  position: absolute;
+  right: 3px;
+  bottom: 3px;
+  transition: opacity 0.15s;
+}
+
+.volumeButton[data-on-cover="true"] {
+  color: #fff;
+  background: rgba(0, 0, 0, 0.55);
+}
+
+/* With a mouse the volume on the cover shows on hover (or while its slider is open); touch screens always show it. */
+@media (hover: hover) {
+  .artOverlay {
+    opacity: 0;
+  }
+
+  .art:hover .artOverlay,
+  .artOverlay:focus-within,
+  .artOverlay:has([aria-expanded="true"]) {
+    opacity: 1;
+  }
+}
+
 .mediaRow {
   display: flex;
   gap: 12px;
@@ -1315,10 +1427,9 @@ button.tile:not(:disabled):active {
 
 .mediaTile .round[data-size="lg"],
 .mediaTile .round[data-size="xl"] {
-  color: #17181c;
-  background: #fff;
+  color: var(--on-accent);
+  background: var(--accent);
   border-color: transparent;
-  box-shadow: 0 10px 24px -8px rgba(0, 0, 0, 0.6);
 }
 
 .mediaFull {
@@ -1334,22 +1445,6 @@ button.tile:not(:disabled):active {
   align-items: center;
 }
 
-.mediaTop .headText {
-  width: 100%;
-}
-
-.mediaTile .state {
-  display: block;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.mediaTop[data-hero="true"] {
-  flex-direction: column;
-  align-items: flex-start;
-}
-
 .progress {
   display: flex;
   flex-direction: column;
@@ -1359,13 +1454,13 @@ button.tile:not(:disabled):active {
 .progressBar {
   height: 5px;
   overflow: hidden;
-  background: rgba(255, 255, 255, 0.22);
+  background: var(--track);
   border-radius: 999px;
 }
 
 .progressFill {
   height: 100%;
-  background: #fff;
+  background: var(--accent);
   border-radius: 999px;
 }
 
@@ -1373,6 +1468,8 @@ button.tile:not(:disabled):active {
   display: flex;
   justify-content: space-between;
   font-size: 11px;
+  /* Bar, gap and times add up to the row height the media tile plans with (22px). */
+  line-height: 14px;
   font-variant-numeric: tabular-nums;
   color: var(--secondary-ink);
 }
@@ -1386,28 +1483,8 @@ button.tile:not(:disabled):active {
   min-height: 0;
 }
 
-.volume {
-  display: flex;
-  gap: 8px;
-  align-items: center;
-}
-
-.volumeSlider {
-  flex: 1;
-  height: var(--e-hit);
-}
-
-.volumeValue {
-  min-width: 32px;
-  font-size: 11px;
-  text-align: right;
-  font-variant-numeric: tabular-nums;
-  color: var(--secondary-ink);
-}
-
 .cameraTile {
-  container: camera-tile / size;
-  background: #101216;
+  background: var(--track);
 }
 
 .cameraImage,
@@ -1416,25 +1493,54 @@ button.tile:not(:disabled):active {
   inset: 0;
   width: 100%;
   height: 100%;
-  object-fit: contain;
-}
-
-.cameraImage {
-  top: 48px;
-  height: calc(100% - 88px);
+  object-fit: cover;
 }
 
 .cameraEmpty {
   display: grid;
   place-items: center;
-  color: rgba(255, 255, 255, 0.5);
+  color: var(--secondary-ink);
+}
+
+/* The picture and, over it, the live view; both fill the tile. */
+.cameraMedia {
+  position: absolute;
+  inset: 0;
+}
+
+.cameraConnecting {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  color: #fff;
+  pointer-events: none;
+  background: rgba(0, 0, 0, 0.25);
+}
+
+.spinning {
+  animation: spin 0.9s linear infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .spinning {
+    animation: none;
+  }
+}
+
+.cameraShade {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, rgba(0, 0, 0, 0.3) 0%, transparent 35%, rgba(0, 0, 0, 0.7) 100%);
 }
 
 .liveBadge {
   position: absolute;
   top: 9px;
   left: 9px;
-  display: block;
+  display: flex;
+  gap: 5px;
+  align-items: center;
   padding: 3px 9px 3px 7px;
   font-size: 11px;
   font-weight: 750;
@@ -1443,14 +1549,18 @@ button.tile:not(:disabled):active {
   background: rgba(0, 0, 0, 0.5);
   border-radius: 999px;
   backdrop-filter: blur(8px);
-  max-width: calc(100% - 64px);
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
 }
 
-.liveBadge[data-live="true"] {
-  background: var(--mantine-color-red-9);
+.liveDot {
+  width: 7px;
+  height: 7px;
+  background: #9aa0a6;
+  border-radius: 50%;
+}
+
+.liveBadge[data-live="true"] .liveDot {
+  background: #ff3b30;
+  animation: live 1.6s ease-in-out infinite;
 }
 
 .cameraFoot {
@@ -1462,35 +1572,6 @@ button.tile:not(:disabled):active {
   display: flex;
   flex-direction: column;
   color: #fff;
-}
-
-@container camera-tile (max-height: 88px) {
-  .cameraImage {
-    top: 0;
-    height: 100%;
-  }
-}
-
-@container camera-tile (max-height: 115px) and (min-width: 224px) {
-  .cameraImage {
-    top: 0;
-    width: calc(100% - 136px);
-    height: 100%;
-  }
-
-  .liveBadge {
-    left: calc(100% - 132px);
-    max-width: 80px;
-  }
-
-  .cameraFoot {
-    right: 8px;
-    left: calc(100% - 132px);
-  }
-
-  .cameraFoot .state {
-    display: none;
-  }
 }
 
 .sensorTile {
@@ -1509,6 +1590,8 @@ button.tile:not(:disabled):active {
 
 .sensorBody {
   position: relative;
+  /* The text sits over the graph; the pointer reaches the graph through it. */
+  pointer-events: none;
   display: flex;
   flex-direction: column;
   gap: 2px;
@@ -1768,6 +1851,13 @@ button.tile:not(:disabled):active {
   }
 }
 
+@keyframes live {
+  50% {
+    opacity: 0.3;
+    transform: scale(0.8);
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .root *:not(.holdRingFill, .keyHold),
   .root *::before,
@@ -1844,4 +1934,620 @@ button.tile:not(:disabled):active {
   background: var(--swatch);
   border-radius: 50%;
   box-shadow: 0 0 0 1px var(--tile-border);
+}
+
+.device {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  height: 100%;
+  min-width: 0;
+  overflow: hidden;
+  transition:
+    background 0.35s var(--ease),
+    border-color 0.35s var(--ease);
+}
+
+.device[data-unavailable="true"] {
+  border-style: dashed;
+}
+
+.devicePrimary {
+  flex: none;
+  min-height: 0;
+}
+
+.deviceChips {
+  position: relative;
+  display: flex;
+  flex: none;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+  margin: 0 12px 8px;
+  overflow: hidden;
+}
+
+.deviceChipLine {
+  display: flex;
+  flex: none;
+  gap: 6px;
+  min-width: 0;
+}
+
+/* Renders every chip off-screen once so the visible lines can be packed by real width. */
+.deviceChipMeasure {
+  position: absolute;
+  top: 0;
+  left: 0;
+  display: flex;
+  gap: 6px;
+  width: max-content;
+  pointer-events: none;
+  visibility: hidden;
+}
+
+/* A faint trend of the device's key measurement, drawn behind its readings. */
+.deviceGraph {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  overflow: hidden;
+  pointer-events: none;
+  opacity: 0.35;
+}
+
+.deviceGraph .spark {
+  height: 100%;
+}
+
+.deviceList {
+  position: relative;
+  display: flex;
+  flex: none;
+  flex-direction: column;
+  min-width: 0;
+  padding: 4px;
+  overflow: hidden;
+  border-top: 1px solid var(--tile-border);
+}
+
+.deviceChip {
+  display: flex;
+  flex: none;
+  gap: 6px;
+  align-items: center;
+  min-width: 0;
+  max-width: 100%;
+  height: 28px;
+  padding: 0 10px;
+  font: inherit;
+  font-size: 12px;
+  color: inherit;
+  text-align: left;
+  background: var(--track);
+  border: 0;
+  border-radius: 999px;
+}
+
+.deviceRow {
+  display: flex;
+  flex: none;
+  gap: 4px;
+  align-items: center;
+  min-width: 0;
+  height: 34px;
+  padding-right: 4px;
+}
+
+.deviceRowMain {
+  display: flex;
+  flex: 1;
+  gap: 8px;
+  align-items: center;
+  align-self: stretch;
+  min-width: 0;
+  padding: 0 8px;
+  font: inherit;
+  font-size: 12.5px;
+  color: inherit;
+  text-align: left;
+  background: none;
+  border: 0;
+  border-radius: var(--e-radius-inner);
+}
+
+button.deviceChip,
+button.deviceRowMain {
+  cursor: pointer;
+}
+
+button.deviceChip:hover {
+  background: var(--track-strong);
+}
+
+button.deviceRowMain:hover {
+  background: var(--track);
+}
+
+.deviceChip[data-active="true"] {
+  color: var(--on-accent);
+  background: var(--accent);
+}
+
+.deviceRow[data-active="true"] .deviceReadingIcon {
+  color: var(--accent);
+}
+
+.deviceChip[data-unavailable="true"],
+.deviceRow[data-unavailable="true"] {
+  opacity: 0.55;
+}
+
+.deviceReadingIcon {
+  flex: none;
+  color: var(--secondary-ink);
+}
+
+.deviceChip[data-active="true"] .deviceReadingIcon {
+  color: inherit;
+}
+
+.deviceReadingName {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--secondary-ink);
+}
+
+.deviceReadingValue {
+  min-width: 0;
+  overflow: hidden;
+  font-weight: 650;
+  font-variant-numeric: tabular-nums;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.deviceChip .deviceReadingValue {
+  font-weight: 600;
+}
+
+.deviceSwitch {
+  position: relative;
+  flex: none;
+  width: 44px;
+  height: 30px;
+  padding: 0;
+  cursor: pointer;
+  background: none;
+  border: 0;
+}
+
+.deviceSwitch::before {
+  position: absolute;
+  inset: 6px 4px;
+  content: "";
+  background: var(--track-strong);
+  border-radius: 999px;
+  transition: background 0.2s var(--ease);
+}
+
+.deviceSwitch[data-on="true"]::before {
+  background: var(--accent);
+}
+
+.deviceSwitchKnob {
+  position: absolute;
+  top: 8px;
+  left: 6px;
+  width: 14px;
+  height: 14px;
+  background: #fff;
+  border-radius: 50%;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.35);
+  transition: transform 0.25s var(--spring);
+}
+
+.deviceSwitch[data-on="true"] .deviceSwitchKnob {
+  transform: translateX(18px);
+}
+
+.deviceSwitch[data-pending="true"] .deviceSwitchKnob {
+  opacity: 0.6;
+}
+
+.deviceRunButton,
+.deviceSelect {
+  display: inline-flex;
+  flex: none;
+  gap: 4px;
+  align-items: center;
+  justify-content: center;
+  min-width: 30px;
+  max-width: 50%;
+  height: 26px;
+  padding: 0 8px;
+  font: inherit;
+  font-size: 12px;
+  color: inherit;
+  cursor: pointer;
+  background: var(--track);
+  border: 0;
+  border-radius: 999px;
+}
+
+.deviceRunButton:hover,
+.deviceSelect:hover {
+  background: var(--track-strong);
+}
+
+.deviceRunButton[data-pending="true"] {
+  opacity: 0.6;
+}
+
+.deviceRunButton[data-done="true"] {
+  color: #fff;
+  background: var(--mantine-color-teal-filled);
+}
+
+.deviceRunButton[data-failed="true"] {
+  color: var(--mantine-color-red-6);
+  box-shadow: inset 0 0 0 1.5px var(--mantine-color-red-6);
+}
+
+.deviceSwitch:disabled,
+.deviceRunButton:disabled,
+.deviceSelect:disabled {
+  cursor: default;
+  opacity: 0.5;
+}
+
+.deviceChip[data-pending="true"] {
+  opacity: 0.7;
+}
+
+.deviceMoreRow {
+  color: var(--secondary-ink);
+}
+
+.deviceNumber {
+  display: inline-flex;
+  flex: none;
+  gap: 6px;
+  align-items: center;
+}
+
+.numberStepper {
+  display: flex;
+  flex: 1;
+  gap: 10px;
+  align-items: center;
+  justify-content: center;
+  min-height: 0;
+}
+
+.numberValue {
+  min-width: 0;
+  overflow: hidden;
+  font-size: 22px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.deviceHeader {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  height: 100%;
+  padding: 12px;
+}
+
+.deviceSlider {
+  flex: none;
+  height: 36px;
+}
+
+.root .device[data-error="failed"] {
+  border-color: var(--mantine-color-red-6);
+  box-shadow: inset 0 0 0 1px var(--mantine-color-red-6);
+}
+
+.root .device[data-error="unconfirmed"] {
+  border-color: var(--mantine-color-yellow-filled);
+  box-shadow: inset 0 0 0 1px var(--mantine-color-yellow-filled);
+}
+
+/* Compact cards keep every part of the comfortable card, only tighter. Sizes match `densities.compact`. */
+.device[data-density="compact"] .deviceHeader {
+  gap: 8px;
+  padding: 8px;
+}
+
+.device[data-density="compact"] .deviceSlider {
+  height: 24px;
+}
+
+.device[data-density="compact"] .name {
+  font-size: 12px;
+}
+
+.device[data-density="compact"] .state {
+  font-size: 11px;
+}
+
+.device[data-density="compact"] .deviceList {
+  padding: 2px 4px;
+}
+
+.device[data-density="compact"] .deviceRow {
+  height: 26px;
+}
+
+.device[data-density="compact"] .deviceRowMain {
+  gap: 6px;
+  padding: 0 6px;
+  font-size: 12px;
+}
+
+.device[data-density="compact"] .deviceChips {
+  margin: 0 8px 8px;
+}
+
+.device[data-density="compact"] .deviceChip {
+  height: 24px;
+  padding: 0 8px;
+  font-size: 11px;
+}
+
+.device[data-density="compact"] .deviceSwitch {
+  width: 36px;
+  height: 24px;
+}
+
+.device[data-density="compact"] .deviceSwitch::before {
+  inset: 5px 3px;
+}
+
+.device[data-density="compact"] .deviceSwitchKnob {
+  top: 7px;
+  left: 5px;
+  width: 10px;
+  height: 10px;
+}
+
+.device[data-density="compact"] .deviceSwitch[data-on="true"] .deviceSwitchKnob {
+  transform: translateX(16px);
+}
+
+.device[data-density="compact"] .deviceRunButton,
+.device[data-density="compact"] .deviceSelect {
+  height: 22px;
+  font-size: 11px;
+}
+
+.deviceHero {
+  display: flex;
+  gap: 14px;
+  height: 100%;
+  padding: 12px;
+}
+
+.deviceHero .bigPill {
+  height: 100%;
+}
+
+.deviceHeroSide {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  justify-content: space-between;
+  min-width: 0;
+}
+
+.deviceHeroValue {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.deviceSteps {
+  display: flex;
+  gap: 4px;
+  height: 100%;
+}
+
+.deviceSteps[data-pending="true"] {
+  opacity: 0.7;
+}
+
+.deviceStep {
+  flex: 1;
+  min-width: 0;
+  padding: 0;
+  cursor: pointer;
+  background: var(--track-strong);
+  border: 0;
+  border-radius: 4px;
+  transition: background 0.2s var(--ease);
+}
+
+.deviceStep:first-child {
+  border-radius: 999px 4px 4px 999px;
+}
+
+.deviceStep:last-child {
+  border-radius: 4px 999px 999px 4px;
+}
+
+.deviceStep[data-filled="true"] {
+  background: var(--accent);
+}
+
+/* The "off" segment before the speeds: a little wider than a speed, with a power icon; marked while the fan is off. */
+.deviceStepOff {
+  display: grid;
+  flex: 1.4 1 0;
+  place-items: center;
+  color: var(--secondary-ink);
+}
+
+/* Stacked for a tall pill: the "off" segment at the bottom, the highest speed on top, rounded at both ends. */
+.deviceSteps[data-axis="vertical"] {
+  flex-direction: column-reverse;
+}
+
+.deviceSteps[data-axis="vertical"] .deviceStep {
+  min-width: auto;
+  min-height: 0;
+}
+
+.deviceSteps[data-axis="vertical"] .deviceStep:first-child {
+  border-radius: 4px 4px 999px 999px;
+}
+
+.deviceSteps[data-axis="vertical"] .deviceStep:last-child {
+  border-radius: 999px 999px 4px 4px;
+}
+
+.deviceSteps[data-axis="vertical"] .deviceStep:only-child {
+  border-radius: 999px;
+}
+
+.deviceStepOff[data-off="true"] {
+  color: var(--ink);
+  background: var(--track-strong);
+  outline: 2px solid var(--accent);
+  outline-offset: -2px;
+}
+
+.deviceStep:not(:disabled):hover {
+  background: color-mix(in srgb, var(--accent) 55%, var(--track-strong));
+}
+
+.deviceStep:disabled {
+  cursor: default;
+}
+
+.deviceStatus {
+  display: flex;
+  flex: none;
+  gap: 4px;
+  align-items: center;
+}
+
+.deviceStatusIcon {
+  display: grid;
+  width: 24px;
+  height: 24px;
+  place-items: center;
+  color: var(--mantine-color-red-6);
+}
+
+.deviceDetailGrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+  grid-auto-rows: 150px;
+  gap: 8px;
+}
+
+.deviceDetailCell {
+  position: relative;
+  min-width: 0;
+  min-height: 0;
+}
+
+.deviceDetailCell[data-main="true"] {
+  grid-row: span 2;
+  grid-column: span 2;
+}
+
+/* A control that needs a code gets the code field above it, and a row more for it. */
+.deviceDetailCell[data-code="true"] {
+  display: flex;
+  flex-direction: column;
+  grid-row: span 2;
+}
+
+.deviceDetailCell[data-code="true"][data-main="true"] {
+  grid-row: span 3;
+}
+
+.deviceDetailCell[data-domain="media_player"] {
+  display: flex;
+  flex-direction: column;
+}
+
+.deviceDetailCell:is([data-code="true"], [data-domain="media_player"]) > .measured {
+  flex: 1;
+  min-height: 0;
+}
+
+.deviceDetailReadings {
+  display: grid;
+  padding: 0;
+  margin: 12px 0 0;
+  list-style: none;
+  border-top: 1px solid var(--tile-border);
+}
+
+.deviceDetailReading {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  min-height: 40px;
+  padding: 0 4px;
+  font-size: 13px;
+  border-bottom: 1px solid var(--tile-border);
+}
+
+.deviceDetailSpark {
+  position: relative;
+  flex: none;
+  width: 120px;
+  height: 28px;
+}
+
+.deviceDetailSpark .spark {
+  height: 100%;
+}
+
+.deviceHeader[data-bare="true"],
+.deviceHero[data-bare="true"] {
+  padding: 0;
+}
+
+/* Cover-first layout: the cover large and centered, with a soft glow in its own colors behind it. */
+.heroArt {
+  position: relative;
+  display: flex;
+  flex: none;
+  justify-content: center;
+}
+
+.heroGlow {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  object-fit: cover;
+  pointer-events: none;
+  filter: blur(28px) saturate(1.5);
+  opacity: 0.55;
+  transform: translate(-50%, -46%) scale(1.02);
+}
+
+.art[data-hero="true"] {
+  z-index: 1;
+  border-radius: calc(var(--e-radius-inner) * 1.4);
+  box-shadow: 0 18px 40px -18px rgba(0, 0, 0, 0.8);
+}
+
+.headText[data-hero="true"] .name {
+  font-size: 1.1em;
 }

@@ -12,6 +12,7 @@ import { IconBinaryTree } from "@tabler/icons-react";
 import { homeAssistantIntegration } from ".";
 import { smartHomeEntityStateWidget } from "@site/docs/widgets/smart-home-entity-state";
 import { smartHomeExecuteAutomationWidget } from "@site/docs/widgets/smart-home-execute-automation";
+import { notificationsWidget } from "@site/docs/widgets/notifications";
 
 <IntegrationHeader integration={homeAssistantIntegration} categories={["Smart Home", "Automation"]} />
 
@@ -25,12 +26,13 @@ import { smartHomeExecuteAutomationWidget } from "@site/docs/widgets/smart-home-
     {
       widget: smartHomeExecuteAutomationWidget,
     },
+    {
+      widget: notificationsWidget,
+    },
   ]}
 />
 
 Entity toggles and automation triggers send JSON requests to Home Assistant. A rejected action is shown as a failure.
-
-Live camera views use Home Assistant’s MJPEG stream without audio. Cameras that cannot provide this stream can still display snapshots.
 
 ### Adding the integration
 

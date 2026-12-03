@@ -27,6 +27,7 @@ export const CombinedNetworkTrafficChart = ({
     down: usage.down,
   }));
   const t = useI18n("widget.systemResources.card");
+  const tTraffic = useI18n("widget.speedtestTracker");
   const { formatByteRate } = useByteFormatter();
 
   const tooltipLabel = (index: number) => {
@@ -36,13 +37,13 @@ export const CombinedNetworkTrafficChart = ({
         <Group gap={4} wrap="nowrap">
           <Box bg="orange.5" w={8} h={8} style={{ borderRadius: 99, flexShrink: 0 }} />
           <Text size="xs">
-            {t("up")}: {formatByteRate(Math.round(point?.up ?? 0))}
+            {tTraffic("upload")}: {formatByteRate(Math.round(point?.up ?? 0))}
           </Text>
         </Group>
         <Group gap={4} wrap="nowrap">
           <Box bg="yellow.5" w={8} h={8} style={{ borderRadius: 99, flexShrink: 0 }} />
           <Text size="xs">
-            {t("down")}: {formatByteRate(Math.round(point?.down ?? 0))}
+            {tTraffic("download")}: {formatByteRate(Math.round(point?.down ?? 0))}
           </Text>
         </Group>
       </Stack>
@@ -52,14 +53,12 @@ export const CombinedNetworkTrafficChart = ({
   return (
     <CommonChart
       data={chartData}
-      dataKey={"index"}
       series={[
         { name: "up", color: "orange.5" },
         { name: "down", color: "yellow.5" },
       ]}
       title={t("network")}
       icon={IconNetwork}
-      yAxisProps={{ domain: [0, "dataMax"] }}
       chartType={hasShadow ? "area" : "line"}
       labelDisplayMode={labelDisplayMode}
       advanced={advanced}

@@ -812,6 +812,12 @@
           "label": "Sử dụng URL khác để ping",
           "description": "Hữu ích nếu Homarr có thể truy cập trực tiếp bằng tên máy chủ nội bộ hoặc mạng để tránh sử dụng băng thông của ISP"
         }
+      },
+      "dockerContainer": {
+        "label": "",
+        "description": "",
+        "placeholder": "",
+        "unavailable": ""
       }
     },
     "action": {
@@ -890,6 +896,7 @@
       "deleteConfirm": "Bạn có chắc muốn xóa \"{name}\" không? Không thể hoàn tác thao tác này.",
       "duplicate": "Nhân bản",
       "aiPrompt": "Thiết kế bằng AI",
+      "createAssisted": "",
       "copyAiPrompt": "Sao chép lời nhắc AI",
       "enable": "Bật",
       "disable": "Tắt",
@@ -955,6 +962,20 @@
     },
     "workbench": {
       "configure": "Cấu hình",
+      "assisted": {
+        "modeLabel": "",
+        "mode": "",
+        "advancedMode": "",
+        "description": "",
+        "test": "",
+        "testDescription": "",
+        "importRequired": "",
+        "previewRequired": "",
+        "finalPreview": "",
+        "evidenceHelp": "",
+        "invalidSources": "",
+        "incompatibleSources": ""
+      },
       "sectionNavigation": "Các phần tiện ích tùy chỉnh",
       "widgetPreview": "Bản xem trước tiện ích",
       "generalInformation": "Thông tin chung",
@@ -1097,9 +1118,11 @@
       "ai": {
         "title": "Tạo hoặc sửa bằng bất kỳ AI nào",
         "description": "Trước tiên, hãy thêm URL tài liệu API nếu có. Để sửa lỗi, hãy chạy Xem trước nếu có thể. Sao chép lời nhắc vào bất kỳ AI nào; AI có thể yêu cầu thêm thông tin. Dán JSON cuối cùng của AI vào đây.",
+        "assistedDescription": "",
         "request": "Tiện ích này nên làm gì?",
         "documentationUrl": "URL tài liệu API (tùy chọn)",
         "paste": "Dán",
+        "pasteResponse": "",
         "response": "Phản hồi của AI",
         "manualCopyDescription": "Không thể truy cập bảng nhớ tạm. Hãy chọn lời nhắc bên dưới và sao chép thủ công.",
         "manualPasteDescription": "Không thể truy cập bảng nhớ tạm hoặc phản hồi đã sao chép cần được sửa. Hãy dán phản hồi JSON của AI vào đây.",
@@ -1304,6 +1327,38 @@
     "useCss": "Nhập CSS",
     "importCss": "Nhập CSS từ Workshop",
     "importCssConfirm": "Thay thế CSS tùy chỉnh hiện tại bằng \"{title}\"? Chưa có gì được lưu cho đến khi bạn lưu cài đặt bảng.",
+    "theme": {
+      "label": "",
+      "browse": "",
+      "browseHint": "",
+      "search": "",
+      "listLabel": "",
+      "empty": "",
+      "review": "",
+      "reviewCss": "",
+      "cssContent": "",
+      "importConfirm": "",
+      "cssWarning": "",
+      "useCss": "",
+      "usePreset": "",
+      "defaultPreset": "",
+      "noCss": "",
+      "noChanges": "",
+      "json": "",
+      "copyJson": "",
+      "pasteJson": "",
+      "copied": "",
+      "clipboardEmpty": "",
+      "manualPaste": "",
+      "manualCopy": "",
+      "backToThemes": "",
+      "loadDraft": "",
+      "share": "",
+      "shareHint": "",
+      "title": "",
+      "description": "Mô tả",
+      "published": ""
+    },
     "screenshotAlt": "Ảnh chụp màn hình {title} {count, number}",
     "screenshotViewer": "Trình xem ảnh chụp màn hình {title}",
     "screenshotsLabel": "Ảnh chụp màn hình {title}",
@@ -1314,6 +1369,7 @@
     "hideScreenshotThumbnails": "Ẩn hình thu nhỏ ảnh chụp màn hình",
     "closeScreenshotViewer": "Đóng trình xem ảnh chụp màn hình",
     "technicalDetails": "Chi tiết kỹ thuật",
+    "integrations": "Tích hợp",
     "sourceCode": "Mục Workshop",
     "report": "Báo cáo",
     "reportTitle": "Báo cáo nội dung gửi",
@@ -1332,6 +1388,12 @@
       "copyright": "Bản quyền",
       "inappropriate": "Không phù hợp",
       "other": "Khác"
+    },
+    "share": {
+      "title": "",
+      "description": "",
+      "action": "",
+      "dismiss": ""
     },
     "publish": {
       "title": "Đăng lên Workshop",
@@ -1897,9 +1959,19 @@
     }
   },
   "common": {
+    "tablerIconPicker": {
+      "auto": "",
+      "chosen": "",
+      "search": "",
+      "category": "Danh mục (Hoặc thông tin bổ sung)",
+      "allCategories": "",
+      "count": "",
+      "none": ""
+    },
     "success": "Thành công",
     "beta": "Bản beta",
     "error": "Lỗi",
+    "loadError": "",
     "action": {
       "add": "Thêm",
       "apply": "Áp dụng",
@@ -1918,6 +1990,7 @@
       "discard": "Hủy bỏ",
       "close": "Đóng",
       "confirm": "Xác nhận",
+      "confirmAgain": "",
       "continue": "Tiếp tục",
       "previous": "Trước",
       "next": "Kế tiếp",
@@ -2220,6 +2293,7 @@
         "tablet": "",
         "mobile": "",
         "includeCustomCss": "",
+        "customCssHint": "",
         "groups": {
           "layout": "",
           "typography": "",
@@ -2301,6 +2375,10 @@
       "scrollable": {
         "label": "Có thể cuộn",
         "description": "Giữ vùng chứa này ở kích thước đã đặt và cuộn nội dung thay vì mở rộng để vừa với nội dung."
+      },
+      "autoExpand": {
+        "label": "",
+        "description": ""
       }
     },
     "action": {
@@ -2311,6 +2389,14 @@
       "text": "Một số trình duyệt có thể chặn việc mở hàng loạt thẻ vì lý do bảo mật. Homarr không thể mở tất cả cửa sổ vì trình duyệt đã chặn thao tác này. Vui lòng cho phép \"Mở cửa sổ bật lên\" rồi thử lại."
     },
     "container": {
+      "tabs": {
+        "label": "",
+        "add": "",
+        "addTo": "",
+        "rename": "",
+        "remove": "",
+        "name": ""
+      },
       "untitled": "Vùng chứa chưa có tiêu đề",
       "action": {
         "create": "Vùng chứa mới",
@@ -2325,10 +2411,27 @@
         },
         "borderColor": {
           "label": "Màu viền"
+        },
+        "autoExpand": {
+          "item": {
+            "label": "",
+            "placeholder": ""
+          },
+          "inactiveDisplay": {
+            "collapsed": "",
+            "hidden": ""
+          },
+          "fitToContent": {
+            "label": "",
+            "description": ""
+          }
         }
       },
       "remove": {
         "message": "Xóa vùng chứa này? Nội dung của vùng chứa sẽ chuyển vào khu vực xung quanh."
+      },
+      "editBar": {
+        "edit": "Sửa"
       }
     }
   },
@@ -2401,7 +2504,8 @@
         },
         "error": {
           "title": "Không thể thêm mục",
-          "message": "Không thể thêm mục vào bảng này"
+          "message": "Không thể thêm mục vào bảng này",
+          "noSpace": ""
         }
       }
     },
@@ -2421,6 +2525,7 @@
       "moveTo": "Di chuyển các mục đã chọn",
       "clear": "Xóa lựa chọn",
       "clearShortcut": "Xóa lựa chọn (Escape)",
+      "keyboardToggle": "",
       "saveErrorTitle": "Không thể cập nhật các mục",
       "saveErrorMessage": "Không thể lưu thay đổi. Bảng đã được làm mới.",
       "moveUnavailableTitle": "Không thể di chuyển các mục đã chọn",
@@ -2470,7 +2575,12 @@
         "integration": "Chỉnh sửa tích hợp"
       },
       "app": {
-        "propagationNotice": "Thay đổi ứng dụng này sẽ áp dụng cho mọi nơi nó được dùng trên tất cả bảng."
+        "propagationNotice": "Thay đổi ứng dụng này sẽ áp dụng cho mọi nơi nó được dùng trên tất cả bảng.",
+        "confirmDiscard": {
+          "title": "",
+          "message": "",
+          "confirm": ""
+        }
       },
       "integration": {
         "action": "Chỉnh sửa kết nối",
@@ -2608,7 +2718,8 @@
           "start": "",
           "stop": ""
         },
-        "stopped": ""
+        "stopped": "",
+        "notFound": ""
       },
       "error": {
         "notFound": {
@@ -3335,6 +3446,7 @@
     "smartHome-entityState": {
       "name": "Trạng thái Thực thể",
       "description": "Hiển thị trạng thái của một thực thể và có thể bật/tắt nó",
+      "selectEntity": "",
       "option": {
         "entityId": {
           "label": "ID thực thể"
@@ -3373,6 +3485,16 @@
       "name": "",
       "description": "",
       "option": {
+        "layoutMode": {
+          "label": "Bố cục",
+          "option": {
+            "automatic": "",
+            "custom": ""
+          }
+        },
+        "customLayout": {
+          "label": ""
+        },
         "presentation": {
           "label": "",
           "option": {
@@ -3396,6 +3518,26 @@
           "label": "",
           "description": "",
           "placeholder": ""
+        },
+        "groupByDevice": {
+          "label": "",
+          "description": ""
+        },
+        "readingOrder": {
+          "label": "",
+          "description": "",
+          "option": {
+            "automatic": "",
+            "manual": ""
+          }
+        },
+        "showDeviceKeyValue": {
+          "label": "",
+          "description": ""
+        },
+        "showDeviceGraph": {
+          "label": "",
+          "description": ""
         },
         "showSummary": {
           "label": ""
@@ -3439,6 +3581,7 @@
         "button": "",
         "input_boolean": "",
         "input_select": "",
+        "number": "",
         "person": "",
         "binary_sensor": "",
         "sensor": "",
@@ -3450,6 +3593,13 @@
         "add": {
           "rooms": "",
           "entity": "",
+          "device": "",
+          "deviceLabel": "",
+          "devicePlaceholder": "",
+          "noDevices": "",
+          "duplicateDevice": "",
+          "deviceName": "",
+          "deviceEntities": "",
           "roomsLabel": "",
           "roomsPlaceholder": "",
           "entityLabel": "",
@@ -3462,6 +3612,7 @@
         "kind": {
           "entity": "",
           "room": "",
+          "device": "",
           "mergedRooms": "",
           "unknown": ""
         },
@@ -3484,6 +3635,241 @@
           "offline": ""
         },
         "otherSource": ""
+      },
+      "number": {
+        "decrease": "",
+        "increase": ""
+      },
+      "camera": {
+        "live": "",
+        "connecting": "",
+        "reconnecting": ""
+      },
+      "layout": {
+        "missing": "",
+        "emptyCard": "",
+        "empty": "",
+        "emptyEditing": "",
+        "summary": "",
+        "edit": "",
+        "needsIntegration": "",
+        "editor": {
+          "title": "",
+          "addCard": "",
+          "templateDevice": "",
+          "addTemplate": "",
+          "clear": "",
+          "preset": {
+            "plug": "",
+            "fan": "",
+            "climate": "",
+            "printer": "",
+            "overview": ""
+          },
+          "canvasEmpty": "",
+          "previewHint": "",
+          "noSelection": "",
+          "untitledCard": "",
+          "resize": "",
+          "moveElement": "",
+          "numberedCard": "",
+          "moveToCard": "",
+          "insert": "",
+          "insertElement": "",
+          "selectCardFirst": "",
+          "card": "",
+          "cardActions": "",
+          "elementOfCard": "",
+          "elementStyle": "",
+          "styleLikeCard": "",
+          "addEntity": "",
+          "advancedOptions": "",
+          "chooseEntity": "",
+          "moveCard": "",
+          "resizeElement": "",
+          "cardTitle": "",
+          "elements": "",
+          "addElement": "",
+          "onCard": "",
+          "elementLabel": "",
+          "view": "",
+          "showLabel": "",
+          "showIcon": "",
+          "icon": "",
+          "iconReset": "",
+          "viewGroups": {
+            "controls": "",
+            "readings": ""
+          },
+          "views": {
+            "control": "",
+            "tile": "",
+            "slider": "",
+            "pill": "",
+            "button": "",
+            "camera": "",
+            "value": "",
+            "group": "",
+            "chip": "",
+            "row": "",
+            "graph": "",
+            "status": "Trạng thái",
+            "battery": "",
+            "progress": "",
+            "heading": "",
+            "divider": "",
+            "spacer": ""
+          },
+          "removeElement": "",
+          "removeCard": "",
+          "missingEntity": "",
+          "sectionParts": "",
+          "parts": {
+            "icon": "",
+            "cover": "",
+            "artist": "",
+            "progress": "",
+            "skip": "",
+            "volume": "",
+            "power": "",
+            "currentTemperature": "",
+            "stepper": "",
+            "modes": "",
+            "status": ""
+          },
+          "missingEntityHint": "",
+          "elementEntity": "",
+          "cardColors": "",
+          "colorsNeutral": "",
+          "colorsState": "",
+          "accent": "",
+          "readOnly": "",
+          "readOnlyHint": "",
+          "readOnlyCardHint": "",
+          "duplicate": "",
+          "duplicateCard": "",
+          "saveTemplate": "",
+          "templateName": "",
+          "save": "Lưu",
+          "cancel": "Hủy",
+          "myTemplates": "",
+          "deleteTemplate": "",
+          "undo": "",
+          "redo": "",
+          "share": "",
+          "shareHint": "",
+          "copied": "",
+          "copyLayout": "",
+          "download": "",
+          "importLayout": "",
+          "importPlaceholder": "",
+          "notApplied": "",
+          "noRoom": "",
+          "cardTooSmall": "",
+          "invalidPlacement": "",
+          "importInvalid": "",
+          "importApply": "",
+          "color": "",
+          "noColor": "",
+          "colorSaturation": "",
+          "colorHue": "",
+          "colorAlpha": "",
+          "colorFormat": "",
+          "customColor": "",
+          "colors": {
+            "primary": "",
+            "secondary": "",
+            "red": "",
+            "orange": "",
+            "yellow": "",
+            "green": "",
+            "teal": "",
+            "blue": "",
+            "violet": "",
+            "pink": "",
+            "gray": ""
+          },
+          "rulesHint": "",
+          "ruleOperator": "",
+          "ruleValue": "",
+          "removeRule": "",
+          "addRule": "",
+          "groupEntities": "",
+          "groupEntitiesHint": "",
+          "aggregate": "",
+          "aggregates": {
+            "sum": "",
+            "avg": "",
+            "min": "",
+            "max": "",
+            "on": ""
+          },
+          "sectionGraph": "",
+          "graphRange": "",
+          "ranges": {
+            "1": "",
+            "6": "",
+            "24": "",
+            "168": ""
+          },
+          "graphLines": "",
+          "showMinMax": "",
+          "graphScale": "",
+          "graphScaleHint": "",
+          "graphScaleMin": "",
+          "graphScaleMax": "",
+          "cameraLive": "",
+          "cameraLiveHint": "",
+          "sectionFormat": "",
+          "decimals": "",
+          "auto": "",
+          "factor": "",
+          "unit": "",
+          "sectionRules": "",
+          "sectionVisibility": "",
+          "condition": "",
+          "conditionEntity": "",
+          "conditionOwnEntity": "",
+          "conditionValue": "",
+          "conditionCollapse": "",
+          "conditionCollapseHint": "",
+          "headingText": "",
+          "align": "",
+          "alignAuto": "",
+          "alignStart": "Bên trái",
+          "alignCenter": "Giữa",
+          "alignEnd": "Phải"
+        }
+      },
+      "device": {
+        "device": "",
+        "onThisDevice": "",
+        "showDetails": "",
+        "run": "",
+        "step": "",
+        "turnOff": "",
+        "online": "",
+        "offline": "",
+        "battery": "",
+        "batteryLow": "",
+        "batteryWarning": "",
+        "slider": {
+          "brightness": "",
+          "speed": "",
+          "position": ""
+        },
+        "toggle": "",
+        "media": {
+          "previous": "",
+          "next": "",
+          "play": "",
+          "pause": "",
+          "volume": ""
+        },
+        "decrease": "",
+        "increase": "",
+        "more": "",
+        "moreDetails": ""
       },
       "live": {
         "loading": "",
@@ -4238,6 +4624,9 @@
       }
     },
     "common": {
+      "refreshInterval": {
+        "label": ""
+      },
       "location": {
         "query": "Thành phố / Mã bưu chính",
         "latitude": "Vĩ độ",
@@ -4369,6 +4758,10 @@
         "showLocation": {
           "label": "Hiển thị vị trí",
           "description": "Hiển thị luồng phát trên mạng LAN hay WAN"
+        },
+        "detailedSessionLimit": {
+          "label": "",
+          "description": ""
         }
       },
       "footer": {
@@ -4401,6 +4794,10 @@
           "transcode": "",
           "containerChanged": "",
           "position": "",
+          "progress": "Tiến độ tải xuống",
+          "endsAt": "",
+          "episode": "",
+          "album": "",
           "unknown": ""
         },
         "metadata": {
@@ -4954,7 +5351,18 @@
       "contextMenu": {
         "copyName": "Sao chép tên",
         "copyId": "Sao chép ID",
+        "setCategory": "",
+        "setLabels": "",
         "clearFilters": "Xóa bộ lọc"
+      },
+      "setCategory": {
+        "none": "",
+        "loadFailed": "",
+        "labels": "",
+        "labelsDescription": "",
+        "labelsLoadFailed": "",
+        "delugePluginRequired": "",
+        "transmissionUnsupported": ""
       },
       "footer": {
         "filter": "Lọc nội dung tải xuống"
@@ -5168,8 +5576,20 @@
         "hideDescription": {
           "label": "Ẩn mô tả"
         },
+        "hideFeedTitle": {
+          "label": ""
+        },
+        "hideBackgroundImage": {
+          "label": ""
+        },
         "showPosterImage": {
           "label": "Hiển thị ảnh áp phích"
+        },
+        "thumbnailWidth": {
+          "label": ""
+        },
+        "thumbnailHeight": {
+          "label": ""
         }
       },
       "error": {
@@ -5544,6 +5964,7 @@
       },
       "openService": "Mở dịch vụ thông báo",
       "deleteNotification": "Xóa thông báo khỏi Gotify",
+      "dismissNotification": "",
       "deleteFailed": "Không thể xóa thông báo",
       "deleteFailedMessage": "Không thể xóa thông báo. Vui lòng thử lại."
     },
@@ -6326,6 +6747,61 @@
       "plain": "Xóa nền thẻ",
       "resetView": "Đặt lại chế độ xem",
       "allHidden": "Tất cả số liệu đều bị ẩn trong chế độ xem này. Sử dụng Tùy chỉnh chế độ xem này để khôi phục."
+    },
+    "metricGraph": {
+      "name": "",
+      "description": "",
+      "empty": "",
+      "editorHelp": "",
+      "source": "Tích hợp",
+      "type": {
+        "label": "",
+        "stats": "",
+        "smartHome": ""
+      },
+      "metric": "",
+      "noMetrics": "",
+      "add": "",
+      "label": "",
+      "color": "",
+      "moveUp": "Đi lên",
+      "moveDown": "Đi xuống",
+      "remove": "",
+      "unavailable": "",
+      "median": "",
+      "fetchFailed": "",
+      "collecting": "",
+      "option": {
+        "entries": {
+          "label": ""
+        },
+        "layout": {
+          "label": "Bố cục",
+          "option": {
+            "cards": "",
+            "combined": ""
+          }
+        },
+        "cardLayout": {
+          "label": "",
+          "description": ""
+        },
+        "timeRange": {
+          "label": "",
+          "option": {
+            "15m": "",
+            "1h": "",
+            "6h": "",
+            "24h": ""
+          }
+        },
+        "hasShadow": {
+          "label": ""
+        },
+        "labelDisplayMode": {
+          "label": ""
+        }
+      }
     },
     "wazuh": {
       "name": "",
@@ -7239,9 +7715,13 @@
                 "allAdded": "Mọi điều khiển tích hợp đều đã có trong tiêu đề của bạn.",
                 "add": "Thêm {item}",
                 "boardShortcut": "Phím tắt bảng",
+                "widget": "",
                 "chooseBoard": "Chọn một bảng"
               },
               "configuration": {
+                "widgetKind": "",
+                "widgetOptions": "",
+                "boardOnly": "",
                 "description": "Điều khiển này giữ nguyên kích thước như trong tiêu đề trực tiếp.",
                 "searchDisplay": {
                   "input": "Thanh tìm kiếm",
@@ -7270,7 +7750,9 @@
                 "settings": "Cài đặt của bạn",
                 "themeToggle": "Chuyển đổi giao diện",
                 "user": "Tài khoản",
-                "boardUnavailable": "Bảng không khả dụng"
+                "boardUnavailable": "Bảng không khả dụng",
+                "notifications": "",
+                "widget": ""
               }
             },
             "item": {
@@ -7285,6 +7767,17 @@
               "search": "Tìm",
               "firstDayOfWeek": "Ngày đầu tiên trong tuần",
               "accessibility": "Trợ năng",
+              "signInInformation": {
+                "title": "",
+                "provider": "",
+                "subject": "",
+                "email": "",
+                "homarrGroups": "",
+                "empty": "",
+                "noGroups": "",
+                "copy": "",
+                "copied": ""
+              },
               "oauthConnections": {
                 "title": "",
                 "description": "",

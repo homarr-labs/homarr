@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useLayoutEffect, useMemo, useRef, useState } from "react";
 import dynamic from "next/dynamic";
 import { useRouter, useSearchParams } from "next/navigation";
 import { Tooltip } from "@mantine/core";
@@ -14,19 +14,21 @@ import { hasUnsavedBoardDrafts } from "@homarr/boards/draft-changes";
 import { useEditMode } from "@homarr/boards/edit-mode";
 import { useUpdateBoard } from "@homarr/boards/updater";
 import { revalidatePathActionAsync } from "@homarr/common/client";
-import { env } from "@homarr/common/env";
+import { env } from "@homarr/common/env-client";
 import { hotkeys } from "@homarr/definitions";
 import { useConfirmModal } from "@homarr/modals";
 import { showErrorNotification, showSuccessNotification } from "@homarr/notifications";
 import { useI18n } from "@homarr/translation/client";
-import { useBoardPermissions } from "~/components/board/permissions/client";
+import { loadBoardEditorToolsAsync } from "~/components/board/editor-tools";
 import { getAddInPlaceState } from "~/components/board/in-place-editor/store";
 import { normalizeBoardLayoutBounds } from "~/components/board/layout/normalize-board-layout-bounds";
-import { loadGridEditorAsync, scheduleGridEditorWarmup } from "~/components/board/sections/grid/grid-editor-loader";
+import { useBoardPermissions } from "~/components/board/permissions/client";
+import { loadGridEditorAsync } from "~/components/board/sections/grid/grid-editor-loader";
 import { HeaderButton } from "~/components/layout/header/button";
 import { TourTarget } from "~/components/layout/header/tour-target";
 import type { Board } from "../_types";
 import { registerBoardDirtyLeaveGuard } from "./board-dirty-leave-guard";
+import { loadBoardSetupPanelsAsync } from "./board-setup-panels-loader";
 import type * as EditActionsModule from "./_edit-actions";
 
 let editActionsModulePromise: Promise<typeof EditActionsModule> | undefined;
@@ -41,7 +43,7 @@ const loadBoardEditorAsync = async () =>
   await Promise.all([
     loadGridEditorAsync(),
     loadEditActionsAsync(),
-    import("~/components/board/items/item-menu"),
+    loadBoardEditorToolsAsync(),
     import("~/components/board/sections/container/container-menu"),
   ]);
 const BoardEditActions = dynamic(loadEditActionsAsync, { ssr: false });
@@ -81,7 +83,7 @@ export const BoardContentSettingsAction = ({ demoReadOnly }: { demoReadOnly: boo
 
 const EditModeMenu = ({ demoReadOnly }: { demoReadOnly: boolean }) => {
   const [isEditMode, { open, close }] = useEditMode();
-  const [editorLoadState, setEditorLoadState] = useState<"scheduled" | "loading" | "ready" | "error">("scheduled");
+  const [editorLoadState, setEditorLoadState] = useState<"idle" | "loading" | "ready" | "error">("idle");
   const [isEnteringEditMode, setIsEnteringEditMode] = useState(false);
   const board = useRequiredBoard();
   const { updateBoard } = useUpdateBoard();
@@ -135,6 +137,8 @@ const EditModeMenu = ({ demoReadOnly }: { demoReadOnly: boolean }) => {
   }, [utils, board.name, close]);
 
   const prepareEditorAsync = useCallback(async () => {
+    // Start optional panels alongside the editor and let their boundary handle failures.
+    void loadBoardSetupPanelsAsync().catch(() => undefined);
     if (editorLoadState === "ready") return;
 
     setEditorLoadState("loading");
@@ -147,23 +151,12 @@ const EditModeMenu = ({ demoReadOnly }: { demoReadOnly: boolean }) => {
     }
   }, [editorLoadState]);
 
-  useEffect(() => {
-    return scheduleGridEditorWarmup(async () => {
-      setEditorLoadState("loading");
-      try {
-        await loadBoardEditorAsync();
-        setEditorLoadState("ready");
-      } catch {
-        setEditorLoadState("error");
-      }
-    });
-  }, []);
-
   const prewarmEditor = useCallback(() => {
+    if (isEditMode) return;
     void prepareEditorAsync().catch(() => {
       // A click or hotkey retries and reports the error.
     });
-  }, [prepareEditorAsync]);
+  }, [isEditMode, prepareEditorAsync]);
 
   const toggle = useCallback(async () => {
     if (isEditMode) {
