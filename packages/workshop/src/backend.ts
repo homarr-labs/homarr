@@ -1,4 +1,4 @@
-import PocketBase, { ClientResponseError } from "pocketbase";
+import PocketBase, { ClientResponseError, isTokenExpired } from "pocketbase";
 import type { RecordService } from "pocketbase";
 import {
   keepPreviousData,
@@ -275,6 +275,8 @@ function workshopError(error: unknown, fallback: string) {
   return error instanceof Error ? error : new Error(fallback);
 }
 
+const authRefreshWindowSeconds = 5 * 60;
+
 export class WorkshopBackend {
   public readonly pocketBase: TypedWorkshopPocketBase;
   private readonly pendingAuthRefreshes = new Map<string, Promise<WorkshopUser | null>>();
@@ -327,6 +329,11 @@ export class WorkshopBackend {
     })().finally(() => this.pendingAuthRefreshes.delete(token));
     this.pendingAuthRefreshes.set(token, refresh);
     return refresh;
+  }
+
+  public async getFreshAuthToken() {
+    if (isTokenExpired(this.pocketBase.authStore.token, authRefreshWindowSeconds)) await this.refreshAuth();
+    return this.authToken;
   }
 
   public async signInWithGitHub() {

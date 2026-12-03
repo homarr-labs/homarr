@@ -47,7 +47,7 @@ export interface AssistantPreferencesContextValue {
   setModelId: (modelId: string) => void;
   setReasoning: (reasoning: AssistantReasoningMode) => void;
   getRequestBody: () => { modelId?: string; reasoning: AssistantReasoningMode };
-  getRequestHeaders: () => Record<string, string>;
+  getRequestHeaders: () => Promise<Record<string, string>>;
   refreshQuota: () => Promise<void>;
   signInToProvider: () => Promise<void>;
 }
