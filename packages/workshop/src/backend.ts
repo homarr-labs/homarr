@@ -343,6 +343,7 @@ export class WorkshopBackend {
   }
 
   public async getFreshAuthToken(signal?: AbortSignal) {
+    const userId = this.currentUser?.id;
     if (isTokenExpired(this.pocketBase.authStore.token, authRefreshWindowSeconds)) {
       const refresh = this.refreshAuth();
       if (!signal) await refresh;
@@ -356,6 +357,7 @@ export class WorkshopBackend {
         ]);
       }
     }
+    if (this.currentUser?.id !== userId) return null;
     return this.authToken;
   }
 
