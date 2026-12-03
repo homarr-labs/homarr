@@ -1,6 +1,7 @@
 import { createId } from "@homarr/common";
 import { getBoardTabs } from "@homarr/boards/tabs";
 import { getRootSectionLane } from "@homarr/definitions";
+import { assignSmartContainerItems, getSmartContainerPlacementState } from "@homarr/validation/smart-container";
 
 import type { Board, ItemLayout, Section } from "~/app/[locale]/boards/_types";
 import { getBoardLaneColumnCount } from "~/components/board/layout";
@@ -19,18 +20,23 @@ export const duplicateItemCallback =
     if (!itemToDuplicate) return previous;
 
     const clonedItem = structuredClone(itemToDuplicate);
-    const clonedLayouts = clonedItem.layouts.map((layout) => ({
-      ...layout,
-      ...getNextPosition(previous, layout, fallbackSectionId),
-    }));
+    const id = createId();
+    const tabBySection = new Map<string, string>();
+    const clonedLayouts = clonedItem.layouts.map((layout) => {
+      const { tabId, ...position } = getNextPosition(previous, layout, fallbackSectionId, itemToDuplicate.id);
+      if (tabId) tabBySection.set(position.sectionId, tabId);
+      return { ...layout, ...position };
+    });
+    const sections = previous.sections.map((section) => {
+      const tabId = tabBySection.get(section.id);
+      if (!tabId) return section;
+      return assignSmartContainerItems(section, tabId, [id]);
+    });
 
     return {
       ...previous,
-      items: previous.items.concat({
-        ...clonedItem,
-        id: createId(),
-        layouts: clonedLayouts,
-      }),
+      items: previous.items.concat({ ...clonedItem, id, layouts: clonedLayouts }),
+      sections,
     };
   };
 
@@ -38,14 +44,21 @@ const getNextPosition = (
   board: Board,
   layout: ItemLayout,
   fallbackSectionId: string | undefined,
-): { xOffset: number; yOffset: number; sectionId: string } => {
+  itemId: string,
+): { xOffset: number; yOffset: number; sectionId: string; tabId?: string } => {
   const currentSection = board.sections.find((section) => section.id === layout.sectionId);
-  if (currentSection) {
-    const emptySectionPosition = getEmptySectionPosition(board, layout, currentSection);
+  const smart = currentSection?.kind === "container" && currentSection.options.smart;
+  const memberTab = smart && smart.states.find(({ itemIds }) => itemIds.includes(itemId));
+  const tab =
+    currentSection &&
+    getSmartContainerPlacementState(currentSection, board.items, memberTab ? memberTab.id : undefined);
+  if (currentSection && (!smart || !smart.enabled || tab)) {
+    const emptySectionPosition = getEmptySectionPosition(board, layout, currentSection, tab?.itemIds);
     if (emptySectionPosition) {
       return {
         ...emptySectionPosition,
         sectionId: currentSection.id,
+        tabId: tab?.id,
       };
     }
   }
@@ -73,11 +86,12 @@ const getEmptySectionPosition = (
   board: Board,
   layout: ItemLayout,
   section: Section,
+  itemIds?: readonly string[],
 ): { xOffset: number; yOffset: number } | undefined => {
   const boardLayout = board.layouts.find((candidate) => candidate.id === layout.layoutId);
   if (!boardLayout) return;
 
-  const sectionElements = getSectionElements(board, { sectionId: section.id, layoutId: layout.layoutId });
+  const sectionElements = getSectionElements(board, { sectionId: section.id, layoutId: layout.layoutId, itemIds });
   if (section.kind === "empty") {
     const columnCount = getBoardLaneColumnCount(boardLayout, getRootSectionLane(section.xOffset));
 

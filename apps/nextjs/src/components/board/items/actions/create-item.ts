@@ -5,6 +5,7 @@ import type { Modify } from "@homarr/common/types";
 import { getRootSectionLane } from "@homarr/definitions";
 import type { WidgetKind } from "@homarr/definitions";
 import { widgetDefaultSizes } from "@homarr/definitions";
+import { assignSmartContainerItems, getSmartContainerPlacementState } from "@homarr/validation/smart-container";
 import type { BoardItemAdvancedOptions } from "@homarr/validation/shared";
 
 import type { Board, ContainerSection, EmptySection, Item, ItemLayout } from "~/app/[locale]/boards/_types";
@@ -18,9 +19,17 @@ export interface CreateItemInput {
   options?: Record<string, unknown>;
   integrationIds?: string[];
   targetSectionId?: string;
+  containerTabId?: string;
   advancedOptions?: BoardItemAdvancedOptions;
   size?: { width: number; height: number };
   position?: { layoutId: string; x: number; y: number };
+}
+
+export class NoItemPlacementSpaceError extends Error {
+  constructor() {
+    super("Your board is full");
+    this.name = "NoItemPlacementSpaceError";
+  }
 }
 
 export const createItemCallback =
@@ -30,6 +39,7 @@ export const createItemCallback =
     options = {},
     integrationIds = [],
     targetSectionId,
+    containerTabId,
     advancedOptions,
     size,
     position,
@@ -45,8 +55,14 @@ export const createItemCallback =
     let targetSection = requestedSection ?? firstCanvasSection;
 
     if (!targetSection) return previous;
+    const tab = getSmartContainerPlacementState(targetSection, previous.items, containerTabId);
+    if (containerTabId && !tab) return previous;
 
-    let itemLayouts = createItemLayouts(previous, targetSection, kind, size, position);
+    let itemLayouts: ItemLayout[] = [];
+    if (tab || targetSection.kind !== "container" || !targetSection.options.smart?.enabled) {
+      itemLayouts = createItemLayouts(previous, targetSection, kind, size, position, tab?.itemIds);
+    }
+    if (containerTabId && itemLayouts.length === 0) return previous;
     if (itemLayouts.length === 0 && firstCanvasSection && targetSection.id !== firstCanvasSection.id) {
       targetSection = firstCanvasSection;
       itemLayouts = createItemLayouts(previous, targetSection, kind, size, position);
@@ -66,10 +82,12 @@ export const createItemCallback =
       }
     >;
 
-    return {
-      ...previous,
-      items: previous.items.concat(widget),
-    };
+    let sections = previous.sections;
+    if (tab) {
+      const assigned = assignSmartContainerItems(targetSection, tab.id, [widget.id]);
+      sections = sections.map((section) => (section.id === assigned.id ? assigned : section));
+    }
+    return { ...previous, items: previous.items.concat(widget), sections };
   };
 
 /**
@@ -95,13 +113,14 @@ const createItemLayouts = (
   kind: WidgetKind,
   requestedSize?: { width: number; height: number },
   position?: { layoutId: string; x: number; y: number },
+  itemIds?: readonly string[],
 ): ItemLayout[] => {
   const layouts = getBoardLayouts(board);
   const itemSize = requestedSize ?? getWidgetItemSize(kind);
 
   return layouts.flatMap((layoutId) => {
     const boardLayout = board.layouts.find((layout) => layout.id === layoutId);
-    const elements = getSectionElements(board, { sectionId: currentSection.id, layoutId });
+    const elements = getSectionElements(board, { sectionId: currentSection.id, layoutId, itemIds });
     const containerLayout =
       currentSection.kind === "container"
         ? currentSection.layouts.find((layout) => layout.layoutId === layoutId)
@@ -133,7 +152,7 @@ const createItemLayouts = (
       (boardLayout ? getFirstEmptyPosition(elements, columnCount, undefined, size) : { xOffset: 0, yOffset: 0 });
 
     if (!emptyPosition) {
-      throw new Error("Your board is full");
+      throw new NoItemPlacementSpaceError();
     }
 
     return [

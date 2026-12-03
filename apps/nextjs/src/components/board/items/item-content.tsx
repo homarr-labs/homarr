@@ -15,6 +15,7 @@ import { getWidgetName } from "@homarr/definitions";
 import { useSettings } from "@homarr/settings";
 import { useI18n } from "@homarr/translation/client";
 import { useDeferredElementSize } from "@homarr/ui/hooks";
+import { CompactClock, getClockSize } from "@homarr/widgets/clock/compact";
 import { WidgetError } from "@homarr/widgets/errors";
 import {
   createWidgetRuntimeState,
@@ -86,6 +87,15 @@ const WidgetDefinitionLoadError = ({
 
 const BoardItemPendingCard = ({ item, innerRef }: Pick<BoardItemCardProps, "item" | "innerRef">) => {
   const t = useI18n();
+  const scale = useBoardCanvasScale();
+  if (item.kind === "clock") {
+    const size = getClockSize(getLogicalTrackSize(item.width), getLogicalTrackSize(item.height), scale);
+    return (
+      <BoardItemCard item={item} innerRef={innerRef}>
+        <CompactClock options={item.options} size={size} />
+      </BoardItemCard>
+    );
+  }
 
   return (
     <BoardItemCard item={item} innerRef={innerRef}>
@@ -394,7 +404,7 @@ const ResolvedBoardItemContent = ({
           )}
         >
           <InnerContent
-            item={item}
+            item={menuItem}
             width={advancedSize?.width ?? width}
             height={advancedSize?.height ?? height}
             displayScale={boardCanvasScale}
@@ -507,13 +517,10 @@ interface InnerContentProps {
 }
 
 const InnerContent = memo(function InnerContent({ item, definition, Component, ...dimensions }: InnerContentProps) {
-  const settings = useSettings();
   const board = useRequiredBoard();
   const [isEditMode] = useEditMode();
-  const options = reduceWidgetOptionsWithDefinition(definition, settings, item.options);
+  const options = item.options;
   const { removeItem, updateItemOptions } = useItemActions();
-  const updateOptions = ({ newOptions }: { newOptions: Record<string, unknown> }) =>
-    updateItemOptions({ itemId: item.id, newOptions });
   const widgetSupportsIntegrations =
     "supportedIntegrations" in definition && (definition.supportedIntegrations?.length ?? 0) >= 1;
   const queryClient = useQueryClient();
@@ -561,14 +568,15 @@ const InnerContent = memo(function InnerContent({ item, definition, Component, .
               boardId={board.id}
               itemId={item.id}
               removeItem={() => removeItem({ itemId: item.id })}
-              setOptions={(partialNewOptions) =>
-                updateOptions({
+              setOptions={(partialNewOptions) => {
+                updateItemOptions({
+                  itemId: item.id,
                   newOptions: {
                     ...options,
                     ...partialNewOptions.newOptions,
                   },
-                })
-              }
+                });
+              }}
               {...dimensions}
             />
           </div>
