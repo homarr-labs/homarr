@@ -42,7 +42,6 @@ export const createGridEntryElementStore = (): GridEntryElementStore => {
 
 export interface GridEditorRenderProps {
   sectionId: string;
-  containerTabId?: string;
   columnCount: number;
   rowCount: number;
   maxRowCount: number | null;

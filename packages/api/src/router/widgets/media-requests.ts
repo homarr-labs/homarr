@@ -21,7 +21,6 @@ interface IntegrationQueryResult<TData> {
   integration: { id: string; name: string; kind: IntegrationKindByCategory<"mediaRequest"> };
   data: TData;
   error?: string;
-  updatedAt?: Date;
 }
 
 export const mediaRequestsRouter = createTRPCRouter({
@@ -39,14 +38,11 @@ export const mediaRequestsRouter = createTRPCRouter({
       const results: IntegrationQueryResult<MediaRequest[]>[] = await settleIntegrationQueries(
         ctx.integrations,
         async (integration) => {
-          const { data, timestamp, expiresAt } = await mediaRequestListRequestHandler
-            .handler(integration, input)
-            .getDataAsync();
+          const { data } = await mediaRequestListRequestHandler.handler(integration, input).getDataAsync();
           return {
             integration: { id: integration.id, name: integration.name, kind: integration.kind },
             data,
-            error: expiresAt <= Date.now() ? PUBLIC_INTEGRATION_ERROR : undefined,
-            updatedAt: timestamp,
+            error: undefined,
           };
         },
         {
@@ -78,11 +74,6 @@ export const mediaRequestsRouter = createTRPCRouter({
         });
       return {
         requests,
-        updatedAt: results.reduce<Date | null>((oldest, result) => {
-          if (result.error || !result.updatedAt) return oldest;
-          if (!oldest || result.updatedAt < oldest) return result.updatedAt;
-          return oldest;
-        }, null),
         failedIntegrations: results.flatMap(({ integration, error }) =>
           error ? [{ integrationId: integration.id, integrationName: integration.name, error }] : [],
         ),

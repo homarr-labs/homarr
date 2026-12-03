@@ -41,11 +41,9 @@ export const ContainerEditModal = createModal<ModalProps>(({ actions, innerProps
   const tCommon = useI18n("common");
   const theme = useMantineTheme();
   const { items } = useSectionItems(innerProps.sectionId);
-  const hasTabs = innerProps.value.smart?.enabled;
   const [activityCapableKinds, setActivityCapableKinds] = useState<ReadonlySet<WidgetKind>>(() => new Set());
 
   useEffect(() => {
-    if (hasTabs) return;
     let cancelled = false;
     void loadAllWidgetDefinitions().then((definitions) => {
       if (cancelled) return;
@@ -57,7 +55,7 @@ export const ContainerEditModal = createModal<ModalProps>(({ actions, innerProps
     return () => {
       cancelled = true;
     };
-  }, [hasTabs]);
+  }, []);
 
   const activityCapableItems = items.filter((item) => activityCapableKinds.has(item.kind));
   const form = useZodForm(containerEditFormSchema, {
@@ -99,58 +97,54 @@ export const ContainerEditModal = createModal<ModalProps>(({ actions, innerProps
           description={tSection("option.showOpenAll.description")}
           {...form.getInputProps("showOpenAll", { type: "checkbox" })}
         />
-        {!hasTabs && (
+        <Switch
+          label={tSection("option.scrollable.label")}
+          description={tSection("option.scrollable.description")}
+          {...form.getInputProps("scrollable", { type: "checkbox" })}
+        />
+        <Switch
+          label={tSection("option.autoExpand.label")}
+          description={tSection("option.autoExpand.description")}
+          disabled={activityCapableItems.length === 0 && !form.values.autoExpand.enabled}
+          {...form.getInputProps("autoExpand.enabled", { type: "checkbox" })}
+          onChange={(event) => {
+            const enabled = event.currentTarget.checked;
+            form.setFieldValue("autoExpand.enabled", enabled);
+            if (enabled && form.values.autoExpand.inactiveDisplay === "collapsed") {
+              form.setFieldValue("collapsible", true);
+            }
+          }}
+        />
+        {form.values.autoExpand.enabled && (
           <>
-            <Switch
-              label={tSection("option.scrollable.label")}
-              description={tSection("option.scrollable.description")}
-              {...form.getInputProps("scrollable", { type: "checkbox" })}
+            <Select
+              label={tSection("container.option.autoExpand.item.label")}
+              placeholder={tSection("container.option.autoExpand.item.placeholder")}
+              data={activityCapableItems.map((item) => ({
+                value: item.id,
+                label: item.advancedOptions.title?.trim() || getWidgetName(item.kind, t),
+              }))}
+              {...form.getInputProps("autoExpand.itemId")}
             />
-            <Switch
-              label={tSection("option.autoExpand.label")}
-              description={tSection("option.autoExpand.description")}
-              disabled={activityCapableItems.length === 0 && !form.values.autoExpand.enabled}
-              {...form.getInputProps("autoExpand.enabled", { type: "checkbox" })}
-              onChange={(event) => {
-                const enabled = event.currentTarget.checked;
-                form.setFieldValue("autoExpand.enabled", enabled);
-                if (enabled && form.values.autoExpand.inactiveDisplay === "collapsed") {
-                  form.setFieldValue("collapsible", true);
-                }
+            <SegmentedControl
+              data={[
+                {
+                  value: "collapsed",
+                  label: tSection("container.option.autoExpand.inactiveDisplay.collapsed"),
+                },
+                { value: "hidden", label: tSection("container.option.autoExpand.inactiveDisplay.hidden") },
+              ]}
+              {...form.getInputProps("autoExpand.inactiveDisplay")}
+              onChange={(value) => {
+                form.setFieldValue("autoExpand.inactiveDisplay", value as "collapsed" | "hidden");
+                if (value === "collapsed") form.setFieldValue("collapsible", true);
               }}
             />
-            {form.values.autoExpand.enabled && (
-              <>
-                <Select
-                  label={tSection("container.option.autoExpand.item.label")}
-                  placeholder={tSection("container.option.autoExpand.item.placeholder")}
-                  data={activityCapableItems.map((item) => ({
-                    value: item.id,
-                    label: item.advancedOptions.title?.trim() || getWidgetName(item.kind, t),
-                  }))}
-                  {...form.getInputProps("autoExpand.itemId")}
-                />
-                <SegmentedControl
-                  data={[
-                    {
-                      value: "collapsed",
-                      label: tSection("container.option.autoExpand.inactiveDisplay.collapsed"),
-                    },
-                    { value: "hidden", label: tSection("container.option.autoExpand.inactiveDisplay.hidden") },
-                  ]}
-                  {...form.getInputProps("autoExpand.inactiveDisplay")}
-                  onChange={(value) => {
-                    form.setFieldValue("autoExpand.inactiveDisplay", value as "collapsed" | "hidden");
-                    if (value === "collapsed") form.setFieldValue("collapsible", true);
-                  }}
-                />
-                <Switch
-                  label={tSection("container.option.autoExpand.fitToContent.label")}
-                  description={tSection("container.option.autoExpand.fitToContent.description")}
-                  {...form.getInputProps("autoExpand.fitToContent", { type: "checkbox" })}
-                />
-              </>
-            )}
+            <Switch
+              label={tSection("container.option.autoExpand.fitToContent.label")}
+              description={tSection("container.option.autoExpand.fitToContent.description")}
+              {...form.getInputProps("autoExpand.fitToContent", { type: "checkbox" })}
+            />
           </>
         )}
         <TextMultiSelect

@@ -18,13 +18,12 @@ export const WidgetError = ({ error, resetErrorBoundary, definition }: WidgetErr
     return <BaseWidgetError {...error.getErrorBoundaryData()} onRetry={resetErrorBoundary} />;
   }
 
-  const data: DefaultErrorData | undefined = error instanceof TRPCClientError ? error.data : undefined;
-  const widgetTrpcErrorData = data && definition ? handleWidgetTrpcError(data, definition) : null;
+  const widgetTrpcErrorData = definition ? handleWidgetTrpcError(error, definition) : null;
   if (widgetTrpcErrorData) {
     return <BaseWidgetError {...widgetTrpcErrorData} onRetry={resetErrorBoundary} />;
   }
 
-  const trpcErrorData = data && handleCommonTrpcError(data);
+  const trpcErrorData = handleCommonTrpcError(error);
   if (trpcErrorData) {
     return <BaseWidgetError {...trpcErrorData} onRetry={resetErrorBoundary} />;
   }
@@ -40,9 +39,13 @@ export const WidgetError = ({ error, resetErrorBoundary, definition }: WidgetErr
 };
 
 const handleWidgetTrpcError = (
-  errorData: DefaultErrorData,
+  error: unknown,
   currentDefinition: WidgetDefinition,
 ): Omit<BaseWidgetErrorProps, "onRetry"> | null => {
+  if (!(error instanceof TRPCClientError && "code" in error.data)) return null;
+
+  const errorData = error.data as DefaultErrorData;
+
   if (!("errors" in currentDefinition) || currentDefinition.errors === undefined) return null;
 
   const errors: Exclude<WidgetDefinition["errors"], undefined> = currentDefinition.errors;
@@ -56,7 +59,11 @@ const handleWidgetTrpcError = (
   };
 };
 
-const handleCommonTrpcError = (errorData: DefaultErrorData): Omit<BaseWidgetErrorProps, "onRetry"> | null => {
+const handleCommonTrpcError = (error: unknown): Omit<BaseWidgetErrorProps, "onRetry"> | null => {
+  if (!(error instanceof TRPCClientError && "code" in error.data)) return null;
+
+  const errorData = error.data as DefaultErrorData;
+
   if (errorData.code === "UNAUTHORIZED" || errorData.code === "FORBIDDEN") {
     return {
       icon: IconShield,

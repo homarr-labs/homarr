@@ -23,10 +23,6 @@ _Avoid_: Column, gutter
 A grouping of items inside a layout; a root section anchors a lane, while a container section can be nested inside another section.
 _Avoid_: Group (that means people), category
 
-**Container tab**:
-A named view in a container section. Its widgets share the container's space with widgets on other tabs.
-_Avoid_: State, reel
-
 **Column**:
 The horizontal grid unit used to size and position items and container sections within a lane or section; unallocated empty spacing is a gap, not a column or lane.
 _Avoid_: Slot

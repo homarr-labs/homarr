@@ -71,7 +71,7 @@ export const NotebookFooter = ({
         </Tooltip>
       )}
       {showDocumentStats && (
-        <Text size="xs" c="light-dark(var(--mantine-color-gray-7), var(--mantine-color-dark-1))">
+        <Text size="xs" c="dimmed">
           {t("documentStats", stats)}
         </Text>
       )}

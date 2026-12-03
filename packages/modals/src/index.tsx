@@ -142,7 +142,6 @@ const ActiveModal = ({ modal, state, handleCloseModal }: ActiveModalProps) => {
       }}
       classNames={presentationClassNames}
       {...otherModalProps}
-      closeButtonProps={{ "aria-label": t("common.action.close"), ...otherModalProps.closeButtonProps }}
       trapFocus={active && (otherModalProps.trapFocus ?? true)}
       closeOnEscape={active ? otherModalProps.closeOnEscape : false}
       title={translateIfNecessary(t, modal.props.defaultTitle)}
