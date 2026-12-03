@@ -163,15 +163,9 @@ export const ItemMoveModal = createModal<InnerProps>(({ actions, innerProps }) =
         return;
       }
 
-      const targetSnapshot = {
-        layoutId: currentLayoutId,
-        sectionId: target.id,
-        containerTabId: registeredGridEditors.get(target.id)?.containerTabId,
-        placements: resolvedTarget,
-      };
       const snapshots =
         sourceSectionId === target.id
-          ? [targetSnapshot]
+          ? [{ layoutId: currentLayoutId, sectionId: target.id, placements: resolvedTarget }]
           : [
               {
                 layoutId: currentLayoutId,
@@ -181,7 +175,7 @@ export const ItemMoveModal = createModal<InnerProps>(({ actions, innerProps }) =
                   getSectionGridPlacements(board, currentLayoutId, sourceSectionId)
                 ).filter((placement) => placement.id !== entry.id),
               },
-              targetSnapshot,
+              { layoutId: currentLayoutId, sectionId: target.id, placements: resolvedTarget },
             ];
 
       const crossTabSnapshots = getCrossTabMoveSnapshots({

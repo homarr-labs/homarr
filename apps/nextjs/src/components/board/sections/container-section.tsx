@@ -1,7 +1,7 @@
 import type { PointerEvent, MouseEvent } from "react";
 import { createContext, useContext, useRef } from "react";
 import dynamic from "next/dynamic";
-import { ActionIcon, Badge, Box, Button, Card, Group, Tabs } from "@mantine/core";
+import { ActionIcon, Badge, Box, Button, Card } from "@mantine/core";
 import { IconChevronDown, IconChevronUp, IconExternalLink } from "@tabler/icons-react";
 import combineClasses from "clsx";
 
@@ -12,7 +12,6 @@ import { useI18n } from "@homarr/translation/client";
 
 import type { ContainerSectionItem } from "~/app/[locale]/boards/_types";
 import { CONTAINER_HEADER_HEIGHT } from "~/components/board/layout";
-import { AddContainerTabButton, ContainerTabList, useContainerTabs } from "./container/container-tabs";
 import { useFitContentReporter } from "./auto-expand/fit-to-content";
 import { SectionGrid } from "./grid/section-grid";
 import { useAutoExpandTargetSectionIds, useIsAutoExpanded, useSectionCollapse } from "./section-collapse";
@@ -47,7 +46,6 @@ export const BoardContainerSection = ({ section }: Props) => {
   const t = useI18n("section.container");
   const tSection = useI18n("section");
   const options = section.options;
-  const { tabs, activeTab, selectTab, addTab, canAddTab, focusTabId, renameTab, removeTab } = useContainerTabs(section);
   const hasAutoExpandTarget = useAutoExpandTargetSectionIds().has(section.id);
   const usesHiddenAutoExpand = hasAutoExpandTarget && options.autoExpand.inactiveDisplay === "hidden";
   const showCollapseToggle = options.collapsible && !usesHiddenAutoExpand;
@@ -55,7 +53,6 @@ export const BoardContainerSection = ({ section }: Props) => {
   const { open: openAllInNewTabs, isLoading: areAppsLoading } = useOpenSectionApps(
     section.id,
     options.showOpenAll && !isEditMode,
-    activeTab?.itemIds,
   );
   const { isVisuallyCollapsed, toggle } = useSectionCollapse({
     sectionId: section.id,
@@ -64,9 +61,7 @@ export const BoardContainerSection = ({ section }: Props) => {
   const isAutoExpanded = useIsAutoExpanded(section.id);
   const isHiddenInactive = usesHiddenAutoExpand && !isAutoExpanded && !isEditMode;
   const effectivelyCollapsed = isVisuallyCollapsed || isHiddenInactive;
-  const showTabs = activeTab && !effectivelyCollapsed;
   const fitsContent =
-    !activeTab &&
     options.autoExpand.enabled &&
     options.autoExpand.fitToContent &&
     isAutoExpanded &&
@@ -115,28 +110,8 @@ export const BoardContainerSection = ({ section }: Props) => {
     },
   };
 
-  const collapseLabel = `${t(isVisuallyCollapsed ? "action.expand" : "action.collapse")}: ${label}`;
-  const viewportOverride = isHiddenInactive ? 0 : undefined;
-  const grid = (
-    <SectionGrid
-      section={section}
-      columnCount={section.width}
-      containerInlineInsetCount={containerInlineInsetCount}
-      containerBlockInsetCount={containerBlockInsetCount}
-      requestedRowCount={section.height}
-      viewportRowCountOverride={isVisuallyCollapsed ? section.height : viewportOverride}
-      fittedViewportRowCount={fitsContent ? parent.displayPlacementById?.get(section.id)?.h : undefined}
-      label={label}
-      containerTab={activeTab}
-    />
-  );
-
   return (
-    <Tabs
-      variant="pills"
-      value={activeTab?.id ?? null}
-      onChange={selectTab}
-      keepMounted={false}
+    <Box
       className="board-grid-item-content"
       data-grid-item-content
       w="100%"
@@ -151,7 +126,7 @@ export const BoardContainerSection = ({ section }: Props) => {
           classes.containerCard,
           options.customCssClasses.join(" "),
           effectivelyCollapsed && !hasHeader && classes.collapsedContainerCard,
-          (hasHeader || showTabs) && classes.labeledContainerCard,
+          hasHeader && classes.labeledContainerCard,
         )}
         w="100%"
         h="100%"
@@ -167,59 +142,7 @@ export const BoardContainerSection = ({ section }: Props) => {
         radius={board.itemRadius ?? undefined}
         p={0}
       >
-        {showTabs && (
-          <Group
-            className={classes.containerHeader}
-            px={4}
-            gap={2}
-            wrap="nowrap"
-            data-board-container-header
-            data-grid-no-drag
-          >
-            {showCollapseToggle && (
-              <ActionIcon
-                variant="subtle"
-                color="gray"
-                aria-expanded
-                aria-controls={contentId}
-                aria-label={collapseLabel}
-                title={label}
-                {...toggleHandlers}
-              >
-                {toggleIcon}
-              </ActionIcon>
-            )}
-            <ContainerTabList label={label} tabs={tabs} activeTab={activeTab} focusTabId={focusTabId} />
-            {options.showOpenAll && !isEditMode && (
-              <ActionIcon
-                variant="subtle"
-                color="gray"
-                aria-label={tSection("action.openAllInNewTabsFor", { name: label })}
-                onClick={openAllInNewTabs}
-                loading={areAppsLoading}
-              >
-                <IconExternalLink size={16} />
-              </ActionIcon>
-            )}
-            {isEditMode && (
-              <>
-                <AddContainerTabButton label={label} onClick={addTab} disabled={!canAddTab} />
-                <BoardContainerEditBar
-                  section={section}
-                  placement="tabs"
-                  depth={containerDepth}
-                  activeTab={{
-                    title: activeTab.title,
-                    onRename: (newTitle) => renameTab(activeTab.id, newTitle),
-                    onRemove: () => removeTab(activeTab.id),
-                    canRemove: tabs.length > 1 && activeTab.itemIds.length === 0,
-                  }}
-                />
-              </>
-            )}
-          </Group>
-        )}
-        {hasHeader && !showTabs && (
+        {hasHeader && (
           <div className={classes.containerHeader} data-board-container-header>
             <button
               type="button"
@@ -229,7 +152,7 @@ export const BoardContainerSection = ({ section }: Props) => {
               {...toggleHandlers}
               aria-expanded={!isVisuallyCollapsed}
               aria-controls={contentId}
-              aria-label={collapseLabel}
+              aria-label={`${t(isVisuallyCollapsed ? "action.expand" : "action.collapse")}: ${label}`}
               title={label}
             >
               <span className={classes.containerHeaderTitle}>{label}</span>
@@ -237,7 +160,7 @@ export const BoardContainerSection = ({ section }: Props) => {
             </button>
           </div>
         )}
-        {showCollapseToggle && !hasHeader && !showTabs && (
+        {showCollapseToggle && !hasHeader && (
           <Button
             className={classes.containerToggle}
             pos="absolute"
@@ -251,7 +174,7 @@ export const BoardContainerSection = ({ section }: Props) => {
             {...toggleHandlers}
             aria-expanded={!isVisuallyCollapsed}
             aria-controls={contentId}
-            aria-label={collapseLabel}
+            aria-label={`${t(isVisuallyCollapsed ? "action.expand" : "action.collapse")}: ${label}`}
             data-board-container-collapsed-control={isVisuallyCollapsed ? "true" : undefined}
             data-board-container-label
           >
@@ -260,7 +183,7 @@ export const BoardContainerSection = ({ section }: Props) => {
         )}
         {!isEditMode &&
           !isVisuallyCollapsed &&
-          (!showCollapseToggle || showTabs) &&
+          !showCollapseToggle &&
           !isHiddenInactive &&
           options.showLabel &&
           options.title && (
@@ -284,7 +207,7 @@ export const BoardContainerSection = ({ section }: Props) => {
               {options.title}
             </Badge>
           )}
-        {options.showOpenAll && !isEditMode && !isHiddenInactive && !showTabs && (
+        {options.showOpenAll && !isEditMode && !isHiddenInactive && (
           <ActionIcon
             className={classes.containerAction}
             pos="absolute"
@@ -312,25 +235,22 @@ export const BoardContainerSection = ({ section }: Props) => {
           inert={effectivelyCollapsed}
         >
           <ContainerDepthContext value={containerDepth + 1}>
-            {tabs.length > 0 &&
-              tabs.map((tab) => (
-                <Tabs.Panel key={tab.id} value={tab.id} tabIndex={0}>
-                  {activeTab?.id === tab.id && grid}
-                </Tabs.Panel>
-              ))}
-            {tabs.length === 0 && grid}
+            <SectionGrid
+              section={section}
+              columnCount={section.width}
+              containerInlineInsetCount={containerInlineInsetCount}
+              containerBlockInsetCount={containerBlockInsetCount}
+              requestedRowCount={section.height}
+              viewportRowCountOverride={isVisuallyCollapsed ? section.height : isHiddenInactive ? 0 : undefined}
+              fittedViewportRowCount={fitsContent ? parent.displayPlacementById?.get(section.id)?.h : undefined}
+              label={label}
+            />
           </ContainerDepthContext>
         </Box>
-        {isEditMode && !showTabs && (
-          <BoardContainerEditBar
-            section={section}
-            placement={hasHeader ? "header" : "border"}
-            depth={containerDepth}
-            onAddTab={activeTab || effectivelyCollapsed ? undefined : addTab}
-            canAddTab={canAddTab}
-          />
+        {isEditMode && (
+          <BoardContainerEditBar section={section} placement={hasHeader ? "header" : "border"} depth={containerDepth} />
         )}
       </Card>
-    </Tabs>
+    </Box>
   );
 };

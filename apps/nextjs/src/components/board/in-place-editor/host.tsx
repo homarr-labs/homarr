@@ -13,7 +13,6 @@ import { useI18n } from "@homarr/translation/client";
 import { useIsMobile } from "@homarr/ui/hooks";
 
 import { useItemActions } from "~/components/board/items/item-actions";
-import { useGridEditorRegistry } from "../sections/grid/grid-editor-registry";
 import { useAreaAnchorRect } from "./anchor";
 import { AreaSizeInputs } from "./area-size-inputs";
 import { BoundEditorForm, editorFormId } from "./bound-editor-form";
@@ -54,7 +53,6 @@ export const InPlaceEditorHost = () => {
   const layoutId = useCurrentLayout();
   usePreserveEditingLayout(isEditMode && step === "configure");
   const { createItem } = useItemActions();
-  const gridRegistry = useGridEditorRegistry();
   const isMobile = useIsMobile();
   const anchorRect = useAreaAnchorRect();
   const onKeyDown = useAreaKeyboard();
@@ -137,7 +135,6 @@ export const InPlaceEditorHost = () => {
           options: draft.options,
           integrationIds: draft.integrationIds,
           targetSectionId: current.sectionId,
-          containerTabId: gridRegistry.getSnapshot().editors.get(current.sectionId)?.containerTabId,
           advancedOptions: draft.advancedOptions,
           size,
           position: { layoutId, x: current.area.x, y: current.area.y },
@@ -156,7 +153,7 @@ export const InPlaceEditorHost = () => {
       },
     });
     return () => setCommitBridge(null);
-  }, [createItem, gridRegistry, layoutId, t]);
+  }, [createItem, layoutId, t]);
 
   useEffect(() => {
     if (step === "createApp" && !canCreateApp) addInPlaceActions.back();

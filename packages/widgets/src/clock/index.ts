@@ -10,8 +10,6 @@ import {
   worldClockCityPresets,
 } from "./world-clock";
 
-import { clockDisplayDefaults } from "./format";
-
 const timeZoneOptions = getTimeZoneOptions();
 
 // Mantine theme color names, used to let users pick their own day/night weather colors.
@@ -62,18 +60,18 @@ export const { definition, componentLoader } = createWidgetDefinition("clock", {
           defaultValue: "",
         }),
         is24HourFormat: factory.switch({
-          defaultValue: clockDisplayDefaults.is24HourFormat,
+          defaultValue: true,
           withDescription: true,
         }),
         useCustomTimezone: factory.switch({ defaultValue: false }),
         timezone: factory.select({
           options: timeZoneOptions,
-          defaultValue: clockDisplayDefaults.timezone,
+          defaultValue: "Europe/London",
           searchable: true,
           withDescription: true,
         }),
         showDate: factory.switch({
-          defaultValue: clockDisplayDefaults.showDate,
+          defaultValue: true,
         }),
         dateFormat: factory.select({
           options: [
@@ -89,7 +87,7 @@ export const { definition, componentLoader } = createWidgetDefinition("clock", {
             { value: "DD/MM", label: `${dayjs().format("DD/MM")} · DD/MM` },
             { value: "MM/DD", label: `${dayjs().format("MM/DD")} · MM/DD` },
           ],
-          defaultValue: clockDisplayDefaults.dateFormat,
+          defaultValue: "dddd, MMMM D",
           withDescription: true,
         }),
         customTimeFormat: factory.select({
@@ -99,7 +97,7 @@ export const { definition, componentLoader } = createWidgetDefinition("clock", {
             { value: "h:mm A", label: `${dayjs().format("h:mm A")} · h:mm A` },
             { value: "h:mm:ss A", label: `${dayjs().format("h:mm:ss A")} · h:mm:ss A` },
           ],
-          defaultValue: clockDisplayDefaults.customTimeFormat,
+          defaultValue: "HH:mm",
           withDescription: true,
         }),
         showWeather: factory.switch({

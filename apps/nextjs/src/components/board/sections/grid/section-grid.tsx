@@ -18,7 +18,6 @@ import combineClasses from "clsx";
 import { useCurrentLayout, useRequiredBoard } from "@homarr/boards/context";
 import { useEditMode } from "@homarr/boards/edit-mode";
 import { getContainerMinimumSizes } from "@homarr/boards/layout-data";
-import type { SmartContainerState } from "@homarr/validation/smart-container";
 
 import type { ContainerSectionItem, Section } from "~/app/[locale]/boards/_types";
 import {
@@ -65,7 +64,6 @@ interface SectionGridProps {
   requestedRowCount?: number;
   viewportRowCountOverride?: number;
   fittedViewportRowCount?: number;
-  containerTab?: SmartContainerState;
   containerInlineInsetCount?: number;
   containerBlockInsetCount?: number;
   label: string;
@@ -79,7 +77,6 @@ export const SectionGrid = ({
   requestedRowCount = 0,
   viewportRowCountOverride,
   fittedViewportRowCount,
-  containerTab,
   containerInlineInsetCount = 2,
   containerBlockInsetCount = 2,
   label,
@@ -97,12 +94,7 @@ export const SectionGrid = ({
   const [entryElementStore] = useState(createGridEntryElementStore);
   const board = useRequiredBoard();
   const currentLayoutId = useCurrentLayout();
-  const { items: sectionItems, innerSections } = useSectionItems(section.id);
-  const items = useMemo(() => {
-    if (!containerTab) return sectionItems;
-    const itemIds = new Set(containerTab.itemIds);
-    return sectionItems.filter((item) => itemIds.has(item.id));
-  }, [containerTab, sectionItems]);
+  const { items, innerSections } = useSectionItems(section.id);
   const autoExpandTargetSectionIds = useAutoExpandTargetSectionIds();
   const hasLabeledCollapsibleChildren = innerSections.some((child) =>
     rendersContainerHeader(child, autoExpandTargetSectionIds),
@@ -125,8 +117,7 @@ export const SectionGrid = ({
       getCollapsedDisplayLayout(
         [...items, ...innerSections].map((item): SectionGridPlacement => {
           const minimum = item.type === "section" ? minimumBySectionId.get(item.id) : undefined;
-          const isNonScrollableContainer =
-            item.type === "section" && !item.options.scrollable && !item.options.smart?.enabled;
+          const isNonScrollableContainer = item.type === "section" && !item.options.scrollable;
           const height = isNonScrollableContainer && minimum ? Math.max(item.height, minimum.height) : item.height;
           return {
             id: item.id,
@@ -185,7 +176,6 @@ export const SectionGrid = ({
         .filter(
           (inner) =>
             inner.options.autoExpand.enabled &&
-            !inner.options.smart?.enabled &&
             inner.options.autoExpand.fitToContent &&
             autoExpandedSectionIds.has(inner.id),
         )
@@ -298,7 +288,7 @@ export const SectionGrid = ({
   }
   // A scrollable container isn't forced to grow with its content - it scrolls internally instead
   // of expanding to fit every widget, so its viewport height is capped independently of rowCount.
-  const isScrollableContainer = section.kind === "container" && (section.options.scrollable || !!containerTab);
+  const isScrollableContainer = section.kind === "container" && section.options.scrollable;
   const parentScale = canvasScale * parentContentScale;
   const effectiveCanvasScale = Number.isFinite(parentScale) && parentScale > 0 ? parentScale : 1;
   const fullGridWidth = getLogicalGridSize(columnCount);
@@ -316,7 +306,7 @@ export const SectionGrid = ({
       inlineInsetCount: containerInlineInsetCount,
       blockInsetCount: containerBlockInsetCount,
       collapsed: collapsedSectionIds.has(section.id),
-      hasHeader: !!containerTab || rendersContainerHeader(section, autoExpandTargetSectionIds),
+      hasHeader: rendersContainerHeader(section, autoExpandTargetSectionIds),
     });
     logicalWidth = metrics.logicalWidth;
     containerContentScale = metrics.contentScale;
@@ -389,7 +379,6 @@ export const SectionGrid = ({
       host,
       disabled: isInteractionDisabled,
       sectionId: section.id,
-      containerTabId: containerTab?.id,
       section,
       items: displayedItems,
       innerSections: displayedInnerSections,
@@ -407,7 +396,6 @@ export const SectionGrid = ({
   }, [
     canvasScale,
     columnCount,
-    containerTab?.id,
     displayPlacements,
     displayHeights,
     collapsedPlacements,
