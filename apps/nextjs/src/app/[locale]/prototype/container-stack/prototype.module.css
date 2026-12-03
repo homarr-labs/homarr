@@ -1,0 +1,298 @@
+/* PROTOTYPE (throwaway): motion and layout for the Smart Stack variants. */
+.root {
+  --stack-duration: 460ms;
+  --stack-ease: cubic-bezier(0.22, 0.8, 0.28, 1);
+}
+.root[data-reduced] {
+  --stack-duration: 160ms;
+}
+.anim {
+  will-change: transform;
+}
+.root[data-frozen] .anim {
+  animation-play-state: paused !important;
+  animation-timing-function: linear !important;
+  animation-delay: calc(var(--stack-duration) * -0.5) !important;
+}
+
+.stackFocus:focus-visible {
+  outline: 2px solid var(--mantine-primary-color-filled);
+  outline-offset: -2px;
+}
+
+.layer {
+  position: absolute;
+  inset: 0;
+  backface-visibility: hidden;
+}
+
+/* A — vertical roll */
+.rollStage {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  perspective: 900px;
+}
+.rollOutNext {
+  animation: roll-out-next var(--stack-duration) var(--stack-ease) both;
+  transform-origin: 50% 0%;
+}
+.rollInNext {
+  animation: roll-in-next var(--stack-duration) var(--stack-ease) both;
+  transform-origin: 50% 100%;
+}
+.rollOutPrev {
+  animation: roll-out-prev var(--stack-duration) var(--stack-ease) both;
+  transform-origin: 50% 100%;
+}
+.rollInPrev {
+  animation: roll-in-prev var(--stack-duration) var(--stack-ease) both;
+  transform-origin: 50% 0%;
+}
+@keyframes roll-out-next {
+  to {
+    transform: translateY(-62%) rotateX(38deg) scale(0.9);
+    opacity: 0;
+  }
+}
+@keyframes roll-in-next {
+  from {
+    transform: translateY(62%) rotateX(-38deg) scale(0.9);
+    opacity: 0;
+  }
+}
+@keyframes roll-out-prev {
+  to {
+    transform: translateY(62%) rotateX(-38deg) scale(0.9);
+    opacity: 0;
+  }
+}
+@keyframes roll-in-prev {
+  from {
+    transform: translateY(-62%) rotateX(38deg) scale(0.9);
+    opacity: 0;
+  }
+}
+.fadeOut {
+  animation: fade-out var(--stack-duration) ease both;
+}
+.fadeIn {
+  animation: fade-in var(--stack-duration) ease both;
+}
+@keyframes fade-out {
+  to {
+    opacity: 0;
+  }
+}
+@keyframes fade-in {
+  from {
+    opacity: 0;
+  }
+}
+
+.dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 99px;
+  background: var(--mantine-color-dimmed);
+  opacity: 0.45;
+  transition:
+    height 240ms var(--stack-ease),
+    opacity 240ms;
+  position: relative;
+  overflow: hidden;
+  border: 0;
+  padding: 0;
+  cursor: pointer;
+}
+.dot[data-active] {
+  height: 20px;
+  opacity: 1;
+  background: color-mix(in srgb, var(--mantine-color-text) 30%, transparent);
+}
+.dotFill {
+  position: absolute;
+  inset: 0;
+  background: var(--mantine-color-text);
+  transform-origin: 50% 0;
+  animation: fill-vertical linear both;
+}
+.dot[data-active]:not(:has(.dotFill)) {
+  background: var(--mantine-color-text);
+}
+@keyframes fill-vertical {
+  from {
+    transform: scaleY(0);
+  }
+  to {
+    transform: scaleY(1);
+  }
+}
+.barFill {
+  position: absolute;
+  inset: 0;
+  background: var(--mantine-primary-color-filled);
+  transform-origin: 0 50%;
+  animation: fill-horizontal linear both;
+}
+@keyframes fill-horizontal {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
+.ring {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  transform: rotate(-90deg);
+  transform-origin: 50% 50%;
+}
+.ringRemaining {
+  stroke-dasharray: 1;
+  stroke-linecap: round;
+  animation: ring-remaining linear both;
+}
+@keyframes ring-remaining {
+  from {
+    stroke-dashoffset: 0;
+  }
+  to {
+    stroke-dashoffset: 1;
+  }
+}
+
+/* B — cube */
+.cubeStage {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  perspective: 700px;
+}
+.cube {
+  position: absolute;
+  inset: 0;
+  transform-style: preserve-3d;
+  transform: translateZ(calc(var(--half) * -1));
+}
+.cubeNext {
+  animation: cube-next var(--stack-duration) var(--stack-ease) both;
+}
+.cubePrev {
+  animation: cube-prev var(--stack-duration) var(--stack-ease) both;
+}
+.face {
+  position: absolute;
+  inset: 0;
+  backface-visibility: hidden;
+}
+@keyframes cube-next {
+  from {
+    transform: translateZ(calc(var(--half) * -1)) rotateX(0deg);
+  }
+  50% {
+    transform: translateZ(calc(var(--half) * -2.3)) rotateX(45deg);
+  }
+  to {
+    transform: translateZ(calc(var(--half) * -1)) rotateX(90deg);
+  }
+}
+@keyframes cube-prev {
+  from {
+    transform: translateZ(calc(var(--half) * -1)) rotateX(0deg);
+  }
+  50% {
+    transform: translateZ(calc(var(--half) * -2.3)) rotateX(-45deg);
+  }
+  to {
+    transform: translateZ(calc(var(--half) * -1)) rotateX(-90deg);
+  }
+}
+
+/* C — deck */
+.deckCard {
+  position: absolute;
+  inset-inline: 0;
+  top: 0;
+  transform-origin: 50% 100%;
+  transition:
+    transform var(--stack-duration) var(--stack-ease),
+    opacity var(--stack-duration) var(--stack-ease);
+  touch-action: none;
+}
+.deckCard[data-dragging] {
+  transition: none;
+}
+.deckFlyUp {
+  animation: deck-fly-up var(--stack-duration) var(--stack-ease) both;
+}
+.deckDropIn {
+  animation: deck-drop-in var(--stack-duration) var(--stack-ease) both;
+}
+@keyframes deck-fly-up {
+  to {
+    transform: translateY(-105%) scale(0.96);
+    opacity: 0;
+  }
+}
+@keyframes deck-drop-in {
+  from {
+    transform: translateY(-105%) scale(0.96);
+    opacity: 0;
+  }
+}
+
+/* D — segmented roll */
+.segmentStage {
+  position: relative;
+  overflow: hidden;
+  flex: 1;
+}
+.slideInNext {
+  animation: slide-in-next var(--stack-duration) var(--stack-ease) both;
+}
+.slideOutNext {
+  animation: slide-out-next var(--stack-duration) var(--stack-ease) both;
+}
+.slideInPrev {
+  animation: slide-in-prev var(--stack-duration) var(--stack-ease) both;
+}
+.slideOutPrev {
+  animation: slide-out-prev var(--stack-duration) var(--stack-ease) both;
+}
+@keyframes slide-in-next {
+  from {
+    transform: translateY(100%);
+  }
+}
+@keyframes slide-out-next {
+  to {
+    transform: translateY(-100%);
+  }
+}
+@keyframes slide-in-prev {
+  from {
+    transform: translateY(-100%);
+  }
+}
+@keyframes slide-out-prev {
+  to {
+    transform: translateY(100%);
+  }
+}
+.scrollHint {
+  position: absolute;
+  inset-inline: 0;
+  bottom: 0;
+  height: 20px;
+  pointer-events: none;
+  background: linear-gradient(to bottom, transparent, var(--mantine-color-body));
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .root {
+    --stack-duration: 160ms;
+  }
+}
