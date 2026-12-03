@@ -5,11 +5,13 @@ import type { TextStreamPart, ToolSet } from "ai";
 interface AssistantProviderErrorLogMetadata {
   providerHttpStatus?: number;
   providerRequestAttempts?: number;
-  providerUpstreamMessage?: string;
   providerUpstreamLimitSource?: string;
 }
 
-export const getAssistantProviderErrorLogMetadata = (error: unknown): AssistantProviderErrorLogMetadata => {
+export const getAssistantProviderErrorLogMetadata = (
+  error: unknown,
+  isHomarrProvider: boolean,
+): AssistantProviderErrorLogMetadata => {
   const metadata: AssistantProviderErrorLogMetadata = {};
   let providerError = error;
   if (RetryError.isInstance(error)) {
@@ -22,12 +24,12 @@ export const getAssistantProviderErrorLogMetadata = (error: unknown): AssistantP
   if (status !== undefined && Number.isInteger(status) && status >= 100 && status <= 599) {
     metadata.providerHttpStatus = status;
   }
-  const upstreamMessage = getWorkshopUpstreamError(providerError);
-  if (upstreamMessage) metadata.providerUpstreamMessage = upstreamMessage;
-  const limitSource = getWorkshopUpstreamLimitSource(providerError.responseBody);
+  const limitSource = isHomarrProvider ? getWorkshopUpstreamLimitSource(providerError.responseBody) : undefined;
   if (limitSource) metadata.providerUpstreamLimitSource = limitSource;
   return metadata;
 };
+
+const workshopUpstreamLimitSources = new Set(["openrouter_credits", "key_limit", "other"]);
 
 const getWorkshopUpstreamLimitSource = (responseBody: string | undefined) => {
   if (!responseBody || responseBody.length > 20_000) return undefined;
@@ -35,7 +37,7 @@ const getWorkshopUpstreamLimitSource = (responseBody: string | undefined) => {
     const body: unknown = JSON.parse(responseBody);
     const error = isRecord(body) ? body.error : undefined;
     const limitSource = isRecord(error) ? error.limit_source : undefined;
-    return typeof limitSource === "string" ? limitSource.slice(0, 64) : undefined;
+    return typeof limitSource === "string" && workshopUpstreamLimitSources.has(limitSource) ? limitSource : undefined;
   } catch {
     return undefined;
   }

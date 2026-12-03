@@ -316,14 +316,16 @@ func (provider *homarrProvider) chat(event *core.RequestEvent) error {
 		contentType = "application/json"
 	}
 	if upstreamResponse.StatusCode < 200 || upstreamResponse.StatusCode >= 300 {
-		errorData, _ := io.ReadAll(io.LimitReader(upstreamResponse.Body, 16*1024+1))
+		errorData, readErr := readBoundedBody(upstreamResponse.Body, 16*1024)
 		message := upstreamErrorMessage(bytes.NewReader(errorData), upstreamResponse.StatusCode, provider.apiKey)
+		if readErr != nil {
+			message = "Upstream model service returned HTTP " + strconv.Itoa(upstreamResponse.StatusCode) + ". No readable error details were returned."
+		}
 		detail := parseUpstreamErrorDetail(errorData)
 		event.App.Logger().Warn(
 			"Homarr provider upstream request failed",
 			"status", upstreamResponse.StatusCode,
 			"code", detail.Code,
-			"message", message,
 			"limitSource", detail.LimitSource,
 			"providerName", detail.ProviderName,
 		)
@@ -401,12 +403,15 @@ func upstreamErrorMessage(body io.Reader, status int, apiKey string) string {
 }
 
 type upstreamErrorDetail struct {
-	Code         string
+	Code         int
 	LimitSource  string
 	ProviderName string
 }
 
-var upstreamDetailPattern = regexp.MustCompile(`^[A-Za-z0-9 ._:/-]{1,64}$`)
+var (
+	knownUpstreamLimitSources = map[string]bool{"openrouter_credits": true, "key_limit": true}
+	knownUpstreamProviders    = map[string]bool{"OpenAI": true, "Azure": true, "Google": true, "Google Vertex": true, "Google AI Studio": true}
+)
 
 func parseUpstreamErrorDetail(data []byte) upstreamErrorDetail {
 	var payload struct {
@@ -415,28 +420,27 @@ func parseUpstreamErrorDetail(data []byte) upstreamErrorDetail {
 			Metadata map[string]any `json:"metadata"`
 		} `json:"error"`
 	}
-	if len(data) > 16*1024 || json.Unmarshal(data, &payload) != nil {
+	if json.Unmarshal(data, &payload) != nil {
 		return upstreamErrorDetail{}
 	}
-	return upstreamErrorDetail{
-		Code:         safeUpstreamDetail(payload.Error.Code),
-		LimitSource:  safeUpstreamDetail(payload.Error.Metadata["limit_source"]),
-		ProviderName: safeUpstreamDetail(payload.Error.Metadata["provider_name"]),
+	var detail upstreamErrorDetail
+	if code, ok := payload.Error.Code.(float64); ok && code == float64(int(code)) && code >= 100 && code <= 599 {
+		detail.Code = int(code)
 	}
+	detail.LimitSource = allowlistedUpstreamValue(payload.Error.Metadata["limit_source"], knownUpstreamLimitSources)
+	detail.ProviderName = allowlistedUpstreamValue(payload.Error.Metadata["provider_name"], knownUpstreamProviders)
+	return detail
 }
 
-func safeUpstreamDetail(value any) string {
-	var text string
-	switch typed := value.(type) {
-	case string:
-		text = typed
-	case float64:
-		text = strconv.FormatFloat(typed, 'f', -1, 64)
-	}
-	if !upstreamDetailPattern.MatchString(text) {
+func allowlistedUpstreamValue(value any, allowed map[string]bool) string {
+	text, ok := value.(string)
+	if !ok || text == "" {
 		return ""
 	}
-	return text
+	if allowed[text] {
+		return text
+	}
+	return "other"
 }
 
 func streamErrorFrame() string {
