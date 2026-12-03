@@ -4,14 +4,23 @@ const createEnvelopeSchema = <T extends z.ZodType>(dataSchema: T) => z.object({ 
 
 const parseTimestamp = (timestamp: string): Date => new Date(timestamp.replace(" ", "T"));
 
-export const speedtestTrackerResultSchema = z.object({
-  id: z.number().int(),
-  ping: z.number().nullable(),
-  download_bits: z.number().int().nullish(),
-  upload_bits: z.number().int().nullish(),
-  healthy: z.boolean().nullable(),
-  created_at: z.string().transform(parseTimestamp),
-});
+export const speedtestTrackerResultSchema = z
+  .object({
+    id: z.number().int(),
+    ping: z.number().nullable(),
+    download_bits: z.number().int().nullish(),
+    upload_bits: z.number().int().nullish(),
+    healthy: z.boolean().nullable(),
+    created_at: z.string(),
+    data: z
+      .object({ timestamp: z.iso.datetime({ offset: true }) })
+      .optional()
+      .catch(undefined),
+  })
+  .transform(({ data, ...result }) => ({
+    ...result,
+    created_at: parseTimestamp(data?.timestamp ?? result.created_at),
+  }));
 
 export type SpeedtestTrackerResult = z.infer<typeof speedtestTrackerResultSchema>;
 
