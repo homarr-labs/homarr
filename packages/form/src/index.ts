@@ -31,6 +31,7 @@ export const useZodForm = <
   });
   return useForm<inferPossibleSchema<TSchema>>({
     ...options,
+    mode: options.mode ?? "controlled",
     validateInputOnBlur: true,
     validateInputOnChange: options.validateInputOnChange ?? true,
     validate: schemaResolver(schema, { sync: true }),
