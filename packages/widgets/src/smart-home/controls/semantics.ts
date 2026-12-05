@@ -475,7 +475,7 @@ export const formatEntityState = (entity: HaEntity): string => {
       // steps of 1 shows 0.25, 1.25), so every step is visible.
       const digits =
         entity.domain === "number" && attributes.step
-          ? Math.max(1, decimalsOf(attributes.step), decimalsOf(attributes.min ?? 0))
+          ? Math.max(1, decimalsOf(attributes.step), decimalsOf(attributes.min ?? 0), reportedNumberDigits(value))
           : 1;
       return `${formatNumber(value, digits)}${entity.unit === "%" ? "" : " "}${entity.unit ?? ""}`.trim();
     }
@@ -547,6 +547,8 @@ const decimalsOf = (value: number) => {
   const [mantissa = "", exponent = "0"] = String(value).toLowerCase().split("e");
   return Math.max(0, (mantissa.split(".")[1] ?? "").length - Number(exponent));
 };
+
+const reportedNumberDigits = (value: number) => Math.min(100, decimalsOf(Number(value.toPrecision(15))));
 
 /** The next value one step up or down, or null when the entity is at its limit or has no number to step from. */
 export const stepNumber = (entity: HaEntity, direction: 1 | -1): number | null => {
