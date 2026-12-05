@@ -72,6 +72,7 @@ import { BoardLayoutBoundsError } from "@homarr/validation/board-layout-bounds-e
 import { byIdSchema } from "@homarr/validation/common";
 import { zodUnionFromArray } from "@homarr/validation/enums";
 import type { BoardItemAdvancedOptions } from "@homarr/validation/shared";
+import type { DeckCardOptions } from "@homarr/validation/container-deck";
 import {
   containerDeckOptionsSchema,
   canonicalizeDeckCards,
@@ -1760,6 +1761,7 @@ export const boardRouter = createTRPCRouter({
         }
 
         const effectiveItems = getEffectiveItemPlacements(input.items, dbBoard.items);
+        const repeatedItemIds = getRepeatedIds(input.items);
         for (const section of input.sections) {
           if (section.kind !== "container" || !section.options.smart) continue;
           const smart = section.options.smart;
@@ -1768,14 +1770,22 @@ export const boardRouter = createTRPCRouter({
             smart.states = pruneDeckCards(smart.states, memberIds);
             continue;
           }
-          const cards = canonicalizeDeckCards(smart.states, memberIds);
-          if (!cards) {
+          const repeatedItemId = memberIds.find((itemId) => repeatedItemIds.has(itemId));
+          if (repeatedItemId) {
             throw new TRPCError({
               code: "BAD_REQUEST",
-              message: `Deck "${section.id}" has more placed items than its cards can hold (${deckCardItemLimit} per card)`,
+              message: `Item "${repeatedItemId}" is submitted more than once and placed in deck "${section.id}"`,
             });
           }
-          smart.states = cards;
+          const states = canonicalizeDeckCards(smart.states, memberIds);
+          const canonical = containerDeckOptionsSchema.safeParse({ ...smart, states });
+          if (!canonical.success) {
+            throw new TRPCError({
+              code: "BAD_REQUEST",
+              message: getDeckSaveError(section.id, states, canonical.error),
+            });
+          }
+          smart.states = canonical.data.states;
         }
 
         const storedItemIds = new Set(dbBoard.items.map(({ id }) => id));
@@ -3262,6 +3272,32 @@ const remapStoredDeckItems = (options: string, itemMap: ReadonlyMap<string, stri
 
 type PlacedItem = { id: string; layouts: readonly { layoutId: string; sectionId: string }[] };
 
+const getRepeatedIds = (entries: readonly { id: string }[]) => {
+  const seen = new Set<string>();
+  const repeated = new Set<string>();
+  for (const { id } of entries) {
+    if (seen.has(id)) repeated.add(id);
+    seen.add(id);
+  }
+  return repeated;
+};
+
+const getDeckSaveError = (sectionId: string, states: readonly DeckCardOptions[], error: z.ZodError) => {
+  const issue = error.issues[0];
+  const [, cardIndex, field, itemIndex] = issue?.path ?? [];
+  let card: DeckCardOptions | undefined;
+  if (typeof cardIndex === "number") card = states[cardIndex];
+  let itemId: string | undefined;
+  if (typeof itemIndex === "number") itemId = card?.itemIds[itemIndex];
+  let reason = issue?.message ?? "invalid deck options";
+  if (field === "itemIds" && itemId === undefined) {
+    reason = `card "${card?.id}" would hold more than ${deckCardItemLimit} placed items`;
+  }
+  if (itemId !== undefined && issue?.code === "too_big") reason = `item ID "${itemId}" is longer than 128 characters`;
+  if (itemId !== undefined && issue?.code === "custom") reason = `item "${itemId}" is listed on more than one card`;
+  return `Deck "${sectionId}" cannot be saved: ${reason}`;
+};
+
 const getEffectiveItemPlacements = (submitted: readonly PlacedItem[], stored: readonly PlacedItem[]): PlacedItem[] => {
   const storedById = new Map(stored.map((item) => [item.id, item]));
   return submitted.map((item) => {
@@ -3278,7 +3314,9 @@ const getEffectiveItemPlacements = (submitted: readonly PlacedItem[], stored: re
 const getDeckMemberIds = (
   items: readonly { id: string; layouts: readonly { sectionId: string }[] }[],
   sectionId: string,
-) => items.filter((item) => item.layouts.some((layout) => layout.sectionId === sectionId)).map(({ id }) => id);
+) => [
+  ...new Set(items.filter((item) => item.layouts.some((layout) => layout.sectionId === sectionId)).map(({ id }) => id)),
+];
 
 const getDeckCardOfItem = (
   section: { id: string; kind: string; options: string | null },

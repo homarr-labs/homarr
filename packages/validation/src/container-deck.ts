@@ -182,11 +182,8 @@ export const keepStoredCardFlags = <TCard extends { id: string }>(
   });
 };
 
-export const canonicalizeDeckCards = (cards: readonly DeckCardOptions[], memberIds: readonly string[]) => {
-  const resolved = resolveDeckCards(cards, memberIds);
-  if (resolved.some(({ itemIds }) => itemIds.length > deckCardItemLimit)) return null;
-  return keepStoredCardFlags(resolved, cards);
-};
+export const canonicalizeDeckCards = (cards: readonly DeckCardOptions[], memberIds: readonly string[]) =>
+  keepStoredCardFlags(resolveDeckCards(cards, memberIds), cards);
 
 export const pruneDeckCards = (cards: readonly DeckCardOptions[], memberIds: readonly string[]) => {
   const members = new Set(memberIds);
