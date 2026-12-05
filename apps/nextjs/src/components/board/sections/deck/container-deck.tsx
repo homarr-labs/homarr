@@ -19,6 +19,8 @@ import { useDeckRotation } from "./use-deck-rotation";
 import { useDeckSwipe } from "./use-deck-swipe";
 import classes from "./deck.module.css";
 
+const controlToFooterRatio = 28 / 34;
+
 const DeckCardMenu = dynamic(() => import("./deck-card-menu").then((module) => module.DeckCardMenu), { ssr: false });
 
 interface ContainerDeckViewProps {
@@ -53,8 +55,13 @@ export const ContainerDeckView = ({ section, deck, label, renderCard }: Containe
     paused: isEditMode,
   });
   const swipe = useDeckSwipe({ onNext: rotation.next, onPrevious: rotation.previous });
-  const { ref: footerRef, width: footerWidth } = useElementSize();
-  const { ref: footerEndRef, width: footerEndWidth } = useElementSize();
+  const { ref: footerRef, width: footerWidth, height: footerHeight } = useElementSize();
+  const { ref: centerRef, width: centerWidth } = useElementSize();
+  const controlWidth = footerHeight * controlToFooterRatio;
+  const isMeasured = footerWidth > 0 && controlWidth > 0;
+  const showsCenter = !isMeasured || footerWidth >= controlWidth * 5 + 16;
+  const showsPrevious = !isMeasured || footerWidth >= controlWidth * (isEditMode ? 3 : 2) + 12;
+  const showsNext = !isMeasured || !isEditMode || footerWidth >= controlWidth * 2 + 8;
   const [pendingCardId, setPendingCardId] = useState<string | null>(null);
   const { goTo } = rotation;
 
@@ -159,6 +166,7 @@ export const ContainerDeckView = ({ section, deck, label, renderCard }: Containe
         data-deck-footer
         data-grid-no-drag
         data-dragging={swipe.offset === null ? undefined : true}
+        data-compact={showsCenter ? undefined : true}
         ref={footerRef}
         {...swipe.handleProps}
       >
@@ -175,43 +183,49 @@ export const ContainerDeckView = ({ section, deck, label, renderCard }: Containe
           aria-hidden
         />
         <Group className={classes.footerStart} pos="relative" gap={2} wrap="nowrap">
-          <ActionIcon
-            size="var(--deck-control-size)"
-            variant="subtle"
-            color="gray"
-            disabled={count < 2}
-            aria-label={t("previous", { name: label })}
-            onClick={rotation.previous}
-          >
-            <IconChevronUp size={16} />
-          </ActionIcon>
+          {showsPrevious && (
+            <ActionIcon
+              size="var(--deck-control-size)"
+              variant="subtle"
+              color="gray"
+              disabled={count < 2}
+              aria-label={t("previous", { name: label })}
+              onClick={rotation.previous}
+            >
+              <IconChevronUp size={16} />
+            </ActionIcon>
+          )}
         </Group>
-        <Group miw={0} gap={6} wrap="nowrap" justify="center" aria-hidden>
-          {deck.options.showTitle && (
+        <Group ref={centerRef} miw={0} gap={6} wrap="nowrap" justify="center" aria-hidden>
+          {showsCenter && deck.options.showTitle && (
             <Text pos="relative" size="xs" fw={600} truncate="end" miw={0}>
               {title}
             </Text>
           )}
-          <DeckIndicator
-            kind={deck.options.indicator}
-            count={count}
-            index={rotation.index}
-            deadline={rotation.deadline}
-            intervalSeconds={deck.options.intervalSeconds}
-            maxWidth={footerWidth - 2 * footerEndWidth - 12}
-          />
+          {showsCenter && (
+            <DeckIndicator
+              kind={deck.options.indicator}
+              count={count}
+              index={rotation.index}
+              deadline={rotation.deadline}
+              intervalSeconds={deck.options.intervalSeconds}
+              maxWidth={centerWidth}
+            />
+          )}
         </Group>
-        <Group ref={footerEndRef} className={classes.footerEnd} pos="relative" gap={2} wrap="nowrap" justify="flex-end">
-          <ActionIcon
-            size="var(--deck-control-size)"
-            variant="subtle"
-            color="gray"
-            disabled={count < 2}
-            aria-label={t("next", { name: label })}
-            onClick={rotation.next}
-          >
-            <IconChevronDown size={16} />
-          </ActionIcon>
+        <Group className={classes.footerEnd} pos="relative" gap={2} wrap="nowrap" justify="flex-end">
+          {showsNext && (
+            <ActionIcon
+              size="var(--deck-control-size)"
+              variant="subtle"
+              color="gray"
+              disabled={count < 2}
+              aria-label={t("next", { name: label })}
+              onClick={rotation.next}
+            >
+              <IconChevronDown size={16} />
+            </ActionIcon>
+          )}
           {isEditMode && (
             <DeckCardMenu
               section={section}

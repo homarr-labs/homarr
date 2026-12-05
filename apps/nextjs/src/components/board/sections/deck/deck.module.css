@@ -50,6 +50,10 @@
   cursor: grabbing;
 }
 
+.footer[data-compact] {
+  grid-template-columns: auto minmax(0, 1fr) auto;
+}
+
 .footerStart {
   justify-self: start;
 }
