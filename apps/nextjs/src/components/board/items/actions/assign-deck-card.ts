@@ -30,7 +30,13 @@ export const getDeckRowLimit = (container: ContainerSection, containerLayout: { 
 
 export const getPlacementKey = (layoutId: string, itemId: string) => JSON.stringify([layoutId, itemId]);
 
-const packMovers = (fixed: readonly Rect[], movers: readonly Mover[], area: Rect, keepPositions: boolean) => {
+const packMovers = (
+  fixed: readonly Rect[],
+  movers: readonly Mover[],
+  area: Rect,
+  keepPositions: boolean,
+  fitsRows: (rect: Rect) => boolean,
+) => {
   const occupied = [...fixed];
   const positions = new Map<string, Rect>();
   let ordered = movers;
@@ -41,7 +47,7 @@ const packMovers = (fixed: readonly Rect[], movers: readonly Mover[], area: Rect
     const fitsInPlace =
       keepPositions &&
       candidate.xOffset + width <= area.width &&
-      candidate.yOffset + candidate.height <= area.height &&
+      fitsRows(candidate) &&
       !occupied.some((element) => overlaps(element, candidate));
     let spot: Rect | undefined = candidate;
     if (!fitsInPlace) {
@@ -99,7 +105,11 @@ export const assignDeckCard = (
       height = Math.min(boardGridCoordinateLimit, contentHeight);
     }
     const area = { xOffset: 0, yOffset: 0, width: containerLayout.width, height };
-    const packed = packMovers(fixed, movers, area, true) ?? packMovers(fixed, movers, area, false);
+    let fitsRows = (rect: Rect) => getBottom(rect) <= area.height;
+    if (boundByContent) {
+      fitsRows = (rect) => rect.yOffset <= boardGridCoordinateLimit && rect.height <= boardGridCoordinateLimit;
+    }
+    const packed = packMovers(fixed, movers, area, true, fitsRows) ?? packMovers(fixed, movers, area, false, fitsRows);
     if (!packed) return null;
     for (const [itemId, rect] of packed) positions.set(getPlacementKey(layoutId, itemId), rect);
   }
