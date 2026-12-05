@@ -58,7 +58,7 @@ const restoreRemovedItems = (
     for (const card of getContainerDeck(next, sectionId)?.cards ?? []) {
       const itemIds = card.itemIds.filter((id) => restoredIds.has(id));
       if (itemIds.length === 0) continue;
-      const packed = assignDeckCard(next, sectionId, card.id, itemIds, new Set());
+      const packed = assignDeckCard(next, sectionId, card.id, itemIds, new Set(), { boundByContent: true });
       if (!packed) return null;
       next = packed;
     }

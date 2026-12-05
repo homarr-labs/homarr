@@ -55,12 +55,19 @@ const packMovers = (fixed: readonly Rect[], movers: readonly Mover[], area: Rect
   return positions;
 };
 
+const getBottom = ({ yOffset, height }: Rect) => yOffset + height;
+
+interface AssignDeckCardOptions {
+  boundByContent?: boolean;
+}
+
 export const assignDeckCard = (
   board: Board,
   sectionId: string,
   cardId: string,
   itemIds: readonly string[],
   placed: ReadonlySet<string>,
+  { boundByContent = false }: AssignDeckCardOptions = {},
 ): Board | null => {
   const assigned = updateContainerDeck(board, sectionId, { type: "assign", cardId, itemIds });
   if (assigned === board) return null;
@@ -86,12 +93,12 @@ export const assignDeckCard = (
       layoutId,
       card: { itemIds: card.itemIds.filter((id) => !moverIds.has(id)), holdsContainers: card.holdsContainers },
     });
-    const area = {
-      xOffset: 0,
-      yOffset: 0,
-      width: containerLayout.width,
-      height: getDeckRowLimit(container, containerLayout),
-    };
+    let height = getDeckRowLimit(container, containerLayout);
+    if (boundByContent) {
+      const contentHeight = Math.max(height, ...fixed.map(getBottom), ...movers.map(({ rect }) => getBottom(rect)));
+      height = Math.min(boardGridCoordinateLimit, contentHeight);
+    }
+    const area = { xOffset: 0, yOffset: 0, width: containerLayout.width, height };
     const packed = packMovers(fixed, movers, area, true) ?? packMovers(fixed, movers, area, false);
     if (!packed) return null;
     for (const [itemId, rect] of packed) positions.set(getPlacementKey(layoutId, itemId), rect);
