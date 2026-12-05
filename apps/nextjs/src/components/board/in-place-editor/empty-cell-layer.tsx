@@ -96,7 +96,7 @@ export const EmptyCellLayer = ({ occupancy, onRowCountChange, rowProjection }: E
       dragRef.current = null;
       onRowCountChange(0);
     },
-    [cardId, columnCount, maxRowCount, onRowCountChange, sectionId],
+    [cardId, columnCount, layoutId, maxRowCount, onRowCountChange, sectionId],
   );
 
   const handlePointerDown = (event: React.PointerEvent<HTMLButtonElement>, cell: CellPoint) => {
