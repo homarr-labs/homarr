@@ -154,19 +154,34 @@ const ItemSelectModalContent = ({
           if (tabs.length > 1 && tab) {
             label = t("board.tabs.containerDestination", { tab: getTabLabel(tab), container });
           }
-          return getDestinationOptions(board, section.id).map(({ key, destination, card, cardIndex }) => ({
-            value: key,
-            label: card
-              ? t("section.container.deck.target", { container: label, card: getDeckCardTitle(card, cardIndex) })
-              : label,
-            destination,
-          }));
+          const hasCurrentLayout = section.layouts.some(({ layoutId }) => layoutId === currentLayoutId);
+          return getDestinationOptions(board, section.id).flatMap(({ key, destination, card, cardIndex }) => {
+            if (!card) return [{ value: key, label, destination }];
+            if (!hasCurrentLayout) return [];
+            return [
+              {
+                value: key,
+                label: t("section.container.deck.target", {
+                  container: label,
+                  card: getDeckCardTitle(card, cardIndex),
+                }),
+                destination,
+              },
+            ];
+          });
         }),
     ],
     [board, currentLayout, currentLayoutId, getDeckCardTitle, getTabLabel, mainCanvasSection, t, tabs],
   );
-  const [targetValue, setTargetValue] = useState<string | null>(placementOptions[0]?.value ?? null);
-  const effectiveOption = placementOptions.find(({ value }) => value === targetValue) ?? placementOptions[0];
+  const [target, setTarget] = useState<{ value: string; isDeckCard: boolean } | null>(null);
+  const selectedOption = placementOptions.find(({ value }) => value === target?.value);
+  const isTargetUnavailable = !selectedOption && target?.isDeckCard === true;
+  let effectiveOption = selectedOption ?? placementOptions[0];
+  if (isTargetUnavailable) effectiveOption = undefined;
+  const selectTarget = (value: string | null) => {
+    const option = placementOptions.find((candidate) => candidate.value === value);
+    if (option) setTarget({ value: option.value, isDeckCard: Boolean(option.destination?.cardId) });
+  };
   const effectiveDestination = effectiveOption && {
     ...(effectiveOption.destination ?? { sectionId: effectiveOption.value }),
     layoutId: currentLayoutId,
@@ -327,7 +342,7 @@ const ItemSelectModalContent = ({
   };
 
   const handleAddCustomWidget = async (customWidgetDefinition: NonNullable<typeof customWidgetDefs>[number]) => {
-    if (!tryLockSelection(selectionLock)) return;
+    if (isTargetUnavailable || !tryLockSelection(selectionLock)) return;
     setLoadingSelection(`custom:${customWidgetDefinition.id}`);
     preloadWidgetEditModal();
     try {
@@ -402,7 +417,7 @@ const ItemSelectModalContent = ({
   };
 
   const handleAdd = async (kind: WidgetKind) => {
-    if (!tryLockSelection(selectionLock)) return;
+    if (isTargetUnavailable || !tryLockSelection(selectionLock)) return;
     setLoadingSelection(kind);
     preloadWidgetEditModal();
     try {
@@ -572,13 +587,14 @@ const ItemSelectModalContent = ({
           }}
         />
 
-        {placementOptions.length > 1 && (
+        {(placementOptions.length > 1 || isTargetUnavailable) && (
           <Box style={{ flex: "0 1 280px", minWidth: 200 }}>
             <Select
               label={t("item.create.destination.label")}
               data={placementOptions}
               value={effectiveOption?.value ?? null}
-              onChange={setTargetValue}
+              onChange={selectTarget}
+              error={isTargetUnavailable && t("item.create.destination.unavailable")}
               allowDeselect={false}
               size="xs"
             />

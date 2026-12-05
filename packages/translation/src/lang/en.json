@@ -2543,7 +2543,8 @@
         "description": "Choose where the widget should appear. You can still move it later.",
         "mainCanvas": "Main canvas",
         "leftRail": "Left rail",
-        "rightRail": "Right rail"
+        "rightRail": "Right rail",
+        "unavailable": "This deck card is no longer available. Choose where the widget should appear."
       },
       "connectionStatus": {
         "ready": "Ready",
