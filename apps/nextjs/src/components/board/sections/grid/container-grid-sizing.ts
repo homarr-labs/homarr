@@ -1,3 +1,4 @@
+import { getContainerDeck, isContainerDeck } from "@homarr/boards/deck";
 import { getBoardLayoutData, getContainerMinimumSizes } from "@homarr/boards/layout-data";
 import type { Board, ContainerSectionItem } from "@homarr/boards/layout-data";
 import { calculateBoardUiScale } from "@homarr/boards/scale";
@@ -5,6 +6,8 @@ import { getBoardLaneColumnCount, getRootSectionLane } from "@homarr/definitions
 
 import {
   CONTAINER_HEADER_HEIGHT,
+  DECK_FOOTER_HEIGHT,
+  DECK_PEEK_HEIGHT,
   getCollapsedDisplayLayout,
   getLayoutRowCount,
   getLogicalGridSize,
@@ -53,8 +56,12 @@ export const getContainerGridMetrics = ({
     )
   )
     nestedHeaderInset = (20 * calculateBoardUiScale(canvasScale)) / effectiveScale;
-  const overhead = (blockInsetCount * CONTAINER_CARD_INSET) / effectiveScale + headerInset + nestedHeaderInset;
-  return { logicalWidth, contentScale, nestedHeaderInset, overhead };
+  let deckInset = 0;
+  if (isContainerDeck(section) && !collapsed)
+    deckInset = ((DECK_FOOTER_HEIGHT + DECK_PEEK_HEIGHT) * calculateBoardUiScale(canvasScale)) / parentContentScale;
+  const overhead =
+    (blockInsetCount * CONTAINER_CARD_INSET) / effectiveScale + headerInset + nestedHeaderInset + deckInset;
+  return { logicalWidth, contentScale, nestedHeaderInset, deckInset, overhead };
 };
 
 const minimumHeightsCache = new WeakMap<
@@ -104,9 +111,18 @@ export const getContainerGridMinimumHeights = (
         return resolved;
       }),
     ];
-    const logicalPlacements = getCollapsedDisplayLayout(
-      children.map((child) => ({ id: child.id, x: child.xOffset, y: child.yOffset, w: child.width, h: child.height })),
-      { columnCount: section.width, collapsedItemIds: new Set() },
+    const deckCards = getContainerDeck(board, section.id)?.cards.map(({ itemIds }) => new Set(itemIds)) ?? [null];
+    const logicalPlacements = deckCards.flatMap((cardItemIds, cardIndex) =>
+      getCollapsedDisplayLayout(
+        children
+          .filter((child) => {
+            if (!cardItemIds) return true;
+            if (child.type === "section") return cardIndex === 0;
+            return cardItemIds.has(child.id);
+          })
+          .map((child) => ({ id: child.id, x: child.xOffset, y: child.yOffset, w: child.width, h: child.height })),
+        { columnCount: section.width, collapsedItemIds: new Set() },
+      ),
     );
     const collapsedIds = new Set(
       innerSections

@@ -170,7 +170,7 @@ describe("BoardSelectionContext", () => {
     });
 
     await act(async () => {
-      selectionContext.moveSelectedItemsToSection("container-1");
+      selectionContext.moveSelectedItemsToSection({ sectionId: "container-1" });
     });
 
     const movedA = updatedBoard.items.find((i) => i.id === "item-a")?.layouts.find((l) => l.layoutId === "layout-1");
@@ -240,7 +240,7 @@ describe("BoardSelectionContext", () => {
       selectionContext.toggleSelectItem("item-b");
     });
     await act(async () => {
-      selectionContext.moveSelectedItemsToSection("container-1");
+      selectionContext.moveSelectedItemsToSection({ sectionId: "container-1" });
     });
 
     expect(updatedBoard.items.find((item) => item.id === "item-a")?.layouts[0]?.sectionId).toBe("empty-root");

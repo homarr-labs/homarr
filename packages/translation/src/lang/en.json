@@ -2394,7 +2394,9 @@
         "create": "New container",
         "remove": "Remove container",
         "expand": "Expand",
-        "collapse": "Collapse"
+        "collapse": "Collapse",
+        "expandNamed": "Expand {name}",
+        "collapseNamed": "Collapse {name}"
       },
       "option": {
         "title": {},
@@ -2423,7 +2425,76 @@
         "message": "Remove this container? Its contents will move into the surrounding area."
       },
       "editBar": {
-        "edit": "Edit"
+        "edit": "Edit",
+        "editNamed": "Edit {name}"
+      },
+      "deck": {
+        "roleDescription": "deck",
+        "region": "{name}, card {index} of {count}: {title}. Use the up and down arrow keys to change cards.",
+        "shortPosition": "{index}/{count}",
+        "titledPosition": "{title} · {index}/{count}",
+        "cardTitle": "Card {index}",
+        "previous": "Show the previous card in {name}",
+        "next": "Show the next card in {name}",
+        "menu": "Options for {title} in {name}",
+        "add": "Add card",
+        "rename": "Rename card",
+        "moveEarlier": "Move card earlier",
+        "moveLater": "Move card later",
+        "settings": "Deck settings",
+        "remove": "Remove card",
+        "removeBlocked": "Move or remove this card's items before removing it",
+        "turnOff": "Turn off deck",
+        "target": "{container}: {card}",
+        "field": {
+          "title": "Card name"
+        },
+        "option": {
+          "title": "Deck",
+          "rotate": {
+            "label": "Rotate cards automatically",
+            "description": "Show the next card after the interval"
+          },
+          "intervalSeconds": {
+            "label": "Rotation interval (seconds)"
+          },
+          "pauseOnHover": {
+            "label": "Pause while pointed at or focused"
+          },
+          "resumeAfterSeconds": {
+            "label": "Resume rotation after a manual change (seconds)",
+            "description": "0 resumes on the next interval"
+          },
+          "firstCard": {
+            "label": "Card shown first",
+            "option": {
+              "first": "First card",
+              "lastViewed": "Last viewed card",
+              "random": "Random card"
+            }
+          },
+          "transition": {
+            "label": "Transition",
+            "option": {
+              "roll": "Roll",
+              "fade": "Fade",
+              "none": "None"
+            }
+          },
+          "indicator": {
+            "label": "Indicator",
+            "option": {
+              "fill": "Sliding fill",
+              "dots": "Dots",
+              "count": "Count",
+              "bar": "Bar",
+              "none": "None"
+            }
+          },
+          "showTitle": {
+            "label": "Show the card name in the footer"
+          }
+        }
       }
     }
   },

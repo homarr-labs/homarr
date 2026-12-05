@@ -4,6 +4,8 @@ import { useEffect, useState } from "react";
 import {
   CloseButton,
   ColorInput,
+  Fieldset,
+  NumberInput,
   Select,
   SegmentedControl,
   Stack,
@@ -19,6 +21,7 @@ import { useZodForm } from "@homarr/form";
 import { createModal, ModalFormFooter, modalSizeForm } from "@homarr/modals";
 import { useI18n } from "@homarr/translation/client";
 import { TextMultiSelect } from "@homarr/ui";
+import { deckFirstCards, deckIndicators, deckTransitions } from "@homarr/validation/container-deck";
 import { containerSectionOptionsSchema } from "@homarr/validation/shared";
 import { loadAllWidgetDefinitions } from "@homarr/widgets/manifest";
 
@@ -39,6 +42,7 @@ export const ContainerEditModal = createModal<ModalProps>(({ actions, innerProps
   const t = useI18n();
   const tSection = useI18n("section");
   const tCommon = useI18n("common");
+  const tDeck = useI18n("section.container.deck");
   const theme = useMantineTheme();
   const { items } = useSectionItems(innerProps.sectionId);
   const [activityCapableKinds, setActivityCapableKinds] = useState<ReadonlySet<WidgetKind>>(() => new Set());
@@ -146,6 +150,59 @@ export const ContainerEditModal = createModal<ModalProps>(({ actions, innerProps
               {...form.getInputProps("autoExpand.fitToContent", { type: "checkbox" })}
             />
           </>
+        )}
+        {form.values.smart?.enabled && (
+          <Fieldset legend={tDeck("option.title")} variant="filled">
+            <Stack gap="sm">
+              <Switch
+                label={tDeck("option.rotate.label")}
+                description={tDeck("option.rotate.description")}
+                {...form.getInputProps("smart.rotate", { type: "checkbox" })}
+              />
+              <NumberInput
+                label={tDeck("option.intervalSeconds.label")}
+                min={3}
+                max={3600}
+                disabled={!form.values.smart.rotate}
+                {...form.getInputProps("smart.intervalSeconds")}
+              />
+              <Switch
+                label={tDeck("option.pauseOnHover.label")}
+                disabled={!form.values.smart.rotate}
+                {...form.getInputProps("smart.pauseOnHover", { type: "checkbox" })}
+              />
+              <NumberInput
+                label={tDeck("option.resumeAfterSeconds.label")}
+                description={tDeck("option.resumeAfterSeconds.description")}
+                min={0}
+                max={3600}
+                disabled={!form.values.smart.rotate}
+                {...form.getInputProps("smart.resumeAfterSeconds")}
+              />
+              <Select
+                label={tDeck("option.firstCard.label")}
+                allowDeselect={false}
+                data={deckFirstCards.map((value) => ({ value, label: tDeck(`option.firstCard.option.${value}`) }))}
+                {...form.getInputProps("smart.firstCard")}
+              />
+              <Select
+                label={tDeck("option.indicator.label")}
+                allowDeselect={false}
+                data={deckIndicators.map((value) => ({ value, label: tDeck(`option.indicator.option.${value}`) }))}
+                {...form.getInputProps("smart.indicator")}
+              />
+              <Select
+                label={tDeck("option.transition.label")}
+                allowDeselect={false}
+                data={deckTransitions.map((value) => ({ value, label: tDeck(`option.transition.option.${value}`) }))}
+                {...form.getInputProps("smart.transition")}
+              />
+              <Switch
+                label={tDeck("option.showTitle.label")}
+                {...form.getInputProps("smart.showTitle", { type: "checkbox" })}
+              />
+            </Stack>
+          </Fieldset>
         )}
         <TextMultiSelect
           label={tSection("container.option.customCssClasses.label")}

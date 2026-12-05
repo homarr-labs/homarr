@@ -10,6 +10,7 @@ export interface OccupancyPlacement {
 
 export interface SectionOccupancy {
   sectionId: string;
+  cardId?: string;
   columnCount: number;
   rowCount: number;
   maxRowCount: number | null;

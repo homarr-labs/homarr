@@ -10,6 +10,7 @@ import type { GridRowProjection } from "../sections/grid/grid-row-projection";
 
 interface AddInPlaceGridLayerProps {
   sectionId: string;
+  cardId?: string;
   columnCount: number;
   rowCount: number;
   maxRowCount: number | null;
@@ -21,6 +22,7 @@ interface AddInPlaceGridLayerProps {
 
 export const AddInPlaceGridLayer = ({
   sectionId,
+  cardId,
   columnCount,
   rowCount,
   maxRowCount,
@@ -44,12 +46,13 @@ export const AddInPlaceGridLayer = ({
   const occupancy = useMemo<SectionOccupancy>(
     () => ({
       sectionId,
+      cardId,
       columnCount,
       rowCount: renderedRowCount,
       maxRowCount,
       placements: placements.map(({ id, x, y, w, h }) => ({ id, x, y, w, h })),
     }),
-    [columnCount, maxRowCount, placements, renderedRowCount, sectionId],
+    [cardId, columnCount, maxRowCount, placements, renderedRowCount, sectionId],
   );
 
   useEffect(() => registerSection(occupancy), [occupancy]);

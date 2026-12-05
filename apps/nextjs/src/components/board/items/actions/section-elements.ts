@@ -1,6 +1,9 @@
 import type { Board } from "~/app/[locale]/boards/_types";
 
-export const getSectionElements = (board: Board, { sectionId, layoutId }: { sectionId: string; layoutId: string }) => {
+export const getSectionElements = (
+  board: Board,
+  { sectionId, layoutId, itemIds }: { sectionId: string; layoutId: string; itemIds?: readonly string[] },
+) => {
   const containersOfSection = board.sections
     .filter((section) => section.kind === "container")
     // eslint-disable-next-line @typescript-eslint/no-non-null-assertion
@@ -12,7 +15,7 @@ export const getSectionElements = (board: Board, { sectionId, layoutId }: { sect
       // eslint-disable-next-line @typescript-eslint/no-non-null-assertion
       ...layouts.find((layout) => layout.layoutId === layoutId)!,
     }))
-    .filter((item) => item.sectionId === sectionId);
+    .filter((item) => item.sectionId === sectionId && (!itemIds || itemIds.includes(item.id)));
 
   return [...items, ...containersOfSection];
 };

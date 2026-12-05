@@ -18,11 +18,14 @@ import { IconCheck, IconClipboard, IconCopy, IconFolderShare, IconFolderSymlink,
 import { clientApi } from "@homarr/api/client";
 import { useCurrentLayout, useRequiredBoard } from "@homarr/boards/context";
 import { useEditMode } from "@homarr/boards/edit-mode";
+import type { ItemDestination } from "@homarr/boards/deck";
+import { getContainerDeck } from "@homarr/boards/deck";
 import { getBoardTabForSection, useBoardTabs } from "@homarr/boards/tabs";
 import { getBoardLaneColumnCount, getRootSectionLane, getWidgetName } from "@homarr/definitions";
 import { useI18n } from "@homarr/translation/client";
 import { widgetCatalogIcons } from "@homarr/ui/widget-icons";
 
+import { useDeckCardTitle } from "~/components/board/sections/deck/use-deck-card-title";
 import { useRegisteredGridEditors } from "~/components/board/sections/grid/grid-editor-registry";
 import { useBoardTabLabel } from "~/components/board/tabs/use-board-tab-label";
 import { useBoardSelection } from "./board-selection-context";
@@ -47,6 +50,7 @@ export const BoardSelectionToolbar = () => {
   const currentLayoutId = useCurrentLayout();
   const currentLayout = board.layouts.find((layout) => layout.id === currentLayoutId);
   const t = useI18n();
+  const getDeckCardTitle = useDeckCardTitle();
   const tSelection = useI18n("item.selection");
 
   const selectedItems = board.items.filter((item) => selectedItemIds.has(item.id));
@@ -95,7 +99,12 @@ export const BoardSelectionToolbar = () => {
   const mainCanvasSection = activeTab;
   const tabTargets = tabs.length > 1 ? tabs : [];
 
-  const placementOptions = [
+  const placementOptions: {
+    value: string;
+    label: string;
+    maxRowCount: number | null | undefined;
+    destination?: ItemDestination;
+  }[] = [
     ...(mainCanvasSection
       ? [
           {
@@ -122,11 +131,18 @@ export const BoardSelectionToolbar = () => {
       .filter(
         (section) => registeredGridEditors.has(section.id) || getBoardTabForSection(board, currentLayoutId, section.id),
       )
-      .map((section) => ({
-        value: section.id,
-        label: section.options.title.trim() || t("section.container.untitled"),
-        maxRowCount: section.layouts.find((layout) => layout.layoutId === currentLayoutId)?.height,
-      })),
+      .flatMap((section) => {
+        const label = section.options.title.trim() || t("section.container.untitled");
+        const maxRowCount = section.layouts.find((layout) => layout.layoutId === currentLayoutId)?.height;
+        const deck = getContainerDeck(board, section.id);
+        if (!deck) return [{ value: section.id, label, maxRowCount }];
+        return deck.cards.map((card, index) => ({
+          value: `${section.id}:${card.id}`,
+          label: t("section.container.deck.target", { container: label, card: getDeckCardTitle(card, index) }),
+          maxRowCount,
+          destination: { sectionId: section.id, cardId: card.id },
+        }));
+      }),
   ];
 
   return (
@@ -265,7 +281,9 @@ export const BoardSelectionToolbar = () => {
                   <Menu.Item
                     key={opt.value}
                     disabled={opt.maxRowCount === undefined}
-                    onClick={() => moveSelectedItemsToSection(opt.value, opt.maxRowCount)}
+                    onClick={() =>
+                      moveSelectedItemsToSection(opt.destination ?? { sectionId: opt.value }, opt.maxRowCount)
+                    }
                   >
                     {opt.label}
                   </Menu.Item>

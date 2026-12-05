@@ -37,8 +37,11 @@ export const useItemActions = () => {
   const activeTabId = useActiveBoardTabId();
 
   const createItem = useCallback(
-    (input: CreateItemInput) =>
-      updateBoard(createItemCallback({ ...input, targetSectionId: input.targetSectionId ?? activeTabId })),
+    (input: CreateItemInput) => {
+      let destination = input.destination;
+      if (!destination && activeTabId) destination = { sectionId: activeTabId };
+      return updateBoard(createItemCallback({ ...input, destination }));
+    },
     [activeTabId, updateBoard],
   );
 

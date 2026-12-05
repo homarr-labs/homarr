@@ -72,7 +72,7 @@ import { BoardLayoutBoundsError } from "@homarr/validation/board-layout-bounds-e
 import { byIdSchema } from "@homarr/validation/common";
 import { zodUnionFromArray } from "@homarr/validation/enums";
 import type { BoardItemAdvancedOptions } from "@homarr/validation/shared";
-import { sectionSchema, sharedItemSchema } from "@homarr/validation/shared";
+import { containerSectionOptionsSchema, sectionSchema, sharedItemSchema } from "@homarr/validation/shared";
 
 import { createTRPCRouter, permissionRequiredProcedure, protectedProcedure, publicProcedure } from "../trpc";
 import { throwIfActionForbiddenAsync } from "./board/board-access";
@@ -864,14 +864,8 @@ export const boardRouter = createTRPCRouter({
           let options = section.options;
           if (section.kind === "container" && options) {
             const parsed: unknown = superjson.parse(options);
-            if (isRecord(parsed) && isRecord(parsed.autoExpand) && typeof parsed.autoExpand.itemId === "string") {
-              options = superjson.stringify({
-                ...parsed,
-                autoExpand: {
-                  ...parsed.autoExpand,
-                  itemId: itemMap.get(parsed.autoExpand.itemId) ?? null,
-                },
-              });
+            if (isRecord(parsed)) {
+              options = superjson.stringify(remapContainerItemReferences(parsed, itemMap));
             }
           }
           return {
@@ -2525,12 +2519,12 @@ export const boardRouter = createTRPCRouter({
         protect: true,
         summary: "Move or resize one board item",
         description:
-          "Update one item's position and size in one existing layout without replacing the board. Requires modify access. The item stays in its current section; out-of-bounds and overlapping placements are rejected.",
+          "Update one item's position and size in one existing layout without replacing the board. Requires modify access. The item stays in its current section and deck card; out-of-bounds placements and overlap with items of the same card or with containers are rejected.",
       },
       mcp: {
         enabled: true,
         description:
-          "Move or resize one existing board item in one layout. Requires modify access to boardId. Obtain itemId and layoutId from the board, then provide xOffset, yOffset, width, and height in grid cells. The item stays in its current section; the mutation rejects overlap with other items or containers. It never replaces or deletes other board content.",
+          "Move or resize one existing board item in one layout. Requires modify access to boardId. Obtain itemId and layoutId from the board, then provide xOffset, yOffset, width, and height in grid cells. The item stays in its current section. In a deck container (options.smart.enabled) it also stays on its card (options.smart.states[].itemIds) and may overlap items on other cards; otherwise the mutation rejects overlap with other items or containers. It never replaces or deletes other board content.",
       },
     })
     .input(updateBoardItemLayoutSchema)
@@ -2568,8 +2562,9 @@ export const boardRouter = createTRPCRouter({
           throw new TRPCError({ code: "BAD_REQUEST", message: "Item layout exceeds its section bounds" });
         }
 
+        const cardItemIds = getDeckCardItemIds(section, item.id);
         const otherItemPlacements = board.items
-          .filter((candidate) => candidate.id !== item.id)
+          .filter((candidate) => candidate.id !== item.id && (!cardItemIds || cardItemIds.has(candidate.id)))
           .flatMap((candidate) => candidate.layouts)
           .filter((candidate) => candidate.layoutId === layout.id && candidate.sectionId === section.id);
         const childSectionPlacements = board.sections
@@ -3193,4 +3188,37 @@ const parseSection = (section: unknown) => {
     throw new Error(result.error.message);
   }
   return result.data;
+};
+
+const remapContainerItemReferences = (options: Record<string, unknown>, itemMap: ReadonlyMap<string, string>) => {
+  const remapped = { ...options };
+  if (isRecord(options.autoExpand) && typeof options.autoExpand.itemId === "string") {
+    remapped.autoExpand = { ...options.autoExpand, itemId: itemMap.get(options.autoExpand.itemId) ?? null };
+  }
+  if (isRecord(options.smart) && Array.isArray(options.smart.states)) {
+    remapped.smart = {
+      ...options.smart,
+      states: options.smart.states.map((card: unknown) => {
+        if (!isRecord(card) || !Array.isArray(card.itemIds)) return card;
+        return {
+          ...card,
+          itemIds: card.itemIds.flatMap((itemId: unknown) => {
+            const mapped = typeof itemId === "string" ? itemMap.get(itemId) : undefined;
+            return mapped ? [mapped] : [];
+          }),
+        };
+      }),
+    };
+  }
+  return remapped;
+};
+
+const getDeckCardItemIds = (section: { kind: string; options: string | null }, itemId: string) => {
+  if (section.kind !== "container" || !section.options) return null;
+  const parsed = containerSectionOptionsSchema.safeParse(superjson.parse(section.options));
+  const deck = parsed.success ? parsed.data.smart : undefined;
+  if (!deck?.enabled) return null;
+  const card = deck.states.find(({ itemIds }) => itemIds.includes(itemId)) ?? deck.states[0];
+  if (!card) return null;
+  return new Set(card.itemIds);
 };

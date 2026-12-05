@@ -2,6 +2,7 @@ import { z } from "zod/v4";
 
 import { integrationKinds, widgetKinds } from "@homarr/definitions";
 
+import { containerDeckOptionsSchema } from "./container-deck";
 import { zodEnumFromArray } from "./enums";
 
 export const integrationSchema = z.object({
@@ -95,6 +96,7 @@ export const containerSectionOptionsSchema = z
     collapsible: z.boolean().default(containerSectionOptionsDefaults.collapsible),
     showOpenAll: z.boolean().default(containerSectionOptionsDefaults.showOpenAll),
     scrollable: z.boolean().default(containerSectionOptionsDefaults.scrollable),
+    smart: containerDeckOptionsSchema.optional(),
     autoExpand: containerAutoExpandOptionsSchema,
   })
   .default(containerSectionOptionsDefaults);

@@ -134,7 +134,7 @@ export const InPlaceEditorHost = () => {
           kind,
           options: draft.options,
           integrationIds: draft.integrationIds,
-          targetSectionId: current.sectionId,
+          destination: { sectionId: current.sectionId, cardId: current.cardId },
           advancedOptions: draft.advancedOptions,
           size,
           position: { layoutId, x: current.area.x, y: current.area.y },

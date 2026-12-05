@@ -1,5 +1,6 @@
 import { useSyncExternalStore } from "react";
 
+import type { ItemDestination } from "@homarr/boards/deck";
 import type { WidgetKind } from "@homarr/definitions";
 import type { WidgetEditModalState } from "@homarr/widgets/modals";
 
@@ -84,10 +85,10 @@ const computeDirty = (session: AddInPlaceSession) => {
 };
 
 export const addInPlaceActions = {
-  startCreate(sectionId: string, area: AreaRect) {
+  startCreate(destination: ItemDestination, area: AreaRect) {
     setState({
       step: "pick",
-      session: { mode: "create", sectionId, area, baseArea: area, dirty: false },
+      session: { mode: "create", ...destination, area, baseArea: area, dirty: false },
     });
   },
   startEdit(input: {

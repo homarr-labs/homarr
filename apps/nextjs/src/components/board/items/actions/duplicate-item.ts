@@ -1,4 +1,5 @@
 import { createId } from "@homarr/common";
+import { getContainerDeck, updateContainerDeck } from "@homarr/boards/deck";
 import { getBoardTabs } from "@homarr/boards/tabs";
 import { getRootSectionLane } from "@homarr/definitions";
 
@@ -19,33 +20,36 @@ export const duplicateItemCallback =
     if (!itemToDuplicate) return previous;
 
     const clonedItem = structuredClone(itemToDuplicate);
-    const clonedLayouts = clonedItem.layouts.map((layout) => ({
-      ...layout,
-      ...getNextPosition(previous, layout, fallbackSectionId),
-    }));
+    const id = createId();
+    const cardBySection = new Map<string, string>();
+    const clonedLayouts = clonedItem.layouts.map((layout) => {
+      const { cardId, ...position } = getNextPosition(previous, layout, fallbackSectionId, itemId);
+      if (cardId) cardBySection.set(position.sectionId, cardId);
+      return { ...layout, ...position };
+    });
 
-    return {
-      ...previous,
-      items: previous.items.concat({
-        ...clonedItem,
-        id: createId(),
-        layouts: clonedLayouts,
-      }),
-    };
+    let next: Board = { ...previous, items: previous.items.concat({ ...clonedItem, id, layouts: clonedLayouts }) };
+    for (const [sectionId, cardId] of cardBySection) {
+      next = updateContainerDeck(next, sectionId, { type: "assign", cardId, itemIds: [id] });
+    }
+    return next;
   };
 
 const getNextPosition = (
   board: Board,
   layout: ItemLayout,
   fallbackSectionId: string | undefined,
-): { xOffset: number; yOffset: number; sectionId: string } => {
+  itemId: string,
+): { xOffset: number; yOffset: number; sectionId: string; cardId?: string } => {
   const currentSection = board.sections.find((section) => section.id === layout.sectionId);
   if (currentSection) {
-    const emptySectionPosition = getEmptySectionPosition(board, layout, currentSection);
+    const card = getContainerDeck(board, currentSection.id)?.cards.find(({ itemIds }) => itemIds.includes(itemId));
+    const emptySectionPosition = getEmptySectionPosition(board, layout, currentSection, card?.itemIds);
     if (emptySectionPosition) {
       return {
         ...emptySectionPosition,
         sectionId: currentSection.id,
+        cardId: card?.id,
       };
     }
   }
@@ -73,11 +77,16 @@ const getEmptySectionPosition = (
   board: Board,
   layout: ItemLayout,
   section: Section,
+  cardItemIds?: readonly string[],
 ): { xOffset: number; yOffset: number } | undefined => {
   const boardLayout = board.layouts.find((candidate) => candidate.id === layout.layoutId);
   if (!boardLayout) return;
 
-  const sectionElements = getSectionElements(board, { sectionId: section.id, layoutId: layout.layoutId });
+  const sectionElements = getSectionElements(board, {
+    sectionId: section.id,
+    layoutId: layout.layoutId,
+    itemIds: cardItemIds,
+  });
   if (section.kind === "empty") {
     const columnCount = getBoardLaneColumnCount(boardLayout, getRootSectionLane(section.xOffset));
 

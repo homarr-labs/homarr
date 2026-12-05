@@ -1,4 +1,6 @@
 import { getBoardLayouts } from "@homarr/boards/context";
+import type { ItemDestination } from "@homarr/boards/deck";
+import { resolveDeckPlacement, updateContainerDeck } from "@homarr/boards/deck";
 import { getBoardTabs } from "@homarr/boards/tabs";
 import { createId } from "@homarr/common";
 import type { Modify } from "@homarr/common/types";
@@ -17,37 +19,36 @@ export interface CreateItemInput {
   kind: WidgetKind;
   options?: Record<string, unknown>;
   integrationIds?: string[];
-  targetSectionId?: string;
+  destination?: ItemDestination;
   advancedOptions?: BoardItemAdvancedOptions;
   size?: { width: number; height: number };
   position?: { layoutId: string; x: number; y: number };
 }
 
 export const createItemCallback =
-  ({
-    id,
-    kind,
-    options = {},
-    integrationIds = [],
-    targetSectionId,
-    advancedOptions,
-    size,
-    position,
-  }: CreateItemInput) =>
+  ({ id, kind, options = {}, integrationIds = [], destination, advancedOptions, size, position }: CreateItemInput) =>
   (previous: Board): Board => {
     const firstCanvasSection = getBoardTabs(previous).at(0);
-    const requestedSection = targetSectionId
+    const requestedSection = destination
       ? previous.sections.find(
           (section): section is EmptySection | ContainerSection =>
-            section.id === targetSectionId && (section.kind === "empty" || section.kind === "container"),
+            section.id === destination.sectionId && (section.kind === "empty" || section.kind === "container"),
         )
       : undefined;
     let targetSection = requestedSection ?? firstCanvasSection;
 
     if (!targetSection) return previous;
+    const placement = resolveDeckPlacement(previous, { ...destination, sectionId: targetSection.id });
+    if (placement.status === "rejected") return previous;
+    const cardItemIds = placement.status === "card" ? placement.itemIds : undefined;
 
-    let itemLayouts = createItemLayouts(previous, targetSection, kind, size, position);
-    if (itemLayouts.length === 0 && firstCanvasSection && targetSection.id !== firstCanvasSection.id) {
+    let itemLayouts = createItemLayouts(previous, targetSection, kind, size, position, cardItemIds);
+    if (
+      itemLayouts.length === 0 &&
+      placement.status === "section" &&
+      firstCanvasSection &&
+      targetSection.id !== firstCanvasSection.id
+    ) {
       targetSection = firstCanvasSection;
       itemLayouts = createItemLayouts(previous, targetSection, kind, size, position);
     }
@@ -66,10 +67,14 @@ export const createItemCallback =
       }
     >;
 
-    return {
-      ...previous,
-      items: previous.items.concat(widget),
-    };
+    const next = { ...previous, items: previous.items.concat(widget) };
+    if (placement.status !== "card") return next;
+    const assigned = updateContainerDeck(next, targetSection.id, {
+      type: "assign",
+      cardId: placement.cardId,
+      itemIds: [widget.id],
+    });
+    return assigned === next ? previous : assigned;
   };
 
 /**
@@ -95,13 +100,14 @@ const createItemLayouts = (
   kind: WidgetKind,
   requestedSize?: { width: number; height: number },
   position?: { layoutId: string; x: number; y: number },
+  cardItemIds?: readonly string[],
 ): ItemLayout[] => {
   const layouts = getBoardLayouts(board);
   const itemSize = requestedSize ?? getWidgetItemSize(kind);
 
   return layouts.flatMap((layoutId) => {
     const boardLayout = board.layouts.find((layout) => layout.id === layoutId);
-    const elements = getSectionElements(board, { sectionId: currentSection.id, layoutId });
+    const elements = getSectionElements(board, { sectionId: currentSection.id, layoutId, itemIds: cardItemIds });
     const containerLayout =
       currentSection.kind === "container"
         ? currentSection.layouts.find((layout) => layout.layoutId === layoutId)

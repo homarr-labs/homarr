@@ -17,6 +17,7 @@ import combineClasses from "clsx";
 
 import { useCurrentLayout, useRequiredBoard } from "@homarr/boards/context";
 import { useEditMode } from "@homarr/boards/edit-mode";
+import type { DeckCard } from "@homarr/boards/deck";
 import { getContainerMinimumSizes } from "@homarr/boards/layout-data";
 
 import type { ContainerSectionItem, Section } from "~/app/[locale]/boards/_types";
@@ -64,6 +65,7 @@ interface SectionGridProps {
   requestedRowCount?: number;
   viewportRowCountOverride?: number;
   fittedViewportRowCount?: number;
+  deckCard?: DeckCard;
   containerInlineInsetCount?: number;
   containerBlockInsetCount?: number;
   label: string;
@@ -77,6 +79,7 @@ export const SectionGrid = ({
   requestedRowCount = 0,
   viewportRowCountOverride,
   fittedViewportRowCount,
+  deckCard,
   containerInlineInsetCount = 2,
   containerBlockInsetCount = 2,
   label,
@@ -94,7 +97,11 @@ export const SectionGrid = ({
   const [entryElementStore] = useState(createGridEntryElementStore);
   const board = useRequiredBoard();
   const currentLayoutId = useCurrentLayout();
-  const { items, innerSections } = useSectionItems(section.id);
+  const { items: sectionItems, innerSections } = useSectionItems(section.id);
+  const items = useMemo(() => {
+    if (!deckCard) return sectionItems;
+    return sectionItems.filter((item) => deckCard.itemIds.includes(item.id));
+  }, [deckCard, sectionItems]);
   const autoExpandTargetSectionIds = useAutoExpandTargetSectionIds();
   const hasLabeledCollapsibleChildren = innerSections.some((child) =>
     rendersContainerHeader(child, autoExpandTargetSectionIds),
@@ -379,6 +386,7 @@ export const SectionGrid = ({
       host,
       disabled: isInteractionDisabled,
       sectionId: section.id,
+      cardId: deckCard?.id,
       section,
       items: displayedItems,
       innerSections: displayedInnerSections,
@@ -396,6 +404,7 @@ export const SectionGrid = ({
   }, [
     canvasScale,
     columnCount,
+    deckCard?.id,
     displayPlacements,
     displayHeights,
     collapsedPlacements,

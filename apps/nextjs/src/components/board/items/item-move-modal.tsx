@@ -3,6 +3,7 @@ import { Grid, Input, NumberInput, Select, Stack } from "@mantine/core";
 import { z } from "zod/v4";
 
 import { useCurrentLayout, useRequiredBoard } from "@homarr/boards/context";
+import { getContainerDeck } from "@homarr/boards/deck";
 import { getBoardTabForSection } from "@homarr/boards/tabs";
 import { getBoardTabSections, getRootSectionLane } from "@homarr/definitions";
 import { useZodForm } from "@homarr/form";
@@ -39,6 +40,8 @@ interface InnerProps extends OpenItemMoveModalInput {
 
 interface MoveTarget {
   id: string;
+  sectionId: string;
+  cardId?: string;
   label: string;
   columnCount: number;
   maxRowCount: number | null;
@@ -50,6 +53,7 @@ interface MoveTargetLabels {
   leftRail: string;
   rightRail: string;
   numbered: (name: string, index: number) => string;
+  deckCard: (container: string, cardIndex: number, cardTitle: string) => string;
   located: (name: string, location: string, index: number) => string;
 }
 
@@ -62,6 +66,7 @@ export const ItemMoveModal = createModal<InnerProps>(({ actions, innerProps }) =
   const tLandmark = useI18n("board.landmark");
   const tContainer = useI18n("section.container");
   const tMoveResize = useI18n("item.moveResize");
+  const tDeck = useI18n("section.container.deck");
   const { board, commitSectionGrids, currentLayoutId, entry, registeredGridEditors, sourceSectionId } = innerProps;
   const minimumSize = useMemo(
     () => getEntryMinimumSize(board, currentLayoutId, entry),
@@ -77,6 +82,8 @@ export const ItemMoveModal = createModal<InnerProps>(({ actions, innerProps }) =
       leftRail: tLandmark("leftRail"),
       rightRail: tLandmark("rightRail"),
       numbered: (name, index) => tMoveResize("target.numbered", { name, index: String(index) }),
+      deckCard: (container, cardIndex, cardTitle) =>
+        tDeck("target", { container, card: cardTitle || tDeck("cardTitle", { index: String(cardIndex + 1) }) }),
       located: (name, location, index) =>
         tMoveResize("target.located", {
           name,
@@ -87,7 +94,11 @@ export const ItemMoveModal = createModal<InnerProps>(({ actions, innerProps }) =
     registeredGridEditors,
   );
   const targetById = useMemo(() => new Map(targets.map((target) => [target.id, target])), [targets]);
-  const initialTarget = targetById.get(sourceSectionId) ?? targets[0];
+  const sourceCardId = getContainerDeck(board, sourceSectionId)?.cards.find(({ itemIds }) =>
+    itemIds.includes(entry.id),
+  )?.id;
+  const initialTarget =
+    targets.find((target) => target.sectionId === sourceSectionId && target.cardId === sourceCardId) ?? targets[0];
 
   if (!initialTarget) {
     throw new Error("No valid dashboard section is available for this item");
@@ -128,12 +139,16 @@ export const ItemMoveModal = createModal<InnerProps>(({ actions, innerProps }) =
         w: width,
         h: height,
       };
-      const targetPlacements = (
-        registeredGridEditors.get(target.id)?.transactionPlacements ??
-        getSectionGridPlacements(board, currentLayoutId, target.id)
+      const targetPlacements = getMovePlacements(
+        board,
+        currentLayoutId,
+        registeredGridEditors,
+        target.sectionId,
+        target.cardId,
       ).filter((placement) => placement.id !== entry.id);
+      const isSameGrid = target.sectionId === sourceSectionId && target.cardId === sourceCardId;
       const isResizeOnly =
-        target.id === sourceSectionId &&
+        isSameGrid &&
         values.xOffset === entry.xOffset &&
         values.yOffset === entry.yOffset &&
         (values.width !== entry.width || values.height !== entry.height);
@@ -163,27 +178,36 @@ export const ItemMoveModal = createModal<InnerProps>(({ actions, innerProps }) =
         return;
       }
 
-      const snapshots =
-        sourceSectionId === target.id
-          ? [{ layoutId: currentLayoutId, sectionId: target.id, placements: resolvedTarget }]
-          : [
-              {
-                layoutId: currentLayoutId,
-                sectionId: sourceSectionId,
-                placements: (
-                  registeredGridEditors.get(sourceSectionId)?.transactionPlacements ??
-                  getSectionGridPlacements(board, currentLayoutId, sourceSectionId)
-                ).filter((placement) => placement.id !== entry.id),
-              },
-              { layoutId: currentLayoutId, sectionId: target.id, placements: resolvedTarget },
-            ];
+      const targetSnapshot = {
+        layoutId: currentLayoutId,
+        sectionId: target.sectionId,
+        cardId: target.cardId,
+        placements: resolvedTarget,
+      };
+      const snapshots = isSameGrid
+        ? [targetSnapshot]
+        : [
+            {
+              layoutId: currentLayoutId,
+              sectionId: sourceSectionId,
+              cardId: sourceCardId,
+              placements: getMovePlacements(
+                board,
+                currentLayoutId,
+                registeredGridEditors,
+                sourceSectionId,
+                sourceCardId,
+              ).filter((placement) => placement.id !== entry.id),
+            },
+            targetSnapshot,
+          ];
 
       const crossTabSnapshots = getCrossTabMoveSnapshots({
         board,
         currentLayoutId,
         entry,
         sourceSectionId,
-        targetSectionId: target.id,
+        targetSectionId: target.sectionId,
       });
       if (!crossTabSnapshots) {
         form.setFieldError("sectionId", tMoveResize("keyboard.boundary"));
@@ -192,7 +216,7 @@ export const ItemMoveModal = createModal<InnerProps>(({ actions, innerProps }) =
 
       commitSectionGrids([...snapshots, ...crossTabSnapshots]);
       actions.closeModal();
-      focusMovedEntry(entry.id, target.id);
+      focusMovedEntry(entry.id, target.sectionId);
     },
     [
       actions,
@@ -203,6 +227,7 @@ export const ItemMoveModal = createModal<InnerProps>(({ actions, innerProps }) =
       form,
       minimumSize,
       registeredGridEditors,
+      sourceCardId,
       sourceSectionId,
       targetById,
       tMoveResize,
@@ -325,6 +350,7 @@ export const getMoveTargets = (
         ? [
             {
               id: section.id,
+              sectionId: section.id,
               name: lane === "left" ? labels.leftRail : lane === "right" ? labels.rightRail : labels.canvas,
               columnCount,
               maxRowCount: registeredEditor?.placementMaxRowCount ?? getSectionMaxRowCount(board, layoutId, section.id),
@@ -344,20 +370,41 @@ export const getMoveTargets = (
       return [];
     }
 
-    return [
-      {
-        id: section.id,
-        name: section.options.title || labels.container,
+    const name = section.options.title || labels.container;
+    const deck = getContainerDeck(board, section.id);
+    if (deck) {
+      return deck.cards.map((card, cardIndex) => ({
+        id: `${section.id}:${card.id}`,
+        sectionId: section.id,
+        cardId: card.id,
+        name: labels.deckCard(name, cardIndex, card.title),
         columnCount: layout.width,
         maxRowCount,
-      },
-    ];
+      }));
+    }
+
+    return [{ id: section.id, sectionId: section.id, name, columnCount: layout.width, maxRowCount }];
   });
 
   return candidates.map(({ name, location, ...target }, index) => ({
     ...target,
     label: location ? labels.located(name, location, index + 1) : labels.numbered(name, index + 1),
   }));
+};
+
+const getMovePlacements = (
+  board: Board,
+  layoutId: string,
+  registeredGridEditors: ReadonlyMap<string, RegisteredGridEditor>,
+  sectionId: string,
+  cardId: string | undefined,
+): SectionGridPlacement[] => {
+  const registered = registeredGridEditors.get(sectionId);
+  if (registered && registered.cardId === cardId) return [...registered.transactionPlacements];
+  const placements = getSectionGridPlacements(board, layoutId, sectionId);
+  const card = getContainerDeck(board, sectionId)?.cards.find(({ id }) => id === cardId);
+  if (!card) return placements;
+  return placements.filter((placement) => placement.type === "section" || card.itemIds.includes(placement.id));
 };
 
 const getSectionColumnCount = (board: Board, layoutId: string, sectionId: string) => {
