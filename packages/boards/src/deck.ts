@@ -3,6 +3,7 @@ import {
   containerDeckOptionsSchema,
   deckCardItemLimit,
   deckCardLimit,
+  keepStoredCardFlags,
   pruneDeckCards,
   resolveDeckCards,
 } from "@homarr/validation/container-deck";
@@ -286,7 +287,10 @@ export const updateContainerDeck = (board: Board, sectionId: string, change: Dec
   const parsed = containerDeckOptionsSchema.safeParse({
     ...section.options.smart,
     enabled: cards.length > 0,
-    states: cards.map(({ id, title, itemIds }) => ({ id, title, itemIds: itemIds.slice(0, deckCardItemLimit) })),
+    states: keepStoredCardFlags(
+      cards.map(({ id, title, itemIds }) => ({ id, title, itemIds: itemIds.slice(0, deckCardItemLimit) })),
+      section.options.smart?.states ?? [],
+    ),
   });
   if (!parsed.success) return board;
   return withDeckOptions(board, sectionId, parsed.data);

@@ -142,10 +142,24 @@ export const createDeckLayerResolver = (
   return (element: DeckLayerElement) => layers.get(getDeckLayerKey(element)) ?? null;
 };
 
+export const keepStoredCardFlags = <TCard extends { id: string }>(
+  cards: readonly TCard[],
+  stored: readonly DeckCardOptions[],
+) => {
+  const enabledById = new Map(
+    stored.flatMap(({ id, enabled }) => (enabled === undefined ? [] : [[id, enabled] as const])),
+  );
+  return cards.map((card) => {
+    const enabled = enabledById.get(card.id);
+    if (enabled === undefined) return card;
+    return { ...card, enabled };
+  });
+};
+
 export const canonicalizeDeckCards = (cards: readonly DeckCardOptions[], memberIds: readonly string[]) => {
   const resolved = resolveDeckCards(cards, memberIds);
   if (resolved.some(({ itemIds }) => itemIds.length > deckCardItemLimit)) return null;
-  return resolved;
+  return keepStoredCardFlags(resolved, cards);
 };
 
 export const pruneDeckCards = (cards: readonly DeckCardOptions[], memberIds: readonly string[]) => {
