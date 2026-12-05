@@ -94,6 +94,7 @@ export const EmptyCellLayer = ({ occupancy, onRowCountChange, rowProjection }: E
     () => () => {
       cleanupRef.current?.();
       dragRef.current = null;
+      setDrag(null);
       onRowCountChange(0);
     },
     [cardId, columnCount, layoutId, maxRowCount, onRowCountChange, sectionId],
