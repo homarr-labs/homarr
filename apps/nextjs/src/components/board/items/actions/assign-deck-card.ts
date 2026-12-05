@@ -1,4 +1,5 @@
 import { getContainerDeck, updateContainerDeck } from "@homarr/boards/deck";
+import { boardGridCoordinateLimit } from "@homarr/validation/shared";
 
 import type { Board, ContainerSection } from "~/app/[locale]/boards/_types";
 import { getFirstEmptyPosition } from "./empty-position";
@@ -23,7 +24,7 @@ const overlaps = (a: Rect, b: Rect) =>
   a.yOffset + a.height > b.yOffset;
 
 export const getDeckRowLimit = (container: ContainerSection, containerLayout: { height: number }) => {
-  if (container.options.scrollable) return Number.POSITIVE_INFINITY;
+  if (container.options.scrollable) return boardGridCoordinateLimit;
   return containerLayout.height;
 };
 

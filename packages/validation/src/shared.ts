@@ -22,8 +22,10 @@ export const itemAdvancedOptionsSchema = z.object({
 
 export type BoardItemAdvancedOptions = z.infer<typeof itemAdvancedOptionsSchema>;
 
-const gridOffsetSchema = z.number().int().min(0).max(32767);
-const gridSizeSchema = z.number().int().min(1).max(32767);
+export const boardGridCoordinateLimit = 32767;
+
+const gridOffsetSchema = z.number().int().min(0).max(boardGridCoordinateLimit);
+const gridSizeSchema = z.number().int().min(1).max(boardGridCoordinateLimit);
 
 export const sharedItemSchema = z.object({
   id: z.string(),
