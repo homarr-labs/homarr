@@ -548,7 +548,7 @@ const decimalsOf = (value: number) => {
   return Math.max(0, (mantissa.split(".")[1] ?? "").length - Number(exponent));
 };
 
-const reportedNumberDigits = (value: number) => Math.min(100, decimalsOf(Number(value.toPrecision(15))));
+const reportedNumberDigits = (value: number) => Math.min(100, decimalsOf(Number(value.toPrecision(12))));
 
 /** The next value one step up or down, or null when the entity is at its limit or has no number to step from. */
 export const stepNumber = (entity: HaEntity, direction: 1 | -1): number | null => {
