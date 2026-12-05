@@ -1,4 +1,4 @@
-export type DockerColumn = "name" | "state" | "host" | "cpuUsage" | "memoryUsage" | "actions";
+export type DockerColumn = "name" | "state" | "health" | "host" | "cpuUsage" | "memoryUsage" | "actions";
 
 export const getDockerColumnVisibility = (
   configuredColumns: readonly DockerColumn[],
@@ -10,6 +10,7 @@ export const getDockerColumnVisibility = (
   return {
     name: isVisible("name"),
     state: isVisible("state"),
+    health: isVisible("health"),
     host: isVisible("host"),
     cpuUsage: isVisible("cpuUsage"),
     memoryUsage: isVisible("memoryUsage"),
