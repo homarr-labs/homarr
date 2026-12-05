@@ -66,23 +66,10 @@ export const createItemCallback =
       itemLayouts = createItemLayouts(previous, targetSection, kind, size, position);
     }
     if (itemLayouts.length === 0) return previous;
-    const widget = {
-      id: id ?? createId(),
-      kind,
-      options,
-      layouts: itemLayouts,
-      integrationIds,
-      advancedOptions: advancedOptions ?? { title: null, customCssClasses: [], borderColor: "" },
-    } satisfies Modify<
-      Item,
-      {
-        kind: WidgetKind;
-      }
-    >;
 
     return {
       ...previous,
-      items: previous.items.concat(widget),
+      items: previous.items.concat(createWidget({ id, kind, options, integrationIds, advancedOptions }, itemLayouts)),
     };
   };
 
