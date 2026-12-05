@@ -1,11 +1,11 @@
 "use client";
 
 import type { PropsWithChildren, ReactNode } from "react";
-import { useEffect, useEffectEvent, useState } from "react";
+import { useEffect, useEffectEvent, useMemo, useState } from "react";
 import { usePathname, useRouter } from "next/navigation";
 import { Center, Image, Tour, useMatches } from "@mantine/core";
 import type { FloatingPosition, MantineBreakpoint } from "@mantine/core";
-import { useHotkeys } from "@mantine/hooks";
+import { useHotkeys, useWindowEvent } from "@mantine/hooks";
 
 import { useSettings } from "@homarr/settings";
 import { useCurrentLocale, useI18n } from "@homarr/translation/client";
@@ -28,9 +28,13 @@ interface TourShellProps extends PropsWithChildren {
 
 const targetTimeoutMs = 5000;
 const navigationTimeoutMs = 15000;
-const targetSelector = (id: string) => `[data-tour-target="${id}"]`;
 
-const waitForTourTarget = (selector: string, onSettled: () => void) => {
+const findVisibleTarget = (id: string) =>
+  [...document.querySelectorAll<HTMLElement>(`[data-tour-target="${id}"]`)].find(
+    (element) => element.getClientRects().length > 0,
+  ) ?? null;
+
+const waitForTourTarget = (id: string, onSettled: (target: HTMLElement | null) => void) => {
   let stopped = false;
   const stop = () => {
     stopped = true;
@@ -40,14 +44,20 @@ const waitForTourTarget = (selector: string, onSettled: () => void) => {
   const settle = () => {
     if (stopped) return;
     stop();
-    onSettled();
+    onSettled(findVisibleTarget(id));
   };
-  const observer = new MutationObserver(() => {
-    if (document.querySelector(selector)) settle();
-  });
+  const settleWhenVisible = () => {
+    if (findVisibleTarget(id)) settle();
+  };
+  const observer = new MutationObserver(settleWhenVisible);
   const timeout = setTimeout(settle, targetTimeoutMs);
-  observer.observe(document.body, { childList: true, subtree: true });
-  if (document.querySelector(selector)) settle();
+  observer.observe(document.body, {
+    childList: true,
+    subtree: true,
+    attributes: true,
+    attributeFilter: ["data-tour-target"],
+  });
+  settleWhenVisible();
   return stop;
 };
 
@@ -68,19 +78,25 @@ export const TourShell = ({ steps, started, onEnd, stepRoutes, position, childre
 
   const [step, setStep] = useState(0);
   const [pendingStep, setPendingStep] = useState<{ index: number; route: string } | null>(null);
+  const [activeTarget, setActiveTarget] = useState<HTMLElement | null>(null);
+  const activeTargetRef = useMemo(() => ({ current: activeTarget }), [activeTarget]);
 
   const goToStep = (index: number) => {
     const nextStep = steps[index];
     if (!nextStep) return;
 
-    const route = stepRoutes?.[nextStep.id];
-    if (!route || route === currentRoute) {
-      setPendingStep(null);
-      setStep(index);
-      return;
+    const route = stepRoutes?.[nextStep.id] ?? currentRoute;
+    if (route === currentRoute) {
+      const target = findVisibleTarget(nextStep.id);
+      if (target) {
+        setActiveTarget(target);
+        setStep(index);
+        setPendingStep(null);
+        return;
+      }
+    } else {
+      router.push(route);
     }
-
-    router.push(route);
     setPendingStep({ index, route });
   };
 
@@ -94,11 +110,28 @@ export const TourShell = ({ steps, started, onEnd, stepRoutes, position, childre
       return () => clearTimeout(timeout);
     }
 
-    return waitForTourTarget(targetSelector(nextStep.id), () => {
+    return waitForTourTarget(nextStep.id, (target) => {
+      setActiveTarget(target);
       setStep(pendingStep.index);
       setPendingStep(null);
     });
   }, [currentRoute, pendingStep, started, steps]);
+
+  const followRouteChange = useEffectEvent(() => {
+    if (!started || pendingStep || !stepRoutes) return;
+    const currentStep = steps[step];
+    if (!currentStep || stepRoutes[currentStep.id] === currentRoute) return;
+    const routeStepIndex = steps.findIndex((tourStep) => stepRoutes[tourStep.id] === currentRoute);
+    if (routeStepIndex !== -1) goToStep(routeStepIndex);
+  });
+
+  useEffect(() => followRouteChange(), [currentRoute]);
+
+  useWindowEvent("resize", () => {
+    const currentStep = steps[step];
+    if (!currentStep || !activeTarget || activeTarget.getClientRects().length > 0) return;
+    setActiveTarget(findVisibleTarget(currentStep.id));
+  });
 
   const handleEnd = () => {
     setPendingStep(null);
@@ -144,7 +177,7 @@ export const TourShell = ({ steps, started, onEnd, stepRoutes, position, childre
         {steps.map((tourStep, index) => (
           <Tour.Step
             key={tourStep.id}
-            target={targetSelector(tourStep.id)}
+            target={index === step ? activeTargetRef : undefined}
             title={tourStep.title}
             position={tourStep.position ?? defaultPosition}
           >
