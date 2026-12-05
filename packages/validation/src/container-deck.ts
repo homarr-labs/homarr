@@ -165,6 +165,7 @@ export const getDeckMembershipSignature = (
     if (cardId === null) return [];
     return [JSON.stringify([element.sectionId, element.type, element.id, cardId])];
   });
+  if (entries.length === 0) return null;
   return JSON.stringify(entries.toSorted());
 };
 
