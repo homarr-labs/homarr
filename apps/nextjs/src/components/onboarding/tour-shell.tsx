@@ -5,7 +5,7 @@ import { useEffect, useEffectEvent, useMemo, useState } from "react";
 import { usePathname, useRouter } from "next/navigation";
 import { Center, Image, Tour, useMatches } from "@mantine/core";
 import type { FloatingPosition, MantineBreakpoint } from "@mantine/core";
-import { useHotkeys, useWindowEvent } from "@mantine/hooks";
+import { useHotkeys, useIsomorphicEffect } from "@mantine/hooks";
 
 import { useSettings } from "@homarr/settings";
 import { useCurrentLocale, useI18n } from "@homarr/translation/client";
@@ -61,6 +61,36 @@ const waitForTourTarget = (id: string, onSettled: (target: HTMLElement | null) =
   return stop;
 };
 
+const isVisibleTarget = (element: HTMLElement | null, id: string): element is HTMLElement =>
+  element !== null && element.isConnected && element.dataset.tourTarget === id && element.getClientRects().length > 0;
+
+const useVisibleTourTarget = (id: string | undefined, enabled: boolean) => {
+  const [target, setTarget] = useState<HTMLElement | null>(null);
+
+  useIsomorphicEffect(() => {
+    if (!enabled || !id) {
+      setTarget(null);
+      return;
+    }
+    const refresh = () => setTarget((current) => (isVisibleTarget(current, id) ? current : findVisibleTarget(id)));
+    refresh();
+    const observer = new MutationObserver(refresh);
+    observer.observe(document.body, {
+      childList: true,
+      subtree: true,
+      attributes: true,
+      attributeFilter: ["data-tour-target"],
+    });
+    window.addEventListener("resize", refresh);
+    return () => {
+      observer.disconnect();
+      window.removeEventListener("resize", refresh);
+    };
+  }, [enabled, id]);
+
+  return useMemo(() => ({ current: target }), [target]);
+};
+
 export const TourShell = ({ steps, started, onEnd, stepRoutes, position, children }: TourShellProps) => {
   const tCommon = useI18n("common.action");
   const tTour = useI18n("onboardingTour");
@@ -78,8 +108,6 @@ export const TourShell = ({ steps, started, onEnd, stepRoutes, position, childre
 
   const [step, setStep] = useState(0);
   const [pendingStep, setPendingStep] = useState<{ index: number; route: string } | null>(null);
-  const [activeTarget, setActiveTarget] = useState<HTMLElement | null>(null);
-  const activeTargetRef = useMemo(() => ({ current: activeTarget }), [activeTarget]);
 
   const goToStep = (index: number) => {
     const nextStep = steps[index];
@@ -87,9 +115,7 @@ export const TourShell = ({ steps, started, onEnd, stepRoutes, position, childre
 
     const route = stepRoutes?.[nextStep.id] ?? currentRoute;
     if (route === currentRoute) {
-      const target = findVisibleTarget(nextStep.id);
-      if (target) {
-        setActiveTarget(target);
+      if (findVisibleTarget(nextStep.id)) {
         setStep(index);
         setPendingStep(null);
         return;
@@ -110,8 +136,7 @@ export const TourShell = ({ steps, started, onEnd, stepRoutes, position, childre
       return () => clearTimeout(timeout);
     }
 
-    return waitForTourTarget(nextStep.id, (target) => {
-      setActiveTarget(target);
+    return waitForTourTarget(nextStep.id, () => {
       setStep(pendingStep.index);
       setPendingStep(null);
     });
@@ -125,13 +150,7 @@ export const TourShell = ({ steps, started, onEnd, stepRoutes, position, childre
     if (routeStepIndex !== -1) goToStep(routeStepIndex);
   });
 
-  useEffect(() => followRouteChange(), [currentRoute]);
-
-  useWindowEvent("resize", () => {
-    const currentStep = steps[step];
-    if (!currentStep || !activeTarget || activeTarget.getClientRects().length > 0) return;
-    setActiveTarget(findVisibleTarget(currentStep.id));
-  });
+  useEffect(() => followRouteChange(), [currentRoute, pendingStep]);
 
   const handleEnd = () => {
     setPendingStep(null);
@@ -150,6 +169,7 @@ export const TourShell = ({ steps, started, onEnd, stepRoutes, position, childre
   }, [started]);
 
   const active = started && pendingStep === null;
+  const activeTarget = useVisibleTourTarget(steps[step]?.id, active);
   useHotkeys(active ? [["Enter", goForward]] : [], ["INPUT", "TEXTAREA", "SELECT", "BUTTON", "A"]);
 
   return (
@@ -177,7 +197,7 @@ export const TourShell = ({ steps, started, onEnd, stepRoutes, position, childre
         {steps.map((tourStep, index) => (
           <Tour.Step
             key={tourStep.id}
-            target={index === step ? activeTargetRef : undefined}
+            target={index === step ? activeTarget : undefined}
             title={tourStep.title}
             position={tourStep.position ?? defaultPosition}
           >
