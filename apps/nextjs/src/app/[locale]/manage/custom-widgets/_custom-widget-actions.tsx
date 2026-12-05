@@ -2,6 +2,7 @@
 
 import { useRef, useState } from "react";
 import { ActionIcon, DownloadTrigger, Menu } from "@mantine/core";
+import type { DownloadTriggerData } from "@mantine/core";
 import { useDisclosure } from "@mantine/hooks";
 import {
   IconBuildingStore,
@@ -290,7 +291,7 @@ export const CustomWidgetRowActions = ({ widget, onConfigureSources }: CustomWid
 };
 
 interface ExportMenuItemProps {
-  data: () => Promise<File>;
+  data: DownloadTriggerData;
   label: string;
   errorMessage: string;
 }
