@@ -20,11 +20,27 @@ interface DeckRotationOptions extends DeckOptions {
 
 const wrap = (index: number, count: number) => ((index % count) + count) % count;
 
+const readStoredIndex = (storageKey: string) => {
+  try {
+    return Number(window.localStorage.getItem(storageKey));
+  } catch {
+    return Number.NaN;
+  }
+};
+
+const writeStoredIndex = (storageKey: string, index: number) => {
+  try {
+    window.localStorage.setItem(storageKey, String(index));
+  } catch {
+    return;
+  }
+};
+
 const readInitialIndex = ({ firstCard, storageKey }: DeckRotationOptions, count: number) => {
   if (count < 2) return 0;
   if (firstCard === "random") return Math.floor(Math.random() * count);
   if (firstCard !== "lastViewed") return 0;
-  const stored = Number(window.localStorage.getItem(storageKey));
+  const stored = readStoredIndex(storageKey);
   if (!Number.isInteger(stored)) return 0;
   return wrap(stored, count);
 };
@@ -54,7 +70,7 @@ export const useDeckRotation = (count: number, options: DeckRotationOptions) => 
       }
       setTransition(animates ? { from: index, to, direction, effect } : null);
       setIndex(to);
-      if (options.firstCard === "lastViewed") window.localStorage.setItem(options.storageKey, String(to));
+      if (options.firstCard === "lastViewed") writeStoredIndex(options.storageKey, to);
     },
     [animates, count, effect, index, options.firstCard, options.resumeAfterSeconds, options.storageKey],
   );
