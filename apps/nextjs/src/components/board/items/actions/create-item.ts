@@ -11,6 +11,7 @@ import type { BoardItemAdvancedOptions } from "@homarr/validation/shared";
 
 import type { Board, ContainerSection, EmptySection, Item, ItemLayout } from "~/app/[locale]/boards/_types";
 import { getBoardLaneColumnCount } from "~/components/board/layout";
+import { getDeckRowLimit } from "./assign-deck-card";
 import { getFirstEmptyPosition } from "./empty-position";
 import type { DeckCardScope } from "./section-elements";
 import { getSectionElements } from "./section-elements";
@@ -97,7 +98,8 @@ const createCardItemLayouts = (
   const itemSize = requestedSize ?? getWidgetItemSize(kind);
   const layouts: ItemLayout[] = [];
   for (const containerLayout of container.layouts) {
-    const { layoutId, width: columnCount, height: rowCount } = containerLayout;
+    const { layoutId, width: columnCount } = containerLayout;
+    const rowCount = getDeckRowLimit(container, containerLayout);
     const size = { width: Math.min(itemSize.width, columnCount), height: itemSize.height };
     const elements = getSectionElements(board, { sectionId: container.id, layoutId, card });
     const requested =

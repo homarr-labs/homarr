@@ -1,6 +1,6 @@
 import { getContainerDeck, updateContainerDeck } from "@homarr/boards/deck";
 
-import type { Board } from "~/app/[locale]/boards/_types";
+import type { Board, ContainerSection } from "~/app/[locale]/boards/_types";
 import { getFirstEmptyPosition } from "./empty-position";
 import { getSectionElements } from "./section-elements";
 
@@ -21,6 +21,11 @@ const overlaps = (a: Rect, b: Rect) =>
   a.xOffset + a.width > b.xOffset &&
   a.yOffset < b.yOffset + b.height &&
   a.yOffset + a.height > b.yOffset;
+
+export const getDeckRowLimit = (container: ContainerSection, containerLayout: { height: number }) => {
+  if (container.options.scrollable) return Number.POSITIVE_INFINITY;
+  return containerLayout.height;
+};
 
 export const getPlacementKey = (layoutId: string, itemId: string) => JSON.stringify([layoutId, itemId]);
 
@@ -80,7 +85,12 @@ export const assignDeckCard = (
       layoutId,
       card: { itemIds: card.itemIds.filter((id) => !moverIds.has(id)), holdsContainers: card.holdsContainers },
     });
-    const area = { xOffset: 0, yOffset: 0, width: containerLayout.width, height: containerLayout.height };
+    const area = {
+      xOffset: 0,
+      yOffset: 0,
+      width: containerLayout.width,
+      height: getDeckRowLimit(container, containerLayout),
+    };
     const packed = packMovers(fixed, movers, area, true) ?? packMovers(fixed, movers, area, false);
     if (!packed) return null;
     for (const [itemId, rect] of packed) positions.set(getPlacementKey(layoutId, itemId), rect);
