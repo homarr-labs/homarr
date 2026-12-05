@@ -2,7 +2,7 @@
 
 import { useEffect, useMemo, useRef, useState } from "react";
 import type { ReactNode } from "react";
-import { ActionIcon, Collapse, Loader, Tooltip, UnstyledButton } from "@mantine/core";
+import { ActionIcon, Collapse, Loader, ScrollArea, Tooltip, UnstyledButton } from "@mantine/core";
 import type { MantineSize } from "@mantine/core";
 import {
   IconAlertTriangle,
@@ -488,7 +488,16 @@ const ReleasesInbox = ({
       )}
 
       <div className={classes.body} data-split={isSplit || undefined}>
-        <div className={classes.list} data-grouped={groupReleases}>
+        <ScrollArea
+          className={classes.list}
+          classNames={{ content: classes.listContent }}
+          data-grouped={groupReleases}
+          scrollbars="y"
+          scrollbarSize={6}
+          scrollFade="y"
+          scrollFadeSize={12}
+          type="hover"
+        >
           {releaseSectionKeys.map((key) => {
             const section = grouped[key];
             const count = section.entries.length + countIssueEntries(section.issues);
@@ -511,7 +520,7 @@ const ReleasesInbox = ({
               </Section>
             );
           })}
-        </div>
+        </ScrollArea>
 
         {isSplit && (
           <aside className={classes.pane}>

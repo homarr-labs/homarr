@@ -1,7 +1,8 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef } from "react";
 import { Text } from "@mantine/core";
+import { useDebouncedValue } from "@mantine/hooks";
 import { IconPlugConnectedX } from "@tabler/icons-react";
 
 import { useOptionalBoard } from "@homarr/boards/context";
@@ -22,15 +23,6 @@ import type { GridRowProjection } from "../sections/grid/grid-row-projection";
 const rowScale = "var(--board-grid-row-scale, 1)";
 const highlightDelay = 120;
 
-const useDebounced = <T,>(value: T, delay: number) => {
-  const [debounced, setDebounced] = useState(value);
-  useEffect(() => {
-    const handle = window.setTimeout(() => setDebounced(value), delay);
-    return () => window.clearTimeout(handle);
-  }, [delay, value]);
-  return debounced;
-};
-
 interface AreaOverlayProps {
   occupancy: SectionOccupancy;
   entryElements: ReadonlyMap<string, HTMLElement>;
@@ -48,7 +40,7 @@ export const AreaOverlay = ({ occupancy, entryElements, rowProjection }: AreaOve
   const editItemId = active ? session.editItemId : undefined;
 
   const wanted = step === "pick" ? session?.highlighted : session?.picked;
-  const debouncedTarget = useDebounced(wanted, step === "pick" ? highlightDelay : 0);
+  const [debouncedTarget] = useDebouncedValue(wanted, step === "pick" ? highlightDelay : 0);
   const shownTarget = step === "createApp" ? undefined : debouncedTarget;
   const resources = useTargetResources(active ? shownTarget : undefined);
 

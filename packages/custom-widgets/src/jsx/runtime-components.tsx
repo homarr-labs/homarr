@@ -66,17 +66,35 @@ export function CustomJsxInputsProvider({
 const checkedComponents = new Set(["Checkbox", "Switch"]);
 const openedComponents = new Set(["Menu", "Popover"]);
 const activeComponents = new Set(["Stepper"]);
-const comboboxComponents = new Set(["Autocomplete", "MultiSelect", "Select", "TagsInput", "TreeSelect"]);
+const comboboxComponents = new Set([
+  "Autocomplete",
+  "Mentions",
+  "MultiSelect",
+  "PhoneInput",
+  "Select",
+  "TagsInput",
+  "TreeSelect",
+]);
 const popoverInputComponents = new Set([
   "ColorInput",
   "DateInput",
   "DatePickerInput",
   "DateTimePicker",
+  "MaskedDateInput",
   "MonthPickerInput",
+  "QuarterPickerInput",
   "TimePicker",
+  "WeekPickerInput",
   "YearPickerInput",
 ]);
-const modalPickerComponents = new Set(["DatePickerInput", "DateTimePicker", "MonthPickerInput", "YearPickerInput"]);
+const modalPickerComponents = new Set([
+  "DatePickerInput",
+  "DateTimePicker",
+  "MonthPickerInput",
+  "QuarterPickerInput",
+  "WeekPickerInput",
+  "YearPickerInput",
+]);
 const namedRadioComponents = new Set(["Radio", "Radio.Card", "Radio.Group", "RadioCard", "RadioGroup"]);
 const buttonRootComponents = new Set(["ActionIcon", "Burger", "Button", "CloseButton", "UnstyledButton"]);
 

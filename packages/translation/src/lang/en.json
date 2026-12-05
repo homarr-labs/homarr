@@ -9879,6 +9879,7 @@
     "stopReading": "Stop reading response",
     "feedbackError": "Your feedback could not be saved. Try again.",
     "exportMarkdown": "Export as Markdown",
+    "exportMarkdownFailed": "Homarr could not create the Markdown file. Try again.",
     "exportConversation": {
       "action": "Export conversation as Markdown",
       "failedTitle": "Conversation could not be exported",
