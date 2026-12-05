@@ -2,6 +2,7 @@ const exactDeniedComponentReasons = new Map<string, string>([
   ["Affix", "Escapes the widget layout boundary"],
   ["ColorSchemeScript", "Writes global document state"],
   ["Dialog", "Escapes the widget layout and focus boundary"],
+  ["DownloadTrigger", "Requires an authored render callback"],
   ["FloatingWindow", "Creates a separate browser window"],
   ["InlineStyles", "Writes unscoped style rules"],
   ["RemoveScroll", "Changes global page scrolling"],
@@ -14,7 +15,7 @@ const exactDeniedComponentReasons = new Map<string, string>([
 
 const deniedComponentFamilies: ReadonlyArray<[RegExp, string]> = [
   [
-    /^(?:ActionBar|AppShell|Drawer|FloatingWindow|Modal|RemoveScroll)/u,
+    /^(?:ActionBar|AppShell|Drawer|FloatingWindow|Modal|RemoveScroll|Tour)/u,
     "Escapes or replaces the widget layout, focus, scrolling, or overlay boundary",
   ],
   [
@@ -36,6 +37,8 @@ const blockedComponentProps: Readonly<Record<string, readonly { name: string; re
   DatePickerInput: pickerModalProps(),
   DateTimePicker: pickerModalProps(),
   MonthPickerInput: pickerModalProps(),
+  QuarterPickerInput: pickerModalProps(),
+  WeekPickerInput: pickerModalProps(),
   YearPickerInput: pickerModalProps(),
 };
 
