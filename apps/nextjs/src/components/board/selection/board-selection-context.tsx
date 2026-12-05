@@ -18,7 +18,7 @@ import { showErrorNotification, showSuccessNotification } from "@homarr/notifica
 import { useI18n } from "@homarr/translation/client";
 import { LazyLoadFeedback } from "@homarr/ui/lazy-content";
 
-import type { ContainerSection, ItemLayout } from "~/app/[locale]/boards/_types";
+import type { Board, ContainerSection, ItemLayout } from "~/app/[locale]/boards/_types";
 import { assignDeckCard, getPlacementKey } from "~/components/board/items/actions/assign-deck-card";
 import { createItemCallback } from "~/components/board/items/actions/create-item";
 import { getFirstEmptyPosition } from "~/components/board/items/actions/empty-position";
@@ -32,6 +32,39 @@ import {
   parseBoardItemClipboard,
   serializeBoardItemsForClipboard,
 } from "./board-item-clipboard";
+
+interface RemovedMembership {
+  sectionId: string;
+  cardId: string;
+  itemIds: string[];
+}
+
+const restoreRemovedItems = (
+  previous: Board,
+  removedItems: Board["items"],
+  removedMemberships: readonly RemovedMembership[],
+): Board | null => {
+  let next: Board = { ...previous, items: [...previous.items, ...removedItems] };
+  for (const sectionId of new Set(removedMemberships.map((membership) => membership.sectionId))) {
+    if (!getContainerDeck(next, sectionId)) continue;
+    const cards = removedMemberships
+      .filter((membership) => membership.sectionId === sectionId && membership.itemIds.length > 0)
+      .map(({ cardId, itemIds }) => ({ cardId, itemIds }));
+    if (cards.length === 0) continue;
+    const restored = updateContainerDeck(next, sectionId, { type: "restore", cards });
+    if (restored === next) return null;
+    next = restored;
+    const restoredIds = new Set(cards.flatMap(({ itemIds }) => itemIds));
+    for (const card of getContainerDeck(next, sectionId)?.cards ?? []) {
+      const itemIds = card.itemIds.filter((id) => restoredIds.has(id));
+      if (itemIds.length === 0) continue;
+      const packed = assignDeckCard(next, sectionId, card.id, itemIds, new Set());
+      if (!packed) return null;
+      next = packed;
+    }
+  }
+  return next;
+};
 
 interface BoardSelectionContextValue {
   selectedItemIds: Set<string>;
@@ -65,6 +98,7 @@ export const BoardSelectionProvider = ({ children }: PropsWithChildren) => {
   const { updateAndPersistBoard } = usePersistBoard(board);
   const tCommon = useI18n("common");
   const tSelection = useI18n("item.selection");
+  const tDeckError = useI18n("section.container.deck.error");
   const pasteSession = useRef<AbortSignal | null>(null);
   const [pasteFeedback, setPasteFeedback] = useState<{ onRetry?: () => void } | null>(null);
 
@@ -282,16 +316,17 @@ export const BoardSelectionProvider = ({ children }: PropsWithChildren) => {
             variant="subtle"
             size="compact-xs"
             onClick={() => {
-              persistBoard((previous) =>
-                removedMemberships.reduce(
-                  (next, { sectionId, cardId, itemIds }) =>
-                    itemIds.length === 0
-                      ? next
-                      : updateContainerDeck(next, sectionId, { type: "assign", cardId, itemIds }),
-                  { ...previous, items: [...previous.items, ...removedItems] },
-                ),
-              );
+              let didRestore = false;
+              persistBoard((previous) => {
+                const next = restoreRemovedItems(previous, removedItems, removedMemberships);
+                if (!next) return previous;
+                didRestore = true;
+                return next;
+              });
               notifications.hide(notificationId);
+              if (!didRestore) {
+                showErrorNotification({ title: tCommon("error"), message: tDeckError("restore") });
+              }
             }}
           >
             {tCommon("action.undo")}
@@ -300,7 +335,7 @@ export const BoardSelectionProvider = ({ children }: PropsWithChildren) => {
       ),
       autoClose: 10_000,
     });
-  }, [board, clearSelection, persistBoard, selectedItemIds, tCommon, tSelection]);
+  }, [board, clearSelection, persistBoard, selectedItemIds, tCommon, tDeckError, tSelection]);
 
   const moveSelectedItemsToSection = useCallback(
     (destination: ItemDestination, maxRowCount?: number | null) => {

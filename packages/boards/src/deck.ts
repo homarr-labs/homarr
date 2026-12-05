@@ -40,7 +40,8 @@ export type DeckChange =
   | { type: "rename"; cardId: string; title: string }
   | { type: "remove"; cardId: string }
   | { type: "assign"; cardId: string; itemIds: readonly string[] }
-  | { type: "reorder"; cardId: string; toIndex: number };
+  | { type: "reorder"; cardId: string; toIndex: number }
+  | { type: "restore"; cards: readonly { cardId: string; itemIds: readonly string[] }[] };
 
 export type DeckPlacementRejection =
   | "missingSection"
@@ -202,6 +203,18 @@ const applyChange = (
       const toIndex = Math.max(0, Math.min(change.toIndex, cards.length - 1));
       const next = cards.filter((_, cardIndex) => cardIndex !== index);
       next.splice(toIndex, 0, card);
+      return next;
+    }
+    case "restore": {
+      const restoring = new Set(change.cards.flatMap(({ itemIds }) => itemIds));
+      const next = cards.map((card) => ({
+        ...card,
+        itemIds: [
+          ...card.itemIds.filter((id) => !restoring.has(id)),
+          ...change.cards.filter(({ cardId }) => cardId === card.id).flatMap(({ itemIds }) => itemIds),
+        ],
+      }));
+      if (next.some(({ itemIds }) => itemIds.length > deckCardItemLimit)) return null;
       return next;
     }
   }

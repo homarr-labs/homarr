@@ -2450,7 +2450,8 @@
           "add": "A deck holds up to 32 cards, and a container with more than 128 items cannot become a deck.",
           "rename": "The card could not be renamed.",
           "remove": "Move or remove this card's items before removing it. Containers inside the deck stay on the first card and must not overlap its items.",
-          "reorder": "The card could not be moved. Containers inside the deck stay on the first card and must not overlap its items."
+          "reorder": "The card could not be moved. Containers inside the deck stay on the first card and must not overlap its items.",
+          "restore": "The removed items could not be put back on their deck cards."
         },
         "fitToContentUnavailable": "Decks keep the height of their tallest card, so fit to content is off while this container is a deck.",
         "field": {
