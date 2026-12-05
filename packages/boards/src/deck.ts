@@ -216,6 +216,35 @@ const withDeckOptions = (board: Board, sectionId: string, smart: ContainerDeckOp
   ),
 });
 
+interface Rect {
+  xOffset: number;
+  yOffset: number;
+  width: number;
+  height: number;
+}
+
+const overlaps = (a: Rect, b: Rect) =>
+  a.xOffset < b.xOffset + b.width &&
+  a.xOffset + a.width > b.xOffset &&
+  a.yOffset < b.yOffset + b.height &&
+  a.yOffset + a.height > b.yOffset;
+
+const collidesWithNestedContainers = (board: Board, sectionId: string, itemIds: readonly string[]) => {
+  const nested = board.sections.flatMap((section) =>
+    section.kind === "container" ? section.layouts.filter((layout) => layout.parentSectionId === sectionId) : [],
+  );
+  if (nested.length === 0) return false;
+  return board.items.some(
+    (item) =>
+      itemIds.includes(item.id) &&
+      item.layouts.some(
+        (layout) =>
+          layout.sectionId === sectionId &&
+          nested.some((container) => container.layoutId === layout.layoutId && overlaps(layout, container)),
+      ),
+  );
+};
+
 export const updateContainerDeck = (board: Board, sectionId: string, change: DeckChange): Board => {
   const section = findContainer(board, sectionId);
   if (!section) return board;
@@ -223,6 +252,15 @@ export const updateContainerDeck = (board: Board, sectionId: string, change: Dec
   const current = getContainerDeck(board, sectionId)?.cards ?? [];
   const cards = applyChange(current, memberIds, change);
   if (!cards) return board;
+  const firstCard = cards[0];
+  if (
+    firstCard &&
+    firstCard.id !== current[0]?.id &&
+    current.length > 0 &&
+    collidesWithNestedContainers(board, sectionId, firstCard.itemIds)
+  ) {
+    return board;
+  }
   const parsed = containerDeckOptionsSchema.safeParse({
     ...section.options.smart,
     enabled: cards.length > 0,
