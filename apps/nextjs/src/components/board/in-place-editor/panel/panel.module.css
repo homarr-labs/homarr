@@ -23,6 +23,10 @@
   outline: none;
 }
 
+.childModalInner {
+  inset-inline: 0;
+}
+
 .surface {
   display: flex;
   flex-direction: column;
