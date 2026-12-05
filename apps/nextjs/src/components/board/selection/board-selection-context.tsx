@@ -349,7 +349,11 @@ export const BoardSelectionProvider = ({ children }: PropsWithChildren) => {
         const targetSection = previous.sections.find((section) => section.id === targetSectionId);
         const boardLayout = previous.layouts.find((layout) => layout.id === currentLayoutId);
         if (!targetSection || !boardLayout) return previous;
-        const placement = resolveDeckPlacement(previous, destination);
+        const placement = resolveDeckPlacement(
+          previous,
+          destination,
+          [...idsToMove].map((id) => ({ id, type: "item" as const })),
+        );
         if (placement.status === "rejected") return previous;
 
         const containerLayout =
@@ -442,17 +446,6 @@ export const BoardSelectionProvider = ({ children }: PropsWithChildren) => {
             };
           }),
         };
-        if (placement.status === "card") {
-          const assigned = assignDeckCard(
-            next,
-            targetSectionId,
-            placement.cardId,
-            [...idsToMove],
-            new Set([...idsToMove].map((id) => getPlacementKey(currentLayoutId, id))),
-          );
-          if (!assigned) return previous;
-          next = assigned;
-        }
         for (const item of previous.items) {
           if (!idsToMove.has(item.id)) continue;
           const sourceLayout = item.layouts.find((layout) => layout.layoutId === currentLayoutId);
@@ -467,6 +460,17 @@ export const BoardSelectionProvider = ({ children }: PropsWithChildren) => {
           });
           if (!snapshots) return previous;
           next = commitSectionGridsCallback(snapshots)(next);
+        }
+        if (placement.status === "card") {
+          const assigned = assignDeckCard(
+            next,
+            targetSectionId,
+            placement.cardId,
+            [...idsToMove],
+            new Set([...idsToMove].map((id) => getPlacementKey(currentLayoutId, id))),
+          );
+          if (!assigned) return previous;
+          next = assigned;
         }
         didMoveAll = true;
         return next;

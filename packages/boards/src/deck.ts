@@ -133,10 +133,16 @@ const isNestedIn = (board: Board, sectionId: string, containerId: string, layout
     (layout) => layout.parentSectionId === sectionId && (layoutId === undefined || layout.layoutId === layoutId),
   ) ?? false;
 
+const toEntries = (entry?: PlacedEntry | readonly PlacedEntry[]): readonly PlacedEntry[] => {
+  if (entry === undefined) return [];
+  if ("id" in entry) return [entry];
+  return entry;
+};
+
 export const resolveDeckPlacement = (
   board: Board,
   destination: ItemDestination,
-  entry?: PlacedEntry,
+  entry?: PlacedEntry | readonly PlacedEntry[],
 ): DeckPlacement => {
   const section = board.sections.find(({ id }) => id === destination.sectionId);
   const deck = section && getContainerDeck(board, section.id);
@@ -154,13 +160,16 @@ export const resolveDeckPlacement = (
   }
   const card = deck.cards.find(({ id }) => id === destination.cardId);
   if (!card) return { status: "rejected", reason: "missingCard" };
-  if (entry?.type === "section" && (!card.holdsContainers || !isNestedIn(board, deck.sectionId, entry.id, layoutId))) {
-    return { status: "rejected", reason: "containerInDeck" };
-  }
-  const itemIds = card.itemIds.filter((id) => id !== entry?.id);
-  if (entry?.type !== "section" && itemIds.length >= deckCardItemLimit) {
-    return { status: "rejected", reason: "cardFull" };
-  }
+  const entries = toEntries(entry);
+  const entersAsContainer = entries.some(
+    ({ id, type }) => type === "section" && (!card.holdsContainers || !isNestedIn(board, deck.sectionId, id, layoutId)),
+  );
+  if (entersAsContainer) return { status: "rejected", reason: "containerInDeck" };
+  const movingItemIds = new Set(entries.filter(({ type }) => type === "item").map(({ id }) => id));
+  const itemIds = card.itemIds.filter((id) => !movingItemIds.has(id));
+  let addedCount = movingItemIds.size;
+  if (entry === undefined) addedCount = 1;
+  if (itemIds.length + addedCount > deckCardItemLimit) return { status: "rejected", reason: "cardFull" };
   return { status: "card", cardId: card.id, itemIds, holdsContainers: card.holdsContainers };
 };
 
