@@ -114,10 +114,16 @@ interface DeckLayerElement {
   sectionId: string;
 }
 
+interface DeckLayerItem {
+  id: string;
+  layouts: readonly { sectionId: string }[];
+}
+
 const getDeckLayerKey = ({ sectionId, type, id }: DeckLayerElement) => JSON.stringify([sectionId, type, id]);
 
 export const createDeckLayerResolver = (
   sections: readonly DeckLayerSection[],
+  items: readonly DeckLayerItem[],
   elements: readonly DeckLayerElement[],
 ) => {
   const layers = new Map<string, string>();
@@ -127,8 +133,13 @@ export const createDeckLayerResolver = (
     const deck = containerDeckOptionsSchema.safeParse(section.options.smart);
     if (!deck.success || !deck.data.enabled || deck.data.states.length === 0) continue;
     const members = elements.filter((element) => element.sectionId === section.id);
-    const itemIds = members.filter((element) => element.type === "item").map(({ id }) => id);
-    const cards = resolveDeckCards(deck.data.states, itemIds);
+    const itemIds = new Set(
+      items.filter((item) => item.layouts.some((layout) => layout.sectionId === section.id)).map(({ id }) => id),
+    );
+    for (const member of members) {
+      if (member.type === "item") itemIds.add(member.id);
+    }
+    const cards = resolveDeckCards(deck.data.states, [...itemIds]);
     for (const card of cards) {
       for (const id of card.itemIds) layers.set(getDeckLayerKey({ sectionId: section.id, type: "item", id }), card.id);
     }

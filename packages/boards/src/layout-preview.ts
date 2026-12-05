@@ -105,7 +105,7 @@ export const projectBoardLayout = (
       elements,
       source: source.geometry,
       target: targetLayout,
-      getLayer: createDeckLayerResolver(board.sections, elements),
+      getLayer: createDeckLayerResolver(board.sections, board.items, elements),
     }) ?? []
   );
 };

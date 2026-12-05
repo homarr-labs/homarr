@@ -2800,6 +2800,7 @@ const getUpdatedBoardLayout = (
     target: options.current,
     getLayer: createDeckLayerResolver(
       board.sections.map((section) => ({ ...section, options: readSectionOptions(section.options) })),
+      board.items,
       elements,
     ),
   });
