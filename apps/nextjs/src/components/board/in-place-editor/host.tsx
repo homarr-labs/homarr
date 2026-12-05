@@ -129,11 +129,9 @@ export const InPlaceEditorHost = () => {
         if (!current.picked) return;
         const kind = getTargetKind(current.picked);
         const id = createId();
-        const destination = {
-          sectionId: current.sectionId,
-          cardId: current.cardId,
-          layoutId: current.layoutId ?? layoutId,
-        };
+        let commitLayoutId = layoutId;
+        if (current.cardId && current.layoutId) commitLayoutId = current.layoutId;
+        const destination = { sectionId: current.sectionId, cardId: current.cardId, layoutId: commitLayoutId };
         const updated = createItem({
           id,
           kind,

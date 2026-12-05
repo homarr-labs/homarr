@@ -2526,29 +2526,7 @@ export const boardRouter = createTRPCRouter({
         const itemWhere = and(eq(items.boardId, input.boardId), eq(items.id, input.itemId));
         const item = await ctx.db.query.items.findFirst({ where: itemWhere, columns: { id: true } });
         if (!item) throw new TRPCError({ code: "NOT_FOUND", message: "Item not found on this board" });
-        const deckUpdates = await getDeckUpdatesWithoutItemAsync(ctx.db, input.boardId, item.id);
-        if (deckUpdates.length === 0) {
-          await ctx.db.delete(items).where(itemWhere);
-          return { itemId: item.id };
-        }
-        await handleTransactionsAsync(ctx.db, {
-          async handleAsync(db, schema) {
-            await db.transaction(async (transaction) => {
-              await transaction.delete(schema.items).where(itemWhere);
-              for (const { id, options } of deckUpdates) {
-                await transaction.update(schema.sections).set({ options }).where(eq(schema.sections.id, id));
-              }
-            });
-          },
-          handleSync(db) {
-            db.transaction((transaction) => {
-              transaction.delete(items).where(itemWhere).run();
-              for (const { id, options } of deckUpdates) {
-                transaction.update(sections).set({ options }).where(eq(sections.id, id)).run();
-              }
-            });
-          },
-        });
+        await ctx.db.delete(items).where(itemWhere);
         return { itemId: item.id };
       });
     }),
@@ -2768,7 +2746,6 @@ interface BoardForLayoutProjection {
   sections: Array<{
     id: string;
     kind: string;
-    options?: unknown;
     xOffset?: number | null;
     yOffset?: number | null;
     layouts?: Array<{
@@ -2800,7 +2777,6 @@ const getUpdatedBoardLayout = (
     elements,
     source: source.geometry,
     target: options.current,
-    getGroup: getDeckCardGroup(board),
   });
   if (!updatedElements) throw new Error(`Board "${board.id}" has no main canvas root`);
   const updatedElementById = new Map(updatedElements.map((element) => [element.id, element]));
@@ -2845,22 +2821,6 @@ const getUpdatedBoardLayout = (
     sectionLayouts: sectionLayoutsCollection,
     resizeSource: serializeLayoutResizeSource(source, options.current, updatedElements),
   };
-};
-
-const getDeckCardGroup = (board: BoardForLayoutProjection) => {
-  const cardIdByItemId = new Map<string, string>();
-  for (const section of board.sections) {
-    if (section.kind !== "container" || !section.options) continue;
-    const options = typeof section.options === "string" ? superjson.parse(section.options) : section.options;
-    const parsed = containerSectionOptionsSchema.safeParse(options);
-    const deck = parsed.success ? parsed.data.smart : undefined;
-    if (!deck?.enabled) continue;
-    for (const card of resolveDeckCards(deck.states, getDeckMemberIds(board.items, section.id)).slice(1)) {
-      for (const itemId of card.itemIds) cardIdByItemId.set(itemId, card.id);
-    }
-  }
-  if (cardIdByItemId.size === 0) return undefined;
-  return (element: GridAlgorithmItem) => (element.type === "item" ? cardIdByItemId.get(element.id) : undefined);
 };
 
 const getElementsForProjectedLayout = (
@@ -3291,19 +3251,4 @@ const getDeckCardOfItem = (
   const cards = resolveDeckCards(deck.states, getDeckMemberIds(items, section.id));
   const index = cards.findIndex(({ itemIds }) => itemIds.includes(itemId));
   return { itemIds: cards[index]?.itemIds ?? [], holdsContainers: index === 0 };
-};
-
-const getDeckUpdatesWithoutItemAsync = async (db: Database, boardId: string, itemId: string) => {
-  const containers = await db.query.sections.findMany({
-    where: and(eq(sections.boardId, boardId), eq(sections.kind, "container"), like(sections.options, '%"smart"%')),
-    columns: { id: true, options: true },
-  });
-  return containers.flatMap((container) => {
-    if (!container.options) return [];
-    const parsed = containerSectionOptionsSchema.safeParse(superjson.parse(container.options));
-    const deck = parsed.success ? parsed.data.smart : undefined;
-    if (!deck?.states.some(({ itemIds }) => itemIds.includes(itemId))) return [];
-    const states = deck.states.map((card) => ({ ...card, itemIds: card.itemIds.filter((id) => id !== itemId) }));
-    return [{ id: container.id, options: superjson.stringify({ ...parsed.data, smart: { ...deck, states } }) }];
-  });
 };

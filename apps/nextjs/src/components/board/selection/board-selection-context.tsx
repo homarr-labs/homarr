@@ -19,7 +19,7 @@ import { useI18n } from "@homarr/translation/client";
 import { LazyLoadFeedback } from "@homarr/ui/lazy-content";
 
 import type { ContainerSection, ItemLayout } from "~/app/[locale]/boards/_types";
-import { assignDeckCard } from "~/components/board/items/actions/assign-deck-card";
+import { assignDeckCard, getPlacementKey } from "~/components/board/items/actions/assign-deck-card";
 import { createItemCallback } from "~/components/board/items/actions/create-item";
 import { getFirstEmptyPosition } from "~/components/board/items/actions/empty-position";
 import { getCrossTabMoveSnapshots } from "~/components/board/items/actions/move-entry-across-tabs";
@@ -413,7 +413,7 @@ export const BoardSelectionProvider = ({ children }: PropsWithChildren) => {
             targetSectionId,
             placement.cardId,
             [...idsToMove],
-            new Set([currentLayoutId]),
+            new Set([...idsToMove].map((id) => getPlacementKey(currentLayoutId, id))),
           );
           if (!assigned) return previous;
           next = assigned;

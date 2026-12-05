@@ -14,9 +14,14 @@ interface DeckIndicatorProps {
   index: number;
   deadline: number | null;
   intervalSeconds: number;
+  maxWidth: number;
 }
 
-const maxVisibleDots = 8;
+const dotGap = 6;
+const dotSize = 6;
+const activeDotWidth = 22;
+
+const getDotsWidth = (count: number) => (count - 1) * (dotSize + dotGap) + activeDotWidth;
 
 interface IndicatorParts extends DeckIndicatorProps {
   position: string;
@@ -80,7 +85,7 @@ const renderers: Record<DeckIndicatorKind, (parts: IndicatorParts) => ReactNode>
     </>
   ),
   dots: ({ count, index, deadline, intervalSeconds }) => (
-    <Group pos="relative" gap={6} wrap="nowrap" flex="none">
+    <Group pos="relative" gap={dotGap} wrap="nowrap" flex="none">
       {Array.from({ length: count }, (_, dotIndex) => {
         const active = dotIndex === index;
         return (
@@ -89,8 +94,8 @@ const renderers: Record<DeckIndicatorKind, (parts: IndicatorParts) => ReactNode>
             component="span"
             className={classes.dot}
             pos="relative"
-            w={active ? 22 : 6}
-            h={6}
+            w={active ? activeDotWidth : dotSize}
+            h={dotSize}
             data-active={active || undefined}
             data-static={(active && deadline === null) || undefined}
           >
@@ -112,6 +117,7 @@ export const DeckIndicator = (props: DeckIndicatorProps) => {
   const t = useI18n("section.container.deck");
   if (props.count < 2) return null;
   const position = t("shortPosition", { index: String(props.index + 1), count: String(props.count) });
-  const kind = props.kind === "dots" && props.count > maxVisibleDots ? "count" : props.kind;
+  const dotsOverflow = props.kind === "dots" && props.maxWidth > 0 && getDotsWidth(props.count) > props.maxWidth;
+  const kind = dotsOverflow ? "count" : props.kind;
   return renderers[kind]({ ...props, position });
 };

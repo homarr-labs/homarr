@@ -4,21 +4,57 @@ import type { Board } from "~/app/[locale]/boards/_types";
 import { getFirstEmptyPosition } from "./empty-position";
 import { getSectionElements } from "./section-elements";
 
-const overlaps = (
-  a: { xOffset: number; yOffset: number; width: number; height: number },
-  b: { xOffset: number; yOffset: number; width: number; height: number },
-) =>
+interface Rect {
+  xOffset: number;
+  yOffset: number;
+  width: number;
+  height: number;
+}
+
+interface Mover {
+  id: string;
+  rect: Rect;
+}
+
+const overlaps = (a: Rect, b: Rect) =>
   a.xOffset < b.xOffset + b.width &&
   a.xOffset + a.width > b.xOffset &&
   a.yOffset < b.yOffset + b.height &&
   a.yOffset + a.height > b.yOffset;
+
+export const getPlacementKey = (layoutId: string, itemId: string) => JSON.stringify([layoutId, itemId]);
+
+const packMovers = (fixed: readonly Rect[], movers: readonly Mover[], area: Rect, keepPositions: boolean) => {
+  const occupied = [...fixed];
+  const positions = new Map<string, Rect>();
+  let ordered = movers;
+  if (!keepPositions) ordered = movers.toSorted((a, b) => b.rect.width * b.rect.height - a.rect.width * a.rect.height);
+  for (const { id, rect } of ordered) {
+    const width = Math.min(rect.width, area.width);
+    const candidate = { ...rect, width };
+    const fitsInPlace =
+      keepPositions &&
+      candidate.xOffset + width <= area.width &&
+      candidate.yOffset + candidate.height <= area.height &&
+      !occupied.some((element) => overlaps(element, candidate));
+    let spot: Rect | undefined = candidate;
+    if (!fitsInPlace) {
+      const position = getFirstEmptyPosition(occupied, area.width, area.height, { width, height: rect.height });
+      spot = position && { ...rect, ...position, width };
+    }
+    if (!spot) return null;
+    occupied.push(spot);
+    positions.set(id, spot);
+  }
+  return positions;
+};
 
 export const assignDeckCard = (
   board: Board,
   sectionId: string,
   cardId: string,
   itemIds: readonly string[],
-  placedLayoutIds: ReadonlySet<string>,
+  placed: ReadonlySet<string>,
 ): Board | null => {
   const assigned = updateContainerDeck(board, sectionId, { type: "assign", cardId, itemIds });
   if (assigned === board) return null;
@@ -26,40 +62,42 @@ export const assignDeckCard = (
   const container = assigned.sections.find((section) => section.id === sectionId);
   if (!card || container?.kind !== "container") return null;
 
-  let next = assigned;
-  for (const itemId of itemIds) {
-    const item = next.items.find(({ id }) => id === itemId);
-    if (!item) return null;
-    const layouts: typeof item.layouts = [];
-    for (const layout of item.layouts) {
-      const containerLayout = container.layouts.find(({ layoutId }) => layoutId === layout.layoutId);
-      if (layout.sectionId !== sectionId || placedLayoutIds.has(layout.layoutId) || !containerLayout) {
-        layouts.push(layout);
-        continue;
-      }
-      const elements = getSectionElements(next, {
-        sectionId,
-        layoutId: layout.layoutId,
-        card: { itemIds: card.itemIds.filter((id) => id !== itemId), holdsContainers: card.holdsContainers },
-      });
-      const width = Math.min(layout.width, containerLayout.width);
-      const fitsInPlace =
-        layout.xOffset + width <= containerLayout.width &&
-        layout.yOffset + layout.height <= containerLayout.height &&
-        !elements.some((element) => overlaps(element, { ...layout, width }));
-      const spot = fitsInPlace
-        ? { xOffset: layout.xOffset, yOffset: layout.yOffset }
-        : getFirstEmptyPosition(elements, containerLayout.width, containerLayout.height, {
-            width,
-            height: layout.height,
-          });
-      if (!spot) return null;
-      layouts.push({ ...layout, ...spot, width });
+  const positions = new Map<string, Rect>();
+  for (const containerLayout of container.layouts) {
+    const { layoutId } = containerLayout;
+    const movers: Mover[] = [];
+    for (const itemId of itemIds) {
+      const layout = assigned.items
+        .find(({ id }) => id === itemId)
+        ?.layouts.find((entry) => entry.layoutId === layoutId);
+      if (!layout || layout.sectionId !== sectionId || placed.has(getPlacementKey(layoutId, itemId))) continue;
+      movers.push({ id: itemId, rect: layout });
     }
-    next = {
-      ...next,
-      items: next.items.map((candidate) => (candidate.id === itemId ? { ...candidate, layouts } : candidate)),
-    };
+    if (movers.length === 0) continue;
+    const moverIds = new Set(movers.map(({ id }) => id));
+    const fixed = getSectionElements(assigned, {
+      sectionId,
+      layoutId,
+      card: { itemIds: card.itemIds.filter((id) => !moverIds.has(id)), holdsContainers: card.holdsContainers },
+    });
+    const area = { xOffset: 0, yOffset: 0, width: containerLayout.width, height: containerLayout.height };
+    const packed = packMovers(fixed, movers, area, true) ?? packMovers(fixed, movers, area, false);
+    if (!packed) return null;
+    for (const [itemId, rect] of packed) positions.set(getPlacementKey(layoutId, itemId), rect);
   }
-  return next;
+
+  return {
+    ...assigned,
+    items: assigned.items.map((item) => {
+      if (!itemIds.includes(item.id)) return item;
+      return {
+        ...item,
+        layouts: item.layouts.map((layout) => {
+          const rect = positions.get(getPlacementKey(layout.layoutId, item.id));
+          if (!rect) return layout;
+          return { ...layout, xOffset: rect.xOffset, yOffset: rect.yOffset, width: rect.width };
+        }),
+      };
+    }),
+  };
 };

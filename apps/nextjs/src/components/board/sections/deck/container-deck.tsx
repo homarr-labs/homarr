@@ -4,6 +4,7 @@ import type { KeyboardEvent, ReactNode } from "react";
 import { useEffect, useState } from "react";
 import dynamic from "next/dynamic";
 import { ActionIcon, Box, Flex, Group, Text } from "@mantine/core";
+import { useElementSize } from "@mantine/hooks";
 import { IconChevronDown, IconChevronUp } from "@tabler/icons-react";
 
 import type { ContainerDeck, DeckCard } from "@homarr/boards/deck";
@@ -52,6 +53,8 @@ export const ContainerDeckView = ({ section, deck, label, renderCard }: Containe
     paused: isEditMode,
   });
   const swipe = useDeckSwipe({ onNext: rotation.next, onPrevious: rotation.previous });
+  const { ref: footerRef, width: footerWidth } = useElementSize();
+  const { ref: footerEndRef, width: footerEndWidth } = useElementSize();
   const [pendingCardId, setPendingCardId] = useState<string | null>(null);
   const { goTo } = rotation;
 
@@ -156,6 +159,7 @@ export const ContainerDeckView = ({ section, deck, label, renderCard }: Containe
         data-deck-footer
         data-grid-no-drag
         data-dragging={swipe.offset === null ? undefined : true}
+        ref={footerRef}
         {...swipe.handleProps}
       >
         <Box
@@ -194,9 +198,10 @@ export const ContainerDeckView = ({ section, deck, label, renderCard }: Containe
             index={rotation.index}
             deadline={rotation.deadline}
             intervalSeconds={deck.options.intervalSeconds}
+            maxWidth={footerWidth - 2 * footerEndWidth - 12}
           />
         </Group>
-        <Group className={classes.footerEnd} pos="relative" gap={2} wrap="nowrap" justify="flex-end">
+        <Group ref={footerEndRef} className={classes.footerEnd} pos="relative" gap={2} wrap="nowrap" justify="flex-end">
           <ActionIcon
             size="var(--deck-control-size)"
             variant="subtle"

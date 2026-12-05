@@ -6,7 +6,7 @@ import { getContainerDeck, resolveDeckPlacement } from "@homarr/boards/deck";
 import { useUpdateBoard } from "@homarr/boards/updater";
 
 import type { Board } from "~/app/[locale]/boards/_types";
-import { assignDeckCard } from "~/components/board/items/actions/assign-deck-card";
+import { assignDeckCard, getPlacementKey } from "~/components/board/items/actions/assign-deck-card";
 import type { GridPlacement } from "~/components/board/layout";
 
 export interface SectionGridPlacement extends GridPlacement {
@@ -108,7 +108,10 @@ const assignDeckCards = (previous: Board, next: Board, snapshots: readonly Commi
       if (cardId) return null;
       continue;
     }
-    if (!previous.layouts.some(({ id }) => id === layoutId)) return null;
+    const container = previous.sections.find((section) => section.id === sectionId);
+    if (container?.kind !== "container" || !container.layouts.some((layout) => layout.layoutId === layoutId)) {
+      return null;
+    }
     if (cardId && !deck.cards.some(({ id }) => id === cardId)) return null;
     const containerEnters = placements.some(
       ({ id, type }) =>
@@ -126,12 +129,16 @@ const assignDeckCards = (previous: Board, next: Board, snapshots: readonly Commi
       .map(({ id }) => id);
     if (entering.length === 0) continue;
     if (!cardId) return null;
-    const placedLayoutIds = new Set(
+    const placed = new Set(
       snapshots
         .filter((snapshot) => snapshot.sectionId === sectionId && snapshot.cardId === cardId)
-        .map((snapshot) => snapshot.layoutId),
+        .flatMap((snapshot) =>
+          snapshot.placements
+            .filter(({ type }) => type === "item")
+            .map(({ id }) => getPlacementKey(snapshot.layoutId, id)),
+        ),
     );
-    const assigned = assignDeckCard(board, sectionId, cardId, entering, placedLayoutIds);
+    const assigned = assignDeckCard(board, sectionId, cardId, entering, placed);
     if (!assigned) return null;
     board = assigned;
   }
