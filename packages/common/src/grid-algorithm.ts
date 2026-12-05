@@ -8,11 +8,14 @@ export interface GridAlgorithmItem {
   sectionId: string;
 }
 
+export type GridAlgorithmLayerResolver = (item: GridAlgorithmItem) => string | null;
+
 interface GridAlgorithmInput {
   items: GridAlgorithmItem[];
   width: number;
   previousWidth: number;
   sectionId: string;
+  getLayer?: GridAlgorithmLayerResolver;
 }
 
 interface GridAlgorithmOutput {
@@ -25,6 +28,7 @@ export const generateResponsiveGridFor = ({
   previousWidth,
   width,
   sectionId,
+  getLayer,
 }: GridAlgorithmInput): GridAlgorithmOutput => {
   const itemsBySection = new Map<string, GridAlgorithmItem[]>();
   for (const item of items) {
@@ -33,7 +37,7 @@ export const generateResponsiveGridFor = ({
     else itemsBySection.set(item.sectionId, [item]);
   }
 
-  return generateResponsiveGridForSection({ itemsBySection, previousWidth, width, sectionId }, new Set());
+  return generateResponsiveGridForSection({ itemsBySection, previousWidth, width, sectionId, getLayer }, new Set());
 };
 
 const generateResponsiveGridForSection = (
@@ -42,6 +46,7 @@ const generateResponsiveGridForSection = (
     previousWidth,
     width,
     sectionId,
+    getLayer,
   }: Omit<GridAlgorithmInput, "items"> & {
     itemsBySection: ReadonlyMap<string, GridAlgorithmItem[]>;
   },
@@ -66,6 +71,7 @@ const generateResponsiveGridForSection = (
         previousWidth: dynamicSection.previousWidth,
         width: dynamicSection.width,
         sectionId: dynamicSection.id,
+        getLayer,
       },
       nextAncestorSectionIds,
     );
@@ -80,8 +86,11 @@ const generateResponsiveGridForSection = (
     };
   }
 
-  const occupied2d: boolean[][] = [];
+  const occupiedByLayer = new Map<string | null, boolean[][]>();
   for (const item of normalizedItems) {
+    const layer = getLayer?.(item) ?? null;
+    const occupied2d = occupiedByLayer.get(layer) ?? [];
+    occupiedByLayer.set(layer, occupied2d);
     const itemWithHeight = {
       ...item,
       height: item.type === "section" ? Math.max(dynamicSectionHeightMap.get(item.id) ?? 1, item.height) : item.height,
@@ -93,7 +102,7 @@ const generateResponsiveGridForSection = (
     newItems.push({ ...itemWithHeight, xOffset: position.x, yOffset: position.y });
   }
 
-  return { height: occupied2d.length, items: newItems };
+  return { height: Math.max(...Array.from(occupiedByLayer.values(), (rows) => rows.length)), items: newItems };
 };
 
 const normalizeItems = (items: GridAlgorithmItem[], columnCount: number) =>

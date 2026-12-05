@@ -13,6 +13,7 @@ import { PreviewRuntimeWrapper } from "~/components/board/items/lazy-widget-edit
 import { getLogicalItemStyle } from "~/components/board/layout";
 import { useBoardCanvasScale } from "~/components/board/layout/scaled-board-canvas";
 import classes from "./area-overlay.module.css";
+import { isSameOccupancyTarget } from "./occupancy";
 import type { SectionOccupancy } from "./occupancy";
 import { useTargetResources } from "./resources";
 import { addInPlaceActions, getAddInPlaceState, useAddInPlaceState } from "./store";
@@ -44,8 +45,8 @@ export const AreaOverlay = ({ occupancy, entryElements, rowProjection }: AreaOve
   const boardCanvasScale = useBoardCanvasScale();
   const layerRef = useRef<HTMLDivElement>(null);
   const resizeControllerRef = useRef<AbortController | null>(null);
-  const active = session?.sectionId === occupancy.sectionId;
-  const editItemId = active ? session.editItemId : undefined;
+  const active = session !== null && isSameOccupancyTarget(session, occupancy);
+  const editItemId = active ? session?.editItemId : undefined;
 
   const wanted = step === "pick" ? session?.highlighted : session?.picked;
   const debouncedTarget = useDebounced(wanted, step === "pick" ? highlightDelay : 0);

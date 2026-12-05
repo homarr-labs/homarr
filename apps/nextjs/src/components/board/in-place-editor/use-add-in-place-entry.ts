@@ -16,6 +16,8 @@ import type { AreaRect } from "./types";
 
 interface EditInPlaceInput {
   sectionId: string;
+  cardId?: string;
+  layoutId?: string;
   area: AreaRect;
   itemId: string;
   kind: WidgetKind;
@@ -64,7 +66,10 @@ export const useAddInPlaceEntry = () => {
     if (!cell) return false;
 
     if (!isEditMode) open();
-    addInPlaceActions.startCreate(mainSection.id, { x: cell.xOffset, y: cell.yOffset, w: 1, h: 1 });
+    addInPlaceActions.startCreate(
+      { sectionId: mainSection.id, layoutId: layout.id },
+      { x: cell.xOffset, y: cell.yOffset, w: 1, h: 1 },
+    );
     scrollAreaIntoView();
     return true;
   }, [board, isEditMode, layoutId, open]);
