@@ -25,14 +25,15 @@ const truncate = (text, limit) => {
 
 const bullets = (text) => Array.from(text.matchAll(/^[ \t]*[-*][ \t]+(.+)$/gm), ([, item]) => item);
 const stripPullLinks = (text) => text.replace(/(?:[ \t]*(?:·[ \t]*)?\[#\d+\]\(<?https?:\/\/[^)]+\))+[ \t]*$/gm, "");
-const isImageUrl = (value) =>
-  typeof value === "string" && value.length <= 2048 && /^https?:\/\//i.test(value) && URL.canParse(value);
+const readImages = (text) =>
+  Array.from(
+    text.matchAll(/!\[[^\]]*\]\((https:\/\/[^)\s]+)\)|<img\b[^>]*?\s+src=["'](https:\/\/[^"'\s]+)["']/gi),
+    ([, markdownUrl, htmlUrl]) => markdownUrl ?? htmlUrl,
+  ).filter((url) => url.length <= 2048 && URL.canParse(url));
 
 const parseReleaseBody = (body) => {
-  const [intro, ...sections] = body
-    .replace(/\r\n?/g, "\n")
-    .replace(/<!--[\s\S]*?-->/g, "")
-    .split(/^(#{2,6})[ \t]+(.+)$/m);
+  const markdown = body.replace(/\r\n?/g, "\n").replace(/<!--[\s\S]*?-->/g, "\n");
+  const [intro, ...sections] = markdown.split(/^(#{2,6})[ \t]+(.+)$/m);
   const title = /^#[ \t]+(.+)$/m.exec(intro)?.[1];
   const firstParagraph = intro
     .replace(/^#[ \t]+.+$/m, "")
@@ -44,6 +45,7 @@ const parseReleaseBody = (body) => {
     summary: /^[><]|^[-*] |^\*\*Full Changelog/i.test(firstParagraph) ? "" : plainText(firstParagraph),
     highlights: [],
     images: new Set(),
+    art: readImages(markdown).find((url) => new URL(url).pathname.endsWith("/whats-new.png")),
     integrations: [],
     changes: { New: [], Improved: [], Fixed: [] },
     contributors: new Set(),
@@ -59,11 +61,8 @@ const parseReleaseBody = (body) => {
 
     if (majorHeading === "highlights") {
       if (level === "###") notes.highlights.push(plainText(heading));
-      for (const [, markdownUrl, htmlUrl] of content.matchAll(
-        /!\[[^\]]*\]\((https?:\/\/[^)\s]+)\)|<img\b[^>]*?\s+src=["'](https?:\/\/[^"'\s]+)["']/gi,
-      )) {
-        const url = markdownUrl ?? htmlUrl;
-        if (isImageUrl(url)) notes.images.add(url);
+      for (const url of readImages(content)) {
+        if (url !== notes.art) notes.images.add(url);
       }
     } else if (section === "new integrations and widgets") {
       for (const [, name] of content.matchAll(/^\|[ \t]*(?:<img\b[^>]*>)?[ \t]*\|([^|]+)\|/gim)) {
@@ -111,7 +110,6 @@ const readAiAnnouncement = (value) => {
             .map(plainText)
             .filter(Boolean)
         : [],
-      imageUrl: data?.imageUrl,
     };
   } catch {
     return {};
@@ -136,9 +134,7 @@ export const buildDiscordPayload = ({ release, tag, repository, aiAnnouncement }
   const footer = { text: truncate(tag, 2048) };
   const author = { name: "Homarr", icon_url: logo };
 
-  const images = [...notes.images].slice(0, 4);
-  if (images.length === 0 && isImageUrl(ai.imageUrl)) images.push(ai.imageUrl);
-  const [firstImage, ...gallery] = images;
+  const [firstImage, ...gallery] = [...notes.images].slice(0, 4);
 
   const fields = Object.entries(notes.changes)
     .filter(([, items]) => items.length)
@@ -189,8 +185,9 @@ export const buildDiscordPayload = ({ release, tag, repository, aiAnnouncement }
     ...(description && { description: truncate(description, descriptionBudget) }),
   };
 
+  const details = { color, fields, ...(notes.art && { image: { url: notes.art } }) };
   return {
     allowed_mentions: { parse: [] },
-    embeds: [main, ...gallery.map((image) => ({ url, image: { url: image } })), { color, fields }],
+    embeds: [main, ...gallery.map((image) => ({ url, image: { url: image } })), details],
   };
 };

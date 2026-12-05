@@ -47,6 +47,21 @@ jobs:
     permissions:
       contents: write
     steps:
+      - name: Require repository admin or maintain access
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          actors=("$GITHUB_ACTOR")
+          if [[ "$GITHUB_TRIGGERING_ACTOR" != "$GITHUB_ACTOR" ]]; then
+            actors+=("$GITHUB_TRIGGERING_ACTOR")
+          fi
+          for actor in "${actors[@]}"; do
+            role=$(gh api "repos/$GITHUB_REPOSITORY/collaborators/$actor/permission" --jq .role_name)
+            if [[ "$role" != admin && "$role" != maintain ]]; then
+              echo "::error::Discord delivery requires repository admin or maintain access"
+              exit 1
+            fi
+          done
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           ref: ${{ github.workflow_sha }}

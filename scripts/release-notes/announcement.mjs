@@ -5,8 +5,6 @@ import { join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { parseArgs, promisify } from "node:util";
 
-import { buildDiscordPayload } from "./discord-payload.mjs";
-
 const execFileAsync = promisify(execFile);
 const assetName = "homarr-discord-announcement.json";
 const pendingLabel = "discord-announcement:pending";
@@ -143,9 +141,19 @@ export const announceRelease = async ({
     if (state?.label === sentLabel && !force) return { status: "already-sent" };
   }
 
-  const details = await api([`repos/${repository}/releases/${release.id}`]);
-  const payload = buildDiscordPayload({ release: details, repository, tag, aiAnnouncement: env.DISCORD_RELEASE });
-  if (dryRun) return { status: "dry-run", payload };
+  const plainPayload = {
+    content: `Homarr ${tag} is out: https://github.com/${repository}/releases/tag/${tag}`,
+    allowed_mentions: { parse: [] },
+  };
+  let richPayload;
+  try {
+    const { buildDiscordPayload } = await import("./discord-payload.mjs");
+    const details = await api([`repos/${repository}/releases/${release.id}`]);
+    richPayload = buildDiscordPayload({ release: details, repository, tag, aiAnnouncement: env.DISCORD_RELEASE });
+  } catch {
+    console.warn("Could not build the rich Discord announcement; using plain text");
+  }
+  if (dryRun) return { status: "dry-run", payload: richPayload ?? plainPayload };
 
   let webhook;
   try {
@@ -156,18 +164,24 @@ export const announceRelease = async ({
   }
   if (!state) state = await persistIntent(context, release);
 
-  let response;
-  try {
-    response = await post(webhook, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(payload),
-      signal: AbortSignal.timeout(30_000),
-      redirect: "error",
-    });
-  } catch {
-    // A lost response may follow delivery. Keep the intent, without logging the secret URL.
-    throw new Error("Discord delivery was not confirmed; check Discord before retrying");
+  const deliver = async (payload) => {
+    try {
+      return await post(webhook, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload),
+        signal: AbortSignal.timeout(30_000),
+        redirect: "error",
+      });
+    } catch {
+      // A lost response may follow delivery. Keep the intent, without logging the secret URL.
+      throw new Error("Discord delivery was not confirmed; check Discord before retrying");
+    }
+  };
+  let response = await deliver(richPayload ?? plainPayload);
+  if (richPayload && response.status >= 400 && response.status < 500) {
+    console.warn(`Discord rejected the rich announcement (HTTP ${response.status}); trying plain text`);
+    response = await deliver(plainPayload);
   }
   if (response.status >= 500) {
     throw new Error(`Discord delivery was not confirmed (HTTP ${response.status}); check Discord before retrying`);
