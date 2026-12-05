@@ -1,110 +1,63 @@
 "use client";
 
-import type { PropsWithChildren } from "react";
-import { useCallback, useEffect, useRef } from "react";
+import type { PropsWithChildren, ReactNode } from "react";
+import { useEffect, useEffectEvent, useState } from "react";
 import { usePathname, useRouter } from "next/navigation";
-import type { OnboardingTourController, OnboardingTourStep } from "@gfazioli/mantine-onboarding-tour";
-import { OnboardingTour } from "@gfazioli/mantine-onboarding-tour";
-import { Button, Center, Group, Image, Kbd, Text } from "@mantine/core";
-import type { FloatingPosition } from "@mantine/core";
+import { Center, Image, Tour, useMatches } from "@mantine/core";
+import type { FloatingPosition, MantineBreakpoint } from "@mantine/core";
+import { useHotkeys } from "@mantine/hooks";
 
 import { useSettings } from "@homarr/settings";
 import { useCurrentLocale, useI18n } from "@homarr/translation/client";
 
-interface TourShellProps extends PropsWithChildren {
-  steps: OnboardingTourStep[];
-  started: boolean;
-  resumeOnPause?: boolean;
-  onEnd: () => void;
-  stepRoutes?: Record<string, string>;
-  position?: FloatingPosition | Record<string, FloatingPosition>;
+export interface TourShellStep {
+  id: string;
+  title: string;
+  content: ReactNode;
+  position?: FloatingPosition;
+  withScrollIntoView?: boolean;
 }
 
-type TourController = OnboardingTourController;
+interface TourShellProps extends PropsWithChildren {
+  steps: TourShellStep[];
+  started: boolean;
+  onEnd: () => void;
+  stepRoutes?: Record<string, string>;
+  position?: Partial<Record<MantineBreakpoint, FloatingPosition>>;
+}
 
-const stepIndexFromController = (controller: TourController) => controller.currentStepIndex ?? 0;
+const targetTimeoutMs = 5000;
+const targetSelector = (id: string) => `[data-tour-target="${id}"]`;
 
-const stepAtOffset = (controller: TourController, offset: number) => {
-  const index = stepIndexFromController(controller) + offset;
-  return controller.tour[index];
-};
-
-const waitForTourTarget = (targetId: string, callback: () => void, onTimeout: () => void) => {
+const waitForTourTarget = (selector: string, onSettled: () => void) => {
   let stopped = false;
   const stop = () => {
     stopped = true;
     observer.disconnect();
     clearTimeout(timeout);
   };
-  const checkForTarget = () => {
+  const settle = () => {
     if (stopped) return;
-    if (!document.querySelector(`[data-tour-target="${targetId}"]`)) return;
     stop();
-    callback();
+    onSettled();
   };
-  const observer = new MutationObserver(checkForTarget);
-  const timeout = setTimeout(() => {
-    if (stopped) return;
-    stop();
-    onTimeout();
-  }, 5000);
-  observer.observe(document.body, {
-    childList: true,
-    subtree: true,
-    attributes: true,
-    attributeFilter: ["data-tour-target"],
+  const observer = new MutationObserver(() => {
+    if (document.querySelector(selector)) settle();
   });
-  checkForTarget();
+  const timeout = setTimeout(settle, targetTimeoutMs);
+  observer.observe(document.body, { childList: true, subtree: true });
+  if (document.querySelector(selector)) settle();
   return stop;
 };
 
-const isTypingTarget = (target: EventTarget | null) => {
-  if (!(target instanceof HTMLElement)) return false;
-  const tag = target.tagName;
-  return tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT" || target.isContentEditable;
-};
-
-interface TourForwardButtonProps {
-  label: string;
-  onClick: () => void;
-}
-
-const TourForwardButton = ({ label, onClick }: TourForwardButtonProps) => {
-  return (
-    <Button size="sm" variant="light" onClick={onClick} rightSection={<Kbd size="xs">↵</Kbd>}>
-      {label}
-    </Button>
-  );
-};
-
-interface TourDoneButtonProps {
-  label: string;
-  onClick: () => void;
-}
-
-const TourDoneButton = ({ label, onClick }: TourDoneButtonProps) => {
-  return (
-    <Button size="sm" onClick={onClick} rightSection={<Kbd size="xs">↵</Kbd>}>
-      {label}
-    </Button>
-  );
-};
-
-export const TourShell = ({
-  steps,
-  started,
-  resumeOnPause = false,
-  onEnd,
-  stepRoutes,
-  position,
-  children,
-}: TourShellProps) => {
+export const TourShell = ({ steps, started, onEnd, stepRoutes, position, children }: TourShellProps) => {
   const tCommon = useI18n("common.action");
   const tTour = useI18n("onboardingTour");
   const { branding } = useSettings();
   const router = useRouter();
   const pathname = usePathname();
   const locale = useCurrentLocale();
+  const defaultPosition = useMatches<FloatingPosition>(position ?? { base: "bottom", md: "right" });
   let currentRoute = pathname;
   const localePrefix = `/${locale}/`;
   if (currentRoute.startsWith(localePrefix)) {
@@ -112,175 +65,97 @@ export const TourShell = ({
   }
   currentRoute = currentRoute.replace(/\/$/, "");
 
-  const forwardActionRef = useRef<(() => void) | null>(null);
-  const pendingTargetCleanupRef = useRef<(() => void) | null>(null);
-  const controllerRef = useRef<TourController | null>(null);
-  const pendingResumeIndexRef = useRef<number | undefined>(undefined);
+  const [step, setStep] = useState(0);
+  const [pendingStep, setPendingStep] = useState<{ index: number; route: string } | null>(null);
 
-  const navigateAndAdvance = useCallback(
-    (targetStepId: string | undefined, advance: () => void) => {
-      pendingTargetCleanupRef.current?.();
-      pendingTargetCleanupRef.current = null;
-      if (!stepRoutes || !targetStepId) {
-        advance();
-        return;
-      }
+  const goToStep = (index: number) => {
+    const nextStep = steps[index];
+    if (!nextStep) return;
 
-      const targetRoute = stepRoutes[targetStepId];
-      if (!targetRoute) {
-        advance();
-        return;
-      }
-
-      if (targetRoute !== currentRoute) router.push(targetRoute);
-      pendingTargetCleanupRef.current = waitForTourTarget(targetStepId, advance, () => {
-        pendingResumeIndexRef.current = undefined;
-        controllerRef.current?.endTour();
-      });
-    },
-    [currentRoute, router, stepRoutes],
-  );
-
-  const handleStart = useCallback(() => {
-    const controller = controllerRef.current;
-    const index = pendingResumeIndexRef.current ?? controller?.currentStepIndex;
-    if (!resumeOnPause || !controller || index === undefined) return;
-
-    const step = controller.tour[index];
-    if (!step) return;
-
-    // Keep the snapshot through another pause while the library resets to step 0 and the route loads.
-    pendingResumeIndexRef.current = index;
-    navigateAndAdvance(step.id, () => controller.setCurrentStepIndex(index));
-  }, [navigateAndAdvance, resumeOnPause]);
-
-  const handleStepChange = useCallback(
-    (step: OnboardingTourStep) => {
-      const index = pendingResumeIndexRef.current;
-      if (index !== undefined && steps[index]?.id === step.id) {
-        pendingResumeIndexRef.current = undefined;
-      }
-    },
-    [steps],
-  );
-
-  const handleEnd = useCallback(() => {
-    pendingResumeIndexRef.current = undefined;
-    pendingTargetCleanupRef.current?.();
-    pendingTargetCleanupRef.current = null;
-    onEnd();
-  }, [onEnd]);
-
-  const bindForwardAction = useCallback((controller: TourController, action: () => void) => {
-    forwardActionRef.current = action;
-    return action;
-  }, []);
-
-  useEffect(() => {
-    if (!started) {
-      forwardActionRef.current = null;
-      pendingTargetCleanupRef.current?.();
-      pendingTargetCleanupRef.current = null;
+    const route = stepRoutes?.[nextStep.id];
+    if (!route || route === currentRoute) {
+      setPendingStep(null);
+      setStep(index);
       return;
     }
 
-    const onKeyDown = (event: KeyboardEvent) => {
-      if (event.key !== "Enter" || event.shiftKey || event.ctrlKey || event.metaKey || event.altKey) return;
-      if (isTypingTarget(event.target)) return;
-      event.preventDefault();
-      forwardActionRef.current?.();
-    };
+    router.push(route);
+    setPendingStep({ index, route });
+  };
 
-    window.addEventListener("keydown", onKeyDown);
-    return () => {
-      window.removeEventListener("keydown", onKeyDown);
-      pendingTargetCleanupRef.current?.();
-      pendingTargetCleanupRef.current = null;
-    };
+  useEffect(() => {
+    if (!pendingStep || pendingStep.route !== currentRoute) return;
+    const nextStep = steps[pendingStep.index];
+    if (!nextStep) return;
+    return waitForTourTarget(targetSelector(nextStep.id), () => {
+      setStep(pendingStep.index);
+      setPendingStep(null);
+    });
+  }, [currentRoute, pendingStep, steps]);
+
+  const handleEnd = () => {
+    setPendingStep(null);
+    onEnd();
+  };
+
+  const goForward = () => {
+    if (step >= steps.length - 1) handleEnd();
+    else goToStep(step + 1);
+  };
+
+  const resumeAtCurrentStep = useEffectEvent(() => goToStep(Math.min(step, steps.length - 1)));
+
+  useEffect(() => {
+    if (started) resumeAtCurrentStep();
   }, [started]);
 
+  const active = started && pendingStep === null;
+  useHotkeys(active ? [["Enter", goForward]] : [], ["INPUT", "TEXTAREA", "SELECT", "BUTTON", "A"]);
+
   return (
-    <OnboardingTour
-      tour={steps}
-      started={started}
-      onOnboardingTourStart={handleStart}
-      onOnboardingTourChange={handleStepChange}
-      onOnboardingTourEnd={handleEnd}
-      withStepper={false}
-      header={(controller) => (
-        <>
-          <Group justify="center" gap={4} py={4}>
-            <Text size="sm" fw={600}>
-              {stepIndexFromController(controller) + 1}
-            </Text>
-            <Text size="sm" c="dimmed">
-              /
-            </Text>
-            <Text size="sm" c="dimmed">
-              {controller.tour.length}
-            </Text>
-          </Group>
-          {stepIndexFromController(controller) === 0 && (
-            <Center py="xs">
-              <Image
-                src={branding.logoImageUrl ?? "/logo/logo.png"}
-                alt={`${branding.appName} logo`}
-                w={64}
-                h={64}
-                fit="contain"
-              />
-            </Center>
-          )}
-        </>
-      )}
-      nextStepNavigation={(controller) => {
-        const nextStep = stepAtOffset(controller, 1);
-        const action = bindForwardAction(controller, () => {
-          pendingResumeIndexRef.current = undefined;
-          navigateAndAdvance(nextStep?.id, () => controller.nextStep());
-        });
-        return <TourForwardButton label={tCommon("next")} onClick={action} />;
-      }}
-      endStepNavigation={(controller) => {
-        const action = bindForwardAction(controller, () => controller.endTour());
-        return <TourDoneButton label={tTour("done")} onClick={action} />;
-      }}
-      prevStepNavigation={(controller) => (
-        <Button
-          size="sm"
-          variant="default"
-          onClick={() => {
-            pendingResumeIndexRef.current = undefined;
-            const prevStep = stepAtOffset(controller, -1);
-            navigateAndAdvance(prevStep?.id, () => controller.prevStep());
-          }}
-        >
-          {tTour("prev")}
-        </Button>
-      )}
-      skipNavigation={(controller) => (
-        <Button size="sm" variant="subtle" color="gray" onClick={() => controller.skipTour()}>
-          {tTour("skip")}
-        </Button>
-      )}
-      withPrevButton
-      focusRevealProps={(controller) => {
-        controllerRef.current = controller;
-        return {
-          disableTargetInteraction: true,
-          popoverProps: {
-            position: position ?? { base: "bottom", md: "right" },
-            width: { base: "calc(100vw - 32px)", md: 420 },
-            shadow: "xl",
-            radius: "lg",
-            middlewares: { shift: { padding: 16 }, flip: true },
-          },
-        };
-      }}
-      cutoutPadding={12}
-      cutoutRadius={12}
-    >
+    <>
       {children}
-    </OnboardingTour>
+      <Tour
+        active={active}
+        step={step}
+        onStepChange={goToStep}
+        onClose={handleEnd}
+        maxWidth={420}
+        spotlightPadding={12}
+        spotlightRadius={12}
+        tooltipShadow="xl"
+        withScrollIntoView={steps[step]?.withScrollIntoView ?? true}
+        vars={() => ({ root: { "--tour-tooltip-radius": "var(--mantine-radius-lg)" } })}
+        labels={{
+          skip: tTour("skip"),
+          back: tTour("prev"),
+          next: tCommon("next"),
+          close: tTour("done"),
+          stepCounter: (current, total) => `${current} / ${total}`,
+        }}
+      >
+        {steps.map((tourStep, index) => (
+          <Tour.Step
+            key={tourStep.id}
+            target={targetSelector(tourStep.id)}
+            title={tourStep.title}
+            position={tourStep.position ?? defaultPosition}
+          >
+            {index === 0 && (
+              <Center pb="sm">
+                <Image
+                  src={branding.logoImageUrl ?? "/logo/logo.png"}
+                  alt={`${branding.appName} logo`}
+                  w={64}
+                  h={64}
+                  fit="contain"
+                />
+              </Center>
+            )}
+            {tourStep.content}
+          </Tour.Step>
+        ))}
+      </Tour>
+    </>
   );
 };

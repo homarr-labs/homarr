@@ -113,7 +113,6 @@
         "@dnd-kit/react": "catalog:",
         "@dnd-kit/sortable": "catalog:",
         "@dnd-kit/utilities": "catalog:",
-        "@gfazioli/mantine-onboarding-tour": "catalog:",
         "@homarr/analytics": "workspace:^0.1.0",
         "@homarr/api": "workspace:^0.1.0",
         "@homarr/auth": "workspace:^0.1.0",
@@ -1325,7 +1324,6 @@
     "@drizzle-team/brocli": "0.12.0",
     "@extractus/feed-extractor": "7.2.1",
     "@floating-ui/dom": "1.8.0",
-    "@gfazioli/mantine-onboarding-tour": "4.0.8",
     "@gitbeaker/rest": "43.8.0",
     "@homarr/node-unifi": "2.6.0",
     "@immich/sdk": "3.0.2",
@@ -1851,8 +1849,6 @@
     "@fumari/json-schema-ts": ["@fumari/json-schema-ts@1.0.2", "", { "peerDependencies": { "json-schema-typed": "*" }, "optionalPeers": ["json-schema-typed"] }, "sha512-1NHGl8Oqg50mhpWMvbhqnwFRLBugkGCRubLSH/TrAzTAS99x4z0xFgOVcbJne+yfaZv94ZNdmRWobDvUiZswPg=="],
 
     "@fumari/stf": ["@fumari/stf@1.1.1", "", { "peerDependencies": { "@types/react": "*", "react": "^19.2.0", "react-dom": "^19.2.0" }, "optionalPeers": ["@types/react"] }, "sha512-W0ISkQFwwX438CYlBxAe3OdCdPRSlHWVNizB1q4ICzrQKR9AYhGZuvKYo+HukSpgaMCUt++cM7VEa4VtSA8rhg=="],
-
-    "@gfazioli/mantine-onboarding-tour": ["@gfazioli/mantine-onboarding-tour@4.0.8", "", { "peerDependencies": { "@mantine/core": ">=9.0.0", "@mantine/hooks": ">=9.0.0", "@tabler/icons-react": "^3.30.0", "react": "^18.x || ^19.x", "react-dom": "^18.x || ^19.x" } }, "sha512-5YePS8nXkrLyc0OEHPZ/cpkcVEPjtf9VP9QWl6HxfMW9s6pBq1bWz5VcOoRKEVZWKi4xmskBcEPxB81syYrYXQ=="],
 
     "@grpc/grpc-js": ["@grpc/grpc-js@1.13.6", "", { "dependencies": { "@grpc/proto-loader": "0.7.13", "@js-sdsl/ordered-map": "4.4.2" } }, "sha512-S9U8ioEds9fo8zCt4K8CyWHLJPg63FBgZo/hYUPVTiKppwsx/ykTnFg4g4/70beoa/DYao9uROQRcoahVH8PVQ=="],
 
