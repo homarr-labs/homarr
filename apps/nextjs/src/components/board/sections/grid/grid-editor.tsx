@@ -37,6 +37,7 @@ import { useCallbackRef } from "@mantine/hooks";
 import { IconGripHorizontal, IconGripVertical } from "@tabler/icons-react";
 
 import { useCurrentLayout, useRequiredBoard } from "@homarr/boards/context";
+import { resolveDeckPlacement } from "@homarr/boards/deck";
 import { getWidgetName } from "@homarr/definitions";
 import { useI18n } from "@homarr/translation/client";
 
@@ -292,9 +293,13 @@ export const BoardGridEditorProvider = ({ children }: PropsWithChildren) => {
       const target = gridsRef.current.get(targetGridId);
       if (!data || !target || !isDropTargetEligible(source, targetGridId)) return false;
       if (data.placement.w > target.columnCount) return false;
-      return target.maxRowCount === null || data.placement.h <= target.maxRowCount;
+      if (target.maxRowCount !== null && data.placement.h > target.maxRowCount) return false;
+      if (target.cardId === undefined) return true;
+      const destination = { sectionId: targetGridId, cardId: target.cardId, layoutId: currentLayoutId };
+      const entry = { id: data.placement.id, type: data.placement.type };
+      return resolveDeckPlacement(board, destination, entry).status !== "rejected";
     },
-    [isDropTargetEligible],
+    [board, currentLayoutId, isDropTargetEligible],
   );
 
   const beginTransaction = useCallback(
