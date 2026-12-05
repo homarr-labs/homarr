@@ -22,7 +22,7 @@
 
 ## Application UI and boards
 
-- Use Mantine and `@tabler/icons-react` in the app. Tailwind is for the docs app. Follow [mantine-ui](plugins/homarr-mantine/skills/mantine-ui/SKILL.md) before creating, changing, or reviewing app UI, including its mandatory `get_item_doc` lookups. Prefer theme sizes and spacing tokens, then `rem` for custom sizing where appropriate.
+- Use Mantine and `@tabler/icons-react` in the app. Tailwind is for the docs app. Follow [homarr-mantine-ui](plugins/homarr-mantine/skills/homarr-mantine-ui/SKILL.md) before creating, changing, or reviewing app UI, including its mandatory `get_item_doc` lookups and its rules for the vendored `mantine-*` skills. Prefer theme sizes and spacing tokens, then `rem` for custom sizing where appropriate.
 - Study the existing Homarr screens before proposing a redesign. Carry the app's visual language, theme defaults, and shared controls into new screens. Give widgets a useful default view and keep advanced controls discoverable.
 - Preserve saved widget options, board geometry, and intentional colors and control placement when changing shared UI. For grid, sizing, or container changes, compare the editor preview and live board using saved layouts at affected widget sizes, board column counts, and narrow and wide viewports. Check nested or collapsed containers when affected and include a layout that did not exhibit the bug.
 - Keep the board layout stable while widget data loads. Let independent widgets render while a slow integration loads. For performance claims, compare cold and warm loads with the same board, data, and settings. Measure when the intended content is usable, including data readiness when relevant, and report any measured RAM trade-off.
