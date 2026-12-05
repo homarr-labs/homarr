@@ -4,6 +4,7 @@ import { useState } from "react";
 import { Button, CopyButton, DownloadTrigger, Group, Popover, Stack, Text, Textarea } from "@mantine/core";
 import { IconCheck, IconCopy, IconDownload, IconShare } from "@tabler/icons-react";
 
+import { createJsonFile } from "@homarr/common";
 import { useI18n } from "@homarr/translation/client";
 
 import { isValidArrangement } from "./editor-grid";
@@ -84,11 +85,7 @@ export function SharePopover({
                 </Button>
               )}
             </CopyButton>
-            <DownloadTrigger
-              data={() => JSON.stringify(draft, null, 2)}
-              fileName="smart-home-layout.json"
-              mimeType="application/json"
-            >
+            <DownloadTrigger data={() => createJsonFile(draft, "smart-home-layout.json")}>
               {({ download }) => (
                 <Button size="sm" variant="light" leftSection={<IconDownload size={16} />} onClick={download}>
                   {t("download")}

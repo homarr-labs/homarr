@@ -19,6 +19,7 @@ import {
 
 import type { RouterOutputs } from "@homarr/api";
 import { clientApi } from "@homarr/api/client";
+import { createJsonFile } from "@homarr/common";
 import { revalidatePathActionAsync } from "@homarr/common/client";
 import { formatCustomWidgetImportIssues, parseCustomWidgetClipboardDetailed } from "@homarr/custom-widgets/core";
 import type { HomarrCustomWidgetV2 } from "@homarr/custom-widgets/core";
@@ -115,9 +116,10 @@ export const CustomWidgetRowActions = ({ widget, onConfigureSources }: CustomWid
     event.target.value = "";
   };
 
-  const fetchExport = async () => JSON.stringify(await utils.customWidget.export.fetch({ id: widget.id }), null, 2);
+  const fetchExport = async () =>
+    createJsonFile(await utils.customWidget.export.fetch({ id: widget.id }), `${widget.name}.json`);
   const fetchLegacyExport = async () =>
-    JSON.stringify(await utils.customWidget.exportLegacy.fetch({ id: widget.id }), null, 2);
+    createJsonFile(await utils.customWidget.exportLegacy.fetch({ id: widget.id }), `${widget.name}.legacy.json`);
 
   const handleToggleEnabled = () => {
     toggleMutation.mutate(
@@ -208,20 +210,11 @@ export const CustomWidgetRowActions = ({ widget, onConfigureSources }: CustomWid
               >
                 {t("action.duplicate")}
               </Menu.Item>
-              <DownloadTrigger
+              <ExportMenuItem
                 data={fetchExport}
-                fileName={`${widget.name}.json`}
-                mimeType="application/json"
-                onError={() =>
-                  showErrorNotification({ title: tCommon("action.export"), message: t("notification.exportError") })
-                }
-              >
-                {({ download }) => (
-                  <Menu.Item onClick={download} leftSection={<IconDownload {...iconProps} />}>
-                    {tCommon("action.export")}
-                  </Menu.Item>
-                )}
-              </DownloadTrigger>
+                label={tCommon("action.export")}
+                errorMessage={t("notification.exportError")}
+              />
               <Menu.Item
                 component={Link}
                 href={`/manage/custom-widgets/publish/${widget.id}`}
@@ -237,23 +230,11 @@ export const CustomWidgetRowActions = ({ widget, onConfigureSources }: CustomWid
               <Menu.Item onClick={() => void copyLegacyDefinition()} leftSection={<IconCopy {...iconProps} />}>
                 {t("action.copyLegacyDefinition")}
               </Menu.Item>
-              <DownloadTrigger
+              <ExportMenuItem
                 data={fetchLegacyExport}
-                fileName={`${widget.name}.legacy.json`}
-                mimeType="application/json"
-                onError={() =>
-                  showErrorNotification({
-                    title: t("action.exportLegacyDefinition"),
-                    message: t("notification.exportError"),
-                  })
-                }
-              >
-                {({ download }) => (
-                  <Menu.Item onClick={download} leftSection={<IconDownload {...iconProps} />}>
-                    {t("action.exportLegacyDefinition")}
-                  </Menu.Item>
-                )}
-              </DownloadTrigger>
+                label={t("action.exportLegacyDefinition")}
+                errorMessage={t("notification.exportError")}
+              />
               <Menu.Divider />
               <Menu.Item onClick={() => void copyMigrationPrompt()} leftSection={<IconSparkles {...iconProps} />}>
                 {t("action.copyMigrationPrompt")}
@@ -307,3 +288,19 @@ export const CustomWidgetRowActions = ({ widget, onConfigureSources }: CustomWid
     </>
   );
 };
+
+interface ExportMenuItemProps {
+  data: () => Promise<File>;
+  label: string;
+  errorMessage: string;
+}
+
+const ExportMenuItem = ({ data, label, errorMessage }: ExportMenuItemProps) => (
+  <DownloadTrigger data={data} onError={() => showErrorNotification({ title: label, message: errorMessage })}>
+    {({ download }) => (
+      <Menu.Item onClick={download} leftSection={<IconDownload {...iconProps} />}>
+        {label}
+      </Menu.Item>
+    )}
+  </DownloadTrigger>
+);

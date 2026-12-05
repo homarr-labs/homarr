@@ -23,7 +23,7 @@ import { getCustomWidgetIntegrationKinds } from "@homarr/custom-widgets/core";
 import { useI18n } from "@homarr/translation/client";
 import { Link } from "@homarr/ui";
 import { useWorkshopReportSummariesQuery, useWorkshopSubmissionQuery } from "@homarr/workshop/backend";
-import { workshopExportFilename } from "@homarr/workshop/schema";
+import { workshopExportFilename, workshopExportFormats } from "@homarr/workshop/schema";
 
 import { ManagePageLayout } from "~/components/manage/manage-page-layout";
 import { ManageStickyFooter } from "~/components/manage/manage-sticky-footer";
@@ -207,7 +207,7 @@ export function WorkshopDetail({ id }: { id: string }) {
               <DownloadTrigger
                 data={submission.content}
                 fileName={workshopExportFilename(submission.title, submission.type)}
-                mimeType={submission.type === "customCss" ? "text/css" : "application/json"}
+                mimeType={workshopExportFormats[submission.type].mimeType}
               >
                 {({ download }) => (
                   <Button
