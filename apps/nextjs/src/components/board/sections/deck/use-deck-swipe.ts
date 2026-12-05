@@ -57,7 +57,9 @@ export const useDeckSwipe = ({ onNext, onPrevious }: DeckSwipeOptions) => {
       if (dy > SWIPE_THRESHOLD) onPrevious();
     },
     onPointerCancel: reset,
-    onLostPointerCapture: reset,
+    onLostPointerCapture: (event: PointerEvent<HTMLElement>) => {
+      if (event.target === event.currentTarget) reset();
+    },
   };
 
   return { offset, handleProps };
