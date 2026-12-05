@@ -8,13 +8,14 @@ import { useDisclosure } from "@mantine/hooks";
 import { z } from "zod/v4";
 
 import { signIn } from "@homarr/auth/client";
-import { revalidatePathActionAsync } from "@homarr/common/client";
 import type { UseFormReturnType } from "@homarr/form";
 import { useZodForm } from "@homarr/form";
 import { showErrorNotification, showSuccessNotification } from "@homarr/notifications";
 import { useI18n } from "@homarr/translation/client";
 import { sanitizeRedirectionUrl } from "@homarr/validation/redirection-url";
 import { userSignInSchema } from "@homarr/validation/user";
+
+import { useAuthContext } from "../../_client-providers/session";
 
 type Provider = "credentials" | "ldap" | "oidc";
 
@@ -32,6 +33,7 @@ export const LoginForm = ({ providers, oidcClientName, isOidcAutoLoginEnabled, c
   const searchParams = useSearchParams();
   const isError = searchParams.has("error");
   const router = useRouter();
+  const { authRedirectInProgress } = useAuthContext();
   const [isPending, setIsPending] = useState(false);
   const form = useZodForm(extendedValidation, {
     initialValues: {
@@ -44,7 +46,7 @@ export const LoginForm = ({ providers, oidcClientName, isOidcAutoLoginEnabled, c
   const credentialInputsVisible = providers.includes("credentials") || providers.includes("ldap");
 
   const onSuccess = useCallback(
-    async (provider: Provider, response: Awaited<ReturnType<typeof signIn>>) => {
+    (provider: Provider, response: Awaited<ReturnType<typeof signIn>>) => {
       if (!response.ok || response.error) {
         // eslint-disable-next-line @typescript-eslint/only-throw-error
         throw response.error;
@@ -69,14 +71,15 @@ export const LoginForm = ({ providers, oidcClientName, isOidcAutoLoginEnabled, c
         message: t("action.login.notification.success.message"),
       });
 
-      // Redirect to the callback URL if the response is defined and comes from a credentials provider (ldap or credentials). oidc is redirected automatically.
-      await revalidatePathActionAsync("/");
-      router.push(sanitizeRedirectionUrl(callbackUrl));
+      const { origin } = window.location;
+      const redirectUrl = new URL(sanitizeRedirectionUrl(callbackUrl), origin);
+      window.location.replace(redirectUrl.origin === origin ? redirectUrl.href : "/");
     },
     [t, router, callbackUrl],
   );
 
   const onError = useCallback(() => {
+    authRedirectInProgress.current = false;
     setIsPending(false);
 
     showErrorNotification({
@@ -84,11 +87,12 @@ export const LoginForm = ({ providers, oidcClientName, isOidcAutoLoginEnabled, c
       message: t("action.login.notification.error.message"),
       autoClose: 10000,
     });
-  }, [t]);
+  }, [authRedirectInProgress, t]);
 
   const signInAsync = useCallback(
     async (provider: Provider, options?: Parameters<typeof signIn>[1]) => {
       setIsPending(true);
+      if (provider !== "oidc") authRedirectInProgress.current = true;
       await signIn(provider, {
         ...options,
         redirect: false,
@@ -97,7 +101,7 @@ export const LoginForm = ({ providers, oidcClientName, isOidcAutoLoginEnabled, c
         .then((response) => onSuccess(provider, response))
         .catch(onError);
     },
-    [setIsPending, onSuccess, onError, callbackUrl],
+    [authRedirectInProgress, onSuccess, onError, callbackUrl],
   );
 
   const isLoginInProgress = useRef(false);

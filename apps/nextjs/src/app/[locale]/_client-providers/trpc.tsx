@@ -69,12 +69,12 @@ const constructWebsocketUrl = () => {
 
 export function TRPCReactProvider({ children, demoReadOnly }: PropsWithChildren<{ demoReadOnly: boolean }>) {
   const { data: session } = useSession();
-  const { logoutRedirectInProgress } = useAuthContext();
+  const { authRedirectInProgress } = useAuthContext();
   const sessionQueryScope = getSessionQueryScope(session);
   const [initialSessionQueryScope] = useState(() => sessionQueryScope);
   const handleScopeChange = useCallback(() => {
-    if (!logoutRedirectInProgress.current) reloadPage();
-  }, [logoutRedirectInProgress]);
+    if (!authRedirectInProgress.current) reloadPage();
+  }, [authRedirectInProgress]);
 
   return (
     <SessionQueryScopeGuard

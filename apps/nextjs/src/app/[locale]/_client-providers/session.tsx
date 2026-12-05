@@ -14,17 +14,17 @@ interface AuthProviderProps {
 
 export const AuthProvider = ({ children, session, logoutUrl }: PropsWithChildren<AuthProviderProps>) => {
   useLoginRedirectOnSessionExpiry(session);
-  const logoutRedirectInProgress = useRef(false);
+  const authRedirectInProgress = useRef(false);
 
   return (
     <SessionProvider session={session}>
-      <AuthContext.Provider value={{ logoutUrl, logoutRedirectInProgress }}>{children}</AuthContext.Provider>
+      <AuthContext.Provider value={{ logoutUrl, authRedirectInProgress }}>{children}</AuthContext.Provider>
     </SessionProvider>
   );
 };
 
 interface AuthContextProps {
-  logoutRedirectInProgress: { current: boolean };
+  authRedirectInProgress: { current: boolean };
   logoutUrl: string | undefined;
 }
 
