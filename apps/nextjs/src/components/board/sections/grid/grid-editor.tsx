@@ -33,6 +33,7 @@ import type {
   DragStartEvent,
 } from "@dnd-kit/react";
 import { DragDropProvider, DragOverlay, useDragDropManager, useDraggable, useDroppable } from "@dnd-kit/react";
+import { useCallbackRef } from "@mantine/hooks";
 import { IconGripHorizontal, IconGripVertical } from "@tabler/icons-react";
 
 import { useCurrentLayout, useRequiredBoard } from "@homarr/boards/context";
@@ -242,12 +243,18 @@ export const BoardGridEditorProvider = ({ children }: PropsWithChildren) => {
     return clearInteraction;
   }, [board.items, board.sections, clearInteraction, currentLayoutId]);
 
-  const registerGrid = useCallback((grid: RegisteredGrid) => {
-    gridsRef.current.set(grid.id, grid);
-    return () => {
-      if (gridsRef.current.get(grid.id) === grid) gridsRef.current.delete(grid.id);
-    };
-  }, []);
+  const clearActiveInteraction = useCallbackRef(clearInteraction);
+  const registerGrid = useCallback(
+    (grid: RegisteredGrid) => {
+      const active = activeRef.current;
+      if (active?.cardIds.has(grid.id) && active.cardIds.get(grid.id) !== grid.cardId) clearActiveInteraction();
+      gridsRef.current.set(grid.id, grid);
+      return () => {
+        if (gridsRef.current.get(grid.id) === grid) gridsRef.current.delete(grid.id);
+      };
+    },
+    [clearActiveInteraction],
+  );
 
   const getCurrentState = useCallback(
     (): TransactionalGridState<SectionGridPlacement> => ({
@@ -1120,13 +1127,17 @@ const GridResizeHandles = ({
     placement: SectionGridPlacement;
   } | null>(null);
   const escapeListenerRef = useRef<((event: KeyboardEvent) => void) | null>(null);
+  const cancelActiveResize = useCallbackRef(cancelResize);
 
   useEffect(
     () => () => {
       const listener = escapeListenerRef.current;
       if (listener) window.removeEventListener("keydown", listener, { capture: true });
+      if (!pointerStartRef.current) return;
+      pointerStartRef.current = null;
+      cancelActiveResize();
     },
-    [],
+    [cancelActiveResize],
   );
 
   const start = (direction: GridResizeDirection) =>
