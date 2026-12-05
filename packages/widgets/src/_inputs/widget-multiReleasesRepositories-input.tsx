@@ -719,27 +719,26 @@ const ImportRepositorySelect = ({
   }
 
   return (
-    <Group gap="xl" justify="space-between">
-      <Group gap="md" align="center">
+    <Group gap="xs" align="flex-start" wrap="nowrap">
+      <Group gap="xs" flex={1} miw={0}>
         <Checkbox
+          flex="1 1 12rem"
+          miw={0}
           checked={checked}
           disabled={disabled}
           readOnly={disabled}
+          styles={{ body: { alignItems: "center" }, labelWrapper: { minWidth: 0 } }}
           onChange={() => {
             if (onImageSelectionChanged) {
               onImageSelectionChanged(!checked);
             }
           }}
           label={
-            <Group align="center">
-              <Image
-                src={repository.iconUrl}
-                style={{
-                  height: "1.2em",
-                  width: "1.2em",
-                }}
-              />
-              <Text>{repository.identifier}</Text>
+            <Group gap="xs" wrap="nowrap">
+              <Image src={repository.iconUrl} h="1.2em" w="1.2em" flex="none" />
+              <Text truncate title={repository.identifier}>
+                {repository.identifier}
+              </Text>
             </Group>
           }
         />
@@ -757,30 +756,31 @@ const ImportRepositorySelect = ({
             <Code>{repository.versionFilter.suffix}</Code>
           </Group>
         )}
+
+        <Tooltip label={tRepository("noProvider.tooltip")} disabled={provider !== undefined} withArrow>
+          <Group gap="xs" wrap="nowrap">
+            {provider ? (
+              <MaskedImage
+                color="dimmed"
+                imageUrl={getReleaseProviderIconUrl(provider)}
+                style={{
+                  height: "1em",
+                  width: "1em",
+                }}
+              />
+            ) : (
+              <IconAlertTriangleFilled />
+            )}
+
+            <Text ff="monospace" c="dimmed" size="sm">
+              {provider ? getReleaseProviderName(provider) : tRepository("noProvider.label")}
+            </Text>
+          </Group>
+        </Tooltip>
       </Group>
-
-      <Tooltip label={tRepository("noProvider.tooltip")} disabled={provider !== undefined} withArrow>
-        <Group>
-          {provider ? (
-            <MaskedImage
-              color="dimmed"
-              imageUrl={getReleaseProviderIconUrl(provider)}
-              style={{
-                height: "1em",
-                width: "1em",
-              }}
-            />
-          ) : (
-            <IconAlertTriangleFilled />
-          )}
-
-          <Text ff="monospace" c="dimmed" size="sm">
-            {provider ? getReleaseProviderName(provider) : tRepository("noProvider.label")}
-          </Text>
-        </Group>
-      </Tooltip>
       {onVisibilityChanged && (
         <Button
+          flex="none"
           size="compact-xs"
           variant="subtle"
           color="gray"
