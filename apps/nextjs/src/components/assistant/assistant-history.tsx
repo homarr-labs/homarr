@@ -96,48 +96,6 @@ const ThreadListItem = () => {
     }
   };
 
-  if (renameOpened) {
-    return (
-      <ThreadListItemPrimitive.Root className={classes.historyItem}>
-        <TextInput
-          ref={renameInputRef}
-          className={classes.historyRenameInput}
-          value={nextTitle}
-          onChange={(event) => setNextTitle(event.currentTarget.value)}
-          aria-label={t("renameConversation.label")}
-          maxLength={72}
-          size="xs"
-          onKeyDown={(event) => {
-            if (event.key === "Enter") void renameConversation();
-            if (event.key === "Escape" && !renaming) setRenameOpened(false);
-          }}
-        />
-        <ActionIcon
-          variant="subtle"
-          color="green"
-          size="sm"
-          aria-label={t("renameConversation.save")}
-          disabled={!nextTitle.trim()}
-          loading={renaming}
-          loaderProps={{ type: "bars" }}
-          onClick={() => void renameConversation()}
-        >
-          <IconCheck size={15} />
-        </ActionIcon>
-        <ActionIcon
-          variant="subtle"
-          color="gray"
-          size="sm"
-          aria-label={actionT("cancel")}
-          disabled={renaming}
-          onClick={() => setRenameOpened(false)}
-        >
-          <IconX size={15} />
-        </ActionIcon>
-      </ThreadListItemPrimitive.Root>
-    );
-  }
-
   return (
     <DownloadTrigger
       data={fetchConversationFile}
@@ -148,72 +106,116 @@ const ThreadListItem = () => {
         })
       }
     >
-      {({ download: exportConversation, loading: exporting }) => (
-        <ThreadListItemPrimitive.Root className={classes.historyItem}>
-          <ThreadListItemPrimitive.Trigger asChild>
-            <UnstyledButton className={classes.historyItemTrigger} title={title} onClick={onSelect}>
-              <Text component="span" size="sm" fw={500} truncate>
-                <ThreadListItemPrimitive.Title fallback={t("newConversation")} />
-              </Text>
-            </UnstyledButton>
-          </ThreadListItemPrimitive.Trigger>
-          {actionsOpened && (
-            <Group className={classes.historyItemActions} gap={1} wrap="nowrap">
-              <ActionIcon
-                variant="subtle"
-                color="gray"
-                size="sm"
-                title={t("renameConversation.action")}
-                aria-label={t("renameConversation.action")}
-                onClick={() => {
-                  setNextTitle(title ?? "");
-                  setRenameOpened(true);
+      {({ download: exportConversation, loading: exporting }) => {
+        if (renameOpened) {
+          return (
+            <ThreadListItemPrimitive.Root className={classes.historyItem}>
+              <TextInput
+                ref={renameInputRef}
+                className={classes.historyRenameInput}
+                value={nextTitle}
+                onChange={(event) => setNextTitle(event.currentTarget.value)}
+                aria-label={t("renameConversation.label")}
+                maxLength={72}
+                size="xs"
+                onKeyDown={(event) => {
+                  if (event.key === "Enter") void renameConversation();
+                  if (event.key === "Escape" && !renaming) setRenameOpened(false);
                 }}
+              />
+              <ActionIcon
+                variant="subtle"
+                color="green"
+                size="sm"
+                aria-label={t("renameConversation.save")}
+                disabled={!nextTitle.trim()}
+                loading={renaming}
+                loaderProps={{ type: "bars" }}
+                onClick={() => void renameConversation()}
               >
-                <IconPencil size={14} />
+                <IconCheck size={15} />
               </ActionIcon>
               <ActionIcon
                 variant="subtle"
                 color="gray"
                 size="sm"
-                loading={exporting}
-                loaderProps={{ type: "bars" }}
-                disabled={!remoteId}
-                title={t("exportConversation.action")}
-                aria-label={t("exportConversation.action")}
-                onClick={exportConversation}
+                aria-label={actionT("cancel")}
+                disabled={renaming}
+                onClick={() => setRenameOpened(false)}
               >
-                <IconFileExport size={14} />
+                <IconX size={15} />
               </ActionIcon>
-              <InlineConfirmActionIcon
-                variant="subtle"
-                color="red"
-                size="sm"
-                title={actionT("delete")}
-                aria-label={actionT("delete")}
-                confirmLabel={t("deleteConversation.description", { title: title ?? t("newConversation") })}
-                confirmationAriaLabel={t("deleteConversation.title")}
-                confirmationChildren={<IconCheck size={14} />}
-                onConfirm={deleteConversation}
-              >
-                <IconTrash size={14} />
-              </InlineConfirmActionIcon>
-            </Group>
-          )}
-          <ActionIcon
-            className={classes.historyItemMenu}
-            variant="subtle"
-            color="gray"
-            size="sm"
-            title={t("conversationActions")}
-            aria-label={t("conversationActions")}
-            aria-expanded={actionsOpened}
-            onClick={() => setActionsOpened((current) => !current)}
-          >
-            {actionsOpened ? <IconX size={15} /> : <IconDotsVertical size={15} />}
-          </ActionIcon>
-        </ThreadListItemPrimitive.Root>
-      )}
+            </ThreadListItemPrimitive.Root>
+          );
+        }
+
+        return (
+          <ThreadListItemPrimitive.Root className={classes.historyItem}>
+            <ThreadListItemPrimitive.Trigger asChild>
+              <UnstyledButton className={classes.historyItemTrigger} title={title} onClick={onSelect}>
+                <Text component="span" size="sm" fw={500} truncate>
+                  <ThreadListItemPrimitive.Title fallback={t("newConversation")} />
+                </Text>
+              </UnstyledButton>
+            </ThreadListItemPrimitive.Trigger>
+            {actionsOpened && (
+              <Group className={classes.historyItemActions} gap={1} wrap="nowrap">
+                <ActionIcon
+                  variant="subtle"
+                  color="gray"
+                  size="sm"
+                  title={t("renameConversation.action")}
+                  aria-label={t("renameConversation.action")}
+                  onClick={() => {
+                    setNextTitle(title ?? "");
+                    setRenameOpened(true);
+                  }}
+                >
+                  <IconPencil size={14} />
+                </ActionIcon>
+                <ActionIcon
+                  variant="subtle"
+                  color="gray"
+                  size="sm"
+                  loading={exporting}
+                  loaderProps={{ type: "bars" }}
+                  disabled={!remoteId}
+                  title={t("exportConversation.action")}
+                  aria-label={t("exportConversation.action")}
+                  onClick={exportConversation}
+                >
+                  <IconFileExport size={14} />
+                </ActionIcon>
+                <InlineConfirmActionIcon
+                  variant="subtle"
+                  color="red"
+                  size="sm"
+                  title={actionT("delete")}
+                  aria-label={actionT("delete")}
+                  confirmLabel={t("deleteConversation.description", { title: title ?? t("newConversation") })}
+                  confirmationAriaLabel={t("deleteConversation.title")}
+                  confirmationChildren={<IconCheck size={14} />}
+                  onConfirm={deleteConversation}
+                >
+                  <IconTrash size={14} />
+                </InlineConfirmActionIcon>
+              </Group>
+            )}
+            <ActionIcon
+              className={classes.historyItemMenu}
+              variant="subtle"
+              color="gray"
+              size="sm"
+              title={t("conversationActions")}
+              aria-label={t("conversationActions")}
+              aria-expanded={actionsOpened}
+              onClick={() => setActionsOpened((current) => !current)}
+            >
+              {actionsOpened ? <IconX size={15} /> : <IconDotsVertical size={15} />}
+            </ActionIcon>
+          </ThreadListItemPrimitive.Root>
+        );
+      }}
     </DownloadTrigger>
   );
 };
