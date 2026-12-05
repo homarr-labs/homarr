@@ -1,0 +1,79 @@
+name: "[Release] Announce on Discord"
+
+on:
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Published stable release tag (for example, v2.16.0)
+        type: string
+        required: true
+      force:
+        description: Resend even if the announcement is marked as sent
+        type: boolean
+        default: false
+      dry-run:
+        description: Print the payload without sending or updating the marker
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+env:
+  NEXT_VERSION: ${{ inputs.tag }}
+
+jobs:
+  preview:
+    if: github.repository == 'homarr-labs/homarr' && github.ref == 'refs/heads/dev' && inputs['dry-run']
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.workflow_sha }}
+          persist-credentials: false
+      - name: Preview the Discord announcement
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: node scripts/release-notes/announcement.mjs announce --dry-run
+
+  send:
+    if: github.repository == 'homarr-labs/homarr' && github.ref == 'refs/heads/dev' && !inputs['dry-run']
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    concurrency:
+      group: discord-release-announcement-${{ inputs.tag }}
+      queue: max
+    permissions:
+      contents: write
+    steps:
+      - name: Require repository admin or maintain access
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          actors=("$GITHUB_ACTOR")
+          if [[ "$GITHUB_TRIGGERING_ACTOR" != "$GITHUB_ACTOR" ]]; then
+            actors+=("$GITHUB_TRIGGERING_ACTOR")
+          fi
+          for actor in "${actors[@]}"; do
+            role=$(gh api "repos/$GITHUB_REPOSITORY/collaborators/$actor/permission" --jq .role_name)
+            if [[ "$role" != admin && "$role" != maintain ]]; then
+              echo "::error::Discord delivery requires repository admin or maintain access"
+              exit 1
+            fi
+          done
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.workflow_sha }}
+          persist-credentials: false
+      - name: Send the Discord announcement
+        env:
+          GH_TOKEN: ${{ github.token }}
+          DISCORD_RELEASES_WEBHOOK: ${{ secrets.DISCORD_RELEASES_WEBHOOK }}
+          FORCE: ${{ inputs.force }}
+        run: |
+          args=(announce --manual)
+          if [[ "$FORCE" == true ]]; then
+            args+=(--force)
+          fi
+          node scripts/release-notes/announcement.mjs "${args[@]}"
