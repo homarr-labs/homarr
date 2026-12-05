@@ -17,9 +17,10 @@ If the MCP docs are unavailable, use the component's official LLM Markdown page.
 
 The other `mantine-*` skills in `.agents/skills` are vendored from [mantinedev/skills](https://github.com/mantinedev/skills) and written for Mantine 10.x. Load the task skill (form, combobox, calendar, schedule, theming, custom components, testing) for its patterns. These Homarr rules take precedence over them:
 
-- Target the Mantine version the owning workspace installs. While it is 9.x, use the 9.x API a skill names under "Coming from 9.x" and confirm every other API in the installed types.
+- Target the Mantine version the owning workspace installs. While it is 9.x, treat every code sample as 10.x: use the 9.x API a skill names under "Coming from 9.x", and confirm each other import, prop and default in `node_modules/@mantine/*/lib`. `useModal`, `useCalendar`, `withBlockChildren`, drawer date pickers and the uncontrolled `useForm` default are 10.x-only.
 - Use only `@mantine/*` packages the workspace depends on. Tables use the workspace's existing table library, such as `mantine-react-table` or `mantine-datatable`.
-- Homarr's existing screens and `packages/ui` set the visual language. Keep their variants, dimmed secondary text, surfaces and spacing where the `mantine-ui` skill suggests another look, and treat its checker and review pass as advice.
+- Homarr's existing screens and `packages/ui` set the visual language. Keep their variants, radius, dimmed secondary text, surfaces and spacing where the `mantine-ui` skill suggests another look. Run its `check.mjs` on the owning workspace's source folder, such as `apps/nextjs/src`, and treat the result and the review pass as advice.
+- Tests follow Homarr's `vitest.config.mts`: `*.spec.ts(x)` files that render with React's `createRoot` and `act` inside `MantineProvider env="test"`. Keep the existing include patterns and dependencies when applying the `mantine-testing` skill.
 - For the 10.x upgrade, follow the [9.x to 10.x migration guide](https://mantine.dev/llms/guides-9x-to-10x.md). Refresh the vendored skills by bumping the ref in `scripts/sync-mantine-skills.sh` and running it.
 
 ## Style the owning component
