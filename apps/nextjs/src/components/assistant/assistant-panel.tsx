@@ -54,6 +54,7 @@ import {
   IconX,
 } from "@tabler/icons-react";
 
+import { showErrorNotification } from "@homarr/notifications";
 import { useI18n } from "@homarr/translation/client";
 
 import { getAssistantActivityState } from "./assistant-activity-state";
@@ -202,7 +203,12 @@ const AssistantMessageActions = () => {
                 </ActionBarPrimitive.StopSpeaking>
               </AuiIf>
               <ActionBarMorePrimitive.Separator className={classes.messageMoreSeparator} />
-              <DownloadTrigger data={buildMessageFile}>
+              <DownloadTrigger
+                data={buildMessageFile}
+                onError={() =>
+                  showErrorNotification({ title: t("exportMarkdown"), message: t("exportMarkdownFailed") })
+                }
+              >
                 {({ download }) => (
                   <ActionBarPrimitive.ExportMarkdown onExport={download} asChild>
                     <ActionBarMorePrimitive.Item className={classes.messageMoreItem}>

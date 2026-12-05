@@ -27,7 +27,8 @@ export const BackupExportCard = () => {
     }
 
     const filename = response.headers.get("Content-Disposition")?.match(/filename="(.+)"/)?.[1] ?? "homarr-backup.zip";
-    return new File([await response.blob()], filename);
+    const blob = await response.blob();
+    return new File([blob], filename, { type: blob.type });
   };
 
   return (
