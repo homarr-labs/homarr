@@ -75,6 +75,7 @@ import type { BoardItemAdvancedOptions } from "@homarr/validation/shared";
 import {
   containerDeckOptionsSchema,
   canonicalizeDeckCards,
+  createDeckLayerResolver,
   deckCardItemLimit,
   pruneDeckCards,
   remapDeckCards,
@@ -2762,6 +2763,7 @@ interface BoardForLayoutProjection {
     kind: string;
     xOffset?: number | null;
     yOffset?: number | null;
+    options?: unknown;
     layouts?: Array<{
       layoutId: string;
       parentSectionId: string | null;
@@ -2772,6 +2774,11 @@ interface BoardForLayoutProjection {
     }>;
   }>;
 }
+
+const readSectionOptions = (options: unknown): unknown => {
+  if (typeof options === "string") return superjson.parse(options);
+  return options;
+};
 
 const getUpdatedBoardLayout = (
   board: BoardForLayoutProjection,
@@ -2791,6 +2798,10 @@ const getUpdatedBoardLayout = (
     elements,
     source: source.geometry,
     target: options.current,
+    getLayer: createDeckLayerResolver(
+      board.sections.map((section) => ({ ...section, options: readSectionOptions(section.options) })),
+      elements,
+    ),
   });
   if (!updatedElements) throw new Error(`Board "${board.id}" has no main canvas root`);
   const updatedElementById = new Map(updatedElements.map((element) => [element.id, element]));

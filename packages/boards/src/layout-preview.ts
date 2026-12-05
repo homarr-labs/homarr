@@ -2,6 +2,7 @@ import { getLayoutResizeSource } from "@homarr/common";
 import type { GridAlgorithmItem } from "@homarr/common";
 import type { LayoutRole, WidgetKind } from "@homarr/definitions";
 import { projectRootSections } from "@homarr/definitions";
+import { createDeckLayerResolver } from "@homarr/validation/container-deck";
 
 export interface BoardPreviewLayout {
   id: string;
@@ -55,6 +56,7 @@ type BoardPreviewSection =
       id: string;
       kind: "container";
       xOffset?: number | null;
+      options?: unknown;
       layouts: readonly BoardPreviewSectionLayout[];
     };
 
@@ -98,7 +100,13 @@ export const projectBoardLayout = (
   }
 
   return (
-    projectRootSections({ sections: board.sections, elements, source: source.geometry, target: targetLayout }) ?? []
+    projectRootSections({
+      sections: board.sections,
+      elements,
+      source: source.geometry,
+      target: targetLayout,
+      getLayer: createDeckLayerResolver(board.sections, elements),
+    }) ?? []
   );
 };
 
