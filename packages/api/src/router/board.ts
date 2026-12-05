@@ -77,6 +77,7 @@ import {
   canonicalizeDeckCards,
   createDeckLayerResolver,
   deckCardItemLimit,
+  getDeckMembershipSignature,
   pruneDeckCards,
   remapDeckCards,
   resolveDeckCards,
@@ -2796,18 +2797,16 @@ const getUpdatedBoardLayout = (
   const savedLayout = board.layouts.find((layout) => layout.id === options.previous.layoutId);
   let serializedSource: string | null | undefined;
   if (options.previous.layoutId === options.current.layoutId) serializedSource = savedLayout?.resizeSource;
-  const source = getLayoutResizeSource(options.previous, currentElements, serializedSource);
+  const deckSections = board.sections.map((section) => ({ ...section, options: readSectionOptions(section.options) }));
+  const membership = getDeckMembershipSignature(deckSections, board.items, currentElements);
+  const source = getLayoutResizeSource(options.previous, currentElements, serializedSource, membership);
   const elements = source.elements;
   const updatedElements = projectRootSections({
     sections: board.sections,
     elements,
     source: source.geometry,
     target: options.current,
-    getLayer: createDeckLayerResolver(
-      board.sections.map((section) => ({ ...section, options: readSectionOptions(section.options) })),
-      board.items,
-      elements,
-    ),
+    getLayer: createDeckLayerResolver(deckSections, board.items, elements),
   });
   if (!updatedElements) throw new Error(`Board "${board.id}" has no main canvas root`);
   const updatedElementById = new Map(updatedElements.map((element) => [element.id, element]));
@@ -2850,7 +2849,12 @@ const getUpdatedBoardLayout = (
   return {
     itemSectionLayouts: itemSectionLayoutsCollection,
     sectionLayouts: sectionLayoutsCollection,
-    resizeSource: serializeLayoutResizeSource(source, options.current, updatedElements),
+    resizeSource: serializeLayoutResizeSource(
+      source,
+      options.current,
+      updatedElements,
+      getDeckMembershipSignature(deckSections, board.items, updatedElements),
+    ),
   };
 };
 

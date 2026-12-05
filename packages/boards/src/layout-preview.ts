@@ -2,7 +2,7 @@ import { getLayoutResizeSource } from "@homarr/common";
 import type { GridAlgorithmItem } from "@homarr/common";
 import type { LayoutRole, WidgetKind } from "@homarr/definitions";
 import { projectRootSections } from "@homarr/definitions";
-import { createDeckLayerResolver } from "@homarr/validation/container-deck";
+import { createDeckLayerResolver, getDeckMembershipSignature } from "@homarr/validation/container-deck";
 
 export interface BoardPreviewLayout {
   id: string;
@@ -87,7 +87,8 @@ export const projectBoardLayout = (
   if (sourceLayout.id === targetLayout.id) {
     serializedSource = board.layouts.find((layout) => layout.id === sourceLayout.id)?.resizeSource;
   }
-  const source = getLayoutResizeSource(sourceLayout, currentElements, serializedSource);
+  const membership = getDeckMembershipSignature(board.sections, board.items, currentElements);
+  const source = getLayoutResizeSource(sourceLayout, currentElements, serializedSource, membership);
   const elements = source.elements;
 
   if (

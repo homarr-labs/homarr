@@ -153,6 +153,21 @@ export const createDeckLayerResolver = (
   return (element: DeckLayerElement) => layers.get(getDeckLayerKey(element)) ?? null;
 };
 
+export const getDeckMembershipSignature = (
+  sections: readonly DeckLayerSection[],
+  items: readonly DeckLayerItem[],
+  elements: readonly DeckLayerElement[],
+) => {
+  const getLayer = createDeckLayerResolver(sections, items, elements);
+  if (!getLayer) return null;
+  const entries = elements.flatMap((element) => {
+    const cardId = getLayer(element);
+    if (cardId === null) return [];
+    return [JSON.stringify([element.sectionId, element.type, element.id, cardId])];
+  });
+  return JSON.stringify(entries.toSorted());
+};
+
 export const keepStoredCardFlags = <TCard extends { id: string }>(
   cards: readonly TCard[],
   stored: readonly DeckCardOptions[],
