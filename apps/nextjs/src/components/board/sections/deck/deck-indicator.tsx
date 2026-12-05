@@ -1,6 +1,7 @@
 "use client";
 
 import type { ReactNode } from "react";
+import { useState } from "react";
 import { Box, Group, Text } from "@mantine/core";
 
 import { useI18n } from "@homarr/translation/client";
@@ -27,19 +28,21 @@ interface IndicatorParts extends DeckIndicatorProps {
   position: string;
 }
 
-const Timer = ({ deadline, intervalSeconds }: Pick<DeckIndicatorProps, "deadline" | "intervalSeconds">) => (
-  <Box
-    key={deadline}
-    component="span"
-    className={classes.timer}
-    pos="absolute"
-    inset={0}
-    style={{ animationDuration: `${intervalSeconds}s` }}
-  />
-);
+const Timer = ({ deadline, intervalSeconds }: { deadline: number; intervalSeconds: number }) => {
+  const [elapsed] = useState(() => Math.max(0, intervalSeconds * 1000 - (deadline - Date.now())));
+  return (
+    <Box
+      component="span"
+      className={classes.timer}
+      pos="absolute"
+      inset={0}
+      style={{ animationDuration: `${intervalSeconds}s`, animationDelay: `-${elapsed}ms` }}
+    />
+  );
+};
 
 const Progress = ({ count, index, deadline, intervalSeconds }: IndicatorParts) => {
-  if (deadline !== null) return <Timer deadline={deadline} intervalSeconds={intervalSeconds} />;
+  if (deadline !== null) return <Timer key={deadline} deadline={deadline} intervalSeconds={intervalSeconds} />;
   return (
     <Box
       component="span"
@@ -99,7 +102,9 @@ const renderers: Record<DeckIndicatorKind, (parts: IndicatorParts) => ReactNode>
             data-active={active || undefined}
             data-static={(active && deadline === null) || undefined}
           >
-            {active && deadline !== null && <Timer deadline={deadline} intervalSeconds={intervalSeconds} />}
+            {active && deadline !== null && (
+              <Timer key={deadline} deadline={deadline} intervalSeconds={intervalSeconds} />
+            )}
           </Box>
         );
       })}
