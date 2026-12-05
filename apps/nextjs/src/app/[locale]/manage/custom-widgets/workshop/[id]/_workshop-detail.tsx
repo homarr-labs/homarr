@@ -7,6 +7,7 @@ import {
   Badge,
   Button,
   Card,
+  DownloadTrigger,
   Group,
   Paper,
   Skeleton,
@@ -22,7 +23,6 @@ import { getCustomWidgetIntegrationKinds } from "@homarr/custom-widgets/core";
 import { useI18n } from "@homarr/translation/client";
 import { Link } from "@homarr/ui";
 import { useWorkshopReportSummariesQuery, useWorkshopSubmissionQuery } from "@homarr/workshop/backend";
-import type { WorkshopSubmissionDetail } from "@homarr/workshop/schema";
 import { workshopExportFilename } from "@homarr/workshop/schema";
 
 import { ManagePageLayout } from "~/components/manage/manage-page-layout";
@@ -204,15 +204,23 @@ export function WorkshopDetail({ id }: { id: string }) {
                 score={submission.score}
                 canVote={session.user !== null}
               />
-              <Button
-                variant="subtle"
-                color="gray"
-                size="compact-sm"
-                leftSection={<IconDownload size={16} />}
-                onClick={() => downloadSubmission(submission)}
+              <DownloadTrigger
+                data={submission.content}
+                fileName={workshopExportFilename(submission.title, submission.type)}
+                mimeType={submission.type === "customCss" ? "text/css" : "application/json"}
               >
-                {tCommon("action.export")}
-              </Button>
+                {({ download }) => (
+                  <Button
+                    variant="subtle"
+                    color="gray"
+                    size="compact-sm"
+                    leftSection={<IconDownload size={16} />}
+                    onClick={download}
+                  >
+                    {tCommon("action.export")}
+                  </Button>
+                )}
+              </DownloadTrigger>
               {/* Wrapped: a tooltip on the disabled button itself would never fire. */}
               <Tooltip label={session.user ? t("report") : t("signInHint")}>
                 <span>
@@ -245,17 +253,4 @@ export function WorkshopDetail({ id }: { id: string }) {
       </Stack>
     </ManagePageLayout>
   );
-}
-
-function downloadSubmission(submission: WorkshopSubmissionDetail) {
-  const url = URL.createObjectURL(
-    new Blob([submission.content], {
-      type: submission.type === "customCss" ? "text/css" : "application/json",
-    }),
-  );
-  const link = document.createElement("a");
-  link.href = url;
-  link.download = workshopExportFilename(submission.title, submission.type);
-  link.click();
-  URL.revokeObjectURL(url);
 }

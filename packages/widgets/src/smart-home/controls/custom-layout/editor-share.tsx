@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { Button, CopyButton, Group, Popover, Stack, Text, Textarea } from "@mantine/core";
+import { Button, CopyButton, DownloadTrigger, Group, Popover, Stack, Text, Textarea } from "@mantine/core";
 import { IconCheck, IconCopy, IconDownload, IconShare } from "@tabler/icons-react";
 
 import { useI18n } from "@homarr/translation/client";
@@ -25,15 +25,6 @@ export function SharePopover({
   const [shareOpened, setShareOpened] = useState(false);
   const [importText, setImportText] = useState("");
   const [importError, setImportError] = useState(false);
-
-  const download = () => {
-    const url = URL.createObjectURL(new Blob([JSON.stringify(draft, null, 2)], { type: "application/json" }));
-    const link = document.createElement("a");
-    link.href = url;
-    link.download = "smart-home-layout.json";
-    link.click();
-    URL.revokeObjectURL(url);
-  };
 
   const importLayout = () => {
     let parsed: SmartHomeLayout;
@@ -93,9 +84,17 @@ export function SharePopover({
                 </Button>
               )}
             </CopyButton>
-            <Button size="sm" variant="light" leftSection={<IconDownload size={16} />} onClick={download}>
-              {t("download")}
-            </Button>
+            <DownloadTrigger
+              data={() => JSON.stringify(draft, null, 2)}
+              fileName="smart-home-layout.json"
+              mimeType="application/json"
+            >
+              {({ download }) => (
+                <Button size="sm" variant="light" leftSection={<IconDownload size={16} />} onClick={download}>
+                  {t("download")}
+                </Button>
+              )}
+            </DownloadTrigger>
           </Group>
           <Textarea
             size="sm"

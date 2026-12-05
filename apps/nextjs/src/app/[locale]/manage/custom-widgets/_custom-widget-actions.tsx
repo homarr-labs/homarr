@@ -1,7 +1,7 @@
 "use client";
 
 import { useRef, useState } from "react";
-import { ActionIcon, Menu } from "@mantine/core";
+import { ActionIcon, DownloadTrigger, Menu } from "@mantine/core";
 import { useDisclosure } from "@mantine/hooks";
 import {
   IconBuildingStore,
@@ -27,7 +27,6 @@ import { useI18n } from "@homarr/translation/client";
 import { InlineConfirmMenuItem, Link } from "@homarr/ui";
 
 import { CustomWidgetImportDialog } from "~/components/custom-widgets/custom-widget-import-dialog";
-import { downloadJson } from "~/components/custom-widgets/download";
 
 const iconProps = { size: 16, stroke: 1.5 };
 
@@ -116,23 +115,9 @@ export const CustomWidgetRowActions = ({ widget, onConfigureSources }: CustomWid
     event.target.value = "";
   };
 
-  const handleExport = async () => {
-    try {
-      const data = await utils.customWidget.export.fetch({ id: widget.id });
-      downloadJson(data, `${widget.name}.json`);
-    } catch {
-      showErrorNotification({ title: tCommon("action.export"), message: t("notification.exportError") });
-    }
-  };
-
-  const exportLegacyDefinition = async () => {
-    try {
-      const data = await utils.customWidget.exportLegacy.fetch({ id: widget.id });
-      downloadJson(data, `${widget.name}.legacy.json`);
-    } catch {
-      showErrorNotification({ title: t("action.exportLegacyDefinition"), message: t("notification.exportError") });
-    }
-  };
+  const fetchExport = async () => JSON.stringify(await utils.customWidget.export.fetch({ id: widget.id }), null, 2);
+  const fetchLegacyExport = async () =>
+    JSON.stringify(await utils.customWidget.exportLegacy.fetch({ id: widget.id }), null, 2);
 
   const handleToggleEnabled = () => {
     toggleMutation.mutate(
@@ -223,9 +208,20 @@ export const CustomWidgetRowActions = ({ widget, onConfigureSources }: CustomWid
               >
                 {t("action.duplicate")}
               </Menu.Item>
-              <Menu.Item onClick={() => void handleExport()} leftSection={<IconDownload {...iconProps} />}>
-                {tCommon("action.export")}
-              </Menu.Item>
+              <DownloadTrigger
+                data={fetchExport}
+                fileName={`${widget.name}.json`}
+                mimeType="application/json"
+                onError={() =>
+                  showErrorNotification({ title: tCommon("action.export"), message: t("notification.exportError") })
+                }
+              >
+                {({ download }) => (
+                  <Menu.Item onClick={download} leftSection={<IconDownload {...iconProps} />}>
+                    {tCommon("action.export")}
+                  </Menu.Item>
+                )}
+              </DownloadTrigger>
               <Menu.Item
                 component={Link}
                 href={`/manage/custom-widgets/publish/${widget.id}`}
@@ -241,9 +237,23 @@ export const CustomWidgetRowActions = ({ widget, onConfigureSources }: CustomWid
               <Menu.Item onClick={() => void copyLegacyDefinition()} leftSection={<IconCopy {...iconProps} />}>
                 {t("action.copyLegacyDefinition")}
               </Menu.Item>
-              <Menu.Item onClick={() => void exportLegacyDefinition()} leftSection={<IconDownload {...iconProps} />}>
-                {t("action.exportLegacyDefinition")}
-              </Menu.Item>
+              <DownloadTrigger
+                data={fetchLegacyExport}
+                fileName={`${widget.name}.legacy.json`}
+                mimeType="application/json"
+                onError={() =>
+                  showErrorNotification({
+                    title: t("action.exportLegacyDefinition"),
+                    message: t("notification.exportError"),
+                  })
+                }
+              >
+                {({ download }) => (
+                  <Menu.Item onClick={download} leftSection={<IconDownload {...iconProps} />}>
+                    {t("action.exportLegacyDefinition")}
+                  </Menu.Item>
+                )}
+              </DownloadTrigger>
               <Menu.Divider />
               <Menu.Item onClick={() => void copyMigrationPrompt()} leftSection={<IconSparkles {...iconProps} />}>
                 {t("action.copyMigrationPrompt")}

@@ -5,6 +5,7 @@ import { ThreadListItemPrimitive, ThreadListPrimitive, useAui, useAuiState } fro
 import {
   ActionIcon,
   Button,
+  DownloadTrigger,
   Group,
   Loader,
   Popover,
@@ -34,20 +35,9 @@ import { InlineConfirmActionIcon } from "@homarr/ui";
 import classes from "./assistant-panel.module.css";
 import {
   buildAssistantConversationMarkdown,
+  createAssistantMarkdownFile,
   getAssistantConversationExportFilename,
 } from "./assistant-conversation-export";
-
-export const downloadAssistantMarkdown = (markdown: string, filename: string) => {
-  const blobUrl = URL.createObjectURL(new Blob([markdown], { type: "text/markdown;charset=utf-8" }));
-  const link = document.createElement("a");
-  link.href = blobUrl;
-  link.download = filename;
-  link.hidden = true;
-  document.body.append(link);
-  link.click();
-  link.remove();
-  setTimeout(() => URL.revokeObjectURL(blobUrl), 0);
-};
 
 const HistorySelectContext = createContext<() => void>(() => undefined);
 
@@ -58,7 +48,6 @@ const ThreadListItem = () => {
   const onSelect = useContext(HistorySelectContext);
   const remoteId = useAuiState((state) => state.threadListItem.remoteId);
   const title = useAuiState((state) => state.threadListItem.title);
-  const [exporting, setExporting] = useState(false);
   const [actionsOpened, setActionsOpened] = useState(false);
   const [renameOpened, setRenameOpened] = useState(false);
   const [renaming, setRenaming] = useState(false);
@@ -69,24 +58,13 @@ const ThreadListItem = () => {
     if (renameOpened) renameInputRef.current?.focus();
   }, [renameOpened]);
 
-  const exportConversation = async () => {
-    if (!remoteId || exporting) return;
-    setExporting(true);
-    try {
-      const conversation = await fetchApi.assistant.getThread.query({ threadId: remoteId });
-      const markdown = buildAssistantConversationMarkdown(conversation);
-      downloadAssistantMarkdown(
-        markdown,
-        getAssistantConversationExportFilename(conversation.thread.title ?? title, remoteId),
-      );
-    } catch {
-      showErrorNotification({
-        title: t("exportConversation.failedTitle"),
-        message: t("exportConversation.failedDescription"),
-      });
-    } finally {
-      setExporting(false);
-    }
+  const fetchConversationFile = async () => {
+    if (!remoteId) throw new Error("Conversation has not been saved yet");
+    const conversation = await fetchApi.assistant.getThread.query({ threadId: remoteId });
+    return createAssistantMarkdownFile(
+      buildAssistantConversationMarkdown(conversation),
+      getAssistantConversationExportFilename(conversation.thread.title ?? title, remoteId),
+    );
   };
 
   const renameConversation = async () => {
@@ -184,19 +162,31 @@ const ThreadListItem = () => {
           >
             <IconPencil size={14} />
           </ActionIcon>
-          <ActionIcon
-            variant="subtle"
-            color="gray"
-            size="sm"
-            loading={exporting}
-            loaderProps={{ type: "bars" }}
-            disabled={!remoteId}
-            title={t("exportConversation.action")}
-            aria-label={t("exportConversation.action")}
-            onClick={() => void exportConversation()}
+          <DownloadTrigger
+            data={fetchConversationFile}
+            onError={() =>
+              showErrorNotification({
+                title: t("exportConversation.failedTitle"),
+                message: t("exportConversation.failedDescription"),
+              })
+            }
           >
-            <IconFileExport size={14} />
-          </ActionIcon>
+            {({ download, loading }) => (
+              <ActionIcon
+                variant="subtle"
+                color="gray"
+                size="sm"
+                loading={loading}
+                loaderProps={{ type: "bars" }}
+                disabled={!remoteId}
+                title={t("exportConversation.action")}
+                aria-label={t("exportConversation.action")}
+                onClick={download}
+              >
+                <IconFileExport size={14} />
+              </ActionIcon>
+            )}
+          </DownloadTrigger>
           <InlineConfirmActionIcon
             variant="subtle"
             color="red"
