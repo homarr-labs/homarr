@@ -31,6 +31,19 @@ const readImages = (text) =>
     ([, markdownUrl, htmlUrl]) => markdownUrl ?? htmlUrl,
   ).filter((url) => url.length <= 2048 && URL.canParse(url));
 
+// Discord cannot render SVG, so generated artwork uses its PNG sibling.
+const readArt = (markdown) => {
+  for (const url of readImages(markdown)) {
+    const parsed = new URL(url);
+    if (parsed.pathname.endsWith("/whats-new.png")) return url;
+    if (parsed.pathname.endsWith("/whats-new.svg")) {
+      parsed.pathname = parsed.pathname.replace(/\.svg$/, ".png");
+      return parsed.toString();
+    }
+  }
+  return undefined;
+};
+
 const parseReleaseBody = (body) => {
   const markdown = body.replace(/\r\n?/g, "\n").replace(/<!--[\s\S]*?-->/g, "\n");
   const [intro, ...sections] = markdown.split(/^(#{2,6})[ \t]+(.+)$/m);
@@ -45,7 +58,7 @@ const parseReleaseBody = (body) => {
     summary: /^[><]|^[-*] |^\*\*Full Changelog/i.test(firstParagraph) ? "" : plainText(firstParagraph),
     highlights: [],
     images: new Set(),
-    art: readImages(markdown).find((url) => new URL(url).pathname.endsWith("/whats-new.png")),
+    art: readArt(markdown),
     integrations: [],
     changes: { New: [], Improved: [], Fixed: [] },
     contributors: new Set(),
