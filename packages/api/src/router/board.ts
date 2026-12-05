@@ -3446,7 +3446,13 @@ const getEffectiveSectionPlacements = (
   return submitted.map((section) => {
     const storedSection = storedById.get(section.id);
     if (!storedSection) return section;
-    return { ...section, layouts: overlaySubmittedLayouts(section.layouts ?? [], storedSection.layouts ?? []) };
+    const storedLayouts = storedSection.layouts ?? [];
+    if (section.kind !== "container") return { ...section, kind: storedSection.kind, layouts: storedLayouts };
+    return {
+      ...section,
+      kind: storedSection.kind,
+      layouts: overlaySubmittedLayouts(section.layouts ?? [], storedLayouts),
+    };
   });
 };
 
