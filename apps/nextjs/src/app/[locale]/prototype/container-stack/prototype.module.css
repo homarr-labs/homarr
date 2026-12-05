@@ -220,7 +220,6 @@
   transition:
     transform var(--stack-duration) var(--stack-ease),
     opacity var(--stack-duration) var(--stack-ease);
-  touch-action: none;
 }
 .deckCard[data-dragging] {
   transition: none;
@@ -242,6 +241,35 @@
     transform: translateY(-105%) scale(0.96);
     opacity: 0;
   }
+}
+
+.deckFooter {
+  touch-action: none;
+  user-select: none;
+  cursor: grab;
+}
+.deckFooter[data-dragging] {
+  cursor: grabbing;
+}
+.deckFooterRow {
+  display: grid;
+  grid-template-columns: 1fr minmax(0, auto) 1fr;
+  align-items: center;
+  column-gap: 4px;
+}
+.deckPosition {
+  position: absolute;
+  inset-block: 0;
+  transition:
+    left var(--stack-duration) var(--stack-ease),
+    width var(--stack-duration) var(--stack-ease);
+}
+.deckDot {
+  height: 6px;
+  border-radius: 99px;
+  position: relative;
+  overflow: hidden;
+  transition: width 240ms var(--stack-ease);
 }
 
 /* D — segmented roll */

@@ -8,6 +8,7 @@ import { getHomeBoardAsync } from "@homarr/api/board-server";
 import { IntegrationProvider } from "@homarr/auth/client";
 import { auth } from "@homarr/auth/next";
 import { getIntegrationsWithPermissionsAsync } from "@homarr/auth/server";
+import { createLoginUrl } from "@homarr/auth/shared";
 import { BoardPreviewProvider } from "@homarr/boards/context";
 import { db, eq } from "@homarr/db";
 import { integrations as integrationsTable } from "@homarr/db/schema";
@@ -17,10 +18,22 @@ import { MainHeader } from "~/components/layout/header";
 import { ClientShell } from "~/components/layout/shell";
 import { PrototypeContainerStack } from "./_prototype-container-stack";
 
-export default async function PrototypeContainerStackPage() {
+interface PrototypeContainerStackPageProps {
+  searchParams: Promise<Record<string, string | string[] | undefined>>;
+}
+
+export default async function PrototypeContainerStackPage({ searchParams }: PrototypeContainerStackPageProps) {
   if (process.env.NODE_ENV === "production") redirect("/");
   const session = await auth();
-  if (!session) redirect(`/auth/login?callbackUrl=${encodeURIComponent("/prototype/container-stack")}`);
+  if (!session) {
+    const query = new URLSearchParams();
+    for (const [key, values] of Object.entries(await searchParams)) {
+      if (values === undefined) continue;
+      for (const value of Array.isArray(values) ? values : [values]) query.append(key, value);
+    }
+    const previewPath = "/prototype/container-stack";
+    redirect(createLoginUrl(query.size ? `${previewPath}?${query}` : previewPath));
+  }
 
   const [integrations, board] = await Promise.all([getIntegrationsWithPermissionsAsync(session), getHomeBoardAsync()]);
   const mockIntegration = await db.query.integrations.findFirst({ where: eq(integrationsTable.kind, "mock") });

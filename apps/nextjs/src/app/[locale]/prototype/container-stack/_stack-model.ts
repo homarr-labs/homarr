@@ -61,7 +61,7 @@ export interface StackEntry {
 export interface StackOptions {
   rotate: boolean;
   intervalSeconds: number;
-  indicator: "dots" | "count" | "bar" | "none";
+  indicator: "deck" | "dots" | "count" | "bar" | "none";
   pauseOnHover: boolean;
   resumeAfterSeconds: number;
   firstWidget: "first" | "last-viewed" | "random";
@@ -81,6 +81,8 @@ export const defaultStackOptions: StackOptions = {
   showTitle: true,
   scaleUpSmall: true,
 };
+
+const variantDefaultIndicator: Partial<Record<string, StackOptions["indicator"]>> = { c: "deck" };
 
 export const getCatalogEntry = (kind: WidgetKind) =>
   stackCatalog.find((entry) => entry.kind === kind) ?? (stackCatalog[0] as StackCatalogEntry);
@@ -104,6 +106,7 @@ export const usePrototypeFlags = () => {
     frozenMid: params.get("freeze") === "mid",
     paused: params.get("paused") === "1",
     start: Number(params.get("start") ?? 0),
+    indicator: params.get("indicator") as StackOptions["indicator"] | null,
     reducedMotion: params.get("reduced") === "1" || systemReduced,
   };
 };
@@ -117,6 +120,7 @@ export const useStack = () => {
   ]);
   const [options, setOptions] = useState<StackOptions>(() => ({
     ...defaultStackOptions,
+    indicator: flags.indicator ?? variantDefaultIndicator[flags.variant] ?? defaultStackOptions.indicator,
     rotate: !flags.paused,
   }));
   const [index, setIndex] = useState(() => Math.min(flags.start, 2));

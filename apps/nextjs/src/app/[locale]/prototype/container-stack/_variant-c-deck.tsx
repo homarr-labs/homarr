@@ -1,6 +1,7 @@
 "use client";
 
-// PROTOTYPE (throwaway) — Variant C: peeking deck. The next cards' edges show below; drag the top card up/down.
+// PROTOTYPE (throwaway) — Variant C: peeking deck. The next cards' edges show above a full-width footer.
+// Swipe or drag the footer vertically, use its buttons, the wheel, or Up/Down to change cards; widget content keeps native scrolling.
 // Widgets reflow to the card; a widget whose minimum size is larger than the card switches to its compact mode
 // and the editor refuses widgets that cannot fit at all.
 import { useRef, useState } from "react";
@@ -10,6 +11,8 @@ import {
   IconArrowDown,
   IconArrowUp,
   IconCheck,
+  IconChevronDown,
+  IconChevronUp,
   IconDots,
   IconGripVertical,
   IconPlus,
@@ -22,15 +25,25 @@ import type { WidgetKind } from "@homarr/definitions";
 import { useI18n } from "@homarr/translation/client";
 import { widgetCatalogIcons } from "@homarr/ui/widget-icons";
 
-import type { StackApi } from "./_stack-model";
+import type { StackApi, StackOptions } from "./_stack-model";
 import { getCatalogEntry, stackCatalog, stackKeyHandler, useStackGestures } from "./_stack-model";
 import { StackOptionsForm } from "./_stack-options-form";
 import { WidgetSlot } from "./_widget-slot";
 
 import classes from "./prototype.module.css";
 
-const PEEK = 34;
-const LABEL = 20;
+const GAP = 18;
+const FOOTER_HEIGHT = 34;
+const CONTROL_SIZE = 28;
+const SWIPE_THRESHOLD = 28;
+
+const indicatorChoices: { value: StackOptions["indicator"]; label: string }[] = [
+  { value: "deck", label: "Fill" },
+  { value: "dots", label: "Dots" },
+  { value: "count", label: "1 / 3" },
+  { value: "bar", label: "Bar" },
+  { value: "none", label: "None" },
+];
 
 const fitOf = (kind: WidgetKind, card: { width: number; height: number }) => {
   const { min } = getCatalogEntry(kind);
@@ -44,9 +57,9 @@ export const VariantC = ({ stack, mockIntegrationId }: { stack: StackApi; mockIn
   const isMobile = useMediaQuery("(max-width: 600px)");
   const { ref: sizeRef, width, height } = useElementSize();
   const gestureRef = useStackGestures(stack, { wheel: true, swipe: false });
-  const card = { width, height: Math.max(height - PEEK, 0) };
+  const card = { width, height: Math.max(height - FOOTER_HEIGHT - GAP, 0) };
   const [drag, setDrag] = useState<number | null>(null);
-  const dragStart = useRef<{ y: number; id: number } | null>(null);
+  const dragStart = useRef<{ x: number; y: number; id: number } | null>(null);
   const count = stack.entries.length;
   const transition = stack.transition;
   const fade = stack.reducedMotion || stack.options.transition === "fade";
@@ -54,31 +67,44 @@ export const VariantC = ({ stack, mockIntegrationId }: { stack: StackApi; mockIn
 
   const depthOf = (entryIndex: number) => (entryIndex - stack.visibleIndex + count) % count;
 
-  const onPointerDown = (event: React.PointerEvent) => {
-    if (stack.editing) return;
-    dragStart.current = { y: event.clientY, id: event.pointerId };
+  const onFooterPointerDown = (event: React.PointerEvent<HTMLDivElement>) => {
+    if (!event.isPrimary || event.button !== 0 || (event.target as Element).closest("button")) return;
+    dragStart.current = { x: event.clientX, y: event.clientY, id: event.pointerId };
+    event.currentTarget.setPointerCapture(event.pointerId);
   };
-  const onPointerMove = (event: React.PointerEvent) => {
+  const onFooterPointerMove = (event: React.PointerEvent<HTMLDivElement>) => {
     const start = dragStart.current;
     if (!start || start.id !== event.pointerId) return;
     const dy = event.clientY - start.y;
-    if (drag === null && Math.abs(dy) < 8) return;
-    if (drag === null && (event.currentTarget as HTMLElement).hasPointerCapture?.(event.pointerId) === false) {
-      try {
-        (event.currentTarget as HTMLElement).setPointerCapture(event.pointerId);
-      } catch {
-        // Synthetic pointers cannot be captured.
-      }
-    }
-    setDrag(Math.max(Math.min(dy, card.height * 0.5), -card.height * 0.6));
+    if (drag === null && (Math.abs(dy) < 6 || Math.abs(dy) < Math.abs(event.clientX - start.x))) return;
+    setDrag(Math.max(Math.min(dy, card.height * 0.4), -card.height * 0.5));
   };
-  const onPointerUp = () => {
-    const dy = drag;
+  const onFooterPointerEnd = (event: React.PointerEvent<HTMLDivElement>) => {
+    const start = dragStart.current;
+    if (!start || start.id !== event.pointerId) return;
     dragStart.current = null;
     setDrag(null);
-    if (dy === null) return;
-    if (dy < -card.height * 0.18) stack.next();
-    else if (dy > card.height * 0.18) stack.previous();
+    if (event.type !== "pointerup") return;
+    const dy = event.clientY - start.y;
+    if (Math.abs(dy) < Math.abs(event.clientX - start.x)) return;
+    if (dy < -SWIPE_THRESHOLD) stack.next();
+    if (dy > SWIPE_THRESHOLD) stack.previous();
+  };
+
+  const onKeyDown = (event: React.KeyboardEvent<HTMLDivElement>) => {
+    const fromFooter = (event.target as HTMLElement).closest("[data-deck-footer]");
+    if (!fromFooter) {
+      stackKeyHandler(stack)(event);
+      return;
+    }
+    if (event.key === "ArrowDown") {
+      event.preventDefault();
+      stack.next();
+    }
+    if (event.key === "ArrowUp") {
+      event.preventDefault();
+      stack.previous();
+    }
   };
 
   const renderCard = (entryIndex: number) => {
@@ -88,10 +114,8 @@ export const VariantC = ({ stack, mockIntegrationId }: { stack: StackApi; mockIn
     const visibleDepth = Math.min(depth, 2);
     const isTop = depth === 0;
     const dropIn = isTop && transition?.direction === -1;
-    const fit = fitOf(entry.kind, card);
-    let transform = `translateY(${visibleDepth * (LABEL + 2)}px) scale(${1 - visibleDepth * 0.045})`;
-    if (isTop && drag !== null) transform = `translateY(${drag}px) rotate(${drag / 60}deg)`;
-    if (visibleDepth === 2) transform = `translateY(${PEEK - 2}px) scale(0.91)`;
+    let transform = `translateY(${visibleDepth * (GAP / 2)}px) scale(${1 - visibleDepth * 0.045})`;
+    if (isTop && drag !== null) transform = `translateY(${drag}px)`;
     let animationClass = "";
     if (dropIn) animationClass = `${classes.anim} ${fade ? classes.fadeIn : classes.deckDropIn}`;
     return (
@@ -104,7 +128,7 @@ export const VariantC = ({ stack, mockIntegrationId }: { stack: StackApi; mockIn
         data-dragging={(isTop && drag !== null) || undefined}
         h={card.height}
         shadow={isTop ? "md" : "xs"}
-        aria-hidden={!isTop || undefined}
+        inert={!isTop}
         onAnimationEnd={dropIn ? stack.finishTransition : undefined}
         onTransitionEnd={isTop && transition?.direction === 1 ? stack.finishTransition : undefined}
         style={{
@@ -114,37 +138,15 @@ export const VariantC = ({ stack, mockIntegrationId }: { stack: StackApi; mockIn
           filter: isTop ? undefined : `brightness(${1 - visibleDepth * 0.12})`,
           pointerEvents: isTop ? undefined : "none",
         }}
-        onPointerDown={isTop ? onPointerDown : undefined}
-        onPointerMove={isTop ? onPointerMove : undefined}
-        onPointerUp={isTop ? onPointerUp : undefined}
-        onPointerCancel={isTop ? onPointerUp : undefined}
       >
-        {!isTop ? null : fit === "too-small" ? (
-          <Stack h="100%" align="center" justify="center" p="sm" gap={4}>
-            <Text size="sm" fw={600} ta="center">
-              {getWidgetName(entry.kind, t)} needs more room
-            </Text>
-            <Text size="xs" c="dimmed" ta="center">
-              Resize the container to at least {getCatalogEntry(entry.kind).min.width}×
-              {getCatalogEntry(entry.kind).min.height}
-            </Text>
-          </Stack>
-        ) : (
-          <WidgetSlot
-            kind={entry.kind}
-            width={card.width - 2}
-            height={card.height - 2}
-            mockIntegrationId={mockIntegrationId}
-            displayMode={fit === "compact" ? "compact" : undefined}
-          />
+        {(isTop || (depth === 1 && drag !== null)) && (
+          <DeckCardContent kind={entry.kind} card={card} mockIntegrationId={mockIntegrationId} />
         )}
       </Card>
     );
   };
 
   const nextEntry = stack.entries[(stack.visibleIndex + 1) % count];
-  const NextIcon = nextEntry ? widgetCatalogIcons[nextEntry.kind] : null;
-  const animated = stack.deadline !== null && !stack.reducedMotion;
 
   return (
     <Box
@@ -163,9 +165,9 @@ export const VariantC = ({ stack, mockIntegrationId }: { stack: StackApi; mockIn
           tabIndex={0}
           role="group"
           aria-roledescription="widget deck"
-          aria-label={`Widget deck, ${stack.visibleIndex + 1} of ${count}: ${current ? getWidgetName(current.kind, t) : ""}. Next: ${nextEntry ? getWidgetName(nextEntry.kind, t) : ""}`}
+          aria-label={`Widget deck, ${stack.visibleIndex + 1} of ${count}: ${current ? getWidgetName(current.kind, t) : ""}. Next: ${nextEntry ? getWidgetName(nextEntry.kind, t) : ""}. Arrow up and down change the card.`}
           className={classes.stackFocus}
-          onKeyDown={stackKeyHandler(stack)}
+          onKeyDown={onKeyDown}
           onFocus={() => stack.setFocused(true)}
           onBlur={() => stack.setFocused(false)}
           pos="absolute"
@@ -181,54 +183,84 @@ export const VariantC = ({ stack, mockIntegrationId }: { stack: StackApi; mockIn
               left={0}
               right={0}
               h={card.height}
-              style={{ zIndex: 20 }}
+              style={{ zIndex: 20, pointerEvents: "none" }}
+              inert
               onAnimationEnd={stack.finishTransition}
             >
               <Card withBorder radius="lg" p={0} h="100%" shadow="md">
-                <WidgetSlot
+                <DeckCardContent
                   kind={stack.entries[transition.from]?.kind ?? "clock"}
-                  width={card.width - 2}
-                  height={card.height - 2}
+                  card={card}
                   mockIntegrationId={mockIntegrationId}
                 />
               </Card>
             </Box>
           )}
           {stack.entries.map((_, entryIndex) => renderCard(entryIndex))}
-          {count > 1 && stack.options.indicator !== "none" && (
-            <Group
+          <Box
+            data-deck-footer
+            className={classes.deckFooter}
+            data-dragging={drag !== null || undefined}
+            pos="absolute"
+            left={0}
+            right={0}
+            bottom={0}
+            h={FOOTER_HEIGHT}
+            bg="var(--mantine-color-default)"
+            onPointerDown={onFooterPointerDown}
+            onPointerMove={onFooterPointerMove}
+            onPointerUp={onFooterPointerEnd}
+            onPointerCancel={onFooterPointerEnd}
+            onLostPointerCapture={onFooterPointerEnd}
+            style={{
+              zIndex: 15,
+              overflow: "hidden",
+              borderTop: "1px solid var(--mantine-color-default-border)",
+              borderRadius: "0 0 var(--mantine-radius-lg) var(--mantine-radius-lg)",
+            }}
+          >
+            <FooterProgress stack={stack} />
+            <Box
+              aria-hidden
               pos="absolute"
-              left="4.5%"
-              right="4.5%"
-              top={card.height + 2}
-              h={LABEL}
-              px="sm"
-              gap={4}
-              wrap="nowrap"
-              justify="space-between"
-              style={{ zIndex: 9, overflow: "hidden", borderRadius: "0 0 8px 8px" }}
-            >
-              {animated && (
-                <span
-                  key={stack.deadline}
-                  className={classes.barFill}
-                  style={{ animationDuration: `${stack.options.intervalSeconds}s`, opacity: 0.18 }}
-                />
-              )}
-              <Group gap={4} wrap="nowrap" style={{ minWidth: 0, zIndex: 1 }}>
-                {NextIcon && <NextIcon size={12} />}
-                <Text size="11px" fw={600} truncate="end">
-                  Next: {nextEntry ? getWidgetName(nextEntry.kind, t) : ""}
-                </Text>
+              top={3}
+              left="50%"
+              w={28}
+              h={3}
+              bg="var(--mantine-color-dimmed)"
+              style={{ transform: "translateX(-50%)", borderRadius: 99, opacity: 0.5 }}
+            />
+            <Box className={classes.deckFooterRow} h="100%" px={4} pos="relative">
+              <Group gap={4} wrap="nowrap">
+                <ActionIcon
+                  size={CONTROL_SIZE}
+                  variant="subtle"
+                  color="gray"
+                  aria-label="Previous card"
+                  disabled={count < 2}
+                  onClick={stack.previous}
+                >
+                  <IconChevronUp size={16} />
+                </ActionIcon>
               </Group>
-              <Group gap={2} wrap="nowrap" style={{ zIndex: 1, flex: "none" }}>
-                <Text size="11px" c="dimmed">
-                  {stack.visibleIndex + 1}/{count}
-                </Text>
-                <DeckMenu stack={stack} />
+              <Box miw={0}>
+                <FooterIndicator stack={stack} />
+              </Box>
+              <Group gap={4} wrap="nowrap" justify="flex-end">
+                <ActionIcon
+                  size={CONTROL_SIZE}
+                  variant="subtle"
+                  color="gray"
+                  aria-label="Next card"
+                  disabled={count < 2}
+                  onClick={() => stack.next()}
+                >
+                  <IconChevronDown size={16} />
+                </ActionIcon>
+                <DeckMenu stack={stack} size={CONTROL_SIZE} />
               </Group>
-            </Group>
-          )}
+            </Box>
+          </Box>
         </Box>
       )}
       <Drawer
@@ -237,18 +269,147 @@ export const VariantC = ({ stack, mockIntegrationId }: { stack: StackApi; mockIn
         position={isMobile ? "bottom" : "right"}
         size={isMobile ? "80%" : "sm"}
         title="Deck options"
+        closeButtonProps={{ "aria-label": t("common.action.close") }}
       >
-        <StackOptionsForm stack={stack} />
+        <StackOptionsForm stack={stack} indicatorChoices={indicatorChoices} />
       </Drawer>
     </Box>
   );
 };
 
-const DeckMenu = ({ stack }: { stack: StackApi }) => (
+const DeckCardContent = ({
+  kind,
+  card,
+  mockIntegrationId,
+}: {
+  kind: WidgetKind;
+  card: { width: number; height: number };
+  mockIntegrationId: string | null;
+}) => {
+  const t = useI18n();
+  const fit = fitOf(kind, card);
+  if (fit === "too-small")
+    return (
+      <Stack h="100%" align="center" justify="center" p="sm" gap={4}>
+        <Text size="sm" fw={600} ta="center">
+          {getWidgetName(kind, t)} needs more room
+        </Text>
+        <Text size="xs" c="dimmed" ta="center">
+          Resize the container to at least {getCatalogEntry(kind).min.width}×{getCatalogEntry(kind).min.height}
+        </Text>
+      </Stack>
+    );
+  return (
+    <WidgetSlot
+      kind={kind}
+      width={card.width - 2}
+      height={card.height - 2}
+      mockIntegrationId={mockIntegrationId}
+      displayMode={fit === "compact" ? "compact" : undefined}
+    />
+  );
+};
+
+const fillColor = "color-mix(in srgb, var(--mantine-primary-color-filled) 30%, transparent)";
+
+const FooterProgress = ({ stack }: { stack: StackApi }) => {
+  const { indicator, intervalSeconds } = stack.options;
+  const count = stack.entries.length;
+  const animated = stack.deadline !== null && !stack.reducedMotion;
+  if (count < 2 || (indicator !== "deck" && indicator !== "bar")) return null;
+  const segment = { left: `${(stack.visibleIndex / count) * 100}%`, width: `${100 / count}%` };
+  if (indicator === "bar")
+    return (
+      <Box pos="absolute" top={0} left={0} right={0} h={3} data-deck-progress="bar">
+        {animated ? (
+          <span key={stack.deadline} className={classes.barFill} style={{ animationDuration: `${intervalSeconds}s` }} />
+        ) : (
+          <Box className={classes.deckPosition} bg="var(--mantine-primary-color-filled)" style={segment} />
+        )}
+      </Box>
+    );
+  return (
+    <Box pos="absolute" inset={0} data-deck-progress="fill">
+      {animated ? (
+        <span
+          key={stack.deadline}
+          className={classes.barFill}
+          style={{ animationDuration: `${intervalSeconds}s`, background: fillColor }}
+        />
+      ) : (
+        <Box className={classes.deckPosition} bg={fillColor} style={segment} />
+      )}
+    </Box>
+  );
+};
+
+const FooterIndicator = ({ stack }: { stack: StackApi }) => {
+  const t = useI18n();
+  const { indicator, showTitle, intervalSeconds } = stack.options;
+  const count = stack.entries.length;
+  if (indicator === "none" || count < 2) return null;
+  const nextEntry = stack.entries[(stack.visibleIndex + 1) % count];
+  const NextIcon = nextEntry ? widgetCatalogIcons[nextEntry.kind] : null;
+  const position = `${stack.visibleIndex + 1}/${count}`;
+
+  if (indicator === "dots") {
+    const animated = stack.deadline !== null && !stack.reducedMotion;
+    return (
+      <Group gap={6} justify="center" wrap="nowrap" aria-label={`Card ${position}`}>
+        {stack.entries.map((entry, entryIndex) => {
+          const active = entryIndex === stack.visibleIndex;
+          return (
+            <Box
+              key={entry.id}
+              className={classes.deckDot}
+              w={active ? 22 : 6}
+              bg={active ? fillColor : "var(--mantine-color-dimmed)"}
+              style={{ opacity: active ? 1 : 0.5 }}
+            >
+              {active && animated && (
+                <span
+                  key={stack.deadline}
+                  className={classes.barFill}
+                  style={{ animationDuration: `${intervalSeconds}s` }}
+                />
+              )}
+              {active && !animated && <Box pos="absolute" inset={0} bg="var(--mantine-primary-color-filled)" />}
+            </Box>
+          );
+        })}
+      </Group>
+    );
+  }
+
+  if (indicator === "count")
+    return (
+      <Text size="sm" fw={700} ta="center">
+        {stack.visibleIndex + 1} / {count}
+      </Text>
+    );
+
+  return (
+    <Group gap={6} wrap="nowrap" justify="center" miw={0}>
+      <Group gap={4} wrap="nowrap" miw={0}>
+        {NextIcon && <NextIcon size={14} style={{ flex: "none" }} />}
+        {showTitle && (
+          <Text size="xs" fw={600} truncate="end">
+            Next: {nextEntry ? getWidgetName(nextEntry.kind, t) : ""}
+          </Text>
+        )}
+      </Group>
+      <Text size="xs" c="dimmed" style={{ flex: "none" }}>
+        {position}
+      </Text>
+    </Group>
+  );
+};
+
+const DeckMenu = ({ stack, size }: { stack: StackApi; size: number }) => (
   <Menu position="top-end" withinPortal>
     <Menu.Target>
-      <ActionIcon size={16} variant="subtle" color="gray" aria-label="Deck menu">
-        <IconDots size={12} />
+      <ActionIcon size={size} variant="subtle" color="gray" aria-label="Deck menu">
+        <IconDots size={16} />
       </ActionIcon>
     </Menu.Target>
     <Menu.Dropdown>

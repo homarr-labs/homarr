@@ -8,7 +8,22 @@ import { useI18n } from "@homarr/translation/client";
 
 import type { StackApi, StackOptions } from "./_stack-model";
 
-export const StackOptionsForm = ({ stack, extra }: { stack: StackApi; extra?: React.ReactNode }) => {
+const defaultIndicatorChoices: { value: StackOptions["indicator"]; label: string }[] = [
+  { value: "dots", label: "Dots" },
+  { value: "count", label: "1 / 3" },
+  { value: "bar", label: "Bar" },
+  { value: "none", label: "None" },
+];
+
+export const StackOptionsForm = ({
+  stack,
+  extra,
+  indicatorChoices = defaultIndicatorChoices,
+}: {
+  stack: StackApi;
+  extra?: React.ReactNode;
+  indicatorChoices?: { value: StackOptions["indicator"]; label: string }[];
+}) => {
   const t = useI18n();
   const { options, setOptions } = stack;
   const update = <TKey extends keyof StackOptions>(key: TKey, value: StackOptions[TKey]) =>
@@ -67,12 +82,7 @@ export const StackOptionsForm = ({ stack, extra }: { stack: StackApi; extra?: Re
           size="xs"
           value={options.indicator}
           onChange={(value) => update("indicator", value as StackOptions["indicator"])}
-          data={[
-            { value: "dots", label: "Dots" },
-            { value: "count", label: "1 / 3" },
-            { value: "bar", label: "Bar" },
-            { value: "none", label: "None" },
-          ]}
+          data={indicatorChoices}
         />
       </div>
       <div>
