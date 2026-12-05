@@ -8,7 +8,7 @@ import { notifications } from "@mantine/notifications";
 
 import { useCurrentLayout, useRequiredBoard } from "@homarr/boards/context";
 import type { ItemDestination } from "@homarr/boards/deck";
-import { resolveDeckPlacement, updateContainerDeck } from "@homarr/boards/deck";
+import { getContainerDeck, resolveDeckPlacement, updateContainerDeck } from "@homarr/boards/deck";
 import { useEditMode } from "@homarr/boards/edit-mode";
 import { getBoardTabs, useActiveBoardTabId } from "@homarr/boards/tabs";
 import { usePersistBoard } from "@homarr/boards/updater";
@@ -254,6 +254,13 @@ export const BoardSelectionProvider = ({ children }: PropsWithChildren) => {
 
     const count = selectedItemIds.size;
     const removedItems = board.items.filter((item) => selectedItemIds.has(item.id));
+    const removedMemberships = board.sections.flatMap((section) =>
+      (getContainerDeck(board, section.id)?.cards ?? []).map((card) => ({
+        sectionId: section.id,
+        cardId: card.id,
+        itemIds: card.itemIds.filter((itemId) => selectedItemIds.has(itemId)),
+      })),
+    );
 
     playTrashSound();
     clearSelection();
@@ -274,10 +281,15 @@ export const BoardSelectionProvider = ({ children }: PropsWithChildren) => {
             variant="subtle"
             size="compact-xs"
             onClick={() => {
-              persistBoard((previous) => ({
-                ...previous,
-                items: [...previous.items, ...removedItems],
-              }));
+              persistBoard((previous) =>
+                removedMemberships.reduce(
+                  (next, { sectionId, cardId, itemIds }) =>
+                    itemIds.length === 0
+                      ? next
+                      : updateContainerDeck(next, sectionId, { type: "assign", cardId, itemIds }),
+                  { ...previous, items: [...previous.items, ...removedItems] },
+                ),
+              );
               notifications.hide(notificationId);
             }}
           >
@@ -287,7 +299,7 @@ export const BoardSelectionProvider = ({ children }: PropsWithChildren) => {
       ),
       autoClose: 10_000,
     });
-  }, [board.items, clearSelection, persistBoard, selectedItemIds, tCommon, tSelection]);
+  }, [board, clearSelection, persistBoard, selectedItemIds, tCommon, tSelection]);
 
   const moveSelectedItemsToSection = useCallback(
     (destination: ItemDestination, maxRowCount?: number | null) => {
@@ -412,6 +424,7 @@ export const BoardSelectionProvider = ({ children }: PropsWithChildren) => {
             entry: { ...sourceLayout, id: item.id, type: "item" },
             sourceSectionId: sourceLayout.sectionId,
             targetSectionId,
+            targetCardId: destination.cardId,
           });
           if (!snapshots) return previous;
           next = commitSectionGridsCallback(snapshots)(next);

@@ -3,7 +3,7 @@ import { Grid, Input, NumberInput, Select, Stack } from "@mantine/core";
 import { z } from "zod/v4";
 
 import { useCurrentLayout, useRequiredBoard } from "@homarr/boards/context";
-import { getContainerDeck } from "@homarr/boards/deck";
+import { getDeckCardOfEntry, getDeckCardTitle, getDestinationOptions, resolveDeckPlacement } from "@homarr/boards/deck";
 import { getBoardTabForSection } from "@homarr/boards/tabs";
 import { getBoardTabSections, getRootSectionLane } from "@homarr/definitions";
 import { useZodForm } from "@homarr/form";
@@ -34,7 +34,7 @@ export interface OpenItemMoveModalInput {
 interface InnerProps extends OpenItemMoveModalInput {
   board: Board;
   currentLayoutId: string;
-  commitSectionGrids: (snapshots: readonly CommitSectionGridInput[]) => void;
+  commitSectionGrids: (snapshots: readonly CommitSectionGridInput[]) => boolean;
   registeredGridEditors: ReadonlyMap<string, RegisteredGridEditor>;
 }
 
@@ -83,7 +83,12 @@ export const ItemMoveModal = createModal<InnerProps>(({ actions, innerProps }) =
       rightRail: tLandmark("rightRail"),
       numbered: (name, index) => tMoveResize("target.numbered", { name, index: String(index) }),
       deckCard: (container, cardIndex, cardTitle) =>
-        tDeck("target", { container, card: cardTitle || tDeck("cardTitle", { index: String(cardIndex + 1) }) }),
+        tDeck("target", {
+          container,
+          card: getDeckCardTitle({ title: cardTitle }, cardIndex, (index) =>
+            tDeck("cardTitle", { index: String(index + 1) }),
+          ),
+        }),
       located: (name, location, index) =>
         tMoveResize("target.located", {
           name,
@@ -94,9 +99,7 @@ export const ItemMoveModal = createModal<InnerProps>(({ actions, innerProps }) =
     registeredGridEditors,
   );
   const targetById = useMemo(() => new Map(targets.map((target) => [target.id, target])), [targets]);
-  const sourceCardId = getContainerDeck(board, sourceSectionId)?.cards.find(({ itemIds }) =>
-    itemIds.includes(entry.id),
-  )?.id;
+  const sourceCardId = getDeckCardOfEntry(board, sourceSectionId, entry)?.id;
   const initialTarget =
     targets.find((target) => target.sectionId === sourceSectionId && target.cardId === sourceCardId) ?? targets[0];
 
@@ -208,13 +211,23 @@ export const ItemMoveModal = createModal<InnerProps>(({ actions, innerProps }) =
         entry,
         sourceSectionId,
         targetSectionId: target.sectionId,
+        targetCardId: target.cardId,
       });
       if (!crossTabSnapshots) {
         form.setFieldError("sectionId", tMoveResize("keyboard.boundary"));
         return;
       }
 
-      commitSectionGrids([...snapshots, ...crossTabSnapshots]);
+      const isUnchanged =
+        isSameGrid &&
+        nextPlacement.x === entry.xOffset &&
+        nextPlacement.y === entry.yOffset &&
+        nextPlacement.w === entry.width &&
+        nextPlacement.h === entry.height;
+      if (!commitSectionGrids([...snapshots, ...crossTabSnapshots]) && !isUnchanged) {
+        form.setFieldError("sectionId", tMoveResize("rejected"));
+        return;
+      }
       actions.closeModal();
       focusMovedEntry(entry.id, target.sectionId);
     },
@@ -371,19 +384,19 @@ export const getMoveTargets = (
     }
 
     const name = section.options.title || labels.container;
-    const deck = getContainerDeck(board, section.id);
-    if (deck) {
-      return deck.cards.map((card, cardIndex) => ({
-        id: `${section.id}:${card.id}`,
-        sectionId: section.id,
-        cardId: card.id,
-        name: labels.deckCard(name, cardIndex, card.title),
-        columnCount: layout.width,
-        maxRowCount,
-      }));
-    }
-
-    return [{ id: section.id, sectionId: section.id, name, columnCount: layout.width, maxRowCount }];
+    return getDestinationOptions(board, section.id).flatMap(({ key, destination, card, cardIndex }) => {
+      if (resolveDeckPlacement(board, destination, entry).status === "rejected") return [];
+      return [
+        {
+          id: key,
+          sectionId: section.id,
+          cardId: destination.cardId,
+          name: card ? labels.deckCard(name, cardIndex, card.title) : name,
+          columnCount: layout.width,
+          maxRowCount,
+        },
+      ];
+    });
   });
 
   return candidates.map(({ name, location, ...target }, index) => ({
@@ -401,10 +414,7 @@ const getMovePlacements = (
 ): SectionGridPlacement[] => {
   const registered = registeredGridEditors.get(sectionId);
   if (registered && registered.cardId === cardId) return [...registered.transactionPlacements];
-  const placements = getSectionGridPlacements(board, layoutId, sectionId);
-  const card = getContainerDeck(board, sectionId)?.cards.find(({ id }) => id === cardId);
-  if (!card) return placements;
-  return placements.filter((placement) => placement.type === "section" || card.itemIds.includes(placement.id));
+  return getSectionGridPlacements(board, layoutId, sectionId, cardId);
 };
 
 const getSectionColumnCount = (board: Board, layoutId: string, sectionId: string) => {

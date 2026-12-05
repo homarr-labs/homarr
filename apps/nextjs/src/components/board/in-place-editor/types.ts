@@ -27,6 +27,7 @@ export interface AddInPlaceSession {
   mode: "create" | "edit";
   sectionId: string;
   cardId?: string;
+  layoutId?: string;
   area: AreaRect;
   baseArea: AreaRect;
   highlighted?: PickTarget;

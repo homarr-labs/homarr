@@ -171,7 +171,7 @@ export const BoardContainerSection = ({ section }: Props) => {
               {...toggleHandlers}
               aria-expanded={!isVisuallyCollapsed}
               aria-controls={contentId}
-              aria-label={t(isVisuallyCollapsed ? "action.expandNamed" : "action.collapseNamed", { name: label })}
+              aria-label={`${t(isVisuallyCollapsed ? "action.expand" : "action.collapse")}: ${label}`}
               title={label}
             >
               <span className={classes.containerHeaderTitle}>{label}</span>
@@ -193,7 +193,7 @@ export const BoardContainerSection = ({ section }: Props) => {
             {...toggleHandlers}
             aria-expanded={!isVisuallyCollapsed}
             aria-controls={contentId}
-            aria-label={t(isVisuallyCollapsed ? "action.expandNamed" : "action.collapseNamed", { name: label })}
+            aria-label={`${t(isVisuallyCollapsed ? "action.expand" : "action.collapse")}: ${label}`}
             data-board-container-collapsed-control={isVisuallyCollapsed ? "true" : undefined}
             data-board-container-label
           >

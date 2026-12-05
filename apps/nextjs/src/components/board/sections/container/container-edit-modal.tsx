@@ -146,7 +146,12 @@ export const ContainerEditModal = createModal<ModalProps>(({ actions, innerProps
             />
             <Switch
               label={tSection("container.option.autoExpand.fitToContent.label")}
-              description={tSection("container.option.autoExpand.fitToContent.description")}
+              description={
+                form.values.smart?.enabled
+                  ? tDeck("fitToContentUnavailable")
+                  : tSection("container.option.autoExpand.fitToContent.description")
+              }
+              disabled={form.values.smart?.enabled}
               {...form.getInputProps("autoExpand.fitToContent", { type: "checkbox" })}
             />
           </>

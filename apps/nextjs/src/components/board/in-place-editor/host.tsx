@@ -129,15 +129,20 @@ export const InPlaceEditorHost = () => {
         if (!current.picked) return;
         const kind = getTargetKind(current.picked);
         const id = createId();
+        const destination = {
+          sectionId: current.sectionId,
+          cardId: current.cardId,
+          layoutId: current.layoutId ?? layoutId,
+        };
         const updated = createItem({
           id,
           kind,
           options: draft.options,
           integrationIds: draft.integrationIds,
-          destination: { sectionId: current.sectionId, cardId: current.cardId },
+          destination,
           advancedOptions: draft.advancedOptions,
           size,
-          position: { layoutId, x: current.area.x, y: current.area.y },
+          position: { layoutId: destination.layoutId, x: current.area.x, y: current.area.y },
         });
         if (!updated?.items.some((item) => item.id === id)) {
           showErrorNotification({

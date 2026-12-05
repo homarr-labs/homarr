@@ -62,3 +62,48 @@ export type ContainerDeckOptions = z.infer<typeof containerDeckOptionsSchema>;
 export type DeckIndicatorKind = (typeof deckIndicators)[number];
 export type DeckTransition = (typeof deckTransitions)[number];
 export type DeckFirstCard = (typeof deckFirstCards)[number];
+
+export interface ResolvedDeckCard {
+  id: string;
+  title: string;
+  itemIds: string[];
+}
+
+export const resolveDeckCards = (
+  cards: readonly DeckCardOptions[],
+  memberIds: readonly string[],
+): ResolvedDeckCard[] => {
+  const members = new Set(memberIds);
+  const assigned = new Set<string>();
+  const resolved = cards.map((card) => ({
+    id: card.id,
+    title: card.title,
+    itemIds: card.itemIds.filter((itemId) => {
+      if (!members.has(itemId) || assigned.has(itemId)) return false;
+      assigned.add(itemId);
+      return true;
+    }),
+  }));
+  const unassigned = memberIds.filter((itemId) => !assigned.has(itemId));
+  for (const card of resolved) {
+    if (unassigned.length === 0) break;
+    const room = deckCardItemLimit - card.itemIds.length;
+    if (room > 0) card.itemIds.push(...unassigned.splice(0, room));
+  }
+  resolved.at(-1)?.itemIds.push(...unassigned);
+  return resolved;
+};
+
+export const pruneDeckCards = (cards: readonly DeckCardOptions[], memberIds: readonly string[]) => {
+  const members = new Set(memberIds);
+  return cards.map((card) => ({ ...card, itemIds: card.itemIds.filter((itemId) => members.has(itemId)) }));
+};
+
+export const remapDeckCards = (cards: readonly DeckCardOptions[], itemIds: ReadonlyMap<string, string>) =>
+  cards.map((card) => ({
+    ...card,
+    itemIds: card.itemIds.flatMap((itemId) => {
+      const mapped = itemIds.get(itemId);
+      return mapped ? [mapped] : [];
+    }),
+  }));

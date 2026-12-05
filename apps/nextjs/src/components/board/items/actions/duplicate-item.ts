@@ -1,11 +1,12 @@
 import { createId } from "@homarr/common";
-import { getContainerDeck, updateContainerDeck } from "@homarr/boards/deck";
+import { getDeckCardOfEntry, resolveDeckPlacement, updateContainerDeck } from "@homarr/boards/deck";
 import { getBoardTabs } from "@homarr/boards/tabs";
 import { getRootSectionLane } from "@homarr/definitions";
 
 import type { Board, ItemLayout, Section } from "~/app/[locale]/boards/_types";
 import { getBoardLaneColumnCount } from "~/components/board/layout";
 import { getFirstEmptyPosition } from "./empty-position";
+import type { DeckCardScope } from "./section-elements";
 import { getSectionElements } from "./section-elements";
 
 export interface DuplicateItemInput {
@@ -22,15 +23,20 @@ export const duplicateItemCallback =
     const clonedItem = structuredClone(itemToDuplicate);
     const id = createId();
     const cardBySection = new Map<string, string>();
-    const clonedLayouts = clonedItem.layouts.map((layout) => {
-      const { cardId, ...position } = getNextPosition(previous, layout, fallbackSectionId, itemId);
+    const clonedLayouts: ItemLayout[] = [];
+    for (const layout of clonedItem.layouts) {
+      const placement = getNextPosition(previous, layout, fallbackSectionId, itemId);
+      if (!placement) return previous;
+      const { cardId, ...position } = placement;
       if (cardId) cardBySection.set(position.sectionId, cardId);
-      return { ...layout, ...position };
-    });
+      clonedLayouts.push({ ...layout, ...position });
+    }
 
     let next: Board = { ...previous, items: previous.items.concat({ ...clonedItem, id, layouts: clonedLayouts }) };
     for (const [sectionId, cardId] of cardBySection) {
-      next = updateContainerDeck(next, sectionId, { type: "assign", cardId, itemIds: [id] });
+      const assigned = updateContainerDeck(next, sectionId, { type: "assign", cardId, itemIds: [id] });
+      if (assigned === next) return previous;
+      next = assigned;
     }
     return next;
   };
@@ -40,18 +46,22 @@ const getNextPosition = (
   layout: ItemLayout,
   fallbackSectionId: string | undefined,
   itemId: string,
-): { xOffset: number; yOffset: number; sectionId: string; cardId?: string } => {
+): { xOffset: number; yOffset: number; sectionId: string; cardId?: string } | null => {
   const currentSection = board.sections.find((section) => section.id === layout.sectionId);
   if (currentSection) {
-    const card = getContainerDeck(board, currentSection.id)?.cards.find(({ itemIds }) => itemIds.includes(itemId));
-    const emptySectionPosition = getEmptySectionPosition(board, layout, currentSection, card?.itemIds);
+    const sourceCard = getDeckCardOfEntry(board, currentSection.id, { id: itemId, type: "item" });
+    const placement = resolveDeckPlacement(board, { sectionId: currentSection.id, cardId: sourceCard?.id });
+    if (placement.status === "rejected") return null;
+    const card = placement.status === "card" ? placement : undefined;
+    const emptySectionPosition = getEmptySectionPosition(board, layout, currentSection, card);
     if (emptySectionPosition) {
       return {
         ...emptySectionPosition,
         sectionId: currentSection.id,
-        cardId: card?.id,
+        cardId: card?.cardId,
       };
     }
+    if (card) return null;
   }
 
   const tabs = getBoardTabs(board);
@@ -77,7 +87,7 @@ const getEmptySectionPosition = (
   board: Board,
   layout: ItemLayout,
   section: Section,
-  cardItemIds?: readonly string[],
+  card?: DeckCardScope,
 ): { xOffset: number; yOffset: number } | undefined => {
   const boardLayout = board.layouts.find((candidate) => candidate.id === layout.layoutId);
   if (!boardLayout) return;
@@ -85,7 +95,7 @@ const getEmptySectionPosition = (
   const sectionElements = getSectionElements(board, {
     sectionId: section.id,
     layoutId: layout.layoutId,
-    itemIds: cardItemIds,
+    card,
   });
   if (section.kind === "empty") {
     const columnCount = getBoardLaneColumnCount(boardLayout, getRootSectionLane(section.xOffset));

@@ -19,7 +19,7 @@ import { clientApi } from "@homarr/api/client";
 import { useCurrentLayout, useRequiredBoard } from "@homarr/boards/context";
 import { useEditMode } from "@homarr/boards/edit-mode";
 import type { ItemDestination } from "@homarr/boards/deck";
-import { getContainerDeck } from "@homarr/boards/deck";
+import { getDestinationOptions } from "@homarr/boards/deck";
 import { getBoardTabForSection, useBoardTabs } from "@homarr/boards/tabs";
 import { getBoardLaneColumnCount, getRootSectionLane, getWidgetName } from "@homarr/definitions";
 import { useI18n } from "@homarr/translation/client";
@@ -134,13 +134,13 @@ export const BoardSelectionToolbar = () => {
       .flatMap((section) => {
         const label = section.options.title.trim() || t("section.container.untitled");
         const maxRowCount = section.layouts.find((layout) => layout.layoutId === currentLayoutId)?.height;
-        const deck = getContainerDeck(board, section.id);
-        if (!deck) return [{ value: section.id, label, maxRowCount }];
-        return deck.cards.map((card, index) => ({
-          value: `${section.id}:${card.id}`,
-          label: t("section.container.deck.target", { container: label, card: getDeckCardTitle(card, index) }),
+        return getDestinationOptions(board, section.id).map(({ key, destination, card, cardIndex }) => ({
+          value: key,
+          label: card
+            ? t("section.container.deck.target", { container: label, card: getDeckCardTitle(card, cardIndex) })
+            : label,
           maxRowCount,
-          destination: { sectionId: section.id, cardId: card.id },
+          destination: { ...destination, layoutId: currentLayoutId },
         }));
       }),
   ];

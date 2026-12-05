@@ -4,15 +4,13 @@
   --deck-footer-height: calc(34px * var(--board-canvas-ui-scale, 1));
   --deck-peek-height: calc(10px * var(--board-canvas-ui-scale, 1));
   --deck-control-size: calc(28px * var(--board-canvas-ui-scale, 1));
+  --deck-side: calc(var(--deck-control-size) * 2 + 2px);
   --deck-surface: var(--mantine-color-default);
   --deck-border: var(--border-color, var(--container-default-border-color));
   --deck-inset: calc(1px * var(--board-canvas-inverse-scale, 1));
   --deck-fill: color-mix(in srgb, var(--mantine-primary-color-filled) 30%, transparent);
 
-  position: relative;
-  display: flex;
   flex-direction: column;
-  height: 100%;
   border-radius: var(--paper-radius, var(--mantine-radius-md));
 }
 
@@ -21,36 +19,17 @@
   outline-offset: -2px;
 }
 
-.cardArea {
-  position: relative;
-  flex: 1;
-  min-height: 0;
-}
-
 .cardArea[data-transitioning] {
   overflow: clip;
   perspective: 900px;
 }
 
-.outgoing {
-  position: absolute;
-  inset: 0;
-}
-
-.peeks {
-  position: relative;
-  flex: none;
-  height: var(--deck-peek-height);
-}
-
 .peek {
-  position: absolute;
-  inset-block-start: 0;
+  background: var(--deck-surface);
   border: 1px solid var(--deck-border);
   border-block-start: 0;
   border-end-start-radius: var(--mantine-radius-md);
   border-end-end-radius: var(--mantine-radius-md);
-  background: var(--deck-surface);
 }
 
 .peek[data-depth="1"] {
@@ -66,16 +45,12 @@
 }
 
 .footer {
-  position: relative;
   display: grid;
-  flex: none;
-  grid-template-columns: 1fr minmax(0, auto) 1fr;
+  grid-template-columns: var(--deck-side) minmax(0, 1fr) var(--deck-side);
   column-gap: 4px;
   align-items: center;
-  height: var(--deck-footer-height);
   margin-inline: var(--deck-inset);
   margin-block-end: var(--deck-inset);
-  padding-inline: 3px;
   overflow: hidden;
   touch-action: none;
   cursor: grab;
@@ -91,86 +66,43 @@
 }
 
 .footerStart {
-  position: relative;
   justify-self: start;
 }
 
 .footerEnd {
-  position: relative;
-  display: flex;
-  gap: 2px;
   justify-self: end;
 }
 
 .handle {
-  position: absolute;
-  inset-block-start: 3px;
-  inset-inline-start: 50%;
-  width: 28px;
-  height: 3px;
   background: var(--mantine-color-dimmed);
   border-radius: 99px;
   opacity: 0.5;
   translate: -50% 0;
 }
 
-.center {
-  position: static;
-  min-width: 0;
-}
-
-.label {
-  position: relative;
-  min-width: 0;
-}
-
-.fillTrack {
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-}
-
-.barTrack {
-  position: absolute;
-  inset-block-start: 0;
-  inset-inline: 0;
-  height: 3px;
+.track {
   pointer-events: none;
 }
 
 .timer {
-  position: absolute;
-  inset: 0;
   background: var(--deck-fill);
   transform-origin: 0 50%;
   animation: deck-fill linear both;
 }
 
-.barTrack .timer,
-.barTrack .position {
+.track[data-deck-progress="bar"] .timer,
+.track[data-deck-progress="bar"] .position {
   background: var(--mantine-primary-color-filled);
 }
 
 .position {
-  position: absolute;
-  inset-block: 0;
   background: var(--deck-fill);
   transition:
     inset-inline-start var(--deck-duration) var(--deck-ease),
     width var(--deck-duration) var(--deck-ease);
 }
 
-.dots {
-  position: relative;
-  display: flex;
-  gap: 6px;
-  align-items: center;
-}
-
 .dot {
-  position: relative;
-  width: 6px;
-  height: 6px;
   overflow: hidden;
   background: var(--mantine-color-dimmed);
   border-radius: 99px;
@@ -179,7 +111,6 @@
 }
 
 .dot[data-active] {
-  width: 22px;
   background: var(--deck-fill);
   opacity: 1;
 }

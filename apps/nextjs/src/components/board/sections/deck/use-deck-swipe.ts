@@ -11,26 +11,26 @@ interface DeckSwipeOptions {
   onPrevious: () => void;
 }
 
+interface SwipeStart {
+  x: number;
+  y: number;
+  pointerId: number;
+  axis: "x" | "y" | null;
+}
+
 export const useDeckSwipe = ({ onNext, onPrevious }: DeckSwipeOptions) => {
   const [offset, setOffset] = useState<number | null>(null);
-  const start = useRef<{ x: number; y: number; pointerId: number } | null>(null);
+  const start = useRef<SwipeStart | null>(null);
 
-  const end = (event: PointerEvent<HTMLElement>) => {
-    const origin = start.current;
-    if (!origin || origin.pointerId !== event.pointerId) return;
+  const reset = () => {
     start.current = null;
     setOffset(null);
-    if (event.type !== "pointerup") return;
-    const dy = event.clientY - origin.y;
-    if (Math.abs(dy) < Math.abs(event.clientX - origin.x)) return;
-    if (dy < -SWIPE_THRESHOLD) onNext();
-    if (dy > SWIPE_THRESHOLD) onPrevious();
   };
 
   const handleProps = {
     onPointerDown: (event: PointerEvent<HTMLElement>) => {
       if (!event.isPrimary || event.button !== 0 || (event.target as Element).closest("button")) return;
-      start.current = { x: event.clientX, y: event.clientY, pointerId: event.pointerId };
+      start.current = { x: event.clientX, y: event.clientY, pointerId: event.pointerId, axis: null };
       event.currentTarget.setPointerCapture(event.pointerId);
     },
     onPointerMove: (event: PointerEvent<HTMLElement>) => {
@@ -38,11 +38,23 @@ export const useDeckSwipe = ({ onNext, onPrevious }: DeckSwipeOptions) => {
       if (!origin || origin.pointerId !== event.pointerId) return;
       const dy = event.clientY - origin.y;
       const dx = event.clientX - origin.x;
-      if (offset === null && (Math.abs(dy) < AXIS_LOCK_DISTANCE || Math.abs(dy) < Math.abs(dx))) return;
-      setOffset(dy);
+      if (!origin.axis) {
+        if (Math.max(Math.abs(dx), Math.abs(dy)) < AXIS_LOCK_DISTANCE) return;
+        origin.axis = Math.abs(dy) >= Math.abs(dx) ? "y" : "x";
+      }
+      if (origin.axis === "y") setOffset(dy);
     },
-    onPointerUp: end,
-    onPointerCancel: end,
+    onPointerUp: (event: PointerEvent<HTMLElement>) => {
+      const origin = start.current;
+      if (!origin || origin.pointerId !== event.pointerId) return;
+      reset();
+      if (origin.axis !== "y") return;
+      const dy = event.clientY - origin.y;
+      if (dy < -SWIPE_THRESHOLD) onNext();
+      if (dy > SWIPE_THRESHOLD) onPrevious();
+    },
+    onPointerCancel: reset,
+    onLostPointerCapture: reset,
   };
 
   return { offset, handleProps };

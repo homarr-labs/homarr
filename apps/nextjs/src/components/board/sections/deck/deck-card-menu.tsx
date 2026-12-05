@@ -1,6 +1,6 @@
 "use client";
 
-import { ActionIcon, Menu, TextInput } from "@mantine/core";
+import { ActionIcon, Menu, Text, TextInput } from "@mantine/core";
 import {
   IconArrowDown,
   IconArrowUp,
@@ -13,11 +13,12 @@ import {
 import { z } from "zod/v4";
 
 import type { ContainerDeck, DeckChange } from "@homarr/boards/deck";
-import { getContainerDeck, updateContainerDeck } from "@homarr/boards/deck";
+import { updateContainerDeck } from "@homarr/boards/deck";
 import { useUpdateBoard } from "@homarr/boards/updater";
 import { createId } from "@homarr/common";
 import { useZodForm } from "@homarr/form";
 import { createModal, ModalFormFooter, useModalAction } from "@homarr/modals";
+import { showErrorNotification } from "@homarr/notifications";
 import { useI18n } from "@homarr/translation/client";
 import { deckCardSchema } from "@homarr/validation/container-deck";
 
@@ -27,15 +28,16 @@ import { useDeckCardTitle } from "./use-deck-card-title";
 
 export const useDeckChange = (sectionId: string) => {
   const { updateBoard } = useUpdateBoard();
+  const t = useI18n("section.container.deck.error");
   return (change: DeckChange) => {
     let accepted = false;
-    const updated = updateBoard((previous) => {
+    updateBoard((previous) => {
       const next = updateContainerDeck(previous, sectionId, change);
       accepted = next !== previous;
       return next;
     });
-    if (!accepted || !updated) return null;
-    return getContainerDeck(updated, sectionId);
+    if (!accepted) showErrorNotification({ title: t("title"), message: t(change.type) });
+    return accepted;
   };
 };
 
@@ -43,8 +45,8 @@ export const useAddDeckCard = (sectionId: string) => {
   const applyChange = useDeckChange(sectionId);
   return () => {
     const card = { id: createId(), title: "" };
-    const deck = applyChange({ type: "add", card, firstCard: { id: createId(), title: "" } });
-    return deck?.cards.findIndex(({ id }) => id === card.id) ?? -1;
+    if (!applyChange({ type: "add", card, firstCard: { id: createId(), title: "" } })) return null;
+    return card.id;
   };
 };
 
@@ -77,10 +79,10 @@ interface DeckCardMenuProps {
   deck: ContainerDeck;
   cardIndex: number;
   label: string;
-  onSelect: (index: number) => void;
+  onSelectCard: (cardId: string) => void;
 }
 
-export const DeckCardMenu = ({ section, deck, cardIndex, label, onSelect }: DeckCardMenuProps) => {
+export const DeckCardMenu = ({ section, deck, cardIndex, label, onSelectCard }: DeckCardMenuProps) => {
   const t = useI18n("section.container.deck");
   const getTitle = useDeckCardTitle();
   const applyChange = useDeckChange(section.id);
@@ -90,8 +92,10 @@ export const DeckCardMenu = ({ section, deck, cardIndex, label, onSelect }: Deck
   const card = deck.cards[cardIndex];
   if (!card) return null;
   const isLastCard = deck.cards.length === 1;
+  const isRemoveBlocked = !isLastCard && card.itemIds.length > 0;
+  const neighbour = deck.cards[cardIndex - 1] ?? deck.cards[cardIndex + 1];
   const reorder = (toIndex: number) => {
-    if (applyChange({ type: "reorder", cardId: card.id, toIndex })) onSelect(toIndex);
+    if (applyChange({ type: "reorder", cardId: card.id, toIndex })) onSelectCard(card.id);
   };
 
   return (
@@ -110,8 +114,8 @@ export const DeckCardMenu = ({ section, deck, cardIndex, label, onSelect }: Deck
         <Menu.Item
           leftSection={<IconPlus size={16} />}
           onClick={() => {
-            const index = addCard();
-            if (index >= 0) onSelect(index);
+            const cardId = addCard();
+            if (cardId) onSelectCard(cardId);
           }}
         >
           {t("add")}
@@ -148,14 +152,19 @@ export const DeckCardMenu = ({ section, deck, cardIndex, label, onSelect }: Deck
         <Menu.Item
           color="red"
           leftSection={<IconTrash size={16} />}
-          disabled={!isLastCard && card.itemIds.length > 0}
-          title={!isLastCard && card.itemIds.length > 0 ? t("removeBlocked") : undefined}
+          disabled={isRemoveBlocked}
+          aria-describedby={isRemoveBlocked ? `deck-remove-reason-${card.id}` : undefined}
           onClick={() => {
-            if (applyChange({ type: "remove", cardId: card.id })) onSelect(Math.max(0, cardIndex - 1));
+            if (applyChange({ type: "remove", cardId: card.id }) && neighbour) onSelectCard(neighbour.id);
           }}
         >
           {isLastCard ? t("turnOff") : t("remove")}
         </Menu.Item>
+        {isRemoveBlocked && (
+          <Text id={`deck-remove-reason-${card.id}`} size="xs" c="dimmed" px="sm" pb={4} maw={240}>
+            {t("removeBlocked")}
+          </Text>
+        )}
       </Menu.Dropdown>
     </Menu>
   );

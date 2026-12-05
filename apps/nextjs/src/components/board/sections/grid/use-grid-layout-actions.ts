@@ -2,7 +2,7 @@
 
 import { useCallback } from "react";
 
-import { getContainerDeck, updateContainerDeck } from "@homarr/boards/deck";
+import { getContainerDeck, resolveDeckPlacement, updateContainerDeck } from "@homarr/boards/deck";
 import { useUpdateBoard } from "@homarr/boards/updater";
 
 import type { Board } from "~/app/[locale]/boards/_types";
@@ -101,9 +101,19 @@ export const commitSectionGridsCallback =
 
 const assignDeckCards = (previous: Board, next: Board, snapshots: readonly CommitSectionGridInput[]) => {
   let board = next;
-  for (const { sectionId, cardId, placements } of snapshots) {
+  for (const { layoutId, sectionId, cardId, placements } of snapshots) {
+    if (!previous.layouts.some(({ id }) => id === layoutId)) return null;
     const deck = getContainerDeck(previous, sectionId);
-    if (!deck) continue;
+    if (!deck) {
+      if (cardId) return null;
+      continue;
+    }
+    if (cardId && !deck.cards.some(({ id }) => id === cardId)) return null;
+    const containerEnters = placements.some(
+      ({ id, type }) =>
+        type === "section" && resolveDeckPlacement(previous, { sectionId, cardId }, { id, type }).status === "rejected",
+    );
+    if (containerEnters) return null;
     const cardOfItem = new Map(deck.cards.flatMap((card) => card.itemIds.map((itemId) => [itemId, card.id] as const)));
     const entering = placements
       .filter(({ id, type }) => {

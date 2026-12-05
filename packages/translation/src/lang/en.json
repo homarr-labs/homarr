@@ -2394,9 +2394,7 @@
         "create": "New container",
         "remove": "Remove container",
         "expand": "Expand",
-        "collapse": "Collapse",
-        "expandNamed": "Expand {name}",
-        "collapseNamed": "Collapse {name}"
+        "collapse": "Collapse"
       },
       "option": {
         "title": {},
@@ -2425,14 +2423,12 @@
         "message": "Remove this container? Its contents will move into the surrounding area."
       },
       "editBar": {
-        "edit": "Edit",
-        "editNamed": "Edit {name}"
+        "edit": "Edit"
       },
       "deck": {
         "roleDescription": "deck",
         "region": "{name}, card {index} of {count}: {title}. Use the up and down arrow keys to change cards.",
         "shortPosition": "{index}/{count}",
-        "titledPosition": "{title} · {index}/{count}",
         "cardTitle": "Card {index}",
         "previous": "Show the previous card in {name}",
         "next": "Show the next card in {name}",
@@ -2446,6 +2442,15 @@
         "removeBlocked": "Move or remove this card's items before removing it",
         "turnOff": "Turn off deck",
         "target": "{container}: {card}",
+        "error": {
+          "title": "Unable to change the deck",
+          "add": "A deck holds up to 32 cards, and a container with more than 128 items cannot become a deck.",
+          "rename": "The card could not be renamed.",
+          "remove": "Move or remove this card's items before removing it.",
+          "assign": "This card is full. A card holds up to 128 items.",
+          "reorder": "The card could not be moved."
+        },
+        "fitToContentUnavailable": "Decks keep the height of their tallest card, so fit to content is off while this container is a deck.",
         "field": {
           "title": "Card name"
         },
@@ -2597,6 +2602,7 @@
     "moveResize": {
       "title": "Move / resize item",
       "sizeOverlap": "This size overlaps another container. Reduce the size or change the position to make room.",
+      "rejected": "This item can't be placed here. Choose another destination or make room, then try again.",
       "entryLabel": "{name}, column {column}, row {row}",
       "target": {
         "numbered": "{name}, destination {index}",

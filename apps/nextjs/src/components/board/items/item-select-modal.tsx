@@ -24,7 +24,7 @@ import { clientApi } from "@homarr/api/client";
 import { useSession } from "@homarr/auth/client";
 import { useCurrentLayout, useRequiredBoard } from "@homarr/boards/context";
 import type { ItemDestination } from "@homarr/boards/deck";
-import { getContainerDeck } from "@homarr/boards/deck";
+import { getDestinationOptions } from "@homarr/boards/deck";
 import { getBoardTabForSection, useBoardTabs } from "@homarr/boards/tabs";
 import { createId } from "@homarr/common";
 import {
@@ -154,12 +154,12 @@ const ItemSelectModalContent = ({
           if (tabs.length > 1 && tab) {
             label = t("board.tabs.containerDestination", { tab: getTabLabel(tab), container });
           }
-          const deck = getContainerDeck(board, section.id);
-          if (!deck) return [{ value: section.id, label }];
-          return deck.cards.map((card, index) => ({
-            value: `${section.id}:${card.id}`,
-            label: t("section.container.deck.target", { container: label, card: getDeckCardTitle(card, index) }),
-            destination: { sectionId: section.id, cardId: card.id },
+          return getDestinationOptions(board, section.id).map(({ key, destination, card, cardIndex }) => ({
+            value: key,
+            label: card
+              ? t("section.container.deck.target", { container: label, card: getDeckCardTitle(card, cardIndex) })
+              : label,
+            destination,
           }));
         }),
     ],
@@ -167,7 +167,10 @@ const ItemSelectModalContent = ({
   );
   const [targetValue, setTargetValue] = useState<string | null>(placementOptions[0]?.value ?? null);
   const effectiveOption = placementOptions.find(({ value }) => value === targetValue) ?? placementOptions[0];
-  const effectiveDestination = effectiveOption && (effectiveOption.destination ?? { sectionId: effectiveOption.value });
+  const effectiveDestination = effectiveOption && {
+    ...(effectiveOption.destination ?? { sectionId: effectiveOption.value }),
+    layoutId: currentLayoutId,
+  };
   const effectiveSectionId = effectiveDestination?.sectionId ?? null;
   const maximumWidgetSize = useMemo(() => {
     if (!effectiveSectionId) return defaultWidgetSize;

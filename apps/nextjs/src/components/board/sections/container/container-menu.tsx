@@ -54,7 +54,7 @@ export const BoardContainerEditBar = ({ section, placement, depth }: ContainerEd
               leftSection={<IconPencil size="var(--mantine-font-size-xs)" />}
               className={classes.editButton}
               classNames={{ label: classes.editLabel, section: classes.editSection }}
-              aria-label={tContainer("editBar.editNamed", { name: label })}
+              aria-label={`${tContainer("editBar.edit")}: ${label}`}
             >
               {tContainer("editBar.edit")}
             </Button>
@@ -63,7 +63,7 @@ export const BoardContainerEditBar = ({ section, placement, depth }: ContainerEd
             <Menu.Item leftSection={<IconPencil size={16} />} onClick={openEditModal}>
               {tItem("action.edit")}
             </Menu.Item>
-            <Menu.Item leftSection={<IconCards size={16} />} onClick={addDeckCard}>
+            <Menu.Item leftSection={<IconCards size={16} />} onClick={() => addDeckCard()}>
               {tContainer("deck.add")}
             </Menu.Item>
             <Menu.Item

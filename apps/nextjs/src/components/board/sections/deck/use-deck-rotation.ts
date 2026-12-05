@@ -10,6 +10,7 @@ export interface DeckTransition {
   from: number;
   to: number;
   direction: 1 | -1;
+  effect: "roll" | "fade";
 }
 
 interface DeckRotationOptions extends DeckOptions {
@@ -34,47 +35,48 @@ export const useDeckRotation = (count: number, options: DeckRotationOptions) => 
   const [transition, setTransition] = useState<DeckTransition | null>(null);
   const [hovered, setHovered] = useState(false);
   const [focused, setFocused] = useState(false);
-  const [heldUntil, setHeldUntil] = useState(0);
+  const [held, setHeld] = useState(false);
   const [deadline, setDeadline] = useState<number | null>(null);
   const holdTimer = useRef<ReturnType<typeof setTimeout>>(undefined);
   const index = wrap(rawIndex, Math.max(count, 1));
-  const animate = options.transition !== "none" && !options.paused;
+  const animates = options.transition !== "none" && !options.paused;
+  const effect = reducedMotion || options.transition === "fade" ? "fade" : "roll";
 
-  const goTo = useCallback(
-    (target: number, direction: 1 | -1, source: "user" | "auto" = "user") => {
+  const show = useCallback(
+    (target: number, direction: 1 | -1, manual: boolean) => {
       if (count < 2) return;
       const to = wrap(target, count);
       if (to === index) return;
-      if (source === "user" && options.resumeAfterSeconds > 0) {
-        const resumeAt = Date.now() + options.resumeAfterSeconds * 1000;
-        setHeldUntil(resumeAt);
+      if (manual && options.resumeAfterSeconds > 0) {
+        setHeld(true);
         clearTimeout(holdTimer.current);
-        holdTimer.current = setTimeout(() => setHeldUntil(0), options.resumeAfterSeconds * 1000);
+        holdTimer.current = setTimeout(() => setHeld(false), options.resumeAfterSeconds * 1000);
       }
-      setTransition(animate ? { from: index, to, direction } : null);
+      setTransition(animates ? { from: index, to, direction, effect } : null);
       setIndex(to);
       if (options.firstCard === "lastViewed") window.localStorage.setItem(options.storageKey, String(to));
     },
-    [animate, count, index, options.firstCard, options.resumeAfterSeconds, options.storageKey],
+    [animates, count, effect, index, options.firstCard, options.resumeAfterSeconds, options.storageKey],
   );
 
-  const next = useCallback(() => goTo(index + 1, 1), [goTo, index]);
-  const previous = useCallback(() => goTo(index - 1, -1), [goTo, index]);
+  const next = useCallback(() => show(index + 1, 1, true), [index, show]);
+  const previous = useCallback(() => show(index - 1, -1, true), [index, show]);
+  const goTo = useCallback((target: number) => show(target, target > index ? 1 : -1, true), [index, show]);
   const finishTransition = useCallback(() => setTransition(null), []);
 
-  const held =
-    options.paused || !options.rotate || count < 2 || heldUntil > 0 || (options.pauseOnHover && (hovered || focused));
+  const paused =
+    options.paused || !options.rotate || count < 2 || held || (options.pauseOnHover && (hovered || focused));
 
   useEffect(() => {
-    if (held) {
+    if (paused) {
       setDeadline(null);
       return;
     }
     const interval = options.intervalSeconds * 1000;
     setDeadline(Date.now() + interval);
-    const timer = setTimeout(() => goTo(index + 1, 1, "auto"), interval);
+    const timer = setTimeout(() => show(index + 1, 1, false), interval);
     return () => clearTimeout(timer);
-  }, [goTo, held, index, options.intervalSeconds]);
+  }, [index, options.intervalSeconds, paused, show]);
 
   const initialOptions = useRef(options);
   const initialCount = useRef(count);
@@ -95,9 +97,8 @@ export const useDeckRotation = (count: number, options: DeckRotationOptions) => 
 
   return {
     index,
-    transition: animate ? transition : null,
-    deadline,
-    reducedMotion,
+    transition: animates ? transition : null,
+    deadline: reducedMotion ? null : deadline,
     next,
     previous,
     goTo,

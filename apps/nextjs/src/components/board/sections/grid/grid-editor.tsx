@@ -103,6 +103,8 @@ interface RegisteredGrid {
 
 interface ActiveTransaction {
   transaction: GridTransaction<SectionGridPlacement>;
+  layoutId: string;
+  cardIds: ReadonlyMap<string, string | undefined>;
   label: string;
   mode: "drag" | "resize";
   valid: boolean;
@@ -196,10 +198,11 @@ export const BoardGridEditorProvider = ({ children }: PropsWithChildren) => {
         interactionStore.publish(null);
         return;
       }
+      const active = activeRef.current;
       const snapshots = interaction.state.grids.map((grid) => ({
-        layoutId: currentLayoutId,
+        layoutId: active?.layoutId ?? currentLayoutId,
         sectionId: grid.id,
-        cardId: gridsRef.current.get(grid.id)?.cardId,
+        cardId: active ? active.cardIds.get(grid.id) : gridsRef.current.get(grid.id)?.cardId,
         placements: grid.placements,
       }));
       const previewBoard = commitSectionGridsCallback(snapshots)(board);
@@ -300,6 +303,8 @@ export const BoardGridEditorProvider = ({ children }: PropsWithChildren) => {
         const transaction = beginGridTransaction(getCurrentState(), { activeId, sourceGridId });
         activeRef.current = {
           transaction,
+          layoutId: currentLayoutId,
+          cardIds: new Map([...gridsRef.current].map(([gridId, grid]) => [gridId, grid.cardId])),
           label,
           mode,
           valid: mode === "resize",
@@ -327,7 +332,7 @@ export const BoardGridEditorProvider = ({ children }: PropsWithChildren) => {
         return false;
       }
     },
-    [announce, clearInteraction, getCurrentState, publishInteraction, t],
+    [announce, clearInteraction, currentLayoutId, getCurrentState, publishInteraction, t],
   );
 
   const updateDragPreview = useCallback(
@@ -473,9 +478,9 @@ export const BoardGridEditorProvider = ({ children }: PropsWithChildren) => {
         renderedPreview ? { ...active.transaction, preview: renderedPreview } : active.transaction,
       );
       const snapshots: CommitSectionGridInput[] = state.grids.map((grid) => ({
-        layoutId: currentLayoutId,
+        layoutId: active.layoutId,
         sectionId: grid.id,
-        cardId: gridsRef.current.get(grid.id)?.cardId,
+        cardId: active.cardIds.get(grid.id),
         placements: grid.placements,
       }));
       const hasChanges = commitSectionGrids(snapshots);
@@ -500,7 +505,7 @@ export const BoardGridEditorProvider = ({ children }: PropsWithChildren) => {
       // the board-change layout effect clears it, so displaced items never flash at their old positions.
       activeRef.current = null;
     },
-    [announce, clearInteraction, commitSectionGrids, currentLayoutId, t],
+    [announce, clearInteraction, commitSectionGrids, t],
   );
 
   const cancelActiveInteraction = useCallback(() => {

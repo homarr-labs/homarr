@@ -1,8 +1,9 @@
 "use client";
 
 import type { KeyboardEvent, ReactNode } from "react";
+import { useEffect, useState } from "react";
 import dynamic from "next/dynamic";
-import { ActionIcon, Box } from "@mantine/core";
+import { ActionIcon, Box, Group, Text } from "@mantine/core";
 import { IconChevronDown, IconChevronUp } from "@tabler/icons-react";
 
 import type { ContainerDeck, DeckCard } from "@homarr/boards/deck";
@@ -26,11 +27,19 @@ interface ContainerDeckViewProps {
   renderCard: (card: DeckCard) => ReactNode;
 }
 
-const layerClass = (transition: DeckTransition, role: "in" | "out", reducedMotion: boolean, fade: boolean) => {
-  if (reducedMotion || fade) return role === "in" ? classes.fadeIn : classes.fadeOut;
-  if (transition.direction === 1) return role === "in" ? classes.rollInNext : classes.rollOutNext;
-  return role === "in" ? classes.rollInPrevious : classes.rollOutPrevious;
+const layerClasses = {
+  roll: {
+    in: { [1]: classes.rollInNext, [-1]: classes.rollInPrevious },
+    out: { [1]: classes.rollOutNext, [-1]: classes.rollOutPrevious },
+  },
+  fade: {
+    in: { [1]: classes.fadeIn, [-1]: classes.fadeIn },
+    out: { [1]: classes.fadeOut, [-1]: classes.fadeOut },
+  },
 };
+
+const getLayerClass = (transition: DeckTransition, role: "in" | "out") =>
+  layerClasses[transition.effect][role][transition.direction];
 
 export const ContainerDeckView = ({ section, deck, label, renderCard }: ContainerDeckViewProps) => {
   const [isEditMode] = useEditMode();
@@ -43,10 +52,20 @@ export const ContainerDeckView = ({ section, deck, label, renderCard }: Containe
     paused: isEditMode,
   });
   const swipe = useDeckSwipe({ onNext: rotation.next, onPrevious: rotation.previous });
+  const [pendingCardId, setPendingCardId] = useState<string | null>(null);
+  const { goTo } = rotation;
+
+  useEffect(() => {
+    if (!pendingCardId) return;
+    const index = deck.cards.findIndex(({ id }) => id === pendingCardId);
+    if (index < 0) return;
+    setPendingCardId(null);
+    goTo(index);
+  }, [deck.cards, goTo, pendingCardId]);
+
   const card = deck.cards[rotation.index];
   const transition = rotation.transition;
   const outgoing = transition ? deck.cards[transition.from] : undefined;
-  const fade = deck.options.transition === "fade";
   if (!card) return null;
   const title = getTitle(card, rotation.index);
 
@@ -66,6 +85,9 @@ export const ContainerDeckView = ({ section, deck, label, renderCard }: Containe
   return (
     <Box
       className={classes.deck}
+      display="flex"
+      pos="relative"
+      h="100%"
       tabIndex={0}
       role="group"
       aria-roledescription={t("roleDescription")}
@@ -74,20 +96,21 @@ export const ContainerDeckView = ({ section, deck, label, renderCard }: Containe
       data-board-container-deck
       {...rotation.rootProps}
     >
-      <Box className={classes.cardArea} data-transitioning={transition ? true : undefined}>
+      <Box
+        className={classes.cardArea}
+        pos="relative"
+        flex={1}
+        mih={0}
+        data-transitioning={transition ? true : undefined}
+      >
         {transition && outgoing && (
-          <Box
-            key={`${outgoing.id}-out`}
-            className={`${classes.outgoing} ${layerClass(transition, "out", rotation.reducedMotion, fade)}`}
-            inert
-            aria-hidden
-          >
+          <Box key={`${outgoing.id}-out`} className={getLayerClass(transition, "out")} pos="absolute" inset={0} inert>
             {renderCard(outgoing)}
           </Box>
         )}
         <Box
           key={card.id}
-          className={transition ? layerClass(transition, "in", rotation.reducedMotion, fade) : undefined}
+          className={transition ? getLayerClass(transition, "in") : undefined}
           onAnimationEnd={(event) => {
             if (event.target === event.currentTarget) rotation.finishTransition();
           }}
@@ -96,19 +119,23 @@ export const ContainerDeckView = ({ section, deck, label, renderCard }: Containe
           {renderCard(card)}
         </Box>
       </Box>
-      <Box className={classes.peeks} inert aria-hidden>
-        {count > 1 && <span className={classes.peek} data-depth="1" />}
-        {count > 2 && <span className={classes.peek} data-depth="2" />}
+      <Box pos="relative" flex="none" h="var(--deck-peek-height)" inert aria-hidden>
+        {count > 1 && <Box component="span" className={classes.peek} pos="absolute" top={0} data-depth="1" />}
+        {count > 2 && <Box component="span" className={classes.peek} pos="absolute" top={0} data-depth="2" />}
       </Box>
       <Box
         className={classes.footer}
+        pos="relative"
+        flex="none"
+        h="var(--deck-footer-height)"
+        px={3}
         data-deck-footer
         data-grid-no-drag
         data-dragging={swipe.offset === null ? undefined : true}
         {...swipe.handleProps}
       >
-        <span className={classes.handle} aria-hidden />
-        <Box className={classes.footerStart}>
+        <Box component="span" className={classes.handle} pos="absolute" top={3} left="50%" w={28} h={3} aria-hidden />
+        <Group className={classes.footerStart} pos="relative" gap={2} wrap="nowrap">
           <ActionIcon
             size="var(--deck-control-size)"
             variant="subtle"
@@ -119,16 +146,22 @@ export const ContainerDeckView = ({ section, deck, label, renderCard }: Containe
           >
             <IconChevronUp size={16} />
           </ActionIcon>
-        </Box>
-        <DeckIndicator
-          kind={deck.options.indicator}
-          count={count}
-          index={rotation.index}
-          deadline={rotation.deadline}
-          intervalSeconds={deck.options.intervalSeconds}
-          title={deck.options.showTitle ? title : undefined}
-        />
-        <Box className={classes.footerEnd}>
+        </Group>
+        <Group miw={0} gap={6} wrap="nowrap" justify="center" aria-hidden>
+          {deck.options.showTitle && (
+            <Text pos="relative" size="xs" fw={600} truncate="end" miw={0}>
+              {title}
+            </Text>
+          )}
+          <DeckIndicator
+            kind={deck.options.indicator}
+            count={count}
+            index={rotation.index}
+            deadline={rotation.deadline}
+            intervalSeconds={deck.options.intervalSeconds}
+          />
+        </Group>
+        <Group className={classes.footerEnd} pos="relative" gap={2} wrap="nowrap" justify="flex-end">
           <ActionIcon
             size="var(--deck-control-size)"
             variant="subtle"
@@ -145,10 +178,10 @@ export const ContainerDeckView = ({ section, deck, label, renderCard }: Containe
               deck={deck}
               cardIndex={rotation.index}
               label={label}
-              onSelect={(index) => rotation.goTo(index, index > rotation.index ? 1 : -1)}
+              onSelectCard={setPendingCardId}
             />
           )}
-        </Box>
+        </Group>
       </Box>
     </Box>
   );

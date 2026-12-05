@@ -72,6 +72,12 @@ import { BoardLayoutBoundsError } from "@homarr/validation/board-layout-bounds-e
 import { byIdSchema } from "@homarr/validation/common";
 import { zodUnionFromArray } from "@homarr/validation/enums";
 import type { BoardItemAdvancedOptions } from "@homarr/validation/shared";
+import {
+  containerDeckOptionsSchema,
+  pruneDeckCards,
+  remapDeckCards,
+  resolveDeckCards,
+} from "@homarr/validation/container-deck";
 import { containerSectionOptionsSchema, sectionSchema, sharedItemSchema } from "@homarr/validation/shared";
 
 import { createTRPCRouter, permissionRequiredProcedure, protectedProcedure, publicProcedure } from "../trpc";
@@ -1703,12 +1709,12 @@ export const boardRouter = createTRPCRouter({
         protect: true,
         summary: "Save dashboard content",
         description:
-          "Save the editor's complete sections and items arrays, including widget options and placements. Omitted items and sections are removed. Placements must fit their parent section's columns in each layout. Requires modify access; Custom Widget placement changes require admin access.",
+          "Save the editor's complete sections and items arrays, including widget options and placements. Omitted items and sections are removed. Placements must fit their parent section's columns in each layout. A container with options.smart.enabled is a deck: each item belongs to the card in options.smart.states[].itemIds, items on different cards may share cells, and card item IDs that are not placed in that container are dropped. Requires modify access; Custom Widget placement changes require admin access.",
       },
       mcp: {
         enabled: true,
         description:
-          "Save complete dashboard sections and items, including widget options and placements. Omitted entries are removed. Placements must fit their parent section's columns in each layout. Read current content with board_getBoardByName first. Up to five empty main canvas roots (xOffset 0) represent tabs, ordered by yOffset, with optional name. Preserve all tabs and their items. Requires modify access; Custom Widget placement changes require admin access.",
+          "Save complete dashboard sections and items, including widget options and placements. Omitted entries are removed. Placements must fit their parent section's columns in each layout. A container with options.smart.enabled is a deck: each item belongs to exactly one card listed in options.smart.states[].itemIds (at most 32 cards, 128 items per card), items on different cards may share cells, nested containers belong to the first card, and card item IDs not placed in that container are dropped. Read current content with board_getBoardByName first. Up to five empty main canvas roots (xOffset 0) represent tabs, ordered by yOffset, with optional name. Preserve all tabs and their items. Requires modify access; Custom Widget placement changes require admin access.",
       },
     })
     .input(boardSaveSchema)
@@ -1733,6 +1739,12 @@ export const boardRouter = createTRPCRouter({
         let previousOptions: Record<string, unknown> | undefined;
         if (previousItem?.kind === "timetable") previousOptions = previousItem.options;
         await validateTimetableOptionsChangeAsync(item.options, previousOptions);
+      }
+
+      for (const section of input.sections) {
+        if (section.kind !== "container" || !section.options.smart) continue;
+        const memberIds = getDeckMemberIds(input.items, section.id);
+        section.options.smart.states = pruneDeckCards(section.options.smart.states, memberIds);
       }
 
       const storedItemIds = new Set(dbBoard.items.map(({ id }) => id));
@@ -2507,6 +2519,7 @@ export const boardRouter = createTRPCRouter({
         const item = await ctx.db.query.items.findFirst({ where: itemWhere, columns: { id: true } });
         if (!item) throw new TRPCError({ code: "NOT_FOUND", message: "Item not found on this board" });
         await ctx.db.delete(items).where(itemWhere);
+        await removeItemFromDecksAsync(ctx.db, input.boardId, item.id);
         return { itemId: item.id };
       });
     }),
@@ -2562,7 +2575,7 @@ export const boardRouter = createTRPCRouter({
           throw new TRPCError({ code: "BAD_REQUEST", message: "Item layout exceeds its section bounds" });
         }
 
-        const cardItemIds = getDeckCardItemIds(section, item.id);
+        const cardItemIds = getDeckCardItemIds(section, board.items, item.id);
         const otherItemPlacements = board.items
           .filter((candidate) => candidate.id !== item.id && (!cardItemIds || cardItemIds.has(candidate.id)))
           .flatMap((candidate) => candidate.layouts)
@@ -3195,30 +3208,47 @@ const remapContainerItemReferences = (options: Record<string, unknown>, itemMap:
   if (isRecord(options.autoExpand) && typeof options.autoExpand.itemId === "string") {
     remapped.autoExpand = { ...options.autoExpand, itemId: itemMap.get(options.autoExpand.itemId) ?? null };
   }
-  if (isRecord(options.smart) && Array.isArray(options.smart.states)) {
-    remapped.smart = {
-      ...options.smart,
-      states: options.smart.states.map((card: unknown) => {
-        if (!isRecord(card) || !Array.isArray(card.itemIds)) return card;
-        return {
-          ...card,
-          itemIds: card.itemIds.flatMap((itemId: unknown) => {
-            const mapped = typeof itemId === "string" ? itemMap.get(itemId) : undefined;
-            return mapped ? [mapped] : [];
-          }),
-        };
-      }),
-    };
+  const deck = containerDeckOptionsSchema.safeParse(options.smart);
+  if (options.smart !== undefined && deck.success) {
+    remapped.smart = { ...deck.data, states: remapDeckCards(deck.data.states, itemMap) };
   }
   return remapped;
 };
 
-const getDeckCardItemIds = (section: { kind: string; options: string | null }, itemId: string) => {
+const getDeckMemberIds = (
+  items: readonly { id: string; layouts: readonly { sectionId: string }[] }[],
+  sectionId: string,
+) => items.filter((item) => item.layouts.some((layout) => layout.sectionId === sectionId)).map(({ id }) => id);
+
+const getDeckCardItemIds = (
+  section: { id: string; kind: string; options: string | null },
+  items: readonly { id: string; layouts: readonly { sectionId: string }[] }[],
+  itemId: string,
+) => {
   if (section.kind !== "container" || !section.options) return null;
   const parsed = containerSectionOptionsSchema.safeParse(superjson.parse(section.options));
   const deck = parsed.success ? parsed.data.smart : undefined;
-  if (!deck?.enabled) return null;
-  const card = deck.states.find(({ itemIds }) => itemIds.includes(itemId)) ?? deck.states[0];
-  if (!card) return null;
-  return new Set(card.itemIds);
+  if (!deck?.enabled || deck.states.length === 0) return null;
+  const card = resolveDeckCards(deck.states, getDeckMemberIds(items, section.id)).find(({ itemIds }) =>
+    itemIds.includes(itemId),
+  );
+  return new Set(card?.itemIds ?? []);
+};
+
+const removeItemFromDecksAsync = async (db: Database, boardId: string, itemId: string) => {
+  const containers = await db.query.sections.findMany({
+    where: and(eq(sections.boardId, boardId), eq(sections.kind, "container")),
+    columns: { id: true, options: true },
+  });
+  for (const container of containers) {
+    if (!container.options) continue;
+    const parsed = containerSectionOptionsSchema.safeParse(superjson.parse(container.options));
+    const deck = parsed.success ? parsed.data.smart : undefined;
+    if (!deck?.states.some(({ itemIds }) => itemIds.includes(itemId))) continue;
+    const states = deck.states.map((card) => ({ ...card, itemIds: card.itemIds.filter((id) => id !== itemId) }));
+    await db
+      .update(sections)
+      .set({ options: superjson.stringify({ ...parsed.data, smart: { ...deck, states } }) })
+      .where(eq(sections.id, container.id));
+  }
 };

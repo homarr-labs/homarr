@@ -1,5 +1,11 @@
 import type { ContainerDeckOptions } from "@homarr/validation/container-deck";
-import { containerDeckOptionsSchema, deckCardItemLimit, deckCardLimit } from "@homarr/validation/container-deck";
+import {
+  containerDeckOptionsSchema,
+  deckCardItemLimit,
+  deckCardLimit,
+  pruneDeckCards,
+  resolveDeckCards,
+} from "@homarr/validation/container-deck";
 
 import type { Board, ContainerSection } from "./layout-data";
 
@@ -7,6 +13,7 @@ export interface DeckCard {
   id: string;
   title: string;
   itemIds: readonly string[];
+  holdsContainers: boolean;
 }
 
 export type DeckOptions = Omit<ContainerDeckOptions, "enabled" | "states">;
@@ -20,6 +27,12 @@ export interface ContainerDeck {
 export interface ItemDestination {
   sectionId: string;
   cardId?: string;
+  layoutId?: string;
+}
+
+export interface PlacedEntry {
+  id: string;
+  type: "item" | "section";
 }
 
 export type DeckChange =
@@ -29,10 +42,24 @@ export type DeckChange =
   | { type: "assign"; cardId: string; itemIds: readonly string[] }
   | { type: "reorder"; cardId: string; toIndex: number };
 
+export type DeckPlacementRejection =
+  | "missingSection"
+  | "missingLayout"
+  | "missingCard"
+  | "cardFull"
+  | "containerInDeck";
+
 export type DeckPlacement =
   | { status: "section" }
-  | { status: "card"; cardId: string; itemIds: readonly string[] }
-  | { status: "rejected"; reason: "missingCard" | "cardFull" };
+  | { status: "card"; cardId: string; itemIds: readonly string[]; holdsContainers: boolean }
+  | { status: "rejected"; reason: DeckPlacementRejection };
+
+export interface DestinationOption {
+  key: string;
+  destination: ItemDestination;
+  card?: DeckCard;
+  cardIndex: number;
+}
 
 interface DeckSectionLike {
   kind: string;
@@ -49,33 +76,8 @@ const getStoredDeck = (section: DeckSectionLike): ContainerDeckOptions | undefin
 
 export const isContainerDeck = (section: DeckSectionLike) => getStoredDeck(section) !== undefined;
 
-const getMemberIds = (board: Board, sectionId: string) => {
-  const memberIds: string[] = [];
-  for (const item of board.items) {
-    if (item.layouts.some((layout) => layout.sectionId === sectionId)) memberIds.push(item.id);
-  }
-  return memberIds;
-};
-
-const resolveCards = (stored: ContainerDeckOptions, memberIds: readonly string[]): DeckCard[] => {
-  const members = new Set(memberIds);
-  const assigned = new Set<string>();
-  const cards = stored.states.map((card) => {
-    const itemIds = card.itemIds.filter((itemId) => {
-      if (!members.has(itemId) || assigned.has(itemId)) return false;
-      assigned.add(itemId);
-      return true;
-    });
-    return { id: card.id, title: card.title, itemIds };
-  });
-  const unassigned = memberIds.filter((itemId) => !assigned.has(itemId));
-  for (const card of cards) {
-    if (unassigned.length === 0) break;
-    const room = deckCardItemLimit - card.itemIds.length;
-    if (room > 0) card.itemIds.push(...unassigned.splice(0, room));
-  }
-  return cards;
-};
+const getMemberIds = (board: Board, sectionId: string) =>
+  board.items.filter((item) => item.layouts.some((layout) => layout.sectionId === sectionId)).map((item) => item.id);
 
 const findContainer = (board: Board, sectionId: string) =>
   board.sections.find(
@@ -91,8 +93,12 @@ export const getContainerDeck = (board: Board, sectionId: string): ContainerDeck
   const stored = section && getStoredDeck(section);
   let deck: ContainerDeck | null = null;
   if (stored) {
-    const { enabled: _enabled, states: _states, ...options } = stored;
-    deck = { sectionId, cards: resolveCards(stored, getMemberIds(board, sectionId)), options };
+    const { enabled: _enabled, states, ...options } = stored;
+    const cards = resolveDeckCards(states, getMemberIds(board, sectionId)).map((card, index) => ({
+      ...card,
+      holdsContainers: index === 0,
+    }));
+    deck = { sectionId, cards, options };
   }
   const byBoard = cached ?? new Map<string, ContainerDeck | null>();
   byBoard.set(sectionId, deck);
@@ -100,23 +106,72 @@ export const getContainerDeck = (board: Board, sectionId: string): ContainerDeck
   return deck;
 };
 
-export const resolveDeckPlacement = (board: Board, destination: ItemDestination, itemId?: string): DeckPlacement => {
-  const deck = getContainerDeck(board, destination.sectionId);
-  if (!deck) return { status: "section" };
-  const card = deck.cards.find(({ id }) => id === destination.cardId);
-  if (!card) return { status: "rejected", reason: "missingCard" };
-  const itemIds = card.itemIds.filter((id) => id !== itemId);
-  if (itemIds.length >= deckCardItemLimit) return { status: "rejected", reason: "cardFull" };
-  return { status: "card", cardId: card.id, itemIds };
+export const getDeckCardOfEntry = (board: Board, sectionId: string, entry: PlacedEntry) => {
+  const cards = getContainerDeck(board, sectionId)?.cards;
+  if (entry.type === "section") return cards?.find(({ holdsContainers }) => holdsContainers);
+  return cards?.find(({ itemIds }) => itemIds.includes(entry.id));
 };
 
-const applyChange = (cards: DeckCard[], memberIds: readonly string[], change: DeckChange): DeckCard[] | null => {
+export const getDeckCardTitle = (card: Pick<DeckCard, "title">, index: number, untitled: (index: number) => string) =>
+  card.title || untitled(index);
+
+export const getDestinationKey = ({ sectionId, cardId }: ItemDestination) =>
+  JSON.stringify([sectionId, cardId ?? null]);
+
+export const getDestinationOptions = (board: Board, sectionId: string): DestinationOption[] => {
+  const deck = getContainerDeck(board, sectionId);
+  if (!deck) return [{ key: getDestinationKey({ sectionId }), destination: { sectionId }, cardIndex: -1 }];
+  return deck.cards.map((card, cardIndex) => {
+    const destination = { sectionId, cardId: card.id };
+    return { key: getDestinationKey(destination), destination, card, cardIndex };
+  });
+};
+
+const isNestedIn = (board: Board, sectionId: string, containerId: string) =>
+  findContainer(board, containerId)?.layouts.some((layout) => layout.parentSectionId === sectionId) ?? false;
+
+export const resolveDeckPlacement = (
+  board: Board,
+  destination: ItemDestination,
+  entry?: PlacedEntry,
+): DeckPlacement => {
+  const section = board.sections.find(({ id }) => id === destination.sectionId);
+  if (!section) return { status: "rejected", reason: "missingSection" };
+  const { layoutId } = destination;
+  if (layoutId !== undefined) {
+    const hasLayout =
+      board.layouts.some(({ id }) => id === layoutId) &&
+      (section.kind !== "container" || section.layouts.some((layout) => layout.layoutId === layoutId));
+    if (!hasLayout) return { status: "rejected", reason: "missingLayout" };
+  }
+  const deck = getContainerDeck(board, section.id);
+  if (!deck) {
+    if (destination.cardId !== undefined) return { status: "rejected", reason: "missingCard" };
+    return { status: "section" };
+  }
+  const card = deck.cards.find(({ id }) => id === destination.cardId);
+  if (!card) return { status: "rejected", reason: "missingCard" };
+  if (entry?.type === "section" && (!card.holdsContainers || !isNestedIn(board, section.id, entry.id))) {
+    return { status: "rejected", reason: "containerInDeck" };
+  }
+  const itemIds = card.itemIds.filter((id) => id !== entry?.id);
+  if (entry?.type !== "section" && itemIds.length >= deckCardItemLimit) {
+    return { status: "rejected", reason: "cardFull" };
+  }
+  return { status: "card", cardId: card.id, itemIds, holdsContainers: card.holdsContainers };
+};
+
+const applyChange = (
+  cards: readonly DeckCard[],
+  memberIds: readonly string[],
+  change: DeckChange,
+): readonly Pick<DeckCard, "id" | "title" | "itemIds">[] | null => {
   const index = cards.findIndex(({ id }) => "cardId" in change && id === change.cardId);
   switch (change.type) {
     case "add": {
       if (cards.some(({ id }) => id === change.card.id)) return null;
-      const existing: DeckCard[] =
-        cards.length === 0 && change.firstCard ? [{ ...change.firstCard, itemIds: memberIds }] : cards;
+      if (cards.length === 0 && memberIds.length > deckCardItemLimit) return null;
+      const existing = cards.length === 0 && change.firstCard ? [{ ...change.firstCard, itemIds: memberIds }] : cards;
       if (existing.length >= deckCardLimit) return null;
       return [...existing, { ...change.card, itemIds: [] }];
     }
@@ -150,25 +205,39 @@ const applyChange = (cards: DeckCard[], memberIds: readonly string[], change: De
   }
 };
 
+const withDeckOptions = (board: Board, sectionId: string, smart: ContainerDeckOptions): Board => ({
+  ...board,
+  sections: board.sections.map((candidate) =>
+    candidate.id === sectionId && candidate.kind === "container"
+      ? { ...candidate, options: { ...candidate.options, smart } }
+      : candidate,
+  ),
+});
+
 export const updateContainerDeck = (board: Board, sectionId: string, change: DeckChange): Board => {
   const section = findContainer(board, sectionId);
   if (!section) return board;
   const memberIds = getMemberIds(board, sectionId);
-  const stored = section.options.smart;
-  const current = getStoredDeck(section) ? resolveCards(stored as ContainerDeckOptions, memberIds) : [];
+  const current = getContainerDeck(board, sectionId)?.cards ?? [];
   const cards = applyChange(current, memberIds, change);
   if (!cards) return board;
-  const smart = containerDeckOptionsSchema.parse({
-    ...stored,
+  const parsed = containerDeckOptionsSchema.safeParse({
+    ...section.options.smart,
     enabled: cards.length > 0,
-    states: cards.map(({ id, title, itemIds }) => ({ id, title, itemIds: [...itemIds] })),
+    states: cards.map(({ id, title, itemIds }) => ({ id, title, itemIds: itemIds.slice(0, deckCardItemLimit) })),
   });
-  return {
-    ...board,
-    sections: board.sections.map((candidate) =>
-      candidate.id === sectionId && candidate.kind === "container"
-        ? { ...candidate, options: { ...candidate.options, smart } }
-        : candidate,
-    ),
-  };
+  if (!parsed.success) return board;
+  return withDeckOptions(board, sectionId, parsed.data);
+};
+
+export const pruneContainerDecks = (board: Board): Board => {
+  let next = board;
+  for (const section of board.sections) {
+    const stored = getStoredDeck(section);
+    if (!stored) continue;
+    const states = pruneDeckCards(stored.states, getMemberIds(board, section.id));
+    if (states.every((card, index) => card.itemIds.length === stored.states[index]?.itemIds.length)) continue;
+    next = withDeckOptions(next, section.id, { ...stored, states });
+  }
+  return next;
 };

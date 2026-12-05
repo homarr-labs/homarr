@@ -12,6 +12,7 @@ import type { BoardItemAdvancedOptions } from "@homarr/validation/shared";
 import type { Board, ContainerSection, EmptySection, Item, ItemLayout } from "~/app/[locale]/boards/_types";
 import { getBoardLaneColumnCount } from "~/components/board/layout";
 import { getFirstEmptyPosition } from "./empty-position";
+import type { DeckCardScope } from "./section-elements";
 import { getSectionElements } from "./section-elements";
 
 export interface CreateItemInput {
@@ -35,20 +36,17 @@ export const createItemCallback =
             section.id === destination.sectionId && (section.kind === "empty" || section.kind === "container"),
         )
       : undefined;
+    if (destination?.cardId && !requestedSection) return previous;
     let targetSection = requestedSection ?? firstCanvasSection;
 
     if (!targetSection) return previous;
+    if (destination?.layoutId && position && position.layoutId !== destination.layoutId) return previous;
     const placement = resolveDeckPlacement(previous, { ...destination, sectionId: targetSection.id });
     if (placement.status === "rejected") return previous;
-    const cardItemIds = placement.status === "card" ? placement.itemIds : undefined;
+    const card = placement.status === "card" ? placement : undefined;
 
-    let itemLayouts = createItemLayouts(previous, targetSection, kind, size, position, cardItemIds);
-    if (
-      itemLayouts.length === 0 &&
-      placement.status === "section" &&
-      firstCanvasSection &&
-      targetSection.id !== firstCanvasSection.id
-    ) {
+    let itemLayouts = createItemLayouts(previous, targetSection, kind, size, position, card);
+    if (itemLayouts.length === 0 && !card && firstCanvasSection && targetSection.id !== firstCanvasSection.id) {
       targetSection = firstCanvasSection;
       itemLayouts = createItemLayouts(previous, targetSection, kind, size, position);
     }
@@ -100,14 +98,14 @@ const createItemLayouts = (
   kind: WidgetKind,
   requestedSize?: { width: number; height: number },
   position?: { layoutId: string; x: number; y: number },
-  cardItemIds?: readonly string[],
+  card?: DeckCardScope,
 ): ItemLayout[] => {
   const layouts = getBoardLayouts(board);
   const itemSize = requestedSize ?? getWidgetItemSize(kind);
 
   return layouts.flatMap((layoutId) => {
     const boardLayout = board.layouts.find((layout) => layout.id === layoutId);
-    const elements = getSectionElements(board, { sectionId: currentSection.id, layoutId, itemIds: cardItemIds });
+    const elements = getSectionElements(board, { sectionId: currentSection.id, layoutId, card });
     const containerLayout =
       currentSection.kind === "container"
         ? currentSection.layouts.find((layout) => layout.layoutId === layoutId)

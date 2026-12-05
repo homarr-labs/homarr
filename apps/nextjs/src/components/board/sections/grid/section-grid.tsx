@@ -97,11 +97,15 @@ export const SectionGrid = ({
   const [entryElementStore] = useState(createGridEntryElementStore);
   const board = useRequiredBoard();
   const currentLayoutId = useCurrentLayout();
-  const { items: sectionItems, innerSections } = useSectionItems(section.id);
+  const { items: sectionItems, innerSections: sectionInnerSections } = useSectionItems(section.id);
   const items = useMemo(() => {
     if (!deckCard) return sectionItems;
     return sectionItems.filter((item) => deckCard.itemIds.includes(item.id));
   }, [deckCard, sectionItems]);
+  const innerSections = useMemo(() => {
+    if (!deckCard || deckCard.holdsContainers) return sectionInnerSections;
+    return [];
+  }, [deckCard, sectionInnerSections]);
   const autoExpandTargetSectionIds = useAutoExpandTargetSectionIds();
   const hasLabeledCollapsibleChildren = innerSections.some((child) =>
     rendersContainerHeader(child, autoExpandTargetSectionIds),
@@ -307,7 +311,7 @@ export const SectionGrid = ({
   if (section.kind === "container") {
     const metrics = getContainerGridMetrics({
       section,
-      innerSections,
+      innerSections: sectionInnerSections,
       canvasScale,
       parentContentScale,
       inlineInsetCount: containerInlineInsetCount,

@@ -64,7 +64,10 @@ export const useAddInPlaceEntry = () => {
     if (!cell) return false;
 
     if (!isEditMode) open();
-    addInPlaceActions.startCreate({ sectionId: mainSection.id }, { x: cell.xOffset, y: cell.yOffset, w: 1, h: 1 });
+    addInPlaceActions.startCreate(
+      { sectionId: mainSection.id, layoutId: layout.id },
+      { x: cell.xOffset, y: cell.yOffset, w: 1, h: 1 },
+    );
     scrollAreaIntoView();
     return true;
   }, [board, isEditMode, layoutId, open]);
