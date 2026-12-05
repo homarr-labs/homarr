@@ -80,6 +80,10 @@ export const useDeckRotation = (count: number, options: DeckRotationOptions) => 
   const goTo = useCallback((target: number) => show(target, target > index ? 1 : -1, true), [index, show]);
   const finishTransition = useCallback(() => setTransition(null), []);
 
+  useEffect(() => {
+    if (options.paused) setTransition(null);
+  }, [options.paused]);
+
   const paused =
     options.paused || !options.rotate || count < 2 || held || (options.pauseOnHover && (hovered || focused));
 
