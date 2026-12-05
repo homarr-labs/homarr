@@ -1,6 +1,10 @@
 name: "[Release] Announce on Discord"
 
 on:
+  workflow_run:
+    workflows: ["[Deployment] Release"]
+    types: [completed]
+    branches: [main]
   workflow_dispatch:
     inputs:
       tag:
@@ -23,8 +27,47 @@ env:
   NEXT_VERSION: ${{ inputs.tag }}
 
 jobs:
+  read-deployment:
+    if: >-
+      github.repository == 'homarr-labs/homarr' &&
+      github.event_name == 'workflow_run' &&
+      github.event.workflow_run.conclusion == 'success' &&
+      github.event.workflow_run.event == 'push' &&
+      github.event.workflow_run.head_repository.full_name == github.repository
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      actions: read
+    outputs:
+      tag: ${{ steps.metadata.outputs.tag }}
+      announcement: ${{ steps.metadata.outputs.announcement }}
+    steps:
+      - name: Download Discord announcement metadata
+        id: download
+        continue-on-error: true
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: discord-release-${{ github.event.workflow_run.run_attempt }}
+          path: ${{ runner.temp }}/discord-release
+          github-token: ${{ github.token }}
+          run-id: ${{ github.event.workflow_run.id }}
+      - name: Read Discord announcement metadata
+        id: metadata
+        if: steps.download.outcome == 'success'
+        run: |
+          file="$RUNNER_TEMP/discord-release/discord-release.json"
+          tag="$(jq --exit-status --raw-output '.tag' "$file")"
+          if [[ ! "$tag" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+            exit 0
+          fi
+          announcement="$(jq --compact-output '.announcement' "$file")"
+          {
+            echo "tag=$tag"
+            echo "announcement=$announcement"
+          } >> "$GITHUB_OUTPUT"
+
   preview:
-    if: github.repository == 'homarr-labs/homarr' && github.ref == 'refs/heads/dev' && inputs['dry-run']
+    if: github.event_name == 'workflow_dispatch' && github.repository == 'homarr-labs/homarr' && github.ref == 'refs/heads/dev' && inputs['dry-run']
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
@@ -38,16 +81,21 @@ jobs:
         run: node scripts/release-notes/announcement.mjs announce --dry-run
 
   send:
-    if: github.repository == 'homarr-labs/homarr' && github.ref == 'refs/heads/dev' && !inputs['dry-run']
+    needs: read-deployment
+    if: >-
+      !cancelled() && github.repository == 'homarr-labs/homarr' &&
+      ((github.event_name == 'workflow_run' && needs.read-deployment.outputs.tag != '') ||
+      (github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/dev' && !inputs['dry-run']))
     runs-on: ubuntu-latest
     timeout-minutes: 5
     concurrency:
-      group: discord-release-announcement-${{ inputs.tag }}
+      group: discord-release-announcement-${{ needs.read-deployment.outputs.tag || inputs.tag }}
       queue: max
     permissions:
       contents: write
     steps:
       - name: Require repository admin or maintain access
+        if: github.event_name == 'workflow_dispatch'
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
@@ -69,9 +117,16 @@ jobs:
       - name: Send the Discord announcement
         env:
           GH_TOKEN: ${{ github.token }}
+          NEXT_VERSION: ${{ needs.read-deployment.outputs.tag || inputs.tag }}
           DISCORD_RELEASES_WEBHOOK: ${{ secrets.DISCORD_RELEASES_WEBHOOK }}
+          DISCORD_RELEASE: ${{ needs.read-deployment.outputs.announcement }}
+          RELEASE_BRANCH: ${{ github.event.workflow_run.head_branch }}
           FORCE: ${{ inputs.force }}
         run: |
+          if [[ "$GITHUB_EVENT_NAME" == workflow_run ]]; then
+            GITHUB_REF_NAME="$RELEASE_BRANCH" node scripts/release-notes/announcement.mjs announce
+            exit
+          fi
           args=(announce --manual)
           if [[ "$FORCE" == true ]]; then
             args+=(--force)
