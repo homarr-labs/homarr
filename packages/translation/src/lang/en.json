@@ -2149,7 +2149,9 @@
           "invalidFileName": "Invalid file name",
           "fileTooLarge": "File is too large, maximum size is {maxSize}",
           "invalidConfiguration": "Invalid configuration",
-          "groupNameTaken": "Group name already taken"
+          "groupNameTaken": "Group name already taken",
+          "deckCardIdsUnique": "Each deck card needs a unique ID",
+          "deckItemOnOneCard": "An item can be on only one card of a deck"
         }
       }
     },
@@ -2447,7 +2449,6 @@
           "add": "A deck holds up to 32 cards, and a container with more than 128 items cannot become a deck.",
           "rename": "The card could not be renamed.",
           "remove": "Move or remove this card's items before removing it.",
-          "assign": "This card is full. A card holds up to 128 items.",
           "reorder": "The card could not be moved."
         },
         "fitToContentUnavailable": "Decks keep the height of their tallest card, so fit to content is off while this container is a deck.",

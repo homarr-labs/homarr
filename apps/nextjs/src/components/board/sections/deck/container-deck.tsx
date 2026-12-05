@@ -3,7 +3,7 @@
 import type { KeyboardEvent, ReactNode } from "react";
 import { useEffect, useState } from "react";
 import dynamic from "next/dynamic";
-import { ActionIcon, Box, Group, Text } from "@mantine/core";
+import { ActionIcon, Box, Flex, Group, Text } from "@mantine/core";
 import { IconChevronDown, IconChevronUp } from "@tabler/icons-react";
 
 import type { ContainerDeck, DeckCard } from "@homarr/boards/deck";
@@ -83,9 +83,9 @@ export const ContainerDeckView = ({ section, deck, label, renderCard }: Containe
   };
 
   return (
-    <Box
+    <Flex
       className={classes.deck}
-      display="flex"
+      direction="column"
       pos="relative"
       h="100%"
       tabIndex={0}
@@ -120,8 +120,30 @@ export const ContainerDeckView = ({ section, deck, label, renderCard }: Containe
         </Box>
       </Box>
       <Box pos="relative" flex="none" h="var(--deck-peek-height)" inert aria-hidden>
-        {count > 1 && <Box component="span" className={classes.peek} pos="absolute" top={0} data-depth="1" />}
-        {count > 2 && <Box component="span" className={classes.peek} pos="absolute" top={0} data-depth="2" />}
+        {count > 1 && (
+          <Box
+            component="span"
+            className={classes.peek}
+            pos="absolute"
+            top={0}
+            left="3%"
+            right="3%"
+            h="60%"
+            opacity={0.85}
+          />
+        )}
+        {count > 2 && (
+          <Box
+            component="span"
+            className={classes.peek}
+            pos="absolute"
+            top={0}
+            left="6%"
+            right="6%"
+            h="100%"
+            opacity={0.55}
+          />
+        )}
       </Box>
       <Box
         className={classes.footer}
@@ -129,12 +151,25 @@ export const ContainerDeckView = ({ section, deck, label, renderCard }: Containe
         flex="none"
         h="var(--deck-footer-height)"
         px={3}
+        mx="var(--deck-inset)"
+        mb="var(--deck-inset)"
         data-deck-footer
         data-grid-no-drag
         data-dragging={swipe.offset === null ? undefined : true}
         {...swipe.handleProps}
       >
-        <Box component="span" className={classes.handle} pos="absolute" top={3} left="50%" w={28} h={3} aria-hidden />
+        <Box
+          component="span"
+          className={classes.handle}
+          pos="absolute"
+          top={3}
+          left="50%"
+          w={28}
+          h={3}
+          bg="var(--mantine-color-dimmed)"
+          opacity={0.5}
+          aria-hidden
+        />
         <Group className={classes.footerStart} pos="relative" gap={2} wrap="nowrap">
           <ActionIcon
             size="var(--deck-control-size)"
@@ -183,6 +218,6 @@ export const ContainerDeckView = ({ section, deck, label, renderCard }: Containe
           )}
         </Group>
       </Box>
-    </Box>
+    </Flex>
   );
 };

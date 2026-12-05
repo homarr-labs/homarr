@@ -40,13 +40,28 @@ export const createItemCallback =
     let targetSection = requestedSection ?? firstCanvasSection;
 
     if (!targetSection) return previous;
-    if (destination?.layoutId && position && position.layoutId !== destination.layoutId) return previous;
     const placement = resolveDeckPlacement(previous, { ...destination, sectionId: targetSection.id });
     if (placement.status === "rejected") return previous;
-    const card = placement.status === "card" ? placement : undefined;
+    if (placement.status === "card") {
+      if (targetSection.kind !== "container") return previous;
+      if (destination?.layoutId && position && position.layoutId !== destination.layoutId) return previous;
+      const cardLayouts = createCardItemLayouts(previous, targetSection, kind, placement, size, position);
+      if (!cardLayouts) return previous;
+      if (destination?.layoutId && !cardLayouts.some(({ layoutId }) => layoutId === destination.layoutId)) {
+        return previous;
+      }
+      const widget = createWidget({ id, kind, options, integrationIds, advancedOptions }, cardLayouts);
+      const next = { ...previous, items: previous.items.concat(widget) };
+      const assigned = updateContainerDeck(next, targetSection.id, {
+        type: "assign",
+        cardId: placement.cardId,
+        itemIds: [widget.id],
+      });
+      return assigned === next ? previous : assigned;
+    }
 
-    let itemLayouts = createItemLayouts(previous, targetSection, kind, size, position, card);
-    if (itemLayouts.length === 0 && !card && firstCanvasSection && targetSection.id !== firstCanvasSection.id) {
+    let itemLayouts = createItemLayouts(previous, targetSection, kind, size, position);
+    if (itemLayouts.length === 0 && firstCanvasSection && targetSection.id !== firstCanvasSection.id) {
       targetSection = firstCanvasSection;
       itemLayouts = createItemLayouts(previous, targetSection, kind, size, position);
     }
@@ -65,15 +80,58 @@ export const createItemCallback =
       }
     >;
 
-    const next = { ...previous, items: previous.items.concat(widget) };
-    if (placement.status !== "card") return next;
-    const assigned = updateContainerDeck(next, targetSection.id, {
-      type: "assign",
-      cardId: placement.cardId,
-      itemIds: [widget.id],
-    });
-    return assigned === next ? previous : assigned;
+    return {
+      ...previous,
+      items: previous.items.concat(widget),
+    };
   };
+
+const createWidget = (
+  { id, kind, options = {}, integrationIds = [], advancedOptions }: Omit<CreateItemInput, "destination">,
+  layouts: ItemLayout[],
+) =>
+  ({
+    id: id ?? createId(),
+    kind,
+    options,
+    layouts,
+    integrationIds,
+    advancedOptions: advancedOptions ?? { title: null, customCssClasses: [], borderColor: "" },
+  }) satisfies Modify<Item, { kind: WidgetKind }>;
+
+const createCardItemLayouts = (
+  board: Board,
+  container: ContainerSection,
+  kind: WidgetKind,
+  card: DeckCardScope,
+  requestedSize?: { width: number; height: number },
+  position?: { layoutId: string; x: number; y: number },
+): ItemLayout[] | null => {
+  const itemSize = requestedSize ?? getWidgetItemSize(kind);
+  const layouts: ItemLayout[] = [];
+  for (const containerLayout of container.layouts) {
+    const { layoutId, width: columnCount, height: rowCount } = containerLayout;
+    const size = { width: Math.min(itemSize.width, columnCount), height: itemSize.height };
+    const elements = getSectionElements(board, { sectionId: container.id, layoutId, card });
+    const requested =
+      position?.layoutId === layoutId &&
+      position.x + size.width <= columnCount &&
+      position.y + size.height <= rowCount &&
+      !elements.some(
+        (element) =>
+          element.yOffset < position.y + size.height &&
+          element.yOffset + element.height > position.y &&
+          element.xOffset < position.x + size.width &&
+          element.xOffset + element.width > position.x,
+      );
+    const spot = requested
+      ? { xOffset: position.x, yOffset: position.y }
+      : getFirstEmptyPosition(elements, columnCount, rowCount, size);
+    if (!spot) return null;
+    layouts.push({ ...size, ...spot, sectionId: container.id, layoutId });
+  }
+  return layouts;
+};
 
 /**
  * Whether createItemCallback would actually place an item of this kind,
@@ -98,14 +156,13 @@ const createItemLayouts = (
   kind: WidgetKind,
   requestedSize?: { width: number; height: number },
   position?: { layoutId: string; x: number; y: number },
-  card?: DeckCardScope,
 ): ItemLayout[] => {
   const layouts = getBoardLayouts(board);
   const itemSize = requestedSize ?? getWidgetItemSize(kind);
 
   return layouts.flatMap((layoutId) => {
     const boardLayout = board.layouts.find((layout) => layout.id === layoutId);
-    const elements = getSectionElements(board, { sectionId: currentSection.id, layoutId, card });
+    const elements = getSectionElements(board, { sectionId: currentSection.id, layoutId });
     const containerLayout =
       currentSection.kind === "container"
         ? currentSection.layouts.find((layout) => layout.layoutId === layoutId)

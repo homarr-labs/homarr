@@ -65,9 +65,10 @@ interface ProjectRootSectionsInput {
   elements: readonly GridAlgorithmItem[];
   source: LaneGeometry;
   target: LaneGeometry;
+  getGroup?: (element: GridAlgorithmItem) => string | undefined;
 }
 
-export const projectRootSections = ({ sections, elements, source, target }: ProjectRootSectionsInput) => {
+export const projectRootSections = ({ sections, elements, source, target, getGroup }: ProjectRootSectionsInput) => {
   const roots = sections.filter((section) => section.kind === "empty").toSorted(compareRootSections);
   const tabs = roots.filter((root) => getRootSectionLane(root.xOffset) === "main");
   const firstTab = tabs[0];
@@ -96,7 +97,8 @@ export const projectRootSections = ({ sections, elements, source, target }: Proj
     const previousWidth = singleSourceLane
       ? getBoardLaneColumnCount(source, singleSourceLane)
       : Number.MAX_SAFE_INTEGER;
-    return generateResponsiveGridFor({ items: remappedElements, previousWidth, width, sectionId: rootId }).items;
+    return generateResponsiveGridFor({ items: remappedElements, previousWidth, width, sectionId: rootId, getGroup })
+      .items;
   };
 
   const lanesFoldingInto = (lane: BoardLane) =>

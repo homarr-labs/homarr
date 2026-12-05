@@ -16,6 +16,8 @@ import type { AreaRect } from "./types";
 
 interface EditInPlaceInput {
   sectionId: string;
+  cardId?: string;
+  layoutId?: string;
   area: AreaRect;
   itemId: string;
   kind: WidgetKind;

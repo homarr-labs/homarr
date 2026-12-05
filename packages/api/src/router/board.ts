@@ -870,9 +870,16 @@ export const boardRouter = createTRPCRouter({
           let options = section.options;
           if (section.kind === "container" && options) {
             const parsed: unknown = superjson.parse(options);
-            if (isRecord(parsed)) {
-              options = superjson.stringify(remapContainerItemReferences(parsed, itemMap));
+            if (isRecord(parsed) && isRecord(parsed.autoExpand) && typeof parsed.autoExpand.itemId === "string") {
+              options = superjson.stringify({
+                ...parsed,
+                autoExpand: {
+                  ...parsed.autoExpand,
+                  itemId: itemMap.get(parsed.autoExpand.itemId) ?? null,
+                },
+              });
             }
+            options = remapStoredDeckItems(options, itemMap);
           }
           return {
             ...section,
@@ -1741,9 +1748,10 @@ export const boardRouter = createTRPCRouter({
         await validateTimetableOptionsChangeAsync(item.options, previousOptions);
       }
 
+      const effectiveItems = getEffectiveItemPlacements(input.items, dbBoard.items);
       for (const section of input.sections) {
         if (section.kind !== "container" || !section.options.smart) continue;
-        const memberIds = getDeckMemberIds(input.items, section.id);
+        const memberIds = getDeckMemberIds(effectiveItems, section.id);
         section.options.smart.states = pruneDeckCards(section.options.smart.states, memberIds);
       }
 
@@ -2518,8 +2526,29 @@ export const boardRouter = createTRPCRouter({
         const itemWhere = and(eq(items.boardId, input.boardId), eq(items.id, input.itemId));
         const item = await ctx.db.query.items.findFirst({ where: itemWhere, columns: { id: true } });
         if (!item) throw new TRPCError({ code: "NOT_FOUND", message: "Item not found on this board" });
-        await ctx.db.delete(items).where(itemWhere);
-        await removeItemFromDecksAsync(ctx.db, input.boardId, item.id);
+        const deckUpdates = await getDeckUpdatesWithoutItemAsync(ctx.db, input.boardId, item.id);
+        if (deckUpdates.length === 0) {
+          await ctx.db.delete(items).where(itemWhere);
+          return { itemId: item.id };
+        }
+        await handleTransactionsAsync(ctx.db, {
+          async handleAsync(db, schema) {
+            await db.transaction(async (transaction) => {
+              await transaction.delete(schema.items).where(itemWhere);
+              for (const { id, options } of deckUpdates) {
+                await transaction.update(schema.sections).set({ options }).where(eq(schema.sections.id, id));
+              }
+            });
+          },
+          handleSync(db) {
+            db.transaction((transaction) => {
+              transaction.delete(items).where(itemWhere).run();
+              for (const { id, options } of deckUpdates) {
+                transaction.update(sections).set({ options }).where(eq(sections.id, id)).run();
+              }
+            });
+          },
+        });
         return { itemId: item.id };
       });
     }),
@@ -2575,14 +2604,15 @@ export const boardRouter = createTRPCRouter({
           throw new TRPCError({ code: "BAD_REQUEST", message: "Item layout exceeds its section bounds" });
         }
 
-        const cardItemIds = getDeckCardItemIds(section, board.items, item.id);
+        const card = getDeckCardOfItem(section, board.items, item.id);
         const otherItemPlacements = board.items
-          .filter((candidate) => candidate.id !== item.id && (!cardItemIds || cardItemIds.has(candidate.id)))
+          .filter((candidate) => candidate.id !== item.id && (!card || card.itemIds.includes(candidate.id)))
           .flatMap((candidate) => candidate.layouts)
           .filter((candidate) => candidate.layoutId === layout.id && candidate.sectionId === section.id);
         const childSectionPlacements = board.sections
           .flatMap((candidate) => candidate.layouts)
-          .filter((candidate) => candidate.layoutId === layout.id && candidate.parentSectionId === section.id);
+          .filter((candidate) => candidate.layoutId === layout.id && candidate.parentSectionId === section.id)
+          .filter(() => !card || card.holdsContainers);
         if (
           [...otherItemPlacements, ...childSectionPlacements].some((placement) =>
             doBoardItemPlacementsOverlap(input, placement),
@@ -2738,6 +2768,7 @@ interface BoardForLayoutProjection {
   sections: Array<{
     id: string;
     kind: string;
+    options?: unknown;
     xOffset?: number | null;
     yOffset?: number | null;
     layouts?: Array<{
@@ -2769,6 +2800,7 @@ const getUpdatedBoardLayout = (
     elements,
     source: source.geometry,
     target: options.current,
+    getGroup: getDeckCardGroup(board),
   });
   if (!updatedElements) throw new Error(`Board "${board.id}" has no main canvas root`);
   const updatedElementById = new Map(updatedElements.map((element) => [element.id, element]));
@@ -2813,6 +2845,22 @@ const getUpdatedBoardLayout = (
     sectionLayouts: sectionLayoutsCollection,
     resizeSource: serializeLayoutResizeSource(source, options.current, updatedElements),
   };
+};
+
+const getDeckCardGroup = (board: BoardForLayoutProjection) => {
+  const cardIdByItemId = new Map<string, string>();
+  for (const section of board.sections) {
+    if (section.kind !== "container" || !section.options) continue;
+    const options = typeof section.options === "string" ? superjson.parse(section.options) : section.options;
+    const parsed = containerSectionOptionsSchema.safeParse(options);
+    const deck = parsed.success ? parsed.data.smart : undefined;
+    if (!deck?.enabled) continue;
+    for (const card of resolveDeckCards(deck.states, getDeckMemberIds(board.items, section.id)).slice(1)) {
+      for (const itemId of card.itemIds) cardIdByItemId.set(itemId, card.id);
+    }
+  }
+  if (cardIdByItemId.size === 0) return undefined;
+  return (element: GridAlgorithmItem) => (element.type === "item" ? cardIdByItemId.get(element.id) : undefined);
 };
 
 const getElementsForProjectedLayout = (
@@ -3203,16 +3251,27 @@ const parseSection = (section: unknown) => {
   return result.data;
 };
 
-const remapContainerItemReferences = (options: Record<string, unknown>, itemMap: ReadonlyMap<string, string>) => {
-  const remapped = { ...options };
-  if (isRecord(options.autoExpand) && typeof options.autoExpand.itemId === "string") {
-    remapped.autoExpand = { ...options.autoExpand, itemId: itemMap.get(options.autoExpand.itemId) ?? null };
-  }
-  const deck = containerDeckOptionsSchema.safeParse(options.smart);
-  if (options.smart !== undefined && deck.success) {
-    remapped.smart = { ...deck.data, states: remapDeckCards(deck.data.states, itemMap) };
-  }
-  return remapped;
+const remapStoredDeckItems = (options: string, itemMap: ReadonlyMap<string, string>) => {
+  const parsed: unknown = superjson.parse(options);
+  if (!isRecord(parsed) || parsed.smart === undefined) return options;
+  const deck = containerDeckOptionsSchema.safeParse(parsed.smart);
+  if (!deck.success) return options;
+  return superjson.stringify({ ...parsed, smart: { ...deck.data, states: remapDeckCards(deck.data.states, itemMap) } });
+};
+
+type PlacedItem = { id: string; layouts: readonly { layoutId: string; sectionId: string }[] };
+
+const getEffectiveItemPlacements = (submitted: readonly PlacedItem[], stored: readonly PlacedItem[]): PlacedItem[] => {
+  const storedById = new Map(stored.map((item) => [item.id, item]));
+  return submitted.map((item) => {
+    const storedItem = storedById.get(item.id);
+    if (!storedItem) return item;
+    const submittedByLayout = new Map(item.layouts.map((layout) => [layout.layoutId, layout]));
+    return {
+      id: item.id,
+      layouts: storedItem.layouts.map((layout) => submittedByLayout.get(layout.layoutId) ?? layout),
+    };
+  });
 };
 
 const getDeckMemberIds = (
@@ -3220,35 +3279,31 @@ const getDeckMemberIds = (
   sectionId: string,
 ) => items.filter((item) => item.layouts.some((layout) => layout.sectionId === sectionId)).map(({ id }) => id);
 
-const getDeckCardItemIds = (
+const getDeckCardOfItem = (
   section: { id: string; kind: string; options: string | null },
-  items: readonly { id: string; layouts: readonly { sectionId: string }[] }[],
+  items: readonly PlacedItem[],
   itemId: string,
 ) => {
   if (section.kind !== "container" || !section.options) return null;
   const parsed = containerSectionOptionsSchema.safeParse(superjson.parse(section.options));
   const deck = parsed.success ? parsed.data.smart : undefined;
   if (!deck?.enabled || deck.states.length === 0) return null;
-  const card = resolveDeckCards(deck.states, getDeckMemberIds(items, section.id)).find(({ itemIds }) =>
-    itemIds.includes(itemId),
-  );
-  return new Set(card?.itemIds ?? []);
+  const cards = resolveDeckCards(deck.states, getDeckMemberIds(items, section.id));
+  const index = cards.findIndex(({ itemIds }) => itemIds.includes(itemId));
+  return { itemIds: cards[index]?.itemIds ?? [], holdsContainers: index === 0 };
 };
 
-const removeItemFromDecksAsync = async (db: Database, boardId: string, itemId: string) => {
+const getDeckUpdatesWithoutItemAsync = async (db: Database, boardId: string, itemId: string) => {
   const containers = await db.query.sections.findMany({
-    where: and(eq(sections.boardId, boardId), eq(sections.kind, "container")),
+    where: and(eq(sections.boardId, boardId), eq(sections.kind, "container"), like(sections.options, '%"smart"%')),
     columns: { id: true, options: true },
   });
-  for (const container of containers) {
-    if (!container.options) continue;
+  return containers.flatMap((container) => {
+    if (!container.options) return [];
     const parsed = containerSectionOptionsSchema.safeParse(superjson.parse(container.options));
     const deck = parsed.success ? parsed.data.smart : undefined;
-    if (!deck?.states.some(({ itemIds }) => itemIds.includes(itemId))) continue;
+    if (!deck?.states.some(({ itemIds }) => itemIds.includes(itemId))) return [];
     const states = deck.states.map((card) => ({ ...card, itemIds: card.itemIds.filter((id) => id !== itemId) }));
-    await db
-      .update(sections)
-      .set({ options: superjson.stringify({ ...parsed.data, smart: { ...deck, states } }) })
-      .where(eq(sections.id, container.id));
-  }
+    return [{ id: container.id, options: superjson.stringify({ ...parsed.data, smart: { ...deck, states } }) }];
+  });
 };

@@ -16,6 +16,8 @@ interface DeckIndicatorProps {
   intervalSeconds: number;
 }
 
+const maxVisibleDots = 8;
+
 interface IndicatorParts extends DeckIndicatorProps {
   position: string;
 }
@@ -110,5 +112,6 @@ export const DeckIndicator = (props: DeckIndicatorProps) => {
   const t = useI18n("section.container.deck");
   if (props.count < 2) return null;
   const position = t("shortPosition", { index: String(props.index + 1), count: String(props.count) });
-  return renderers[props.kind]({ ...props, position });
+  const kind = props.kind === "dots" && props.count > maxVisibleDots ? "count" : props.kind;
+  return renderers[kind]({ ...props, position });
 };

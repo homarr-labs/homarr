@@ -11,11 +11,24 @@ export interface OccupancyPlacement {
 export interface SectionOccupancy {
   sectionId: string;
   cardId?: string;
+  layoutId?: string;
   columnCount: number;
   rowCount: number;
   maxRowCount: number | null;
   placements: readonly OccupancyPlacement[];
 }
+
+interface OccupancyTarget {
+  sectionId: string;
+  cardId?: string;
+  layoutId?: string;
+}
+
+export const getOccupancyKey = ({ sectionId, cardId, layoutId }: OccupancyTarget) =>
+  cardId === undefined ? sectionId : JSON.stringify([sectionId, cardId, layoutId ?? null]);
+
+export const isSameOccupancyTarget = (session: OccupancyTarget, occupancy: OccupancyTarget) =>
+  getOccupancyKey(session) === getOccupancyKey(occupancy);
 
 export interface CellPoint {
   x: number;

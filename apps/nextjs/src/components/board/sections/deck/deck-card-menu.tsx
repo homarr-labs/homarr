@@ -29,7 +29,7 @@ import { useDeckCardTitle } from "./use-deck-card-title";
 export const useDeckChange = (sectionId: string) => {
   const { updateBoard } = useUpdateBoard();
   const t = useI18n("section.container.deck.error");
-  return (change: DeckChange) => {
+  return (change: Exclude<DeckChange, { type: "assign" }>) => {
     let accepted = false;
     updateBoard((previous) => {
       const next = updateContainerDeck(previous, sectionId, change);

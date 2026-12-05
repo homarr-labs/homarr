@@ -440,6 +440,7 @@ export const SectionGrid = ({
     <SectionProvider
       value={{
         section,
+        cardId: deckCard?.id,
         items: displayedItems,
         innerSections: displayedInnerSections,
         integrations,

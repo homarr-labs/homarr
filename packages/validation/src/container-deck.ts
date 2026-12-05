@@ -1,5 +1,7 @@
 import { z } from "zod/v4";
 
+import { createCustomErrorParams } from "./form/i18n";
+
 export const deckCardLimit = 32;
 export const deckCardItemLimit = 128;
 
@@ -40,14 +42,18 @@ export const containerDeckOptionsSchema = z.preprocess(
       const itemIds = new Set<string>();
       options.states.forEach((card, cardIndex) => {
         if (cardIds.has(card.id)) {
-          ctx.addIssue({ code: "custom", message: "Deck card IDs must be unique", path: ["states", cardIndex, "id"] });
+          ctx.addIssue({
+            code: "custom",
+            params: createCustomErrorParams({ key: "deckCardIdsUnique", params: {} }),
+            path: ["states", cardIndex, "id"],
+          });
         }
         cardIds.add(card.id);
         card.itemIds.forEach((itemId, itemIndex) => {
           if (itemIds.has(itemId)) {
             ctx.addIssue({
               code: "custom",
-              message: "An item can belong to only one card of a deck",
+              params: createCustomErrorParams({ key: "deckItemOnOneCard", params: {} }),
               path: ["states", cardIndex, "itemIds", itemIndex],
             });
           }

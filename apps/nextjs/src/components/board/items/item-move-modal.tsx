@@ -224,7 +224,8 @@ export const ItemMoveModal = createModal<InnerProps>(({ actions, innerProps }) =
         nextPlacement.y === entry.yOffset &&
         nextPlacement.w === entry.width &&
         nextPlacement.h === entry.height;
-      if (!commitSectionGrids([...snapshots, ...crossTabSnapshots]) && !isUnchanged) {
+      const committed = commitSectionGrids([...snapshots, ...crossTabSnapshots]);
+      if (!committed && !isUnchanged && (target.cardId !== undefined || sourceCardId !== undefined)) {
         form.setFieldError("sectionId", tMoveResize("rejected"));
         return;
       }

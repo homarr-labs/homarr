@@ -19,6 +19,7 @@ import { useI18n } from "@homarr/translation/client";
 import { LazyLoadFeedback } from "@homarr/ui/lazy-content";
 
 import type { ContainerSection, ItemLayout } from "~/app/[locale]/boards/_types";
+import { assignDeckCard } from "~/components/board/items/actions/assign-deck-card";
 import { createItemCallback } from "~/components/board/items/actions/create-item";
 import { getFirstEmptyPosition } from "~/components/board/items/actions/empty-position";
 import { getCrossTabMoveSnapshots } from "~/components/board/items/actions/move-entry-across-tabs";
@@ -329,6 +330,7 @@ export const BoardSelectionProvider = ({ children }: PropsWithChildren) => {
 
         const existingContainers = previous.sections
           .filter((section): section is ContainerSection => section.kind === "container")
+          .filter(() => placement.status !== "card" || placement.holdsContainers)
           .flatMap((section) => {
             const layout = section.layouts.find(
               (candidate) => candidate.layoutId === currentLayoutId && candidate.parentSectionId === targetSection.id,
@@ -406,12 +408,14 @@ export const BoardSelectionProvider = ({ children }: PropsWithChildren) => {
           }),
         };
         if (placement.status === "card") {
-          const assigned = updateContainerDeck(next, targetSectionId, {
-            type: "assign",
-            cardId: placement.cardId,
-            itemIds: [...idsToMove],
-          });
-          if (assigned === next) return previous;
+          const assigned = assignDeckCard(
+            next,
+            targetSectionId,
+            placement.cardId,
+            [...idsToMove],
+            new Set([currentLayoutId]),
+          );
+          if (!assigned) return previous;
           next = assigned;
         }
         for (const item of previous.items) {

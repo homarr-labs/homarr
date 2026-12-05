@@ -6,7 +6,6 @@ import { Box } from "@mantine/core";
 import { useRovingIndex } from "@mantine/hooks";
 import { IconPlus } from "@tabler/icons-react";
 
-import { useCurrentLayout } from "@homarr/boards/context";
 import { useI18n } from "@homarr/translation/client";
 
 import { getLogicalItemStyle } from "~/components/board/layout";
@@ -34,8 +33,7 @@ interface DragState {
 
 export const EmptyCellLayer = ({ occupancy, onRowCountChange, rowProjection }: EmptyCellLayerProps) => {
   const t = useI18n();
-  const { sectionId, cardId, columnCount, rowCount, maxRowCount, placements } = occupancy;
-  const layoutId = useCurrentLayout();
+  const { sectionId, cardId, layoutId, columnCount, rowCount, maxRowCount, placements } = occupancy;
   const layerRef = useRef<HTMLFieldSetElement>(null);
   const [drag, setDrag] = useState<DragState | null>(null);
   const dragRef = useRef<DragState | null>(null);

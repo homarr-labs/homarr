@@ -127,8 +127,10 @@ export const getDestinationOptions = (board: Board, sectionId: string): Destinat
   });
 };
 
-const isNestedIn = (board: Board, sectionId: string, containerId: string) =>
-  findContainer(board, containerId)?.layouts.some((layout) => layout.parentSectionId === sectionId) ?? false;
+const isNestedIn = (board: Board, sectionId: string, containerId: string, layoutId?: string) =>
+  findContainer(board, containerId)?.layouts.some(
+    (layout) => layout.parentSectionId === sectionId && (layoutId === undefined || layout.layoutId === layoutId),
+  ) ?? false;
 
 export const resolveDeckPlacement = (
   board: Board,
@@ -136,22 +138,22 @@ export const resolveDeckPlacement = (
   entry?: PlacedEntry,
 ): DeckPlacement => {
   const section = board.sections.find(({ id }) => id === destination.sectionId);
-  if (!section) return { status: "rejected", reason: "missingSection" };
-  const { layoutId } = destination;
-  if (layoutId !== undefined) {
-    const hasLayout =
-      board.layouts.some(({ id }) => id === layoutId) &&
-      (section.kind !== "container" || section.layouts.some((layout) => layout.layoutId === layoutId));
-    if (!hasLayout) return { status: "rejected", reason: "missingLayout" };
-  }
-  const deck = getContainerDeck(board, section.id);
+  const deck = section && getContainerDeck(board, section.id);
   if (!deck) {
-    if (destination.cardId !== undefined) return { status: "rejected", reason: "missingCard" };
-    return { status: "section" };
+    if (destination.cardId === undefined) return { status: "section" };
+    return { status: "rejected", reason: section ? "missingCard" : "missingSection" };
+  }
+  const { layoutId } = destination;
+  if (
+    layoutId !== undefined &&
+    (!board.layouts.some(({ id }) => id === layoutId) ||
+      !findContainer(board, deck.sectionId)?.layouts.some((layout) => layout.layoutId === layoutId))
+  ) {
+    return { status: "rejected", reason: "missingLayout" };
   }
   const card = deck.cards.find(({ id }) => id === destination.cardId);
   if (!card) return { status: "rejected", reason: "missingCard" };
-  if (entry?.type === "section" && (!card.holdsContainers || !isNestedIn(board, section.id, entry.id))) {
+  if (entry?.type === "section" && (!card.holdsContainers || !isNestedIn(board, deck.sectionId, entry.id, layoutId))) {
     return { status: "rejected", reason: "containerInDeck" };
   }
   const itemIds = card.itemIds.filter((id) => id !== entry?.id);

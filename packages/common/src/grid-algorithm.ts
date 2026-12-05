@@ -13,6 +13,7 @@ interface GridAlgorithmInput {
   width: number;
   previousWidth: number;
   sectionId: string;
+  getGroup?: (item: GridAlgorithmItem) => string | undefined;
 }
 
 interface GridAlgorithmOutput {
@@ -25,6 +26,7 @@ export const generateResponsiveGridFor = ({
   previousWidth,
   width,
   sectionId,
+  getGroup,
 }: GridAlgorithmInput): GridAlgorithmOutput => {
   const itemsBySection = new Map<string, GridAlgorithmItem[]>();
   for (const item of items) {
@@ -33,7 +35,7 @@ export const generateResponsiveGridFor = ({
     else itemsBySection.set(item.sectionId, [item]);
   }
 
-  return generateResponsiveGridForSection({ itemsBySection, previousWidth, width, sectionId }, new Set());
+  return generateResponsiveGridForSection({ itemsBySection, previousWidth, width, sectionId, getGroup }, new Set());
 };
 
 const generateResponsiveGridForSection = (
@@ -42,6 +44,7 @@ const generateResponsiveGridForSection = (
     previousWidth,
     width,
     sectionId,
+    getGroup,
   }: Omit<GridAlgorithmInput, "items"> & {
     itemsBySection: ReadonlyMap<string, GridAlgorithmItem[]>;
   },
@@ -66,6 +69,7 @@ const generateResponsiveGridForSection = (
         previousWidth: dynamicSection.previousWidth,
         width: dynamicSection.width,
         sectionId: dynamicSection.id,
+        getGroup,
       },
       nextAncestorSectionIds,
     );
@@ -80,12 +84,15 @@ const generateResponsiveGridForSection = (
     };
   }
 
-  const occupied2d: boolean[][] = [];
+  const occupiedByGroup = new Map<string | undefined, boolean[][]>();
   for (const item of normalizedItems) {
     const itemWithHeight = {
       ...item,
       height: item.type === "section" ? Math.max(dynamicSectionHeightMap.get(item.id) ?? 1, item.height) : item.height,
     };
+    const group = getGroup?.(item);
+    const occupied2d = occupiedByGroup.get(group) ?? [];
+    occupiedByGroup.set(group, occupied2d);
     const position = nextFreeSpot(occupied2d, itemWithHeight, width);
     if (!position) throw new Error("No free spot available");
 
@@ -93,7 +100,7 @@ const generateResponsiveGridForSection = (
     newItems.push({ ...itemWithHeight, xOffset: position.x, yOffset: position.y });
   }
 
-  return { height: occupied2d.length, items: newItems };
+  return { height: Math.max(0, ...[...occupiedByGroup.values()].map((rows) => rows.length)), items: newItems };
 };
 
 const normalizeItems = (items: GridAlgorithmItem[], columnCount: number) =>

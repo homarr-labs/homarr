@@ -10,7 +10,6 @@
   --deck-inset: calc(1px * var(--board-canvas-inverse-scale, 1));
   --deck-fill: color-mix(in srgb, var(--mantine-primary-color-filled) 30%, transparent);
 
-  flex-direction: column;
   border-radius: var(--paper-radius, var(--mantine-radius-md));
 }
 
@@ -32,25 +31,11 @@
   border-end-end-radius: var(--mantine-radius-md);
 }
 
-.peek[data-depth="1"] {
-  inset-inline: 3%;
-  height: 60%;
-  opacity: 0.85;
-}
-
-.peek[data-depth="2"] {
-  inset-inline: 6%;
-  height: 100%;
-  opacity: 0.55;
-}
-
 .footer {
   display: grid;
   grid-template-columns: var(--deck-side) minmax(0, 1fr) var(--deck-side);
   column-gap: 4px;
   align-items: center;
-  margin-inline: var(--deck-inset);
-  margin-block-end: var(--deck-inset);
   overflow: hidden;
   touch-action: none;
   cursor: grab;
@@ -74,9 +59,7 @@
 }
 
 .handle {
-  background: var(--mantine-color-dimmed);
   border-radius: 99px;
-  opacity: 0.5;
   translate: -50% 0;
 }
 
