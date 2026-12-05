@@ -3720,7 +3720,7 @@
       "patch": {
         "operationId": "boardRouter-updateItemLayout",
         "summary": "Move or resize one board item",
-        "description": "Update one item's position and size in one existing layout without replacing the board. Requires modify access. The item stays in its current section and deck card; out-of-bounds placements and overlap with items of the same card or with containers are rejected.",
+        "description": "Update one item's position and size in one existing layout without replacing the board. Requires modify access. The item stays in its current section and deck card. Out-of-bounds placements are rejected. In a plain section, overlap with any other item or container is rejected. In a deck, only items on the same card block the move, and nested containers block it only for items on the first card, because nested containers belong to the first card.",
         "tags": [
           "boards"
         ],

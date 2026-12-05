@@ -2578,12 +2578,12 @@ export const boardRouter = createTRPCRouter({
         protect: true,
         summary: "Move or resize one board item",
         description:
-          "Update one item's position and size in one existing layout without replacing the board. Requires modify access. The item stays in its current section and deck card; out-of-bounds placements and overlap with items of the same card or with containers are rejected.",
+          "Update one item's position and size in one existing layout without replacing the board. Requires modify access. The item stays in its current section and deck card. Out-of-bounds placements are rejected. In a plain section, overlap with any other item or container is rejected. In a deck, only items on the same card block the move, and nested containers block it only for items on the first card, because nested containers belong to the first card.",
       },
       mcp: {
         enabled: true,
         description:
-          "Move or resize one existing board item in one layout. Requires modify access to boardId. Obtain itemId and layoutId from the board, then provide xOffset, yOffset, width, and height in grid cells. The item stays in its current section. In a deck container (options.smart.enabled) it also stays on its card (options.smart.states[].itemIds) and may overlap items on other cards; otherwise the mutation rejects overlap with other items or containers. It never replaces or deletes other board content.",
+          "Move or resize one existing board item in one layout. Requires modify access to boardId. Obtain itemId and layoutId from the board, then provide xOffset, yOffset, width, and height in grid cells. The item stays in its current section. In a deck container (options.smart.enabled with at least one card) it also stays on its card (options.smart.states[].itemIds): overlap with items on the same card is rejected, overlap with nested containers is rejected only on the first card (nested containers belong to the first card), and items on other cards may share its cells. In a plain section the mutation rejects overlap with any other item or container. It never replaces or deletes other board content.",
       },
     })
     .input(updateBoardItemLayoutSchema)
