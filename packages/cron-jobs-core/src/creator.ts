@@ -24,6 +24,18 @@ interface CreateCronJobOptions {
   beforeStart?: () => MaybePromise<void>;
 }
 
+type CronJobCallback = () => MaybePromise<void>;
+
+interface CronJobExecution {
+  runAsync: CronJobCallback;
+  cleanupAsync?: CronJobCallback;
+  status?: {
+    onStartAsync: CronJobCallback;
+    onSuccessAsync: CronJobCallback;
+    onErrorAsync: (error: unknown) => MaybePromise<void>;
+  };
+}
+
 const createCallback = <TAllowedNames extends string, TName extends TAllowedNames>(
   name: TName,
   defaultCronExpression: string,
@@ -31,16 +43,31 @@ const createCallback = <TAllowedNames extends string, TName extends TAllowedName
   creatorOptions: CreateCronJobCreatorOptions<TAllowedNames>,
 ) => {
   const expectedMaximumDurationInMillis = options.expectedMaximumDurationInMillis ?? 2500;
-  return (callback: () => MaybePromise<void>) => {
+  return (callback: CronJobCallback | { prepareAsync: () => MaybePromise<CronJobExecution | null> }) => {
     const catchingCallbackAsync = async () => {
+      let execution: CronJobExecution | null | undefined;
       try {
+        if (typeof callback === "function") {
+          execution = {
+            runAsync: callback,
+            status: {
+              onStartAsync: () => creatorOptions.beforeCallback?.(name),
+              onSuccessAsync: () => creatorOptions.onCallbackSuccess?.(name),
+              onErrorAsync: (error) => creatorOptions.onCallbackError?.(name, error),
+            },
+          };
+        } else {
+          execution = await callback.prepareAsync();
+        }
+        if (!execution) return;
+
         creatorOptions.logger.logDebug("The callback of cron job started", {
           name,
         });
         const stopwatch = new Stopwatch();
-        await creatorOptions.beforeCallback?.(name);
+        await execution.status?.onStartAsync();
         const beforeCallbackTook = stopwatch.getElapsedInHumanWords();
-        await callback();
+        await execution.runAsync();
         const callbackTook = stopwatch.getElapsedInHumanWords();
         creatorOptions.logger.logDebug("The callback of cron job succeeded", {
           name,
@@ -56,7 +83,7 @@ const createCallback = <TAllowedNames extends string, TName extends TAllowedName
             expectedMaximumDurationInMillis,
           });
         }
-        await creatorOptions.onCallbackSuccess?.(name);
+        await execution.status?.onSuccessAsync();
       } catch (error) {
         creatorOptions.logger.logError(
           new ErrorWithMetadata(
@@ -67,7 +94,9 @@ const createCallback = <TAllowedNames extends string, TName extends TAllowedName
             { cause: error },
           ),
         );
-        await creatorOptions.onCallbackError?.(name, error);
+        await execution?.status?.onErrorAsync(error);
+      } finally {
+        await execution?.cleanupAsync?.();
       }
     };
 

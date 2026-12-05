@@ -6,7 +6,14 @@ import { createWidgetDefinition } from "../../definition";
 import { optionsBuilder } from "../../options";
 import { BlockAddButton, BlockListItem, useBlockListData, useCatalogEntityOptions } from "./configuration";
 import type { SmartHomeBlockListItem } from "./configuration";
-import { haDomains, smartHomeControlPalettes, smartHomeControlSizes, smartHomePresentations } from "./types";
+import { smartHomeLayoutModes } from "./custom-layout/schema";
+import {
+  haDomains,
+  smartHomeControlPalettes,
+  smartHomeControlSizes,
+  smartHomePresentations,
+  smartHomeReadingOrders,
+} from "./types";
 
 const noBlocks: string[] = [];
 
@@ -19,6 +26,14 @@ export const { definition, componentLoader } = createWidgetDefinition("smartHome
   createOptions() {
     return optionsBuilder.from(
       (factory) => ({
+        layoutMode: factory.select({
+          options: smartHomeLayoutModes.map((value) => ({
+            value,
+            label: (t) => t(`widget.smartHome-controls.option.layoutMode.option.${value}`),
+          })),
+          defaultValue: "automatic",
+        }),
+        customLayout: factory.smartHomeLayout(),
         presentation: factory.select({
           options: smartHomePresentations.map((value) => ({
             value,
@@ -48,6 +63,17 @@ export const { definition, componentLoader } = createWidgetDefinition("smartHome
           useOptions: useCatalogEntityOptions,
           withDescription: true,
         }),
+        groupByDevice: factory.switch({ withDescription: true }),
+        readingOrder: factory.select({
+          options: smartHomeReadingOrders.map((value) => ({
+            value,
+            label: (t) => t(`widget.smartHome-controls.option.readingOrder.option.${value}`),
+          })),
+          defaultValue: "automatic",
+          withDescription: true,
+        }),
+        showDeviceGraph: factory.switch({ defaultValue: true, withDescription: true }),
+        showDeviceKeyValue: factory.switch({ withDescription: true }),
         showSummary: factory.switch({ defaultValue: true }),
         readOnly: factory.switch({ withDescription: true }),
         controlSize: factory.select({
@@ -66,12 +92,31 @@ export const { definition, componentLoader } = createWidgetDefinition("smartHome
         }),
       }),
       {
-        showSummary: { shouldHide: (options) => options.presentation !== "entities" },
+        // Each mode only shows its own settings; switching modes keeps the other mode's values.
+        customLayout: { shouldHide: (options) => options.layoutMode !== "custom" },
+        presentation: { shouldHide: (options) => options.layoutMode === "custom" },
+        blocks: { shouldHide: (options) => options.layoutMode === "custom" },
+        roomDomains: { shouldHide: (options) => options.layoutMode === "custom" },
+        excludedEntityIds: { shouldHide: (options) => options.layoutMode === "custom" },
+        groupByDevice: { shouldHide: (options) => options.layoutMode === "custom" },
+        showSummary: {
+          shouldHide: (options) => options.layoutMode === "custom" || options.presentation !== "entities",
+        },
+        readingOrder: { shouldHide: (options) => options.layoutMode === "custom" || !options.groupByDevice },
+        showDeviceGraph: {
+          shouldHide: (options) =>
+            options.layoutMode === "custom" || options.presentation !== "controlPanel" || !options.groupByDevice,
+        },
+        showDeviceKeyValue: {
+          shouldHide: (options) =>
+            options.layoutMode === "custom" || options.presentation !== "controlPanel" || !options.groupByDevice,
+        },
         controlSize: {
-          shouldHide: (options) => options.presentation !== "controlPanel",
+          shouldHide: (options) => options.layoutMode === "custom" || options.presentation !== "controlPanel",
         },
         palette: {
-          shouldHide: (options) => options.presentation !== "controlPanel",
+          // A custom layout sets colors per card.
+          shouldHide: (options) => options.layoutMode === "custom" || options.presentation !== "controlPanel",
         },
       },
     );

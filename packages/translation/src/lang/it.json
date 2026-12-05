@@ -101,8 +101,8 @@
       "connect": {
         "title": "Collega ciò che rende utile la scheda",
         "description": "Seleziona diversi servizi contemporaneamente. Le etichette Docker hanno la priorità, l'immagine corrispondente colma le lacune, e ogni URL e credenziali rimane recensibile.",
-        "confirmServerAddress": "",
-        "serverAddressReviewed": "",
+        "confirmServerAddress": "Sembra corretto",
+        "serverAddressReviewed": "Indirizzo del server verificato. Puoi comunque modificare l'URL di ogni servizio qui sotto.",
         "discoveredIntegrations": "Istanze di integrazione rilevate ({count})",
         "detectedIntegrationLabel": "Importa {name}, rilevato come {kind}",
         "detectedAppLabel": "Importa l'app rilevata {name}",
@@ -128,7 +128,7 @@
         "tested": "Connessione testata",
         "testFailed": "Test di connessione fallito",
         "incompleteConfirmation": "Le integrazioni non terminate verranno saltate. Continuare senza di loro?",
-        "skipIncomplete": ""
+        "skipIncomplete": "Salta le connessioni non completate"
       },
       "board": {
         "title": "Forma la scheda prima che sia costruita",
@@ -156,14 +156,14 @@
         "title": "Funzioni avanzate",
         "tabsLabel": "Configurazione Assistente, Workshop e MCP",
         "assistant": "Assistente",
-        "workshop": "",
+        "workshop": "Workshop",
         "assistantSetup": {
           "loginTitle": "Accesso amministratore richiesto",
           "loginDescription": "Le chiavi del provider e il modello di accesso sono privilegiati. Finisci la configurazione, accedi e Homarr aprirà direttamente la configurazione dell'assistente.",
           "loginAction": "Accedi per configurare l'Assistente"
         },
         "workshopSetup": {
-          "title": "",
+          "title": "Homarr Workshop",
           "description": "Sfoglia la community Widget personalizzati, ispeziona le funzionalità richieste, installale e pubblica il tuo lavoro senza copiare il codice tra i server.",
           "available": "Disponibile",
           "checking": "Controllo…",
@@ -198,7 +198,7 @@
         "columns": "Colonne scheda",
         "columnsValue": "{count, plural, one {# colonna} other {# colonne}}",
         "sidebars": "Barre Laterali",
-        "sidebarsValue": "",
+        "sidebarsValue": "{count, plural, =0 {Nessuna} one {# barra laterale} other {# barre laterali}}",
         "layouts": "Layout responsive",
         "layoutsValue": "Cellulare + Base",
         "integrations": "Integrazioni",
@@ -228,7 +228,7 @@
         "openBoard": "Apri la mia scheda",
         "manageTitle": "Gestisci",
         "manageDescription": "Ottimizzare le applicazioni, integrazioni, schede, utenti e impostazioni del server.",
-        "workshopTitle": "",
+        "workshopTitle": "Workshop",
         "workshopDescription": "Scopri e installa la community Widget personalizzati.",
         "docsTitle": "Impara Homarr",
         "docsDescription": "Leggi le guide mirate per schede, widget, integrazioni e strumenti."
@@ -281,11 +281,11 @@
           "description": "Puoi gestire Homarr e i servizi connessi, comprese le azioni distruttive."
         },
         "mode": {
-          "label": "",
-          "readOnly": "",
-          "readWrite": "",
-          "readOnlyDescription": "",
-          "readWriteDescription": ""
+          "label": "Accesso alle credenziali",
+          "readOnly": "Sola lettura (consigliato)",
+          "readWrite": "Lettura e scrittura",
+          "readOnlyDescription": "La sola lettura blocca le modifiche, le azioni sui servizi, le richieste arbitrarie alle integrazioni e l'esecuzione delle API dei widget personalizzati. Le tue autorizzazioni esistenti sulle risorse continuano ad applicarsi.",
+          "readWriteDescription": "Scegli lettura e scrittura solo se questo client deve apportare modifiche o controllare i servizi connessi."
         },
         "credential": {
           "title": "Ambito e durata delle credenziali",
@@ -812,6 +812,12 @@
           "label": "Usa un URL diverso per il ping",
           "description": "Utile se Homarr può accedere direttamente utilizzando un nome host interno o una rete per evitare l'utilizzo della larghezza di banda dell'ISP"
         }
+      },
+      "dockerContainer": {
+        "label": "Container Docker",
+        "description": "Collega questa app a un container per visualizzarne lo stato e avviarlo/arrestarlo. Il collegamento si applica ai suoi widget App; le selezioni per singolo widget possono sostituirlo. L'accesso a Docker resta riservato agli amministratori.",
+        "placeholder": "Nessun container collegato",
+        "unavailable": "L'inventario Docker non è disponibile. Il collegamento salvato verrà mantenuto."
       }
     },
     "action": {
@@ -881,7 +887,7 @@
       "tabs": {
         "ariaLabel": "Sezioni widget personalizzate",
         "installed": "Installato",
-        "workshop": ""
+        "workshop": "Workshop"
       }
     },
     "action": {
@@ -890,7 +896,7 @@
       "deleteConfirm": "Sei sicuro di voler eliminare \"{name}\"? Questa azione non può essere annullata.",
       "duplicate": "Duplica",
       "aiPrompt": "Design con IA",
-      "createAssisted": "",
+      "createAssisted": "Crea con IA",
       "copyAiPrompt": "Copia prompt IA",
       "enable": "Abilita",
       "disable": "Disabilita",
@@ -917,7 +923,7 @@
       "action": {
         "components": "Componenti",
         "format": "Formato",
-        "insertStarter": "",
+        "insertStarter": "Inserisci modello base",
         "redo": "Ripeti",
         "schema": "Schema"
       },
@@ -934,9 +940,9 @@
         "errors": "{count, number} errori",
         "warnings": "{count, number} avvisi",
         "ready": "Nessun problema trovato",
-        "position": "",
+        "position": "Riga {line, number}, Col {column, number}",
         "characters": "{count, number} caratteri",
-        "charactersWithLimit": ""
+        "charactersWithLimit": "{count, number} / {limit, number}"
       },
       "diagnostics": {
         "title": "Diagnostica dei modelli",
@@ -957,18 +963,18 @@
     "workbench": {
       "configure": "Configura",
       "assisted": {
-        "modeLabel": "",
-        "mode": "",
+        "modeLabel": "Modalità di creazione",
+        "mode": "Assistita",
         "advancedMode": "Avanzate",
-        "description": "",
-        "test": "",
-        "testDescription": "",
-        "importRequired": "",
-        "previewRequired": "",
-        "finalPreview": "",
-        "evidenceHelp": "",
-        "invalidSources": "",
-        "incompatibleSources": ""
+        "description": "Collega la tua API, testa una richiesta, poi lascia che l'IA progetti un widget a partire da dati reali.",
+        "test": "Testa richiesta API",
+        "testDescription": "Vengono eseguite automaticamente solo le query di caricamento. Controlla i Dati, poi copia il prompt basato sui dati qui sotto. La documentazione API e la struttura delle risposte aiutano l'IA a usare i campi corretti.",
+        "importRequired": "Un test API non è un widget completo. Incolla il widget generato, poi visualizza l'anteprima prima di crearlo.",
+        "previewRequired": "Esegui Test e anteprima per il widget generato corrente e per le opzioni di anteprima prima di crearlo. Ogni modifica richiede una nuova anteprima finale.",
+        "finalPreview": "Controlla il widget generato, esegui Test e anteprima, poi crealo. Testa le query manuali con i controlli del widget e le azioni nella scheda Controlli; le azioni sono simulate a meno che tu non abiliti l'esecuzione dal vivo. Anche i widget statici richiedono un'anteprima finale.",
+        "evidenceHelp": "Esegui una nuova anteprima dopo le modifiche. Prova ogni query manuale nel widget e ogni azione nella scheda Controlli, poi riprova a creare. Tieni disattivate le azioni dal vivo a meno che tu non voglia modificare il servizio reale.",
+        "invalidSources": "Correggi il JSON dell'origine API corrente prima di importare una risposta, così Homarr può verificare che le credenziali restino associate alla stessa destinazione e autenticazione.",
+        "incompatibleSources": "La risposta modifica la destinazione, l'autenticazione o l'associazione dell'integrazione per le origini: {sources}. Mantieni gli ID e la configurazione originali delle origini nella risposta dell'IA, oppure riconfigura esplicitamente queste origini in Homarr e testa di nuovo. Le credenziali esistenti non sono state inviate alla destinazione modificata."
       },
       "sectionNavigation": "Sezioni widget personalizzate",
       "widgetPreview": "Anteprima widget",
@@ -1112,11 +1118,11 @@
       "ai": {
         "title": "Crea o correggi con qualsiasi IA",
         "description": "Aggiungi prima un URL di API docs se ne hai uno. Per le correzioni, esegui l'Anteprima se possibile. Copia il prompt in qualsiasi AI; può chiedere i dettagli mancanti. Incolla il suo JSON finale qui.",
-        "assistedDescription": "",
+        "assistedDescription": "Descrivi il widget e aggiungi la documentazione API, se disponibile. Copia il prompt nella tua IA, poi incolla qui la sua risposta JSON completa. Le strutture di risposta testate migliorano la generazione; le credenziali restano in Homarr. Controlla il prompt e i dati della risposta prima di condividerli con un'IA esterna.",
         "request": "Cosa dovrebbe fare questo widget?",
         "documentationUrl": "URL documentazione API (opzionale)",
         "paste": "Incolla",
-        "pasteResponse": "",
+        "pasteResponse": "Incolla risposta IA",
         "response": "Risposta AI",
         "manualCopyDescription": "Accesso agli appunti non disponibile. Selezionare il prompt qui sotto e copiarlo manualmente.",
         "manualPasteDescription": "L'accesso agli appunti non è disponibile o la risposta copiata necessita di correzione. Incolla la risposta JSON dell'IA qui.",
@@ -1174,7 +1180,7 @@
         "runAction": "Esegui azione",
         "deleteConfirmation": "Questa azione di anteprima cambia i dati remoti attraverso l'API configurata.",
         "simulated": "Azione simulata",
-        "httpStatus": "",
+        "httpStatus": "HTTP {status, number}",
         "tab": {
           "widget": "Widget",
           "data": "Dati",
@@ -1264,22 +1270,22 @@
       "savedPlaceholder": "••••••• (salvato, lascia vuoto per mantenere)"
     },
     "workshopUpdate": {
-      "title": "",
-      "apply": "",
+      "title": "Aggiorna widget Workshop",
+      "apply": "Applica aggiornamento",
       "available": "Aggiornamento disponibile",
-      "check": "",
-      "description": "",
-      "approvePermissions": "",
-      "pendingDescription": "",
-      "overwriteLocalChanges": "",
-      "installSeparate": "",
-      "communityWarning": "",
-      "updated": "",
-      "changedBeforeInstall": ""
+      "check": "Controlla aggiornamenti",
+      "description": "Aggiorna la revisione {installed} alla {latest}. Il tuo nome, le posizioni nelle board e la configurazione compatibile vengono mantenuti.",
+      "approvePermissions": "Approvo le richieste modificate e i permessi delle origini mostrati sopra",
+      "pendingDescription": "La revisione installata continua a funzionare finché non applichi questo aggiornamento.",
+      "overwriteLocalChanges": "Sostituisci le mie modifiche locali al widget con questa revisione di Workshop",
+      "installSeparate": "Visualizza il codice o installa una copia separata",
+      "communityWarning": "Questa revisione è contrassegnata come obsoleta o ha segnalazioni della community. Controlla la sua pagina su Workshop prima di aggiornare.",
+      "updated": "Widget Workshop aggiornato. Le posizioni esistenti nelle board usano la nuova revisione.",
+      "changedBeforeInstall": "La revisione di Workshop è cambiata. Ricarica e controllala prima di installare."
     }
   },
   "workshop": {
-    "title": "",
+    "title": "Workshop",
     "browseWorkshop": "Sfoglia Workshop",
     "openCommunity": "Apri Workshop",
     "openOnWorkshop": "Apri {title} sul sito web del Workshop",
@@ -1287,7 +1293,7 @@
     "search": "Widget di ricerca",
     "searchCss": "Cerca temi CSS",
     "sort": "Ordina",
-    "sortTop": "",
+    "sortTop": "Più votati",
     "sortNewest": "Più Recenti",
     "listAriaLabel": "Widget officina",
     "listAriaLabelCss": "Workshop temi CSS",
@@ -1305,8 +1311,8 @@
     "outdated": "Andato",
     "outdatedWarning": "L'autore ha contrassegnato questo invio come obsoleto. Rivedere attentamente prima di importare.",
     "score": "Punteggio: {count, number}",
-    "upvote": "",
-    "downvote": "",
+    "upvote": "Upvote",
+    "downvote": "Downvote",
     "voteError": "La votazione non può essere salvata.",
     "signIn": "Accedi con GitHub",
     "signInError": "Accesso a GitHub non riuscito. Verificare che il provider OAuth di Workshop sia configurato e che i popup siano consentiti.",
@@ -1323,37 +1329,37 @@
     "importCssConfirm": "Sostituire l'attuale CSS personalizzato con \"{title}\"? Niente viene salvato finché non si salvano le impostazioni della scheda.",
     "theme": {
       "label": "Tema",
-      "browse": "",
-      "browseHint": "",
-      "search": "",
-      "listLabel": "",
-      "empty": "",
-      "review": "",
-      "reviewCss": "",
+      "browse": "Sfoglia i temi Workshop",
+      "browseHint": "Sfoglia i temi della community e visualizza in anteprima le loro modifiche prima di salvare.",
+      "search": "Cerca temi",
+      "listLabel": "Temi Workshop",
+      "empty": "Nessun tema Workshop trovato",
+      "review": "Controlla tema",
+      "reviewCss": "Controlla CSS",
       "cssContent": "CSS personalizzato",
-      "importConfirm": "",
-      "cssWarning": "",
-      "useCss": "",
-      "usePreset": "",
+      "importConfirm": "Cambiano solo le impostazioni presenti in questo JSON. Il tuo preset e il CSS restano invariati a meno che tu non scelga di sostituirli. Nulla viene pubblicato finché non salvi il tema.",
+      "cssWarning": "Includi solo CSS di cui ti fidi. Può caricare risorse esterne.",
+      "useCss": "Sostituisci il mio CSS personalizzato",
+      "usePreset": "Cambia il preset di base in {name}",
       "defaultPreset": "Predefinito",
-      "noCss": "",
-      "noChanges": "",
-      "json": "",
-      "copyJson": "",
-      "pasteJson": "",
-      "copied": "",
-      "clipboardEmpty": "",
-      "manualPaste": "",
-      "manualCopy": "",
-      "backToThemes": "",
-      "loadDraft": "",
-      "share": "",
-      "shareHint": "",
-      "title": "",
+      "noCss": "Questo tema non include CSS personalizzato.",
+      "noChanges": "Nessuna impostazione cambierà. Seleziona un preset o un CSS qui sopra se vuoi sostituirlo.",
+      "json": "JSON del tema",
+      "copyJson": "Copia JSON del tema",
+      "pasteJson": "Incolla JSON del tema",
+      "copied": "JSON del tema copiato.",
+      "clipboardEmpty": "Gli appunti sono vuoti. Incolla il JSON del tema qui sotto.",
+      "manualPaste": "L'accesso agli appunti non è disponibile. Incolla il JSON del tema nel campo qui sotto.",
+      "manualCopy": "L'accesso agli appunti non è disponibile. Copia manualmente il JSON selezionato.",
+      "backToThemes": "Torna ai temi",
+      "loadDraft": "Carica come bozza",
+      "share": "Condividi tema",
+      "shareHint": "Pubblica una copia della bozza del tema corrente. Include il preset di base, le impostazioni del tema ed eventuale CSS personalizzato. Controlla che non ci siano URL privati prima di pubblicare.",
+      "title": "Titolo dell'inserzione",
       "description": "Descrizione",
-      "published": ""
+      "published": "Il tuo tema è online su Workshop."
     },
-    "screenshotAlt": "{title} screenshot {count, number}",
+    "screenshotAlt": "Screenshot {count, number} di {title}",
     "screenshotViewer": "Visualizzatore di screenshot di {title}",
     "screenshotsLabel": "Screenshot di {title}",
     "zoomScreenshot": "Visualizza dimensione completa",
@@ -1384,10 +1390,10 @@
       "other": "Altro"
     },
     "share": {
-      "title": "",
-      "description": "",
-      "action": "",
-      "dismiss": ""
+      "title": "Il tuo widget è pronto",
+      "description": "Vuoi condividerlo? Controlla una copia priva di credenziali e pubblicala su Workshop quando sei pronto. La condivisione è facoltativa.",
+      "action": "Condividi su Workshop",
+      "dismiss": "Non ora"
     },
     "publish": {
       "title": "Pubblica in Workshop",
@@ -1516,8 +1522,8 @@
         "description": "Collega questa integrazione ad un'app che puoi già utilizzare."
       },
       "externalUrl": {
-        "label": "",
-        "description": ""
+        "label": "URL esterno",
+        "description": "Indirizzo che il browser apre dai link del widget. Lascia vuoto per usare l'URL dell'app collegata o dell'integrazione."
       },
       "apiKeySettings": {
         "label": "Ottieni la chiave API"
@@ -1557,13 +1563,13 @@
       "firewall": "Software per Firewall",
       "timetable": "Orario",
       "photoService": "Foto",
-      "documents": "Documents",
+      "documents": "Documenti",
       "notes": "Note",
       "mediaMonitoring": "Monitoraggio",
       "speedtest": "Speed test",
       "analytics": "Analytics",
       "vpn": "VPN",
-      "mediaLibrary": "Media Library",
+      "mediaLibrary": "Libreria multimediale",
       "uptimeMonitoring": "Uptime Monitoring",
       "beszel": "Beszel",
       "systemMonitoring": "Monitoraggio Del Sistema",
@@ -1586,24 +1592,24 @@
           "description": "Si è verificato un errore sconosciuto, apri la causa sottostante per vedere maggiori dettagli"
         },
         "frigate": {
-          "title": "",
-          "status": "",
+          "title": "Autenticazione Frigate",
+          "status": " (HTTP {statusCode})",
           "description": {
-            "cookie": "",
-            "profileMismatch": "",
-            "redirect": "",
-            "login": "",
-            "profile": "",
-            "stats": ""
+            "cookie": "Il login di Frigate non ha restituito un cookie di sessione frigate_token valido. Controlla l'autenticazione di Frigate e la configurazione del reverse proxy.",
+            "profileMismatch": "Frigate ha restituito un profilo che non è amministratore o il cui nome utente è diverso da quello configurato.",
+            "redirect": "Frigate ha restituito un reindirizzamento, che Homarr non ha seguito per proteggere le tue credenziali. Usa l'URL diretto e autenticato di Frigate.",
+            "login": "La richiesta di login a Frigate non è riuscita. Controlla le credenziali, l'URL dell'integrazione e la connettività.",
+            "profile": "La richiesta del profilo Frigate non è riuscita. Controlla l'endpoint autenticato e la configurazione del reverse proxy.",
+            "stats": "La richiesta delle statistiche di Frigate non è riuscita dopo l'autenticazione. Controlla l'endpoint delle statistiche e la connettività."
           }
         },
         "openmediavault": {
-          "title": "",
+          "title": "Autenticazione OpenMediaVault",
           "description": {
-            "totpSecretRequired": "",
-            "totpSecretInvalid": "",
-            "totpVerificationFailed": "",
-            "unsupportedChallenge": ""
+            "totpSecretRequired": "Aggiungi il segreto TOTP in Base32 di OpenMediaVault, oppure usa un account amministratore separato senza TOTP.",
+            "totpSecretInvalid": "Usa il segreto condiviso in Base32 della registrazione a due fattori di OpenMediaVault, non un codice a 6 cifre.",
+            "totpVerificationFailed": "OpenMediaVault ha rifiutato il codice TOTP. Controlla il segreto e sincronizza gli orologi di entrambi i server.",
+            "unsupportedChallenge": "Homarr supporta solo le sfide TOTP di OpenMediaVault."
           }
         },
         "parse": {
@@ -1635,7 +1641,7 @@
             "untrusted": "Il certificato non è sicuro.",
             "hostnameMismatch": "Il nome host certificato non corrisponde all'URL."
           },
-          "secondaryUrl": "",
+          "secondaryUrl": "Questo certificato è stato presentato da {url}, un endpoint aggiuntivo configurato per questa integrazione.",
           "alert": {
             "permission": {
               "title": "Autorizzazioni insufficienti",
@@ -1805,10 +1811,10 @@
         "title": "Resetta segreto",
         "message": "Sei sicuro di voler resettare questo segreto?"
       },
-      "totpNotice": "",
+      "totpNotice": "Memorizzato in forma crittografata. Conservare insieme il segreto TOTP e la password elimina la separazione dei fattori all'interno di Homarr.",
       "remove": {
-        "title": "",
-        "message": ""
+        "title": "Rimuovi segreto",
+        "message": "Vuoi davvero rimuovere questo segreto memorizzato?"
       },
       "noSecretsRequired": {
         "segmentTitle": "Nessun segreto",
@@ -1876,8 +1882,8 @@
           "newLabel": "Nuova chiave privata"
         },
         "slug": {
-          "label": "Status page slug",
-          "newLabel": "New status page slug"
+          "label": "Slug della pagina di stato",
+          "newLabel": "Nuovo slug della pagina di stato"
         },
         "wazuhIndexerUrl": {
           "label": "Url Indicizzatore",
@@ -1892,8 +1898,8 @@
           "newLabel": "Nuova password indicizzatore"
         },
         "totpSecret": {
-          "label": "",
-          "newLabel": ""
+          "label": "Segreto TOTP (facoltativo)",
+          "newLabel": "Nuovo segreto TOTP"
         }
       }
     },
@@ -1953,9 +1959,19 @@
     }
   },
   "common": {
+    "tablerIconPicker": {
+      "auto": "Automatico",
+      "chosen": "Icona: {name}",
+      "search": "Cerca icone",
+      "category": "Categorie (Informazioni aggiuntive)",
+      "allCategories": "Tutte le categorie",
+      "count": "{count, plural, one {# icona} other {# icone}}",
+      "none": "Nessuna icona trovata"
+    },
     "success": "Riuscito",
     "beta": "Beta",
     "error": "Errore",
+    "loadError": "Impossibile caricare questo contenuto. Se il problema persiste, ricarica la pagina.",
     "action": {
       "add": "Aggiungi",
       "apply": "Applica",
@@ -1974,6 +1990,7 @@
       "discard": "Scarta",
       "close": "Chiudi",
       "confirm": "Conferma",
+      "confirmAgain": "Clicca di nuovo per confermare",
       "continue": "Continua",
       "previous": "Precedente",
       "next": "Successivo",
@@ -2004,7 +2021,7 @@
     "here": "qui",
     "serviceUrlTemplate": {
       "serverTitle": "Indirizzo abituale del server",
-      "description": "",
+      "description": "Usa il tuo indirizzo abituale e lo schema degli URL per precompilare i servizi qui sotto. Le modifiche ai singoli URL vengono mantenute.",
       "example": "Esempio: {url}",
       "urlModeLabel": "Modello indirizzo servizio",
       "hostPort": "Stesso host, porte diverse",
@@ -2090,10 +2107,10 @@
     "markdown": {
       "alert": {
         "note": "Nota",
-        "tip": "",
-        "important": "",
+        "tip": "Suggerimento",
+        "important": "Importante",
         "warning": "Attenzione",
-        "caution": ""
+        "caution": "Cautela"
       }
     },
     "dangerZone": "Zona pericolosa",
@@ -2189,156 +2206,156 @@
     },
     "customTheme": {
       "label": "Tema",
-      "nothingFound": "",
+      "nothingFound": "Nessun tema trovato",
       "custom": "Personalizzato",
-      "customize": "",
+      "customize": "Modifica tema",
       "editor": {
-        "title": "",
-        "basedOn": "",
-        "preview": "",
-        "previewColorScheme": "",
+        "title": "Personalizza tema",
+        "basedOn": "Preset di partenza: {preset}",
+        "preview": "Anteprima in tempo reale",
+        "previewColorScheme": "Schema colori dell'anteprima",
         "layout": "Layout",
-        "typography": "",
-        "colors": "",
-        "json": "",
-        "defaultRadius": "",
-        "radiusHint": "",
-        "scale": "",
+        "typography": "Tipografia",
+        "colors": "Colori",
+        "json": "JSON del tema",
+        "defaultRadius": "Arrotondamento predefinito",
+        "radiusHint": "Un token di dimensione come md o un valore come 8px.",
+        "scale": "Scala dell'interfaccia",
         "spacing": "Spaziatura",
-        "radius": "",
-        "fontFamily": "",
-        "headingFont": "",
-        "monoFont": "",
-        "fontSizes": "",
+        "radius": "Dimensioni dei raggi",
+        "fontFamily": "Carattere del testo",
+        "headingFont": "Carattere dei titoli",
+        "monoFont": "Carattere monospazio",
+        "fontSizes": "Dimensioni dei caratteri",
         "palette": {
-          "body": "",
-          "surface": "",
-          "hover": "",
-          "border": "",
-          "text": "",
-          "dimmed": "",
-          "primary": "",
+          "body": "Sfondo della pagina",
+          "surface": "Superficie",
+          "hover": "Hover",
+          "border": "Bordo",
+          "text": "Testo",
+          "dimmed": "Testo attenuato",
+          "primary": "Accento primario",
           "secondary": "Accento secondario"
         },
-        "lockedPrimary": "",
-        "pickColor": "",
-        "autoContrast": "",
-        "luminanceThreshold": "",
-        "jsonHint": "",
-        "invalidJson": "",
-        "tooLong": "",
-        "copyJson": "",
+        "lockedPrimary": "Il server blocca l'accento primario.",
+        "pickColor": "Scegli un colore per {color}",
+        "autoContrast": "Regola il contrasto del testo sui controlli pieni",
+        "luminanceThreshold": "Soglia di contrasto",
+        "jsonHint": "Modifica o incolla un oggetto tema Mantine. Le impostazioni omesse ereditano dal preset di partenza. JavaScript e risorse esterne non sono supportati.",
+        "invalidJson": "Inserisci un JSON valido.",
+        "tooLong": "Il JSON del tema è troppo grande",
+        "copyJson": "Copia JSON",
         "copied": "Copiato",
-        "discardJson": "",
-        "reset": "",
-        "apply": "",
+        "discardJson": "Scarta modifiche JSON",
+        "reset": "Ripristina modifiche",
+        "apply": "Usa tema personalizzato",
         "sampleTitle": "Dashboard",
         "sampleBadge": "Anteprima",
-        "sampleText": "",
+        "sampleText": "I tuoi colori, caratteri, spaziatura e arrotondamenti in uso.",
         "sampleInput": "Cerca",
         "sampleValue": "Trova un'app",
         "sampleButton": "Apri"
       },
       "studio": {
-        "title": "",
-        "saveTheme": "",
-        "searchControls": "",
-        "component": "",
-        "inheritedValue": "",
-        "resetControl": "",
-        "decreaseControl": "",
-        "increaseControl": "",
-        "chooseControl": "",
+        "title": "Editor del tema",
+        "saveTheme": "Salva tema",
+        "searchControls": "Cerca impostazioni",
+        "component": "Componente",
+        "inheritedValue": "Ereditato",
+        "resetControl": "Ripristina {control}",
+        "decreaseControl": "Diminuisci {control}",
+        "increaseControl": "Aumenta {control}",
+        "chooseControl": "Scegli {control}",
         "layout": {
           "spacing": "Spaziatura",
-          "radius": "",
+          "radius": "Arrotondamento",
           "compact": "Compatto",
           "normal": "Normale",
-          "roomy": "",
-          "preset": "",
+          "roomy": "Ampio",
+          "preset": "Preset",
           "none": "Nessuno",
-          "rounded": "",
+          "rounded": "Arrotondato",
           "full": "Pieno",
           "custom": "Personalizzato",
-          "advanced": ""
+          "advanced": "Impostazioni avanzate del layout"
         },
         "previewSurface": "Anteprima",
-        "previewFrame": "",
-        "loadingPreview": "",
-        "previewFailed": "",
-        "sampleBoard": "",
+        "previewFrame": "Anteprima del tema in tempo reale",
+        "loadingPreview": "Caricamento anteprima…",
+        "previewFailed": "Impossibile caricare l'anteprima. Ricarica la pagina o scegli una board diversa.",
+        "sampleBoard": "Board di esempio",
         "components": "Componenti",
-        "overlays": "",
-        "typography": "",
-        "liveBoard": "",
-        "viewport": "",
-        "responsive": "",
-        "tablet": "",
+        "overlays": "Modali e pannelli laterali",
+        "typography": "Tipografia",
+        "liveBoard": "La tua board",
+        "viewport": "Area di visualizzazione",
+        "responsive": "Responsive",
+        "tablet": "Tablet",
         "mobile": "Mobile",
-        "includeCustomCss": "",
-        "customCssHint": "",
+        "includeCustomCss": "CSS del tema",
+        "customCssHint": "Modifica il CSS accanto all'anteprima in tempo reale. Le modifiche si applicano alla tua istanza solo dopo il salvataggio.",
         "groups": {
-          "layout": "",
-          "typography": "",
-          "colors": "",
-          "surfaces": "",
-          "overlays": "",
-          "accessibility": "",
+          "layout": "Layout e spaziatura",
+          "typography": "Tipografia",
+          "colors": "Colori e contrasto",
+          "surfaces": "Superfici e componenti",
+          "overlays": "Modali e pannelli laterali",
+          "accessibility": "Movimento e accessibilità",
           "css": "CSS personalizzato"
         },
         "controls": {
-          "defaultRadius": "",
-          "scale": "",
+          "defaultRadius": "Arrotondamento predefinito",
+          "scale": "Scala dell'interfaccia",
           "spacing": "Spaziatura",
-          "radius": "",
+          "radius": "Raggio",
           "breakpoint": "Breakpoint",
-          "fontSizes": "",
-          "lineHeight": "",
-          "shadow": "",
-          "fontFamily": "",
-          "headingFont": "",
-          "monoFont": "",
-          "headingWeight": "",
-          "headingSize": "",
-          "fontSmoothing": "",
-          "body": "",
-          "surface": "",
-          "hover": "",
-          "border": "",
-          "text": "",
-          "dimmed": "",
-          "primary": "",
+          "fontSizes": "Dimensione carattere",
+          "lineHeight": "Altezza riga",
+          "shadow": "Ombra",
+          "fontFamily": "Carattere del testo",
+          "headingFont": "Carattere dei titoli",
+          "monoFont": "Carattere monospazio",
+          "headingWeight": "Peso dei titoli",
+          "headingSize": "Dimensione dei titoli",
+          "fontSmoothing": "Smussatura dei caratteri",
+          "body": "Sfondo della pagina",
+          "surface": "Superficie",
+          "hover": "Hover",
+          "border": "Bordo",
+          "text": "Testo",
+          "dimmed": "Testo attenuato",
+          "primary": "Accento primario",
           "secondary": "Accento secondario",
-          "autoContrast": "",
-          "luminanceThreshold": "",
-          "primaryShade": "",
-          "componentRadius": "",
-          "borderWidth": "",
-          "surfaceBackground": "Background",
-          "surfaceText": "",
+          "autoContrast": "Contrasto automatico",
+          "luminanceThreshold": "Soglia di contrasto",
+          "primaryShade": "Tonalità primaria",
+          "componentRadius": "Arrotondamento",
+          "borderWidth": "Spessore bordo",
+          "surfaceBackground": "Sfondo",
+          "surfaceText": "Colore del testo",
           "surfaceBorder": "Colore del bordo",
-          "hoverBackground": "",
-          "hoverText": "",
-          "componentShadow": "",
+          "hoverBackground": "Sfondo hover",
+          "hoverText": "Colore testo hover",
+          "componentShadow": "Ombra",
           "componentBorder": "Mostra bordo",
-          "componentPadding": "",
+          "componentPadding": "Spaziatura interna",
           "componentSize": "Dimensione del file",
-          "componentVariant": "",
-          "overlayBlur": "",
-          "overlayOpacity": "",
-          "overlayColor": "",
-          "transitionDuration": "",
-          "headerBackground": "",
-          "respectReducedMotion": "",
-          "focusRing": "",
-          "cursorType": "",
+          "componentVariant": "Variante",
+          "overlayBlur": "Sfocatura dello sfondo",
+          "overlayOpacity": "Opacità dello sfondo",
+          "overlayColor": "Colore dello sfondo",
+          "transitionDuration": "Durata transizione (ms)",
+          "headerBackground": "Sfondo dell'intestazione",
+          "respectReducedMotion": "Rispetta la riduzione del movimento",
+          "focusRing": "Anello di focus",
+          "cursorType": "Cursore",
           "customCss": "CSS personalizzato"
         },
-        "expandPreview": "",
+        "expandPreview": "Espandi anteprima",
         "showControls": "Mostra i controlli"
       },
-      "instanceDefault": "",
-      "useInstanceDefault": ""
+      "instanceDefault": "Predefinito dell'istanza",
+      "useInstanceDefault": "Usa il predefinito dell'istanza per {control}"
     }
   },
   "section": {
@@ -2360,8 +2377,8 @@
         "description": "Mantenere questo contenitore alla sua dimensione impostata e scorrere il suo contenuto invece di crescere per adattarsi a loro."
       },
       "autoExpand": {
-        "label": "",
-        "description": ""
+        "label": "Espandi automaticamente quando attivo",
+        "description": "Mostra automaticamente questo contenitore quando un widget al suo interno diventa attivo e lo nasconde di nuovo quando non lo è più."
       }
     },
     "action": {
@@ -2389,16 +2406,16 @@
         },
         "autoExpand": {
           "item": {
-            "label": "",
-            "placeholder": ""
+            "label": "Widget da monitorare",
+            "placeholder": "Seleziona un widget"
           },
           "inactiveDisplay": {
-            "collapsed": "",
+            "collapsed": "Compresso",
             "hidden": "Nascosto"
           },
           "fitToContent": {
-            "label": "",
-            "description": ""
+            "label": "Riduci per adattarsi al contenuto",
+            "description": "Quando attivo, occupa solo l'altezza necessaria al widget monitorato. La dimensione salvata è il massimo e i widget sottostanti salgono nello spazio liberato."
           }
         }
       },
@@ -2455,17 +2472,17 @@
       },
       "customWidget": "API Personalizzata",
       "standalone": "Standalone",
-      "integrationFilter": "",
-      "integrationNotConnected": "",
+      "integrationFilter": "Filtra per integrazione",
+      "integrationNotConnected": "{name} (non connesso)",
       "workshop": {
         "title": "Widget officina",
-        "back": "",
-        "empty": "",
-        "noMatches": "",
-        "loading": "",
-        "integrationError": "",
-        "searchMore": "",
-        "installAndAdd": ""
+        "back": "Torna ai widget",
+        "empty": "Nessun widget Workshop da mostrare. Sfoglia Workshop per trovarne altri.",
+        "noMatches": "Nessuna corrispondenza tra i widget Workshop in evidenza.",
+        "loading": "Caricamento dei suggerimenti Workshop",
+        "integrationError": "Impossibile caricare le tue integrazioni. Puoi comunque cercare i widget Workshop.",
+        "searchMore": "Cerca in Workshop",
+        "installAndAdd": "Installa e aggiungi alla board"
       },
       "missingIntegration": {
         "title": "Prima connetti un servizio",
@@ -2503,12 +2520,12 @@
       "saveErrorMessage": "Le modifiche non possono essere salvate. La scheda è stata aggiornata.",
       "moveUnavailableTitle": "Impossibile spostare gli elementi selezionati",
       "moveUnavailableMessage": "La destinazione non ha abbastanza spazio per tutta la selezione.",
-      "moveToTab": "",
-      "movedToTab": ""
+      "moveToTab": "Sposta nel tab",
+      "movedToTab": "{count, plural, one {# elemento spostato} other {# elementi spostati}}"
     },
     "moveResize": {
       "title": "Sposta / ridimensiona elemento",
-      "sizeOverlap": "",
+      "sizeOverlap": "Questa dimensione si sovrappone a un altro contenitore. Riduci la dimensione o cambia la posizione per fare spazio.",
       "entryLabel": "{name}, colonna {column}, riga {row}",
       "target": {
         "numbered": "{name}, destinazione {index}",
@@ -2550,9 +2567,9 @@
       "app": {
         "propagationNotice": "Le modifiche apportate a questa app verranno applicate ovunque venga utilizzata in tutte le dashboard.",
         "confirmDiscard": {
-          "title": "",
-          "message": "",
-          "confirm": ""
+          "title": "Scartare le modifiche alle altre app?",
+          "message": "Verrà salvata solo l'app selezionata. Le modifiche non salvate alle altre app verranno scartate.",
+          "confirm": "Salva e scarta"
         }
       },
       "integration": {
@@ -2598,33 +2615,33 @@
       "label": "{widget} vista avanzata"
     },
     "inPlace": {
-      "widgetLoadError": "",
-      "search": "",
-      "bestFit": "",
-      "moreWidgets": "",
+      "widgetLoadError": "Impossibile caricare questo widget.",
+      "search": "Cerca widget e app",
+      "bestFit": "Più adatto · dimensione predefinita corrispondente",
+      "moreWidgets": "Altri widget",
       "widgets": "Widget",
-      "yourApps": "",
-      "createApp": "",
-      "addAppLink": "",
-      "createWidget": "",
-      "createWidgetDescription": "",
-      "createAppDescription": "",
-      "defaultFit": "",
-      "defaultFitDescription": "",
-      "defaultSize": "",
-      "defaultSizeDescription": "",
-      "emptyCells": "",
+      "yourApps": "Le tue app",
+      "createApp": "Crea l'app “{name}”",
+      "addAppLink": "Aggiungi un link a un'app",
+      "createWidget": "Crea il widget “{name}”",
+      "createWidgetDescription": "Apri l'editor dei widget personalizzati in una nuova scheda del browser",
+      "createAppDescription": "Salvata tra le tue app e posizionata qui",
+      "defaultFit": "Adattamento predefinito",
+      "defaultFitDescription": "La dimensione predefinita del widget corrisponde all'area selezionata",
+      "defaultSize": "Predefinita {width}×{height}",
+      "defaultSizeDescription": "Dimensione predefinita; i widget possono essere ridimensionati",
+      "emptyCells": "Celle vuote della board. Usa i tasti freccia per scegliere una cella, poi Invio o Spazio per aggiungere un widget.",
       "preview": {
-        "error": "",
-        "loading": ""
+        "error": "Impossibile caricare l'anteprima",
+        "loading": "Caricamento anteprima"
       },
       "keyboard": {
         "move": "sposta",
-        "resize": "",
-        "pick": "",
-        "browse": "",
-        "moveDescription": "",
-        "resizeDescription": ""
+        "resize": "ridimensiona",
+        "pick": "scegli",
+        "browse": "Tasti freccia per scorrere",
+        "moveDescription": "Alt/Option + un tasto freccia per spostare",
+        "resizeDescription": "Alt/Option + Maiusc + un tasto freccia per ridimensionare"
       }
     }
   },
@@ -2671,27 +2688,28 @@
           }
         },
         "dockerContainer": {
-          "label": "Docker container",
-          "description": "",
-          "placeholder": "",
-          "disabled": "",
-          "unavailable": ""
+          "label": "Container Docker",
+          "description": "Sostituisce il container collegato nelle impostazioni dell'app. Lascia vuoto per usare il collegamento salvato dell'app. Passa il mouse o dai il focus per mostrare i controlli; sui touch screen tocca una volta per mostrarli. I controlli Docker sono riservati agli amministratori.",
+          "placeholder": "Scegli un container",
+          "disabled": "Imposta ENABLE_DOCKER per scegliere un container.",
+          "unavailable": "Impossibile caricare i container Docker."
         }
       },
       "docker": {
         "action": {
-          "start": "",
-          "stop": ""
+          "start": "Avvia {name}",
+          "stop": "Arresta {name}"
         },
         "notification": {
-          "startFailed": "",
-          "stopFailed": ""
+          "startFailed": "Impossibile avviare {name}",
+          "stopFailed": "Impossibile arrestare {name}"
         },
         "switch": {
-          "start": "",
-          "stop": ""
+          "start": "Avvio del container…",
+          "stop": "Arresto del container…"
         },
-        "stopped": ""
+        "stopped": "Il container è fermo",
+        "notFound": "Impossibile trovare il container collegato."
       },
       "error": {
         "notFound": {
@@ -2771,8 +2789,8 @@
           "label": "Nascondi nomi host"
         },
         "showFullUrls": {
-          "label": "",
-          "description": ""
+          "label": "Mostra URL completi",
+          "description": "Mostra e copia l'indirizzo completo del segnalibro, anche quando i nomi host sono nascosti. Le righe molto dense mostrano l'indirizzo al posto del titolo; i layout con sole icone omettono gli indirizzi."
         },
         "withBorder": {
           "label": "Mostra bordo"
@@ -2798,7 +2816,7 @@
       "empty": "Aggiungi un URL o un'app nelle impostazioni del widget",
       "copyUrl": "Copia URL",
       "copied": "Copiato",
-      "copyFailed": "",
+      "copyFailed": "Impossibile copiare. Prova con HTTPS o usa l'azione «Copia indirizzo link» del browser.",
       "groups": {
         "label": "Categorie",
         "placeholder": "Nuova categoria",
@@ -2818,7 +2836,7 @@
         }
       },
       "noProjectSelected": "Nessun progetto selezionato",
-      "runnerStatus": "",
+      "runnerStatus": "Runner: {status}",
       "projectId": "Progetto: {id}",
       "sessionReceived": "Sessione ricevuta: {value}",
       "sessionSent": "Sessione inviata: {value}",
@@ -2986,10 +3004,10 @@
         "unsupportedPrimaryTitle": "Fuso orario primario non è disponibile",
         "unsupportedPrimary": "{timeZone} non è supportato in questo browser. Mostrando UTC come ripiego chiaramente contrassegnato.",
         "unsupportedTimeZone": "Timezone non supportato: {timeZone}",
-        "accessibleTime": "",
+        "accessibleTime": "{city}: {time}, {date}, {timeZone}",
         "advancedLabel": "Orologio mondo avanzato",
         "cities": "Orologi mondiali",
-        "cityCount": "",
+        "cityCount": "{count} fusi orari",
         "timeBarLabel": "Posizione 24 ore su 24 per {city}",
         "dayProgress": "{percent}% trascorso · {hours}h {minutes}m rimanenti",
         "phaseLegend": "Leggenda del giorno",
@@ -3026,7 +3044,7 @@
           "options": {
             "auto": "Automatico per la localizzazione",
             "european": "AQI Europeo",
-            "us": ""
+            "us": "US AQI"
           }
         },
         "showUv": {
@@ -3063,8 +3081,8 @@
           "unknown": "Nessuna lettura"
         }
       },
-      "dominantPollutant": "",
-      "aqiLabel": "",
+      "dominantPollutant": "Inquinante dominante",
+      "aqiLabel": "AQI",
       "strongestPollen": "Polline più alto",
       "unit": {
         "concentration": "{value} μg/m3",
@@ -3075,16 +3093,16 @@
         "pm10": "PM10",
         "ozone": "Ozono",
         "nitrogenDioxide": "Biossido di azoto",
-        "sulphurDioxide": "",
+        "sulphurDioxide": "Biossido di zolfo",
         "carbonMonoxide": "Monossido di carbonio"
       },
       "pollen": {
-        "alder": "",
+        "alder": "Ontano",
         "birch": "Betulla",
         "grass": "Erba",
-        "mugwort": "Mangwort",
-        "olive": "",
-        "ragweed": ""
+        "mugwort": "Artemisia",
+        "olive": "Olivo",
+        "ragweed": "Ambrosia"
       },
       "compact": {
         "sixHourTrend": "Tendenza AQI per le prossime sei ore"
@@ -3095,7 +3113,7 @@
         "pollutants": "Concentrazioni di inquinanti",
         "pollen": "Concentrazioni di polline",
         "sevenDayForecast": "Previsione massima di 7 giorni",
-        "aqiValue": "",
+        "aqiValue": "AQI {value}",
         "uvValue": "Uv {value}",
         "uvShort": "Uv {value}",
         "noForecast": "Nessun dato di previsione disponibile"
@@ -3148,7 +3166,7 @@
       "invalid": {
         "title": "Alcuni eventi non possono essere visualizzati",
         "description": "{count, plural, one {Un evento ha una data non valida o un fuso orario non supportato.} other {# eventi hanno una data non valida o un fuso orario non supportato.}}",
-        "value": ""
+        "value": "Non disponibile"
       },
       "alert": {
         "notifications": "Notifiche browser",
@@ -3157,13 +3175,13 @@
       }
     },
     "timer": {
-      "name": "",
+      "name": "Timer / Pomodoro",
       "description": "Esegue un semplice timer o una sequenza configurabile Pomodoro.",
       "option": {
         "mode": {
           "label": "Modalità",
           "options": {
-            "timer": "",
+            "timer": "Timer",
             "pomodoro": "Pomodoro"
           }
         },
@@ -3191,7 +3209,7 @@
       },
       "phase": {
         "timer": "Timer",
-        "focus": "",
+        "focus": "Focus",
         "shortBreak": "Breve pausa",
         "longBreak": "Pausa lunga"
       },
@@ -3201,7 +3219,7 @@
         "reset": "Reset"
       },
       "attention": {
-        "timerComplete": "",
+        "timerComplete": "Timer completato",
         "phaseReady": "{phase} pronto"
       },
       "progress": "Avanzamento del timer: {progress}%",
@@ -3209,12 +3227,12 @@
         "completedFocus": "{count, plural, =0 {Nessuna sessione di messa a fuoco completata} one {# sessione di messa a fuoco completata} other {# sessioni di messa a fuoco completate}}"
       },
       "alert": {
-        "title": "",
+        "title": "Timer completato",
         "completed": "{phase} completato."
       },
       "advanced": {
-        "sequence": "",
-        "focusSession": "",
+        "sequence": "Sequenza Pomodoro",
+        "focusSession": "Focus {session}",
         "settings": "Impostazioni permanenti",
         "settingsHint": "Usa il menu contestuale del widget per modificare queste impostazioni della scheda.",
         "localAlerts": "Avvisi locali",
@@ -3418,7 +3436,7 @@
     "smartHome-entityState": {
       "name": "Stato Entità",
       "description": "Visualizza lo stato di un'entità e attivalo facoltativamente",
-      "selectEntity": "",
+      "selectEntity": "Seleziona un'entità nelle impostazioni del widget",
       "option": {
         "entityId": {
           "label": "ID entità"
@@ -3435,7 +3453,7 @@
       },
       "state": {
         "on": "Acceso",
-        "off": "",
+        "off": "Off",
         "unavailable": "Non disponibile",
         "unknown": "Sconosciuto"
       },
@@ -3454,42 +3472,72 @@
       }
     },
     "smartHome-controls": {
-      "name": "",
-      "description": "",
+      "name": "Controlli domotica",
+      "description": "Monitora e controlla stanze ed entità della domotica",
       "option": {
-        "presentation": {
-          "label": "",
+        "layoutMode": {
+          "label": "Layout",
           "option": {
-            "entities": "",
-            "controlPanel": ""
+            "automatic": "Automatico",
+            "custom": "Layout personalizzato"
+          }
+        },
+        "customLayout": {
+          "label": "Layout personalizzato"
+        },
+        "presentation": {
+          "label": "Stile",
+          "option": {
+            "entities": "Elenco tecnico",
+            "controlPanel": "Centro di controllo"
           }
         },
         "title": {
           "label": "Titolo",
-          "description": ""
+          "description": "Lascia vuoto per usare il nome della stanza"
         },
         "blocks": {
-          "label": "",
-          "remove": ""
+          "label": "Blocchi",
+          "remove": "Rimuovi blocco"
         },
         "roomDomains": {
-          "label": "",
-          "description": ""
+          "label": "Tipi di entità nei blocchi stanza",
+          "description": "Lascia vuoto per includere ogni tipo"
         },
         "excludedEntityIds": {
-          "label": "",
-          "description": "",
-          "placeholder": ""
+          "label": "Entità nascoste",
+          "description": "Mai mostrate nei blocchi stanza o dispositivo",
+          "placeholder": "Cerca entità"
+        },
+        "groupByDevice": {
+          "label": "Raggruppa per dispositivo",
+          "description": "Mostra una scheda o riga per dispositivo con le sue letture"
+        },
+        "readingOrder": {
+          "label": "Ordine dei valori del dispositivo",
+          "description": "Quali valori mostra per primi un riquadro dispositivo e mantiene quando lo spazio finisce",
+          "option": {
+            "automatic": "Automatico (prima controlli e valori chiave)",
+            "manual": "Manuale (ordine delle entità selezionate)"
+          }
+        },
+        "showDeviceKeyValue": {
+          "label": "Mostra il valore chiave nell'intestazione",
+          "description": "Ripete la misura principale di un dispositivo accanto al suo stato, ad es. la potenza di una presa"
+        },
+        "showDeviceGraph": {
+          "label": "Mostra grafico dell'andamento",
+          "description": "Disegna le ultime 24 ore della misura chiave di un dispositivo dietro i suoi valori"
         },
         "showSummary": {
-          "label": ""
+          "label": "Mostra riepilogo"
         },
         "readOnly": {
-          "label": "",
-          "description": ""
+          "label": "Sola lettura",
+          "description": "Mostra gli stati senza consentire a nessuno di controllare i dispositivi da questo widget"
         },
         "controlSize": {
-          "label": "",
+          "label": "Dimensione controlli",
           "option": {
             "auto": "Automatico",
             "compact": "Compatto",
@@ -3497,95 +3545,348 @@
           }
         },
         "palette": {
-          "label": "",
+          "label": "Colori",
           "option": {
-            "boring": "",
-            "colorful": ""
+            "boring": "Sobrio",
+            "colorful": "Colorato"
           }
         }
       },
       "domain": {
-        "light": "",
-        "switch": "",
-        "fan": "",
-        "climate": "",
-        "humidifier": "",
-        "cover": "",
-        "valve": "",
-        "lock": "",
-        "alarm_control_panel": "",
-        "media_player": "",
-        "camera": "",
-        "vacuum": "",
-        "scene": "",
-        "script": "",
-        "automation": "",
-        "button": "",
-        "input_boolean": "",
-        "input_select": "",
+        "light": "Luci",
+        "switch": "Interruttori",
+        "fan": "Ventilatori",
+        "climate": "Clima",
+        "humidifier": "Umidificatori",
+        "cover": "Tapparelle e coperture",
+        "valve": "Valvole",
+        "lock": "Serrature",
+        "alarm_control_panel": "Pannelli allarme",
+        "media_player": "Lettori multimediali",
+        "camera": "Telecamere",
+        "vacuum": "Aspirapolvere",
+        "scene": "Scene",
+        "script": "Script",
+        "automation": "Automazioni",
+        "button": "Pulsanti",
+        "input_boolean": "Interruttori ausiliari",
+        "input_select": "Menu a tendina ausiliari",
+        "number": "Numeri",
         "person": "Persone",
-        "binary_sensor": "",
-        "sensor": "",
+        "binary_sensor": "Sensori binari",
+        "sensor": "Sensori",
         "weather": "Meteo",
-        "sun": "",
-        "update": ""
+        "sun": "Sole",
+        "update": "Aggiornamenti"
       },
       "block": {
         "add": {
-          "rooms": "",
+          "rooms": "Stanze",
           "entity": "Entità",
-          "roomsLabel": "",
-          "roomsPlaceholder": "",
-          "entityLabel": "",
-          "entityPlaceholder": "",
-          "merge": "",
+          "device": "Dispositivo",
+          "deviceLabel": "Dispositivo da aggiungere",
+          "devicePlaceholder": "Cerca dispositivi",
+          "noDevices": "Nessun dispositivo trovato",
+          "duplicateDevice": "Questo dispositivo è già un blocco",
+          "deviceName": "Nome sulla scheda",
+          "deviceEntities": "Visualizza",
+          "roomsLabel": "Stanze da aggiungere",
+          "roomsPlaceholder": "Cerca stanze o piani",
+          "entityLabel": "Entità da aggiungere",
+          "entityPlaceholder": "Cerca per nome, ID entità, tipo o stanza",
+          "merge": "Unisci le stanze selezionate in un unico blocco",
           "submit": "Aggiungi",
-          "duplicate": "",
-          "covered": ""
+          "duplicate": "Questa entità è già un blocco",
+          "covered": "Quelle stanze sono già mostrate da un altro blocco"
         },
         "kind": {
           "entity": "Entità",
-          "room": "",
-          "mergedRooms": "",
-          "unknown": ""
+          "room": "Stanza",
+          "device": "Dispositivo",
+          "mergedRooms": "Stanze unite",
+          "unknown": "Blocco sconosciuto"
         },
-        "entityCount": "",
-        "noArea": "",
+        "entityCount": "{count} entities",
+        "noArea": "Nessuna stanza",
         "issue": {
           "missing": "Non trovato",
-          "otherSource": "",
-          "empty": ""
+          "otherSource": "Altra integrazione",
+          "empty": "Già mostrato sopra"
         }
       },
       "preview": {
-        "empty": "",
-        "noMatches": "",
+        "empty": "Aggiungi stanze o entità a questo widget",
+        "noMatches": "Nessuna corrispondenza per questo filtro",
         "summary": {
-          "lights": "",
+          "lights": "luci accese",
           "on": "acceso",
-          "off": "",
-          "sensors": "",
+          "off": "spento",
+          "sensors": "sensori",
           "offline": "offline"
         },
-        "otherSource": ""
+        "otherSource": "Questi blocchi appartengono a un'altra integrazione. Scegli le stanze dall'integrazione selezionata."
+      },
+      "number": {
+        "decrease": "Diminuisci {name}",
+        "increase": "Aumenta {name}"
+      },
+      "camera": {
+        "live": "Dal Vivo",
+        "connecting": "Connessione in corso…",
+        "reconnecting": "Riconnessione in corso…"
+      },
+      "layout": {
+        "missing": "Non disponibile",
+        "emptyCard": "Nessun elemento ancora",
+        "empty": "Questo layout non ha ancora schede",
+        "emptyEditing": "Apri l'editor del layout per aggiungere schede",
+        "summary": "{cards} cards · {elements} elements",
+        "edit": "Modifica layout",
+        "needsIntegration": "Scegli prima un'integrazione",
+        "editor": {
+          "title": "Modifica layout",
+          "addCard": "Aggiungi scheda",
+          "templateDevice": "Dispositivo per un modello",
+          "addTemplate": "Aggiungi da modello",
+          "clear": "Svuota layout",
+          "preset": {
+            "plug": "Presa smart",
+            "fan": "Ventilatore",
+            "climate": "Clima della stanza",
+            "printer": "Stampante 3D",
+            "overview": "Panoramica dispositivo"
+          },
+          "canvasEmpty": "Aggiungi una scheda oppure scegli un dispositivo e aggiungilo da un modello",
+          "previewHint": "Mostrato alla dimensione del widget ({width} × {height} px). Il layout riempie sempre il widget.",
+          "noSelection": "Seleziona una scheda per cambiarne il nome e gli elementi. Sposta le schede dalla maniglia in alto, trascina gli elementi dentro o tra le schede e ridimensiona entrambi dall'angolo.",
+          "untitledCard": "Scheda senza titolo",
+          "resize": "Ridimensiona la scheda {name}",
+          "moveElement": "Sposta {name}",
+          "numberedCard": "Scheda {number}",
+          "moveToCard": "Sposta nella scheda",
+          "insert": "Aggiungi al layout",
+          "insertElement": "Aggiungi {view}",
+          "selectCardFirst": "Seleziona prima una scheda, oppure trascina l'elemento su una di esse.",
+          "card": "Scheda",
+          "cardActions": "Azioni della scheda",
+          "elementOfCard": "{view} · {card}",
+          "elementStyle": "Stile",
+          "styleLikeCard": "Come la scheda",
+          "addEntity": "Aggiungi un'entità…",
+          "advancedOptions": "Opzioni avanzate",
+          "chooseEntity": "Scegli un'entità",
+          "moveCard": "Sposta la scheda {name}",
+          "resizeElement": "Ridimensiona {name}",
+          "cardTitle": "Nome della scheda",
+          "elements": "Elementi",
+          "addElement": "Aggiungi elemento",
+          "onCard": "Su questa scheda",
+          "elementLabel": "Etichetta",
+          "view": "Mostrato come",
+          "showLabel": "Mostra etichetta",
+          "showIcon": "Mostra icona",
+          "icon": "Icona",
+          "iconReset": "Usa l'icona dell'entità",
+          "viewGroups": {
+            "controls": "Controlli",
+            "readings": "Letture"
+          },
+          "views": {
+            "control": "Cursore con etichetta",
+            "tile": "Controllo grande",
+            "slider": "Cursore",
+            "pill": "Cursore verticale",
+            "button": "Pulsante",
+            "camera": "Telecamera",
+            "value": "Valore",
+            "group": "Valore combinato",
+            "chip": "Chip",
+            "row": "Riga",
+            "graph": "Grafico",
+            "status": "Stato",
+            "battery": "Batteria",
+            "progress": "Barra di avanzamento",
+            "heading": "Intestazione",
+            "divider": "Divisore",
+            "spacer": "Spaziatore"
+          },
+          "removeElement": "Rimuovi elemento",
+          "removeCard": "Rimuovi scheda",
+          "missingEntity": "Entità non trovata",
+          "sectionParts": "Visualizza",
+          "parts": {
+            "icon": "Icona",
+            "cover": "Copertina",
+            "artist": "Artista",
+            "progress": "Barra del tempo",
+            "skip": "Precedente e successivo",
+            "volume": "Volume",
+            "power": "Pulsante di accensione",
+            "currentTemperature": "Temperatura attuale",
+            "stepper": "Pulsanti più e meno",
+            "modes": "Pulsanti delle modalità",
+            "status": "Stato in tempo reale"
+          },
+          "missingEntityHint": "Non esiste più o è stata rinominata. Scegli l'entità che questo elemento deve mostrare.",
+          "elementEntity": "Entità",
+          "cardColors": "Colori",
+          "colorsNeutral": "Neutro",
+          "colorsState": "Per dispositivo",
+          "accent": "Colore della scheda",
+          "readOnly": "Sola lettura",
+          "readOnlyHint": "Mostra l'entità senza permettere a nessuno di controllarla da qui",
+          "readOnlyCardHint": "Nulla su questa scheda può essere controllato",
+          "duplicate": "Duplica",
+          "duplicateCard": "Duplica scheda",
+          "saveTemplate": "Salva come modello",
+          "templateName": "Nome del modello",
+          "save": "Salva",
+          "cancel": "Annulla",
+          "myTemplates": "I miei modelli",
+          "deleteTemplate": "Elimina il modello {name}",
+          "undo": "Annulla",
+          "redo": "Ripeti",
+          "share": "Condividi",
+          "shareHint": "Copia o scarica questo layout, inclusi i modelli salvati, per usarlo in un altro widget.",
+          "copied": "Copiato",
+          "copyLayout": "Copia layout",
+          "download": "Download",
+          "importLayout": "Importa layout",
+          "importPlaceholder": "Incolla un layout copiato",
+          "notApplied": "Non applicato",
+          "noRoom": "Non c'è spazio libero nel widget per questa scheda e i suoi elementi.",
+          "cardTooSmall": "I suoi elementi non entrerebbero nella scheda a questa dimensione.",
+          "invalidPlacement": "Controlla il layout per elementi sovrapposti, ID duplicati o elementi fuori dalla griglia.",
+          "importInvalid": "Questo non è un layout domotica.",
+          "importApply": "Importa e sostituisci",
+          "color": "Colore",
+          "noColor": "Nessun colore",
+          "colorSaturation": "Saturazione",
+          "colorHue": "Tonalità",
+          "colorAlpha": "Trasparenza",
+          "colorFormat": "Formato colore",
+          "customColor": "Personalizzato",
+          "colors": {
+            "primary": "Primario",
+            "secondary": "Secondario",
+            "red": "Rosso",
+            "orange": "Arancione",
+            "yellow": "Giallo",
+            "green": "Verde",
+            "teal": "Verde acqua",
+            "blue": "Blu",
+            "violet": "Viola",
+            "pink": "Rosa",
+            "gray": "Grigio"
+          },
+          "rulesHint": "La prima regola corrispondente colora il valore. I numeri vengono confrontati come numeri, il testo solo con = e ≠.",
+          "ruleOperator": "Confronto",
+          "ruleValue": "Valore",
+          "removeRule": "Rimuovi regola",
+          "addRule": "Aggiungi regola",
+          "groupEntities": "Entità",
+          "groupEntitiesHint": "Combinate in un unico valore",
+          "aggregate": "Combina come",
+          "aggregates": {
+            "sum": "Somma",
+            "avg": "Media",
+            "min": "Minimo",
+            "max": "Massimo",
+            "on": "Numero di quelle accese"
+          },
+          "sectionGraph": "Grafico",
+          "graphRange": "Intervallo di tempo",
+          "ranges": {
+            "1": "1 h",
+            "6": "6 h",
+            "24": "24 h",
+            "168": "7 giorni"
+          },
+          "graphLines": "Linee",
+          "showMinMax": "Mostra minimo, media e massimo",
+          "graphScale": "Scala",
+          "graphScaleHint": "Se vuoto segue i valori",
+          "graphScaleMin": "Da",
+          "graphScaleMax": "A",
+          "cameraLive": "Vista dal vivo",
+          "cameraLiveHint": "Trasmette finché la telecamera è sullo schermo, quando l'integrazione lo supporta (Home Assistant, Homey); altrimenti viene mostrata l'istantanea",
+          "sectionFormat": "Formato numerico",
+          "decimals": "Decimali",
+          "auto": "Automatico",
+          "factor": "Moltiplica per",
+          "unit": "Unità",
+          "sectionRules": "Regole colore",
+          "sectionVisibility": "Visibilità e controllo",
+          "condition": "Mostra solo quando",
+          "conditionEntity": "Entità",
+          "conditionOwnEntity": "L'entità di questo elemento",
+          "conditionValue": "Valore, ad es. on o 25",
+          "conditionCollapse": "Libera il suo spazio quando nascosto",
+          "conditionCollapseHint": "Le righe con soli elementi nascosti si riducono; le altre righe della scheda si espandono al loro posto",
+          "headingText": "Testo",
+          "align": "Allineamento",
+          "alignAuto": "Automatico",
+          "alignStart": "Sinistra",
+          "alignCenter": "Centro",
+          "alignEnd": "Destra"
+        }
+      },
+      "device": {
+        "device": "Dispositivo",
+        "onThisDevice": "Su questo dispositivo",
+        "showDetails": "{name}, {state}, mostra dettagli",
+        "run": "Avvia {name}",
+        "step": "{name}: livello {level} di {steps}",
+        "turnOff": "Spegni {name}",
+        "online": "Online",
+        "offline": "Offline da {time}",
+        "battery": "Batteria {level}%",
+        "batteryLow": "Batteria scarica ({level}%)",
+        "batteryWarning": "Batteria scarica",
+        "slider": {
+          "brightness": "Luminosità",
+          "speed": "Velocità",
+          "position": "Posizione"
+        },
+        "toggle": "Attiva/disattiva {name}",
+        "media": {
+          "previous": "Traccia precedente su {name}",
+          "next": "Traccia successiva su {name}",
+          "play": "Riproduci {name}",
+          "pause": "Metti in pausa {name}",
+          "volume": "Volume di {name}"
+        },
+        "decrease": "Diminuisci {name}",
+        "increase": "Aumenta {name}",
+        "more": "{count} altro",
+        "moreDetails": "altri {count}, mostra dettagli dispositivo"
       },
       "live": {
-        "loading": "",
-        "error": "",
+        "loading": "Caricamento stati domotica",
+        "error": "Impossibile caricare gli stati della domotica",
         "retry": "Riprova",
-        "actionFailed": "",
-        "actionUnconfirmed": "",
-        "unconfirmed": "",
-        "selectionLimit": "",
-        "unknownError": ""
+        "actionFailed": "Impossibile controllare {name}",
+        "actionUnconfirmed": "{name} non ha confermato la modifica",
+        "unconfirmed": "Non confermato; viene mostrato l'ultimo stato della domotica",
+        "selectionLimit": "Questa selezione è troppo grande. Seleziona al massimo 200 entità singole, 50 stanze e 400 esclusioni per widget.",
+        "unknownError": "Il server della domotica non ha accettato l'azione"
       },
       "inline": {
-        "open": "",
-        "title": "",
-        "handle": "",
-        "empty": "",
-        "add": "",
-        "close": ""
+        "open": "Blocchi ({count})",
+        "title": "Modifica blocchi",
+        "handle": "Trascina per riordinare",
+        "empty": "Nessun blocco ancora",
+        "add": "Aggiungi blocco",
+        "close": "Chiudi editor dei blocchi"
+      },
+      "media": {
+        "controls": "Controlli di {name}",
+        "turnOn": "Accendi {name}",
+        "turnOff": "Spegni {name}",
+        "mute": "Disattiva audio di {name}",
+        "unmute": "Riattiva audio di {name}",
+        "input": "Ingresso di {name}",
+        "inputPlaceholder": "Ingresso"
       }
     },
     "smartHome-executeAutomation": {
@@ -3731,8 +4032,8 @@
           "label": "Vista"
         },
         "hideHeader": {
-          "label": "",
-          "description": ""
+          "label": "Nascondi intestazione",
+          "description": "Nasconde la navigazione delle date. I widget troppo bassi la nascondono sempre."
         }
       },
       "advanced": {
@@ -3836,15 +4137,15 @@
         "currentHumidity": "Umidità attuale",
         "wind": "Vento / raffiche ({unit})",
         "currentWind": "Vento attuale / raffiche",
-        "windValue": "",
+        "windValue": "{speed} / {gusts} {unit}",
         "windDetail": "Vento massimo / raffiche: {speed} / {gusts} {unit}",
         "nextHourPrecipitation": "Precipitazioni prossima ora",
         "precipitationChance": "Precipitazioni possibilità",
-        "precipitationValue": "",
+        "precipitationValue": "{probability}% · {amount} mm",
         "precipitationDetail": "Precipitazione: {probability}% · {amount} mm",
         "todayUv": "Indice UV massimo di oggi",
         "uvIndex": "Indice UV massimo: {value}",
-        "daylight": "Luce Giornale: {duration}",
+        "daylight": "Ore di luce: {duration}",
         "hourlyTooltip": "Si sente come {feelsLike}{temperatureUnit} · {amount} mm · {humidity}% umidità · {speed} {speedUnit} vento",
         "hourlyTooltipWithoutHumidity": "Si sente come {feelsLike}{temperatureUnit} · {amount} mm · {speed} {speedUnit} vento",
         "detailLabel": {
@@ -3853,7 +4154,7 @@
           "humidity": "Umidità media",
           "wind": "Vento massimo / raffiche",
           "uv": "Indice UV massimo",
-          "daylight": ""
+          "daylight": "Luce diurna"
         },
         "sun": "Alba / tramonto",
         "noForecast": "Nessun dato di previsione disponibile"
@@ -3912,7 +4213,7 @@
         "tabOrder": {
           "label": "Ordine delle schede",
           "systemFirst": "Sistema poi cluster",
-          "clusterFirst": ""
+          "clusterFirst": "Cluster poi sistema"
         },
         "visibleClusterSections": {
           "label": "Sezione cluster visibile"
@@ -4036,31 +4337,31 @@
       "description": "Panoramica della tua istanza Coolify con server e applicazioni",
       "summary": {
         "needsAttention": "{count} ha bisogno di attenzione",
-        "inProgress": "",
-        "unknown": "",
-        "healthy": "",
-        "empty": "",
-        "healthyDetail": "",
-        "more": "",
-        "moreInstances": ""
+        "inProgress": "{count} in corso",
+        "unknown": "{count} sconosciuti",
+        "healthy": "Nessun problema",
+        "empty": "Nessuna risorsa",
+        "healthyDetail": "Nessuna risorsa richiede attenzione",
+        "more": "+{count} altre risorse",
+        "moreInstances": "+{count} altre istanze nella vista avanzata"
       },
       "details": {
-        "tabs": "",
-        "overview": "",
-        "search": "",
-        "serviceApplications": ""
+        "tabs": "Dettagli Coolify",
+        "overview": "Panoramica",
+        "search": "Filtra risorse",
+        "serviceApplications": "Applicazioni in {name}"
       },
       "overview": {
-        "projects": "",
-        "resources": "",
+        "projects": "Progetti",
+        "resources": "Risorse in esecuzione",
         "attention": "Richiede attenzione",
         "ready": "Pronto",
-        "noProjects": "",
-        "projectsUnavailable": "",
-        "moreProjects": "",
+        "noProjects": "Nessun progetto trovato",
+        "projectsUnavailable": "Progetti non disponibili",
+        "moreProjects": "+{count, plural, one {# altro progetto} other {# altri progetti}}",
         "running": "In esecuzione",
-        "resourceCount": "",
-        "environmentCount": ""
+        "resourceCount": "{count, plural, one {# risorsa} other {# risorse}}",
+        "environmentCount": "{count, plural, one {# ambiente} other {# ambienti}}"
       },
       "option": {
         "showServers": {
@@ -4093,11 +4394,11 @@
       },
       "source": {
         "url": "Fonte: {url}",
-        "unavailable": "",
-        "unavailableCount": ""
+        "unavailable": "{source}: non disponibile",
+        "unavailableCount": "{count, plural, one {# sorgente non disponibile} other {# sorgenti non disponibili}}"
       },
       "kind": {
-        "server": "",
+        "server": "Server",
         "application": "Applicazione",
         "service": "Servizio"
       },
@@ -4161,7 +4462,7 @@
       "field": {
         "runtime": "Runtime",
         "load": "Carica",
-        "input": "Input",
+        "input": "Ingresso",
         "output": "Output",
         "batteryVoltage": "Tensione batteria",
         "power": "Potenza",
@@ -4323,7 +4624,7 @@
     },
     "common": {
       "refreshInterval": {
-        "label": ""
+        "label": "Intervallo di aggiornamento (secondi)"
       },
       "location": {
         "query": "Città / Codice postale",
@@ -4458,8 +4759,8 @@
           "description": "Mostra se lo stream si trova sulla tua LAN o WAN"
         },
         "detailedSessionLimit": {
-          "label": "",
-          "description": ""
+          "label": "Statistiche dettagliate fino a",
+          "description": "Finché sono attivi al massimo questo numero di stream, ognuno mostra sotto di sé una riga di statistiche aggiuntive. Imposta 0 per mantenere sempre le righe compatte"
         }
       },
       "footer": {
@@ -4479,7 +4780,7 @@
         "remaining": "{minutes} min rimanenti",
         "seasonEpisode": "S{season} E{episode}",
         "state": {
-          "playing": "",
+          "playing": "In riproduzione",
           "buffering": "Buffer"
         },
         "details": {
@@ -4487,13 +4788,13 @@
           "location": "Posizione",
           "sessionId": "ID sessione",
           "bitrate": "BitRate",
-          "audioHandling": "",
+          "audioHandling": "Gestione audio",
           "direct": "Diretto",
-          "transcode": "",
-          "containerChanged": "",
-          "position": "",
+          "transcode": "Transcodifica in {target}",
+          "containerChanged": "{container} (remux)",
+          "position": "{position} / {duration}",
           "progress": "Avanzamento del download",
-          "endsAt": "",
+          "endsAt": "Termina alle",
           "episode": "Episodio",
           "album": "ID Album",
           "unknown": "formato sconosciuto"
@@ -4503,7 +4804,7 @@
           "video": {
             "title": "Video",
             "resolution": "Risoluzione",
-            "frameRate": ""
+            "frameRate": "Frame rate"
           },
           "audio": {
             "title": "Audio",
@@ -4526,8 +4827,8 @@
       }
     },
     "thingport-libraryStats": {
-      "name": "",
-      "description": "",
+      "name": "Statistiche libreria Thingport",
+      "description": "Totali della tua libreria di modelli 3D Thingport",
       "title": "Libreria",
       "option": {
         "showModels": {
@@ -4549,27 +4850,27 @@
       "authors": "Autori"
     },
     "thingport-featuredModel": {
-      "name": "",
-      "description": "",
+      "name": "Modello in evidenza Thingport",
+      "description": "Ogni giorno un modello della tua libreria Thingport, che ruota in 3D",
       "option": {
         "autoRotate": {
-          "label": ""
+          "label": "Fai ruotare il modello"
         },
         "showDetails": {
           "label": "Mostra dettagli del modello"
         }
       },
-      "title": "",
-      "empty": "",
-      "hint": "",
-      "noPreview": "",
-      "views": "",
-      "prints": ""
+      "title": "Modello in evidenza",
+      "empty": "Ancora nessun modello 3D da mettere in evidenza",
+      "hint": "Trascina per ruotare, clicca per aprire",
+      "noPreview": "Ancora nessuna anteprima 3D per questo modello",
+      "views": "{count, plural, one {# visualizzazione} other {# visualizzazioni}}",
+      "prints": "{count, plural, one {# stampa} other {# stampe}}"
     },
     "thingport-activityHeatmap": {
-      "name": "",
-      "description": "",
-      "title": "",
+      "name": "Mappa di calore attività Thingport",
+      "description": "Un anno di importazioni, download e aperture nello slicer dal tuo profilo Thingport",
+      "title": "Attività",
       "option": {
         "weekStart": {
           "label": "Primo giorno della settimana",
@@ -4586,23 +4887,23 @@
         }
       },
       "lastYear": "Ultimi 12 mesi",
-      "totalLastYear": "",
-      "totalInYear": "",
-      "dayTotal": "",
+      "totalLastYear": "{count, plural, one {# attività nell'ultimo anno} other {# attività nell'ultimo anno}}",
+      "totalInYear": "{count, plural, one {# attività nel {year}} other {# attività nel {year}}}",
+      "dayTotal": "{count, plural, one {# attività il {date}} other {# attività il {date}}}",
       "dayEmpty": "Nessuna attività in {date}",
       "kinds": {
         "import": "Importato",
         "upload": "Totale Caricati",
         "download": "Totale scaricati",
-        "slicer": "",
+        "slicer": "Aperto nello slicer",
         "delete": "Eliminato"
       },
       "less": "Di meno",
       "more": "Di più"
     },
     "thingport-models": {
-      "name": "",
-      "description": "",
+      "name": "Modelli Thingport",
+      "description": "Modelli Thingport aggiunti di recente, più visti e più stampati",
       "title": "Modelli",
       "option": {
         "defaultTab": {
@@ -4617,16 +4918,16 @@
       },
       "tab": {
         "recentlyAdded": "Recente",
-        "topViewed": "",
-        "topPrinted": ""
+        "topViewed": "Più visti",
+        "topPrinted": "Più stampati"
       },
       "empty": {
-        "recentlyAdded": "",
-        "topViewed": "",
-        "topPrinted": ""
+        "recentlyAdded": "Ancora nessun modello nella tua libreria",
+        "topViewed": "Ancora nessun modello visualizzato",
+        "topPrinted": "Ancora nessun modello stampato"
       },
-      "views": "",
-      "prints": ""
+      "views": "{count, plural, one {# visualizzazione} other {# visualizzazioni}}",
+      "prints": "{count, plural, one {# stampa} other {# stampe}}"
     },
     "paperlessNgx": {
       "description": "Panoramica del tuo archivio documenti Paperless-ngx",
@@ -4912,7 +5213,7 @@
       "actions": {
         "previousPhoto": "Foto precedente",
         "nextPhoto": "Foto successiva",
-        "pauseSlideshow": "",
+        "pauseSlideshow": "Metti in pausa presentazione",
         "resumeSlideshow": "Riprendi diapositive",
         "toggleSlideshow": "Pausa o riprendi la presentazione",
         "photo": "Foto {number}"
@@ -4993,11 +5294,11 @@
           "columnTitle": "Rapporto"
         },
         "received": {
-          "columnTitle": "Totale fuori servizio",
+          "columnTitle": "Totale giù",
           "detailsTitle": "Totale scaricati"
         },
         "sent": {
-          "columnTitle": "Totale operativo",
+          "columnTitle": "Totale su",
           "detailsTitle": "Totale Caricati"
         },
         "size": {},
@@ -5009,7 +5310,7 @@
           "detailsTitle": "Scarica tipo client"
         },
         "upSpeed": {
-          "columnTitle": "Up"
+          "columnTitle": "Su"
         }
       },
       "states": {
@@ -5049,18 +5350,18 @@
       "contextMenu": {
         "copyName": "Copia nome",
         "copyId": "Copia ID",
-        "setCategory": "",
-        "setLabels": "",
+        "setCategory": "Imposta categoria",
+        "setLabels": "Imposta etichette",
         "clearFilters": "Resetta filtri"
       },
       "setCategory": {
-        "none": "",
-        "loadFailed": "",
-        "labels": "",
-        "labelsDescription": "",
-        "labelsLoadFailed": "",
-        "delugePluginRequired": "",
-        "transmissionUnsupported": ""
+        "none": "Nessuna categoria",
+        "loadFailed": "Impossibile caricare le categorie. Riprova.",
+        "labels": "Etichette",
+        "labelsDescription": "Seleziona etichette o digita una nuova etichetta e premi Invio.",
+        "labelsLoadFailed": "Impossibile caricare le etichette. Riprova.",
+        "delugePluginRequired": "Abilita il plugin Label in Preferenze → Plugin di Deluge per cambiare le categorie.",
+        "transmissionUnsupported": "Per cambiare le etichette è richiesto Transmission 3.0 o successivo."
       },
       "footer": {
         "filter": "Filtro download"
@@ -5275,19 +5576,19 @@
           "label": "Nascondi descrizione"
         },
         "hideFeedTitle": {
-          "label": ""
+          "label": "Nascondi titolo del feed"
         },
         "hideBackgroundImage": {
-          "label": ""
+          "label": "Nascondi immagine di sfondo"
         },
         "showPosterImage": {
           "label": "Mostra immagine poster"
         },
         "thumbnailWidth": {
-          "label": ""
+          "label": "Larghezza poster"
         },
         "thumbnailHeight": {
-          "label": ""
+          "label": "Altezza poster"
         }
       },
       "error": {
@@ -5304,7 +5605,7 @@
       "option": {
         "layout": {
           "label": "Layout",
-          "description": "",
+          "description": "Compatto mostra ogni repository su una sola riga.",
           "option": {
             "comfortable": "Confortevole",
             "compact": "Compatto"
@@ -5312,20 +5613,20 @@
         },
         "summary": {
           "label": "Riepilogo",
-          "description": "",
+          "description": "Cosa mostrare sopra l'elenco. La barra di stato aggiunge un segmento per ogni repository che, al clic, porta ad esso.",
           "option": {
-            "detailed": "",
-            "count": "",
+            "detailed": "Conteggio e barra di stato",
+            "count": "Solo conteggio",
             "hidden": "Nascosto"
           }
         },
         "groupReleases": {
-          "label": "",
-          "description": ""
+          "label": "Raggruppa rilasci per stato",
+          "description": "Disattiva per mostrare un elenco continuo senza intestazioni di sezione. Le sezioni compresse vengono ignorate."
         },
         "sections": {
           "label": "Sezioni",
-          "description": ""
+          "description": "Gruppi di repository da mostrare. I gruppi nascosti non vengono elencati affatto."
         },
         "newReleaseWithin": {
           "label": "Nuova versione entro",
@@ -5353,8 +5654,8 @@
           }
         },
         "showChangelogPreview": {
-          "label": "",
-          "description": ""
+          "label": "Mostra anteprima del changelog",
+          "description": "Mostra un'anteprima delle note di rilascio sotto ogni rilascio."
         },
         "repositories": {
           "label": "Repository",
@@ -5383,13 +5684,13 @@
           },
           "identifier": {
             "label": "Identificatore",
-            "containerPlaceholder": "",
+            "containerPlaceholder": "Nome o Owner/Nome:track",
             "placeholder": "Nome o Proprietario/Nome"
           },
           "name": {},
           "excludePrereleases": {
-            "label": "",
-            "description": ""
+            "label": "Escludi pre-rilasci",
+            "description": "Mostra l'ultimo rilascio non contrassegnato come pre-rilascio dal provider."
           },
           "versionFilter": {
             "label": "Filtro Versione",
@@ -5432,29 +5733,29 @@
         }
       },
       "summary": {
-        "newReleases": "",
+        "newReleases": "{count, plural, one {nuovo rilascio} other {nuovi rilasci}}",
         "newShort": "nuovo",
-        "tracked": "",
-        "caughtUp": "",
-        "outdated": "",
+        "tracked": "di {count} monitorati",
+        "caughtUp": "Tutto aggiornato",
+        "outdated": "{count, plural, one {esegue una versione precedente} other {eseguono versioni precedenti}}",
         "outdatedShort": "andato",
-        "failing": "",
-        "failingShort": "",
+        "failing": "non è stato possibile controllare",
+        "failingShort": "in errore",
         "latest": "Ultimi: {name} {version}, {time}",
-        "issues": ""
+        "issues": "{count, plural, one {# repository non ha potuto essere controllato} other {# repository non hanno potuto essere controllati}}"
       },
       "section": {
         "new": {
           "label": "Nuovo",
-          "description": ""
+          "description": "Nuovi rilasci che non hai ancora visualizzato"
         },
         "attention": {
           "label": "Richiede attenzione",
-          "description": ""
+          "description": "Integrazioni che eseguono una versione precedente e repository che non è stato possibile controllare"
         },
         "upToDate": {
           "label": "Aggiornato",
-          "description": ""
+          "description": "Niente di nuovo da vedere"
         },
         "quiet": {
           "label": "Silenzioso",
@@ -5462,11 +5763,11 @@
         }
       },
       "status": {
-        "new": "",
-        "outdated": "",
-        "error": "",
+        "new": "nuovo, non visualizzato",
+        "outdated": "esegue una versione precedente",
+        "error": "non è stato possibile controllare",
         "upToDate": "aggiornato",
-        "quiet": ""
+        "quiet": "silenzioso"
       },
       "tag": {
         "new": "Nuovo",
@@ -5477,63 +5778,63 @@
         "fork": "Fork"
       },
       "issue": {
-        "affected": "",
+        "affected": "{count, plural, one {# repository interessato} other {# repository interessati}}",
         "rateLimited": {
-          "title": "",
-          "hint": ""
+          "title": "Limite di richieste raggiunto su {provider}",
+          "hint": "Aggiungi un token di accesso nelle impostazioni del widget per aumentare il limite, oppure attendi il ripristino."
         },
         "notFound": {
-          "title": "",
-          "hint": ""
+          "title": "Repository o immagine non trovati",
+          "hint": "Controlla l'identificatore e il provider nelle impostazioni del widget. I progetti privati richiedono un token di accesso."
         },
         "noMatchingVersion": {
-          "title": "",
-          "hint": ""
+          "title": "Nessuna versione corrisponde al filtro",
+          "hint": "Allenta il prefisso, il suffisso o la precisione nel filtro versione di questi repository."
         },
         "noReleasesFound": {
-          "title": "",
-          "hint": ""
+          "title": "Nessun rilascio ancora pubblicato",
+          "hint": "Il provider non ha ancora rilasci o tag per questo progetto."
         },
         "invalidIdentifier": {
           "title": "Identificatore non valido",
-          "hint": ""
+          "hint": "Usa il formato del provider, ad esempio proprietario/nome per GitHub o il percorso completo dell'immagine per i registry."
         },
         "noProviderSelected": {
           "title": "Nessun provider selezionato",
-          "hint": ""
+          "hint": "Scegli un provider per questi repository nelle impostazioni del widget."
         },
         "noProviderResponse": {
-          "title": "",
-          "hint": ""
+          "title": "Nessuna risposta da {provider}",
+          "hint": "Il provider non ha restituito nulla per questi repository. Verranno ricontrollati al prossimo aggiornamento."
         },
         "unexpected": {
-          "title": "",
-          "hint": ""
+          "title": "Errore imprevisto di {provider}",
+          "hint": "Qualcosa è andato storto durante il controllo. Riprova più tardi o controlla i log del server."
         }
       },
       "markViewed": "Segna come visto",
-      "markAllViewed": "",
-      "markEntryViewed": "",
+      "markAllViewed": "Segna tutto come visto",
+      "markEntryViewed": "Segna {name} {version} come visto",
       "viewed": "Visto",
       "copyVersion": "Copia versione",
       "copied": "Copiato",
       "published": "Pubblicato {time}",
       "whatChanged": "Cosa è cambiato",
-      "noNotes": "",
-      "changes": "",
-      "starsCount": "Voti",
+      "noNotes": "{provider} non pubblica note di rilascio per questa sorgente.",
+      "changes": "{count, plural, one {# modifica} other {# modifiche}}",
+      "starsCount": "Stelle",
       "forksCount": "Forks",
-      "openIssues": "",
+      "openIssues": "{count, plural, one {# issue aperta} other {# issue aperte}}",
       "created": "Creato",
-      "releasePage": "",
+      "releasePage": "Release",
       "projectPage": "Progetto",
       "runningVersions": "Versioni In Esecuzione",
       "upToDate": "Aggiornato",
       "updateAvailable": "Aggiornamento disponibile",
       "unknownStatus": "Sconosciuto",
       "error": {
-        "collapsedSaveTitle": "",
-        "collapsedSaveMessage": ""
+        "collapsedSaveTitle": "Le sezioni compresse non sono state salvate",
+        "collapsedSaveMessage": "Impossibile aggiornare la sezione. Riprova."
       }
     },
     "networkControllerSummary": {
@@ -5635,7 +5936,7 @@
         "noInterfaces": "Ancora nessun dato di interfaccia di rete"
       },
       "versionUnknown": "Versione sconosciuta",
-      "metricAccessible": "",
+      "metricAccessible": "{metric}: {value}%, {status}",
       "status": {
         "normal": "Normale",
         "warning": "Attenzione",
@@ -5662,7 +5963,7 @@
       },
       "openService": "Apri servizio di notifica",
       "deleteNotification": "Elimina notifica da Gotify",
-      "dismissNotification": "",
+      "dismissNotification": "Ignora la notifica in Home Assistant",
       "deleteFailed": "Impossibile eliminare la notifica",
       "deleteFailedMessage": "La notifica non può essere eliminata. Riprova."
     },
@@ -5708,113 +6009,113 @@
       "description": "Monitora le statistiche di uptime dalla tua pagina di stato Uptime Kuma",
       "option": {
         "statusPageSlug": {
-          "label": "Status page slug",
-          "description": ""
+          "label": "Slug della pagina di stato",
+          "description": "La parte dopo /status/ nell'URL della pagina, ad esempio homelab. Lascia vuoto per usare la pagina configurata di ogni integrazione."
         },
         "summaryOnly": {
-          "label": "",
-          "description": ""
+          "label": "Solo stato generale",
+          "description": "Nasconde righe e chip dei monitor. Ha la precedenza su Mostra riepilogo; i dettagli completi restano disponibili nella vista avanzata."
         },
         "showSummary": {
-          "label": "",
-          "description": ""
+          "label": "Mostra riepilogo",
+          "description": "Stato generale, conteggi e medie"
         },
         "showIncidents": {
           "label": "Mostra incidenti",
-          "description": ""
+          "description": "Incidenti e manutenzioni attive"
         },
         "groupByStatusPageGroup": {
           "label": "Monitor gruppo",
-          "description": ""
+          "description": "Usa i gruppi definiti nella pagina di stato"
         },
         "showOnlyProblems": {
-          "label": "",
-          "description": ""
+          "label": "Mostra solo i problemi",
+          "description": "Nasconde i monitor attivi, tranne nella vista avanzata"
         },
         "sortBy": {
           "label": "Ordina monitor per",
           "option": {
-            "status": "",
-            "statusPage": "",
+            "status": "Stato, prima i problemi",
+            "statusPage": "Ordine della pagina di stato",
             "name": "Nome del job",
-            "uptime": ""
+            "uptime": "Uptime, prima il più basso"
           }
         },
         "showHeartbeatBar": {
-          "label": "",
-          "description": ""
+          "label": "Mostra barra heartbeat",
+          "description": "Controlli recenti come barre colorate, i più recenti a destra"
         },
         "showUptime": {
-          "label": ""
+          "label": "Mostra uptime delle 24 ore"
         },
         "showResponseTime": {
-          "label": ""
+          "label": "Mostra tempo di risposta"
         },
         "showCertificateExpiry": {
-          "label": "",
-          "description": ""
+          "label": "Avvisi sui certificati",
+          "description": "Segnala i certificati in scadenza entro 14 giorni"
         }
       },
       "status": {
         "up": "Totale operativo",
         "down": "Velocità Di Download",
         "pending": "In sospeso",
-        "maintenance": "",
-        "stale": "",
-        "unknown": ""
+        "maintenance": "Manutenzione",
+        "stale": "Nessun dato recente",
+        "unknown": "Nessun dato"
       },
       "overall": {
-        "operational": "",
-        "degraded": "",
-        "outage": "",
+        "operational": "Tutti i sistemi operativi",
+        "degraded": "Servizio parzialmente degradato",
+        "outage": "Interruzione grave",
         "maintenance": "In manutenzione",
-        "unknown": ""
+        "unknown": "In attesa dei primi controlli"
       },
       "short": {
         "operational": "Tutto su",
-        "down": "{count} down",
+        "down": "{count} non attivi",
         "pending": "{count} in sospeso",
         "maintenance": "Manutenzione",
         "unknown": "Nessun dato"
       },
       "summary": {
-        "upRatio": "",
-        "upRatioShort": "",
-        "averageUptime": "",
-        "uptimeShort": "",
-        "statusCount": ""
+        "upRatio": "{up} monitor su {total} attivi",
+        "upRatioShort": "{up}/{total} attivi",
+        "averageUptime": "uptime 24h",
+        "uptimeShort": "{value} uptime",
+        "statusCount": "{count} {status}"
       },
       "unit": {
-        "milliseconds": ""
+        "milliseconds": "{value} ms"
       },
       "heartbeatBar": {
-        "label": ""
+        "label": "{count, plural, one {# controllo recente} other {# controlli recenti}}, {down} non attivi"
       },
       "detail": {
-        "checked": "",
-        "certificate": ""
+        "checked": "controllato {time}",
+        "certificate": "{count, plural, one {il certificato scade tra # giorno} other {il certificato scade tra # giorni}}"
       },
       "notice": {
-        "label": "",
+        "label": "{count, plural, one {# incidente o manutenzione} other {# incidenti o manutenzioni}}",
         "untitled": "Senza titolo"
       },
       "empty": {
-        "title": "",
-        "description": ""
+        "title": "Nessun monitor",
+        "description": "Aggiungi monitor alla pagina di stato per vederli qui"
       },
-      "allClear": "",
+      "allClear": "{count, plural, one {Il monitor è attivo} other {Tutti i # monitor sono attivi}}",
       "error": {
         "internalServerError": "Impossibile recuperare i dati di uptime"
       },
       "monitorType": {
         "http": "HTTP",
-        "keyword": "",
-        "jsonQuery": "",
+        "keyword": "Parola chiave HTTP",
+        "jsonQuery": "Query JSON HTTP",
         "port": "Porta TCP",
         "ping": "Ping",
         "dns": "DNS",
-        "docker": "Docker container",
-        "push": "",
+        "docker": "Container Docker",
+        "push": "Push",
         "group": "Gruppo",
         "realBrowser": "Browser"
       }
@@ -5922,21 +6223,21 @@
       "description": "CPU, memoria, disco e altro utilizzo hardware del sistema",
       "option": {
         "diskDisplayMode": {
-          "label": "",
+          "label": "Visualizzazione capacità disco",
           "option": {
             "percentage": "Percentuale (es. 76%)",
-            "free": "",
-            "absolute": "",
-            "combined": ""
+            "free": "Free space percentage (e.g., 24%)",
+            "absolute": "Absolute values (e.g., 1.5 TB / 2.0 TB)",
+            "combined": "Combined (e.g., 1.5 TB / 2.0 TB (76%))"
           }
         },
         "resourceLayout": {
-          "label": "",
-          "description": ""
+          "label": "Layout risorse",
+          "description": "Disponi i gruppi CPU, memoria, dischi e rete nella vista compatta. La vista espansa usa una griglia adattiva."
         },
         "subresourceLayout": {
-          "label": "",
-          "description": ""
+          "label": "Layout sotto-risorse",
+          "description": "Disponi i singoli core CPU, dischi e direzioni di rete all'interno di ciascun gruppo. La griglia va a capo per adattarsi; Orizzontale mantiene una riga scorrevole. Si applica sia alla vista compatta che a quella espansa."
         },
         "hasShadow": {
           "label": "Abilita l'ombreggiatura del grafico"
@@ -5945,7 +6246,7 @@
           "label": "Grafici visibili",
           "description": "Seleziona i grafici che vuoi essere visibili.",
           "option": {
-            "cpuCores": "",
+            "cpuCores": "Core CPU",
             "memory": "Memoria",
             "network": "Rete"
           }
@@ -5963,9 +6264,7 @@
       "card": {
         "memory": "MEM",
         "network": "NET",
-        "up": "SU",
-        "down": "DOWN",
-        "memoryTooltip": ""
+        "memoryTooltip": "{used} / {available} ({percent}%)"
       }
     },
     "systemDisks": {
@@ -6004,7 +6303,7 @@
       "description": "Visualizza dati da qualsiasi API esterna con configurazione personalizzata.",
       "customJsx": {
         "noTemplate": "Nessun modello JSX è configurato.",
-        "templateWarnings": "",
+        "templateWarnings": "{count} avvisi del modello:",
         "requestIdRequired": "Questo controllo di rete richiede un requestId.",
         "unsavedPreview": "Eseguire il test di richiesta iniziale nell'editor prima di testare le richieste con nome.",
         "invalidParams": "I parametri della richiesta non sono validi.",
@@ -6097,7 +6396,7 @@
       "resolved": "Risolto",
       "alertDescription": {
         "statusDuration": "Giù per {minutes} min",
-        "threshold": ""
+        "threshold": "Supera {value} per {minutes} min"
       },
       "status": {
         "triggered": "Attivato",
@@ -6219,7 +6518,7 @@
         }
       },
       "period": {
-        "live": "",
+        "live": "Live",
         "oneHour": "1h",
         "twelveHours": "12",
         "oneDay": "24h",
@@ -6446,9 +6745,64 @@
       "resetView": "Reimposta vista",
       "allHidden": "Tutte le metriche sono nascoste in questa vista. Usa Personalizza questa vista per ripristinarle."
     },
+    "metricGraph": {
+      "name": "Grafico metriche",
+      "description": "Mostra nel tempo fino a quattro valori delle tue integrazioni, come sensori o statistiche.",
+      "empty": "Apri le impostazioni del widget, seleziona le integrazioni, poi aggiungi fino a quattro valori.",
+      "editorHelp": "Aggiungi fino a quattro valori dalle integrazioni selezionate per questo widget.",
+      "source": "Integrazione",
+      "type": {
+        "label": "Tipo di valore",
+        "stats": "Statistica",
+        "smartHome": "Sensore"
+      },
+      "metric": "Valore",
+      "noMetrics": "Nessun valore numerico disponibile per questa integrazione",
+      "add": "Aggiungi valore",
+      "label": "Etichetta personalizzata",
+      "color": "Colore",
+      "moveUp": "Sposta in alto",
+      "moveDown": "Sposta in basso",
+      "remove": "Rimuovi valore",
+      "unavailable": "Non disponibile",
+      "median": "Ø {value}",
+      "fetchFailed": "Impossibile recuperare i valori",
+      "collecting": "Raccolta dello storico…",
+      "option": {
+        "entries": {
+          "label": "Valori"
+        },
+        "layout": {
+          "label": "Layout",
+          "option": {
+            "cards": "One card per value",
+            "combined": "Un unico grafico condiviso"
+          }
+        },
+        "cardLayout": {
+          "label": "Layout delle schede",
+          "description": "Disponi le schede quando ogni valore ha il proprio grafico."
+        },
+        "timeRange": {
+          "label": "Intervallo di tempo",
+          "option": {
+            "15m": "15 minuti",
+            "1h": "1 ora",
+            "6h": "6 ore",
+            "24h": "24 ore"
+          }
+        },
+        "hasShadow": {
+          "label": "Abilita l'ombreggiatura del grafico"
+        },
+        "labelDisplayMode": {
+          "label": "Modalità visualizzazione etichette"
+        }
+      }
+    },
     "wazuh": {
       "name": "Wazuh",
-      "description": "",
+      "description": "Panoramica di sicurezza Wazuh con schede per gravità degli avvisi, avvisi, timeline, classifiche, agenti, vulnerabilità, integrità dei file ed errori di autenticazione",
       "target": {
         "api": "API server Wazuh",
         "indexer": "Indicatore di Wazuh",
@@ -6467,15 +6821,15 @@
         },
         "certificate": {
           "title": "Il certificato {target} non è attendibile",
-          "description": ""
+          "description": "Wazuh usa certificati autofirmati per impostazione predefinita, e l'API del server e l'indicizzatore ne usano di diversi. Esegui «Verifica connessione» sull'integrazione e considera attendibile ogni certificato, oppure aggiungi la CA radice di Wazuh in Gestione → Strumenti → Certificati."
         },
         "certificateHostname": {
-          "title": "",
-          "description": ""
+          "title": "Il certificato di {target} non corrisponde all'URL",
+          "description": "Il certificato non è emesso per l'host presente nell'URL dell'integrazione. Usa un nome host o un indirizzo IP elencato nel certificato, riemetti il certificato con quel nome, oppure considera attendibile il nome host con «Verifica connessione»."
         },
         "certificateExpired": {
-          "title": "",
-          "description": ""
+          "title": "Il certificato di {target} è scaduto o non è ancora valido",
+          "description": "Rinnova il certificato di Wazuh e controlla che gli orologi degli host Homarr e Wazuh siano corretti."
         },
         "unreachable": {
           "title": "Impossibile raggiungere {target}",
@@ -6501,8 +6855,8 @@
           "title": "Impossibile caricare i dati da {target}",
           "description": "Controlla i log di Homarr per i dettagli."
         },
-        "viewSaveTitle": "",
-        "viewSaveMessage": ""
+        "viewSaveTitle": "Impossibile salvare la scheda selezionata",
+        "viewSaveMessage": "La scheda è mostrata per ora ma verrà reimpostata al ricaricamento della board."
       },
       "range": {
         "1h": "1h",
@@ -6522,7 +6876,7 @@
         "previous": "Precedente {range}: {count}",
         "maxLevel": "Livello massimo {level}",
         "health": "Salute dell'indicizzatore: {status}",
-        "manager": ""
+        "manager": "Manager {version}"
       },
       "alerts": {
         "title": "Avvisi · livello {level}+ · {hours}h",
@@ -6532,16 +6886,16 @@
       },
       "timeline": {
         "title": "Avvisi timeline · {range}",
-        "total": "",
-        "interval": ""
+        "total": "{count} avvisi",
+        "interval": "per {interval}"
       },
       "top": {
         "title": {
           "rules": "Regole top · {range}",
-          "agents": "Top agent · {range}",
+          "agents": "Agenti principali · {range}",
           "sourceIps": "Ip di origine superiore · {range}",
           "mitreTactics": "Tattiche MITRE · {range}",
-          "mitreTechniques": ""
+          "mitreTechniques": "Tecniche MITRE · {range}"
         },
         "empty": {
           "rules": "Nessun avviso in questo periodo",
@@ -6558,7 +6912,7 @@
       },
       "agents": {
         "title": "Agenti",
-        "total": "",
+        "total": "{count} agenti",
         "status": {
           "active": "Attivo",
           "disconnected": "Disconnesso",
@@ -6573,7 +6927,7 @@
           "unknown": "Sconosciuto"
         },
         "live": "Dal Vivo",
-        "snapshot": "Snapshot {age} vecchio",
+        "snapshot": "Snapshot di {age} fa",
         "snapshotHint": "Leggi dallo snapshot agente di Wazuh (wazuh-monitoring) scattato su {time}. Aggiungi credenziali API del server per i dati live.",
         "staleSnapshot": "L'istantanea dell'agente da {time} è obsoleta. Controllare che il processo di monitoraggio della dashboard di Wazuh sia in esecuzione, o aggiungere credenziali API del server.",
         "noDisconnected": "Tutti gli agenti sono connessi",
@@ -6596,10 +6950,10 @@
         "agentsShort": "Agenti",
         "topAgents": "Agenti più vulnerabili",
         "criticalHigh": "Critico / Alto",
-        "totalTooltip": "",
-        "affected": "",
+        "totalTooltip": "{count} rilevamenti su {agents} agenti",
+        "affected": "{count} agenti",
         "empty": "Nessuna vulnerabilità rilevata",
-        "distribution": "",
+        "distribution": "Distribuzione per gravità. {unscored} rilevamenti senza punteggio non sono mostrati.",
         "worst": "Peggio: {id} ({score}) su agenti {agents}"
       },
       "fim": {
@@ -6628,19 +6982,19 @@
         "bruteForceCount": "Forza bruta {count}"
       },
       "view": {
-        "overview": "",
+        "overview": "Gravità",
         "alerts": "Allarmi",
         "timeline": "Sequenza temporale",
-        "top": "",
+        "top": "Classifiche",
         "agents": "Agenti",
         "vulnerabilities": "Vulnerabilità",
         "fim": "Integrità del file",
-        "authFailures": ""
+        "authFailures": "Errori di autenticazione"
       },
       "option": {
         "visibleViews": {
           "label": "Schede visibili",
-          "description": ""
+          "description": "Nel selettore delle schede sono offerte solo queste schede. Con una sola scheda il selettore è nascosto."
         },
         "range": {
           "label": "Intervallo di tempo"
@@ -6662,7 +7016,7 @@
           "description": "La radice quadrata mantiene gli avvisi alti e critici visibili accanto a migliaia di quelli bassi"
         },
         "minLevel": {
-          "label": ""
+          "label": "Livello minimo delle regole (timeline e classifiche)"
         },
         "showLegend": {
           "label": "Mostra legenda con i totali"
@@ -6671,7 +7025,7 @@
           "label": "Rango"
         },
         "topLimit": {
-          "label": ""
+          "label": "Voci delle classifiche"
         },
         "showBars": {
           "label": "Mostra barre"
@@ -6683,10 +7037,10 @@
           "label": "Ordina per"
         },
         "showVersion": {
-          "label": ""
+          "label": "Agenti: mostra colonna versione Wazuh"
         },
         "showGroups": {
-          "label": ""
+          "label": "Agenti: mostra colonna gruppi"
         },
         "cveOrder": {
           "label": "Classifica CVE di"
@@ -6707,26 +7061,26 @@
           "label": "Eventi"
         },
         "fimLimit": {
-          "label": ""
+          "label": "Eventi di integrità dei file"
         },
         "includeRegistry": {
           "label": "Includi eventi del Registro di sistema di Windows"
         },
         "authLimit": {
-          "label": ""
+          "label": "Agenti con errori di autenticazione"
         },
         "showSourceIps": {
           "label": "Mostra IP di origine superiore"
         },
         "alertsMinLevel": {
-          "label": "",
+          "label": "Avvisi: livello minimo delle regole",
           "description": "Livelli Wazuh: 0-6 bassi, 7-11 medio, 12-14 alti, 15+ critico"
         },
         "alertsLimit": {
-          "label": ""
+          "label": "Avvisi: numero di avvisi"
         },
         "showMitre": {
-          "label": ""
+          "label": "Mostra tecniche MITRE ATT&CK"
         },
         "showAgent": {
           "label": "Mostra agente"
@@ -6758,11 +7112,11 @@
       "connectService": "Connetti servizio"
     },
     "urlDrop": {
-      "hint": "",
-      "resolving": "",
+      "hint": "Rilascia per aggiungere come app",
+      "resolving": "Aggiunta dell'app…",
       "notification": {
         "success": {
-          "message": ""
+          "message": "{name} è stato aggiunto alla board"
         },
         "full": {
           "message": "La tua board è piena"
@@ -6771,7 +7125,7 @@
     },
     "setupChecklist": {
       "title": "Rendi utile questa scheda",
-      "description": "Pick up where you left off. Progress follow the content already on this board.",
+      "description": "Riprendi da dove avevi lasciato. I progressi seguono il contenuto già presente in questa board.",
       "collapse": "Comprimi la lista di controllo delle impostazioni",
       "dismiss": "Ignora la lista di controllo delle impostazioni",
       "resume": "Continua la configurazione ({completed}/{total})",
@@ -6875,24 +7229,24 @@
       }
     },
     "tabs": {
-      "label": "",
-      "indicator": "",
+      "label": "Tab della board",
+      "indicator": "Tab {index} di {count}: {name}",
       "home": "Home",
-      "untitled": "",
-      "add": "",
-      "actions": "",
-      "rename": "",
-      "namePlaceholder": "",
-      "moveLeft": "",
-      "moveRight": "",
+      "untitled": "Tab {index}",
+      "add": "Aggiungi tab",
+      "actions": "Azioni del tab",
+      "rename": "Rinomina tab",
+      "namePlaceholder": "Nome del tab",
+      "moveLeft": "Sposta a sinistra",
+      "moveRight": "Sposta a destra",
       "remove": {
-        "action": "",
-        "confirm": ""
+        "action": "Elimina tab",
+        "confirm": "Sei sicuro?"
       },
-      "limitReached": "",
-      "hotkeyHint": "",
-      "destination": "",
-      "containerDestination": ""
+      "limitReached": "Una board può avere fino a {max} tab",
+      "hotkeyHint": "Premi {key} per aprire questo tab",
+      "destination": "Tab: {name}",
+      "containerDestination": "{tab} / {container}"
     },
     "landmark": {
       "canvas": "Tela pannello impostazioni",
@@ -6905,7 +7259,7 @@
         "label": "Titolo della pagina"
       },
       "metaTitle": {
-        "label": "Meta title"
+        "label": "Titolo meta"
       },
       "logoImageUrl": {
         "label": "URL immagine del logo"
@@ -7030,7 +7384,7 @@
           },
           "role": {
             "mobile": "Mobile",
-            "base": "",
+            "base": "Base",
             "custom": "Personalizzato"
           },
           "custom": {
@@ -7043,12 +7397,12 @@
             "columns": "colonne",
             "empty": "Questo layout è vuoto",
             "dynamicSection": "Sezione dinamica",
-            "editorWidthLabel": ""
+            "editorWidthLabel": "{layoutName} · {width}px"
           },
           "reset": {
             "action": "Ripristina dalla base",
             "confirm": {
-              "title": "",
+              "title": "Reimpostare {layoutName}?",
               "message": "Sostituisce ogni posizione e dimensione salvata in questo layout con un nuovo layout generato dalla Base. Questo non può essere annullato."
             }
           },
@@ -7162,9 +7516,9 @@
           "notice": "Per far scomparire questa pagina, chiedi all'amministratore del server di impostare una home board per il server"
         },
         "noAccess": {
-          "title": "",
-          "description": "",
-          "notice": ""
+          "title": "Nessuna board disponibile",
+          "description": "Non hai ancora accesso a nessuna board. Chiedi al tuo amministratore di condividerne una con te o con il tuo gruppo.",
+          "notice": "Una volta che una board è condivisa con te, apri Board per sceglierla come home board."
         }
       }
     }
@@ -7184,7 +7538,7 @@
         "left": {
           "label": "Barra laterale sinistra",
           "description": "Mantieni questa area visibile mentre il cruscotto scorre",
-          "thumbLabel": ""
+          "thumbLabel": "Larghezza barra laterale sinistra"
         },
         "right": {
           "label": "Barra laterale destra",
@@ -7237,7 +7591,7 @@
             "submitIssue": "Segnala un problema",
             "discord": "Community Discord",
             "sourceCode": "Codice sorgente",
-            "changelog": ""
+            "changelog": "Changelog"
           }
         },
         "about": "Info",
@@ -7254,21 +7608,21 @@
           "authorization": "Autorizzazione"
         },
         "hero": {
-          "greeting": "",
-          "greetingWithoutName": "",
-          "description": ""
+          "greeting": "Bentornato,",
+          "greetingWithoutName": "Bentornato",
+          "description": "Tutto ciò che gestisci in {app}, in un unico posto."
         },
         "lobster": {
-          "label": "",
-          "prompt": "",
-          "pokeCount": "",
+          "label": "Pungola l'aragosta",
+          "prompt": "Toccami!",
+          "pokeCount": "{count, plural, one {# tocco} other {# tocchi}}",
           "reaction": {
-            "hey": "",
-            "ow": "",
-            "snip": "",
-            "careful": "",
-            "stillHere": "",
-            "okay": ""
+            "hey": "Ehi!",
+            "ow": "Ahi!",
+            "snip": "Snip snip!",
+            "careful": "Attento, chele!",
+            "stillHere": "Sono ancora qui.",
+            "okay": "Ok, ok!"
           }
         }
       },
@@ -7315,8 +7669,8 @@
         "noResults": {
           "title": "Ancora nessuna board",
           "description": "Crea una scheda per organizzare le tue app e widget in un unico posto.",
-          "noAccessTitle": "",
-          "noAccessDescription": ""
+          "noAccessTitle": "Nessuna board disponibile",
+          "noAccessDescription": "Chiedi al tuo amministratore di condividere una board con te o con il tuo gruppo. Una volta condivisa, comparirà qui."
         }
       },
       "media": {
@@ -7364,7 +7718,7 @@
               "configuration": {
                 "widgetKind": "Widget",
                 "widgetOptions": "Opzioni",
-                "boardOnly": "",
+                "boardOnly": "Richiede il posizionamento su una board",
                 "description": "Questo controllo rimane la stessa dimensione di cui ha bisogno nell'intestazione live.",
                 "searchDisplay": {
                   "input": "Barra di ricerca",
@@ -7377,7 +7731,7 @@
                 "tabsDisplay": {
                   "wide": "Ampia",
                   "compact": "Compatto",
-                  "indicator": ""
+                  "indicator": "Solo indicatore"
                 }
               },
               "items": {
@@ -7385,7 +7739,7 @@
                 "search": "Cerca",
                 "home": "Home board",
                 "boardSwitcher": "Board",
-                "boardTabs": "",
+                "boardTabs": "Tab della board",
                 "assistant": "Assistente",
                 "docker": "Docker",
                 "boardEdit": "Modifica scheda",
@@ -7411,12 +7765,12 @@
               "firstDayOfWeek": "Primo giorno della settimana",
               "accessibility": "Accessibilità",
               "signInInformation": {
-                "title": "",
+                "title": "Informazioni di accesso",
                 "provider": "Provider",
                 "subject": "Oggetto",
-                "email": "",
-                "homarrGroups": "",
-                "empty": "",
+                "email": "Email",
+                "homarrGroups": "Gruppi Homarr",
+                "empty": "Non disponibile",
                 "noGroups": "Nessuno",
                 "copy": "Copia",
                 "copied": "Copiato"
@@ -7632,8 +7986,8 @@
               "label": "Schema colore predefinito"
             },
             "whatsNew": {
-              "label": "",
-              "description": ""
+              "label": "Mostra le novità dopo gli aggiornamenti",
+              "description": "Mostra agli amministratori le note di rilascio in una finestra la prima volta che aprono Homarr dopo un aggiornamento"
             }
           },
           "branding": {
@@ -7679,8 +8033,8 @@
               "label": "Sovrapposizione sfondo"
             },
             "signInMarquee": {
-              "label": "",
-              "description": ""
+              "label": "Mostra scorrimento di sfondo",
+              "description": "Mostra icone di applicazioni fluttuanti nelle pagine di autenticazione."
             },
             "defaultRadius": {
               "label": "Stile angolo",
@@ -7709,7 +8063,7 @@
               "logo": "Logo",
               "greeting": "Saluto",
               "on": "Acceso",
-              "off": ""
+              "off": "Off"
             }
           },
           "culture": {
@@ -7803,7 +8157,7 @@
               }
             },
             "baseUrl": {
-              "title": "",
+              "title": "URL base API",
               "description": "Includi il prefisso API, di solito /v1. Nei contenitori, localhost si riferisce al contenitore Homarr."
             },
             "apiKey": {
@@ -7986,10 +8340,10 @@
               "label": "Autenticazione",
               "title": "Chiavi API",
               "access": {
-                "label": "",
-                "readOnly": "",
-                "readWrite": "",
-                "description": ""
+                "label": "Accesso",
+                "readOnly": "Sola lettura",
+                "readWrite": "Lettura e scrittura",
+                "description": "Blocca modifiche, azioni sui servizi e richieste arbitrarie a monte."
               },
               "button": {
                 "createApiToken": "Crea token API",
@@ -8217,7 +8571,7 @@
               "openSpotlightAssistant": "Apri la modalità Assistente",
               "openSpotlightPreferences": "Apri modalità preferenze",
               "openAssistant": "Apri Assistente",
-              "switchBoardTab": ""
+              "switchBoardTab": "Cambia tab della board (solo board con tab)"
             },
             "note": "Suggerimento: 'Mod' si riferisce sia al tasto Ctrl che al tasto ⌘ su macOS"
           }
@@ -8435,7 +8789,7 @@
       },
       "status": {
         "available": "Disponibile",
-        "degraded": "",
+        "degraded": "Metriche non disponibili",
         "unavailable": "Non disponibile"
       },
       "unavailable": "Questo contesto di Kubernetes non può essere raggiunto. Seleziona un altro contesto o verifica le sue credenziali e il suo punto finale.",
@@ -8462,7 +8816,7 @@
         "services": "Servizi",
         "pods": "Pods",
         "configmaps": "ConfigMaps",
-        "secrets": "Secrets",
+        "secrets": "Segreti",
         "volumes": "Volumi"
       }
     },
@@ -8605,7 +8959,7 @@
           }
         },
         "workshop": {
-          "label": ""
+          "label": "Workshop"
         },
         "publish": {
           "label": "Pubblica in Workshop"
@@ -8637,7 +8991,7 @@
             "label": "ConfigMaps"
           },
           "secrets": {
-            "label": "Secrets"
+            "label": "Segreti"
           },
           "volumes": {
             "label": "Volumi"
@@ -8703,7 +9057,7 @@
       "modeAriaLabel": "Modalità {mode}",
       "resultsAriaLabel": "{mode} risultati",
       "footer": {
-        "navigate": "",
+        "navigate": "Naviga",
         "open": "Apri"
       }
     },
@@ -9389,10 +9743,10 @@
     }
   },
   "whatsNew": {
-    "title": "",
-    "empty": "",
-    "allReleases": "",
-    "dismiss": ""
+    "title": "Novità",
+    "empty": "Le note di rilascio non sono disponibili al momento.",
+    "allReleases": "Tutti i rilasci su GitHub",
+    "dismiss": "Ho capito"
   },
   "metadata": {
     "description": "Un cruscotto autoospitato per lo stack *arr e tutta la tua homelab. Si integra con oltre 50 servizi, widget in tempo reale, senza file di configurazione.",
@@ -9423,11 +9777,11 @@
     "searchConversations": "Cerca conversazioni",
     "noMatchingConversations": "Nessuna conversazione corrispondente",
     "historyError": {
-      "title": "",
-      "load": "",
-      "loadMessages": "",
-      "saveMessages": "",
-      "switch": "",
+      "title": "Cronologia conversazioni",
+      "load": "Impossibile caricare le conversazioni.",
+      "loadMessages": "Impossibile caricare i messaggi di questa conversazione. Riprova per ripristinarli prima di inviare.",
+      "saveMessages": "Impossibile salvare i messaggi recenti, che potrebbero mancare dopo un ricaricamento.",
+      "switch": "Impossibile aprire questa conversazione.",
       "retry": "Riprova"
     },
     "moreActions": "Altre azioni di risposta",
@@ -9481,7 +9835,7 @@
       "reasoning": {
         "default": "Predefinito",
         "auto": "Automatico",
-        "none": "",
+        "none": "Off",
         "minimal": "Minimo",
         "low": "Basso",
         "medium": "Medio",
@@ -9551,8 +9905,8 @@
     "mentions": {
       "menu": "Aggiungi contesto Homarr",
       "back": "Tutte le categorie",
-      "loading": "",
-      "empty": "",
+      "loading": "Caricamento del contesto disponibile…",
+      "empty": "Nessun contesto corrispondente trovato.",
       "context": "Contesto",
       "app": "App",
       "integration": "Integrazioni",
@@ -9567,8 +9921,8 @@
     },
     "commands": {
       "menu": "Comandi assistenti",
-      "hint": "",
-      "empty": "",
+      "hint": "Scegli un punto di partenza, oppure digita / per i comandi e @ per il contesto. Modifica il prompt prima di inviarlo.",
+      "empty": "Nessun comando corrispondente. Prova /health, /explore, /media, /style o /design-widget.",
       "health": "Preparare un controllo servizio-salute",
       "explore": "Prepara una panoramica di questa istanza di Homarr",
       "media": "Prepara una ricerca multimediale",
@@ -9587,8 +9941,8 @@
       "cached": "Input in cache",
       "cacheWrite": "Scrittura cache",
       "reasoning": "Motivazione",
-      "inputShort": "",
-      "outputShort": "",
+      "inputShort": "in",
+      "outputShort": "out",
       "cachedShort": "cache",
       "reasoningShort": "ragionamento",
       "firstOutput": "Primo output",
@@ -9602,7 +9956,7 @@
       "generationTime": "Tempo di generazione",
       "moderationLatency": "Moderazione",
       "providerThroughput": "throughput del provider",
-      "fallbacks": "",
+      "fallbacks": "Fallbacks",
       "fallbackLatency": "Latenza di caduta",
       "cacheDiscount": "Sconto cache",
       "normalizedTokens": "OpenRouter normalizzato in ingresso/uscita",
@@ -9719,7 +10073,7 @@
       "cssDescription": "Modifica il foglio di stile completo. Le regole esistenti sono mantenute a meno che non vengano rimosse qui.",
       "cssCharacters": "{count} di 16384 caratteri",
       "copyCss": "Copia CSS",
-      "restoreCss": "",
+      "restoreCss": "Ripristina CSS corrente",
       "remoteCssTitle": "Questo CSS carica una risorsa remota",
       "remoteCssDescription": "I fogli di stile importati e gli URL remoti contattano un altro server quando la scheda si carica. Controllali prima di continuare."
     },
@@ -9750,7 +10104,7 @@
     "approvalDescription": "Rivedere questa modifica prima di eseguire.",
     "approveAndRun": "Approva ed esegui",
     "deny": "Nega",
-    "approvalError": "",
+    "approvalError": "Impossibile registrare la tua risposta. Riprova.",
     "autoApproval": {
       "label": "Approvazioni automatiche",
       "composerLabel": "Approva per me",

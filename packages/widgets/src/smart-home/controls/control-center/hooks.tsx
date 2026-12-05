@@ -12,6 +12,28 @@ import classes from "./styles.module.css";
 
 export type Tier = "mini" | "wide" | "full";
 
+// Parts of a control its layout element switched off (cover, mode buttons, ...); nothing is hidden by default.
+const HiddenPartsContext = createContext<ReadonlySet<string> | null>(null);
+export const HiddenPartsProvider = HiddenPartsContext.Provider;
+
+/** Whether a control shows an optional part; the layout editor lets users switch parts off per element. */
+export const useShowsPart = (part: string) => useContext(HiddenPartsContext)?.has(part) !== true;
+
+/**
+ * An image address that is dropped once it fails to load (a camera without a snapshot, a track without art), so the
+ * placeholder shows instead of a broken image. A new address is tried again.
+ */
+export function useLoadableImage(src: string | undefined) {
+  const [failed, setFailed] = useState<string | null>(null);
+  // A failure counts only while its address is current: once the picture changes or is gone (an unavailable camera),
+  // it is forgotten, so the same address is tried again when it comes back.
+  if (failed !== null && src !== failed) setFailed(null);
+  return {
+    src: src && src !== failed ? src : undefined,
+    onError: () => setFailed(src ?? null),
+  };
+}
+
 export const getTier = (width: number, height: number): Tier => {
   if (width < 165) return "mini";
   if (height < 150) return "wide";
@@ -107,7 +129,8 @@ export function Measured({ children }: MeasuredProps) {
 }
 
 export interface DetailApi {
-  open: (entityId: string) => void;
+  /** `readOnly` keeps a detail opened from a read-only element or card from controlling the entity. */
+  open: (entityId: string, options?: { readOnly?: boolean }) => void;
 }
 
 export const DetailContext = createContext<DetailApi | null | undefined>(undefined);
@@ -133,10 +156,12 @@ export const useDetailsEnabled = () => {
 export const useEntityDetailOpener = (entityId: string | null) => {
   const detail = useContext(DetailContext);
   const enabled = useDetailsEnabled();
+  // The detail opens outside this element, so a read-only scope around it has to travel along.
+  const readOnly = useSmartHomeInteractionBlock() === "readOnly";
   return useMemo(() => {
     if (!enabled || !detail || !entityId) return null;
-    return () => detail.open(entityId);
-  }, [enabled, detail, entityId]);
+    return () => detail.open(entityId, { readOnly });
+  }, [enabled, detail, entityId, readOnly]);
 };
 
 export const useDetailOpener = () => useEntityDetailOpener(useContext(DetailEntityContext));
