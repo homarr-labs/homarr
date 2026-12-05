@@ -1,9 +1,14 @@
 import { useCallback } from "react";
 
 import { useCurrentLayout } from "@homarr/boards/context";
+import { isContainerDeck } from "@homarr/boards/deck";
 import { useActiveBoardTabId } from "@homarr/boards/tabs";
 import { useUpdateBoard } from "@homarr/boards/updater";
+import { showErrorNotification } from "@homarr/notifications";
+import { useI18n } from "@homarr/translation/client";
 import type { BoardItemAdvancedOptions } from "@homarr/validation/shared";
+
+import type { Board } from "~/app/[locale]/boards/_types";
 
 import type { CreateItemInput } from "./actions/create-item";
 import { createItemCallback } from "./actions/create-item";
@@ -31,7 +36,16 @@ interface UpdateItemIntegrations {
   newIntegrations: string[];
 }
 
+const isItemOnDeck = (board: Board, itemId: string) =>
+  board.items
+    .find((item) => item.id === itemId)
+    ?.layouts.some((layout) => {
+      const section = board.sections.find((candidate) => candidate.id === layout.sectionId);
+      return section !== undefined && isContainerDeck(section);
+    }) ?? false;
+
 export const useItemActions = () => {
+  const tDeckError = useI18n("section.container.deck.error");
   const { updateBoard } = useUpdateBoard();
   const currentLayoutId = useCurrentLayout();
   const activeTabId = useActiveBoardTabId();
@@ -47,9 +61,15 @@ export const useItemActions = () => {
 
   const duplicateItem = useCallback(
     ({ itemId }: DuplicateItemInput) => {
-      updateBoard(duplicateItemCallback({ itemId, fallbackSectionId: activeTabId }));
+      let rejectedOnDeck = false;
+      updateBoard((previous) => {
+        const next = duplicateItemCallback({ itemId, fallbackSectionId: activeTabId })(previous);
+        rejectedOnDeck = next === previous && isItemOnDeck(previous, itemId);
+        return next;
+      });
+      if (rejectedOnDeck) showErrorNotification({ title: tDeckError("title"), message: tDeckError("duplicate") });
     },
-    [activeTabId, updateBoard],
+    [activeTabId, tDeckError, updateBoard],
   );
 
   const updateItemOptions = useCallback(
