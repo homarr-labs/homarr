@@ -3278,18 +3278,21 @@ interface PlacementRectangle extends BoardItemPlacementRectangle {
 
 type PlacedItem = { id: string; layouts: readonly (PlacementRectangle & { sectionId: string })[] };
 
+interface PlacedSection {
+  id: string;
+  kind: string;
+  options?: unknown;
+  layouts?: readonly (PlacementRectangle & { parentSectionId: string | null })[];
+}
+
 interface DeckBoardState {
   items: readonly PlacedItem[];
-  sections: readonly {
-    id: string;
-    kind: string;
-    options?: unknown;
-    layouts?: readonly (PlacementRectangle & { parentSectionId: string | null })[];
-  }[];
+  sections: readonly PlacedSection[];
 }
 
 interface DeckOccupant {
   key: string;
+  label: string;
   group: string;
   rects: readonly PlacementRectangle[];
 }
@@ -3329,32 +3332,46 @@ const getDeckOccupants = (
   ...state.items.flatMap((item) => {
     const rects = item.layouts.filter((layout) => layout.sectionId === sectionId);
     if (rects.length === 0) return [];
-    return [{ key: item.id, group: getItemGroup(item.id), rects }];
+    return [
+      { key: JSON.stringify(["item", item.id]), label: `item "${item.id}"`, group: getItemGroup(item.id), rects },
+    ];
   }),
   ...state.sections.flatMap((section) => {
     const rects = (section.layouts ?? []).filter((layout) => layout.parentSectionId === sectionId);
     if (section.kind !== "container" || rects.length === 0) return [];
-    return [{ key: section.id, group: containerGroup, rects }];
+    return [
+      {
+        key: JSON.stringify(["section", section.id]),
+        label: `container "${section.id}"`,
+        group: containerGroup,
+        rects,
+      },
+    ];
   }),
 ];
 
 const getSameGroupOverlaps = (occupants: readonly DeckOccupant[]) => {
-  const byGroupAndLayout = new Map<string, { key: string; rect: PlacementRectangle }[]>();
+  const byGroupAndLayout = new Map<string, { occupant: DeckOccupant; rect: PlacementRectangle }[]>();
   for (const occupant of occupants) {
     for (const rect of occupant.rects) {
       const groupKey = JSON.stringify([occupant.group, rect.layoutId]);
       const entries = byGroupAndLayout.get(groupKey) ?? [];
-      entries.push({ key: occupant.key, rect });
+      entries.push({ occupant, rect });
       byGroupAndLayout.set(groupKey, entries);
     }
   }
-  const overlaps = new Map<string, { layoutId: string; keys: string[] }>();
+  const overlaps = new Map<string, { layoutId: string; labels: string[] }>();
   for (const entries of byGroupAndLayout.values()) {
     entries.forEach((first, index) => {
       for (const second of entries.slice(index + 1)) {
-        if (first.key === second.key || !doBoardItemPlacementsOverlap(first.rect, second.rect)) continue;
-        const keys = [first.key, second.key].toSorted();
-        overlaps.set(JSON.stringify([first.rect.layoutId, ...keys]), { layoutId: first.rect.layoutId, keys });
+        if (first.occupant.key === second.occupant.key || !doBoardItemPlacementsOverlap(first.rect, second.rect)) {
+          continue;
+        }
+        const pair = [first.occupant, second.occupant].toSorted((left, right) => left.key.localeCompare(right.key));
+        overlaps.set(JSON.stringify([first.rect.layoutId, ...pair.map(({ key }) => key)]), {
+          layoutId: first.rect.layoutId,
+          labels: pair.map(({ label }) => label),
+        });
       }
     });
   }
@@ -3386,7 +3403,10 @@ const getNewDeckCardOverlap = (
 ) => {
   const cardOfItem = new Map(states.flatMap((card) => card.itemIds.map((itemId) => [itemId, card.id] as const)));
   const firstCardId = states[0]?.id ?? sectionId;
-  const submitted = { items: effectiveItems, sections: input.sections };
+  const submitted = {
+    items: effectiveItems,
+    sections: getEffectiveSectionPlacements(input.sections, dbBoard.sections),
+  };
   const next = getSameGroupOverlaps(
     getDeckOccupants(submitted, sectionId, (itemId) => cardOfItem.get(itemId) ?? firstCardId, firstCardId),
   );
@@ -3395,10 +3415,18 @@ const getNewDeckCardOverlap = (
   const previous = getSameGroupOverlaps(getDeckOccupants(dbBoard, sectionId, getItemGroup, containerGroup));
   for (const [key, overlap] of next) {
     if (previous.has(key)) continue;
-    const [first, second] = overlap.keys;
-    return `"${first}" and "${second}" would overlap on one card of deck "${sectionId}" in layout "${overlap.layoutId}"`;
+    const [first, second] = overlap.labels;
+    return `${first} and ${second} would overlap on one card of deck "${sectionId}" in layout "${overlap.layoutId}"`;
   }
   return null;
+};
+
+const overlaySubmittedLayouts = <TLayout extends { layoutId: string }>(
+  submitted: readonly TLayout[],
+  stored: readonly TLayout[],
+) => {
+  const submittedByLayout = new Map(submitted.map((layout) => [layout.layoutId, layout]));
+  return stored.map((layout) => submittedByLayout.get(layout.layoutId) ?? layout);
 };
 
 const getEffectiveItemPlacements = (submitted: readonly PlacedItem[], stored: readonly PlacedItem[]): PlacedItem[] => {
@@ -3406,11 +3434,19 @@ const getEffectiveItemPlacements = (submitted: readonly PlacedItem[], stored: re
   return submitted.map((item) => {
     const storedItem = storedById.get(item.id);
     if (!storedItem) return item;
-    const submittedByLayout = new Map(item.layouts.map((layout) => [layout.layoutId, layout]));
-    return {
-      id: item.id,
-      layouts: storedItem.layouts.map((layout) => submittedByLayout.get(layout.layoutId) ?? layout),
-    };
+    return { id: item.id, layouts: overlaySubmittedLayouts(item.layouts, storedItem.layouts) };
+  });
+};
+
+const getEffectiveSectionPlacements = (
+  submitted: readonly PlacedSection[],
+  stored: readonly PlacedSection[],
+): PlacedSection[] => {
+  const storedById = new Map(stored.map((section) => [section.id, section]));
+  return submitted.map((section) => {
+    const storedSection = storedById.get(section.id);
+    if (!storedSection) return section;
+    return { ...section, layouts: overlaySubmittedLayouts(section.layouts ?? [], storedSection.layouts ?? []) };
   });
 };
 
