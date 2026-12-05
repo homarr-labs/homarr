@@ -435,7 +435,7 @@
   },
   "engines": {
     "bun": ">=1.4.5",
-    "node": ">=24.23.0"
+    "node": ">=26.14.0"
   },
   "packageManager": "bun@1.4.5",
   "patchedDependencies": {
