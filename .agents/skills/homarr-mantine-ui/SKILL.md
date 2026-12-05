@@ -1,13 +1,13 @@
 ---
 name: homarr-mantine-ui
-description: Build or review Homarr application UI. Discover Mantine components, verify their installed APIs, and use built-in props and the Styles API.
+description: Build or review Homarr application UI, and set the Homarr rules that take precedence over the vendored mantine-* skills. Discover Mantine components, verify their installed APIs, and use built-in props and the Styles API.
 ---
 
-# Mantine UI
+# Homarr Mantine UI
 
 ## Discover the right component
 
-1. Check the owning workspace's Mantine version and search `packages/ui` for a shared primitive. The docs server is pinned independently in the plugin's `mcp.json`. Confirm that the chosen prop, hook, selector, or variable exists in the app's installed version.
+1. Check the owning workspace's Mantine version and search `packages/ui` for a shared primitive. The docs server is pinned independently in `plugins/homarr-mantine/mcp.json`. Confirm that the chosen prop, hook, selector, or variable exists in the app's installed version.
 2. Use the Mantine MCP `list_items` catalog for component discovery. Start with `kind: "component"` and use package, category, or query filters as useful. Check existing hooks when they can supply the interaction.
 3. Call `get_item_doc` for each component or hook introduced, changed, or reviewed before implementing or drawing conclusions. Reuse previously fetched docs for the same API. Use `full: true` for styling and read `styles-style-props` and `styles-styles-api` when working on overrides. Component prop and API lookups supplement the full docs.
 
@@ -15,10 +15,11 @@ If the MCP docs are unavailable, use the component's official LLM Markdown page.
 
 ## Use the official Mantine skills
 
-The `mantine-*` skills in `.agents/skills` are vendored from [mantinedev/skills](https://github.com/mantinedev/skills) and written for Mantine 10.x. Load the task skill (form, combobox, calendar, schedule, theming, custom components, testing) for its patterns, then apply these Homarr rules on top:
+The other `mantine-*` skills in `.agents/skills` are vendored from [mantinedev/skills](https://github.com/mantinedev/skills) and written for Mantine 10.x. Load the task skill (form, combobox, calendar, schedule, theming, custom components, testing) for its patterns. These Homarr rules take precedence over them:
 
-- Target the Mantine version the owning workspace installs. On 9.x, use the 9.x API each skill names under "Coming from 9.x", and use only `@mantine/*` packages the workspace depends on.
-- Homarr's existing screens and `packages/ui` set the visual language. Keep their variants, dimmed secondary text, surfaces and spacing where the `mantine-ui` skill suggests another look, and treat its `check.mjs` output as advice.
+- Target the Mantine version the owning workspace installs. While it is 9.x, use the 9.x API a skill names under "Coming from 9.x" and confirm every other API in the installed types.
+- Use only `@mantine/*` packages the workspace depends on. Tables use the workspace's existing table library, such as `mantine-react-table` or `mantine-datatable`.
+- Homarr's existing screens and `packages/ui` set the visual language. Keep their variants, dimmed secondary text, surfaces and spacing where the `mantine-ui` skill suggests another look, and treat its checker and review pass as advice.
 - For the 10.x upgrade, follow the [9.x to 10.x migration guide](https://mantine.dev/llms/guides-9x-to-10x.md). Refresh the vendored skills by bumping the ref in `scripts/sync-mantine-skills.sh` and running it.
 
 ## Style the owning component
