@@ -27,6 +27,7 @@ interface TourShellProps extends PropsWithChildren {
 }
 
 const targetTimeoutMs = 5000;
+const navigationTimeoutMs = 15000;
 const targetSelector = (id: string) => `[data-tour-target="${id}"]`;
 
 const waitForTourTarget = (selector: string, onSettled: () => void) => {
@@ -84,14 +85,20 @@ export const TourShell = ({ steps, started, onEnd, stepRoutes, position, childre
   };
 
   useEffect(() => {
-    if (!pendingStep || pendingStep.route !== currentRoute) return;
+    if (!started || !pendingStep) return;
     const nextStep = steps[pendingStep.index];
     if (!nextStep) return;
+
+    if (pendingStep.route !== currentRoute) {
+      const timeout = setTimeout(() => setPendingStep(null), navigationTimeoutMs);
+      return () => clearTimeout(timeout);
+    }
+
     return waitForTourTarget(targetSelector(nextStep.id), () => {
       setStep(pendingStep.index);
       setPendingStep(null);
     });
-  }, [currentRoute, pendingStep, steps]);
+  }, [currentRoute, pendingStep, started, steps]);
 
   const handleEnd = () => {
     setPendingStep(null);
@@ -103,7 +110,7 @@ export const TourShell = ({ steps, started, onEnd, stepRoutes, position, childre
     else goToStep(step + 1);
   };
 
-  const resumeAtCurrentStep = useEffectEvent(() => goToStep(Math.min(step, steps.length - 1)));
+  const resumeAtCurrentStep = useEffectEvent(() => goToStep(Math.min(pendingStep?.index ?? step, steps.length - 1)));
 
   useEffect(() => {
     if (started) resumeAtCurrentStep();
