@@ -162,6 +162,8 @@ export const getContainerGridMinimumHeights = (
     let height = 1;
     if (!section.options.scrollable) {
       height = Math.max(height, ...cardChildren.map(getCardHeight));
+    } else if (cards) {
+      height = Math.max(height, (getLogicalGridSize(1) * metrics.contentScale + metrics.overhead) / LOGICAL_GRID_PITCH);
     }
     visiting.delete(section.id);
     minimumHeights.set(section.id, height);
