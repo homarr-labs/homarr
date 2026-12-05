@@ -3,18 +3,22 @@ import { mkdtemp, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
-import { promisify } from "node:util";
+import { parseArgs, promisify } from "node:util";
+
+import { buildDiscordPayload } from "./discord-payload.mjs";
 
 const execFileAsync = promisify(execFile);
 const assetName = "homarr-discord-announcement.json";
 const pendingLabel = "discord-announcement:pending";
 const sentLabel = "discord-announcement:sent";
 
-const createContext = ({ env = process.env, runGh, post = fetch } = {}) => {
+const createContext = ({ env = process.env, runGh = undefined, post = fetch } = {}) => {
   const repository = env.GITHUB_REPOSITORY;
   const tag = env.NEXT_VERSION;
-  if (!/^[\w.-]+\/[\w.-]+$/.test(repository ?? "")) throw new Error("Invalid GITHUB_REPOSITORY");
-  if (!/^v\d+\.\d+\.\d+(?:-[\w.-]+)?$/.test(tag ?? "")) throw new Error("Invalid NEXT_VERSION");
+  if (!/^[\w.-]{1,39}\/[\w.-]{1,100}$/.test(repository ?? "")) throw new Error("Invalid GITHUB_REPOSITORY");
+  if (!tag || tag.length > 128 || !/^v\d+\.\d+\.\d+(?:-[\w.-]+)?$/.test(tag)) {
+    throw new Error("Invalid NEXT_VERSION");
+  }
 
   const gh = async (args) => {
     try {
@@ -86,6 +90,20 @@ const createContext = ({ env = process.env, runGh, post = fetch } = {}) => {
   return { env, repository, tag, gh, api, readRelease, readState, post };
 };
 
+const persistIntent = async ({ repository, tag, gh, readState }, release) => {
+  const directory = await mkdtemp(join(tmpdir(), "homarr-discord-intent-"));
+  try {
+    const file = join(directory, assetName);
+    await writeFile(file, JSON.stringify({ schemaVersion: 1, releaseId: release.id, tag }));
+    await gh(["release", "upload", tag, `${file}#${pendingLabel}`, "--repo", repository]);
+  } finally {
+    await rm(directory, { recursive: true, force: true });
+  }
+  const persisted = await readState(release);
+  if (persisted?.label !== pendingLabel) throw new Error("Discord announcement intent was not persisted");
+  return persisted;
+};
+
 export const publishRelease = async (options) => {
   const context = createContext(options);
   const { env, repository, tag, gh, readRelease, readState } = context;
@@ -94,55 +112,40 @@ export const publishRelease = async (options) => {
   // The immutable intent survives notes regeneration; only its label changes after delivery.
   if (release.draft && !release.prerelease && env.GITHUB_REF_NAME === "main" && env.DISCORD_RELEASES_WEBHOOK) {
     const state = await readState(release);
-    if (!state) {
-      const directory = await mkdtemp(join(tmpdir(), "homarr-discord-intent-"));
-      try {
-        const file = join(directory, assetName);
-        await writeFile(file, JSON.stringify({ schemaVersion: 1, releaseId: release.id, tag }));
-        await gh(["release", "upload", tag, `${file}#${pendingLabel}`, "--repo", repository]);
-      } finally {
-        await rm(directory, { recursive: true, force: true });
-      }
-      const persisted = await readState(release);
-      if (persisted?.label !== pendingLabel) throw new Error("Discord announcement intent was not persisted");
-    }
+    if (!state) await persistIntent(context, release);
   }
 
   if (release.draft) await gh(["release", "edit", tag, "--repo", repository, "--draft=false"]);
 };
 
-const embedPayload = (value, tag, url) => {
-  let release;
-  try {
-    release = JSON.parse(value);
-  } catch {
-    return null;
+export const announceRelease = async ({
+  env = process.env,
+  dryRun = false,
+  manual = false,
+  force = false,
+  ...options
+} = {}) => {
+  if (!dryRun) {
+    if (manual && !env.DISCORD_RELEASES_WEBHOOK) throw new Error("DISCORD_RELEASES_WEBHOOK is not set");
+    if ((!manual && env.GITHUB_REF_NAME !== "main") || !env.DISCORD_RELEASES_WEBHOOK) return { status: "disabled" };
   }
-  if (typeof release?.summary !== "string" || !Array.isArray(release.highlights)) return null;
-  const highlights = release.highlights.filter((highlight) => typeof highlight === "string");
-  let title = `Homarr ${tag}`;
-  if (typeof release.title === "string" && release.title.length > 0) title = release.title;
-  const embed = {
-    title: title.slice(0, 256),
-    url,
-    description: `${release.summary}\n\n${highlights.map((highlight) => `• ${highlight}`).join("\n")}`.slice(0, 4000),
-    color: 16405074,
-    footer: { text: tag },
-  };
-  if (typeof release.imageUrl === "string" && release.imageUrl.length > 0) embed.image = { url: release.imageUrl };
-  return { embeds: [embed] };
-};
-
-export const announceRelease = async (options = {}) => {
-  const env = options.env ?? process.env;
-  if (env.GITHUB_REF_NAME !== "main" || !env.DISCORD_RELEASES_WEBHOOK) return { status: "disabled" };
-  const context = createContext(options);
+  const context = createContext({ env, ...options });
   const { repository, tag, api, readRelease, readState, post } = context;
   const release = await readRelease();
-  if (release.draft || release.prerelease) return { status: "unpublished-stable" };
-  const state = await readState(release);
-  if (!state) return { status: "no-intent" };
-  if (state.label === sentLabel) return { status: "sent" };
+  if (release.draft || release.prerelease) {
+    if (manual || dryRun) throw new Error("Discord announcements require a published stable release");
+    return { status: "unpublished-stable" };
+  }
+  let state;
+  if (!dryRun) {
+    state = await readState(release);
+    if (!state && !manual) return { status: "no-intent" };
+    if (state?.label === sentLabel && !force) return { status: "already-sent" };
+  }
+
+  const details = await api([`repos/${repository}/releases/${release.id}`]);
+  const payload = buildDiscordPayload({ release: details, repository, tag, aiAnnouncement: env.DISCORD_RELEASE });
+  if (dryRun) return { status: "dry-run", payload };
 
   let webhook;
   try {
@@ -151,56 +154,62 @@ export const announceRelease = async (options = {}) => {
   } catch {
     throw new Error("DISCORD_RELEASES_WEBHOOK is not a valid URL");
   }
-  const url = `https://github.com/${repository}/releases/tag/${tag}`;
-  const plain = { content: `Homarr ${tag} is out: ${url}` };
-  const embed = embedPayload(env.DISCORD_RELEASE, tag, url);
-  const payloads = [];
-  if (embed) payloads.push(embed);
-  payloads.push(plain);
+  if (!state) state = await persistIntent(context, release);
 
-  for (const payload of payloads) {
-    let response;
-    try {
-      response = await post(webhook, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(payload),
-        signal: AbortSignal.timeout(30_000),
-        redirect: "error",
-      });
-    } catch {
-      // A lost response may follow delivery. Keep the intent, without logging the secret URL.
-      throw new Error("Discord delivery was not confirmed; check Discord before retrying the pending announcement");
-    }
-    if (!response.ok) continue;
-
-    // PATCH preserves the intent asset: there is no delete/reupload window for this transition.
-    let persisted;
-    try {
-      persisted = await api([
-        "--method",
-        "PATCH",
-        `repos/${repository}/releases/assets/${state.id}`,
-        "-f",
-        `label=${sentLabel}`,
-      ]);
-    } catch {
-      throw new Error("Discord confirmed delivery but its sent marker failed; check Discord before retrying");
-    }
-    if (persisted.id !== state.id || persisted.label !== sentLabel) {
-      throw new Error("Discord delivery succeeded but its sent marker was not confirmed");
-    }
-    return { status: "sent" };
+  let response;
+  try {
+    response = await post(webhook, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(payload),
+      signal: AbortSignal.timeout(30_000),
+      redirect: "error",
+    });
+  } catch {
+    // A lost response may follow delivery. Keep the intent, without logging the secret URL.
+    throw new Error("Discord delivery was not confirmed; check Discord before retrying");
   }
+  if (response.status >= 500) {
+    throw new Error(`Discord delivery was not confirmed (HTTP ${response.status}); check Discord before retrying`);
+  }
+  if (!response.ok) throw new Error(`Discord did not accept the announcement (HTTP ${response.status})`);
+  if (state.label === sentLabel) return { status: "sent" };
 
-  throw new Error("Discord did not accept the announcement; the announcement remains pending");
+  // PATCH preserves the intent asset: there is no delete/reupload window for this transition.
+  let persisted;
+  try {
+    persisted = await api([
+      "--method",
+      "PATCH",
+      `repos/${repository}/releases/assets/${state.id}`,
+      "-f",
+      `label=${sentLabel}`,
+    ]);
+  } catch {
+    throw new Error("Discord confirmed delivery but its sent marker failed; check Discord before retrying");
+  }
+  if (persisted.id !== state.id || persisted.label !== sentLabel) {
+    throw new Error("Discord delivery succeeded but its sent marker was not confirmed");
+  }
+  return { status: "sent" };
 };
 
 const main = async () => {
-  const phase = process.argv[2];
-  if (phase === "publish") return publishRelease();
-  if (phase === "announce") return announceRelease();
-  throw new Error("Usage: node scripts/release-notes/announcement.mjs <publish|announce>");
+  const [, , phase, ...args] = process.argv;
+  if (phase === "publish" && args.length === 0) return publishRelease();
+  if (phase !== "announce") {
+    throw new Error(
+      "Usage: node scripts/release-notes/announcement.mjs <publish|announce [--dry-run] [--manual [--force]]>",
+    );
+  }
+  const { values } = parseArgs({
+    args,
+    options: { "dry-run": { type: "boolean" }, manual: { type: "boolean" }, force: { type: "boolean" } },
+  });
+  if (values.force && !values.manual) throw new Error("--force requires --manual");
+  const result = await announceRelease({ dryRun: values["dry-run"], manual: values.manual, force: values.force });
+  if (result.status === "dry-run") console.log(JSON.stringify(result.payload, null, 2));
+  else console.log(`Discord announcement: ${result.status}`);
 };
 
 if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {

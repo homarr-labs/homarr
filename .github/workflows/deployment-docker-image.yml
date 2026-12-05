@@ -293,6 +293,12 @@ jobs:
     needs: [release, build-amd64, build-arm64, extract-asset-amd64, extract-asset-arm64]
     runs-on: ubuntu-latest
     timeout-minutes: 5
+    concurrency:
+      group: >-
+        ${{ needs.release.outputs.skipped == 'false' && github.ref_name == 'main'
+            && format('discord-release-announcement-{0}', needs.release.outputs.version)
+            || format('{0}-{1}-publish', github.workflow, github.ref_name) }}
+      queue: max
     permissions:
       contents: read
       packages: write
