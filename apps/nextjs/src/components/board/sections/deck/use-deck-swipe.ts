@@ -29,9 +29,11 @@ export const useDeckSwipe = ({ onNext, onPrevious }: DeckSwipeOptions) => {
 
   const handleProps = {
     onPointerDown: (event: PointerEvent<HTMLElement>) => {
-      if (!event.isPrimary || event.button !== 0 || (event.target as Element).closest("button")) return;
+      if (!event.isPrimary || event.button !== 0) return;
+      const button = (event.target as Element).closest("button");
+      if (button && !button.hasAttribute("data-deck-swipe")) return;
       start.current = { x: event.clientX, y: event.clientY, pointerId: event.pointerId, axis: null };
-      event.currentTarget.setPointerCapture(event.pointerId);
+      if (!button) event.currentTarget.setPointerCapture(event.pointerId);
     },
     onPointerMove: (event: PointerEvent<HTMLElement>) => {
       const origin = start.current;
@@ -41,6 +43,7 @@ export const useDeckSwipe = ({ onNext, onPrevious }: DeckSwipeOptions) => {
       if (!origin.axis) {
         if (Math.max(Math.abs(dx), Math.abs(dy)) < AXIS_LOCK_DISTANCE) return;
         origin.axis = Math.abs(dy) >= Math.abs(dx) ? "y" : "x";
+        if (origin.axis === "y") event.currentTarget.setPointerCapture(event.pointerId);
       }
       if (origin.axis === "y") setOffset(dy);
     },

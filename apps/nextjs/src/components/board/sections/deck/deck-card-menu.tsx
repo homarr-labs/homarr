@@ -1,5 +1,6 @@
 "use client";
 
+import type { ReactElement, ReactNode } from "react";
 import { ActionIcon, Menu, Text, TextInput } from "@mantine/core";
 import {
   IconArrowDown,
@@ -20,10 +21,12 @@ import { useZodForm } from "@homarr/form";
 import { createModal, ModalFormFooter, useModalAction } from "@homarr/modals";
 import { showErrorNotification } from "@homarr/notifications";
 import { useI18n } from "@homarr/translation/client";
+import { zoomCompensatedSize } from "@homarr/ui";
 import { deckCardSchema } from "@homarr/validation/container-deck";
 
 import type { ContainerSectionItem } from "~/app/[locale]/boards/_types";
 import { useOpenContainerEditModal } from "../container/use-open-container-edit-modal";
+import { selectDeckCard } from "./deck-card-selection";
 import { useDeckCardTitle } from "./use-deck-card-title";
 
 export const useDeckChange = (sectionId: string) => {
@@ -45,8 +48,8 @@ export const useAddDeckCard = (sectionId: string) => {
   const applyChange = useDeckChange(sectionId);
   return () => {
     const card = { id: createId(), title: "" };
-    if (!applyChange({ type: "add", card, firstCard: { id: createId(), title: "" } })) return null;
-    return card.id;
+    if (applyChange({ type: "add", card, firstCard: { id: createId(), title: "" } }))
+      selectDeckCard(sectionId, card.id);
   };
 };
 
@@ -79,10 +82,11 @@ interface DeckCardMenuProps {
   deck: ContainerDeck;
   cardIndex: number;
   label: string;
-  onSelectCard: (cardId: string) => void;
+  target?: ReactElement;
+  children?: ReactNode;
 }
 
-export const DeckCardMenu = ({ section, deck, cardIndex, label, onSelectCard }: DeckCardMenuProps) => {
+export const DeckCardMenu = ({ section, deck, cardIndex, label, target, children }: DeckCardMenuProps) => {
   const t = useI18n("section.container.deck");
   const getTitle = useDeckCardTitle();
   const applyChange = useDeckChange(section.id);
@@ -95,29 +99,27 @@ export const DeckCardMenu = ({ section, deck, cardIndex, label, onSelectCard }: 
   const isRemoveBlocked = !isLastCard && card.itemIds.length > 0;
   const neighbour = deck.cards[cardIndex - 1] ?? deck.cards[cardIndex + 1];
   const reorder = (toIndex: number) => {
-    if (applyChange({ type: "reorder", cardId: card.id, toIndex })) onSelectCard(card.id);
+    if (applyChange({ type: "reorder", cardId: card.id, toIndex })) selectDeckCard(section.id, card.id);
   };
 
   return (
     <Menu withinPortal position="top-end">
       <Menu.Target>
-        <ActionIcon
-          size="var(--deck-control-size)"
-          variant="subtle"
-          color="gray"
-          aria-label={t("menu", { name: label, title: getTitle(card, cardIndex) })}
-        >
-          <IconDots size={16} />
-        </ActionIcon>
+        {target ?? (
+          <ActionIcon
+            size="var(--deck-control-size)"
+            variant="subtle"
+            color="gray"
+            aria-label={t("menu", { name: label, title: getTitle(card, cardIndex) })}
+          >
+            <IconDots style={zoomCompensatedSize(16)} />
+          </ActionIcon>
+        )}
       </Menu.Target>
       <Menu.Dropdown>
-        <Menu.Item
-          leftSection={<IconPlus size={16} />}
-          onClick={() => {
-            const cardId = addCard();
-            if (cardId) onSelectCard(cardId);
-          }}
-        >
+        {children}
+        {children && <Menu.Divider />}
+        <Menu.Item leftSection={<IconPlus size={16} />} onClick={addCard}>
           {t("add")}
         </Menu.Item>
         <Menu.Item
@@ -155,7 +157,7 @@ export const DeckCardMenu = ({ section, deck, cardIndex, label, onSelectCard }: 
           disabled={isRemoveBlocked}
           aria-describedby={isRemoveBlocked ? `deck-remove-reason-${card.id}` : undefined}
           onClick={() => {
-            if (applyChange({ type: "remove", cardId: card.id }) && neighbour) onSelectCard(neighbour.id);
+            if (applyChange({ type: "remove", cardId: card.id }) && neighbour) selectDeckCard(section.id, neighbour.id);
           }}
         >
           {isLastCard ? t("turnOff") : t("remove")}

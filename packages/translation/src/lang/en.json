@@ -2444,6 +2444,7 @@
         "removeBlocked": "Move or remove this card's items before removing it",
         "turnOff": "Turn off deck",
         "target": "{container}: {card}",
+        "currentCard": "{title} · {index}/{count}",
         "error": {
           "title": "Unable to change the deck",
           "add": "A deck holds up to 32 cards, and a container with more than 128 items cannot become a deck.",

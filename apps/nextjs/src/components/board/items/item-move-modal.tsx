@@ -15,6 +15,7 @@ import { doGridPlacementsOverlap, getLayoutRowCount } from "../layout";
 import { resolvePinnedGridCollisions } from "../sections/grid/dnd";
 import type { RegisteredGridEditor } from "../sections/grid/grid-editor-registry";
 import { useRegisteredGridEditors } from "../sections/grid/grid-editor-registry";
+import { selectDeckCard } from "../sections/deck/deck-card-selection";
 import { getSectionGridColumnCount, getSectionGridPlacements } from "../sections/grid/section-grid-placements";
 import type { CommitSectionGridInput, SectionGridPlacement } from "../sections/grid/use-grid-layout-actions";
 import { useGridLayoutActions } from "../sections/grid/use-grid-layout-actions";
@@ -230,6 +231,7 @@ export const ItemMoveModal = createModal<InnerProps>(({ actions, innerProps }) =
         return;
       }
       actions.closeModal();
+      if (target.cardId) selectDeckCard(target.sectionId, target.cardId);
       focusMovedEntry(entry.id, target.sectionId);
     },
     [
@@ -454,7 +456,11 @@ const focusMovedEntry = (entryId: string, sectionId: string) => {
     }
 
     attempts += 1;
-    if (attempts < 10) requestAnimationFrame(tryFocus);
+    if (attempts < 10) {
+      requestAnimationFrame(tryFocus);
+      return;
+    }
+    section?.closest<HTMLElement>("[data-board-container-deck]")?.focus();
   };
 
   requestAnimationFrame(tryFocus);

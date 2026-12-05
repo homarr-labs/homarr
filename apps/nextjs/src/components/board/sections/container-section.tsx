@@ -255,7 +255,13 @@ export const BoardContainerSection = ({ section }: Props) => {
         >
           <ContainerDepthContext value={containerDepth + 1}>
             {deck ? (
-              <ContainerDeckView section={section} deck={deck} label={label} renderCard={renderGrid} />
+              <ContainerDeckView
+                section={section}
+                deck={deck}
+                label={label}
+                collapsed={effectivelyCollapsed}
+                renderCard={renderGrid}
+              />
             ) : (
               renderGrid()
             )}

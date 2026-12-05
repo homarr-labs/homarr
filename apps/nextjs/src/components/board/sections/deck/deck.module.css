@@ -36,6 +36,7 @@
   grid-template-columns: var(--deck-side) minmax(0, 1fr) var(--deck-side);
   column-gap: 4px;
   align-items: center;
+  padding-inline: min(calc(3px * var(--board-canvas-ui-scale, 1)), 5%);
   overflow: hidden;
   touch-action: none;
   cursor: grab;
@@ -52,6 +53,28 @@
 
 .footer[data-compact] {
   grid-template-columns: auto minmax(0, 1fr) auto;
+}
+
+.footer[data-narrow] {
+  overflow: visible;
+}
+
+.center[data-dots-centred] {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+}
+
+.center[data-dots-centred] > .centreTitle {
+  justify-self: end;
+}
+
+.footer[data-narrow] > .narrowTrigger {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  translate: -50% -50%;
+  width: min(var(--deck-control-size), calc(100% + 2 * var(--board-container-inset, 0px)));
+  min-width: 0;
 }
 
 .footerStart {
