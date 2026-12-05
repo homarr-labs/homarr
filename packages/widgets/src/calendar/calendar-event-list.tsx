@@ -47,6 +47,7 @@ export const CalendarEventsHoverCard = ({ events, disabled, children }: Calendar
     transitionProps={{ transition: "pop" }}
     openDelay={350}
     closeDelay={400}
+    events={{ touch: true }}
   >
     <HoverCard.Target>{children}</HoverCard.Target>
     <HoverCard.Dropdown maw="calc(100vw - 24px)" w={512} ps={4} pe={4} pt={4} pb={0} style={{ overflow: "hidden" }}>

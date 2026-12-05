@@ -157,7 +157,16 @@ export const BoardSelectionToolbar = () => {
     >
       <Group gap="xs" wrap="nowrap">
         {/* Avatar Group with HoverCard Popover showing all items */}
-        <HoverCard position="top" withArrow shadow="xl" radius="md" openDelay={100} closeDelay={200} withinPortal>
+        <HoverCard
+          position="top"
+          withArrow
+          shadow="xl"
+          radius="md"
+          openDelay={100}
+          closeDelay={200}
+          events={{ touch: true }}
+          withinPortal
+        >
           <HoverCard.Target>
             <UnstyledButton
               display="inline-flex"
