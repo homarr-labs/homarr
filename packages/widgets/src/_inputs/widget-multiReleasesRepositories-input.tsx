@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useCallback, useMemo, useState } from "react";
+import React, { useCallback, useMemo, useRef, useState } from "react";
 import {
   Accordion,
   ActionIcon,
@@ -711,6 +711,7 @@ const ImportRepositorySelect = ({
   const tRepository = useI18n("widget.releases.option.repositories");
   const actionT = useI18n("common.action");
   const [touchTooltipOpened, setTouchTooltipOpened] = useState(false);
+  const touchPointerRef = useRef(false);
   const rowRef = useClickOutside<HTMLDivElement>(
     () => setTouchTooltipOpened(false),
     null,
@@ -746,8 +747,16 @@ const ImportRepositorySelect = ({
               <Text
                 component="span"
                 truncate
+                onPointerDown={(event) => {
+                  touchPointerRef.current = event.pointerType === "touch";
+                }}
+                onPointerCancel={() => {
+                  touchPointerRef.current = false;
+                }}
                 onClick={(event) => {
-                  if (!(event.nativeEvent instanceof PointerEvent) || event.nativeEvent.pointerType !== "touch") return;
+                  const isTouch = touchPointerRef.current;
+                  touchPointerRef.current = false;
+                  if (!isTouch) return;
                   event.preventDefault();
                   setTouchTooltipOpened((opened) => !opened);
                 }}
