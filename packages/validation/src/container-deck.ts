@@ -13,6 +13,7 @@ export const deckCardSchema = z.object({
   id: z.string().min(1).max(128),
   title: z.string().trim().max(64).default(""),
   itemIds: z.array(z.string().min(1).max(128)).max(deckCardItemLimit).default([]),
+  enabled: z.boolean().optional(),
 });
 
 const legacyRotatingModes = new Set(["timed", "smart", "hybrid"]);
@@ -91,12 +92,19 @@ export const resolveDeckCards = (
     }),
   }));
   const unassigned = memberIds.filter((itemId) => !assigned.has(itemId));
-  for (const card of resolved) {
+  const eligible = resolved.filter((_, index) => cards[index]?.enabled !== false);
+  for (const card of [...eligible, ...resolved]) {
     if (unassigned.length === 0) break;
     const room = deckCardItemLimit - card.itemIds.length;
     if (room > 0) card.itemIds.push(...unassigned.splice(0, room));
   }
   resolved.at(-1)?.itemIds.push(...unassigned);
+  return resolved;
+};
+
+export const canonicalizeDeckCards = (cards: readonly DeckCardOptions[], memberIds: readonly string[]) => {
+  const resolved = resolveDeckCards(cards, memberIds);
+  if (resolved.some(({ itemIds }) => itemIds.length > deckCardItemLimit)) return null;
   return resolved;
 };
 

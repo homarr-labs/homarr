@@ -74,6 +74,8 @@ import { zodUnionFromArray } from "@homarr/validation/enums";
 import type { BoardItemAdvancedOptions } from "@homarr/validation/shared";
 import {
   containerDeckOptionsSchema,
+  canonicalizeDeckCards,
+  deckCardItemLimit,
   pruneDeckCards,
   remapDeckCards,
   resolveDeckCards,
@@ -1716,12 +1718,12 @@ export const boardRouter = createTRPCRouter({
         protect: true,
         summary: "Save dashboard content",
         description:
-          "Save the editor's complete sections and items arrays, including widget options and placements. Omitted items and sections are removed. Placements must fit their parent section's columns in each layout. A container with options.smart.enabled is a deck: each item belongs to the card in options.smart.states[].itemIds, items on different cards may share cells, and card item IDs that are not placed in that container are dropped. Requires modify access; Custom Widget placement changes require admin access.",
+          "Save the editor's complete sections and items arrays, including widget options and placements. Omitted items and sections are removed. Placements must fit their parent section's columns in each layout. A container with options.smart.enabled is a deck: each item belongs to the card in options.smart.states[].itemIds, items on different cards may share cells, card item IDs that are not placed in that container are dropped, and placed items missing from every card join the first card with room; a save that leaves more than 128 items on one card is rejected. Requires modify access; Custom Widget placement changes require admin access.",
       },
       mcp: {
         enabled: true,
         description:
-          "Save complete dashboard sections and items, including widget options and placements. Omitted entries are removed. Placements must fit their parent section's columns in each layout. A container with options.smart.enabled is a deck: each item belongs to exactly one card listed in options.smart.states[].itemIds (at most 32 cards, 128 items per card), items on different cards may share cells, nested containers belong to the first card, and card item IDs not placed in that container are dropped. Read current content with board_getBoardByName first. Up to five empty main canvas roots (xOffset 0) represent tabs, ordered by yOffset, with optional name. Preserve all tabs and their items. Requires modify access; Custom Widget placement changes require admin access.",
+          "Save complete dashboard sections and items, including widget options and placements. Omitted entries are removed. Placements must fit their parent section's columns in each layout. A container with options.smart.enabled is a deck: each item belongs to exactly one card listed in options.smart.states[].itemIds (at most 32 cards, 128 items per card), items on different cards may share cells, nested containers belong to the first card, card item IDs not placed in that container are dropped, and placed items missing from every card join the first card with room; a save that leaves more than 128 items on one card is rejected. Read current content with board_getBoardByName first. Up to five empty main canvas roots (xOffset 0) represent tabs, ordered by yOffset, with optional name. Preserve all tabs and their items. Requires modify access; Custom Widget placement changes require admin access.",
       },
     })
     .input(boardSaveSchema)
@@ -1751,8 +1753,20 @@ export const boardRouter = createTRPCRouter({
       const effectiveItems = getEffectiveItemPlacements(input.items, dbBoard.items);
       for (const section of input.sections) {
         if (section.kind !== "container" || !section.options.smart) continue;
+        const smart = section.options.smart;
         const memberIds = getDeckMemberIds(effectiveItems, section.id);
-        section.options.smart.states = pruneDeckCards(section.options.smart.states, memberIds);
+        if (!smart.enabled || smart.states.length === 0) {
+          smart.states = pruneDeckCards(smart.states, memberIds);
+          continue;
+        }
+        const cards = canonicalizeDeckCards(smart.states, memberIds);
+        if (!cards) {
+          throw new TRPCError({
+            code: "BAD_REQUEST",
+            message: `Deck "${section.id}" has more placed items than its cards can hold (${deckCardItemLimit} per card)`,
+          });
+        }
+        smart.states = cards;
       }
 
       const storedItemIds = new Set(dbBoard.items.map(({ id }) => id));
