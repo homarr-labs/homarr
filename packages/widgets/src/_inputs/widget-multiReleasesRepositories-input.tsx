@@ -22,7 +22,7 @@ import {
   Tooltip,
 } from "@mantine/core";
 import type { FormErrors } from "@mantine/form";
-import { useLocalStorage } from "@mantine/hooks";
+import { useClickOutside, useLocalStorage } from "@mantine/hooks";
 import {
   IconAlertTriangleFilled,
   IconBrandDocker,
@@ -710,6 +710,13 @@ const ImportRepositorySelect = ({
 }: ImportRepositorySelectProps) => {
   const tRepository = useI18n("widget.releases.option.repositories");
   const actionT = useI18n("common.action");
+  const [touchTooltipOpened, setTouchTooltipOpened] = useState(false);
+  const rowRef = useClickOutside<HTMLDivElement>(
+    () => setTouchTooltipOpened(false),
+    null,
+    undefined,
+    touchTooltipOpened,
+  );
   const provider = repository.provider;
   let visibilityLabel = actionT("hide");
   let VisibilityIcon = IconEyeOff;
@@ -718,8 +725,8 @@ const ImportRepositorySelect = ({
     VisibilityIcon = IconEye;
   }
 
-  return (
-    <Group gap="xs" align="flex-start" wrap="nowrap">
+  const row = (
+    <Group ref={rowRef} gap="xs" align="flex-start" wrap="nowrap">
       <Group gap="xs" flex={1} miw={0}>
         <Checkbox
           flex="1 1 12rem"
@@ -736,7 +743,15 @@ const ImportRepositorySelect = ({
           label={
             <Group gap="xs" wrap="nowrap">
               <Image src={repository.iconUrl} h="1.2em" w="1.2em" flex="none" />
-              <Text truncate title={repository.identifier}>
+              <Text
+                component="span"
+                truncate
+                onClick={(event) => {
+                  if (!(event.nativeEvent instanceof PointerEvent) || event.nativeEvent.pointerType !== "touch") return;
+                  event.preventDefault();
+                  setTouchTooltipOpened((opened) => !opened);
+                }}
+              >
                 {repository.identifier}
               </Text>
             </Group>
@@ -792,6 +807,21 @@ const ImportRepositorySelect = ({
         </Button>
       )}
     </Group>
+  );
+
+  return (
+    <Tooltip
+      label={repository.identifier}
+      events={{ hover: !touchTooltipOpened, focus: !touchTooltipOpened, touch: false }}
+      opened={touchTooltipOpened || undefined}
+      position="top-start"
+      multiline
+      interactive
+      maw="min(24rem, calc(100vw - 2 * var(--mantine-spacing-md)))"
+      style={{ overflowWrap: "anywhere" }}
+    >
+      {row}
+    </Tooltip>
   );
 };
 
