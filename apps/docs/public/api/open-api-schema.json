@@ -2810,21 +2810,6 @@
                               "const": "container"
                             },
                             "options": {
-                              "default": {
-                                "title": "",
-                                "customCssClasses": [],
-                                "borderColor": "",
-                                "showLabel": true,
-                                "collapsible": false,
-                                "showOpenAll": false,
-                                "scrollable": false,
-                                "autoExpand": {
-                                  "enabled": false,
-                                  "itemId": null,
-                                  "inactiveDisplay": "collapsed",
-                                  "fitToContent": false
-                                }
-                              },
                               "type": "object",
                               "properties": {
                                 "title": {
@@ -2858,6 +2843,101 @@
                                 "scrollable": {
                                   "default": false,
                                   "type": "boolean"
+                                },
+                                "smart": {
+                                  "type": "object",
+                                  "properties": {
+                                    "enabled": {
+                                      "default": false,
+                                      "type": "boolean"
+                                    },
+                                    "rotate": {
+                                      "default": false,
+                                      "type": "boolean"
+                                    },
+                                    "intervalSeconds": {
+                                      "default": 10,
+                                      "type": "integer",
+                                      "minimum": 3,
+                                      "maximum": 3600
+                                    },
+                                    "pauseOnHover": {
+                                      "default": true,
+                                      "type": "boolean"
+                                    },
+                                    "resumeAfterSeconds": {
+                                      "default": 20,
+                                      "type": "integer",
+                                      "minimum": 0,
+                                      "maximum": 3600
+                                    },
+                                    "firstCard": {
+                                      "default": "first",
+                                      "type": "string",
+                                      "enum": [
+                                        "first",
+                                        "lastViewed",
+                                        "random"
+                                      ]
+                                    },
+                                    "transition": {
+                                      "default": "roll",
+                                      "type": "string",
+                                      "enum": [
+                                        "roll",
+                                        "fade",
+                                        "none"
+                                      ]
+                                    },
+                                    "indicator": {
+                                      "default": "fill",
+                                      "type": "string",
+                                      "enum": [
+                                        "fill",
+                                        "dots",
+                                        "count",
+                                        "bar",
+                                        "none"
+                                      ]
+                                    },
+                                    "showTitle": {
+                                      "default": true,
+                                      "type": "boolean"
+                                    },
+                                    "states": {
+                                      "default": [],
+                                      "maxItems": 32,
+                                      "type": "array",
+                                      "items": {
+                                        "type": "object",
+                                        "properties": {
+                                          "id": {
+                                            "type": "string",
+                                            "minLength": 1,
+                                            "maxLength": 128
+                                          },
+                                          "title": {
+                                            "default": "",
+                                            "type": "string",
+                                            "maxLength": 64
+                                          },
+                                          "itemIds": {
+                                            "default": [],
+                                            "maxItems": 128,
+                                            "type": "array",
+                                            "items": {
+                                              "type": "string",
+                                              "minLength": 1,
+                                              "maxLength": 128
+                                            }
+                                          }
+                                        },
+                                        "required": [
+                                          "id"
+                                        ]
+                                      }
+                                    }
+                                  }
                                 },
                                 "autoExpand": {
                                   "default": {
@@ -2959,21 +3039,6 @@
                               "const": "dynamic"
                             },
                             "options": {
-                              "default": {
-                                "title": "",
-                                "customCssClasses": [],
-                                "borderColor": "",
-                                "showLabel": true,
-                                "collapsible": false,
-                                "showOpenAll": false,
-                                "scrollable": false,
-                                "autoExpand": {
-                                  "enabled": false,
-                                  "itemId": null,
-                                  "inactiveDisplay": "collapsed",
-                                  "fitToContent": false
-                                }
-                              },
                               "type": "object",
                               "properties": {
                                 "title": {
@@ -3007,6 +3072,101 @@
                                 "scrollable": {
                                   "default": false,
                                   "type": "boolean"
+                                },
+                                "smart": {
+                                  "type": "object",
+                                  "properties": {
+                                    "enabled": {
+                                      "default": false,
+                                      "type": "boolean"
+                                    },
+                                    "rotate": {
+                                      "default": false,
+                                      "type": "boolean"
+                                    },
+                                    "intervalSeconds": {
+                                      "default": 10,
+                                      "type": "integer",
+                                      "minimum": 3,
+                                      "maximum": 3600
+                                    },
+                                    "pauseOnHover": {
+                                      "default": true,
+                                      "type": "boolean"
+                                    },
+                                    "resumeAfterSeconds": {
+                                      "default": 20,
+                                      "type": "integer",
+                                      "minimum": 0,
+                                      "maximum": 3600
+                                    },
+                                    "firstCard": {
+                                      "default": "first",
+                                      "type": "string",
+                                      "enum": [
+                                        "first",
+                                        "lastViewed",
+                                        "random"
+                                      ]
+                                    },
+                                    "transition": {
+                                      "default": "roll",
+                                      "type": "string",
+                                      "enum": [
+                                        "roll",
+                                        "fade",
+                                        "none"
+                                      ]
+                                    },
+                                    "indicator": {
+                                      "default": "fill",
+                                      "type": "string",
+                                      "enum": [
+                                        "fill",
+                                        "dots",
+                                        "count",
+                                        "bar",
+                                        "none"
+                                      ]
+                                    },
+                                    "showTitle": {
+                                      "default": true,
+                                      "type": "boolean"
+                                    },
+                                    "states": {
+                                      "default": [],
+                                      "maxItems": 32,
+                                      "type": "array",
+                                      "items": {
+                                        "type": "object",
+                                        "properties": {
+                                          "id": {
+                                            "type": "string",
+                                            "minLength": 1,
+                                            "maxLength": 128
+                                          },
+                                          "title": {
+                                            "default": "",
+                                            "type": "string",
+                                            "maxLength": 64
+                                          },
+                                          "itemIds": {
+                                            "default": [],
+                                            "maxItems": 128,
+                                            "type": "array",
+                                            "items": {
+                                              "type": "string",
+                                              "minLength": 1,
+                                              "maxLength": 128
+                                            }
+                                          }
+                                        },
+                                        "required": [
+                                          "id"
+                                        ]
+                                      }
+                                    }
+                                  }
                                 },
                                 "autoExpand": {
                                   "default": {
