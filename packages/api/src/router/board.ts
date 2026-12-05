@@ -3367,7 +3367,8 @@ const getSameGroupOverlaps = (occupants: readonly DeckOccupant[]) => {
         if (first.occupant.key === second.occupant.key || !doBoardItemPlacementsOverlap(first.rect, second.rect)) {
           continue;
         }
-        const pair = [first.occupant, second.occupant].toSorted((left, right) => left.key.localeCompare(right.key));
+        const pair = [first.occupant, second.occupant];
+        if (second.occupant.key < first.occupant.key) pair.reverse();
         overlaps.set(JSON.stringify([first.rect.layoutId, ...pair.map(({ key }) => key)]), {
           layoutId: first.rect.layoutId,
           labels: pair.map(({ label }) => label),
