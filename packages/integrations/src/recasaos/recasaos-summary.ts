@@ -24,7 +24,7 @@ export const recasaosSummarySchema = z.object({
       temperature: z.number().nullable(),
     })
     .nullable(),
-  memory: z.object({ used: z.number(), available: z.number() }).nullable(),
+  memory: z.object({ total: z.number(), used: z.number() }).nullable(),
   network: z.object({ up: z.number(), down: z.number() }).nullable(),
   gpu: list(
     z.object({
@@ -36,11 +36,18 @@ export const recasaosSummarySchema = z.object({
       temperature: z.number().nullable(),
     }),
   ),
-  volumes: list(z.object({ name: z.string(), size: z.number(), used: z.number(), available: z.number() })),
+  volumes: list(
+    z.object({
+      name: z.string(),
+      disk: z.string().nullish(),
+      size: z.number(),
+      used: z.number(),
+      available: z.number(),
+    }),
+  ),
   disks: list(
     z.object({ name: z.string(), temperature: z.number().nullable(), smart: z.string(), healthy: z.boolean() }),
   ),
-  errors: list(z.string()),
 });
 
 export type ReCasaOSSummary = z.infer<typeof recasaosSummarySchema>;
@@ -57,7 +64,7 @@ export const toSystemHealthMonitoring = (summary: ReCasaOSSummary): SystemHealth
     cpuUtilization: cpu.percent,
     cpuCores: (cpu.cores ?? []).map((utilization, index) => ({ id: index, utilization })),
     memUsedInBytes: memory.used,
-    memAvailableInBytes: memory.available,
+    memAvailableInBytes: Math.max(memory.total - memory.used, 0),
     uptime: summary.uptime_seconds ?? 0,
     network: summary.network,
     loadAverage: summary.load && { "1min": summary.load["1"], "5min": summary.load["5"], "15min": summary.load["15"] },
@@ -72,12 +79,13 @@ export const toSystemHealthMonitoring = (summary: ReCasaOSSummary): SystemHealth
       size: volume.size,
       percentage: volume.size > 0 ? (volume.used / volume.size) * 100 : 0,
     })),
-    smart: summary.disks.map((disk) => ({
-      deviceName: disk.name,
-      temperature: disk.temperature,
-      overallStatus: disk.smart,
-      healthy: disk.healthy,
-    })),
+    // The widgets join SMART to a file system by name, so each entry carries its volume's name
+    smart: summary.volumes.flatMap((volume) => {
+      const disk = summary.disks.find((candidate) => candidate.name === volume.disk);
+      return disk
+        ? [{ deviceName: volume.name, temperature: disk.temperature, overallStatus: disk.smart, healthy: disk.healthy }]
+        : [];
+    }),
     gpu: summary.gpu.map((gpu) => ({
       gpuId: gpu.id,
       name: gpu.name,

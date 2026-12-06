@@ -85,7 +85,7 @@ describe("ReCasaOSIntegration", () => {
   });
 
   test("rejects a failed reply before parsing", async () => {
-    replyWith(502, "<html>");
+    replyWith(502, fullSummary);
     await expect(integration.getSystemInfoAsync()).rejects.toThrow();
   });
 
@@ -95,7 +95,7 @@ describe("ReCasaOSIntegration", () => {
   });
 
   test("widgets get an error for a refused token", async () => {
-    replyWith(401, { error: "unauthorized" });
+    replyWith(401, fullSummary);
     await expect(integration.getSystemInfoAsync()).rejects.toThrow();
   });
 

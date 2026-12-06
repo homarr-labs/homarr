@@ -33,6 +33,7 @@ export const fullSummary = {
     {
       name: "System",
       mount_point: "/",
+      disk: "vda",
       size: 10737418240,
       used: 1073741824,
       available: 9663676416,

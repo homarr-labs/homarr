@@ -14,13 +14,13 @@ export interface WidgetIntegrationConfig {
 }
 
 const healthMonitoringGeneralIntegrationKinds = [
-  "recasaos",
   "openmediavault",
   "dashDot",
   "truenas",
   "unraid",
   "glances",
   "synology",
+  "recasaos",
 ] as const satisfies readonly IntegrationKind[];
 
 export const healthMonitoringSystemIntegrationKinds = [

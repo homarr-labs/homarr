@@ -820,13 +820,13 @@ export const integrationDefs = {
     features: { docker: { aliases: ["truenas"] } },
   },
   recasaos: {
+    httpAuth: { type: "bearer" },
     name: "ReCasaOS",
     secretKinds: [["apiKey"]],
     iconUrl: "https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons@master/svg/recasaos.svg",
     category: ["healthMonitoring"],
     documentationSlug: "recasaos",
     defaultPort: 80,
-    httpAuth: { type: "bearer" },
   },
   synology: {
     httpAuth: { type: "adapter" },

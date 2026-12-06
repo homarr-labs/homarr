@@ -51,7 +51,7 @@ describe("ReCasaOS summary", () => {
       cpuModelName: "AMD Ryzen 9 5900X 12-Core Processor",
       cpuUtilization: 0.3,
       memUsedInBytes: 2427498496,
-      memAvailableInBytes: 64323436544,
+      memAvailableInBytes: 64950759424,
       uptime: 15822,
       loadAverage: { "1min": 2.04, "5min": 4.71, "15min": 4.57 },
       network: { up: 0, down: 0 },
@@ -65,13 +65,28 @@ describe("ReCasaOS summary", () => {
     });
     expect(result.cpuCores).toHaveLength(24);
     expect(result.cpuCores?.[0]).toEqual({ id: 0, utilization: 1.1 });
-    expect(result.smart).toHaveLength(2);
-    expect(result.smart[1]).toEqual({
-      deviceName: "vdb",
-      temperature: null,
-      overallStatus: "unavailable",
-      healthy: true,
-    });
+    expect(result.smart).toEqual([
+      { deviceName: "System", temperature: null, overallStatus: "unavailable", healthy: true },
+    ]);
+  });
+
+  test("never reports negative available memory", () => {
+    expect(map({ memory: { total: 100, used: 150, available: 0 } }).memAvailableInBytes).toBe(0);
+  });
+
+  test("an unhealthy disk makes its volume unhealthy", () => {
+    const disks = [{ name: "vda", temperature: 61, smart: "failed", healthy: false }];
+
+    expect(map({ disks }).smart).toEqual([
+      { deviceName: "System", temperature: 61, overallStatus: "failed", healthy: false },
+    ]);
+  });
+
+  test("a volume without a matching disk has no SMART entry", () => {
+    const { disk: _disk, ...withoutDisk } = fullSummary.volumes[0] ?? { disk: "" };
+
+    expect(map({ volumes: [{ ...fullSummary.volumes[0], disk: "sdz" }] }).smart).toEqual([]);
+    expect(map({ volumes: [withoutDisk] }).smart).toEqual([]);
   });
 
   test("keeps a partial summary", () => {
@@ -140,7 +155,6 @@ describe("ReCasaOS summary", () => {
     expect(recasaosSummarySchema.safeParse({ ...fullSummary, apps: 3 }).success).toBe(true);
     expect(recasaosSummarySchema.safeParse({ ...fullSummary, disks: [disk] }).success).toBe(true);
     expect(recasaosSummarySchema.safeParse({ ...fullSummary, disks: [{ ...disk, model: null }] }).success).toBe(true);
-    expect(recasaosSummarySchema.safeParse({ ...fullSummary, errors: ["something-new"] }).success).toBe(true);
     expect(recasaosSummarySchema.safeParse({ ...fullSummary, gpu: null }).success).toBe(true);
   });
 
