@@ -305,6 +305,156 @@ describe("getContainersWithStatsAsync", () => {
     ]);
     vi.restoreAllMocks();
   });
+
+  test("skips per-container stats calls when includeStats is false", async () => {
+    const listContainers = vi.fn(async () => [
+      {
+        Id: "container-1",
+        Image: "sonarr:latest",
+        Labels: {},
+        Names: ["/sonarr"],
+        State: "running",
+        Ports: [],
+      },
+    ]);
+    const statsMock = vi.fn(async () => ({
+      cpu_stats: { online_cpus: 4, cpu_usage: { total_usage: 1_000_000 }, system_cpu_usage: 10_000_000 },
+      memory_stats: { usage: 2048 },
+    }));
+    const dockerInstance = createDockerInstance("local", listContainers);
+    dockerInstance.instance.getContainer = (() => ({ stats: statsMock })) as never;
+    vi.spyOn(DockerSingleton, "getInstances").mockReturnValue([dockerInstance] as never);
+    vi.spyOn(DockerSingleton, "getInitializationFailures").mockReturnValue([]);
+    vi.spyOn(DockerSingleton, "findInstance").mockReturnValue(dockerInstance as never);
+
+    try {
+      const result = await getContainersWithStatsAsync(50, ["local"], false);
+
+      expect(listContainers).toHaveBeenCalledOnce();
+      expect(statsMock).not.toHaveBeenCalled();
+      expect(result.endpoints).toEqual([expect.objectContaining({ id: "local", status: "available" })]);
+      expect(result.containers).toEqual([
+        expect.objectContaining({
+          id: "container-1",
+          endpointId: "local",
+          name: "sonarr",
+          state: "running",
+          cpuUsage: 0,
+          memoryUsage: 0,
+        }),
+      ]);
+    } finally {
+      vi.restoreAllMocks();
+    }
+  });
+
+  test("preserves CPU delta baseline across an interleaved includeStats=false poll", async () => {
+    const statsMock = vi
+      .fn()
+      .mockResolvedValueOnce({
+        cpu_stats: { online_cpus: 4, cpu_usage: { total_usage: 1_000_000 }, system_cpu_usage: 10_000_000 },
+        memory_stats: { usage: 1024 },
+      })
+      .mockResolvedValueOnce({
+        cpu_stats: { online_cpus: 4, cpu_usage: { total_usage: 3_000_000 }, system_cpu_usage: 14_000_000 },
+        memory_stats: { usage: 2048 },
+      })
+      .mockResolvedValueOnce({
+        cpu_stats: { online_cpus: 4, cpu_usage: { total_usage: 3_500_000 }, system_cpu_usage: 24_000_000 },
+        memory_stats: { usage: 2048 },
+      });
+    const dockerInstance = createDockerInstance("local", async () => [
+      {
+        Id: "busy",
+        Image: "immich:latest",
+        Labels: {},
+        Names: ["/immich"],
+        State: "running",
+        Ports: [],
+      },
+    ]);
+    dockerInstance.instance.getContainer = (() => ({ stats: statsMock })) as never;
+    vi.spyOn(DockerSingleton, "getInstances").mockReturnValue([dockerInstance] as never);
+    vi.spyOn(DockerSingleton, "getInitializationFailures").mockReturnValue([]);
+    vi.spyOn(DockerSingleton, "findInstance").mockReturnValue(dockerInstance as never);
+
+    try {
+      const first = await getContainersWithStatsAsync(50, ["local"], true);
+      expect(first.containers).toEqual([expect.objectContaining({ id: "busy", cpuUsage: 10 })]);
+
+      const skipped = await getContainersWithStatsAsync(50, ["local"], false);
+      expect(skipped.containers).toEqual([expect.objectContaining({ id: "busy", cpuUsage: 0, memoryUsage: 0 })]);
+
+      const second = await getContainersWithStatsAsync(50, ["local"], true);
+      expect(statsMock).toHaveBeenCalledTimes(2);
+      expect(second.containers).toEqual([expect.objectContaining({ id: "busy", cpuUsage: 50, memoryUsage: 2048 })]);
+    } finally {
+      vi.restoreAllMocks();
+    }
+  });
+});
+
+describe("dockerContainersRequestHandler cache isolation", () => {
+  beforeEach(() => {
+    clearCpuUsageCountersCacheForTesting();
+    dockerContainersRequestHandler.invalidateCache();
+  });
+
+  test("isolates includeStats=false cache from default stats queries and invalidates both together", async () => {
+    const listContainers = vi.fn(async () => [
+      {
+        Id: "container-1",
+        Image: "sonarr:latest",
+        Labels: {},
+        Names: ["/sonarr"],
+        State: "running",
+        Ports: [],
+      },
+    ]);
+    const statsMock = vi.fn(async () => ({
+      cpu_stats: { online_cpus: 4, cpu_usage: { total_usage: 1_000_000 }, system_cpu_usage: 10_000_000 },
+      memory_stats: { usage: 2048 },
+    }));
+    const dockerInstance = createDockerInstance("local", listContainers);
+    dockerInstance.instance.getContainer = (() => ({ stats: statsMock })) as never;
+    vi.spyOn(DockerSingleton, "getInstances").mockReturnValue([dockerInstance] as never);
+    vi.spyOn(DockerSingleton, "getInitializationFailures").mockReturnValue([]);
+    vi.spyOn(DockerSingleton, "findInstance").mockReturnValue(dockerInstance as never);
+
+    try {
+      const lightFirst = await dockerContainersRequestHandler
+        .handler({ endpointIds: ["local"], includeStats: false })
+        .getDataAsync();
+      expect(lightFirst.data.containers).toEqual([
+        expect.objectContaining({ id: "container-1", cpuUsage: 0, memoryUsage: 0 }),
+      ]);
+      expect(statsMock).not.toHaveBeenCalled();
+
+      const fullFirst = await dockerContainersRequestHandler.handler({ endpointIds: ["local"] }).getDataAsync();
+      expect(fullFirst.data.containers).toEqual([
+        expect.objectContaining({ id: "container-1", cpuUsage: 10, memoryUsage: 2048 }),
+      ]);
+      expect(statsMock).toHaveBeenCalledOnce();
+      expect(listContainers).toHaveBeenCalledTimes(2);
+
+      // Both cache entries are independently warm.
+      await dockerContainersRequestHandler.handler({ endpointIds: ["local"], includeStats: false }).getDataAsync();
+      await dockerContainersRequestHandler.handler({ endpointIds: ["local"] }).getDataAsync();
+      expect(listContainers).toHaveBeenCalledTimes(2);
+      expect(statsMock).toHaveBeenCalledOnce();
+
+      // Invalidation clears both entries in the shared namespace.
+      dockerContainersRequestHandler.invalidateCache();
+
+      await dockerContainersRequestHandler.handler({ endpointIds: ["local"], includeStats: false }).getDataAsync();
+      await dockerContainersRequestHandler.handler({ endpointIds: ["local"] }).getDataAsync();
+      expect(listContainers).toHaveBeenCalledTimes(4);
+      expect(statsMock).toHaveBeenCalledTimes(2);
+    } finally {
+      dockerContainersRequestHandler.invalidateCache();
+      vi.restoreAllMocks();
+    }
+  });
 });
 
 test("demo mode advertises and filters the same inventory-only endpoint", async () => {

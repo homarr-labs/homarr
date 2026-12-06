@@ -26,9 +26,15 @@ const dockerContainerTargetSchema = z.object({
 });
 const dockerContainerTargetsSchema = z.array(dockerContainerTargetSchema).min(1).max(100);
 
-const normalizeGetContainersInput = (input: { endpointIds?: string[] } | undefined) => {
-  if (!input?.endpointIds || input.endpointIds.length === 0) return {};
-  return { endpointIds: input.endpointIds };
+const normalizeGetContainersInput = (input: { endpointIds?: string[]; includeStats?: boolean } | undefined) => {
+  const normalized: { endpointIds?: string[]; includeStats?: boolean } = {};
+  if (input?.endpointIds && input.endpointIds.length > 0) {
+    normalized.endpointIds = input.endpointIds;
+  }
+  if (input?.includeStats === false) {
+    normalized.includeStats = false;
+  }
+  return normalized;
 };
 
 export const dockerRouter = createTRPCRouter({
@@ -75,7 +81,7 @@ export const dockerRouter = createTRPCRouter({
       mcp: {
         enabled: true,
         description:
-          "List Docker containers with their state, image, CPU/memory usage, and ports. Optionally filter by endpoint IDs; omitted or empty means all endpoints.",
+          "List Docker containers with their state, image, CPU/memory usage, and ports. Optionally filter by endpoint IDs (omitted or empty means all endpoints) or set includeStats to false to skip per-container CPU/memory stats.",
       },
     })
     .concat(dockerMiddleware())
@@ -83,6 +89,7 @@ export const dockerRouter = createTRPCRouter({
       z
         .object({
           endpointIds: z.array(z.string().min(1)).max(100).optional(),
+          includeStats: z.boolean().optional(),
           refreshInterval: widgetRefreshIntervalSchema.optional(),
         })
         .optional(),

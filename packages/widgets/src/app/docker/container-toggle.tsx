@@ -51,7 +51,10 @@ interface DockerContainerToggleProps {
 
 export const DockerContainerToggle = ({ container: linked, showStatus, isEditMode }: DockerContainerToggleProps) => {
   const t = useI18n();
-  const { data, error } = clientApi.docker.getContainers.useQuery({ endpointIds: [linked.endpointId] });
+  const { data, error } = clientApi.docker.getContainers.useQuery({
+    endpointIds: [linked.endpointId],
+    includeStats: false,
+  });
   const start = useToggleAction("start", linked.name);
   const stop = useToggleAction("stop", linked.name);
   const endpoint = data?.endpoints.find(({ id }) => id === linked.endpointId);

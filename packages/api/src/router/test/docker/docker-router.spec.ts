@@ -15,6 +15,11 @@ const findDockerContainerAsyncMock = vi.hoisted(() => vi.fn());
 const hasDockerEndpointCapabilityMock = vi.hoisted(() => vi.fn(() => true));
 const invalidateDockerCacheMock = vi.hoisted(() => vi.fn());
 const resetDockerSingletonMock = vi.hoisted(() => vi.fn());
+const dockerContainersHandlerMock = vi.hoisted(() =>
+  vi.fn((_input?: unknown) => ({
+    getDataAsync: getDockerDataAsyncMock,
+  })),
+);
 const getDockerDataAsyncMock = vi.hoisted(() =>
   vi.fn<
     () => Promise<{
@@ -80,9 +85,7 @@ vi.mock("@homarr/request-handler/docker", () => ({
   },
   dockerContainersRequestHandler: {
     invalidateCache: invalidateDockerCacheMock,
-    handler: () => ({
-      getDataAsync: getDockerDataAsyncMock,
-    }),
+    handler: dockerContainersHandlerMock,
   },
 }));
 vi.mock("@homarr/docker/env", () => ({
@@ -278,6 +281,23 @@ test("distinguishes unavailable endpoints from an empty inventory", async () => 
 
   expect(result.containers).toEqual([]);
   expect(result.endpoints).toEqual([{ id: "remote", name: "Remote Docker", status: "unavailable" }]);
+});
+
+test("forwards includeStats=false while normalizing omitted or true to the default cache key", async () => {
+  dockerContainersHandlerMock.mockClear();
+
+  await createAdminCaller().getContainers({ endpointIds: ["local"], includeStats: false });
+  await createAdminCaller().getContainers({ endpointIds: ["local"] });
+  await createAdminCaller().getContainers({ endpointIds: ["local"], includeStats: true });
+
+  expect(dockerContainersHandlerMock).toHaveBeenNthCalledWith(1, {
+    endpointIds: ["local"],
+    includeStats: false,
+  });
+  expect(dockerContainersHandlerMock).toHaveBeenNthCalledWith(2, { endpointIds: ["local"] });
+  expect(dockerContainersHandlerMock).toHaveBeenNthCalledWith(3, { endpointIds: ["local"] });
+  expect(dockerContainersHandlerMock.mock.calls[1]?.[0]).not.toHaveProperty("includeStats");
+  expect(dockerContainersHandlerMock.mock.calls[2]?.[0]).not.toHaveProperty("includeStats");
 });
 
 test("keeps multiple recognized services of the same integration kind", async () => {
