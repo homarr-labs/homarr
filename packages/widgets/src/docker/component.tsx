@@ -37,7 +37,7 @@ import { useSession } from "@homarr/auth/client";
 import { constructBoardPermissions } from "@homarr/auth/shared";
 import { useOptionalBoard } from "@homarr/boards/context";
 import { useTimeAgo } from "@homarr/common";
-import type { ContainerState, DockerEndpointCapability } from "@homarr/docker";
+import type { ContainerHealth, ContainerState, DockerEndpointCapability } from "@homarr/docker";
 import { containerStateColorMap, cpuUsageColor, memoryUsageColor, safeValue } from "@homarr/docker/shared";
 import { useModalAction } from "@homarr/modals";
 import { AddDockerAppToHomarr, useDockerContainerRemovalConfirmation } from "@homarr/modals-collection/docker";
@@ -73,7 +73,14 @@ interface ContainerActionHandlers {
   onOpenLogs: (container: DockerContainer) => void;
 }
 
-const columnAccessors = ["name", "state", "host", "cpuUsage", "memoryUsage", "actions"] as const;
+const columnAccessors = ["name", "state", "health", "host", "cpuUsage", "memoryUsage", "actions"] as const;
+const healthOrder: Record<ContainerHealth, number> = { unhealthy: 0, starting: 1, healthy: 2, none: 3 };
+const healthColor: Record<ContainerHealth, string> = {
+  unhealthy: "red",
+  starting: "orange",
+  healthy: "green",
+  none: "gray",
+};
 const containerMenuWidth = 240;
 
 // The *button* sizes stay small and fixed - row height is set by the tallest cell, and the
@@ -153,6 +160,26 @@ const createColumns = (
     render: (container) => <ContainerStateBadge state={container.state} />,
   },
   {
+    accessor: "health",
+    title: t("field.health.label"),
+    width: 134,
+    sortable: sortingEnabled,
+    render: ({ state, health }) => {
+      if (state !== "running") return "—";
+      if (!health)
+        return (
+          <Text size="xs" c="dimmed">
+            {t("field.health.option.unknown")}
+          </Text>
+        );
+      return (
+        <Badge size="xs" radius="sm" variant="light" color={healthColor[health]}>
+          {t(`field.health.option.${health}`)}
+        </Badge>
+      );
+    },
+  },
+  {
     accessor: "host",
     title: t("field.host.label"),
     width: 100,
@@ -212,6 +239,11 @@ const compareContainers = (
 ) => {
   if (accessor === "cpuUsage") return safeValue(first.cpuUsage) - safeValue(second.cpuUsage);
   if (accessor === "memoryUsage") return safeValue(first.memoryUsage) - safeValue(second.memoryUsage);
+  if (accessor === "health") {
+    const firstRank = first.health ? healthOrder[first.health] : 4;
+    const secondRank = second.health ? healthOrder[second.health] : 4;
+    return firstRank - secondRank;
+  }
 
   const firstValue = first[accessor as "name" | "state" | "host"];
   const secondValue = second[accessor as "name" | "state" | "host"];
