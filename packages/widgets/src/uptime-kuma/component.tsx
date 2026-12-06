@@ -395,7 +395,8 @@ const ListLayout = ({
       )}
       <ScrollArea
         className={classes.scroll}
-        classNames={{ viewport: classes.scrollViewport }}
+        scrollFade="y"
+        scrollFadeSize={14}
         type="hover"
         scrollbarSize={6}
         offsetScrollbars={!isColumn && "y"}
