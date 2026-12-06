@@ -31,7 +31,8 @@ export const notificationsRouter = createTRPCRouter({
         ctx.integrations,
         async (integration) => {
           const innerHandler = notificationsRequestHandler.handler(integration, {});
-          const { data, timestamp } = await innerHandler.getDataAsync();
+          // Notifications use a one-second freshness ceiling for cache reads.
+          const { data, timestamp } = await innerHandler.getDataAsync({ maxAgeMs: 1000 });
 
           return {
             integration: {

@@ -2,7 +2,7 @@
 
 import { useMemo } from "react";
 import { ActionIcon, Avatar, Badge, Card, Flex, Group, ScrollArea, SimpleGrid, Stack, Text } from "@mantine/core";
-import { IconClock, IconExternalLink, IconTrash } from "@tabler/icons-react";
+import { IconClock, IconExternalLink, IconRefresh, IconTrash } from "@tabler/icons-react";
 
 import { clientApi } from "@homarr/api/client";
 import { useIntegrationsWithInteractAccess } from "@homarr/auth/client";
@@ -27,10 +27,7 @@ export default function NotificationsWidget({
   displayMode,
   displayScale = 1,
 }: WidgetComponentProps<"notifications">) {
-  const notificationsQuery = clientApi.widget.notifications.getNotifications.useQuery({
-    ...options,
-    integrationIds,
-  });
+  const notificationsQuery = clientApi.widget.notifications.getNotifications.useQuery({ integrationIds });
   const notificationData = getUsableWidgetQueryData(notificationsQuery);
   const notificationIntegrations = useMemo(() => notificationData ?? [], [notificationData]);
   const { isPending } = notificationsQuery;
@@ -45,6 +42,13 @@ export default function NotificationsWidget({
     onSuccess: () => utils.widget.notifications.getNotifications.invalidate(),
     onError: () => showErrorNotification({ title: t("deleteFailed"), message: t("deleteFailedMessage") }),
   });
+  const refreshNotifications = async () => {
+    try {
+      await notificationsQuery.refetch({ throwOnError: true });
+    } catch {
+      showErrorNotification({ title: t("refreshFailed"), message: t("refreshFailedMessage") });
+    }
+  };
 
   const sortedNotifications = useMemo(
     () =>
@@ -85,7 +89,21 @@ export default function NotificationsWidget({
 
   return (
     <ScrollArea className="scroll-area-w100" w="100%" h="100%" p={isDense ? 4 : "xs"}>
-      <Stack w="100%" gap={isAdvanced ? "xs" : "sm"}>
+      <Stack w="100%" gap="xs">
+        <Group justify="flex-end" gap="xs" h={24} wrap="nowrap" preventGrowOverflow={false}>
+          <ActionIcon
+            size="sm"
+            variant="subtle"
+            color="gray"
+            aria-label={tCommon("action.refresh")}
+            title={tCommon("action.refresh")}
+            loading={notificationsQuery.isFetching}
+            disabled={deleteNotification.isPending}
+            onClick={() => void refreshNotifications()}
+          >
+            <IconRefresh style={iconSizes.md} />
+          </ActionIcon>
+        </Group>
         {failedIntegrations.length > 0 && (
           <Group gap={4} wrap="wrap">
             {failedIntegrations.map((integration) => (
@@ -176,13 +194,13 @@ export default function NotificationsWidget({
                       )}
                       {(notification.integrationKind === "gotify" ||
                         notification.integrationKind === "homeAssistant") &&
-                        interactIntegrations.some(({ id }) => id === notification.integrationId) && (
+                        interactIntegrations.some((integration) => integration.id === notification.integrationId) && (
                           <ActionIcon
                             variant="subtle"
                             color="red"
                             aria-label={actionLabel}
                             title={actionLabel}
-                            disabled={deleteNotification.isPending}
+                            disabled={deleteNotification.isPending || notificationsQuery.isFetching}
                             onClick={() =>
                               deleteNotification.mutate({
                                 integrationId: notification.integrationId,
