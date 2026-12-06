@@ -1,152 +1,41 @@
 import { describe, expect, test } from "vitest";
 
 import { recasaosSummarySchema, toSystemHealthMonitoring } from "../recasaos-summary";
-
-// Real replies from a ReCasaOS box, adjusted to the final contract.
-const fullSummary = {
-  "schema": 1,
-  "version": "0.4.95",
-  "update": {
-    "available": true,
-    "latest": "0.5.282"
-  },
-  "uptime_seconds": 15822,
-  "reboot_required": false,
-  "load": {
-    "1": 2.04,
-    "5": 4.71,
-    "15": 4.57
-  },
-  "cpu": {
-    "model": "AMD Ryzen 9 5900X 12-Core Processor",
-    "percent": 0.3,
-    "cores": [
-      1.1,
-      0,
-      0.2,
-      0,
-      0.7,
-      0.2,
-      0.7,
-      0,
-      0,
-      0.2,
-      0.2,
-      0,
-      0.5,
-      0,
-      0.9,
-      0.2,
-      0.2,
-      0,
-      0.7,
-      0.2,
-      0.2,
-      0.2,
-      0,
-      0.5
-    ],
-    "temperature": null
-  },
-  "memory": {
-    "total": 67378257920,
-    "used": 2427498496,
-    "available": 64323436544
-  },
-  "network": {
-    "up": 0,
-    "down": 0
-  },
-  "gpu": [],
-  "volumes": [
-    {
-      "name": "System",
-      "mount_point": "/",
-      "size": 10737418240,
-      "used": 1073741824,
-      "available": 9663676416
-    }
-  ],
-  "disks": [
-    {
-      "name": "vda",
-      "model": "System",
-      "temperature": null,
-      "smart": "unavailable",
-      "healthy": true
-    },
-    {
-      "name": "vdb",
-      "model": null,
-      "temperature": null,
-      "smart": "unavailable",
-      "healthy": true
-    }
-  ],
-  "errors": []
-};
+import { fullSummary } from "./full-summary.fixture";
 
 const partialSummary = {
-  "schema": 1,
-  "version": "0.4.95",
-  "update": {
-    "available": true,
-    "latest": "0.5.282"
+  schema: 1,
+  version: "0.4.95",
+  update: {
+    available: true,
+    latest: "0.5.282",
   },
-  "uptime_seconds": 15824,
-  "reboot_required": false,
-  "load": {
+  uptime_seconds: 15824,
+  reboot_required: false,
+  load: {
     "1": 1.88,
     "5": 4.63,
-    "15": 4.55
+    "15": 4.55,
   },
-  "cpu": {
-    "model": "AMD Ryzen 9 5900X 12-Core Processor",
-    "percent": 0.4,
-    "cores": [
-      1.4,
-      0,
-      0,
-      0,
-      2.9,
-      0,
-      0,
-      0,
-      1.4,
-      0.7,
-      0.7,
-      0,
-      0,
-      0.7,
-      1.4,
-      0,
-      0,
-      0,
-      0.7,
-      1.4,
-      0,
-      0,
-      0,
-      0
-    ],
-    "temperature": null
+  cpu: {
+    model: "AMD Ryzen 9 5900X 12-Core Processor",
+    percent: 0.4,
+    cores: [1.4, 0, 0, 0, 2.9, 0, 0, 0, 1.4, 0.7, 0.7, 0, 0, 0.7, 1.4, 0, 0, 0, 0.7, 1.4, 0, 0, 0, 0],
+    temperature: null,
   },
-  "memory": {
-    "total": 67378257920,
-    "used": 2393657344,
-    "available": 64357277696
+  memory: {
+    total: 67378257920,
+    used: 2393657344,
+    available: 64357277696,
   },
-  "network": {
-    "up": 0,
-    "down": 0
+  network: {
+    up: 0,
+    down: 0,
   },
-  "gpu": [],
-  "volumes": [],
-  "disks": [],
-  "errors": [
-    "disks",
-    "storage"
-  ]
+  gpu: [],
+  volumes: [],
+  disks: [],
+  errors: ["disks", "storage"],
 };
 
 const map = (overrides: Record<string, unknown> = {}) =>
@@ -226,9 +115,9 @@ describe("ReCasaOS summary", () => {
       temperature: null,
       fanSpeed: null,
     });
-    expect(map({ gpu: [{ ...gpu, memory_used: 2147483648, memory_total: 8589934592 }] }).gpu[0]?.memoryUtilization).toBe(
-      25,
-    );
+    expect(
+      map({ gpu: [{ ...gpu, memory_used: 2147483648, memory_total: 8589934592 }] }).gpu[0]?.memoryUtilization,
+    ).toBe(25);
     expect(map({ gpu: [{ ...gpu, load: null, memory_used: null, memory_total: null }] }).gpu[0]).toMatchObject({
       processorUtilization: 0,
       memoryUtilization: 0,
