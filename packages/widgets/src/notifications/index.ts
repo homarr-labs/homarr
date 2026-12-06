@@ -17,6 +17,7 @@ export const { componentLoader, definition } = createWidgetDefinition("notificat
   createOptions() {
     return optionsBuilder.from((factory) => ({
       hideLogos: factory.switch({ defaultValue: false }),
+      playSound: factory.switch({ defaultValue: false }),
       messageFormat: factory.select({
         defaultValue: "auto",
         options: (["auto", "plain", "markdown", "html"] as const).map((value) => ({
