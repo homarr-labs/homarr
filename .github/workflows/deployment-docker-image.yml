@@ -293,8 +293,6 @@ jobs:
     needs: [release, build-amd64, build-arm64, extract-asset-amd64, extract-asset-arm64]
     runs-on: ubuntu-latest
     timeout-minutes: 5
-    outputs:
-      published: ${{ steps.publish-release.outcome == 'success' }}
     permissions:
       contents: read
       packages: write
@@ -415,30 +413,23 @@ jobs:
         with:
           args: "Successfully deployed images for branch **${{ github.ref_name }}**. Tagged as **${{env.NEXT_VERSION}}**."
 
-  announce:
-    name: Announce release on Discord
-    needs: [release, publish]
-    if: ${{ !cancelled() && needs.publish.outputs.published == 'true' && github.ref_name == 'main' }}
-    runs-on: ubuntu-latest
-    timeout-minutes: 5
-    continue-on-error: true
-    concurrency:
-      group: discord-release-announcement-${{ needs.release.outputs.version }}
-      queue: max
-    permissions:
-      contents: write
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          ref: ${{ github.workflow_sha }}
-          persist-credentials: false
-      - name: Send the Discord announcement
+      - name: Prepare Discord announcement metadata
+        id: announcement-metadata
+        if: steps.publish-release.outcome == 'success' && github.ref_name == 'main'
+        continue-on-error: true
         env:
-          GH_TOKEN: ${{ github.token }}
-          NEXT_VERSION: ${{ needs.release.outputs.version }}
-          DISCORD_RELEASES_WEBHOOK: ${{ secrets.DISCORD_RELEASES_WEBHOOK }}
           DISCORD_RELEASE: ${{ needs.release.outputs.discord_release }}
-        run: node scripts/release-notes/announcement.mjs announce
+        run: |
+          jq --null-input --arg tag "$NEXT_VERSION" --argjson announcement "${DISCORD_RELEASE:-null}" \
+            '{tag: $tag, announcement: $announcement}' > "$RUNNER_TEMP/discord-release.json"
+
+      - name: Upload Discord announcement metadata
+        if: steps.announcement-metadata.outcome == 'success'
+        continue-on-error: true
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: discord-release-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/discord-release.json
 
   notify-failure:
     name: Notify deployment failure
