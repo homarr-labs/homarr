@@ -42,6 +42,7 @@ export const createGridEntryElementStore = (): GridEntryElementStore => {
 
 export interface GridEditorRenderProps {
   sectionId: string;
+  cardId?: string;
   columnCount: number;
   rowCount: number;
   maxRowCount: number | null;

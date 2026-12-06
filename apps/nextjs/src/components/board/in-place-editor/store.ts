@@ -1,9 +1,10 @@
 import { useSyncExternalStore } from "react";
 
+import type { ItemDestination } from "@homarr/boards/deck";
 import type { WidgetKind } from "@homarr/definitions";
 import type { WidgetEditModalState } from "@homarr/widgets/modals";
 
-import { buildOccupiedCells, fits } from "./occupancy";
+import { buildOccupiedCells, fits, getOccupancyKey } from "./occupancy";
 import type { SectionOccupancy } from "./occupancy";
 import type {
   AddInPlaceSession,
@@ -42,9 +43,10 @@ const updateSession = (updater: (session: AddInPlaceSession) => AddInPlaceSessio
 };
 
 export const registerSection = (occupancy: SectionOccupancy) => {
-  sections.set(occupancy.sectionId, occupancy);
+  const key = getOccupancyKey(occupancy);
+  sections.set(key, occupancy);
   return () => {
-    if (sections.get(occupancy.sectionId) === occupancy) sections.delete(occupancy.sectionId);
+    if (sections.get(key) === occupancy) sections.delete(key);
   };
 };
 
@@ -61,7 +63,8 @@ export const getTargetKind = (target: PickTarget): WidgetKind => {
 };
 
 const areaFits = (session: AddInPlaceSession, area: AreaRect) => {
-  const section = sections.get(session.sectionId);
+  const section = sections.get(getOccupancyKey(session));
+  if (!section && session.cardId !== undefined) return false;
   if (!section) return area.x >= 0 && area.y >= 0 && area.x + area.w <= 12 && area.w >= 1 && area.h >= 1;
   return fits(section, buildOccupiedCells(section.placements, session.editItemId), area);
 };
@@ -84,14 +87,16 @@ const computeDirty = (session: AddInPlaceSession) => {
 };
 
 export const addInPlaceActions = {
-  startCreate(sectionId: string, area: AreaRect) {
+  startCreate(destination: ItemDestination, area: AreaRect) {
     setState({
       step: "pick",
-      session: { mode: "create", sectionId, area, baseArea: area, dirty: false },
+      session: { mode: "create", ...destination, area, baseArea: area, dirty: false },
     });
   },
   startEdit(input: {
     sectionId: string;
+    cardId?: string;
+    layoutId?: string;
     area: AreaRect;
     itemId: string;
     kind: WidgetKind;
@@ -105,6 +110,8 @@ export const addInPlaceActions = {
       session: {
         mode: "edit",
         sectionId: input.sectionId,
+        cardId: input.cardId,
+        layoutId: input.cardId === undefined ? undefined : input.layoutId,
         area: input.area,
         baseArea: input.area,
         picked,

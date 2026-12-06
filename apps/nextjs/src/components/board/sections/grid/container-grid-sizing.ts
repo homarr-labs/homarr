@@ -1,3 +1,4 @@
+import { getContainerDeck, isContainerDeck } from "@homarr/boards/deck";
 import { getBoardLayoutData, getContainerMinimumSizes } from "@homarr/boards/layout-data";
 import type { Board, ContainerSectionItem } from "@homarr/boards/layout-data";
 import { calculateBoardUiScale } from "@homarr/boards/scale";
@@ -5,6 +6,8 @@ import { getBoardLaneColumnCount, getRootSectionLane } from "@homarr/definitions
 
 import {
   CONTAINER_HEADER_HEIGHT,
+  DECK_FOOTER_HEIGHT,
+  DECK_PEEK_HEIGHT,
   getCollapsedDisplayLayout,
   getLayoutRowCount,
   getLogicalGridSize,
@@ -53,8 +56,12 @@ export const getContainerGridMetrics = ({
     )
   )
     nestedHeaderInset = (20 * calculateBoardUiScale(canvasScale)) / effectiveScale;
-  const overhead = (blockInsetCount * CONTAINER_CARD_INSET) / effectiveScale + headerInset + nestedHeaderInset;
-  return { logicalWidth, contentScale, nestedHeaderInset, overhead };
+  let deckInset = 0;
+  if (isContainerDeck(section) && !collapsed)
+    deckInset = ((DECK_FOOTER_HEIGHT + DECK_PEEK_HEIGHT) * calculateBoardUiScale(canvasScale)) / parentContentScale;
+  const overhead =
+    (blockInsetCount * CONTAINER_CARD_INSET) / effectiveScale + headerInset + nestedHeaderInset + deckInset;
+  return { logicalWidth, contentScale, nestedHeaderInset, deckInset, overhead };
 };
 
 const minimumHeightsCache = new WeakMap<
@@ -104,10 +111,6 @@ export const getContainerGridMinimumHeights = (
         return resolved;
       }),
     ];
-    const logicalPlacements = getCollapsedDisplayLayout(
-      children.map((child) => ({ id: child.id, x: child.xOffset, y: child.yOffset, w: child.width, h: child.height })),
-      { columnCount: section.width, collapsedItemIds: new Set() },
-    );
     const collapsedIds = new Set(
       innerSections
         .filter((child) => child.options.collapsible && collapsedSectionIds.has(child.id))
@@ -122,23 +125,45 @@ export const getContainerGridMinimumHeights = (
             (canvasScale * parentContentScale * metrics.contentScale * LOGICAL_GRID_PITCH),
         ]),
     );
-    const collapsedPlacements = getCollapsedDisplayLayout(logicalPlacements, {
-      columnCount: section.width,
-      collapsedItemIds: collapsedIds,
-      collapsedRowCountById,
-    });
-    const projection = createGridRowProjection(
-      collapsedPlacements,
-      new Map([...heights].filter(([id]) => !collapsedIds.has(id))),
-    );
+    const getCardHeight = (cardChildren: typeof children) => {
+      const logicalPlacements = getCollapsedDisplayLayout(
+        cardChildren.map((child) => ({
+          id: child.id,
+          x: child.xOffset,
+          y: child.yOffset,
+          w: child.width,
+          h: child.height,
+        })),
+        { columnCount: section.width, collapsedItemIds: new Set() },
+      );
+      const collapsedPlacements = getCollapsedDisplayLayout(logicalPlacements, {
+        columnCount: section.width,
+        collapsedItemIds: collapsedIds,
+        collapsedRowCountById,
+      });
+      const projection = createGridRowProjection(
+        collapsedPlacements,
+        new Map([...heights].filter(([id]) => !collapsedIds.has(id))),
+      );
+      const rowCount = Math.max(1, section.height, getLayoutRowCount(collapsedPlacements));
+      return (
+        (getLogicalGridSize(projection.getDisplayRow(rowCount)) * metrics.contentScale + metrics.overhead) /
+        LOGICAL_GRID_PITCH
+      );
+    };
+    const cards = getContainerDeck(board, section.id)?.cards;
+    const cardChildren = cards
+      ? cards.map((card) =>
+          children.filter((child) =>
+            child.type === "section" ? card.holdsContainers : card.itemIds.includes(child.id),
+          ),
+        )
+      : [children];
     let height = 1;
     if (!section.options.scrollable) {
-      const rowCount = Math.max(1, section.height, getLayoutRowCount(collapsedPlacements));
-      height = Math.max(
-        height,
-        (getLogicalGridSize(projection.getDisplayRow(rowCount)) * metrics.contentScale + metrics.overhead) /
-          LOGICAL_GRID_PITCH,
-      );
+      height = Math.max(height, ...cardChildren.map(getCardHeight));
+    } else if (cards) {
+      height = Math.max(height, (getLogicalGridSize(1) * metrics.contentScale + metrics.overhead) / LOGICAL_GRID_PITCH);
     }
     visiting.delete(section.id);
     minimumHeights.set(section.id, height);

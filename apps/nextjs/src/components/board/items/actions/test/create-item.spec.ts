@@ -162,7 +162,9 @@ describe("item actions create-item", () => {
     if (!layout) throw new Error("Expected a board layout");
     layout.id = "layout";
 
-    const result = createItemCallback({ id: "calendar", kind: "mediaMissing", targetSectionId: "media" })(board);
+    const result = createItemCallback({ id: "calendar", kind: "mediaMissing", destination: { sectionId: "media" } })(
+      board,
+    );
 
     expect(result.items.find((item) => item.id === "calendar")?.layouts).toEqual([
       expect.objectContaining({ layoutId: "layout", sectionId: "media", width: 2 }),
@@ -183,7 +185,7 @@ describe("item actions create-item", () => {
     if (!baseLayout) throw new Error("Expected a base layout");
     baseLayout.id = "base";
 
-    const result = createItemCallback({ id: "calendar", kind: "clock", targetSectionId: "media" })(board);
+    const result = createItemCallback({ id: "calendar", kind: "clock", destination: { sectionId: "media" } })(board);
 
     expect(result.items.find((item) => item.id === "calendar")?.layouts).toEqual([
       expect.objectContaining({ layoutId: "base", sectionId: "media" }),
@@ -200,7 +202,9 @@ describe("item actions create-item", () => {
     if (!baseLayout) throw new Error("Expected a base layout");
     baseLayout.leftGutterColumnCount = 2;
 
-    const result = createItemCallback({ id: "missing", kind: "mediaMissing", targetSectionId: "left-rail" })(board);
+    const result = createItemCallback({ id: "missing", kind: "mediaMissing", destination: { sectionId: "left-rail" } })(
+      board,
+    );
 
     expect(result.items.find((item) => item.id === "missing")?.layouts).toEqual([
       expect.objectContaining({ layoutId: baseLayout.id, sectionId: "left-rail", width: 2 }),
@@ -213,7 +217,7 @@ describe("item actions create-item", () => {
       .addEmptySection({ id: "left-rail", xOffset: -1 })
       .build();
 
-    const result = createItemCallback({ id: "clock", kind: "clock", targetSectionId: "left-rail" })(board);
+    const result = createItemCallback({ id: "clock", kind: "clock", destination: { sectionId: "left-rail" } })(board);
 
     expect(result.items.find((item) => item.id === "clock")?.layouts).toEqual([
       expect.objectContaining({ sectionId: "canvas" }),
@@ -226,7 +230,7 @@ describe("item actions create-item", () => {
     if (!layout) throw new Error("Expected a board layout");
     layout.id = "layout";
 
-    const result = createItemCallback({ id: "clock", kind: "clock", targetSectionId: "removed" })(board);
+    const result = createItemCallback({ id: "clock", kind: "clock", destination: { sectionId: "removed" } })(board);
 
     expect(result.items.find((item) => item.id === "clock")?.layouts).toEqual([
       expect.objectContaining({ layoutId: "layout", sectionId: "canvas" }),

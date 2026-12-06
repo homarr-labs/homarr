@@ -2149,7 +2149,9 @@
           "invalidFileName": "Invalid file name",
           "fileTooLarge": "File is too large, maximum size is {maxSize}",
           "invalidConfiguration": "Invalid configuration",
-          "groupNameTaken": "Group name already taken"
+          "groupNameTaken": "Group name already taken",
+          "deckCardIdsUnique": "Each deck card needs a unique ID",
+          "deckItemOnOneCard": "An item can be on only one card of a deck"
         }
       }
     },
@@ -2424,6 +2426,84 @@
       },
       "editBar": {
         "edit": "Edit"
+      },
+      "deck": {
+        "roleDescription": "deck",
+        "region": "{name}, card {index} of {count}: {title}. Use the up and down arrow keys to change cards.",
+        "shortPosition": "{index}/{count}",
+        "cardTitle": "Card {index}",
+        "previous": "Show the previous card in {name}",
+        "next": "Show the next card in {name}",
+        "menu": "Options for {title} in {name}",
+        "add": "Add card",
+        "rename": "Rename card",
+        "moveEarlier": "Move card earlier",
+        "moveLater": "Move card later",
+        "settings": "Deck settings",
+        "remove": "Remove card",
+        "removeBlocked": "Move or remove this card's items before removing it",
+        "turnOff": "Turn off deck",
+        "target": "{container}: {card}",
+        "currentCard": "{title} · {index}/{count}",
+        "error": {
+          "title": "Unable to change the deck",
+          "add": "A deck holds up to 32 cards, and a container with more than 128 items cannot become a deck.",
+          "rename": "The card could not be renamed.",
+          "remove": "Move or remove this card's items before removing it. Containers inside the deck stay on the first card and must not overlap its items.",
+          "reorder": "The card could not be moved. Containers inside the deck stay on the first card and must not overlap its items.",
+          "restore": "The removed items could not be put back on their deck cards.",
+          "duplicate": "This card has no room for a copy in one of its layouts."
+        },
+        "fitToContentUnavailable": "Decks keep the height of their tallest card, so fit to content is off while this container is a deck.",
+        "field": {
+          "title": "Card name"
+        },
+        "option": {
+          "title": "Deck",
+          "rotate": {
+            "label": "Rotate cards automatically",
+            "description": "Show the next card after the interval"
+          },
+          "intervalSeconds": {
+            "label": "Rotation interval (seconds)"
+          },
+          "pauseOnHover": {
+            "label": "Pause while pointed at or focused"
+          },
+          "resumeAfterSeconds": {
+            "label": "Resume rotation after a manual change (seconds)",
+            "description": "0 resumes on the next interval"
+          },
+          "firstCard": {
+            "label": "Card shown first",
+            "option": {
+              "first": "First card",
+              "lastViewed": "Last viewed card",
+              "random": "Random card"
+            }
+          },
+          "transition": {
+            "label": "Transition",
+            "option": {
+              "roll": "Roll",
+              "fade": "Fade",
+              "none": "None"
+            }
+          },
+          "indicator": {
+            "label": "Indicator",
+            "option": {
+              "fill": "Sliding fill",
+              "dots": "Dots",
+              "count": "Count",
+              "bar": "Bar",
+              "none": "None"
+            }
+          },
+          "showTitle": {
+            "label": "Show the card name in the footer"
+          }
+        }
       }
     }
   },
@@ -2463,7 +2543,8 @@
         "description": "Choose where the widget should appear. You can still move it later.",
         "mainCanvas": "Main canvas",
         "leftRail": "Left rail",
-        "rightRail": "Right rail"
+        "rightRail": "Right rail",
+        "unavailable": "This deck card is no longer available. Choose where the widget should appear."
       },
       "connectionStatus": {
         "ready": "Ready",
@@ -2526,6 +2607,7 @@
     "moveResize": {
       "title": "Move / resize item",
       "sizeOverlap": "This size overlaps another container. Reduce the size or change the position to make room.",
+      "rejected": "This item can't be placed here. Choose another destination or make room, then try again.",
       "entryLabel": "{name}, column {column}, row {row}",
       "target": {
         "numbered": "{name}, destination {index}",

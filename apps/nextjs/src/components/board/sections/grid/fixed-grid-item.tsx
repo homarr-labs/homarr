@@ -49,6 +49,7 @@ export const FixedGridItem = ({
   const t = useI18n();
   const {
     section,
+    cardId,
     columnCount,
     maxRowCount,
     placements,
@@ -183,7 +184,7 @@ export const FixedGridItem = ({
       ...keyboardGridRef.current,
       current: committed.placements,
     };
-    commitSectionGrid({ layoutId: currentLayoutId, sectionId: section.id, placements: committed.placements });
+    commitSectionGrid({ layoutId: currentLayoutId, sectionId: section.id, cardId, placements: committed.placements });
     announce(
       `${displayName}: ${t("item.moveResize.field.xOffset.label")} ${next.x + 1}, ${t(
         "item.moveResize.field.yOffset.label",
