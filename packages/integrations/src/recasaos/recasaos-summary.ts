@@ -1,0 +1,91 @@
+import { z } from "zod/v4";
+
+import type { SystemHealthMonitoring } from "../interfaces/health-monitoring/health-monitoring-types";
+
+// Only the fields the mapping reads are declared; anything else a box sends is ignored.
+const list = <T extends z.ZodType>(item: T) =>
+  z
+    .array(item)
+    .nullish()
+    .transform((value) => value ?? []);
+
+export const recasaosSummarySchema = z.object({
+  schema: z.literal(1),
+  version: z.string().nullable(),
+  update: z.object({ available: z.boolean() }).nullable(),
+  uptime_seconds: z.number().nullable(),
+  reboot_required: z.boolean(),
+  load: z.object({ "1": z.number(), "5": z.number(), "15": z.number() }).nullable(),
+  cpu: z
+    .object({
+      model: z.string().nullable(),
+      percent: z.number(),
+      cores: z.array(z.number()).nullable(),
+      temperature: z.number().nullable(),
+    })
+    .nullable(),
+  memory: z.object({ used: z.number(), available: z.number() }).nullable(),
+  network: z.object({ up: z.number(), down: z.number() }).nullable(),
+  gpu: list(
+    z.object({
+      id: z.string(),
+      name: z.string(),
+      load: z.number().nullable(),
+      memory_used: z.number().nullable(),
+      memory_total: z.number().nullable(),
+      temperature: z.number().nullable(),
+    }),
+  ),
+  volumes: list(z.object({ name: z.string(), size: z.number(), used: z.number(), available: z.number() })),
+  disks: list(
+    z.object({ name: z.string(), temperature: z.number().nullable(), smart: z.string(), healthy: z.boolean() }),
+  ),
+  errors: list(z.string()),
+});
+
+export type ReCasaOSSummary = z.infer<typeof recasaosSummarySchema>;
+
+export const toSystemHealthMonitoring = (summary: ReCasaOSSummary): SystemHealthMonitoring => {
+  const { cpu, memory } = summary;
+  if (cpu === null || memory === null) {
+    throw new Error("ReCasaOS could not read CPU and memory usage");
+  }
+
+  return {
+    version: summary.version ?? "",
+    cpuModelName: cpu.model ?? "",
+    cpuUtilization: cpu.percent,
+    cpuCores: (cpu.cores ?? []).map((utilization, index) => ({ id: index, utilization })),
+    memUsedInBytes: memory.used,
+    memAvailableInBytes: memory.available,
+    uptime: summary.uptime_seconds ?? 0,
+    network: summary.network,
+    loadAverage: summary.load && { "1min": summary.load["1"], "5min": summary.load["5"], "15min": summary.load["15"] },
+    rebootRequired: summary.reboot_required,
+    // ReCasaOS reports whether an update exists, not a package count
+    availablePkgUpdates: summary.update?.available ? 1 : 0,
+    cpuTemp: cpu.temperature ?? undefined,
+    fileSystem: summary.volumes.map((volume) => ({
+      deviceName: volume.name,
+      used: String(volume.used),
+      available: String(volume.available),
+      size: volume.size,
+      percentage: volume.size > 0 ? (volume.used / volume.size) * 100 : 0,
+    })),
+    smart: summary.disks.map((disk) => ({
+      deviceName: disk.name,
+      temperature: disk.temperature,
+      overallStatus: disk.smart,
+      healthy: disk.healthy,
+    })),
+    gpu: summary.gpu.map((gpu) => ({
+      gpuId: gpu.id,
+      name: gpu.name,
+      processorUtilization: gpu.load ?? 0,
+      memoryUtilization:
+        gpu.memory_total !== null && gpu.memory_total > 0 ? ((gpu.memory_used ?? 0) / gpu.memory_total) * 100 : 0,
+      temperature: gpu.temperature,
+      fanSpeed: null,
+    })),
+  };
+};
