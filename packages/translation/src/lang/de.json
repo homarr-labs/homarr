@@ -1350,14 +1350,14 @@
       "copied": "Theme JSON kopiert.",
       "clipboardEmpty": "Zwischenablage ist leer. Thema JSON unten einfügen.",
       "manualPaste": "Zwischenablage ist nicht verfügbar. Fügen Sie Theme JSON in das Feld unten ein.",
-      "manualCopy": "",
-      "backToThemes": "",
-      "loadDraft": "",
-      "share": "",
-      "shareHint": "",
-      "title": "",
+      "manualCopy": "Zwischenablage ist nicht verfügbar. Das ausgewählte JSON muss manuell kopiert werden.",
+      "backToThemes": "Zurück zu den Themes",
+      "loadDraft": "Als Entwurf laden",
+      "share": "Thema teilen",
+      "shareHint": "Veröffentlichen Sie eine Kopie des aktuellen Themes. Er enthält die Grundvorgabe, die Theme-Einstellungen und alle benutzerdefinierten CSS. Überprüfen Sie es auf private URLs, bevor Sie es veröffentlichen.",
+      "title": "Titel",
       "description": "Beschreibung",
-      "published": ""
+      "published": "Ihr Theme ist live im Workshop."
     },
     "screenshotAlt": "{title} Screenshot {count, number}",
     "screenshotViewer": "{title} Screenshot-Viewer",
@@ -1390,10 +1390,10 @@
       "other": "Andere"
     },
     "share": {
-      "title": "",
-      "description": "",
-      "action": "",
-      "dismiss": ""
+      "title": "Ihr Widget ist bereit",
+      "description": "Möchten Sie es teilen? Überprüfen Sie eine kostenlose Anmeldeinformationskopie und veröffentlichen Sie sie im Workshop, wenn Sie bereit sind. Teilen ist optional.",
+      "action": "Im Workshop teilen",
+      "dismiss": "Nicht jetzt"
     },
     "publish": {
       "title": "Im Workshop veröffentlichen",
@@ -1522,8 +1522,8 @@
         "description": "Verbinden Sie diese Integration mit einer App, die Sie bereits verwenden können."
       },
       "externalUrl": {
-        "label": "",
-        "description": ""
+        "label": "Externe URL",
+        "description": "Adresse, die Ihr Browser mit Widget-Links öffnet. Lassen Sie diese leer, um die URL der verknüpften App oder die Integrations-URL zu verwenden."
       },
       "apiKeySettings": {
         "label": "API-Schlüssel holen"
@@ -1592,24 +1592,24 @@
           "description": "Ein unbekannter Fehler ist aufgetreten, öffne die Ursache unten, um mehr Details zu sehen"
         },
         "frigate": {
-          "title": "",
-          "status": "",
+          "title": "Frigate Authentifizierung",
+          "status": " (HTTP {statusCode})",
           "description": {
-            "cookie": "",
-            "profileMismatch": "",
-            "redirect": "",
-            "login": "",
-            "profile": "",
-            "stats": ""
+            "cookie": "Frigate login hat kein gültiges frigate_token Session Cookie zurückgegeben. Überprüfen Sie die Frigate Authentifizierung und die Reverse Proxy Konfiguration.",
+            "profileMismatch": "Frigate hat ein Profil zurückgegeben, das kein Administrator ist oder dessen Benutzername sich vom konfigurierten Benutzernamen unterscheidet.",
+            "redirect": "Frigate hat eine Umleitung zurückgegeben, der Homarr nicht gefolgt ist, um deine Zugangsdaten zu schützen. Benutze die direkt authentifizierte Frigate URL.",
+            "login": "Die Frigate Login-Anfrage ist fehlgeschlagen. Überprüfen Sie die Anmeldeinformationen, die Integrations-URL und die Konnektivität.",
+            "profile": "Die Frigate Profilanfrage ist fehlgeschlagen. Überprüfen Sie den authentifizierten Endpunkt und die Reverse Proxy Konfiguration.",
+            "stats": "Die Frigate-Statistik-Anfrage ist nach der Authentifizierung fehlgeschlagen. Überprüfen Sie den Endpunkt und die Konnektivität."
           }
         },
         "openmediavault": {
-          "title": "",
+          "title": "OpenMediaVault-Authentifizierung",
           "description": {
-            "totpSecretRequired": "",
-            "totpSecretInvalid": "",
-            "totpVerificationFailed": "",
-            "unsupportedChallenge": ""
+            "totpSecretRequired": "Fügen Sie das Base32 TOTP Secret aus OpenMediaVault hinzu oder verwenden Sie ein separates Administratorkonto ohne TOTP.",
+            "totpSecretInvalid": "Benutzen Sie das gemeinsame Geheimnis der Base32 OpenMediaVault zwei-Faktor-Eintragung, nicht einen 6-stelligen Code.",
+            "totpVerificationFailed": "OpenMediaVault hat den TOTP-Code abgelehnt. Überprüfen Sie das Geheimnis und synchronisieren Sie die Uhren beider Server.",
+            "unsupportedChallenge": "Homarr unterstützt nur OpenMediaVault TOTP Herausforderungen."
           }
         },
         "parse": {
@@ -1811,10 +1811,10 @@
         "title": "Secret zurücksetzen",
         "message": "Bist du sicher, dass du dieses Secret zurücksetzen möchtest?"
       },
-      "totpNotice": "",
+      "totpNotice": "Verschlüsselt gespeichert. Das Zusammenhalten des TOTP-Geheimnisses und des Passworts entfernt die Faktortrennung innerhalb von Homarr.",
       "remove": {
-        "title": "",
-        "message": ""
+        "title": "Geheimnis entfernen",
+        "message": "Sind Sie sicher, dass Sie dieses gespeicherte Geheimnis entfernen möchten?"
       },
       "noSecretsRequired": {
         "segmentTitle": "Keine Secrets",
@@ -1898,8 +1898,8 @@
           "newLabel": "Neues Indexer-Passwort"
         },
         "totpSecret": {
-          "label": "",
-          "newLabel": ""
+          "label": "TOTP Geheimnis (optional)",
+          "newLabel": "Neues TOTP Geheimnis"
         }
       }
     },
@@ -1961,17 +1961,17 @@
   "common": {
     "tablerIconPicker": {
       "auto": "Auto",
-      "chosen": "",
-      "search": "",
+      "chosen": "Symbol: {name}",
+      "search": "Symbole durchsuchen",
       "category": "Kategorien (Oder zusätzliche Informationen)",
-      "allCategories": "",
-      "count": "",
-      "none": ""
+      "allCategories": "Alle Kategorien",
+      "count": "{count, plural, one {# Spalte} other {# Spalten}}",
+      "none": "Keine Icons gefunden"
     },
     "success": "Erfolgreich",
     "beta": "Beta",
     "error": "Fehler",
-    "loadError": "",
+    "loadError": "Dieser Inhalt konnte nicht geladen werden. Wenn das Problem weiterhin besteht, laden Sie die Seite neu.",
     "action": {
       "add": "Hinzufügen",
       "apply": "Übernehmen",
@@ -1990,7 +1990,7 @@
       "discard": "Verwerfen",
       "close": "Schließen",
       "confirm": "Bestätigen",
-      "confirmAgain": "",
+      "confirmAgain": "Erneut klicken zum Bestätigen",
       "continue": "Fortfahren",
       "previous": "Zurück",
       "next": "Weiter",
@@ -2021,8 +2021,8 @@
     "here": "Hier",
     "serviceUrlTemplate": {
       "serverTitle": "Übliche Server-Adresse",
-      "description": "",
-      "example": "",
+      "description": "Verwenden Sie Ihre übliche Adresse und URL-Muster, um die unten aufgeführten Dienste vorzufüllen. Individuelle URL-Änderungen werden beibehalten.",
+      "example": "Beispiel: {url}",
       "urlModeLabel": "Service-Adressenmuster",
       "hostPort": "Gleicher Host, andere Ports",
       "subdomain": "Eine Subdomain pro Dienst",
@@ -2107,7 +2107,7 @@
     "markdown": {
       "alert": {
         "note": "Notiz",
-        "tip": "",
+        "tip": "Tipp",
         "important": "Wichtig",
         "warning": "Warnung",
         "caution": "Vorsicht"
@@ -2206,19 +2206,19 @@
     },
     "customTheme": {
       "label": "Thema",
-      "nothingFound": "",
+      "nothingFound": "Kein Themes gefunden",
       "custom": "Eigene",
-      "customize": "",
+      "customize": "Theme bearbeiten",
       "editor": {
-        "title": "",
-        "basedOn": "",
-        "preview": "",
-        "previewColorScheme": "",
+        "title": "Theme anpassen",
+        "basedOn": "Starte Voreinstellung: {preset}",
+        "preview": "Live Vorschau",
+        "previewColorScheme": "Vorschau des Farbschemas",
         "layout": "Darstellung",
-        "typography": "",
+        "typography": "Typografie",
         "colors": "Farben",
-        "json": "",
-        "defaultRadius": "",
+        "json": "Theme JSON",
+        "defaultRadius": "Standard Rundung",
         "radiusHint": "Ein Größen-Token wie md oder ein Wert wie 8px.",
         "scale": "UI-Skalierung",
         "spacing": "Abstand",
@@ -2691,25 +2691,25 @@
           "label": "Docker-Container",
           "description": "Den in den App-Einstellungen verlinkten Container überschreiben. Leer lassen, um den gespeicherten Link der App zu verwenden. Hover oder fokussieren, um Steuerelemente zu enthüllen; auf Touchscreens tippen Sie einmal, um sie zu enthüllen. Docker Steuerelemente sind Administratoren vorbehalten.",
           "placeholder": "Wählen Sie einen Container",
-          "disabled": "",
-          "unavailable": ""
+          "disabled": "Aktivieren Sie ENABLE_DOCKER, um einen Container auszuwählen.",
+          "unavailable": "Die Docker-Container konnten nicht geladen werden."
         }
       },
       "docker": {
         "action": {
-          "start": "",
-          "stop": ""
+          "start": "{name} starten",
+          "stop": "{name} beenden"
         },
         "notification": {
-          "startFailed": "",
-          "stopFailed": ""
+          "startFailed": "{name} konnte nicht gestartet werden",
+          "stopFailed": "{name} konnte nicht beendet werden"
         },
         "switch": {
-          "start": "",
-          "stop": ""
+          "start": "Der Container wird gestartet…",
+          "stop": "Beende den Container…"
         },
-        "stopped": "",
-        "notFound": ""
+        "stopped": "Der Container wurde beendet",
+        "notFound": "Der verknüpfte Container konnte nicht gefunden werden."
       },
       "error": {
         "notFound": {
@@ -2789,8 +2789,8 @@
           "label": "Hostnamen ausblenden"
         },
         "showFullUrls": {
-          "label": "",
-          "description": ""
+          "label": "Vollständige URLs anzeigen",
+          "description": "Zeige und kopiere die komplette Lesezeichen-Adresse, auch wenn Hostnamen ausgeblendet sind. Sehr dichte Zeilen zeigen die Adresse statt des Titels an."
         },
         "withBorder": {
           "label": "Rahmen anzeigen"
@@ -2816,7 +2816,7 @@
       "empty": "URL oder App in den Widget-Einstellungen hinzufügen",
       "copyUrl": "URL in Zwischenablage kopieren",
       "copied": "Kopiert",
-      "copyFailed": "",
+      "copyFailed": "Konnte nicht kopieren. Versuchen Sie HTTPS oder verwenden Sie die Aktion \"Linkadresse kopieren\".",
       "groups": {
         "label": "Kategorien",
         "placeholder": "Neue Kategorie",
@@ -3081,7 +3081,7 @@
           "unknown": "Kein Lesen"
         }
       },
-      "dominantPollutant": "",
+      "dominantPollutant": "Vorherrschende Verunreinigung",
       "aqiLabel": "AQI",
       "strongestPollen": "Höchste Pollen",
       "unit": {
@@ -3093,16 +3093,16 @@
         "pm10": "PM10",
         "ozone": "Ozon",
         "nitrogenDioxide": "Stickstoffdioxid",
-        "sulphurDioxide": "",
+        "sulphurDioxide": "Schwefeldioxid",
         "carbonMonoxide": "Kohlenmonoxid"
       },
       "pollen": {
-        "alder": "",
+        "alder": "Erle",
         "birch": "Birke",
         "grass": "Gras",
         "mugwort": "Muscheln",
         "olive": "Olivenöl",
-        "ragweed": ""
+        "ragweed": "Traubenkraut"
       },
       "compact": {
         "sixHourTrend": "AQI Trend für die nächsten sechs Stunden"
@@ -3113,14 +3113,14 @@
         "pollutants": "Schadstoffkonzentrationen",
         "pollen": "Pollenkonzentrationen",
         "sevenDayForecast": "Maximale 7-Tage Vorhersage",
-        "aqiValue": "",
+        "aqiValue": "AQI {value}",
         "uvValue": "UV- {value}",
         "uvShort": "UV- {value}",
         "noForecast": "Keine Prognosedaten verfügbar"
       }
     },
     "countdown": {
-      "name": "",
+      "name": "Countdown",
       "description": "Trackt anstehende Events und wiederkehrende Jubiläen.",
       "option": {
         "events": {
@@ -3166,7 +3166,7 @@
       "invalid": {
         "title": "Einige Ereignisse können nicht angezeigt werden",
         "description": "{count, plural, one {Ein Ereignis hat ein ungültiges Datum oder nicht unterstützte Zeitzone.} other {# Ereignisse haben ein ungültiges Datum oder eine nicht unterstützte Zeitzone.}}",
-        "value": ""
+        "value": "Nicht verfügbar"
       },
       "alert": {
         "notifications": "Browser-Benachrichtigungen",
@@ -3175,14 +3175,14 @@
       }
     },
     "timer": {
-      "name": "",
+      "name": "Timer / Pomodoro",
       "description": "Führt einen einfachen Timer oder eine konfigurierbare Pomodoro-Sequenz aus.",
       "option": {
         "mode": {
           "label": "Modus",
           "options": {
-            "timer": "",
-            "pomodoro": ""
+            "timer": "Timer",
+            "pomodoro": "Pomodoro"
           }
         },
         "timerMinutes": {
@@ -3208,18 +3208,18 @@
         }
       },
       "phase": {
-        "timer": "",
+        "timer": "Timer",
         "focus": "Fokus",
         "shortBreak": "Kurze Pause",
         "longBreak": "Lange Pause"
       },
       "action": {
         "start": "Starten",
-        "pause": "",
-        "reset": ""
+        "pause": "Pausieren",
+        "reset": "Zurücksetzen"
       },
       "attention": {
-        "timerComplete": "",
+        "timerComplete": "Timer abgelaufen",
         "phaseReady": "{phase} bereit"
       },
       "progress": "Timer-Fortschritt: {progress}%",
@@ -3227,11 +3227,11 @@
         "completedFocus": "{count, plural, =0 {Keine Fokussitzungen abgeschlossen} one {# Fokussitzung abgeschlossen} other {# Fokussitzungen abgeschlossen}}"
       },
       "alert": {
-        "title": "",
+        "title": "Timer abgelaufen",
         "completed": "{phase} abgeschlossen."
       },
       "advanced": {
-        "sequence": "",
+        "sequence": "Pomodoro Sequenz",
         "focusSession": "{session} fokussieren",
         "settings": "Permanente Einstellungen",
         "settingsHint": "Verwenden Sie das Kontextmenü des Widgets, um diese Board-Einstellungen zu bearbeiten.",
@@ -3436,7 +3436,7 @@
     "smartHome-entityState": {
       "name": "Zustand der Entität",
       "description": "Zeigt den Status einer Entität an und schaltet ihn optional ein",
-      "selectEntity": "",
+      "selectEntity": "Wählen Sie eine Entität in den Widget-Einstellungen",
       "option": {
         "entityId": {
           "label": "Eintrag-ID"
@@ -3454,7 +3454,7 @@
       "state": {
         "on": "An",
         "off": "Aus",
-        "unavailable": "",
+        "unavailable": "Nicht verfügbar",
         "unknown": "Unbekannt"
       },
       "advanced": {
@@ -3472,8 +3472,8 @@
       }
     },
     "smartHome-controls": {
-      "name": "",
-      "description": "",
+      "name": "Smart Home Steuerelemente",
+      "description": "Smart Home Räume und Entitäten überwachen und steuern",
       "option": {
         "layoutMode": {
           "label": "Darstellung",
@@ -3486,39 +3486,39 @@
           "label": "Benutzerdefiniertes Layout"
         },
         "presentation": {
-          "label": "",
+          "label": "Stil",
           "option": {
-            "entities": "",
-            "controlPanel": ""
+            "entities": "Technische Liste",
+            "controlPanel": "Kontrollzentrum"
           }
         },
         "title": {
           "label": "Titel",
-          "description": ""
+          "description": "Leer lassen, um den Raumnamen zu verwenden"
         },
         "blocks": {
-          "label": "",
-          "remove": ""
+          "label": "Blöcke",
+          "remove": "Block löschen"
         },
         "roomDomains": {
-          "label": "",
-          "description": ""
+          "label": "Entitätsarten in Raumblöcken",
+          "description": "Leer lassen um jeden Typ einzubinden"
         },
         "excludedEntityIds": {
-          "label": "",
-          "description": "",
-          "placeholder": ""
+          "label": "Versteckte Entitäten",
+          "description": "Niemals innerhalb von Raum- oder Geräteblöcken angezeigt",
+          "placeholder": "Entitäten suchen"
         },
         "groupByDevice": {
-          "label": "",
-          "description": ""
+          "label": "Nach Gerät gruppieren",
+          "description": "Zeige eine Karte oder Zeile pro Gerät mit den Messungen"
         },
         "readingOrder": {
-          "label": "",
-          "description": "",
+          "label": "Gerätesortierung",
+          "description": "Welche Werte eine Gerät-Kachel zuerst anzeigt und beibehält wenn der Speicherplatz ausläuft",
           "option": {
-            "automatic": "",
-            "manual": ""
+            "automatic": "Automatisch (Steuerelemente und Schlüsselwerte zuerst)",
+            "manual": "Manuell (Reihenfolge der ausgewählten Entitäten)"
           }
         },
         "showDeviceKeyValue": {
