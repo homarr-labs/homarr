@@ -311,6 +311,8 @@ const integrationCreators = {
     new (await import("../media-organizer/bindery/bindery-integration")).BinderyIntegration(input),
   dashDot: async (input: IntegrationInput) =>
     new (await import("../dashdot/dashdot-integration")).DashDotIntegration(input),
+  recasaos: async (input: IntegrationInput) =>
+    new (await import("../recasaos/recasaos-integration")).ReCasaOSIntegration(input),
   tdarr: async (input: IntegrationInput) =>
     new (await import("../media-transcoding/tdarr-integration")).TdarrIntegration(input),
   proxmox: async (input: IntegrationInput) =>
