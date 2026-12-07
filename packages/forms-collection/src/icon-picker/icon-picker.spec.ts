@@ -169,6 +169,12 @@ describe("IconPicker", () => {
     return input;
   };
 
+  const getInputPreview = () => {
+    const image = container.querySelector<HTMLImageElement>('[data-position="left"] img');
+    if (!image) throw new Error("Image was not rendered in the input preview");
+    return image;
+  };
+
   test("clears an existing value without restoring it", async () => {
     const onChange = vi.fn();
     const input = await renderPicker(onChange, { value: directImageUrl });
@@ -253,6 +259,47 @@ describe("IconPicker", () => {
     expect(onChange).toHaveBeenCalledWith("/api/user-medias/local-icon");
   });
 
+  test("finishes previewing a library image after selection closes the dropdown", async () => {
+    queryResult = { data: { icons: iconGroups, countIcons: 3 }, isLoading: false, isFetching: false, isError: false };
+    const onChange = vi.fn();
+    const input = await renderPicker(onChange);
+    await focusInput(input);
+
+    const option = document.body.querySelector<HTMLElement>(`[data-combobox-option][value="${directImageUrl}"]`);
+    if (!option) throw new Error("Library image option was not rendered");
+    await act(async () => option.click());
+
+    expect(onChange).toHaveBeenCalledWith(directImageUrl);
+    expect(input.value).toBe(directImageUrl);
+    expect(input.getAttribute("aria-expanded")).toBe("false");
+
+    const preview = getInputPreview();
+    expect(preview.getAttribute("src")).toBe(directImageUrl);
+    expect(preview.style.visibility).toBe("hidden");
+    await act(async () => preview.dispatchEvent(new Event("load")));
+    expect(preview.style.visibility).toBe("");
+    expect(container.querySelector('[data-position="left"] .mantine-Loader-root')).toBeNull();
+  });
+
+  test.each([0, 96])("settles a saved image that is already complete at mount (width %i)", async (naturalWidth) => {
+    const complete = vi.spyOn(HTMLImageElement.prototype, "complete", "get").mockReturnValue(true);
+    const width = vi.spyOn(HTMLImageElement.prototype, "naturalWidth", "get").mockReturnValue(naturalWidth);
+    try {
+      const input = await renderPicker(vi.fn(), { value: directImageUrl });
+
+      expect(input.getAttribute("aria-expanded")).toBe("false");
+      expect(container.querySelector('[data-position="left"] .mantine-Loader-root')).toBeNull();
+      if (naturalWidth > 0) {
+        expect(getInputPreview().style.visibility).toBe("");
+      } else {
+        expect(container.querySelector('[data-position="left"] .tabler-icon-photo-off')).not.toBeNull();
+      }
+    } finally {
+      complete.mockRestore();
+      width.mockRestore();
+    }
+  });
+
   test("keeps a direct URL visible and reports a successful preview", async () => {
     const onChange = vi.fn();
     const input = await renderPicker(onChange);
@@ -264,8 +311,8 @@ describe("IconPicker", () => {
     expect(findIconsQuery.mock.calls.at(-1)?.[1]).toMatchObject({ enabled: false });
     expect(document.body.textContent).toContain("iconPicker.urlLoading");
 
-    const preview = document.body.querySelector('[data-testid="direct-url-preview"]');
-    if (!preview) throw new Error("Direct URL preview was not rendered");
+    expect(document.body.querySelector('[data-testid="direct-url-preview"]')).not.toBeNull();
+    const preview = getInputPreview();
     await act(async () => preview.dispatchEvent(new Event("load")));
     expect(document.body.textContent).toContain("iconPicker.urlReady");
   });
@@ -274,12 +321,32 @@ describe("IconPicker", () => {
     const input = await renderPicker(vi.fn());
     await act(async () => setInputValue(input, "https://invalid.example/image.png"));
 
-    const preview = document.body.querySelector('[data-testid="direct-url-preview"]');
-    if (!preview) throw new Error("Direct URL preview was not rendered");
+    const preview = getInputPreview();
     await act(async () => preview.dispatchEvent(new Event("error")));
 
     expect(input.value).toBe("https://invalid.example/image.png");
     expect(document.body.textContent).toContain("iconPicker.urlError");
+    expect(container.querySelector('[data-position="left"] .tabler-icon-photo-off')).not.toBeNull();
+  });
+
+  test("ignores late load and error events from a replaced preview", async () => {
+    const input = await renderPicker(vi.fn());
+    await act(async () => setInputValue(input, directImageUrl));
+    const previousPreview = getInputPreview();
+
+    const nextUrl = "https://cdn.example.com/shopify.png";
+    await act(async () => setInputValue(input, nextUrl));
+    const currentPreview = getInputPreview();
+    expect(currentPreview.getAttribute("src")).toBe(nextUrl);
+    expect(previousPreview.isConnected).toBe(false);
+
+    await act(async () => previousPreview.dispatchEvent(new Event("load")));
+    expect(document.body.textContent).toContain("iconPicker.urlLoading");
+
+    await act(async () => currentPreview.dispatchEvent(new Event("load")));
+    await act(async () => previousPreview.dispatchEvent(new Event("error")));
+    expect(currentPreview.style.visibility).toBe("");
+    expect(document.body.textContent).toContain("iconPicker.urlReady");
   });
 
   test("restores the committed value when an unfinished search is cancelled", async () => {
