@@ -252,6 +252,12 @@ const readContainerHealth = (container: ContainerInfo & { Health?: { Status?: un
   // Docker Engine before API v1.52 reports health as a suffix, when available.
   const legacyStatus = /\((?:health: )?(starting|healthy|unhealthy)\)$/.exec(container.Status)?.[1];
   if (legacyStatus === "starting" || legacyStatus === "healthy" || legacyStatus === "unhealthy") return legacyStatus;
+
+  // Docker formats running containers without a health check as "Up <duration>".
+  const plainUptime =
+    /^Up (?:\d+ (?:seconds?|minutes|hours|days|weeks|months|years)|Less than a second|About a minute|About an hour)$/;
+  if (container.Health === undefined && plainUptime.test(container.Status)) return "none";
+
   return null;
 };
 

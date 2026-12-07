@@ -160,6 +160,43 @@ describe("getContainersWithStatsAsync", () => {
     clearCpuUsageCountersCacheForTesting();
   });
 
+  test.each([
+    { status: "Up 2 hours", expected: "none" },
+    { status: "Up About a minute", expected: "none" },
+    { status: "Up Less than a second", expected: "none" },
+    { status: "Up 10 seconds (health: starting)", expected: "starting" },
+    { status: "Up 2 hours (unhealthy)", expected: "unhealthy" },
+    { status: "Up 2 hours (health: unknown)", expected: null },
+    { status: "Up unknown", expected: null },
+    { status: undefined, expected: null },
+    { status: "Up 2 hours", health: { Status: "unknown" }, expected: null },
+    { status: "Up 2 hours", health: { Status: "healthy" }, expected: "healthy" },
+    { status: "Exited (0) 2 hours ago", health: { Status: "healthy" }, state: "exited", expected: null },
+  ])("reports $expected for Docker status $status and health $health", async ({ status, health, state, expected }) => {
+    const dockerInstance = createDockerInstance("local", async () => [
+      {
+        Id: "container-1",
+        Image: "sonarr:latest",
+        Labels: {},
+        Names: ["/sonarr"],
+        State: state ?? "running",
+        Status: status,
+        Health: health,
+        Ports: [],
+      },
+    ]);
+    dockerInstance.instance.getContainer = (() => ({ stats: async () => createStats() })) as never;
+    vi.spyOn(DockerSingleton, "getInstances").mockReturnValue([dockerInstance] as never);
+    vi.spyOn(DockerSingleton, "findInstance").mockReturnValue(dockerInstance as never);
+
+    try {
+      const result = await getContainersWithStatsAsync(50);
+      expect(result.containers).toEqual([expect.objectContaining({ id: "container-1", health: expected })]);
+    } finally {
+      vi.restoreAllMocks();
+    }
+  });
+
   test("computes current CPU usage from successive one-shot polls", async () => {
     let totalUsage = 1_000_000;
     let systemUsage = 10_000_000;
