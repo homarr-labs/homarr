@@ -88,6 +88,7 @@ const textResponse = (body: string, status = 200) =>
 const createIntegration = (decryptedSecrets: IntegrationSecret[] = []) =>
   new LlamacppIntegration({
     id: "test-llamacpp",
+    kind: "llamacpp",
     name: "Test llama.cpp",
     url: TEST_URL,
     externalUrl: null,

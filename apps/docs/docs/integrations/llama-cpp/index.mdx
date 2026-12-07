@@ -49,10 +49,14 @@ Context (KV cache) usage and the in-flight request data are read from the `/slot
 
 ### Secrets
 
-llama-server does not require authentication by default. The integration only needs the URL of your server.
+If you start `llama-server` with `--api-key` or `--api-key-file`, enter one of the configured keys in Homarr's **API Key** field. Homarr checks the key against `/v1/models` because `/health` is public. Leave the field blank if your server runs without authentication.
 
 <IntegrationSecrets
   secrets={[
+    {
+      credentials: ["apiKey"],
+      steps: [],
+    },
     {
       credentials: [],
       steps: [],

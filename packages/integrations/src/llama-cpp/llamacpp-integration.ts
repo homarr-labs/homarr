@@ -1,3 +1,5 @@
+import { validateHeaderValue } from "node:http";
+
 import { ParseError, ResponseError } from "@homarr/common/server";
 import { fetchWithTrustedCertificatesAsync } from "@homarr/core/infrastructure/http";
 
@@ -23,7 +25,10 @@ const LLMACPP_REQUEST_TIMEOUT_MS = 10_000;
 
 export class LlamacppIntegration extends Integration {
   protected async testingAsync(input: IntegrationTestingInput): Promise<TestingResult> {
-    const response = await input.fetchAsync(this.url("/health"), {
+    // llama-server leaves /health public even when /v1/models requires an API key.
+    const hasApiKey = this.hasSecretValue("apiKey");
+    const response = await input.fetchAsync(this.url(hasApiKey ? "/v1/models" : "/health"), {
+      headers: await this.getRequestHeadersAsync(),
       signal: AbortSignal.timeout(LLMACPP_REQUEST_TIMEOUT_MS),
     });
 
@@ -31,10 +36,12 @@ export class LlamacppIntegration extends Integration {
       return TestConnectionError.StatusResult(response);
     }
 
-    // Validate the health payload shape, not just that it is parseable JSON: an
-    // unrelated JSON body must not pass connection testing.
     try {
-      await parseLlamacppHealthAsync(response);
+      if (hasApiKey) {
+        await parseLlamacppModelsAsync(response);
+      } else {
+        await parseLlamacppHealthAsync(response);
+      }
     } catch (error) {
       if (error instanceof ParseError) {
         return TestConnectionError.ParseResult(error);
@@ -46,9 +53,10 @@ export class LlamacppIntegration extends Integration {
   }
 
   public async getStatsAsync(): Promise<LlamacppStats> {
+    const options = { headers: await this.getRequestHeadersAsync(), timeout: LLMACPP_REQUEST_TIMEOUT_MS };
     const [healthResponse, modelsResponse] = await Promise.all([
-      fetchWithTrustedCertificatesAsync(this.url("/health"), { timeout: LLMACPP_REQUEST_TIMEOUT_MS }),
-      fetchWithTrustedCertificatesAsync(this.url("/v1/models"), { timeout: LLMACPP_REQUEST_TIMEOUT_MS }),
+      fetchWithTrustedCertificatesAsync(this.url("/health"), options),
+      fetchWithTrustedCertificatesAsync(this.url("/v1/models"), options),
     ]);
 
     if (!healthResponse.ok) {
@@ -65,13 +73,9 @@ export class LlamacppIntegration extends Integration {
     const firstModelId = models.data[0]?.id;
 
     const [metricsResponse, slotsResponse] = await Promise.all([
-      fetchWithTrustedCertificatesAsync(this.url("/metrics", { model: firstModelId }), {
-        timeout: LLMACPP_REQUEST_TIMEOUT_MS,
-      }),
+      fetchWithTrustedCertificatesAsync(this.url("/metrics", { model: firstModelId }), options),
       // /slots is not present on every build; a missing endpoint degrades to no context usage.
-      fetchWithTrustedCertificatesAsync(this.url("/slots", { model: firstModelId }), {
-        timeout: LLMACPP_REQUEST_TIMEOUT_MS,
-      }).catch(() => null),
+      fetchWithTrustedCertificatesAsync(this.url("/slots", { model: firstModelId }), options).catch(() => null),
     ]);
 
     // /metrics only exists when llama-server was started with --metrics; a non-OK
@@ -90,5 +94,14 @@ export class LlamacppIntegration extends Integration {
     const perRequest = mapLlamacppPerRequest(slots);
 
     return mapLlamacppStats(health, firstModel, metrics, contextUsage, slotsSummary, perRequest);
+  }
+
+  private async getRequestHeadersAsync() {
+    const { headers } = await this.getHttpAuthenticationAsync();
+    if (headers.Authorization !== undefined) {
+      // Undici's error for an invalid header can include the header value.
+      validateHeaderValue("Authorization", headers.Authorization);
+    }
+    return headers;
   }
 }
