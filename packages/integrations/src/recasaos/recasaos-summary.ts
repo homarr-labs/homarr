@@ -39,6 +39,7 @@ export const recasaosSummarySchema = z.object({
   volumes: list(
     z.object({
       name: z.string(),
+      mount_point: z.string().nullish(),
       disk: z.string().nullish(),
       size: z.number(),
       used: z.number(),
@@ -58,6 +59,16 @@ export const toSystemHealthMonitoring = (summary: ReCasaOSSummary): SystemHealth
     throw new Error("ReCasaOS could not read CPU and memory usage");
   }
 
+  // The widgets join SMART to a file system by name, so a name two volumes share gets each one's mount point
+  const names = summary.volumes.map((volume) => volume.name);
+  const volumes = summary.volumes.map((volume, index) => ({
+    ...volume,
+    deviceName:
+      names.indexOf(volume.name) === names.lastIndexOf(volume.name)
+        ? volume.name
+        : `${volume.name} (${volume.mount_point ?? index + 1})`,
+  }));
+
   return {
     version: summary.version ?? "",
     cpuModelName: cpu.model ?? "",
@@ -72,18 +83,25 @@ export const toSystemHealthMonitoring = (summary: ReCasaOSSummary): SystemHealth
     // ReCasaOS reports whether an update exists, not a package count
     availablePkgUpdates: summary.update?.available ? 1 : 0,
     cpuTemp: cpu.temperature ?? undefined,
-    fileSystem: summary.volumes.map((volume) => ({
-      deviceName: volume.name,
+    fileSystem: volumes.map((volume) => ({
+      deviceName: volume.deviceName,
       used: String(volume.used),
       available: String(volume.available),
       size: volume.size,
       percentage: volume.size > 0 ? (volume.used / volume.size) * 100 : 0,
     })),
-    // The widgets join SMART to a file system by name, so each entry carries its volume's name
-    smart: summary.volumes.flatMap((volume) => {
+    // Each SMART entry carries the device name of its volume's file system entry
+    smart: volumes.flatMap((volume) => {
       const disk = summary.disks.find((candidate) => candidate.name === volume.disk);
       return disk
-        ? [{ deviceName: volume.name, temperature: disk.temperature, overallStatus: disk.smart, healthy: disk.healthy }]
+        ? [
+            {
+              deviceName: volume.deviceName,
+              temperature: disk.temperature,
+              overallStatus: disk.smart,
+              healthy: disk.healthy,
+            },
+          ]
         : [];
     }),
     gpu: summary.gpu.map((gpu) => ({

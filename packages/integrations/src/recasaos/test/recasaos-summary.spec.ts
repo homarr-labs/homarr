@@ -89,6 +89,28 @@ describe("ReCasaOS summary", () => {
     expect(map({ volumes: [withoutDisk] }).smart).toEqual([]);
   });
 
+  test("two volumes with the same name keep their own SMART status", () => {
+    const volume = { name: "Backup", size: 100, used: 10, available: 90 };
+    const volumes = [
+      { ...volume, mount_point: "/media/first", disk: "vda" },
+      { ...volume, mount_point: "/media/second", disk: "vdb" },
+    ];
+    const disks = [
+      { name: "vda", temperature: 30, smart: "passed", healthy: true },
+      { name: "vdb", temperature: 61, smart: "failed", healthy: false },
+    ];
+    const result = map({ volumes, disks });
+
+    expect(result.fileSystem.map((fileSystem) => fileSystem.deviceName)).toEqual([
+      "Backup (/media/first)",
+      "Backup (/media/second)",
+    ]);
+    expect(result.smart).toEqual([
+      { deviceName: "Backup (/media/first)", temperature: 30, overallStatus: "passed", healthy: true },
+      { deviceName: "Backup (/media/second)", temperature: 61, overallStatus: "failed", healthy: false },
+    ]);
+  });
+
   test("keeps a partial summary", () => {
     const result = toSystemHealthMonitoring(recasaosSummarySchema.parse(partialSummary));
 
