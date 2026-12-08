@@ -28,13 +28,15 @@ vi.mock("@homarr/core/infrastructure/http", () => ({
   fetchWithTrustedCertificatesAsync: vi.fn(),
 }));
 
+const session = vi.hoisted(() => ({ value: null as unknown }));
+
 vi.mock("../src/base/session-store", () => ({
   createSessionStore: () => ({
     async getAsync() {
-      return { version: "4.0.0" };
+      return session.value;
     },
-    async setAsync() {
-      return;
+    async setAsync(value: unknown) {
+      session.value = value;
     },
     async clearAsync() {
       return;
@@ -54,6 +56,10 @@ const baseStats = {
 };
 
 const mockFetch = vi.mocked(fetchWithTrustedCertificatesAsync);
+
+beforeEach(() => {
+  session.value = { version: "4.0.0" };
+});
 
 // Cast lives here so call sites don't need `as never`.
 function makeResponse(body: unknown) {
@@ -168,6 +174,84 @@ const integrationInput = {
 };
 
 // ─── tests ───────────────────────────────────────────────────────────────────
+
+// Trimmed /api/5/all response from Glances 5.0.0.
+const statsV5 = {
+  cpu: { total: 10, _levels: {} },
+  percpu: { data: [{ cpu_number: 0, total: 12 }], _key: "cpu_number", _levels: {} },
+  mem: { total: 8_000_000_000, used: 4_000_000_000, free: 4_000_000_000, _levels: {} },
+  network: {
+    data: [
+      { interface_name: "eth0", bytes_recv: 2000.5, bytes_sent: 1000.5 },
+      // Rates are null until Glances has two samples of an interface.
+      { interface_name: "veth1", bytes_recv: null, bytes_sent: null },
+    ],
+    _key: "interface_name",
+    _levels: {},
+  },
+  fs: { data: [{ device_name: "/dev/sda1", used: 10_000, free: 90_000, size: 100_000, percent: 10 }], _levels: {} },
+  uptime: { seconds: 93_784, _levels: {} },
+  quicklook: { cpu_name: "Test CPU", _levels: {} },
+  gpu: { data: [{ gpu_id: "nvidia0", name: "GPU", mem: 20, proc: 30, temperature: 40, fan_speed: null }] },
+};
+
+function mockGlancesV5Fetch() {
+  const bodies: Record<string, unknown> = {
+    "/api/5/version": { version: "5.0.0", _levels: {} },
+    "/api/5/all": statsV5,
+    "/api/5/sensors": { data: [{ label: "Package id 0", value: 55, type: "temperature_core" }], _key: "label" },
+    "/api/5/smart": {
+      data: smartStats.map(({ DeviceName, key: _, ...attributes }) => ({
+        name: DeviceName,
+        attributes: Object.values(attributes),
+      })),
+      _key: "name",
+    },
+  };
+  mockFetch.mockImplementation(((url: string | URL) => {
+    const body = bodies[new URL(url).pathname];
+    return Promise.resolve(body === undefined ? ({ ok: false, status: 404 } as never) : makeResponse(body));
+  }) as typeof fetchWithTrustedCertificatesAsync);
+}
+
+describe("GlancesIntegration Glances 5", () => {
+  beforeEach(() => {
+    vi.clearAllMocks();
+  });
+
+  test("reads the /api/5 payloads", async () => {
+    session.value = null;
+    mockGlancesV5Fetch();
+
+    const result = await new GlancesIntegration(integrationInput).getSystemInfoAsync();
+
+    expect(result).toMatchObject({
+      version: "5.0.0",
+      cpuUtilization: 10,
+      cpuCores: [{ id: 0, utilization: 12 }],
+      network: { down: 2000.5, up: 1000.5 },
+      fileSystem: [{ deviceName: "/dev/sda1", used: "10000", available: "90000", size: 100_000, percentage: 10 }],
+      uptime: 93_784,
+      cpuModelName: "Test CPU",
+      cpuTemp: 55,
+      gpu: [{ gpuId: "nvidia0", processorUtilization: 30, memoryUtilization: 20 }],
+    });
+    expect(result.smart.map((disk) => [disk.deviceName, disk.temperature, disk.healthy])).toEqual([
+      ["/dev/nvme0", 30, true],
+      ["/dev/sda", expect.any(Number), true],
+    ]);
+  });
+
+  test("detects the new API after Glances 4 was upgraded with a stored session", async () => {
+    session.value = { version: "4.5.0" };
+    mockGlancesV5Fetch();
+
+    const result = await new GlancesIntegration(integrationInput).getSystemInfoAsync();
+
+    expect(result.version).toBe("5.0.0");
+    expect(session.value).toEqual({ version: "5.0.0", apiVersion: 5 });
+  });
+});
 
 describe("GlancesIntegration schema", () => {
   beforeEach(() => {
