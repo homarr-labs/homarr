@@ -9,7 +9,7 @@ import type { TablerIcon } from "@homarr/ui";
 
 export interface SpeedStatCardProps {
   icon: TablerIcon;
-  color: "blue" | "teal" | "orange" | "green" | "red";
+  color: "blue" | "teal" | "orange" | "green" | "red" | "yellow" | "grape" | "gray";
   value: string;
   label: string;
   compact?: boolean;

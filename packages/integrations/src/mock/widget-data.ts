@@ -6,7 +6,10 @@ import type { ImmichAlbum, ImmichServerStats } from "../immich/immich-integratio
 import type { NavidromeDashboardData } from "../navidrome/navidrome-types";
 import type { PaperlessNgxStats } from "../paperless-ngx/paperless-ngx-types";
 import type { PatchMonStats } from "../patchmon/patchmon-types";
-import type { SpeedtestTrackerDashboardData } from "../speedtest-tracker/speedtest-tracker-types";
+import type {
+  SpeedtestTrackerDashboardData,
+  SpeedtestTrackerResult,
+} from "../speedtest-tracker/speedtest-tracker-types";
 import type {
   ThingportActivity,
   ThingportActivityDay,
@@ -35,14 +38,54 @@ import { mockMediaReleases } from "./data/media-releases";
 const demoNow = Date.now();
 const demoTimestamp = new Date(demoNow).toISOString();
 const demoHoursAgo = (hours: number) => new Date(demoNow - hours * 3_600_000).toISOString();
-const demoSpeedtests = [2310, 2280, 2330, 2290, 2340, 2300, 2320, 2270].map((download, index) => ({
-  id: 42 - index,
-  ping: 8.4 + index * 0.2,
-  download_bits: download * 1_000_000,
-  upload_bits: (1880 - index * 10) * 1_000_000,
-  healthy: true,
-  created_at: new Date(demoHoursAgo(index * 3)),
-}));
+// Two days of hourly tests with one failed test, so every layout and range of the widget has data to show
+const emptySpeedtestDetails: SpeedtestTrackerResult["details"] = {
+  jitter: undefined,
+  packetLoss: undefined,
+  isp: undefined,
+  serverName: undefined,
+  serverLocation: undefined,
+  resultUrl: undefined,
+  message: undefined,
+};
+
+const demoSpeedtests: SpeedtestTrackerResult[] = Array.from({ length: 48 }, (_, index) => {
+  const wave = Math.sin(index / 3);
+  const createdAt = new Date(demoHoursAgo(index));
+  if (index === 5) {
+    return {
+      id: 1048 - index,
+      ping: null,
+      download_bits: null,
+      upload_bits: null,
+      healthy: null,
+      status: "failed",
+      scheduled: true,
+      created_at: createdAt,
+      details: { ...emptySpeedtestDetails, message: "Unable to connect to the speedtest server." },
+    };
+  }
+
+  return {
+    id: 1048 - index,
+    ping: Number((8.6 + wave * 0.8 + (index % 5) * 0.1).toFixed(3)),
+    download_bits: Math.round((2290 + wave * 60 - (index % 7) * 8) * 1_000_000),
+    upload_bits: Math.round((1850 + wave * 40 - (index % 4) * 6) * 1_000_000),
+    healthy: true,
+    status: "completed",
+    scheduled: true,
+    created_at: createdAt,
+    details: {
+      ...emptySpeedtestDetails,
+      jitter: Number((0.4 + Math.abs(wave) * 0.3).toFixed(3)),
+      packetLoss: 0,
+      isp: "Homarr Fiber",
+      serverName: "Homarr Demo Server",
+      serverLocation: "Amsterdam, Netherlands",
+      resultUrl: "https://www.speedtest.net/result/c/00000000-0000-0000-0000-000000000000",
+    },
+  };
+});
 
 const anchorNote: AnchorNote = {
   id: "homarr-demo-note",
@@ -289,12 +332,12 @@ export const mockWidgetData = {
   } satisfies PatchMonStats,
   ...createWazuhMockData(demoTimestamp),
   speedtestTracker: {
-    latestResult: demoSpeedtests[0] ?? null,
+    latestResult: demoSpeedtests.find((result) => result.status === "completed") ?? null,
     stats: {
-      ping: { avg: 9.1, min: 8.4, max: 9.8 },
-      download: { avg: 2305, avg_bits: 2_305_000_000, min: 2270, max: 2340 },
-      upload: { avg: 1845, avg_bits: 1_845_000_000, min: 1810, max: 1880 },
-      total_results: demoSpeedtests.length,
+      ping: { avg: 9.1, min: 7.9, max: 10.2 },
+      download: { avg: 285_000_000, avg_bits: 2_280_000_000, min: 277_000_000, max: 294_000_000 },
+      upload: { avg: 229_000_000, avg_bits: 1_832_000_000, min: 223_000_000, max: 236_000_000 },
+      total_results: 1048,
     },
     recentResults: demoSpeedtests,
   } satisfies SpeedtestTrackerDashboardData,
