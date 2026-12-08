@@ -762,6 +762,12 @@ Please consider helping us cover these costs to enable the future development of
 
 You can also support us by helping with [translating the entire project](https://homarr.dev/docs/community/translations) to as many languages as possible or contributing directly to the code or documentation. Please read our [Contribution Guidelines](/CONTRIBUTING.md). All contributions, regardless of their size or scope, are welcome and highly appreciated! Thank you ❤️
 
+## Managed hosting
+
+Don't want to run it yourself? [CoreHost](https://corehost.io/p/homarr?utm_source=github&utm_medium=readme) runs Homarr for you as a managed app, with automatic updates and nightly backups, in Australia, the US and Poland.
+
+<a href="https://corehost.io/p/homarr?utm_source=github&utm_medium=readme"><picture><source media="(prefers-color-scheme: dark)" srcset="https://api.corehost.io/public/v1/apps/homarr/badge/price?theme=dark"><img alt="Homarr on CoreHost: from US$1.50/mo" src="https://api.corehost.io/public/v1/apps/homarr/badge/price?theme=light"></picture></a>
+
 ## Sponsors
 
 Thanks to your generous sponsors, we can continue to build Homarr. Check them out for high-quality and easy-to-use development tools.
