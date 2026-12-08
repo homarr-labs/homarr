@@ -1,8 +1,19 @@
 import { describe, expect, it } from "vitest";
 
-import type { SpeedtestTrackerDashboardData, SpeedtestTrackerStats } from "@homarr/integrations/types";
+import type { SpeedtestTrackerResult, SpeedtestTrackerStats } from "@homarr/integrations/types";
 
-import { combineSpeedtestDashboards, getAvailableSpeedtestDashboards, getCompactSections, mergeStats } from "./helpers";
+import { combineSpeedtestDashboards, getAvailableSpeedtestDashboards, mergeStats } from "./helpers";
+import { getSpeedtestLayout } from "./layout";
+
+const details: SpeedtestTrackerResult["details"] = {
+  jitter: undefined,
+  packetLoss: undefined,
+  isp: undefined,
+  serverName: undefined,
+  serverLocation: undefined,
+  resultUrl: undefined,
+  message: undefined,
+};
 
 const stats = (average: number, totalResults: number): SpeedtestTrackerStats => ({
   ping: { avg: average, min: average, max: average },
@@ -16,20 +27,47 @@ describe("speedtest dashboard aggregation", () => {
     expect(mergeStats(stats(10, 1), stats(20, 3))?.ping.avg).toBe(17.5);
   });
 
-  it("selects the newest latest result independent of integration order", () => {
-    const older = { id: 1, ping: 1, download_bits: 1, upload_bits: 1, healthy: true, created_at: new Date(1) };
+  it("selects the newest completed result independent of integration order", () => {
+    const older: SpeedtestTrackerResult = {
+      id: 1,
+      ping: 1,
+      download_bits: 1,
+      upload_bits: 1,
+      healthy: true,
+      status: "completed",
+      created_at: new Date(1),
+      details,
+    };
     const newer = { ...older, id: 2, created_at: new Date(2) };
-    const dashboards: SpeedtestTrackerDashboardData[] = [
-      { latestResult: newer, stats: null, recentResults: [] },
-      { latestResult: older, stats: null, recentResults: [] },
-    ];
-    expect(combineSpeedtestDashboards(dashboards).latestResult?.id).toBe(2);
+    const failed = { ...older, id: 3, status: "failed", download_bits: null, created_at: new Date(3) };
+    const combined = combineSpeedtestDashboards([
+      {
+        integrationId: "a",
+        integrationName: "A",
+        dashboard: { latestResult: newer, stats: null, recentResults: [failed, newer] },
+      },
+      {
+        integrationId: "b",
+        integrationName: "B",
+        dashboard: { latestResult: older, stats: null, recentResults: [older] },
+      },
+    ]);
+    expect(combined.latestResult?.id).toBe(2);
+    expect(combined.results.map(({ id }) => id)).toEqual([3, 2, 1]);
   });
 });
 
 describe("speedtest source ownership", () => {
   it("keeps integration identity when upstream result ids overlap", () => {
-    const result = { id: 1, ping: 1, download_bits: 1, upload_bits: 1, healthy: true, created_at: new Date(1) };
+    const result = {
+      id: 1,
+      ping: 1,
+      download_bits: 1,
+      upload_bits: 1,
+      healthy: true,
+      created_at: new Date(1),
+      details,
+    };
     const dashboard = { latestResult: result, stats: null, recentResults: [result] };
 
     expect(
@@ -44,15 +82,27 @@ describe("speedtest source ownership", () => {
   });
 });
 
-describe("getCompactSections", () => {
-  const available = { latest: true, chart: true, averages: true };
+const layoutFor = (width: number, height: number) =>
+  getSpeedtestLayout({
+    width,
+    height,
+    showLatestResult: true,
+    showStats: true,
+    showRecentResults: true,
+    showPingGraph: true,
+    hasLatestResult: true,
+    hasStats: true,
+    hasHistory: true,
+    hasSourceLine: false,
+  });
 
+describe("getSpeedtestLayout", () => {
   it("prioritizes the latest result in a short widget", () => {
-    expect(getCompactSections(180, available)).toEqual({ latest: true, chart: false, averages: false });
+    expect(layoutFor(400, 160)).toMatchObject({ kind: "board", showChart: false, showAverages: false });
   });
 
   it("reveals history before averages as height grows", () => {
-    expect(getCompactSections(300, available)).toEqual({ latest: true, chart: true, averages: false });
-    expect(getCompactSections(400, available)).toEqual({ latest: true, chart: true, averages: true });
+    expect(layoutFor(400, 250)).toMatchObject({ showChart: true, showAverages: false });
+    expect(layoutFor(400, 400)).toMatchObject({ showChart: true, showAverages: true, showPingChart: true });
   });
 });

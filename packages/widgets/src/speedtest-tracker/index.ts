@@ -7,7 +7,8 @@ import { optionsBuilder } from "../options";
 
 export const { definition, componentLoader } = createWidgetDefinition("speedtestTracker", {
   icon: IconSpeedboat,
-  refetchInterval: null,
+  refetchInterval: 60,
+  supportsAdvancedFocus: true,
   createOptions() {
     return optionsBuilder.from(
       (factory) => ({

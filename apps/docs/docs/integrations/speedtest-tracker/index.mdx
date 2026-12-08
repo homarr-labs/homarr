@@ -33,7 +33,11 @@ import { speedtestTrackerWidget } from "@site/docs/widgets/speedtest-tracker";
   secrets={[
     {
       credentials: ["apiKey"],
-      steps: [],
+      steps: [
+        "Open your Speedtest Tracker instance and go to Settings > API tokens.",
+        "Create a token with the Read results ability. Homarr does not need any other ability.",
+        "Paste the token into the API Key secret field in Homarr.",
+      ],
     },
   ]}
 />
