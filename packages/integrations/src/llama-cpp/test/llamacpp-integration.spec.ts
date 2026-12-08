@@ -10,8 +10,9 @@ vi.hoisted(() => {
 
 import { fetchWithTrustedCertificatesAsync } from "@homarr/core/infrastructure/http";
 
-import type { IntegrationSecret } from "../../base/types";
 import { IntegrationParseError } from "../../base/errors/parse/integration-parse-error";
+import type { IntegrationTestingInput } from "../../base/integration";
+import type { IntegrationSecret } from "../../base/types";
 import { LlamacppIntegration } from "../llamacpp-integration";
 import {
   avgTokensPerSecond,
@@ -85,8 +86,14 @@ const textResponse = (body: string, status = 200) =>
     headers: { "content-type": "text/plain" },
   }) as unknown as Awaited<ReturnType<typeof fetchWithTrustedCertificatesAsync>>;
 
+class TestLlamacppIntegration extends LlamacppIntegration {
+  public override testingAsync(input: Pick<IntegrationTestingInput, "fetchAsync">) {
+    return super.testingAsync(input);
+  }
+}
+
 const createIntegration = (decryptedSecrets: IntegrationSecret[] = []) =>
-  new LlamacppIntegration({
+  new TestLlamacppIntegration({
     id: "test-llamacpp",
     kind: "llamacpp",
     name: "Test llama.cpp",
@@ -94,6 +101,68 @@ const createIntegration = (decryptedSecrets: IntegrationSecret[] = []) =>
     externalUrl: null,
     decryptedSecrets,
   });
+
+const createFetchMock = () => vi.fn<IntegrationTestingInput["fetchAsync"]>();
+
+describe("LlamacppIntegration connection test", () => {
+  const apiKey = "fixture-token";
+  const secrets: IntegrationSecret[] = [{ kind: "apiKey", value: apiKey }];
+  const serverProps = { model_path: "fixture.gguf", default_generation_settings: { n_ctx: 4096 } };
+  const routerProps = { role: "router", model_path: "none", default_generation_settings: { n_ctx: 0 } };
+
+  test.each([serverProps, routerProps])("verifies an API key against protected server properties", async (props) => {
+    const fetchAsync = createFetchMock()
+      .mockResolvedValueOnce(jsonResponse(props))
+      .mockResolvedValueOnce(jsonResponse({}, 401));
+
+    await expect(createIntegration(secrets).testingAsync({ fetchAsync })).resolves.toEqual({ success: true });
+    expect(fetchAsync.mock.calls.map(([url]) => String(url))).toEqual([TEST_URL + "/props", TEST_URL + "/props"]);
+    expect(fetchAsync.mock.calls[0]?.[1]).toMatchObject({
+      headers: { Authorization: "Bearer " + apiKey },
+      redirect: "manual",
+    });
+    expect(fetchAsync.mock.calls[1]?.[1]?.headers).toBeUndefined();
+    expect(fetchAsync.mock.calls[1]?.[1]?.signal).toBe(fetchAsync.mock.calls[0]?.[1]?.signal);
+  });
+
+  test.each([401, 403])("reports authorization failure when the configured key receives a %i", async (status) => {
+    const fetchAsync = createFetchMock().mockResolvedValueOnce(jsonResponse({}, status));
+
+    await expect(createIntegration(secrets).testingAsync({ fetchAsync })).resolves.toMatchObject({
+      success: false,
+      error: { type: "authorization", data: { statusCode: status } },
+    });
+    expect(fetchAsync).toHaveBeenCalledTimes(1);
+  });
+
+  test.each([
+    ["a public properties endpoint", () => [jsonResponse(serverProps), jsonResponse(serverProps)]],
+    ["an unavailable properties endpoint", () => [jsonResponse({}, 404)]],
+    ["a redirect", () => [jsonResponse({}, 302)]],
+    ["a login page", () => [textResponse("<html>Sign in</html>")]],
+    ["an unrelated JSON response", () => [jsonResponse({ ok: true })]],
+    ["an inconclusive anonymous response", () => [jsonResponse(serverProps), jsonResponse({}, 503)]],
+  ])("cannot verify a key with %s", async (_, createResponses) => {
+    const fetchAsync = createFetchMock();
+    for (const response of createResponses()) {
+      fetchAsync.mockResolvedValueOnce(response);
+    }
+
+    await expect(createIntegration(secrets).testingAsync({ fetchAsync })).resolves.toMatchObject({
+      success: false,
+      error: { type: "credentialVerificationUnavailable" },
+    });
+  });
+
+  test("checks only public health for a saved connection without a key", async () => {
+    const fetchAsync = createFetchMock().mockResolvedValueOnce(jsonResponse({ status: "ok" }));
+
+    await expect(createIntegration().testingAsync({ fetchAsync })).resolves.toEqual({ success: true });
+    expect(fetchAsync).toHaveBeenCalledTimes(1);
+    expect(String(fetchAsync.mock.calls[0]?.[0])).toBe(TEST_URL + "/health");
+    expect(fetchAsync.mock.calls[0]?.[1]?.headers).toBeUndefined();
+  });
+});
 
 const mockAllEndpoints = () => {
   mockFetch.mockReset();

@@ -9579,6 +9579,7 @@
                             "request",
                             "statusCode",
                             "parse",
+                            "credentialVerificationUnavailable",
                             "unknown",
                             "openmediavault",
                             "frigate"

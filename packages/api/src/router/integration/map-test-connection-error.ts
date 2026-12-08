@@ -59,7 +59,7 @@ const mapCertificate = (certificate: X509Certificate, code: RequestErrorCode): M
 
 type MappedData<TType extends TestConnectionErrorType> = TType extends "openmediavault" | "frigate"
   ? TestConnectionErrorDataOfType<TType>
-  : TType extends "unknown" | "parse"
+  : TType extends "unknown" | "parse" | "credentialVerificationUnavailable"
     ? undefined
     : TType extends "certificate"
       ? {
@@ -92,8 +92,9 @@ type AnyMappedData = {
 
 const mapData = (error: AnyTestConnectionError): AnyMappedData => {
   if (error.type === "openmediavault" || error.type === "frigate") return error.data;
-  if (error.type === "unknown") return undefined;
-  if (error.type === "parse") return undefined;
+  if (error.type === "unknown" || error.type === "parse" || error.type === "credentialVerificationUnavailable") {
+    return undefined;
+  }
   if (error.type === "certificate") {
     return {
       type: error.data.requestError.type,

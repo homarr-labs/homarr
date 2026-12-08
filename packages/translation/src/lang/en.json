@@ -1620,6 +1620,10 @@
           "title": "Authorization error",
           "description": "The request was not authorized. Please verify that the credentials are correct and you have them configured with enough permissions."
         },
+        "credentialVerificationUnavailable": {
+          "title": "Could not verify the API key",
+          "description": "Check that the llama.cpp server URL exposes GET /props directly and requires the API key for that endpoint. If the server runs without authentication, leave the API Key field blank."
+        },
         "statusCode": {
           "title": "Response error",
           "description": "Received unexpected {statusCode} ({reason}) response from <url></url>. Please verify that the URL is pointing to the base URL of the integration.",

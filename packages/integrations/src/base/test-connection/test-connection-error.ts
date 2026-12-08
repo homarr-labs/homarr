@@ -91,6 +91,10 @@ export class TestConnectionError<TType extends TestConnectionErrorType> extends 
     return this.Authorization(statusCode).toResult();
   }
 
+  public static CredentialVerificationUnavailableResult() {
+    return new TestConnectionError("credentialVerificationUnavailable", undefined).toResult();
+  }
+
   private static Status(input: { status: number; url: string }) {
     if (input.status === 401 || input.status === 403) return this.Authorization(input.status);
 
@@ -188,6 +192,7 @@ interface TestConnectionErrorMap {
   openmediavault: { reason: OpenMediaVaultConnectionFailureReason };
   unknown: undefined;
   parse: undefined;
+  credentialVerificationUnavailable: undefined;
   authorization: {
     statusCode: number;
     reason: "unauthorized" | "forbidden";

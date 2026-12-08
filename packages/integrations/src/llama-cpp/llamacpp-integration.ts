@@ -10,6 +10,7 @@ import type { TestingResult } from "../base/test-connection/test-connection-serv
 
 import type { LlamacppStats } from "./llamacpp-types";
 import {
+  llamacppPropsSchema,
   mapContextUsage,
   mapLlamacppModel,
   mapLlamacppPerRequest,
@@ -24,24 +25,19 @@ import {
 const LLMACPP_REQUEST_TIMEOUT_MS = 10_000;
 
 export class LlamacppIntegration extends Integration {
-  protected async testingAsync(input: IntegrationTestingInput): Promise<TestingResult> {
-    // llama-server leaves /health public even when /v1/models requires an API key.
-    const hasApiKey = this.hasSecretValue("apiKey");
-    const response = await input.fetchAsync(this.url(hasApiKey ? "/v1/models" : "/health"), {
-      headers: await this.getRequestHeadersAsync(),
-      signal: AbortSignal.timeout(LLMACPP_REQUEST_TIMEOUT_MS),
-    });
+  protected async testingAsync(input: Pick<IntegrationTestingInput, "fetchAsync">): Promise<TestingResult> {
+    const signal = AbortSignal.timeout(LLMACPP_REQUEST_TIMEOUT_MS);
+    if (this.hasSecretValue("apiKey")) {
+      return await this.testApiKeyAsync(input.fetchAsync, signal);
+    }
 
+    const response = await input.fetchAsync(this.url("/health"), { signal });
     if (!response.ok) {
       return TestConnectionError.StatusResult(response);
     }
 
     try {
-      if (hasApiKey) {
-        await parseLlamacppModelsAsync(response);
-      } else {
-        await parseLlamacppHealthAsync(response);
-      }
+      await parseLlamacppHealthAsync(response);
     } catch (error) {
       if (error instanceof ParseError) {
         return TestConnectionError.ParseResult(error);
@@ -50,6 +46,34 @@ export class LlamacppIntegration extends Integration {
     }
 
     return { success: true };
+  }
+
+  private async testApiKeyAsync(fetchAsync: IntegrationTestingInput["fetchAsync"], signal: AbortSignal) {
+    // With no model query, GET /props reads router-wide properties without loading a model.
+    const url = this.url("/props");
+    const options = { signal, redirect: "manual", cache: "no-store" } as const;
+    const response = await fetchAsync(url, { ...options, headers: await this.getRequestHeadersAsync() });
+    if (!response.ok) {
+      await response.body?.cancel().catch(() => undefined);
+      if (response.status === 401 || response.status === 403) {
+        return TestConnectionError.UnauthorizedResult(response.status);
+      }
+      return TestConnectionError.CredentialVerificationUnavailableResult();
+    }
+
+    const properties: unknown = await response.json().catch(() => undefined);
+    if (!llamacppPropsSchema.safeParse(properties).success) {
+      return TestConnectionError.CredentialVerificationUnavailableResult();
+    }
+
+    // A successful response alone cannot verify a key when authentication is disabled.
+    const anonymousResponse = await fetchAsync(url, options);
+    await anonymousResponse.body?.cancel().catch(() => undefined);
+    if (anonymousResponse.status !== 401 && anonymousResponse.status !== 403) {
+      return TestConnectionError.CredentialVerificationUnavailableResult();
+    }
+
+    return { success: true } as const;
   }
 
   public async getStatsAsync(): Promise<LlamacppStats> {

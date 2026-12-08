@@ -49,7 +49,9 @@ Context (KV cache) usage and the in-flight request data are read from the `/slot
 
 ### Secrets
 
-If you start `llama-server` with `--api-key` or `--api-key-file`, enter one of the configured keys in Homarr's **API Key** field. Homarr checks the key against `/v1/models` because `/health` is public. Leave the field blank if your server runs without authentication.
+If you start `llama-server` with `--api-key` or `--api-key-file`, enter one of the configured keys in Homarr's **API Key** field. **Test connection and save** verifies that the read-only `GET /props` endpoint accepts the key and requires authentication. If Homarr cannot verify the key, check that your server URL exposes this endpoint directly and that your reverse proxy preserves its authentication. Verification works with metrics and slots disabled and does not load a model in router mode.
+
+Enter the key again when you change the server URL to verify it at the new address. Leave the field blank if your server runs without authentication. Homarr then checks `/health`.
 
 <IntegrationSecrets
   secrets={[
