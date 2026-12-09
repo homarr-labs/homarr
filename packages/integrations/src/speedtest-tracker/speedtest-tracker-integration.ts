@@ -17,8 +17,8 @@ import type {
   SpeedtestTrackerStats,
 } from "./speedtest-tracker-types";
 
-// Enough for a week of hourly tests, the widget's longest range. Speedtest Tracker allows up to 500 per page.
-const RECENT_RESULTS_LIMIT = 200;
+// A week of tests every 30 minutes (336), the widget's longest range. Speedtest Tracker allows up to 500 per page.
+const RECENT_RESULTS_LIMIT = 400;
 const LATEST_RESULT_SEARCH_LIMIT = 10;
 
 // Speedtest Tracker reads page[size] since November 2025; earlier versions also need per_page as the upper limit
