@@ -71,10 +71,10 @@ export class SpeedtestTrackerIntegration extends Integration {
   }
 
   public async getDashboardDataAsync(): Promise<SpeedtestTrackerDashboardData> {
-    const [stats, recentResults] = await Promise.all([
-      this.getStatsAsync(),
-      this.getRecentResultsAsync(RECENT_RESULTS_LIMIT),
-    ]);
+    // Sequential on purpose. Every API request updates one shared rate-limit row, and on SQLite with
+    // the default database cache, concurrent requests can fail at once with "database is locked" (HTTP 500).
+    const stats = await this.getStatsAsync();
+    const recentResults = await this.getRecentResultsAsync(RECENT_RESULTS_LIMIT);
 
     return {
       latestResult: recentResults.find(isCompletedSpeedtestResult) ?? null,
