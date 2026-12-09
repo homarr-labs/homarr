@@ -41,3 +41,9 @@ import { speedtestTrackerWidget } from "@site/docs/widgets/speedtest-tracker";
     },
   ]}
 />
+
+### Troubleshooting
+
+- **Occasional 500 errors with SQLite:** Speedtest Tracker counts every API request in one cache row, and with its
+  default database cache, overlapping requests can fail with "database is locked". Set `CACHE_STORE=file` on the
+  Speedtest Tracker container and recreate it.
