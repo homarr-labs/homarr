@@ -55,7 +55,8 @@ export function CompactView({
   if (layout.values === "latest" && data.latestResult) {
     values = getLatestValues(data.latestResult, state, t, statusLabel);
   } else if (layout.values === "averages" && data.stats) {
-    values = getAverageValues(data.stats, t);
+    // Only the column and board layouts show the "Averages" heading above these values
+    values = getAverageValues(data.stats, t, { belowHeading: layout.kind === "column" || layout.kind === "board" });
   } else if (state && state.kind !== "healthy") {
     // Without values a running, failed or unhealthy test is still worth flagging; a healthy one is not
     values = [getStateValue(state, t, statusLabel)];
@@ -70,7 +71,7 @@ export function CompactView({
       <ValuesHeader label={getAveragesLabel(data.stats.total_results, t)} />
     ) : null;
 
-  // A healthy state is the normal case and not worth the room in a tile or next to the chart of a strip
+  // A healthy state is the normal case and not worth the room in a tile, a narrow strip or next to the chart of a strip
   const valuesWithoutHealthy = values.filter((value) => value.key !== "status" || state?.kind !== "healthy");
 
   if (layout.kind === "tile") {
@@ -88,7 +89,7 @@ export function CompactView({
   }
 
   if (layout.kind === "strip") {
-    const stripValues = layout.showChart ? valuesWithoutHealthy : values;
+    const stripValues = layout.showChart || layout.dense ? valuesWithoutHealthy : values;
     return (
       <Frame errorIndicator={errorIndicator}>
         <Group h="100%" p="xs" gap="sm" wrap="nowrap" align="stretch">
@@ -100,7 +101,7 @@ export function CompactView({
               style={{ flex: layout.showChart ? "0 1 auto" : 1, minWidth: 0, alignContent: "center" }}
             >
               {stripValues.map((value) => (
-                <ValueCell key={value.key} value={value} showLabel={layout.showLabels} />
+                <ValueCell key={value.key} value={value} showLabel={layout.showLabels} iconBesideLabel={layout.dense} />
               ))}
             </SimpleGrid>
           )}
@@ -123,7 +124,7 @@ export function CompactView({
         <Stack gap={4}>
           <SectionLabel uppercase>{getAveragesLabel(data.stats.total_results, t)}</SectionLabel>
           <ValueList
-            values={getAverageValues(data.stats, t)}
+            values={getAverageValues(data.stats, t, { belowHeading: true })}
             showLabels={layout.showLabels}
             columns={layout.valueColumns}
           />
@@ -186,8 +187,9 @@ function Frame({ children, errorIndicator }: { children: ReactNode; errorIndicat
 }
 
 function ValuesHeader({ label, time }: { label: string; time?: string }) {
+  // The time moves below the label when both do not fit on one line
   return (
-    <Group gap={6} wrap="nowrap" style={{ minWidth: 0 }}>
+    <Group gap={6} style={{ minWidth: 0, rowGap: 0 }}>
       <SectionLabel uppercase noWrap>
         {label}
       </SectionLabel>
@@ -200,7 +202,7 @@ function ValuesHeader({ label, time }: { label: string; time?: string }) {
   );
 }
 
-// Narrower cards switch to the smaller card style so a speed like "2.3 Gb/s" still fits next to its icon
+// Narrower cards switch to the smaller card style, which moves the icon beside the label so the value gets the full width
 const FULL_CARD_WIDTH = 150;
 
 function ValueCards({ values, width }: { values: SpeedtestValue[]; width: number }) {

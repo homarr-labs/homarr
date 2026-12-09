@@ -32,7 +32,7 @@ export interface SpeedtestLayout {
   showLabels: boolean;
   /** How many columns the value list of the column layout uses. */
   valueColumns: 1 | 2;
-  /** Smaller values for widgets of about one grid cell. */
+  /** Smaller values for widgets of about one grid cell, or a strip too narrow for an icon beside each value. */
   dense: boolean;
 }
 
@@ -47,6 +47,8 @@ const COLUMN_TWO_UP_WIDTH = 280;
 const DENSE_WIDTH = 140;
 const STRIP_CHART_WIDTH = 520;
 const STRIP_LABEL_HEIGHT = 96;
+// Four values with an icon beside each need about 100px apiece for speeds like "943.2 Mb/s"
+const STRIP_DENSE_WIDTH = 450;
 const COLUMN_LABEL_WIDTH = 200;
 
 // Approximate heights at a board scale of 1, used to decide which sections fit
@@ -99,7 +101,7 @@ export const getSpeedtestLayout = (input: SpeedtestLayoutInput): SpeedtestLayout
       showPingChart: false,
       showLabels: height >= STRIP_LABEL_HEIGHT,
       valueColumns: 1,
-      dense: false,
+      dense: width < STRIP_DENSE_WIDTH,
     };
   }
 
@@ -128,7 +130,8 @@ export const getSpeedtestLayout = (input: SpeedtestLayoutInput): SpeedtestLayout
     showChart,
     showAverages,
     showPingChart,
-    showLabels: kind === "board" || width >= COLUMN_LABEL_WIDTH,
+    // Two values side by side leave no room for labels once a speed reads like "943.2 Mb/s"
+    showLabels: kind === "board" || (valueColumns === 1 && width >= COLUMN_LABEL_WIDTH),
     valueColumns,
     dense: false,
   };
