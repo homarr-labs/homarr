@@ -28,6 +28,10 @@ export function SpeedStatCard({
   const board = useRequiredBoard();
   const isWide = width > height + 20;
   const hideLabel = height > 0 && height <= 38;
+  // A compact wide card gives the value its full width and shows a small icon beside the label instead.
+  // Without a visible label the icon stays beside the value, as it is then the only hint what the value is.
+  const iconBesideLabel = isWide && compact && !hideLabel;
+  const iconBesideValue = isWide && !iconBesideLabel;
   const surfaceColor = `var(--mantine-color-${color}-filled)`;
   const accentColor = `var(--mantine-color-${color}-5)`;
   const surfaceAlpha = compact ? 0.1 : 0.14;
@@ -51,19 +55,28 @@ export function SpeedStatCard({
           w="100%"
           align="center"
           justify="center"
-          direction={isWide ? "row" : "column"}
-          gap={isWide ? 8 : 4}
+          direction={iconBesideValue ? "row" : "column"}
+          gap={iconBesideValue ? 8 : 4}
           style={{ minWidth: 0 }}
         >
-          <Icon color={accentColor} style={zoomCompensatedSize(compact ? 16 : 20)} />
-          <Flex direction="column" align={isWide ? "flex-start" : "center"} gap={0} style={{ minWidth: 0 }}>
+          {!iconBesideLabel && <Icon color={accentColor} style={zoomCompensatedSize(compact ? 16 : 20)} />}
+          <Flex
+            direction="column"
+            align={iconBesideValue ? "flex-start" : "center"}
+            gap={0}
+            w={iconBesideValue ? undefined : "100%"}
+            style={{ minWidth: 0 }}
+          >
             <Text size={compact ? "sm" : "md"} fw={700} ta="center" lh={1.1} truncate w="100%">
               {value}
             </Text>
             {!hideLabel && (
-              <Text size="xs" c="dimmed" ta="center" lh={1.3} truncate w="100%">
-                {label}
-              </Text>
+              <Flex align="center" justify="center" gap={4} w="100%" style={{ minWidth: 0 }}>
+                {iconBesideLabel && <Icon color={accentColor} style={zoomCompensatedSize(12)} />}
+                <Text size="xs" c="dimmed" ta="center" lh={1.3} truncate>
+                  {label}
+                </Text>
+              </Flex>
             )}
             {hideLabel && <VisuallyHidden>{label}</VisuallyHidden>}
           </Flex>

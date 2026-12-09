@@ -68,20 +68,31 @@ export const getLatestValues = (
   ...(state ? [getStateValue(state, t, statusLabel)] : []),
 ];
 
-export const getAverageValues = (stats: SpeedtestTrackerStats, t: Translate): SpeedtestValue[] => [
+/** The averages. Below a heading that already says "Averages", the labels leave out the "Avg" prefix. */
+export const getAverageValues = (
+  stats: SpeedtestTrackerStats,
+  t: Translate,
+  { belowHeading = false }: { belowHeading?: boolean } = {},
+): SpeedtestValue[] => [
   {
     key: "download",
     icon: IconArrowDown,
     color: "blue",
-    label: t("avgDownload"),
+    label: belowHeading ? t("download") : t("avgDownload"),
     value: formatStatsSpeed(stats.download),
   },
-  { key: "upload", icon: IconArrowUp, color: "teal", label: t("avgUpload"), value: formatStatsSpeed(stats.upload) },
+  {
+    key: "upload",
+    icon: IconArrowUp,
+    color: "teal",
+    label: belowHeading ? t("upload") : t("avgUpload"),
+    value: formatStatsSpeed(stats.upload),
+  },
   {
     key: "ping",
     icon: IconWaveSine,
     color: "orange",
-    label: t("avgPing"),
+    label: belowHeading ? t("ping") : t("avgPing"),
     value: formatMilliseconds(stats.ping.avg),
   },
 ];
@@ -139,20 +150,33 @@ export function ValueList({ values, showLabels, columns = 1, dense = false }: Va
 }
 
 /** One value in a row of values, used by the strip layout. */
-export function ValueCell({ value, showLabel }: { value: SpeedtestValue; showLabel: boolean }) {
+export function ValueCell({
+  value,
+  showLabel,
+  iconBesideLabel = false,
+}: {
+  value: SpeedtestValue;
+  showLabel: boolean;
+  iconBesideLabel?: boolean;
+}) {
+  // Without a label the icon stays beside the value, as it is then the only hint what the value is
+  const iconByLabel = iconBesideLabel && showLabel;
   return (
     <Tooltip label={withDescription(value)} withArrow>
       <Stack gap={2} align="center" justify="center" style={{ minWidth: 0 }}>
         <Group gap={4} wrap="nowrap" justify="center" style={{ minWidth: 0, maxWidth: "100%" }}>
-          <ValueIcon value={value} size={16} />
+          {!iconByLabel && <ValueIcon value={value} size={16} />}
           <Text size="sm" fw={700} lh={1.2} truncate style={{ minWidth: 0 }}>
             {value.value}
           </Text>
         </Group>
         {showLabel && (
-          <Text size="xs" c="dimmed" lh={1.2} truncate maw="100%">
-            {value.label}
-          </Text>
+          <Group gap={4} wrap="nowrap" justify="center" style={{ minWidth: 0, maxWidth: "100%" }}>
+            {iconByLabel && <ValueIcon value={value} size={12} />}
+            <Text size="xs" c="dimmed" lh={1.2} truncate style={{ minWidth: 0 }}>
+              {value.label}
+            </Text>
+          </Group>
         )}
       </Stack>
     </Tooltip>
