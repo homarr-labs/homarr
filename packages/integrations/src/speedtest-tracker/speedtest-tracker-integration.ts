@@ -61,7 +61,13 @@ export class SpeedtestTrackerIntegration extends Integration {
 
   /** The newest tests of any status, newest first. */
   public async getRecentResultsAsync(limit: number): Promise<SpeedtestTrackerResult[]> {
-    const response = await this.getAsync("/api/v1/results", { ...createPageQuery(limit), sort: "-created_at" });
+    let response = await this.getAsync("/api/v1/results", { ...createPageQuery(limit), sort: "-created_at" });
+
+    // API_MAX_RESULTS (500 by default) can lower the largest page Speedtest Tracker accepts, and a larger page
+    // size fails with 422. Without a page size it returns its default page, which it keeps within that limit.
+    if (response.status === 422) {
+      response = await this.getAsync("/api/v1/results", { sort: "-created_at" });
+    }
 
     if (!response.ok) {
       throw new ResponseError(response);
