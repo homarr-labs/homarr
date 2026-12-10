@@ -1,6 +1,6 @@
 ---
-title: "Beszel Systems (Table)"
-description: "Table view of all Beszel-monitored systems with sortable columns and status indicators."
+title: "System info (table)"
+description: "Table view of monitored systems with sortable columns and status indicators."
 hide_title: true
 ---
 
@@ -11,28 +11,28 @@ import { WidgetIntegrations } from "@site/src/components/widgets/integrations";
 import { WidgetInteractionGuide } from "@site/src/components/widgets/interactions";
 import { beszelSystemTableWidget } from ".";
 import { beszelIntegration } from "@site/docs/integrations/beszel";
+import { glancesIntegration } from "@site/docs/integrations/glances";
+import { truenasIntegration } from "@site/docs/integrations/truenas";
+import { synologyIntegration } from "@site/docs/integrations/synology";
+import { openMediaVaultIntegration } from "@site/docs/integrations/open-media-vault";
+import { unraidIntegration } from "@site/docs/integrations/unraid";
+import { dashDotIntegration } from "@site/docs/integrations/dash-dot";
 
 <WidgetHeader widget={beszelSystemTableWidget} categories={["System Monitoring"]} />
 
-This widget displays all your Beszel-monitored systems in a sortable data table. Each row shows system metrics like CPU, memory, disk, network, temperature, and more. System and load-average status dots are displayed inline with their values. Columns can be toggled on or off, dragged into a different order, and resized from their headers. Column order and widths are saved automatically for each widget. When Beszel reports extra filesystems, the disk column adds a hover breakdown for each mount alongside the root disk.
-
-Select a system row to open the complete statistics view, including per-filesystem usage and I/O charts.
-
-### Interactions
-
-- **Reorder columns** by hovering a header to reveal its grab handle, then dragging it
-- **Resize columns** by dragging a header's right edge
-- **Sort systems** by selecting a sortable column header
-- **Open system statistics** by selecting a row
+This widget displays systems from multiple monitoring integrations in one table. Available metrics vary by provider; unavailable values appear as a dash. When Beszel reports extra filesystems, the disk column shows a breakdown on hover. Select a Beszel system row to open its statistics, including per-filesystem usage and I/O charts.
 
 ### Supported Integrations
 
 <WidgetIntegrations
   items={[
-    {
-      integration: beszelIntegration,
-      note: "Displays all monitored systems in a sortable table",
-    },
+    { integration: beszelIntegration },
+    { integration: glancesIntegration },
+    { integration: truenasIntegration },
+    { integration: synologyIntegration },
+    { integration: openMediaVaultIntegration },
+    { integration: unraidIntegration },
+    { integration: dashDotIntegration },
   ]}
 />
 

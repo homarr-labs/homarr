@@ -11,6 +11,7 @@ import { IntegrationSecrets } from "@site/src/components/integrations/secrets";
 import { IconHeartRateMonitor } from "@tabler/icons-react";
 import { dashDotIntegration } from ".";
 import { healthMonitoringWidget } from "@site/docs/widgets/health-monitoring";
+import { beszelSystemTableWidget } from "@site/docs/widgets/beszel-system-table";
 import { systemResourcesWidget } from "@site/docs/widgets/system-resources";
 
 <IntegrationHeader integration={dashDotIntegration} categories={["System monitoring"]} />
@@ -24,6 +25,9 @@ import { systemResourcesWidget } from "@site/docs/widgets/system-resources";
     },
     {
       widget: systemResourcesWidget,
+    },
+    {
+      widget: beszelSystemTableWidget,
     },
   ]}
 />

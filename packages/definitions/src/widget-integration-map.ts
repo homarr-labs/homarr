@@ -172,7 +172,7 @@ export const widgetIntegrationConfigs = {
   beszelAlerts: { supportedIntegrations: ["beszel", "mock"] },
   beszelSystemGrid: { supportedIntegrations: ["beszel", "mock"] },
   beszelSystemStats: { supportedIntegrations: ["beszel", "mock"] },
-  beszelSystemTable: { supportedIntegrations: ["beszel", "mock"] },
+  beszelSystemTable: { supportedIntegrations: ["beszel", ...healthMonitoringSystemIntegrationKinds] },
   coolify: { supportedIntegrations: ["coolify", "mock"] },
   "immich-serverStats": { supportedIntegrations: ["immich", "mock"], maxIntegrations: 1 },
   "immich-albumCarousel": { supportedIntegrations: ["immich", "mock"], maxIntegrations: 1 },

@@ -11,6 +11,8 @@ import {
   beszelSystemsRequestHandler,
 } from "@homarr/request-handler/beszel";
 
+import { systemInfoRequestHandler } from "@homarr/request-handler/health-monitoring";
+
 import { settleIntegrationQueries, toPublicIntegrationError } from "../../settle-integrations";
 import { createManyWidgetIntegrationMiddleware } from "../../middlewares/integration";
 import { createTRPCRouter, publicProcedure } from "../../trpc";
@@ -20,6 +22,51 @@ const logger = createLogger({ module: "beszelRouter" });
 const MAX_PENDING_LIVE_EVENTS = 4;
 
 export const beszelRouter = createTRPCRouter({
+  getSystemTable: publicProcedure
+    .concat(createManyWidgetIntegrationMiddleware("query", "beszelSystemTable"))
+    .query(async ({ ctx }) => {
+      return await settleIntegrationQueries(
+        ctx.integrations,
+        async (integration) => {
+          if (integration.kind === "beszel" || integration.kind === "mock") {
+            const { data, timestamp } = await beszelSystemsRequestHandler
+              .handler({ ...integration, kind: integration.kind }, {})
+              .getDataAsync();
+            return {
+              integrationId: integration.id,
+              integrationKind: integration.kind,
+              integrationName: integration.name,
+              systems: data,
+              healthInfo: null,
+              updatedAt: timestamp,
+            };
+          }
+          const { data, timestamp } = await systemInfoRequestHandler
+            .handler({ ...integration, kind: integration.kind }, {})
+            .getDataAsync();
+          return {
+            integrationId: integration.id,
+            integrationKind: integration.kind,
+            integrationName: integration.name,
+            systems: null,
+            healthInfo: data,
+            updatedAt: timestamp,
+          };
+        },
+        {
+          fallback: (integration, error) => ({
+            integrationId: integration.id,
+            integrationKind: integration.kind,
+            integrationName: integration.name,
+            systems: null,
+            healthInfo: null,
+            updatedAt: new Date(0),
+            error: toPublicIntegrationError(error),
+          }),
+          throwOnAllFailures: false,
+        },
+      );
+    }),
   getSystems: publicProcedure
     .meta({
       mcp: {

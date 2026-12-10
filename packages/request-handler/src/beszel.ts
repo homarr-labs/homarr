@@ -52,6 +52,11 @@ function mapToSystemRow(system: BeszelSystem, details: BeszelSystemDetails | nul
     cores: details?.cores ?? info.ct ?? info.c ?? 1,
     memoryTotal: details?.memory ?? 0,
     osName: details?.os_name ?? "",
+    reportedMetrics: {
+      gpu: info.g != null,
+      netBytes: info.bb != null || info.b != null,
+      services: info.sv?.[0] != null,
+    },
   };
 }
 
@@ -61,6 +66,7 @@ export const beszelSystemsRequestHandler = createIntegrationRequestHandler<
   Record<string, never>
 >({
   cacheNamespace: "beszel:systems",
+  cacheVersion: "reported-metrics-v1",
   async requestAsync(integration) {
     const start = performance.now();
     const instance = await createIntegrationAsync(integration);
