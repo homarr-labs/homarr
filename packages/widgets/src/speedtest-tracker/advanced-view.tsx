@@ -2,14 +2,7 @@
 
 import type { ReactNode } from "react";
 import { Anchor, Badge, Group, ScrollArea, SegmentedControl, SimpleGrid, Stack, Table, Text } from "@mantine/core";
-import {
-  IconActivity,
-  IconArrowDown,
-  IconArrowUp,
-  IconExternalLink,
-  IconPackageOff,
-  IconWaveSine,
-} from "@tabler/icons-react";
+import { IconActivity, IconExternalLink, IconPackageOff } from "@tabler/icons-react";
 
 import { getSafeApplicationUrl, SAFE_NEW_TAB_REL } from "@homarr/common";
 import { isCompletedSpeedtestResult } from "@homarr/integrations/types";
@@ -20,7 +13,7 @@ import { WidgetEmptyState } from "../common/empty-state";
 import { useLocalWidgetState } from "../common/use-local-widget-state";
 import { PingHistoryChart, SpeedHistoryChart } from "./advanced-charts";
 import { AveragesSection } from "./averages";
-import { StateBadge } from "./compact-view";
+import { Frame, StateBadge } from "./compact-view";
 import type {
   CombinedSpeedtestData,
   SpeedtestMetricSummary,
@@ -41,7 +34,7 @@ import {
 import { SectionLabel } from "./section-label";
 import { SpeedStatCard } from "./speed-stat-card";
 import type { SpeedStatCardProps } from "./speed-stat-card";
-import { useSpeedtestTimeFormat } from "./values";
+import { getLatestValues, useSpeedtestTimeFormat } from "./values";
 
 type Translate = ScopedTranslationFunction<"widget.speedtestTracker">;
 
@@ -77,7 +70,11 @@ export function AdvancedView({
   });
 
   if (data.results.length === 0 && data.stats === null) {
-    return <WidgetEmptyState />;
+    return (
+      <Frame errorIndicator={errorIndicator}>
+        <WidgetEmptyState />
+      </Frame>
+    );
   }
 
   const rangeHours = speedtestRangeHours[range];
@@ -126,13 +123,14 @@ export function AdvancedView({
               data={speedtestRanges.map((value) => ({ value, label: t(`range.${value}`) }))}
             />
           </Group>
-          {chartWindow.results.length === 0 ? (
+          {chartWindow.allResults.length === 0 && (
             <Text size="sm" c="dimmed" ta="center" py="xl">
               {t("noTestsInRange")}
             </Text>
-          ) : (
+          )}
+          {chartWindow.allResults.length > 0 && <WindowSummary summary={summary} t={t} />}
+          {chartWindow.results.length > 0 && (
             <>
-              <WindowSummary summary={summary} t={t} />
               <SpeedHistoryChart chartWindow={chartWindow} domain={domain} t={t} />
               <PingHistoryChart chartWindow={chartWindow} domain={domain} t={t} />
             </>
@@ -185,17 +183,9 @@ function ResultLink({ url, t }: { url: string | undefined; t: Translate }) {
 
 function LatestCards({ result, t }: { result: SpeedtestSourceResult; t: Translate }) {
   const { jitter, packetLoss } = result.details;
-  const cards: (SpeedStatCardProps & { key: string })[] = [
-    {
-      key: "download",
-      icon: IconArrowDown,
-      color: "blue",
-      label: t("download"),
-      value: formatSpeed(result.download_bits),
-    },
-    { key: "upload", icon: IconArrowUp, color: "teal", label: t("upload"), value: formatSpeed(result.upload_bits) },
-    { key: "ping", icon: IconWaveSine, color: "orange", label: t("ping"), value: formatMilliseconds(result.ping) },
-  ];
+  const cards: (SpeedStatCardProps & { key: string })[] = getLatestValues(result, null, t, "").map(
+    ({ key, icon, color, label, value }) => ({ key, icon, color, label, value }),
+  );
   if (jitter !== undefined) {
     cards.push({
       key: "jitter",
@@ -236,35 +226,36 @@ function WindowSummary({ summary, t }: { summary: ReturnType<typeof summarizeSpe
     { key: "ping", label: t("ping"), metric: summary.ping, format: formatMilliseconds },
     { key: "jitter", label: t("jitter"), metric: summary.jitter, format: formatMilliseconds },
   ];
+  const measuredRows = rows.flatMap(({ metric, ...row }) => (metric ? [{ ...row, metric }] : []));
 
   return (
     <Stack gap={4}>
-      <Table.ScrollContainer minWidth={320}>
-        <Table verticalSpacing={4} fz="sm">
-          <Table.Thead>
-            <Table.Tr>
-              <Table.Th />
-              <Table.Th ta="right">{t("summary.min")}</Table.Th>
-              <Table.Th ta="right">{t("summary.average")}</Table.Th>
-              <Table.Th ta="right">{t("summary.max")}</Table.Th>
-            </Table.Tr>
-          </Table.Thead>
-          <Table.Tbody>
-            {rows
-              .filter((row) => row.metric !== null)
-              .map(({ key, label, metric, format }) => (
+      {measuredRows.length > 0 && (
+        <Table.ScrollContainer minWidth={320}>
+          <Table verticalSpacing={4} fz="sm">
+            <Table.Thead>
+              <Table.Tr>
+                <Table.Th />
+                <Table.Th ta="right">{t("summary.min")}</Table.Th>
+                <Table.Th ta="right">{t("summary.average")}</Table.Th>
+                <Table.Th ta="right">{t("summary.max")}</Table.Th>
+              </Table.Tr>
+            </Table.Thead>
+            <Table.Tbody>
+              {measuredRows.map(({ key, label, metric, format }) => (
                 <Table.Tr key={key}>
                   <Table.Td c="dimmed">{label}</Table.Td>
-                  <Table.Td ta="right">{metric ? format(metric.min) : "—"}</Table.Td>
+                  <Table.Td ta="right">{format(metric.min)}</Table.Td>
                   <Table.Td ta="right" fw={600}>
-                    {metric ? format(metric.average) : "—"}
+                    {format(metric.average)}
                   </Table.Td>
-                  <Table.Td ta="right">{metric ? format(metric.max) : "—"}</Table.Td>
+                  <Table.Td ta="right">{format(metric.max)}</Table.Td>
                 </Table.Tr>
               ))}
-          </Table.Tbody>
-        </Table>
-      </Table.ScrollContainer>
+            </Table.Tbody>
+          </Table>
+        </Table.ScrollContainer>
+      )}
       <Text size="xs" c="dimmed">
         {t("testsInRange", { count: summary.testCount.toString(), failed: summary.failedCount.toString() })}
       </Text>

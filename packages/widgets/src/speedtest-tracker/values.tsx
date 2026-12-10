@@ -1,6 +1,6 @@
 "use client";
 
-import { Group, SimpleGrid, Stack, Text, Tooltip } from "@mantine/core";
+import { Group, SimpleGrid, Stack, Text, Tooltip, VisuallyHidden } from "@mantine/core";
 import {
   IconAlertTriangle,
   IconArrowDown,
@@ -132,6 +132,7 @@ export function ValueList({ values, showLabels, columns = 1, dense = false }: Va
                 {value.label}
               </Text>
             )}
+            {!showLabels && <VisuallyHidden>{value.label}</VisuallyHidden>}
             <Text
               size={dense ? "xs" : "sm"}
               fw={700}
@@ -166,6 +167,7 @@ export function ValueCell({
       <Stack gap={2} align="center" justify="center" style={{ minWidth: 0 }}>
         <Group gap={4} wrap="nowrap" justify="center" style={{ minWidth: 0, maxWidth: "100%" }}>
           {!iconByLabel && <ValueIcon value={value} size={16} />}
+          {!showLabel && <VisuallyHidden>{value.label}</VisuallyHidden>}
           <Text size="sm" fw={700} lh={1.2} truncate style={{ minWidth: 0 }}>
             {value.value}
           </Text>
