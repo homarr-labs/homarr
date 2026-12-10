@@ -238,7 +238,11 @@ const ScopedTRPCReactProvider = ({ children, demoReadOnly }: PropsWithChildren<{
                 condition: ({ path, input }) => {
                   if (path === "widget.releases.getLatest") return true;
                   if (path === "integration.byIds") return Array.isArray(input) && input.length > 1;
-                  if (path !== "widget.healthMonitoring.getSystemHealthStatus") return false;
+                  if (
+                    path !== "widget.healthMonitoring.getSystemHealthStatus" &&
+                    path !== "widget.healthMonitoring.getClusterIntegrationNames"
+                  )
+                    return false;
                   return (
                     typeof input === "object" &&
                     input !== null &&
