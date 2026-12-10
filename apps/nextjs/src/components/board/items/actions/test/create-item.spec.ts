@@ -1,6 +1,8 @@
 import { afterEach, describe, expect, test, vi } from "vitest";
 
 import * as boardContext from "@homarr/boards/context";
+import { getContainerDeck } from "@homarr/boards/deck";
+import { containerDeckOptionsSchema } from "@homarr/validation/container-deck";
 
 import { createItemCallback, hasRoomForItem } from "../create-item";
 import * as emptyPositionModule from "../empty-position";
@@ -8,6 +10,34 @@ import { BoardMockBuilder } from "./mocks/board-mock";
 import { ContainerSectionMockBuilder } from "./mocks/container-section-mock";
 import { ItemMockBuilder } from "./mocks/item-mock";
 import { LayoutMockBuilder } from "./mocks/layout-mock";
+
+const createDeckBoard = () => {
+  const board = new BoardMockBuilder()
+    .addEmptySection({ id: "canvas" })
+    .addSection(
+      new ContainerSectionMockBuilder({
+        id: "deck",
+        options: {
+          smart: containerDeckOptionsSchema.parse({
+            enabled: true,
+            states: [{ id: "first", itemIds: ["existing"] }, { id: "second" }],
+          }),
+        },
+      })
+        .addLayout({ layoutId: "layout", parentSectionId: "canvas", width: 4, height: 2 })
+        .build(),
+    )
+    .addItem(
+      new ItemMockBuilder({ id: "existing" })
+        .addLayout({ layoutId: "layout", sectionId: "deck", width: 4, height: 2 })
+        .build(),
+    )
+    .build();
+  const layout = board.layouts.at(0);
+  if (!layout) throw new Error("Expected a board layout");
+  layout.id = "layout";
+  return board;
+};
 
 describe("item actions create-item", () => {
   afterEach(() => {
@@ -287,5 +317,36 @@ describe("item actions create-item", () => {
     vi.spyOn(emptyPositionModule, "getFirstEmptyPosition").mockReturnValue(undefined);
 
     expect(hasRoomForItem(board, "app")).toBe(false);
+  });
+
+  describe("deck cards", () => {
+    test("adds a new item to the requested card, sharing cells with other cards", () => {
+      const board = createDeckBoard();
+
+      const result = createItemCallback({
+        id: "clock",
+        kind: "clock",
+        destination: { sectionId: "deck", cardId: "second", layoutId: "layout" },
+      })(board);
+
+      expect(result.items.find((item) => item.id === "clock")?.layouts).toEqual([
+        expect.objectContaining({ layoutId: "layout", sectionId: "deck", xOffset: 0, yOffset: 0 }),
+      ]);
+      expect(getContainerDeck(result, "deck")?.cards.map(({ id, itemIds }) => ({ id, itemIds }))).toEqual([
+        { id: "first", itemIds: ["existing"] },
+        { id: "second", itemIds: ["clock"] },
+      ]);
+    });
+
+    test.each([
+      ["the card was removed", { sectionId: "deck", cardId: "removed" }],
+      ["the deck was removed", { sectionId: "removed", cardId: "second" }],
+      ["the deck has no entry for the layout", { sectionId: "deck", cardId: "second", layoutId: "other" }],
+      ["the card has no room", { sectionId: "deck", cardId: "first" }],
+    ])("keeps the board unchanged instead of using another destination when %s", (_, destination) => {
+      const board = createDeckBoard();
+
+      expect(createItemCallback({ id: "clock", kind: "clock", destination })(board)).toBe(board);
+    });
   });
 });
