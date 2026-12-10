@@ -101,8 +101,8 @@
       "connect": {
         "title": "Verbinden, was das Board nützlich macht",
         "description": "Wählen Sie mehrere Dienste auf einmal. Docker Labels haben Priorität, Bild-Matching füllt Lücken und jede URL und Anmeldeinformationen bleibt überprüfbar.",
-        "confirmServerAddress": "",
-        "serverAddressReviewed": "",
+        "confirmServerAddress": "Das sieht richtig aus",
+        "serverAddressReviewed": "Server-Adresse überprüft. Sie können weiterhin jede Service-URL unten bearbeiten.",
         "discoveredIntegrations": "Erkannte Integrationsinstanzen ({count})",
         "detectedIntegrationLabel": "Importiere {name}, wurde als {kind} erkannt",
         "detectedAppLabel": "Importiere App {name}",
@@ -128,7 +128,7 @@
         "tested": "Verbindung getestet",
         "testFailed": "Verbindungstest fehlgeschlagen",
         "incompleteConfirmation": "Unfertige Integrationen werden übersprungen. Ohne sie fortfahren?",
-        "skipIncomplete": ""
+        "skipIncomplete": "Unfertige Verbindungen überspringen"
       },
       "board": {
         "title": "Forme das Brett bevor es gebaut wird",
@@ -281,11 +281,11 @@
           "description": "Du kannst Homarr und verbundene Dienste verwalten, einschließlich destruktiver Aktionen."
         },
         "mode": {
-          "label": "",
-          "readOnly": "",
-          "readWrite": "",
-          "readOnlyDescription": "",
-          "readWriteDescription": ""
+          "label": "Zugangsdaten",
+          "readOnly": "Nur Lesen (empfohlen)",
+          "readWrite": "Lesen und Schreiben",
+          "readOnlyDescription": "Nur lesen blockiert Änderungen, Service-Aktionen, willkürliche Integrationsanfragen und benutzerdefinierte Widget-API-Ausführung. Ihre vorhandenen Ressourcen-Berechtigungen gelten noch immer.",
+          "readWriteDescription": "Wählen Sie \"Lesend und Schreibend\" nur wenn dieser Client Änderungen vornehmen oder angeschlossene Dienste steuern muss."
         },
         "credential": {
           "title": "Anmeldedatenbereich und -dauer",
@@ -812,6 +812,12 @@
           "label": "Eine andere URL für Ping verwenden",
           "description": "Nützlich, wenn Homarr direkt auf einen internen Hostnamen oder Netzwerk zugreifen kann, um die Bandbreitennutzung des ISP zu minimieren"
         }
+      },
+      "dockerContainer": {
+        "label": "Docker-Container",
+        "description": "Verknüpfen Sie diese App mit einem Container für Status und Start-/Stopp-Steuerungen. Der Link gilt für die App-Widgets, die Auswahl für jedes Widget kann diese überschreiben. Der Docker-Zugriff bleibt nur für Administratoren gültig.",
+        "placeholder": "Kein verknüpfter Container",
+        "unavailable": "Docker Inventar ist nicht verfügbar. Der gespeicherte Link wird beibehalten."
       }
     },
     "action": {
@@ -890,7 +896,7 @@
       "deleteConfirm": "Möchtest du „{name}“ wirklich löschen? Diese Aktion kann nicht rückgängig gemacht werden.",
       "duplicate": "Duplizieren",
       "aiPrompt": "Design mit KI",
-      "createAssisted": "",
+      "createAssisted": "Mit KI erstellen",
       "copyAiPrompt": "KI Prompt kopieren",
       "enable": "Aktivieren",
       "disable": "Deaktivieren",
@@ -957,18 +963,18 @@
     "workbench": {
       "configure": "Konfigurieren",
       "assisted": {
-        "modeLabel": "",
-        "mode": "",
+        "modeLabel": "Autorenmodus",
+        "mode": "Unterstützt",
         "advancedMode": "Erweitert",
-        "description": "",
-        "test": "",
-        "testDescription": "",
-        "importRequired": "",
-        "previewRequired": "",
-        "finalPreview": "",
-        "evidenceHelp": "",
-        "invalidSources": "",
-        "incompatibleSources": ""
+        "description": "Verbinden Sie Ihre API, testen Sie eine Anfrage, dann lassen Sie die AI ein Widget aus realen Daten entwerfen.",
+        "test": "Testen von API-Anfragen",
+        "testDescription": "Nur Abfragen werden automatisch geladen. Daten untersuchen und die untere Eingabeaufforderung unten kopieren. API-Dokumentation und Antwortformen helfen der KI die richtigen Felder zu verwenden.",
+        "importRequired": "Ein API-Test ist kein fertiges Widget. Fügen Sie das generierte Widget ein und schauen Sie es vor dem Erstellen vor.",
+        "previewRequired": "Führen Sie Test und Vorschau für die aktuellen Widget-und Vorschau-Optionen aus, bevor Sie es erstellen. Jede Bearbeitung erfordert eine neue endgültige Vorschau.",
+        "finalPreview": "Prüfen Sie das generierte Widget, führen Sie Test und Vorschau aus und erstellen Sie es. Testen Sie manuelle Abfragen mit den Steuerelementen und Aktionen des Widgets in der Registerkarte Aktionen; Aktionen werden simuliert, es sei denn, Sie aktivieren die Live-Ausführung. Statische Widgets benötigen immer noch eine endgültige Vorschau.",
+        "evidenceHelp": "Führen Sie eine neue Vorschau nach Bearbeitungen aus. Üben Sie jede manuelle Abfrage im Widget und jede Aktion im Reiter Aktionen aus, und versuchen Sie es erneut. Behalten Sie Live-Aktionen abgeschaltet, es sei denn Sie beabsichtigen den echten Service zu ändern.",
+        "invalidSources": "Reparieren Sie das aktuellen API-Quellcode JSON bevor Sie eine Antwort importieren, so dass Homarr überprüfen kann dass die Anmeldedaten am selben Ziel und an der gleichen Authentifizierung bleiben.",
+        "incompatibleSources": "Die Antwort ändert die Bestimmung, Authentifizierung oder Integration Bindung für Quelle(n): {sources}. Behalten Sie die ursprünglichen Quell-IDs und -Konfiguration in der Antwort der AI oder konfigurieren Sie diese Quellen explizit in Homarr neu und testen Sie es erneut. Vorhandene Anmeldedaten wurden nicht an das geänderte Ziel gesendet."
       },
       "sectionNavigation": "Eigene Widget-Bereiche",
       "widgetPreview": "Widget-Vorschau",
@@ -1112,11 +1118,11 @@
       "ai": {
         "title": "Erstelle oder repariere mit jeder KI",
         "description": "Fügen Sie zuerst eine API-Dokumentations-URL hinzu, wenn Sie eine haben. Für Korrekturen führen Sie Vorschau, wenn möglich, aus. Kopieren Sie die Eingabeaufforderung in jede AI; sie kann nach fehlenden Details fragen. Fügen Sie hier ihre endgültige JSON ein.",
-        "assistedDescription": "",
+        "assistedDescription": "Beschreiben Sie das Widget und fügen Sie API-Dokumentation hinzu, falls vorhanden. Kopieren Sie die Eingabeaufforderung in Ihre KI, dann fügen Sie die vollständige JSON-Antwort hier ein. Getestete Antwortformen verbessern die Generation; die Anmeldedaten bleiben in Homarr. Überprüfen Sie die Eingabeaufforderungs- und Antwortdaten, bevor Sie sie mit einer externen KI teilen.",
         "request": "Was soll dieses Widget tun?",
         "documentationUrl": "API Dokumentations-URL (optional)",
         "paste": "Einfügen",
-        "pasteResponse": "",
+        "pasteResponse": "KI-Antwort einfügen",
         "response": "KI-Antwort",
         "manualCopyDescription": "Der Zugriff auf Zwischenablage ist nicht möglich. Wählen Sie die nachstehende Eingabeaufforderung aus und kopieren Sie sie manuell.",
         "manualPasteDescription": "Zwischenablage ist nicht verfügbar oder die kopierte Antwort muss korrigiert werden. Fügen Sie hier die JSON-Antwort der AI ein.",
@@ -1264,18 +1270,18 @@
       "savedPlaceholder": "••••••• (gespeichert, leer lassen zum Behalten)"
     },
     "workshopUpdate": {
-      "title": "",
+      "title": "Workshop-Widget aktualisieren",
       "apply": "Update anwenden",
       "available": "Update verfügbar",
       "check": "Nach Updates suchen",
       "description": "Aktualisiere {installed} zu {latest}. Dein Name, Boardplatzierungen und kompatible Konfiguration bleiben erhalten.",
-      "approvePermissions": "",
-      "pendingDescription": "",
-      "overwriteLocalChanges": "",
-      "installSeparate": "",
-      "communityWarning": "",
-      "updated": "",
-      "changedBeforeInstall": ""
+      "approvePermissions": "Ich stimme den geänderten Anfragen und Quellenberechtigungen zu, die oben angezeigt werden",
+      "pendingDescription": "Ihre installierte Version läuft weiter, bis Sie dieses Update anwenden.",
+      "overwriteLocalChanges": "Meine lokalen Widget-Änderungen durch diese Workshop Version ersetzen",
+      "installSeparate": "Code anzeigen oder eine separate Kopie installieren",
+      "communityWarning": "Diese Versionist als veraltet markiert oder hat Community-Berichte. Überprüfen Sie die Workshop-Seite vor der Aktualisierung.",
+      "updated": "Workshop-Widget aktualisiert. Bestehende Platzierungen im Board verwenden die neue Version.",
+      "changedBeforeInstall": "Die Workshop Version wurde geändert. Vor der Installation neu laden und überprüfen."
     }
   },
   "workshop": {
@@ -1323,35 +1329,35 @@
     "importCssConfirm": "Ersetzen Sie das aktuelle CSS durch \"{title}\"? Nichts wird gespeichert, bis Sie die Board-Einstellungen speichern.",
     "theme": {
       "label": "Thema",
-      "browse": "",
-      "browseHint": "",
-      "search": "",
-      "listLabel": "",
-      "empty": "",
-      "review": "",
-      "reviewCss": "",
-      "cssContent": "",
-      "importConfirm": "",
-      "cssWarning": "",
-      "useCss": "",
-      "usePreset": "",
+      "browse": "Workshop Themes durchsuchen",
+      "browseHint": "Community Themes durchsuchen und ihre Änderungen vor dem Speichern vorschlagen.",
+      "search": "Themes suchen",
+      "listLabel": "Workshop Themes",
+      "empty": "Keine Workshop Themes gefunden",
+      "review": "Theme überprüfen",
+      "reviewCss": "CSS überprüfen",
+      "cssContent": "Benutzerdefiniertes CSS",
+      "importConfirm": "Nur Einstellungen in dieser JSON-Änderung. Ihre Voreinstellung und CSS bleiben so, wie sie sind, es sei denn, Sie wählen sie zu ersetzen. Nichts von den Änderungen wird angewendet bis Sie das Theme speichern.",
+      "cssWarning": "Fügen Sie nur CSS hinzu, denen Sie vertrauen. Es können externe Ressourcen geladen werden.",
+      "useCss": "Mein eigenes CSS ersetzen",
+      "usePreset": "Grundvorgabe auf {name} umschalten",
       "defaultPreset": "Standard",
-      "noCss": "",
-      "noChanges": "",
-      "json": "",
-      "copyJson": "",
-      "pasteJson": "",
-      "copied": "",
-      "clipboardEmpty": "",
-      "manualPaste": "",
-      "manualCopy": "",
-      "backToThemes": "",
-      "loadDraft": "",
-      "share": "",
-      "shareHint": "",
-      "title": "",
+      "noCss": "Dieses Theme enthält kein eigenes CSS.",
+      "noChanges": "Es werden keine Einstellungen geändert. Wählen Sie ein Preset oder CSS oben, wenn Sie es ersetzen möchten.",
+      "json": "Theme JSON",
+      "copyJson": "Theme JSON kopieren",
+      "pasteJson": "Theme JSON einfügen",
+      "copied": "Theme JSON kopiert.",
+      "clipboardEmpty": "Zwischenablage ist leer. Thema JSON unten einfügen.",
+      "manualPaste": "Zwischenablage ist nicht verfügbar. Fügen Sie Theme JSON in das Feld unten ein.",
+      "manualCopy": "Zwischenablage ist nicht verfügbar. Das ausgewählte JSON muss manuell kopiert werden.",
+      "backToThemes": "Zurück zu den Themes",
+      "loadDraft": "Als Entwurf laden",
+      "share": "Thema teilen",
+      "shareHint": "Veröffentlichen Sie eine Kopie des aktuellen Themes. Er enthält die Grundvorgabe, die Theme-Einstellungen und alle benutzerdefinierten CSS. Überprüfen Sie es auf private URLs, bevor Sie es veröffentlichen.",
+      "title": "Titel",
       "description": "Beschreibung",
-      "published": ""
+      "published": "Ihr Theme ist live im Workshop."
     },
     "screenshotAlt": "{title} Screenshot {count, number}",
     "screenshotViewer": "{title} Screenshot-Viewer",
@@ -1384,10 +1390,10 @@
       "other": "Andere"
     },
     "share": {
-      "title": "",
-      "description": "",
-      "action": "",
-      "dismiss": ""
+      "title": "Ihr Widget ist bereit",
+      "description": "Möchten Sie es teilen? Überprüfen Sie eine kostenlose Anmeldeinformationskopie und veröffentlichen Sie sie im Workshop, wenn Sie bereit sind. Teilen ist optional.",
+      "action": "Im Workshop teilen",
+      "dismiss": "Nicht jetzt"
     },
     "publish": {
       "title": "Im Workshop veröffentlichen",
@@ -1516,8 +1522,8 @@
         "description": "Verbinden Sie diese Integration mit einer App, die Sie bereits verwenden können."
       },
       "externalUrl": {
-        "label": "",
-        "description": ""
+        "label": "Externe URL",
+        "description": "Adresse, die Ihr Browser mit Widget-Links öffnet. Lassen Sie diese leer, um die URL der verknüpften App oder die Integrations-URL zu verwenden."
       },
       "apiKeySettings": {
         "label": "API-Schlüssel holen"
@@ -1586,24 +1592,24 @@
           "description": "Ein unbekannter Fehler ist aufgetreten, öffne die Ursache unten, um mehr Details zu sehen"
         },
         "frigate": {
-          "title": "",
-          "status": "",
+          "title": "Frigate Authentifizierung",
+          "status": " (HTTP {statusCode})",
           "description": {
-            "cookie": "",
-            "profileMismatch": "",
-            "redirect": "",
-            "login": "",
-            "profile": "",
-            "stats": ""
+            "cookie": "Frigate login hat kein gültiges frigate_token Session Cookie zurückgegeben. Überprüfen Sie die Frigate Authentifizierung und die Reverse Proxy Konfiguration.",
+            "profileMismatch": "Frigate hat ein Profil zurückgegeben, das kein Administrator ist oder dessen Benutzername sich vom konfigurierten Benutzernamen unterscheidet.",
+            "redirect": "Frigate hat eine Umleitung zurückgegeben, der Homarr nicht gefolgt ist, um deine Zugangsdaten zu schützen. Benutze die direkt authentifizierte Frigate URL.",
+            "login": "Die Frigate Login-Anfrage ist fehlgeschlagen. Überprüfen Sie die Anmeldeinformationen, die Integrations-URL und die Konnektivität.",
+            "profile": "Die Frigate Profilanfrage ist fehlgeschlagen. Überprüfen Sie den authentifizierten Endpunkt und die Reverse Proxy Konfiguration.",
+            "stats": "Die Frigate-Statistik-Anfrage ist nach der Authentifizierung fehlgeschlagen. Überprüfen Sie den Endpunkt und die Konnektivität."
           }
         },
         "openmediavault": {
-          "title": "",
+          "title": "OpenMediaVault-Authentifizierung",
           "description": {
-            "totpSecretRequired": "",
-            "totpSecretInvalid": "",
-            "totpVerificationFailed": "",
-            "unsupportedChallenge": ""
+            "totpSecretRequired": "Fügen Sie das Base32 TOTP Secret aus OpenMediaVault hinzu oder verwenden Sie ein separates Administratorkonto ohne TOTP.",
+            "totpSecretInvalid": "Benutzen Sie das gemeinsame Geheimnis der Base32 OpenMediaVault zwei-Faktor-Eintragung, nicht einen 6-stelligen Code.",
+            "totpVerificationFailed": "OpenMediaVault hat den TOTP-Code abgelehnt. Überprüfen Sie das Geheimnis und synchronisieren Sie die Uhren beider Server.",
+            "unsupportedChallenge": "Homarr unterstützt nur OpenMediaVault TOTP Herausforderungen."
           }
         },
         "parse": {
@@ -1805,10 +1811,10 @@
         "title": "Secret zurücksetzen",
         "message": "Bist du sicher, dass du dieses Secret zurücksetzen möchtest?"
       },
-      "totpNotice": "",
+      "totpNotice": "Verschlüsselt gespeichert. Das Zusammenhalten des TOTP-Geheimnisses und des Passworts entfernt die Faktortrennung innerhalb von Homarr.",
       "remove": {
-        "title": "",
-        "message": ""
+        "title": "Geheimnis entfernen",
+        "message": "Sind Sie sicher, dass Sie dieses gespeicherte Geheimnis entfernen möchten?"
       },
       "noSecretsRequired": {
         "segmentTitle": "Keine Secrets",
@@ -1892,8 +1898,8 @@
           "newLabel": "Neues Indexer-Passwort"
         },
         "totpSecret": {
-          "label": "",
-          "newLabel": ""
+          "label": "TOTP Geheimnis (optional)",
+          "newLabel": "Neues TOTP Geheimnis"
         }
       }
     },
@@ -1953,9 +1959,19 @@
     }
   },
   "common": {
+    "tablerIconPicker": {
+      "auto": "Auto",
+      "chosen": "Symbol: {name}",
+      "search": "Symbole durchsuchen",
+      "category": "Kategorien (Oder zusätzliche Informationen)",
+      "allCategories": "Alle Kategorien",
+      "count": "{count, plural, one {# Spalte} other {# Spalten}}",
+      "none": "Keine Icons gefunden"
+    },
     "success": "Erfolgreich",
     "beta": "Beta",
     "error": "Fehler",
+    "loadError": "Dieser Inhalt konnte nicht geladen werden. Wenn das Problem weiterhin besteht, laden Sie die Seite neu.",
     "action": {
       "add": "Hinzufügen",
       "apply": "Übernehmen",
@@ -1974,6 +1990,7 @@
       "discard": "Verwerfen",
       "close": "Schließen",
       "confirm": "Bestätigen",
+      "confirmAgain": "Erneut klicken zum Bestätigen",
       "continue": "Fortfahren",
       "previous": "Zurück",
       "next": "Weiter",
@@ -2004,8 +2021,8 @@
     "here": "Hier",
     "serviceUrlTemplate": {
       "serverTitle": "Übliche Server-Adresse",
-      "description": "",
-      "example": "",
+      "description": "Verwenden Sie Ihre übliche Adresse und URL-Muster, um die unten aufgeführten Dienste vorzufüllen. Individuelle URL-Änderungen werden beibehalten.",
+      "example": "Beispiel: {url}",
       "urlModeLabel": "Service-Adressenmuster",
       "hostPort": "Gleicher Host, andere Ports",
       "subdomain": "Eine Subdomain pro Dienst",
@@ -2090,7 +2107,7 @@
     "markdown": {
       "alert": {
         "note": "Notiz",
-        "tip": "",
+        "tip": "Tipp",
         "important": "Wichtig",
         "warning": "Warnung",
         "caution": "Vorsicht"
@@ -2189,90 +2206,90 @@
     },
     "customTheme": {
       "label": "Thema",
-      "nothingFound": "",
+      "nothingFound": "Kein Themes gefunden",
       "custom": "Eigene",
-      "customize": "",
+      "customize": "Theme bearbeiten",
       "editor": {
-        "title": "",
-        "basedOn": "",
-        "preview": "",
-        "previewColorScheme": "",
+        "title": "Theme anpassen",
+        "basedOn": "Starte Voreinstellung: {preset}",
+        "preview": "Live Vorschau",
+        "previewColorScheme": "Vorschau des Farbschemas",
         "layout": "Darstellung",
-        "typography": "",
+        "typography": "Typografie",
         "colors": "Farben",
-        "json": "",
-        "defaultRadius": "",
-        "radiusHint": "",
-        "scale": "",
+        "json": "Theme JSON",
+        "defaultRadius": "Standard Rundung",
+        "radiusHint": "Ein Größen-Token wie md oder ein Wert wie 8px.",
+        "scale": "UI-Skalierung",
         "spacing": "Abstand",
-        "radius": "",
-        "fontFamily": "",
-        "headingFont": "",
-        "monoFont": "",
-        "fontSizes": "",
+        "radius": "Größen des Radien",
+        "fontFamily": "Schriftart derTextkörper",
+        "headingFont": "Schriftart der Überschrift",
+        "monoFont": "Schriftart des Monospace",
+        "fontSizes": "Schriftgrößen",
         "palette": {
-          "body": "",
-          "surface": "",
-          "hover": "",
-          "border": "",
-          "text": "",
-          "dimmed": "",
-          "primary": "",
+          "body": "Seitenhintergrund",
+          "surface": "Oberfläche",
+          "hover": "Schweben",
+          "border": "Rahmen",
+          "text": "Text",
+          "dimmed": "Stummer Text",
+          "primary": "Primärer Farbton",
           "secondary": "Sekundärer Akzent"
         },
-        "lockedPrimary": "",
-        "pickColor": "",
-        "autoContrast": "",
-        "luminanceThreshold": "",
-        "jsonHint": "",
-        "invalidJson": "",
-        "tooLong": "",
-        "copyJson": "",
+        "lockedPrimary": "Der Server sperrt den primären Akzent.",
+        "pickColor": "Wähle eine Farbe für {color}",
+        "autoContrast": "Textkontrast bei gefüllten Steuerelementen anpassen",
+        "luminanceThreshold": "Kontrast Schwellenwert",
+        "jsonHint": "Bearbeite oder füge ein Mantine-Theme Objekt ein. Vererbte Einstellungen vererben die Startvorgabe. JavaScript und externe Ressourcen werden nicht unterstützt.",
+        "invalidJson": "Gültiges JSON eingeben.",
+        "tooLong": "Theme JSON ist zu groß",
+        "copyJson": "JSON kopieren",
         "copied": "Kopiert",
-        "discardJson": "",
-        "reset": "",
-        "apply": "",
+        "discardJson": "JSON Änderungen verwerfen",
+        "reset": "Änderungen zurücksetzen",
+        "apply": "Benutzerdefiniertes Theme verwenden",
         "sampleTitle": "Dashboard",
         "sampleBadge": "Vorschau",
-        "sampleText": "",
+        "sampleText": "Ihre Farben, Typ, Abstand und Abrundung in Benutzung.",
         "sampleInput": "Suche",
         "sampleValue": "App suchen",
         "sampleButton": "Öffnen"
       },
       "studio": {
-        "title": "",
-        "saveTheme": "",
-        "searchControls": "",
-        "component": "",
-        "inheritedValue": "",
-        "resetControl": "",
-        "decreaseControl": "",
-        "increaseControl": "",
-        "chooseControl": "",
+        "title": "Farbschema-Editor",
+        "saveTheme": "Theme speichern",
+        "searchControls": "Einstellungen durchsuchen",
+        "component": "Komponente",
+        "inheritedValue": "Vererbt",
+        "resetControl": "Setze {control} zurück",
+        "decreaseControl": "Verringere {control}",
+        "increaseControl": "Erhöhe {control}",
+        "chooseControl": "{control} auswählen",
         "layout": {
           "spacing": "Abstand",
-          "radius": "",
+          "radius": "Abrundung",
           "compact": "Kompakt",
-          "normal": "",
-          "roomy": "",
-          "preset": "",
+          "normal": "Normal",
+          "roomy": "Großzügig",
+          "preset": "Vorlage",
           "none": "Keine",
-          "rounded": "",
+          "rounded": "Rund",
           "full": "Voll",
           "custom": "Eigene",
-          "advanced": ""
+          "advanced": "Erweiterte Layouteinstellungen"
         },
         "previewSurface": "Vorschau",
-        "previewFrame": "",
-        "loadingPreview": "",
-        "previewFailed": "",
-        "sampleBoard": "",
+        "previewFrame": "Vorschau des Live-Themes",
+        "loadingPreview": "Vorschau wird geladen…",
+        "previewFailed": "Die Vorschau konnte nicht geladen werden. Seite neu laden oder ein anderes Board auswählen.",
+        "sampleBoard": "Board speichern",
         "components": "Komponenten",
-        "overlays": "",
-        "typography": "",
-        "liveBoard": "",
-        "viewport": "",
-        "responsive": "",
+        "overlays": "Modelle & Schubladen",
+        "typography": "Typografie",
+        "liveBoard": "Ihr Board",
+        "viewport": "Ansicht",
+        "responsive": "Reaktiv",
         "tablet": "",
         "mobile": "Mobil",
         "includeCustomCss": "",
@@ -2337,8 +2354,8 @@
         "expandPreview": "",
         "showControls": "Steuerelemente anzeigen"
       },
-      "instanceDefault": "",
-      "useInstanceDefault": ""
+      "instanceDefault": "Instanz-Standard",
+      "useInstanceDefault": "Instanz-Standard für {control} verwenden"
     }
   },
   "section": {
@@ -2360,8 +2377,8 @@
         "description": "Behalten Sie diesen Container in seiner Größe und scrollen Sie seinen Inhalt anstatt zu wachsen, um ihn passen."
       },
       "autoExpand": {
-        "label": "",
-        "description": ""
+        "label": "Automatisch ausklappen wenn aktiv",
+        "description": "Diesen Container automatisch anzeigen, wenn ein Widget in ihm aktiv wird und wieder ausblenden, wenn es nicht der Fall ist."
       }
     },
     "action": {
@@ -2389,16 +2406,16 @@
         },
         "autoExpand": {
           "item": {
-            "label": "",
-            "placeholder": ""
+            "label": "anzuschauendes Widget",
+            "placeholder": "Wähle ein Widget"
           },
           "inactiveDisplay": {
-            "collapsed": "",
+            "collapsed": "Einklappen",
             "hidden": "Versteckt"
           },
           "fitToContent": {
-            "label": "",
-            "description": ""
+            "label": "Schrumpfen, um den Inhalt anzupassen",
+            "description": "Wenn aktiv, wird nur soviel Höhe aufgewendet wie für das beobachtete Widget benötigt wird. Die gespeicherte Größe ist das Maximum, und die Widgets werden in den freien Raum bewegt."
           }
         }
       },
@@ -2455,17 +2472,17 @@
       },
       "customWidget": "Definitions ID",
       "standalone": "Eigenständig",
-      "integrationFilter": "",
-      "integrationNotConnected": "",
+      "integrationFilter": "Nach Integration filtern",
+      "integrationNotConnected": "{name} (nicht verbunden)",
       "workshop": {
         "title": "Workshop-Widgets",
-        "back": "",
-        "empty": "",
-        "noMatches": "",
-        "loading": "",
-        "integrationError": "",
-        "searchMore": "",
-        "installAndAdd": ""
+        "back": "Zurück zu den Widgets",
+        "empty": "Keine anzuzeigenden Workshop-Widgets. Durchsuchen Sie den Workshop für mehr.",
+        "noMatches": "Keine Treffer in den vorgestellten Workshop-Widgets.",
+        "loading": "Lade Workshop-Empfehlungen",
+        "integrationError": "Ihre Integrationen konnten nicht geladen werden. Sie können weiterhin nach Workshop-Widgets suchen.",
+        "searchMore": "Workshop durchsuchen",
+        "installAndAdd": "Installieren und dem Board hinzufügen"
       },
       "missingIntegration": {
         "title": "Zuerst einen Dienst verbinden",
@@ -2503,12 +2520,12 @@
       "saveErrorMessage": "Die Änderungen konnten nicht gespeichert werden. Das Board wurde aktualisiert.",
       "moveUnavailableTitle": "Ausgewählte Elemente können nicht verschoben werden",
       "moveUnavailableMessage": "Das Ziel hat nicht genug Platz für die gesamte Auswahl.",
-      "moveToTab": "",
-      "movedToTab": ""
+      "moveToTab": "Zum Tab verschieben",
+      "movedToTab": "{count, plural, one {# Element entfernt} other {# Elemente entfernt}}"
     },
     "moveResize": {
       "title": "Element verschieben/Größe ändern",
-      "sizeOverlap": "",
+      "sizeOverlap": "Diese Größe überlappt einen anderen Container. Verkleinern Sie die Größe oder ändern Sie die Position, um Platz zu machen.",
       "entryLabel": "{name}, Spalte {column}, Zeile {row}",
       "target": {
         "numbered": "{name}, Ziel {index}",
@@ -2550,9 +2567,9 @@
       "app": {
         "propagationNotice": "Änderungen an dieser App werden überall dort übernommen, wo sie über alle Dashboards hinweg verwendet wird.",
         "confirmDiscard": {
-          "title": "",
-          "message": "",
-          "confirm": ""
+          "title": "Änderungen anderer Apps verwerfen?",
+          "message": "Nur die ausgewählte App wird gespeichert. Nicht gespeicherte Änderungen an anderen Apps werden verworfen.",
+          "confirm": "Speichern und verwerfen"
         }
       },
       "integration": {
@@ -2598,33 +2615,33 @@
       "label": "{widget} erweiterte Ansicht"
     },
     "inPlace": {
-      "widgetLoadError": "",
-      "search": "",
-      "bestFit": "",
-      "moreWidgets": "",
+      "widgetLoadError": "Dieses Widget konnte nicht geladen werden.",
+      "search": "Widgets und Apps suchen",
+      "bestFit": "Beste Passform · übereinstimmende Standardgröße",
+      "moreWidgets": "Weitere Widgets",
       "widgets": "Widgets",
-      "yourApps": "",
-      "createApp": "",
-      "addAppLink": "",
-      "createWidget": "",
-      "createWidgetDescription": "",
-      "createAppDescription": "",
-      "defaultFit": "",
-      "defaultFitDescription": "",
-      "defaultSize": "",
-      "defaultSizeDescription": "",
-      "emptyCells": "",
+      "yourApps": "Ihre Apps",
+      "createApp": "Erstelle “{name}” App",
+      "addAppLink": "App-Link hinzufügen",
+      "createWidget": "Erstelle “{name}” App",
+      "createWidgetDescription": "Den benutzerdefinierten Widget-Editor in einem neuen Tab öffnen",
+      "createAppDescription": "In Ihren Apps gespeichert und hier platziert",
+      "defaultFit": "Standardansicht",
+      "defaultFitDescription": "Die Standard-Widget-Größe entspricht dem ausgewählten Bereich",
+      "defaultSize": "Standard {width}×{height}",
+      "defaultSizeDescription": "Standardgröße; Widgets können skaliert werden",
+      "emptyCells": "Leere Boardzellen. Verwenden Sie Pfeiltasten, um eine Zelle auszuwählen, dann Enter oder Leerzeichen, um ein Widget hinzuzufügen.",
       "preview": {
-        "error": "",
-        "loading": ""
+        "error": "Vorschau konnte nicht geladen werden",
+        "loading": "Vorschau wird geladen"
       },
       "keyboard": {
         "move": "bewegen",
-        "resize": "",
-        "pick": "",
-        "browse": "",
-        "moveDescription": "",
-        "resizeDescription": ""
+        "resize": "Größe ändern",
+        "pick": "auswählen",
+        "browse": "Pfeiltasten zum Durchsuchen",
+        "moveDescription": "Alt/Option + jede Pfeiltaste zum Verschieben",
+        "resizeDescription": "Alt/Option + Umschalttaste + jede Pfeiltaste um die Größe zu ändern"
       }
     }
   },
@@ -2671,27 +2688,28 @@
           }
         },
         "dockerContainer": {
-          "label": "",
-          "description": "",
-          "placeholder": "",
-          "disabled": "",
-          "unavailable": ""
+          "label": "Docker-Container",
+          "description": "Den in den App-Einstellungen verlinkten Container überschreiben. Leer lassen, um den gespeicherten Link der App zu verwenden. Hover oder fokussieren, um Steuerelemente zu enthüllen; auf Touchscreens tippen Sie einmal, um sie zu enthüllen. Docker Steuerelemente sind Administratoren vorbehalten.",
+          "placeholder": "Wählen Sie einen Container",
+          "disabled": "Aktivieren Sie ENABLE_DOCKER, um einen Container auszuwählen.",
+          "unavailable": "Die Docker-Container konnten nicht geladen werden."
         }
       },
       "docker": {
         "action": {
-          "start": "",
-          "stop": ""
+          "start": "{name} starten",
+          "stop": "{name} beenden"
         },
         "notification": {
-          "startFailed": "",
-          "stopFailed": ""
+          "startFailed": "{name} konnte nicht gestartet werden",
+          "stopFailed": "{name} konnte nicht beendet werden"
         },
         "switch": {
-          "start": "",
-          "stop": ""
+          "start": "Der Container wird gestartet…",
+          "stop": "Beende den Container…"
         },
-        "stopped": ""
+        "stopped": "Der Container wurde beendet",
+        "notFound": "Der verknüpfte Container konnte nicht gefunden werden."
       },
       "error": {
         "notFound": {
@@ -2771,8 +2789,8 @@
           "label": "Hostnamen ausblenden"
         },
         "showFullUrls": {
-          "label": "",
-          "description": ""
+          "label": "Vollständige URLs anzeigen",
+          "description": "Zeige und kopiere die komplette Lesezeichen-Adresse, auch wenn Hostnamen ausgeblendet sind. Sehr dichte Zeilen zeigen die Adresse statt des Titels an."
         },
         "withBorder": {
           "label": "Rahmen anzeigen"
@@ -2798,7 +2816,7 @@
       "empty": "URL oder App in den Widget-Einstellungen hinzufügen",
       "copyUrl": "URL in Zwischenablage kopieren",
       "copied": "Kopiert",
-      "copyFailed": "",
+      "copyFailed": "Konnte nicht kopieren. Versuchen Sie HTTPS oder verwenden Sie die Aktion \"Linkadresse kopieren\".",
       "groups": {
         "label": "Kategorien",
         "placeholder": "Neue Kategorie",
@@ -3063,7 +3081,7 @@
           "unknown": "Kein Lesen"
         }
       },
-      "dominantPollutant": "",
+      "dominantPollutant": "Vorherrschende Verunreinigung",
       "aqiLabel": "AQI",
       "strongestPollen": "Höchste Pollen",
       "unit": {
@@ -3075,16 +3093,16 @@
         "pm10": "PM10",
         "ozone": "Ozon",
         "nitrogenDioxide": "Stickstoffdioxid",
-        "sulphurDioxide": "",
+        "sulphurDioxide": "Schwefeldioxid",
         "carbonMonoxide": "Kohlenmonoxid"
       },
       "pollen": {
-        "alder": "",
+        "alder": "Erle",
         "birch": "Birke",
         "grass": "Gras",
         "mugwort": "Muscheln",
         "olive": "Olivenöl",
-        "ragweed": ""
+        "ragweed": "Traubenkraut"
       },
       "compact": {
         "sixHourTrend": "AQI Trend für die nächsten sechs Stunden"
@@ -3095,14 +3113,14 @@
         "pollutants": "Schadstoffkonzentrationen",
         "pollen": "Pollenkonzentrationen",
         "sevenDayForecast": "Maximale 7-Tage Vorhersage",
-        "aqiValue": "",
+        "aqiValue": "AQI {value}",
         "uvValue": "UV- {value}",
         "uvShort": "UV- {value}",
         "noForecast": "Keine Prognosedaten verfügbar"
       }
     },
     "countdown": {
-      "name": "",
+      "name": "Countdown",
       "description": "Trackt anstehende Events und wiederkehrende Jubiläen.",
       "option": {
         "events": {
@@ -3148,7 +3166,7 @@
       "invalid": {
         "title": "Einige Ereignisse können nicht angezeigt werden",
         "description": "{count, plural, one {Ein Ereignis hat ein ungültiges Datum oder nicht unterstützte Zeitzone.} other {# Ereignisse haben ein ungültiges Datum oder eine nicht unterstützte Zeitzone.}}",
-        "value": ""
+        "value": "Nicht verfügbar"
       },
       "alert": {
         "notifications": "Browser-Benachrichtigungen",
@@ -3157,14 +3175,14 @@
       }
     },
     "timer": {
-      "name": "",
+      "name": "Timer / Pomodoro",
       "description": "Führt einen einfachen Timer oder eine konfigurierbare Pomodoro-Sequenz aus.",
       "option": {
         "mode": {
           "label": "Modus",
           "options": {
-            "timer": "",
-            "pomodoro": ""
+            "timer": "Timer",
+            "pomodoro": "Pomodoro"
           }
         },
         "timerMinutes": {
@@ -3190,18 +3208,18 @@
         }
       },
       "phase": {
-        "timer": "",
+        "timer": "Timer",
         "focus": "Fokus",
         "shortBreak": "Kurze Pause",
         "longBreak": "Lange Pause"
       },
       "action": {
         "start": "Starten",
-        "pause": "",
-        "reset": ""
+        "pause": "Pausieren",
+        "reset": "Zurücksetzen"
       },
       "attention": {
-        "timerComplete": "",
+        "timerComplete": "Timer abgelaufen",
         "phaseReady": "{phase} bereit"
       },
       "progress": "Timer-Fortschritt: {progress}%",
@@ -3209,11 +3227,11 @@
         "completedFocus": "{count, plural, =0 {Keine Fokussitzungen abgeschlossen} one {# Fokussitzung abgeschlossen} other {# Fokussitzungen abgeschlossen}}"
       },
       "alert": {
-        "title": "",
+        "title": "Timer abgelaufen",
         "completed": "{phase} abgeschlossen."
       },
       "advanced": {
-        "sequence": "",
+        "sequence": "Pomodoro Sequenz",
         "focusSession": "{session} fokussieren",
         "settings": "Permanente Einstellungen",
         "settingsHint": "Verwenden Sie das Kontextmenü des Widgets, um diese Board-Einstellungen zu bearbeiten.",
@@ -3418,7 +3436,7 @@
     "smartHome-entityState": {
       "name": "Zustand der Entität",
       "description": "Zeigt den Status einer Entität an und schaltet ihn optional ein",
-      "selectEntity": "",
+      "selectEntity": "Wählen Sie eine Entität in den Widget-Einstellungen",
       "option": {
         "entityId": {
           "label": "Eintrag-ID"
@@ -3436,7 +3454,7 @@
       "state": {
         "on": "An",
         "off": "Aus",
-        "unavailable": "",
+        "unavailable": "Nicht verfügbar",
         "unknown": "Unbekannt"
       },
       "advanced": {
@@ -3454,32 +3472,62 @@
       }
     },
     "smartHome-controls": {
-      "name": "",
-      "description": "",
+      "name": "Smart Home Steuerelemente",
+      "description": "Smart Home Räume und Entitäten überwachen und steuern",
       "option": {
-        "presentation": {
-          "label": "",
+        "layoutMode": {
+          "label": "Darstellung",
           "option": {
-            "entities": "",
-            "controlPanel": ""
+            "automatic": "Automatisch",
+            "custom": "Benutzerdefiniertes Layout"
+          }
+        },
+        "customLayout": {
+          "label": "Benutzerdefiniertes Layout"
+        },
+        "presentation": {
+          "label": "Stil",
+          "option": {
+            "entities": "Technische Liste",
+            "controlPanel": "Kontrollzentrum"
           }
         },
         "title": {
           "label": "Titel",
-          "description": ""
+          "description": "Leer lassen, um den Raumnamen zu verwenden"
         },
         "blocks": {
-          "label": "",
-          "remove": ""
+          "label": "Blöcke",
+          "remove": "Block löschen"
         },
         "roomDomains": {
+          "label": "Entitätsarten in Raumblöcken",
+          "description": "Leer lassen um jeden Typ einzubinden"
+        },
+        "excludedEntityIds": {
+          "label": "Versteckte Entitäten",
+          "description": "Niemals innerhalb von Raum- oder Geräteblöcken angezeigt",
+          "placeholder": "Entitäten suchen"
+        },
+        "groupByDevice": {
+          "label": "Nach Gerät gruppieren",
+          "description": "Zeige eine Karte oder Zeile pro Gerät mit den Messungen"
+        },
+        "readingOrder": {
+          "label": "Gerätesortierung",
+          "description": "Welche Werte eine Gerät-Kachel zuerst anzeigt und beibehält wenn der Speicherplatz ausläuft",
+          "option": {
+            "automatic": "Automatisch (Steuerelemente und Schlüsselwerte zuerst)",
+            "manual": "Manuell (Reihenfolge der ausgewählten Entitäten)"
+          }
+        },
+        "showDeviceKeyValue": {
           "label": "",
           "description": ""
         },
-        "excludedEntityIds": {
+        "showDeviceGraph": {
           "label": "",
-          "description": "",
-          "placeholder": ""
+          "description": ""
         },
         "showSummary": {
           "label": ""
@@ -3523,6 +3571,7 @@
         "button": "",
         "input_boolean": "",
         "input_select": "",
+        "number": "",
         "person": "Personen",
         "binary_sensor": "",
         "sensor": "",
@@ -3534,6 +3583,13 @@
         "add": {
           "rooms": "",
           "entity": "",
+          "device": "Gerät",
+          "deviceLabel": "",
+          "devicePlaceholder": "",
+          "noDevices": "",
+          "duplicateDevice": "",
+          "deviceName": "",
+          "deviceEntities": "Anzeigen",
           "roomsLabel": "",
           "roomsPlaceholder": "",
           "entityLabel": "",
@@ -3546,6 +3602,7 @@
         "kind": {
           "entity": "",
           "room": "",
+          "device": "Gerät",
           "mergedRooms": "",
           "unknown": ""
         },
@@ -3569,6 +3626,241 @@
         },
         "otherSource": ""
       },
+      "number": {
+        "decrease": "",
+        "increase": ""
+      },
+      "camera": {
+        "live": "Live",
+        "connecting": "",
+        "reconnecting": ""
+      },
+      "layout": {
+        "missing": "",
+        "emptyCard": "",
+        "empty": "",
+        "emptyEditing": "",
+        "summary": "",
+        "edit": "Layout bearbeiten",
+        "needsIntegration": "",
+        "editor": {
+          "title": "Layout bearbeiten",
+          "addCard": "",
+          "templateDevice": "",
+          "addTemplate": "",
+          "clear": "",
+          "preset": {
+            "plug": "",
+            "fan": "",
+            "climate": "",
+            "printer": "",
+            "overview": ""
+          },
+          "canvasEmpty": "",
+          "previewHint": "",
+          "noSelection": "",
+          "untitledCard": "",
+          "resize": "",
+          "moveElement": "",
+          "numberedCard": "",
+          "moveToCard": "",
+          "insert": "",
+          "insertElement": "{view} hinzufügen",
+          "selectCardFirst": "",
+          "card": "",
+          "cardActions": "",
+          "elementOfCard": "",
+          "elementStyle": "",
+          "styleLikeCard": "",
+          "addEntity": "",
+          "advancedOptions": "Erweiterte Einstellungen",
+          "chooseEntity": "",
+          "moveCard": "",
+          "resizeElement": "",
+          "cardTitle": "",
+          "elements": "",
+          "addElement": "",
+          "onCard": "",
+          "elementLabel": "Kategorie",
+          "view": "",
+          "showLabel": "Label anzeigen",
+          "showIcon": "",
+          "icon": "Symbol",
+          "iconReset": "",
+          "viewGroups": {
+            "controls": "Steuerung",
+            "readings": ""
+          },
+          "views": {
+            "control": "",
+            "tile": "",
+            "slider": "",
+            "pill": "",
+            "button": "",
+            "camera": "",
+            "value": "Wert",
+            "group": "",
+            "chip": "",
+            "row": "",
+            "graph": "",
+            "status": "Status",
+            "battery": "",
+            "progress": "",
+            "heading": "",
+            "divider": "",
+            "spacer": ""
+          },
+          "removeElement": "",
+          "removeCard": "",
+          "missingEntity": "",
+          "sectionParts": "Anzeigen",
+          "parts": {
+            "icon": "Symbol",
+            "cover": "Cover",
+            "artist": "",
+            "progress": "",
+            "skip": "",
+            "volume": "",
+            "power": "",
+            "currentTemperature": "",
+            "stepper": "",
+            "modes": "",
+            "status": ""
+          },
+          "missingEntityHint": "",
+          "elementEntity": "",
+          "cardColors": "Farben",
+          "colorsNeutral": "",
+          "colorsState": "",
+          "accent": "",
+          "readOnly": "",
+          "readOnlyHint": "",
+          "readOnlyCardHint": "",
+          "duplicate": "Duplizieren",
+          "duplicateCard": "",
+          "saveTemplate": "",
+          "templateName": "",
+          "save": "Speichern",
+          "cancel": "Abbrechen",
+          "myTemplates": "",
+          "deleteTemplate": "",
+          "undo": "Rückgängig",
+          "redo": "Wiederholen",
+          "share": "Teilen",
+          "shareHint": "",
+          "copied": "Kopiert",
+          "copyLayout": "",
+          "download": "Download",
+          "importLayout": "",
+          "importPlaceholder": "",
+          "notApplied": "",
+          "noRoom": "",
+          "cardTooSmall": "",
+          "invalidPlacement": "",
+          "importInvalid": "",
+          "importApply": "",
+          "color": "Farbe",
+          "noColor": "",
+          "colorSaturation": "",
+          "colorHue": "",
+          "colorAlpha": "",
+          "colorFormat": "",
+          "customColor": "Eigene",
+          "colors": {
+            "primary": "",
+            "secondary": "",
+            "red": "",
+            "orange": "",
+            "yellow": "",
+            "green": "",
+            "teal": "",
+            "blue": "",
+            "violet": "",
+            "pink": "",
+            "gray": ""
+          },
+          "rulesHint": "",
+          "ruleOperator": "",
+          "ruleValue": "Wert",
+          "removeRule": "",
+          "addRule": "",
+          "groupEntities": "",
+          "groupEntitiesHint": "",
+          "aggregate": "",
+          "aggregates": {
+            "sum": "",
+            "avg": "",
+            "min": "Minimal",
+            "max": "Maximal",
+            "on": ""
+          },
+          "sectionGraph": "",
+          "graphRange": "Zeitbereich",
+          "ranges": {
+            "1": "",
+            "6": "",
+            "24": "",
+            "168": "7 tage"
+          },
+          "graphLines": "",
+          "showMinMax": "",
+          "graphScale": "",
+          "graphScaleHint": "",
+          "graphScaleMin": "",
+          "graphScaleMax": "",
+          "cameraLive": "",
+          "cameraLiveHint": "",
+          "sectionFormat": "",
+          "decimals": "",
+          "auto": "Auto",
+          "factor": "",
+          "unit": "Einheit",
+          "sectionRules": "",
+          "sectionVisibility": "",
+          "condition": "",
+          "conditionEntity": "",
+          "conditionOwnEntity": "",
+          "conditionValue": "",
+          "conditionCollapse": "",
+          "conditionCollapseHint": "",
+          "headingText": "",
+          "align": "",
+          "alignAuto": "Auto",
+          "alignStart": "Links",
+          "alignCenter": "Mittig",
+          "alignEnd": "Rechts"
+        }
+      },
+      "device": {
+        "device": "Gerät",
+        "onThisDevice": "",
+        "showDetails": "",
+        "run": "{name} ausführen",
+        "step": "",
+        "turnOff": "",
+        "online": "Online",
+        "offline": "",
+        "battery": "",
+        "batteryLow": "",
+        "batteryWarning": "",
+        "slider": {
+          "brightness": "",
+          "speed": "Geschwindigkeit",
+          "position": ""
+        },
+        "toggle": "",
+        "media": {
+          "previous": "",
+          "next": "",
+          "play": "",
+          "pause": "",
+          "volume": ""
+        },
+        "decrease": "",
+        "increase": "",
+        "more": "{count} mehr",
+        "moreDetails": ""
+      },
       "live": {
         "loading": "",
         "error": "",
@@ -3586,6 +3878,15 @@
         "empty": "",
         "add": "",
         "close": ""
+      },
+      "media": {
+        "controls": "",
+        "turnOn": "",
+        "turnOff": "",
+        "mute": "",
+        "unmute": "",
+        "input": "",
+        "inputPlaceholder": "Eingabe"
       }
     },
     "smartHome-executeAutomation": {
@@ -5772,15 +6073,15 @@
       },
       "short": {
         "operational": "",
-        "down": "",
+        "down": "{count} ausgefallen",
         "pending": "",
         "maintenance": "",
         "unknown": ""
       },
       "summary": {
-        "upRatio": "",
-        "upRatioShort": "",
-        "averageUptime": "",
+        "upRatio": "{up} von {total} Monitoren verfügbar",
+        "upRatioShort": "{up}/{total} verfügbar",
+        "averageUptime": "Verfügbarkeit 24h",
         "uptimeShort": "",
         "statusCount": ""
       },
@@ -5963,8 +6264,6 @@
       "card": {
         "memory": "Arbeitsspeicher",
         "network": "Netzwerk",
-        "up": "OBEN",
-        "down": "UNTEN",
         "memoryTooltip": ""
       }
     },
@@ -6446,6 +6745,61 @@
       "resetView": "Ansicht zurücksetzen",
       "allHidden": "Alle Metriken sind in dieser Ansicht ausgeblendet. Benutzen Sie diese Ansicht anpassen, um sie wiederherzustellen."
     },
+    "metricGraph": {
+      "name": "",
+      "description": "",
+      "empty": "",
+      "editorHelp": "",
+      "source": "Integration",
+      "type": {
+        "label": "",
+        "stats": "",
+        "smartHome": ""
+      },
+      "metric": "Wert",
+      "noMetrics": "",
+      "add": "",
+      "label": "Eigene Bezeichnung",
+      "color": "Farbe",
+      "moveUp": "Nach oben bewegen",
+      "moveDown": "Nach unten bewegen",
+      "remove": "",
+      "unavailable": "Nicht verfügbar",
+      "median": "",
+      "fetchFailed": "",
+      "collecting": "",
+      "option": {
+        "entries": {
+          "label": ""
+        },
+        "layout": {
+          "label": "Ansicht",
+          "option": {
+            "cards": "",
+            "combined": ""
+          }
+        },
+        "cardLayout": {
+          "label": "",
+          "description": ""
+        },
+        "timeRange": {
+          "label": "Zeitbereich",
+          "option": {
+            "15m": "15 minuten",
+            "1h": "1 stunde",
+            "6h": "",
+            "24h": ""
+          }
+        },
+        "hasShadow": {
+          "label": "Schattierung der Diagramme aktivieren"
+        },
+        "labelDisplayMode": {
+          "label": "Anzeigemodus der Beschriftung"
+        }
+      }
+    },
     "wazuh": {
       "name": "",
       "description": "",
@@ -6848,7 +7202,7 @@
       },
       "edit": {
         "enter": "Board bearbeiten",
-        "save": "Brett speichern",
+        "save": "Board speichern",
         "exit": "Bearbeitungsmodus beenden",
         "notification": {
           "success": {
@@ -6959,7 +7313,7 @@
         "label": "Hintergrundbild-Größe",
         "option": {
           "cover": {
-            "label": "Cover",
+            "label": "Abdecken",
             "description": "Skaliert das Bild so klein wie möglich, um das gesamte Fenster zu bedecken, indem der überschüssige Bereich zugeschnitten wird."
           },
           "contain": {

@@ -48,6 +48,8 @@ export const SystemResourceMemoryChart = ({
   return (
     <CommonChart
       data={chartData}
+      showValueWithoutHistory
+      connectNulls={false}
       series={[{ name: "usage", color: "red.6" }]}
       title={t("memory")}
       icon={IconBrain}

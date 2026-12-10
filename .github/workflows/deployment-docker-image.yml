@@ -293,6 +293,8 @@ jobs:
     needs: [release, build-amd64, build-arm64, extract-asset-amd64, extract-asset-arm64]
     runs-on: ubuntu-latest
     timeout-minutes: 5
+    outputs:
+      published: ${{ steps.publish-release.outcome == 'success' }}
     permissions:
       contents: read
       packages: write
@@ -303,7 +305,7 @@ jobs:
       DEPLOY_LATEST: ${{ github.ref_name == 'main' }}
       DEPLOY_BETA: ${{ github.ref_name == 'beta' }}
     steps:
-      - name: Check out release announcement code
+      - name: Check out release publishing code
         if: needs.release.outputs.skipped == 'false'
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -347,20 +349,12 @@ jobs:
             "${GHCR_REPO}@${ARM64_DIGEST}"
 
       - name: Publish release
+        id: publish-release
         if: needs.release.outputs.skipped == 'false'
         env:
           GITHUB_TOKEN: ${{ steps.obtainToken.outputs.token }}
           DISCORD_RELEASES_WEBHOOK: ${{ secrets.DISCORD_RELEASES_WEBHOOK }}
         run: node scripts/release-notes/announcement.mjs publish
-
-      - name: Announce release on Discord
-        if: needs.release.outputs.skipped == 'false' && github.ref_name == 'main'
-        continue-on-error: true
-        env:
-          GITHUB_TOKEN: ${{ steps.obtainToken.outputs.token }}
-          DISCORD_RELEASES_WEBHOOK: ${{ secrets.DISCORD_RELEASES_WEBHOOK }}
-          DISCORD_RELEASE: ${{ needs.release.outputs.discord_release }}
-        run: node scripts/release-notes/announcement.mjs announce
 
       - name: Publish major and minor version aliases
         if: env.DEPLOY_LATEST == 'true'
@@ -420,6 +414,31 @@ jobs:
         uses: Ilshidur/action-discord@d2594079a10f1d6739ee50a2471f0ca57418b554 # 0.4.0
         with:
           args: "Successfully deployed images for branch **${{ github.ref_name }}**. Tagged as **${{env.NEXT_VERSION}}**."
+
+  announce:
+    name: Announce release on Discord
+    needs: [release, publish]
+    if: ${{ !cancelled() && needs.publish.outputs.published == 'true' && github.ref_name == 'main' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    continue-on-error: true
+    concurrency:
+      group: discord-release-announcement-${{ needs.release.outputs.version }}
+      queue: max
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.workflow_sha }}
+          persist-credentials: false
+      - name: Send the Discord announcement
+        env:
+          GH_TOKEN: ${{ github.token }}
+          NEXT_VERSION: ${{ needs.release.outputs.version }}
+          DISCORD_RELEASES_WEBHOOK: ${{ secrets.DISCORD_RELEASES_WEBHOOK }}
+          DISCORD_RELEASE: ${{ needs.release.outputs.discord_release }}
+        run: node scripts/release-notes/announcement.mjs announce
 
   notify-failure:
     name: Notify deployment failure

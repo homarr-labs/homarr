@@ -1,3 +1,89 @@
+<!-- Release notes generated using configuration in .github/release.yml at 4b91b7c0cf070c5212912700489d6625d5658b54 -->
+
+## What's Changed
+### New
+* feat(home-assistant): add TV power, mute and input controls by @ajnart in https://github.com/homarr-labs/homarr/pull/7612
+### Other changes
+* feat(widgets): group smart home controls by device by @spkesDE in https://github.com/homarr-labs/homarr/pull/7678
+* feat(widgets): shared history graph with scrubbing by @spkesDE in https://github.com/homarr-labs/homarr/pull/7679
+* feat(widgets): live camera streams in smart home controls by @spkesDE in https://github.com/homarr-labs/homarr/pull/7680
+* feat(widgets): adaptive smart home tiles by @spkesDE in https://github.com/homarr-labs/homarr/pull/7681
+* feat(widgets): add metric graph widget by @spkesDE in https://github.com/homarr-labs/homarr/pull/7685
+* feat(widgets): custom layout builder for smart home controls by @spkesDE in https://github.com/homarr-labs/homarr/pull/7683
+* fix(board): keep tab focus outlines visible by @ajnart in https://github.com/homarr-labs/homarr/pull/7733
+* fix(widgets): hide disk status without SMART data by @ajnart in https://github.com/homarr-labs/homarr/pull/7732
+* chore(i18n): remove unused Smart Home layout strings by @ajnart in https://github.com/homarr-labs/homarr/pull/7743
+* fix(ci): trigger Crowdin download after successful uploads by @ajnart in https://github.com/homarr-labs/homarr/pull/7747
+* chore(lang): update Simplified Chinese translations by @ApplesBear-X in https://github.com/homarr-labs/homarr/pull/7739
+* fix(i18n): preserve reviewed GitHub translations in Crowdin sync by @ajnart in https://github.com/homarr-labs/homarr/pull/7749
+* fix(i18n): prevent stale Crowdin exports from reverting reviewed translations by @ajnart in https://github.com/homarr-labs/homarr/pull/7751
+* fix(mcp): advertise read-write OAuth scope so consent can offer writes by @ajnart in https://github.com/homarr-labs/homarr/pull/7759
+* fix(db): clear integration app links when deleting an app on SQLite by @ajnart in https://github.com/homarr-labs/homarr/pull/7763
+* fix(ui): explain the second click on inline confirm actions by @ajnart in https://github.com/homarr-labs/homarr/pull/7762
+* fix(integrations): use timezone-aware Speedtest Tracker timestamps by @ajnart in https://github.com/homarr-labs/homarr/pull/7760
+* fix(integrations): surface UniFi certificate errors before port fallback by @ajnart in https://github.com/homarr-labs/homarr/pull/7761
+* fix(board): batch item measurements during board load by @ajnart in https://github.com/homarr-labs/homarr/pull/7764
+* feat(workshop): use GPT-6.1 Terra with high reasoning by @ajnart in https://github.com/homarr-labs/homarr/pull/7642
+* fix(workshop): route OpenAI models only to OpenAI so BYOK always applies by @ajnart in https://github.com/homarr-labs/homarr/pull/7765
+* docs: consolidate Homarr agent guidance by @ajnart in https://github.com/homarr-labs/homarr/pull/7738
+* fix(ci): key Next.js standalone compilation on the lockfile by @ajnart in https://github.com/homarr-labs/homarr/pull/7769
+* fix(assistant): log the upstream reason for Homarr provider errors by @ajnart in https://github.com/homarr-labs/homarr/pull/7768
+* perf(icons): cache normalized catalog searches by @ajnart in https://github.com/homarr-labs/homarr/pull/7702
+* fix(assistant): refresh the Workshop session before Homarr provider requests by @ajnart in https://github.com/homarr-labs/homarr/pull/7767
+* perf(board): render prefetched app links in the initial HTML by @liulei732 in https://github.com/homarr-labs/homarr/pull/7746
+* fix(widgets): separate network throughput labels from service status by @letchepare in https://github.com/homarr-labs/homarr/pull/7755
+* fix(pwa): use neutral scheme colours for the installed window by @anbreaker in https://github.com/homarr-labs/homarr/pull/7705
+* feat: add Dockhand integration by @Nerdy-Technician in https://github.com/homarr-labs/homarr/pull/7706
+* feat(boards): add tabs to containers by @ajnart in https://github.com/homarr-labs/homarr/pull/7501
+* fix(widgets): keep system resources chart values visible on narrow tiles by @letchepare in https://github.com/homarr-labs/homarr/pull/7772
+* revert: "feat(boards): add tabs to containers" (#7501) by @ajnart in https://github.com/homarr-labs/homarr/pull/7774
+* fix(boards): center dialogs opened from the in-place editor by @ajnart in https://github.com/homarr-labs/homarr/pull/7792
+* fix(smart-home): preserve reported number precision by @ajnart in https://github.com/homarr-labs/homarr/pull/7790
+
+## New Contributors
+* @liulei732 made their first contribution in https://github.com/homarr-labs/homarr/pull/7746
+* @letchepare made their first contribution in https://github.com/homarr-labs/homarr/pull/7755
+* @anbreaker made their first contribution in https://github.com/homarr-labs/homarr/pull/7705
+
+**Full Changelog**: https://github.com/homarr-labs/homarr/compare/v2.15.0...v2.16.0
+
+<!-- Release notes generated using configuration in .github/release.yml at d73a8b95a0f568e1799fa9d2994f50377a5ddf6f -->
+
+## What's Changed
+### New
+* fix(app-widget): reveal Docker controls on hover and show container state by @ajnart in https://github.com/homarr-labs/homarr/pull/7498
+### Fixed
+* fix(assistant): restore readable widget message text by @ajnart in https://github.com/homarr-labs/homarr/pull/7672
+* fix(boards): restore visibility control for private starter boards by @ajnart in https://github.com/homarr-labs/homarr/pull/7659
+* fix(nginx): avoid stale proxy temp buckets after upgrades by @ajnart in https://github.com/homarr-labs/homarr/pull/7635
+* fix(board): recover when the home board is unavailable by @ajnart in https://github.com/homarr-labs/homarr/pull/7472
+### Other changes
+* perf(boards): prioritize active widgets and defer editor loading by @ajnart in https://github.com/homarr-labs/homarr/pull/7653
+* fix(custom-widgets): keep source setup visible while editing invalid URLs by @xfdzcoder in https://github.com/homarr-labs/homarr/pull/7658
+* feat(integrations): add Youtarr integration for the stats widget by @dialmaster in https://github.com/homarr-labs/homarr/pull/7665
+* feat(users): show SSO sign-in details on the user page by @BharathLakkoju in https://github.com/homarr-labs/homarr/pull/7420
+* fix(board): show a tooltip on the add content button by @ajnart in https://github.com/homarr-labs/homarr/pull/7712
+* fix(releases): remember Docker import sections and center the dialog by @ajnart in https://github.com/homarr-labs/homarr/pull/7713
+* fix(sonarr): show the episode overview in calendar details by @ajnart in https://github.com/homarr-labs/homarr/pull/7711
+* fix(board): keep item actions closed during phone touch drags by @ajnart in https://github.com/homarr-labs/homarr/pull/7714
+* fix(board): fit container edit buttons on phones by @ajnart in https://github.com/homarr-labs/homarr/pull/7715
+* fix(board): keep the setup checklist clear of phone edit controls by @ajnart in https://github.com/homarr-labs/homarr/pull/7716
+* fix(widgets): improve Open-Meteo timeout handling and logging by @ajnart in https://github.com/homarr-labs/homarr/pull/7677
+* fix(assistant): explain shared credits in stream errors by @ajnart in https://github.com/homarr-labs/homarr/pull/7699
+* fix(renovate): keep the catalog compiler API on TypeScript 6 by @ajnart in https://github.com/homarr-labs/homarr/pull/7700
+* refactor(boards): move grid engine to @homarr/boards/grid by @spkesDE in https://github.com/homarr-labs/homarr/pull/7682
+* perf: reduce management and widget preview startup JavaScript by @ajnart in https://github.com/homarr-labs/homarr/pull/7701
+* feat(integrations): add pfSense integration by @grregis in https://github.com/homarr-labs/homarr/pull/7621
+* fix(plex): build correct Plex Web links for hosted and self-hosted URLs by @manuel-rw in https://github.com/homarr-labs/homarr/pull/7669
+* perf(board): ship less JavaScript on board page load by @ajnart in https://github.com/homarr-labs/homarr/pull/7673
+
+## New Contributors
+* @dialmaster made their first contribution in https://github.com/homarr-labs/homarr/pull/7665
+* @BharathLakkoju made their first contribution in https://github.com/homarr-labs/homarr/pull/7420
+* @grregis made their first contribution in https://github.com/homarr-labs/homarr/pull/7621
+
+**Full Changelog**: https://github.com/homarr-labs/homarr/compare/v2.14.0...v2.15.0
+
 <!-- Release notes generated using configuration in .github/release.yml at 3b75f5832ebe3873516546343200dd97cbe61aea -->
 
 ## What's Changed

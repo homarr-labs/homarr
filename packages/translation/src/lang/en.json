@@ -1959,6 +1959,15 @@
     }
   },
   "common": {
+    "tablerIconPicker": {
+      "auto": "Auto",
+      "chosen": "Icon: {name}",
+      "search": "Search icons",
+      "category": "Category",
+      "allCategories": "All categories",
+      "count": "{count, plural, one {# icon} other {# icons}}",
+      "none": "No icons found"
+    },
     "success": "Success",
     "beta": "Beta",
     "error": "Error",
@@ -1981,6 +1990,7 @@
       "discard": "Discard",
       "close": "Close",
       "confirm": "Confirm",
+      "confirmAgain": "Click again to confirm",
       "continue": "Continue",
       "previous": "Previous",
       "next": "Next",
@@ -3465,6 +3475,16 @@
       "name": "Smart home controls",
       "description": "Monitor and control smart home rooms and entities",
       "option": {
+        "layoutMode": {
+          "label": "Layout",
+          "option": {
+            "automatic": "Automatic",
+            "custom": "Custom layout"
+          }
+        },
+        "customLayout": {
+          "label": "Custom layout"
+        },
         "presentation": {
           "label": "Style",
           "option": {
@@ -3486,8 +3506,28 @@
         },
         "excludedEntityIds": {
           "label": "Hidden entities",
-          "description": "Never shown inside room blocks",
+          "description": "Never shown inside room or device blocks",
           "placeholder": "Search entities"
+        },
+        "groupByDevice": {
+          "label": "Group by device",
+          "description": "Show one card or row per device with its readings"
+        },
+        "readingOrder": {
+          "label": "Device value order",
+          "description": "Which values a device tile shows first, and keeps when space runs out",
+          "option": {
+            "automatic": "Automatic (controls and key values first)",
+            "manual": "Manual (order of the selected entities)"
+          }
+        },
+        "showDeviceKeyValue": {
+          "label": "Show key value in header",
+          "description": "Repeat a device's main measurement next to its state, e.g. the power of a plug"
+        },
+        "showDeviceGraph": {
+          "label": "Show trend graph",
+          "description": "Draw the last 24 hours of a device's key measurement behind its values"
         },
         "showSummary": {
           "label": "Show summary"
@@ -3531,6 +3571,7 @@
         "button": "Buttons",
         "input_boolean": "Toggle helpers",
         "input_select": "Dropdown helpers",
+        "number": "Numbers",
         "person": "People",
         "binary_sensor": "Binary sensors",
         "sensor": "Sensors",
@@ -3542,6 +3583,13 @@
         "add": {
           "rooms": "Rooms",
           "entity": "Entity",
+          "device": "Device",
+          "deviceLabel": "Device to add",
+          "devicePlaceholder": "Search devices",
+          "noDevices": "No devices found",
+          "duplicateDevice": "This device is already a block",
+          "deviceName": "Name on the card",
+          "deviceEntities": "Show",
           "roomsLabel": "Rooms to add",
           "roomsPlaceholder": "Search rooms or floors",
           "entityLabel": "Entity to add",
@@ -3554,6 +3602,7 @@
         "kind": {
           "entity": "Entity",
           "room": "Room",
+          "device": "Device",
           "mergedRooms": "Merged rooms",
           "unknown": "Unknown block"
         },
@@ -3577,6 +3626,242 @@
         },
         "otherSource": "These blocks belong to another integration. Choose rooms from the selected integration."
       },
+      "number": {
+        "decrease": "Decrease {name}",
+        "increase": "Increase {name}"
+      },
+      "camera": {
+        "live": "Live",
+        "connecting": "Connecting…",
+        "reconnecting": "Reconnecting…"
+      },
+      "layout": {
+        "missing": "Not available",
+        "emptyCard": "No elements yet",
+        "empty": "This layout has no cards yet",
+        "emptyEditing": "Open the layout editor to add cards",
+        "summary": "{cards} cards · {elements} elements",
+        "edit": "Edit layout",
+        "needsIntegration": "Choose an integration first",
+        "editor": {
+          "title": "Edit layout",
+          "addCard": "Add card",
+          "templateDevice": "Device for a template",
+          "addTemplate": "Add from template",
+          "clear": "Empty layout",
+          "preset": {
+            "plug": "Smart plug",
+            "fan": "Fan",
+            "climate": "Room climate",
+            "printer": "3D printer",
+            "overview": "Device overview"
+          },
+          "canvasEmpty": "Add a card, or pick a device and add it from a template",
+          "previewHint": "Shown at the widget's size ({width} × {height} px). The layout always fills the widget.",
+          "noSelection": "Select a card to change its name and elements. Move cards by the grip on top, drag elements within or between cards, and resize both from their corner.",
+          "untitledCard": "Untitled card",
+          "resize": "Resize card {name}",
+          "moveElement": "Move {name}",
+          "numberedCard": "Card {number}",
+          "moveToCard": "Move to card",
+          "insert": "Add to the layout",
+          "insertElement": "Add {view}",
+          "selectCardFirst": "Select a card first, or drag the element onto one.",
+          "card": "Card",
+          "cardActions": "Card actions",
+          "elementOfCard": "{view} · {card}",
+          "elementStyle": "Style",
+          "styleLikeCard": "Like the card",
+          "addEntity": "Add an entity…",
+          "advancedOptions": "Advanced options",
+          "chooseEntity": "Choose an entity",
+          "moveCard": "Move card {name}",
+          "resizeElement": "Resize {name}",
+          "cardTitle": "Card name",
+          "elements": "Elements",
+          "addElement": "Add element",
+          "onCard": "On this card",
+          "elementLabel": "Label",
+          "view": "Shown as",
+          "showLabel": "Show label",
+          "showIcon": "Show icon",
+          "icon": "Icon",
+          "iconReset": "Use the entity's icon",
+          "viewGroups": {
+            "controls": "Controls",
+            "readings": "Readings"
+          },
+          "views": {
+            "control": "Labeled slider",
+            "tile": "Large control",
+            "slider": "Slider",
+            "pill": "Vertical slider",
+            "button": "Button",
+            "camera": "Camera",
+            "value": "Value",
+            "group": "Combined value",
+            "chip": "Chip",
+            "row": "Row",
+            "graph": "Graph",
+            "status": "Status",
+            "battery": "Battery",
+            "progress": "Progress bar",
+            "heading": "Heading",
+            "divider": "Divider",
+            "spacer": "Spacer"
+          },
+          "removeElement": "Remove element",
+          "removeCard": "Remove card",
+          "missingEntity": "Entity not found",
+          "sectionParts": "Show",
+          "parts": {
+            "icon": "Icon",
+            "cover": "Cover",
+            "artist": "Artist",
+            "progress": "Time bar",
+            "skip": "Previous and next",
+            "volume": "Volume",
+            "power": "Power button",
+            "currentTemperature": "Current temperature",
+            "stepper": "Plus and minus buttons",
+            "modes": "Mode buttons",
+            "status": "Live status"
+          },
+          "missingEntityHint": "It no longer exists or was renamed. Pick the entity this element should show.",
+          "elementEntity": "Entity",
+          "cardColors": "Colors",
+          "colorsNeutral": "Neutral",
+          "colorsState": "By device",
+          "accent": "Card color",
+          "readOnly": "Read only",
+          "readOnlyHint": "Shows the entity without letting anyone control it here",
+          "readOnlyCardHint": "Nothing on this card can be controlled",
+          "duplicate": "Duplicate",
+          "duplicateCard": "Duplicate card",
+          "saveTemplate": "Save as template",
+          "templateName": "Template name",
+          "save": "Save",
+          "cancel": "Cancel",
+          "myTemplates": "My templates",
+          "deleteTemplate": "Delete template {name}",
+          "undo": "Undo",
+          "redo": "Redo",
+          "share": "Share",
+          "shareHint": "Copy or download this layout, including saved templates, to use it in another widget.",
+          "copied": "Copied",
+          "copyLayout": "Copy layout",
+          "download": "Download",
+          "importLayout": "Import layout",
+          "importPlaceholder": "Paste a copied layout",
+          "notApplied": "Not applied",
+          "noRoom": "There is no free space in the widget for this card and its elements.",
+          "cardTooSmall": "Its elements would not fit the card at this size.",
+          "invalidPlacement": "Check the layout for overlapping items, duplicate IDs, or items outside their grid.",
+          "importInvalid": "This is not a smart home layout.",
+          "importApply": "Import and replace",
+          "color": "Color",
+          "noColor": "No color",
+          "colorSaturation": "Saturation",
+          "colorHue": "Hue",
+          "colorAlpha": "Transparency",
+          "colorFormat": "Color format",
+          "customColor": "Custom",
+          "colors": {
+            "primary": "Primary",
+            "secondary": "Secondary",
+            "red": "Red",
+            "orange": "Orange",
+            "yellow": "Yellow",
+            "green": "Green",
+            "teal": "Teal",
+            "blue": "Blue",
+            "violet": "Violet",
+            "pink": "Pink",
+            "gray": "Gray"
+          },
+          "rulesHint": "The first matching rule colors the value. Numbers compare as numbers, text only with = and ≠.",
+          "ruleOperator": "Comparison",
+          "ruleValue": "Value",
+          "removeRule": "Remove rule",
+          "addRule": "Add rule",
+          "groupEntities": "Entities",
+          "groupEntitiesHint": "Combined into one value",
+          "aggregate": "Combine as",
+          "aggregates": {
+            "sum": "Sum",
+            "avg": "Average",
+            "min": "Minimum",
+            "max": "Maximum",
+            "on": "Number that are on"
+          },
+          "sectionGraph": "Graph",
+          "graphRange": "Time range",
+          "ranges": {
+            "1": "1 h",
+            "6": "6 h",
+            "24": "24 h",
+            "168": "7 days"
+          },
+          "graphLines": "Lines",
+          "showMinMax": "Show minimum, average and maximum",
+          "graphScale": "Scale",
+          "graphScaleHint": "Empty follows the values",
+          "graphScaleMin": "From",
+          "graphScaleMax": "To",
+          "cameraLive": "Live view",
+          "cameraLiveHint": "Streams while the camera is on screen, when the integration supports it (Home Assistant, Homey); otherwise the snapshot shows",
+          "sectionFormat": "Number format",
+          "decimals": "Decimals",
+          "auto": "Auto",
+          "factor": "Multiply by",
+          "unit": "Unit",
+          "sectionRules": "Color rules",
+          "sectionVisibility": "Visibility and control",
+          "condition": "Only show when",
+          "conditionEntity": "Entity",
+          "conditionOwnEntity": "This element's entity",
+          "conditionValue": "Value, e.g. on or 25",
+          "conditionCollapse": "Free its space while hidden",
+          "conditionCollapseHint": "Rows with only hidden elements shrink away; the card's other rows grow into them",
+          "headingText": "Text",
+          "align": "Alignment",
+          "alignAuto": "Auto",
+          "alignStart": "Left",
+          "alignCenter": "Center",
+          "alignEnd": "Right"
+        }
+      },
+      "device": {
+        "device": "Device",
+        "onThisDevice": "On this device",
+        "showDetails": "{name}, {state}, show details",
+        "run": "Run {name}",
+        "step": "{name}: level {level} of {steps}",
+        "turnOff": "Turn {name} off",
+        "online": "Online",
+        "offline": "Offline since {time}",
+        "battery": "Battery {level}%",
+        "batteryLow": "Battery low ({level}%)",
+        "batteryWarning": "Battery low",
+        "slider": {
+          "brightness": "Brightness",
+          "speed": "Speed",
+          "position": "Position"
+        },
+        "toggle": "Toggle {name}",
+        "turnOff": "Turn {name} off",
+        "media": {
+          "previous": "Previous track on {name}",
+          "next": "Next track on {name}",
+          "play": "Play {name}",
+          "pause": "Pause {name}",
+          "volume": "{name} volume"
+        },
+        "decrease": "Decrease {name}",
+        "increase": "Increase {name}",
+        "more": "{count} more",
+        "moreDetails": "{count} more, show device details"
+      },
       "live": {
         "loading": "Loading smart home states",
         "error": "Could not load smart home states",
@@ -3594,6 +3879,15 @@
         "empty": "No blocks yet",
         "add": "Add block",
         "close": "Close block editor"
+      },
+      "media": {
+        "controls": "{name} controls",
+        "turnOn": "Turn on {name}",
+        "turnOff": "Turn off {name}",
+        "mute": "Mute {name}",
+        "unmute": "Unmute {name}",
+        "input": "{name} input",
+        "inputPlaceholder": "Input"
       }
     },
     "smartHome-executeAutomation": {
@@ -6163,8 +6457,6 @@
       "card": {
         "memory": "MEM",
         "network": "NET",
-        "up": "UP",
-        "down": "DOWN",
         "memoryTooltip": "{used} / {available} ({percent}%)"
       }
     },
@@ -6662,6 +6954,61 @@
       "plain": "Remove card backgrounds",
       "resetView": "Reset view",
       "allHidden": "All metrics are hidden in this view. Use Customize this view to restore them."
+    },
+    "metricGraph": {
+      "name": "Metric graph",
+      "description": "Graph up to four values from your integrations, such as sensors or statistics, over time.",
+      "empty": "Open widget settings, select integrations, then add up to four values.",
+      "editorHelp": "Add up to four values from the integrations selected for this widget.",
+      "source": "Integration",
+      "type": {
+        "label": "Value type",
+        "stats": "Statistic",
+        "smartHome": "Sensor"
+      },
+      "metric": "Value",
+      "noMetrics": "No numeric values available for this integration",
+      "add": "Add value",
+      "label": "Custom label",
+      "color": "Color",
+      "moveUp": "Move up",
+      "moveDown": "Move down",
+      "remove": "Remove value",
+      "unavailable": "Unavailable",
+      "median": "Ø {value}",
+      "fetchFailed": "Unable to retrieve values",
+      "collecting": "Collecting history…",
+      "option": {
+        "entries": {
+          "label": "Values"
+        },
+        "layout": {
+          "label": "Layout",
+          "option": {
+            "cards": "One card per value",
+            "combined": "One shared graph"
+          }
+        },
+        "cardLayout": {
+          "label": "Card layout",
+          "description": "Arrange the cards when each value has its own graph."
+        },
+        "timeRange": {
+          "label": "Time range",
+          "option": {
+            "15m": "15 minutes",
+            "1h": "1 hour",
+            "6h": "6 hours",
+            "24h": "24 hours"
+          }
+        },
+        "hasShadow": {
+          "label": "Enable chart shading"
+        },
+        "labelDisplayMode": {
+          "label": "Label display mode"
+        }
+      }
     },
     "wazuh": {
       "name": "Wazuh",

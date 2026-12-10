@@ -25,6 +25,7 @@
     "./health-monitoring/rework/runtime": "./src/health-monitoring/rework/widget-fixture-preview.tsx",
     "./demo-read-only": "./src/demo-read-only.tsx",
     "./assistant/context": "./src/assistant/context.tsx",
+    "./board-query-hydration": "./src/board-query-hydration.tsx",
     "./catalog": "./src/catalog.ts",
     "./definition": "./src/definition.ts",
     "./errors": "./src/errors/component.tsx",

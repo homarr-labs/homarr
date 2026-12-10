@@ -26,7 +26,9 @@ import (
 const (
 	homarrProviderModelID    = "homarr/model"
 	homarrProviderModelName  = "Homarr model"
-	defaultOpenRouterModelID = "openai/gpt-6.1-sol"
+	defaultOpenRouterModelID = terraOpenRouterModelID
+	terraOpenRouterModelID   = "openai/gpt-6.1-terra"
+	solOpenRouterModelID     = "openai/gpt-6.1-sol"
 	lunaOpenRouterModelID    = "openai/gpt-5.6-luna"
 	maxChatInputTokens       = 256 * 1024
 	maxChatOutputTokens      = 32 * 1024
@@ -316,10 +318,24 @@ func (provider *homarrProvider) chat(event *core.RequestEvent) error {
 		contentType = "application/json"
 	}
 	if upstreamResponse.StatusCode < 200 || upstreamResponse.StatusCode >= 300 {
-		message := upstreamErrorMessage(upstreamResponse.Body, upstreamResponse.StatusCode, provider.apiKey)
-		return event.JSON(safeUpstreamStatus(upstreamResponse.StatusCode), map[string]any{
-			"error": map[string]any{"message": message, "type": "homarr_provider_upstream_error"},
-		})
+		errorData, readErr := readBoundedBody(upstreamResponse.Body, 16*1024)
+		message := upstreamErrorMessage(bytes.NewReader(errorData), upstreamResponse.StatusCode, provider.apiKey)
+		if readErr != nil {
+			message = "Upstream model service returned HTTP " + strconv.Itoa(upstreamResponse.StatusCode) + ". No readable error details were returned."
+		}
+		detail := parseUpstreamErrorDetail(errorData)
+		event.App.Logger().Warn(
+			"Homarr provider upstream request failed",
+			"status", upstreamResponse.StatusCode,
+			"code", detail.Code,
+			"limitSource", detail.LimitSource,
+			"providerName", detail.ProviderName,
+		)
+		errorBody := map[string]any{"message": message, "type": "homarr_provider_upstream_error"}
+		if detail.LimitSource != "" {
+			errorBody["limit_source"] = detail.LimitSource
+		}
+		return event.JSON(safeUpstreamStatus(upstreamResponse.StatusCode), map[string]any{"error": errorBody})
 	}
 
 	if requestBody.Stream {
@@ -386,6 +402,47 @@ func upstreamErrorMessage(body io.Reader, status int, apiKey string) string {
 		message = string(runes[:1000]) + "…"
 	}
 	return prefix + " " + message
+}
+
+type upstreamErrorDetail struct {
+	Code         int
+	LimitSource  string
+	ProviderName string
+}
+
+var (
+	knownUpstreamLimitSources = map[string]bool{"openrouter_credits": true, "key_limit": true}
+	knownUpstreamProviders    = map[string]bool{"OpenAI": true, "Azure": true, "Google": true, "Google Vertex": true, "Google AI Studio": true}
+)
+
+func parseUpstreamErrorDetail(data []byte) upstreamErrorDetail {
+	var payload struct {
+		Error struct {
+			Code     any            `json:"code"`
+			Metadata map[string]any `json:"metadata"`
+		} `json:"error"`
+	}
+	if json.Unmarshal(data, &payload) != nil {
+		return upstreamErrorDetail{}
+	}
+	var detail upstreamErrorDetail
+	if code, ok := payload.Error.Code.(float64); ok && code == float64(int(code)) && code >= 100 && code <= 599 {
+		detail.Code = int(code)
+	}
+	detail.LimitSource = allowlistedUpstreamValue(payload.Error.Metadata["limit_source"], knownUpstreamLimitSources)
+	detail.ProviderName = allowlistedUpstreamValue(payload.Error.Metadata["provider_name"], knownUpstreamProviders)
+	return detail
+}
+
+func allowlistedUpstreamValue(value any, allowed map[string]bool) string {
+	text, ok := value.(string)
+	if !ok || text == "" {
+		return ""
+	}
+	if allowed[text] {
+		return text
+	}
+	return "other"
 }
 
 func streamErrorFrame() string {
@@ -491,12 +548,19 @@ func sanitizeProviderPayload(payload map[string]any, upstreamModelID string) err
 	providerPreferences := map[string]any{
 		"allow_fallbacks": false,
 	}
-	if upstreamModelID == defaultOpenRouterModelID {
+	if strings.HasPrefix(upstreamModelID, "openai/") {
+		providerPreferences["only"] = []string{"openai"}
+	}
+	if upstreamModelID == terraOpenRouterModelID || upstreamModelID == solOpenRouterModelID {
 		delete(payload, "reasoning_effort")
 		delete(payload, "include_reasoning")
 		delete(payload, "temperature")
 		delete(payload, "top_p")
-		payload["reasoning"] = map[string]any{"effort": "low", "exclude": false}
+		effort := "high"
+		if upstreamModelID == solOpenRouterModelID {
+			effort = "low"
+		}
+		payload["reasoning"] = map[string]any{"effort": effort, "exclude": false}
 	} else if upstreamModelID == lunaOpenRouterModelID {
 		delete(payload, "reasoning")
 		payload["reasoning_effort"] = "high"

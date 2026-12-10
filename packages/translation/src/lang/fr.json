@@ -101,7 +101,7 @@
       "connect": {
         "title": "Connectez ce qui rend le tableau utile",
         "description": "Sélectionnez plusieurs services à la fois. Les étiquettes Docker prennent la priorité, les images correspondantes comblent les lacunes, et chaque URL et les informations d'identification restent vérifiables.",
-        "confirmServerAddress": "",
+        "confirmServerAddress": "Ça a l'air correct",
         "serverAddressReviewed": "",
         "discoveredIntegrations": "Instances d'intégration détectées ({count})",
         "detectedIntegrationLabel": "Importer {name}, détecté comme {kind}",
@@ -155,7 +155,7 @@
       "extend": {
         "title": "Fonctionnalités avancées",
         "tabsLabel": "Assistant, Atelier et Configuration MCP",
-        "assistant": "",
+        "assistant": "Assistant",
         "workshop": "Atelier",
         "assistantSetup": {
           "loginTitle": "Connexion de l'administrateur requise",
@@ -167,7 +167,7 @@
           "description": "Parcourez les Widgets Personnalisés de la Communauté, inspectez les capacités demandées, installez-les et publiez votre propre travail sans copier de code entre les serveurs.",
           "available": "Disponible",
           "checking": "Vérification de…",
-          "unavailable": "",
+          "unavailable": "Indisponible",
           "discoverTitle": "Découvrir",
           "discoverDescription": "Trouvez des widgets construits pour de vrais workflows auto-hébergés.",
           "installTitle": "Réviser et installer",
@@ -198,7 +198,7 @@
         "columns": "Colonnes du tableau",
         "columnsValue": "{count, plural, one {# colonne} other {# colonnes}}",
         "sidebars": "Barres latérales",
-        "sidebarsValue": "",
+        "sidebarsValue": "{count, plural, =0 {Aucune} one {# barre latérale} other {# barres latérales}}",
         "layouts": "Mises en page adaptatives",
         "layoutsValue": "",
         "integrations": "Intégrations",
@@ -261,7 +261,7 @@
           "nameNotRecorded": "Nom d'utilisateur non enregistré"
         },
         "client": {
-          "name": "",
+          "name": "Client",
           "nameNotSupplied": "Nom du client non fourni",
           "id": "ID du client",
           "callbackHost": "Hôte de rappel",
@@ -282,10 +282,10 @@
         },
         "mode": {
           "label": "",
-          "readOnly": "",
-          "readWrite": "",
-          "readOnlyDescription": "",
-          "readWriteDescription": ""
+          "readOnly": "Lecture seule (recommandé)",
+          "readWrite": "Lecture et écriture",
+          "readOnlyDescription": "Lecture seule bloque les modifications, les actions de service, les requêtes d'intégration arbitraire et l'exécution de l'API de Widget personnalisée. Les permissions de vos ressources existantes s'appliquent toujours.",
+          "readWriteDescription": "Choisissez lecture et écriture uniquement si ce client doit apporter des changements ou contrôler les services connectés."
         },
         "credential": {
           "title": "Périmètre d’identification et durée de vie",
@@ -812,6 +812,12 @@
           "label": "Utiliser une URL différente pour le ping",
           "description": "Utile si Homarr peut accéder directement à l'aide d'un nom d'hôte ou d'un réseau internes pour éviter l'utilisation de bande passante du FAI"
         }
+      },
+      "dockerContainer": {
+        "label": "Conteneur Docker",
+        "description": "",
+        "placeholder": "Aucun conteneur lié",
+        "unavailable": "L'inventaire de Docker n'est pas disponible. Le lien sauvegardé sera préservé."
       }
     },
     "action": {
@@ -890,7 +896,7 @@
       "deleteConfirm": "Êtes-vous sûr de vouloir supprimer \"{name}\" ? Cette action est irréversible.",
       "duplicate": "Dupliquer",
       "aiPrompt": "Design avec IA",
-      "createAssisted": "",
+      "createAssisted": "Créer avec l'IA",
       "copyAiPrompt": "Copier le prompt IA",
       "enable": "Activer",
       "disable": "Désactiver",
@@ -958,12 +964,12 @@
       "configure": "Configurer",
       "assisted": {
         "modeLabel": "",
-        "mode": "",
+        "mode": "Assisté",
         "advancedMode": "Avancé",
-        "description": "",
+        "description": "Connectez votre API, testez une requête, puis laissez l'IA concevoir un widget à partir de données réelles.",
         "test": "",
         "testDescription": "",
-        "importRequired": "",
+        "importRequired": "Un test API n'est pas un widget terminé. Collez le widget généré, puis prévisualisez-le avant de le créer.",
         "previewRequired": "",
         "finalPreview": "",
         "evidenceHelp": "",
@@ -1112,11 +1118,11 @@
       "ai": {
         "title": "Créer ou réparer avec une IA",
         "description": "Ajoutez d'abord une URL API docs si vous en avez une. Pour les correctifs, exécutez si possible. Copiez l'invite dans n'importe quelle AI; il peut demander des détails manquants. Collez son JSON final ici.",
-        "assistedDescription": "",
+        "assistedDescription": "Décrivez le widget et ajoutez des docs API si disponible. Copiez la prompt dans votre IA, puis collez sa réponse JSON complète ici. Les formes de réponse testées améliorent la génération; les informations d'identification restent dans Homarr. Examinez la rapidité et les données de réponse avant de les partager avec une IA externe.",
         "request": "Que doit faire ce widget ?",
         "documentationUrl": "URL de la documentation de l'API (facultatif)",
         "paste": "Coller",
-        "pasteResponse": "",
+        "pasteResponse": "Coller la réponse IA",
         "response": "Réponse IA",
         "manualCopyDescription": "L'accès au presse-papier n'est pas disponible. Sélectionnez l'invite ci-dessous et copiez-le manuellement.",
         "manualPasteDescription": "L'accès au presse-papiers n'est pas disponible ou la réponse copiée a besoin de correction. Collez la réponse JSON de l'IA ici.",
@@ -1156,7 +1162,7 @@
         "noActions": "Aucune action définie.",
         "containedFailures": "Les échecs d'exécution sont contenus dans ce widget. Les journaux de requête n'incluent jamais de valeurs secrètes.",
         "validation": {
-          "title": "",
+          "title": "Validation",
           "ready": "La définition du widget est valide."
         },
         "accessibility": {
@@ -1174,18 +1180,18 @@
         "runAction": "Exécuter l'action",
         "deleteConfirmation": "Cette action d'aperçu modifie les données distantes à travers l'API configurée.",
         "simulated": "Action simulée",
-        "httpStatus": "",
+        "httpStatus": "HTTP {status, number}",
         "tab": {
-          "widget": "",
+          "widget": "Widget",
           "data": "Donnée",
           "options": "Options",
           "state": "État de la tâche",
           "actions": "Contrôles",
-          "diagnostics": ""
+          "diagnostics": "Diagnostiques"
         },
         "size": {
-          "compact": "",
-          "standard": "",
+          "compact": "Compact",
+          "standard": "Standard",
           "wide": "Large"
         },
         "fixture": {
@@ -1264,7 +1270,7 @@
       "savedPlaceholder": "••••••• (sauvegardé, laisser vide pour garder)"
     },
     "workshopUpdate": {
-      "title": "",
+      "title": "Mettre à jour le widget du Workshop",
       "apply": "",
       "available": "Mise à jour disponible",
       "check": "",
@@ -1336,18 +1342,18 @@
       "useCss": "",
       "usePreset": "",
       "defaultPreset": "Par défaut",
-      "noCss": "",
-      "noChanges": "",
+      "noCss": "Ce thème n'inclut pas de CSS personnalisés.",
+      "noChanges": "Aucun paramètre ne changera. Sélectionnez un préréglage ou du CSS ci-dessus si vous voulez le remplacer.",
       "json": "",
-      "copyJson": "",
-      "pasteJson": "",
-      "copied": "",
-      "clipboardEmpty": "",
-      "manualPaste": "",
-      "manualCopy": "",
-      "backToThemes": "",
-      "loadDraft": "",
-      "share": "",
+      "copyJson": "Copier le JSON du thème",
+      "pasteJson": "Coller le JSON du thème",
+      "copied": "Thème JSON copié.",
+      "clipboardEmpty": "Le presse-papier est vide. Collez le JSON du thème ci-dessous.",
+      "manualPaste": "L'accès au presse-papier n'est pas disponible. Collez le JSON du thème dans le champ ci-dessous.",
+      "manualCopy": "L'accès au presse-papier n'est pas disponible. Copiez manuellement le JSON sélectionné.",
+      "backToThemes": "Retourner à la liste des thèmes",
+      "loadDraft": "Charger comme brouillon",
+      "share": "Partager le thème",
       "shareHint": "",
       "title": "",
       "description": "Description",
@@ -1953,9 +1959,19 @@
     }
   },
   "common": {
+    "tablerIconPicker": {
+      "auto": "Auto",
+      "chosen": "",
+      "search": "",
+      "category": "Catégories (Ou informations supplémentaires)",
+      "allCategories": "",
+      "count": "",
+      "none": ""
+    },
     "success": "Succès",
     "beta": "Bêta",
     "error": "Erreur",
+    "loadError": "",
     "action": {
       "add": "Ajouter",
       "apply": "Appliquer",
@@ -1974,6 +1990,7 @@
       "discard": "Abandonner",
       "close": "Fermer",
       "confirm": "Confirmer",
+      "confirmAgain": "",
       "continue": "Continuer",
       "previous": "Précédent",
       "next": "Suivant",
@@ -2691,7 +2708,8 @@
           "start": "",
           "stop": ""
         },
-        "stopped": ""
+        "stopped": "",
+        "notFound": ""
       },
       "error": {
         "notFound": {
@@ -3457,6 +3475,16 @@
       "name": "",
       "description": "",
       "option": {
+        "layoutMode": {
+          "label": "Mise en page",
+          "option": {
+            "automatic": "Automatique",
+            "custom": "Mise en page personnalisée"
+          }
+        },
+        "customLayout": {
+          "label": "Mise en page personnalisée"
+        },
         "presentation": {
           "label": "",
           "option": {
@@ -3480,6 +3508,26 @@
           "label": "",
           "description": "",
           "placeholder": ""
+        },
+        "groupByDevice": {
+          "label": "",
+          "description": ""
+        },
+        "readingOrder": {
+          "label": "",
+          "description": "",
+          "option": {
+            "automatic": "",
+            "manual": ""
+          }
+        },
+        "showDeviceKeyValue": {
+          "label": "",
+          "description": ""
+        },
+        "showDeviceGraph": {
+          "label": "",
+          "description": ""
         },
         "showSummary": {
           "label": ""
@@ -3523,6 +3571,7 @@
         "button": "",
         "input_boolean": "",
         "input_select": "",
+        "number": "",
         "person": "Personnes",
         "binary_sensor": "",
         "sensor": "",
@@ -3534,6 +3583,13 @@
         "add": {
           "rooms": "",
           "entity": "",
+          "device": "Appareil",
+          "deviceLabel": "",
+          "devicePlaceholder": "",
+          "noDevices": "",
+          "duplicateDevice": "",
+          "deviceName": "",
+          "deviceEntities": "Afficher",
           "roomsLabel": "",
           "roomsPlaceholder": "",
           "entityLabel": "",
@@ -3546,6 +3602,7 @@
         "kind": {
           "entity": "",
           "room": "",
+          "device": "Appareil",
           "mergedRooms": "",
           "unknown": ""
         },
@@ -3569,6 +3626,241 @@
         },
         "otherSource": ""
       },
+      "number": {
+        "decrease": "",
+        "increase": ""
+      },
+      "camera": {
+        "live": "En direct",
+        "connecting": "",
+        "reconnecting": ""
+      },
+      "layout": {
+        "missing": "",
+        "emptyCard": "",
+        "empty": "",
+        "emptyEditing": "",
+        "summary": "",
+        "edit": "Modifier la mise en page",
+        "needsIntegration": "",
+        "editor": {
+          "title": "Modifier la mise en page",
+          "addCard": "",
+          "templateDevice": "",
+          "addTemplate": "",
+          "clear": "",
+          "preset": {
+            "plug": "",
+            "fan": "",
+            "climate": "",
+            "printer": "",
+            "overview": ""
+          },
+          "canvasEmpty": "",
+          "previewHint": "",
+          "noSelection": "",
+          "untitledCard": "",
+          "resize": "",
+          "moveElement": "",
+          "numberedCard": "",
+          "moveToCard": "",
+          "insert": "",
+          "insertElement": "Ajouter {view}",
+          "selectCardFirst": "",
+          "card": "",
+          "cardActions": "",
+          "elementOfCard": "",
+          "elementStyle": "",
+          "styleLikeCard": "",
+          "addEntity": "",
+          "advancedOptions": "Options avancées",
+          "chooseEntity": "",
+          "moveCard": "",
+          "resizeElement": "",
+          "cardTitle": "",
+          "elements": "",
+          "addElement": "",
+          "onCard": "",
+          "elementLabel": "Étiquette",
+          "view": "",
+          "showLabel": "Afficher le libellé",
+          "showIcon": "",
+          "icon": "Icône",
+          "iconReset": "",
+          "viewGroups": {
+            "controls": "Contrôles",
+            "readings": ""
+          },
+          "views": {
+            "control": "",
+            "tile": "",
+            "slider": "",
+            "pill": "",
+            "button": "",
+            "camera": "",
+            "value": "Valeur",
+            "group": "",
+            "chip": "",
+            "row": "",
+            "graph": "",
+            "status": "Statut",
+            "battery": "",
+            "progress": "",
+            "heading": "",
+            "divider": "",
+            "spacer": ""
+          },
+          "removeElement": "",
+          "removeCard": "",
+          "missingEntity": "",
+          "sectionParts": "Afficher",
+          "parts": {
+            "icon": "Icône",
+            "cover": "Couvrir",
+            "artist": "",
+            "progress": "",
+            "skip": "",
+            "volume": "",
+            "power": "",
+            "currentTemperature": "",
+            "stepper": "",
+            "modes": "",
+            "status": ""
+          },
+          "missingEntityHint": "",
+          "elementEntity": "",
+          "cardColors": "",
+          "colorsNeutral": "",
+          "colorsState": "",
+          "accent": "",
+          "readOnly": "",
+          "readOnlyHint": "",
+          "readOnlyCardHint": "",
+          "duplicate": "Dupliquer",
+          "duplicateCard": "",
+          "saveTemplate": "",
+          "templateName": "",
+          "save": "Sauvegarder",
+          "cancel": "Annuler",
+          "myTemplates": "",
+          "deleteTemplate": "",
+          "undo": "Annuler",
+          "redo": "Refaire",
+          "share": "Partager",
+          "shareHint": "",
+          "copied": "Copié",
+          "copyLayout": "",
+          "download": "Télécharger",
+          "importLayout": "",
+          "importPlaceholder": "",
+          "notApplied": "",
+          "noRoom": "",
+          "cardTooSmall": "",
+          "invalidPlacement": "",
+          "importInvalid": "",
+          "importApply": "",
+          "color": "Couleur",
+          "noColor": "",
+          "colorSaturation": "",
+          "colorHue": "",
+          "colorAlpha": "",
+          "colorFormat": "",
+          "customColor": "Personnalisé",
+          "colors": {
+            "primary": "",
+            "secondary": "",
+            "red": "",
+            "orange": "",
+            "yellow": "",
+            "green": "",
+            "teal": "",
+            "blue": "",
+            "violet": "",
+            "pink": "",
+            "gray": ""
+          },
+          "rulesHint": "",
+          "ruleOperator": "",
+          "ruleValue": "Valeur",
+          "removeRule": "",
+          "addRule": "",
+          "groupEntities": "",
+          "groupEntitiesHint": "",
+          "aggregate": "",
+          "aggregates": {
+            "sum": "",
+            "avg": "",
+            "min": "",
+            "max": "",
+            "on": ""
+          },
+          "sectionGraph": "",
+          "graphRange": "Intervalle de temps",
+          "ranges": {
+            "1": "",
+            "6": "",
+            "24": "",
+            "168": "7 jours"
+          },
+          "graphLines": "",
+          "showMinMax": "",
+          "graphScale": "",
+          "graphScaleHint": "",
+          "graphScaleMin": "",
+          "graphScaleMax": "",
+          "cameraLive": "",
+          "cameraLiveHint": "",
+          "sectionFormat": "",
+          "decimals": "",
+          "auto": "Auto",
+          "factor": "",
+          "unit": "Unité",
+          "sectionRules": "",
+          "sectionVisibility": "",
+          "condition": "",
+          "conditionEntity": "",
+          "conditionOwnEntity": "",
+          "conditionValue": "",
+          "conditionCollapse": "",
+          "conditionCollapseHint": "",
+          "headingText": "",
+          "align": "",
+          "alignAuto": "Auto",
+          "alignStart": "Gauche",
+          "alignCenter": "Centrer",
+          "alignEnd": "Droite"
+        }
+      },
+      "device": {
+        "device": "Appareil",
+        "onThisDevice": "",
+        "showDetails": "",
+        "run": "Exécuter {name}",
+        "step": "",
+        "turnOff": "",
+        "online": "En ligne",
+        "offline": "",
+        "battery": "",
+        "batteryLow": "",
+        "batteryWarning": "",
+        "slider": {
+          "brightness": "",
+          "speed": "",
+          "position": ""
+        },
+        "toggle": "",
+        "media": {
+          "previous": "",
+          "next": "",
+          "play": "",
+          "pause": "",
+          "volume": ""
+        },
+        "decrease": "",
+        "increase": "",
+        "more": "{count} de plus",
+        "moreDetails": ""
+      },
       "live": {
         "loading": "",
         "error": "",
@@ -3586,6 +3878,15 @@
         "empty": "",
         "add": "",
         "close": ""
+      },
+      "media": {
+        "controls": "",
+        "turnOn": "",
+        "turnOff": "",
+        "mute": "",
+        "unmute": "",
+        "input": "",
+        "inputPlaceholder": "Entrée"
       }
     },
     "smartHome-executeAutomation": {
@@ -5756,8 +6057,8 @@
         }
       },
       "status": {
-        "up": "Total envoyé",
-        "down": "Vitesse de téléchargement",
+        "up": "En ligne",
+        "down": "Hors ligne",
         "pending": "En attente",
         "maintenance": "",
         "stale": "",
@@ -5963,8 +6264,6 @@
       "card": {
         "memory": "RAM",
         "network": "NET",
-        "up": "UP",
-        "down": "HORS SERVICE",
         "memoryTooltip": ""
       }
     },
@@ -6445,6 +6744,61 @@
       "plain": "Retirer les fonds de la carte",
       "resetView": "Réinitialiser la vue",
       "allHidden": "Toutes les métriques sont masquées dans cette vue. Utilisez Personnaliser cette vue pour les restaurer."
+    },
+    "metricGraph": {
+      "name": "",
+      "description": "",
+      "empty": "",
+      "editorHelp": "",
+      "source": "Intégration",
+      "type": {
+        "label": "",
+        "stats": "",
+        "smartHome": ""
+      },
+      "metric": "Valeur",
+      "noMetrics": "",
+      "add": "",
+      "label": "Étiquette personnalisée",
+      "color": "Couleur",
+      "moveUp": "Monter",
+      "moveDown": "Descendre",
+      "remove": "",
+      "unavailable": "",
+      "median": "",
+      "fetchFailed": "",
+      "collecting": "",
+      "option": {
+        "entries": {
+          "label": ""
+        },
+        "layout": {
+          "label": "Mise en page",
+          "option": {
+            "cards": "",
+            "combined": ""
+          }
+        },
+        "cardLayout": {
+          "label": "",
+          "description": ""
+        },
+        "timeRange": {
+          "label": "Intervalle de temps",
+          "option": {
+            "15m": "15 minutes",
+            "1h": "1 heure",
+            "6h": "",
+            "24h": ""
+          }
+        },
+        "hasShadow": {
+          "label": "Activer l'ombrage des cartes"
+        },
+        "labelDisplayMode": {
+          "label": "Mode d'affichage de l'étiquette"
+        }
+      }
     },
     "wazuh": {
       "name": "",

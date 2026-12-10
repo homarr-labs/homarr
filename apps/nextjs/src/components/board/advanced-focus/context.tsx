@@ -50,7 +50,7 @@ const isEditableTarget = (target: EventTarget | null) =>
 
 export const BoardAdvancedFocusProvider = ({ children }: PropsWithChildren) => {
   const [isEditMode] = useEditMode();
-  const viewportSize = useNonUrgentViewportSize();
+  const [viewportSize, setViewportSize] = useState({ width: 0, height: 0 });
   const [active, setActive] = useState<ActiveFocus | null>(null);
   const [isHoldPending, setIsHoldPending] = useState(false);
   const activeRef = useRef<ActiveFocus | null>(null);
@@ -64,6 +64,22 @@ export const BoardAdvancedFocusProvider = ({ children }: PropsWithChildren) => {
   const holdIndicatorRef = useRef<HTMLDivElement | null>(null);
   const pointerPositionRef = useRef({ x: -100, y: -100 });
   const pointerFrameRef = useRef<number | null>(null);
+
+  const updateViewportSize = useCallback(() => {
+    const { innerWidth: width, innerHeight: height } = window;
+    setViewportSize((current) => {
+      if (current.width === width && current.height === height) return current;
+      return { width, height };
+    });
+  }, []);
+
+  const handleViewportResize = useCallback(() => {
+    if (!activeRef.current) return;
+    startTransition(updateViewportSize);
+  }, [updateViewportSize]);
+
+  useWindowEvent("resize", handleViewportResize, VIEWPORT_EVENT_OPTIONS);
+  useWindowEvent("orientationchange", handleViewportResize, VIEWPORT_EVENT_OPTIONS);
 
   const cancelHoverTimer = useCallback(() => {
     if (hoverTimerRef.current === null) return;
@@ -96,6 +112,7 @@ export const BoardAdvancedFocusProvider = ({ children }: PropsWithChildren) => {
       cancelPreviewLeaveTimer();
       cancelCloseTimer();
       pendingFocusReturn.current = null;
+      updateViewportSize();
       const rect = source.getBoundingClientRect();
       updateActive({
         itemId,
@@ -108,7 +125,7 @@ export const BoardAdvancedFocusProvider = ({ children }: PropsWithChildren) => {
         phase: "visible",
       });
     },
-    [cancelCloseTimer, cancelHoverTimer, cancelPreviewLeaveTimer, isEditMode, updateActive],
+    [cancelCloseTimer, cancelHoverTimer, cancelPreviewLeaveTimer, isEditMode, updateActive, updateViewportSize],
   );
 
   const close = useCallback(
@@ -423,21 +440,6 @@ export const BoardAdvancedFocusProvider = ({ children }: PropsWithChildren) => {
       )}
     </AdvancedFocusContext.Provider>
   );
-};
-
-const useNonUrgentViewportSize = () => {
-  const [viewportSize, setViewportSize] = useState({ width: 0, height: 0 });
-  const setSize = useCallback(() => {
-    startTransition(() => {
-      setViewportSize({ width: window.innerWidth || 0, height: window.innerHeight || 0 });
-    });
-  }, []);
-
-  useWindowEvent("resize", setSize, VIEWPORT_EVENT_OPTIONS);
-  useWindowEvent("orientationchange", setSize, VIEWPORT_EVENT_OPTIONS);
-  useEffect(setSize, [setSize]);
-
-  return viewportSize;
 };
 
 export const useAdvancedFocus = () => {

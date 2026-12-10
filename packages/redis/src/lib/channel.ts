@@ -33,14 +33,18 @@ const selectRedisClient = (options: RedisChannelOptions) => {
   return getSetClient;
 };
 
+const getSubPubChannelNames = (name: string) => ({
+  lastChannelName: `pubSub:last:${name}`,
+  channelName: `pubSub:${name}`,
+});
+
 /**
  * Creates a new pub/sub channel.
  * @param name name of the channel
  * @returns pub/sub channel object
  */
 export const createSubPubChannel = <TData>(name: string, { persist }: { persist: boolean } = { persist: true }) => {
-  const lastChannelName = `pubSub:last:${name}`;
-  const channelName = `pubSub:${name}`;
+  const { lastChannelName, channelName } = getSubPubChannelNames(name);
   return {
     /**
      * Subscribes to the channel and calls the callback with the last data saved - when present.
@@ -117,6 +121,46 @@ export const createListChannel = <TItem>(name: string) => {
      */
     addAsync: async (item: TItem) => {
       await requireRedisConnection(getSetClient).lpush(listChannelName, superjson.stringify(item));
+    },
+  };
+};
+
+/**
+ * Creates a list that keeps only its newest items.
+ * @param name name of the list
+ * @param options maximum number of items and redis client selection
+ */
+export const createBoundedListChannel = <TItem>(
+  name: string,
+  { maxItems, ...clientOptions }: RedisChannelOptions & { maxItems: number },
+) => {
+  const client = selectRedisClient(clientOptions);
+  return {
+    /**
+     * Add an item and drop the oldest items above the limit
+     */
+    pushAsync: async (item: TItem) => {
+      await (
+        await requireReadyRedisConnectionAsync(client)
+      )
+        .multi()
+        .lpush(name, superjson.stringify(item))
+        .ltrim(name, 0, maxItems - 1)
+        .exec();
+    },
+    /**
+     * Get the newest item, or null when the list is empty
+     */
+    getLatestAsync: async () => {
+      const item = await (await requireReadyRedisConnectionAsync(client)).lindex(name, 0);
+      return item === null ? null : superjson.parse<TItem>(item);
+    },
+    /**
+     * Get all items, newest first
+     */
+    getAllAsync: async () => {
+      const items = await (await requireReadyRedisConnectionAsync(client)).lrange(name, 0, -1);
+      return items.map((item) => superjson.parse<TItem>(item));
     },
   };
 };
@@ -253,6 +297,27 @@ export const createLockChannel = (name: string, options: RedisChannelOptions = {
         targetName,
         token,
         superjson.stringify(data),
+      );
+      return result === 1;
+    },
+    publishPersistentIfOwnedAsync: async <TData>(
+      token: string,
+      targetName: string,
+      update: (previous: TData | null) => TData,
+    ) => {
+      if (!selectedClient) return false;
+      const { lastChannelName, channelName } = getSubPubChannelNames(targetName);
+      const client = await requireReadyRedisConnectionAsync(selectedClient);
+      const previous = await client.get(lastChannelName);
+      const serialized = superjson.stringify(update(previous ? superjson.parse<TData>(previous) : null));
+      const result = await client.eval(
+        "if redis.call('get', KEYS[1]) ~= ARGV[1] then return 0 end redis.call('set', KEYS[2], ARGV[2]) redis.call('publish', ARGV[3], ARGV[2]) return 1",
+        2,
+        name,
+        lastChannelName,
+        token,
+        serialized,
+        channelName,
       );
       return result === 1;
     },

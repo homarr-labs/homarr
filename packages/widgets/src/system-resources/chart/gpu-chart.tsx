@@ -22,6 +22,8 @@ export const SystemResourceGPUChart = ({
   return (
     <CommonChart
       data={chartData}
+      showValueWithoutHistory
+      connectNulls={false}
       series={[{ name: "usage", color: "grape.5" }]}
       title={invariantTechnicalLabels.gpu}
       icon={IconDeviceDesktop}

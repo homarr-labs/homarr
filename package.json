@@ -1,6 +1,6 @@
 {
   "name": "homarr",
-  "version": "2.14.0",
+  "version": "2.16.0",
   "private": true,
   "workspaces": {
     "packages": [
@@ -435,7 +435,7 @@
   },
   "engines": {
     "bun": ">=1.4.5",
-    "node": ">=24.22.3"
+    "node": ">=24.23.0"
   },
   "packageManager": "bun@1.4.5",
   "patchedDependencies": {

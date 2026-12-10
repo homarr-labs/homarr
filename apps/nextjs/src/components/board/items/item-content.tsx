@@ -101,7 +101,12 @@ const getHydratedSnapshot = () => true;
 const getServerHydratedSnapshot = () => false;
 
 export const BoardItemContent = ({ item }: BoardItemContentProps) => {
-  const hydrated = useSyncExternalStore(subscribeToHydration, getHydratedSnapshot, getServerHydratedSnapshot);
+  const canRenderBeforeHydration = item.kind === "app" || item.kind === "bookmarks";
+  const canRenderWidget = useSyncExternalStore(
+    subscribeToHydration,
+    getHydratedSnapshot,
+    canRenderBeforeHydration ? getHydratedSnapshot : getServerHydratedSnapshot,
+  );
   const { ref, width: measuredWidth, height: measuredHeight } = useDeferredElementSize<HTMLDivElement>();
   const { getEntryRuntime } = useBoardGridPortalHost();
   const { widgetStateRef, widgetRuntimeRef } = getEntryRuntime(item.id, createBoardItemRuntime);
@@ -110,25 +115,31 @@ export const BoardItemContent = ({ item }: BoardItemContentProps) => {
 
   // App and bookmark HTML is already in the initial document. Other widget
   // modules render after hydration while their server queries already run.
-  if (!hydrated && item.kind !== "app" && item.kind !== "bookmarks") {
+  if (!canRenderWidget) {
     return <BoardItemPendingCard item={item} innerRef={ref} />;
   }
+
+  const content = (
+    <LoadedBoardItemContent
+      item={item}
+      width={width}
+      height={height}
+      widgetStateRef={widgetStateRef}
+      widgetRuntimeRef={widgetRuntimeRef}
+      contentRef={ref}
+    />
+  );
 
   return (
     <ErrorBoundary
       resetKeys={[item.kind]}
       fallbackRender={(fallbackProps) => <WidgetDefinitionLoadError {...fallbackProps} item={item} innerRef={ref} />}
     >
-      <Suspense fallback={<BoardItemPendingCard item={item} innerRef={ref} />}>
-        <LoadedBoardItemContent
-          item={item}
-          width={width}
-          height={height}
-          widgetStateRef={widgetStateRef}
-          widgetRuntimeRef={widgetRuntimeRef}
-          contentRef={ref}
-        />
-      </Suspense>
+      {item.kind === "app" ? (
+        content
+      ) : (
+        <Suspense fallback={<BoardItemPendingCard item={item} innerRef={ref} />}>{content}</Suspense>
+      )}
     </ErrorBoundary>
   );
 };

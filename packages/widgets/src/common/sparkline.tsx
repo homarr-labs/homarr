@@ -3,6 +3,8 @@ import { getThemeColor, useMantineTheme } from "@mantine/core";
 
 export interface SparklineSeries {
   values: readonly (number | null | undefined)[];
+  /** Where each value sits across the graph, 0 to 1 (by its time). Without them the values are evenly spaced. */
+  positions?: readonly number[];
   /** Mantine color, for example `blue.5`. */
   color: string;
 }
@@ -14,6 +16,10 @@ interface SparklineProps {
   variant?: "line" | "area";
   fillOpacity?: number;
   strokeWidth?: number;
+  /**
+   * Whether a missing value is bridged by joining its neighbours (the default) or leaves a gap, for data where a
+   * gap means something, such as a device that was unavailable.
+   */
   connectNulls?: boolean;
 }
 
@@ -23,6 +29,13 @@ interface Point {
 }
 
 const VIEWBOX_SIZE = 100;
+
+/**
+ * Where a value sits in a sparkline drawn with this domain, as a fraction of its height from the top. Lets overlays
+ * (a hover dot, a marker) line up with the drawn line.
+ */
+export const getSparklineY = (value: number, [min, max]: readonly [number, number]) =>
+  1 - (value - min) / (max - min || 1);
 
 /**
  * Lightweight SVG replacement for small Recharts line and area charts. It renders one path per series
@@ -58,12 +71,11 @@ export const Sparkline = ({
       aria-hidden
     >
       {series.map((item, seriesIndex) => {
-        const segments = toPointSegments(item.values, min, range, connectNulls);
+        const segments = toSegments(item, min, range, connectNulls);
         if (segments.length === 0) return null;
         const color = getThemeColor(item.color, theme);
         const lines = segments.map((points) => {
           const line = createMonotonePath(points);
-          // A round zero-length stroke shows an isolated reading on either side of a gap.
           if (!connectNulls && points.length === 1) return `${line} l0,0`;
           return line;
         });
@@ -121,24 +133,33 @@ const resolveDomain = (values: number[], domain: SparklineProps["yDomain"]): [nu
   return max > min ? [min, max] : [min, min + 1];
 };
 
-const toPointSegments = (values: SparklineSeries["values"], min: number, range: number, connectNulls: boolean) => {
+/**
+ * The drawn runs of points. Missing values are skipped and their neighbours connected, matching Mantine charts'
+ * `connectNulls` default; without it, each run between missing values is drawn on its own.
+ */
+const toSegments = (
+  { values, positions }: Pick<SparklineSeries, "values" | "positions">,
+  min: number,
+  range: number,
+  connectNulls: boolean,
+) => {
   const lastIndex = Math.max(values.length - 1, 1);
   const segments: Point[][] = [];
-  let segment: Point[] | undefined;
+  let current: Point[] = [];
   for (const [index, value] of values.entries()) {
     if (!isFiniteNumber(value)) {
-      if (!connectNulls) segment = undefined;
+      if (!connectNulls && current.length > 0) {
+        segments.push(current);
+        current = [];
+      }
       continue;
     }
-    if (!segment) {
-      segment = [];
-      segments.push(segment);
-    }
-    segment.push({
-      x: (index / lastIndex) * VIEWBOX_SIZE,
+    current.push({
+      x: (positions?.[index] ?? index / lastIndex) * VIEWBOX_SIZE,
       y: VIEWBOX_SIZE - ((value - min) / range) * VIEWBOX_SIZE,
     });
   }
+  if (current.length > 0) segments.push(current);
   return segments;
 };
 
@@ -154,7 +175,9 @@ const endTangent = (from: Point, to: Point, neighbourTangent: number) =>
 const createMonotonePath = (points: Point[]) => {
   const [first] = points;
   if (!first) return "";
-  if (points.length < 3) {
+  // Points that share an x (samples at the same moment) have no slope between them: such a run is drawn straight.
+  const coincident = points.some((point, index) => index > 0 && point.x <= (points[index - 1]?.x ?? -Infinity));
+  if (points.length < 3 || coincident) {
     return points.map((point, index) => `${index === 0 ? "M" : "L"}${format(point.x)},${format(point.y)}`).join(" ");
   }
 
