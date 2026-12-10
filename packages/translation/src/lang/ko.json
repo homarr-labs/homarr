@@ -1813,8 +1813,8 @@
       },
       "totpNotice": "",
       "remove": {
-        "title": "",
-        "message": ""
+        "title": "시크릿 삭제",
+        "message": "이 시크릿 값을 제거하시겠습니까?"
       },
       "noSecretsRequired": {
         "segmentTitle": "시크릿 값 없음",
@@ -1898,8 +1898,8 @@
           "newLabel": "새 인덱서 비밀번호"
         },
         "totpSecret": {
-          "label": "",
-          "newLabel": ""
+          "label": "TOTP 시크릿(선택)",
+          "newLabel": "새 TOTP 시크릿"
         }
       }
     },
@@ -1961,10 +1961,10 @@
   "common": {
     "tablerIconPicker": {
       "auto": "자동",
-      "chosen": "",
-      "search": "",
+      "chosen": "아이콘: {name}",
+      "search": "아이콘 검색",
       "category": "카테고리 (또는 기타 정보)",
-      "allCategories": "",
+      "allCategories": "모든 카테고리",
       "count": "",
       "none": ""
     },
@@ -2921,7 +2921,7 @@
         "setTimer": "타이머 설정",
         "set": "설정",
         "enabled": "활성화됨",
-        "disabled": "장애인",
+        "disabled": "비활성화",
         "processing": "처리 중",
         "disconnected": "연결 해제됨",
         "unlimited": "무제한으로 하려면 비워 두세요"
