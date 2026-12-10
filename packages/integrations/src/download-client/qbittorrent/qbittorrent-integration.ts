@@ -8,7 +8,6 @@ import { HandleIntegrationErrors } from "../../base/errors/decorator";
 import { integrationOFetchHttpErrorHandler } from "../../base/errors/http";
 import { Integration } from "../../base/integration";
 import type { IntegrationTestingInput } from "../../base/integration";
-import { TestConnectionError } from "../../base/test-connection/test-connection-error";
 import type { TestingResult } from "../../base/test-connection/test-connection-service";
 import type { DownloadClientJobsAndStatus } from "../../interfaces/downloads/download-client-data";
 import type {
@@ -21,9 +20,7 @@ import type { DownloadClientStatus } from "../../interfaces/downloads/download-c
 @HandleIntegrationErrors([integrationOFetchHttpErrorHandler])
 export class QBitTorrentIntegration extends Integration implements IDownloadClientIntegration {
   protected async testingAsync(input: IntegrationTestingInput): Promise<TestingResult> {
-    const client = await this.getClientAsync(input.dispatcher);
-    const isSuccess = await client.login();
-    if (!isSuccess) return TestConnectionError.UnauthorizedResult(401);
+    await this.getClientAsync(input.dispatcher);
 
     return {
       success: true,
@@ -222,8 +219,8 @@ export class QBitTorrentIntegration extends Integration implements IDownloadClie
       baseUrl: this.url("/").toString(),
       dispatcher: dispatcher ?? (await createCertificateAgentAsync()),
     });
-    // Populate version state so the library uses correct v5 endpoints (stop/start vs pause/resume)
-    await client.getAppVersion();
+    // Initialize the client's version state before it selects the pause and resume endpoints.
+    await client.login();
     return client;
   }
 
