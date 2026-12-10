@@ -16,11 +16,11 @@ import { speedtestTrackerIntegration } from "@site/docs/integrations/speedtest-t
 <WidgetHeader widget={speedtestTrackerWidget} categories={["Speedtest"]} />
 
 This widget displays internet speed test results from your [Speedtest Tracker](https://docs.speedtest-tracker.dev/) instance,
-including the latest completed test, all-time averages, and the speed and ping of the last 24 hours. When your schedule runs fewer tests than that, the chart shows the latest 12 tests instead.
+including the latest completed test, all-time averages, and the speed and ping of the last 24 hours. When fewer than two tests completed in the last 24 hours, the chart shows the latest 12 completed tests instead.
 
-The widget adapts its layout to its size: a small widget shows only the latest values, and taller or wider widgets add the history, averages, and ping chart as space allows. A running or failed test is flagged without replacing the values of the last completed test. When multiple integrations are selected, the widget names its healthy sources.
+The widget adapts its layout to its size: a small widget shows only the latest values, and taller or wider widgets add the history, averages, and ping chart as space allows. A running or failed test is flagged without replacing the values of the last completed test. When multiple integrations are selected, larger widgets and the advanced view name their healthy sources.
 
-Advanced view adds jitter, packet loss, the test server, and a link to the result on Speedtest.net, with minimum, average, and maximum values, larger charts for the last 24 hours or 7 days, and a list of each test in that range, including failed ones.
+Advanced view adds jitter, packet loss, the test server, and a link to the result on Speedtest.net, with minimum, average, and maximum values, larger charts for the last 24 hours or 7 days, and a list of each test in that range, including failed ones. Homarr loads the newest 400 tests of each integration, so when tests run more often than every 30 minutes, the 7-day range starts at the oldest loaded test.
 
 When multiple Speedtest Tracker integrations are selected, results from healthy sources remain visible if another source fails. A warning indicator identifies each unavailable integration without exposing private request details. If every selected integration fails, the widget reports an error; if cached data remains visible after a later total failure, a stale-data warning is shown.
 

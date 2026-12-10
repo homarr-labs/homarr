@@ -47,3 +47,6 @@ import { speedtestTrackerWidget } from "@site/docs/widgets/speedtest-tracker";
 - **Occasional 500 errors with SQLite:** Speedtest Tracker counts every API request in one cache row, and with its
   default database cache, overlapping requests can fail with "database is locked". Set `CACHE_STORE=file` on the
   Speedtest Tracker container and recreate it.
+- **History shorter than expected:** Homarr requests the newest 400 tests. If `API_MAX_RESULTS` on Speedtest Tracker
+  is below 400, Speedtest Tracker rejects that request and Homarr falls back to its default page of 25 tests. Set
+  `API_MAX_RESULTS` to 400 or more.
