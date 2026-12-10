@@ -14,7 +14,7 @@ import { getUsableWidgetQueryData } from "../common/query-state";
 import { WidgetQueryLoadingState } from "../common/query-state-indicator";
 import { useWidgetNow } from "../common/use-widget-now";
 import type { WidgetComponentProps } from "../definition";
-import { CompactView } from "./compact-view";
+import { CompactView, Frame } from "./compact-view";
 import {
   combineSpeedtestDashboards,
   getAvailableSpeedtestDashboards,
@@ -52,7 +52,11 @@ export default function SpeedtestTrackerWidget({
 
   const now = nowDate.getTime();
   const state = getSpeedtestState(combined.results, now);
-  const errorIndicator = <IntegrationErrorIndicator results={dashboardData} />;
+  let indicatorResults: readonly { integrationId: string; integrationName: string; error?: string }[] = dashboardData;
+  if (dashboardQuery.error) {
+    indicatorResults = dashboardData.map((result) => ({ ...result, error: result.error ?? "query" }));
+  }
+  const errorIndicator = <IntegrationErrorIndicator results={indicatorResults} />;
   const sourceNames =
     dashboardData.length > 1 ? sources.map(({ integrationName }) => integrationName).join(" · ") : null;
 
@@ -81,7 +85,11 @@ export default function SpeedtestTrackerWidget({
   }
 
   if (combined.results.length === 0 && combined.stats === null) {
-    return <WidgetEmptyState />;
+    return (
+      <Frame errorIndicator={errorIndicator}>
+        <WidgetEmptyState />
+      </Frame>
+    );
   }
 
   const uiScale = calculateBoardUiScale(displayScale);
@@ -102,7 +110,11 @@ export default function SpeedtestTrackerWidget({
 
   // For example only the history is turned on and fewer than two tests completed so far
   if (layout.values === null && !layout.showChart && (state === null || state.kind === "healthy")) {
-    return <WidgetEmptyState />;
+    return (
+      <Frame errorIndicator={errorIndicator}>
+        <WidgetEmptyState />
+      </Frame>
+    );
   }
 
   return (

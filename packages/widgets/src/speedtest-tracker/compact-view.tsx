@@ -10,6 +10,7 @@ import { AveragesSection } from "./averages";
 import type { CombinedSpeedtestData, SpeedtestChartWindow, SpeedtestState } from "./helpers";
 import { getWindowLabel, PingHistory, SpeedHistory } from "./history";
 import type { SpeedtestLayout } from "./layout";
+import { LAYOUT_GAP, LAYOUT_PADDING } from "./layout";
 import { SectionLabel } from "./section-label";
 import { SpeedStatCard } from "./speed-stat-card";
 import type { SpeedtestValue } from "./values";
@@ -51,32 +52,34 @@ export function CompactView({
   const formatTime = useSpeedtestTimeFormat();
   const statusLabel = tCommon("field.status");
 
+  const abnormalState = state?.kind === "healthy" ? null : state;
   let values: SpeedtestValue[] = [];
+  let header: ReactNode = null;
   if (layout.values === "latest" && data.latestResult) {
     values = getLatestValues(data.latestResult, state, t, statusLabel);
-  } else if (layout.values === "averages" && data.stats) {
-    // Only the column and board layouts show the "Averages" heading above these values
-    values = getAverageValues(data.stats, t, { belowHeading: layout.kind === "column" || layout.kind === "board" });
-  } else if (state && state.kind !== "healthy") {
-    // Without values a running, failed or unhealthy test is still worth flagging; a healthy one is not
-    values = [getStateValue(state, t, statusLabel)];
+    header = <ValuesHeader label={t("latestResult")} time={formatTime(data.latestResult.created_at)} />;
+  } else {
+    if (layout.values === "averages" && data.stats) {
+      // Only the column and board layouts show the "Averages" heading above these values
+      values = getAverageValues(data.stats, t, { belowHeading: layout.kind === "column" || layout.kind === "board" });
+      header = <ValuesHeader label={getAveragesLabel(data.stats.total_results, t)} />;
+    }
+    // A running, failed or unhealthy test is still worth flagging beside the averages or alone; a healthy one is not
+    if (abnormalState) values.push(getStateValue(abnormalState, t, statusLabel));
   }
 
   const historyProps = { chartWindow, formatTime, t };
   const windowLabel = getWindowLabel(chartWindow, rangeHours, t);
-  const header =
-    layout.values === "latest" && data.latestResult ? (
-      <ValuesHeader label={t("latestResult")} time={formatTime(data.latestResult.created_at)} />
-    ) : layout.values === "averages" && data.stats ? (
-      <ValuesHeader label={getAveragesLabel(data.stats.total_results, t)} />
-    ) : null;
 
   // A healthy state is the normal case and not worth the room in a tile, a narrow strip or next to the chart of a strip
   const valuesWithoutHealthy = values.filter((value) => value.key !== "status" || state?.kind !== "healthy");
 
   if (layout.kind === "tile") {
     return (
-      <Frame errorIndicator={errorIndicator}>
+      <Frame
+        errorIndicator={errorIndicator}
+        badge={layout.showChart && abnormalState && <StateBadge state={abnormalState} t={t} />}
+      >
         {layout.showChart ? (
           <SpeedHistory {...historyProps} label={null} />
         ) : (
@@ -116,6 +119,7 @@ export function CompactView({
   }
 
   const isBoard = layout.kind === "board";
+  const boardCardValues = values.filter((value) => value.key !== "status");
   const averages = layout.showAverages && data.stats && (
     <Box style={{ flex: isBoard ? "0 0 auto" : undefined }}>
       {isBoard ? (
@@ -150,7 +154,7 @@ export function CompactView({
             </Group>
           </Group>
           {isBoard ? (
-            <ValueCards values={values.filter((value) => value.key !== "status")} width={width} />
+            boardCardValues.length > 0 && <ValueCards values={boardCardValues} width={width} />
           ) : (
             <ValueList values={values} showLabels={layout.showLabels} columns={layout.valueColumns} />
           )}
@@ -175,10 +179,17 @@ export function CompactView({
 const getAveragesLabel = (count: number, t: Translate) =>
   `${t("averages")} · ${t("tests", { count: count.toString() })}`;
 
-function Frame({ children, errorIndicator }: { children: ReactNode; errorIndicator: ReactNode }) {
+interface FrameProps {
+  children: ReactNode;
+  errorIndicator: ReactNode;
+  badge?: ReactNode;
+}
+
+export function Frame({ children, errorIndicator, badge }: FrameProps) {
   return (
     <Box h="100%" pos="relative" style={{ overflow: "hidden" }}>
-      <Group pos="absolute" top={4} right={8} gap={0} style={{ zIndex: 2 }}>
+      <Group pos="absolute" top={4} right={8} gap={4} wrap="nowrap" style={{ zIndex: 2 }}>
+        {badge}
         {errorIndicator}
       </Group>
       {children}
@@ -206,7 +217,7 @@ function ValuesHeader({ label, time }: { label: string; time?: string }) {
 const FULL_CARD_WIDTH = 150;
 
 function ValueCards({ values, width }: { values: SpeedtestValue[]; width: number }) {
-  const cardWidth = (width - 20 - (values.length - 1) * 10) / values.length;
+  const cardWidth = (width - LAYOUT_PADDING - (values.length - 1) * LAYOUT_GAP) / values.length;
   return (
     <SimpleGrid cols={values.length} spacing="xs" style={{ flex: 1, minHeight: 0, gridTemplateRows: "1fr" }}>
       {values.map((value) => (
@@ -224,13 +235,6 @@ function ValueCards({ values, width }: { values: SpeedtestValue[]; width: number
   );
 }
 
-const stateBadgeColors = {
-  running: "blue",
-  failed: "red",
-  healthy: "green",
-  unhealthy: "yellow",
-} satisfies Record<SpeedtestState["kind"], string>;
-
 export function StateBadge({ state, t, size = "xs" }: { state: SpeedtestState; t: Translate; size?: "xs" | "sm" }) {
   const value = getStateValue(state, t, "");
   const Icon = value.icon;
@@ -238,7 +242,7 @@ export function StateBadge({ state, t, size = "xs" }: { state: SpeedtestState; t
     <Badge
       size={size}
       variant="light"
-      color={stateBadgeColors[state.kind]}
+      color={value.color}
       leftSection={<Icon size={size === "xs" ? 10 : 12} aria-hidden />}
       style={{ flexShrink: 0 }}
     >
