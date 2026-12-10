@@ -222,8 +222,9 @@ export class QBitTorrentIntegration extends Integration implements IDownloadClie
       baseUrl: this.url("/").toString(),
       dispatcher: dispatcher ?? (await createCertificateAgentAsync()),
     });
-    // Populate version state so the library uses correct v5 endpoints (stop/start vs pause/resume)
-    await client.getAppVersion();
+    // Populate version state so the library uses correct v5 endpoints (stop/start vs pause/resume).
+    // The library records it before authenticated requests, but not for getAppVersion() with an API key.
+    await client.getApiVersion();
     return client;
   }
 
