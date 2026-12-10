@@ -188,7 +188,7 @@ interface FrameProps {
 export function Frame({ children, errorIndicator, badge }: FrameProps) {
   return (
     <Box h="100%" pos="relative" style={{ overflow: "hidden" }}>
-      <Group pos="absolute" top={4} right={8} gap={4} wrap="nowrap" style={{ zIndex: 2 }}>
+      <Group pos="absolute" top={4} right={8} gap={4} justify="flex-end" style={{ zIndex: 2 }}>
         {badge}
         {errorIndicator}
       </Group>
