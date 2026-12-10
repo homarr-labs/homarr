@@ -53,6 +53,8 @@ export const CombinedNetworkTrafficChart = ({
   return (
     <CommonChart
       data={chartData}
+      showValueWithoutHistory
+      connectNulls={false}
       series={[
         { name: "up", color: "orange.5" },
         { name: "down", color: "yellow.5" },

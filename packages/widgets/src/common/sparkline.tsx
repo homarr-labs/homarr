@@ -74,7 +74,11 @@ export const Sparkline = ({
         const segments = toSegments(item, min, range, connectNulls);
         if (segments.length === 0) return null;
         const color = getThemeColor(item.color, theme);
-        const line = segments.map(createMonotonePath).join(" ");
+        const lines = segments.map((points) => {
+          const line = createMonotonePath(points);
+          if (!connectNulls && points.length === 1) return `${line} l0,0`;
+          return line;
+        });
         const gradientId = `${idPrefix}-${seriesIndex}`;
 
         return (
@@ -90,8 +94,8 @@ export const Sparkline = ({
                 <path
                   d={segments
                     .map(
-                      (points) =>
-                        `${createMonotonePath(points)} L${format(points.at(-1)?.x ?? 0)},${VIEWBOX_SIZE} L${format(points[0]?.x ?? 0)},${VIEWBOX_SIZE} Z`,
+                      (points, index) =>
+                        `${lines[index]} L${format(points.at(-1)?.x ?? 0)},${VIEWBOX_SIZE} L${format(points[0]?.x ?? 0)},${VIEWBOX_SIZE} Z`,
                     )
                     .join(" ")}
                   fill={`url(#${gradientId})`}
@@ -100,7 +104,7 @@ export const Sparkline = ({
               </>
             )}
             <path
-              d={line}
+              d={lines.join(" ")}
               fill="none"
               stroke={color}
               strokeWidth={strokeWidth}

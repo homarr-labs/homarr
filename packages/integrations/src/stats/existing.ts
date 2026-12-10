@@ -209,12 +209,15 @@ for (const kind of ["dashDot", "glances", "openmediavault", "synology", "truenas
     ],
     (client) => client.getSystemInfoAsync(),
     (data) => {
-      const memoryTotal = data.memUsedInBytes + data.memAvailableInBytes;
+      const { memUsedInBytes, memAvailableInBytes } = data;
+      let memoryPercent = null;
+      if (memUsedInBytes !== null && memAvailableInBytes !== null && memUsedInBytes + memAvailableInBytes > 0)
+        memoryPercent = (memUsedInBytes / (memUsedInBytes + memAvailableInBytes)) * 100;
       return {
         cpu: data.cpuUtilization,
-        memoryUsed: data.memUsedInBytes,
-        memoryAvailable: data.memAvailableInBytes,
-        memoryPercent: memoryTotal > 0 ? (data.memUsedInBytes / memoryTotal) * 100 : null,
+        memoryUsed: memUsedInBytes,
+        memoryAvailable: memAvailableInBytes,
+        memoryPercent,
         networkDown: data.network?.down ?? null,
         networkUp: data.network?.up ?? null,
         cpuTemp: data.cpuTemp ?? null,
