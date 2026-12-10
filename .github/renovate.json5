@@ -27,6 +27,12 @@
       matchNewValue: "8.*",
       enabled: false,
     },
+    // The engines floor stays on Node 24 until the planned move to Node 26
+    {
+      matchDepTypes: ["engines"],
+      matchPackageNames: ["node"],
+      enabled: false,
+    },
     {
       matchUpdateTypes: ["minor", "patch", "pin", "digest"],
       automerge: true,
