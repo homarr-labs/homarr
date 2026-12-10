@@ -6,6 +6,8 @@ import type {
   SpeedtestTrackerStats,
 } from "@homarr/integrations/types";
 
+import { getHistoryStats } from "../common/history-graph";
+
 export interface SpeedtestDashboardSource {
   integrationId: string;
   integrationName: string;
@@ -168,21 +170,11 @@ export interface SpeedtestMetricSummary {
   max: number;
 }
 
-const summarize = (values: readonly (number | null | undefined)[]): SpeedtestMetricSummary | null => {
-  const numbers = values.filter((value): value is number => typeof value === "number" && Number.isFinite(value));
-  if (numbers.length === 0) return null;
-  return {
-    min: Math.min(...numbers),
-    average: numbers.reduce((sum, value) => sum + value, 0) / numbers.length,
-    max: Math.max(...numbers),
-  };
-};
-
 export const summarizeSpeedtestWindow = (chartWindow: SpeedtestChartWindow) => ({
-  download: summarize(chartWindow.results.map((result) => result.download_bits)),
-  upload: summarize(chartWindow.results.map((result) => result.upload_bits)),
-  ping: summarize(chartWindow.results.map((result) => result.ping)),
-  jitter: summarize(chartWindow.results.map((result) => result.details.jitter)),
+  download: getHistoryStats(chartWindow.results.map((result) => result.download_bits ?? null)),
+  upload: getHistoryStats(chartWindow.results.map((result) => result.upload_bits ?? null)),
+  ping: getHistoryStats(chartWindow.results.map((result) => result.ping)),
+  jitter: getHistoryStats(chartWindow.results.map((result) => result.details.jitter ?? null)),
   testCount: chartWindow.allResults.length,
   failedCount: chartWindow.allResults.filter((result) => result.status === "failed").length,
 });
