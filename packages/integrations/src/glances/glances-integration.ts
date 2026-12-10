@@ -41,8 +41,8 @@ export class GlancesIntegration extends Integration implements ISystemHealthMoni
       return await this.getSystemInfoForSessionAsync(session);
     } catch (error) {
       // Glances may have been upgraded or downgraded since the session was stored.
-      const currentSession = await this.createSessionAsync();
-      if (currentSession.apiVersion === (session.apiVersion ?? 4)) throw error;
+      const currentSession = await this.createSessionAsync().catch(() => undefined);
+      if (currentSession == null || currentSession.apiVersion === (session.apiVersion ?? 4)) throw error;
 
       return await this.getSystemInfoForSessionAsync(currentSession);
     }
