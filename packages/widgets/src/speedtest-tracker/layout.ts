@@ -52,8 +52,8 @@ const STRIP_DENSE_WIDTH = 450;
 const COLUMN_LABEL_WIDTH = 200;
 
 // Approximate heights at a board scale of 1, used to decide which sections fit
-const PADDING = 20;
-const GAP = 10;
+export const LAYOUT_PADDING = 20;
+export const LAYOUT_GAP = 10;
 const SOURCE_LINE = 18;
 const SECTION_LABEL = 18;
 const BOARD_VALUES = 64;
@@ -62,21 +62,25 @@ const CHART_MIN = 64;
 const PING_CHART_MIN = 48;
 const BOARD_AVERAGES = SECTION_LABEL + 44;
 
+const getValuesSection = (input: SpeedtestLayoutInput): SpeedtestLayout["values"] => {
+  if (input.showLatestResult && input.hasLatestResult) return "latest";
+  if (input.showStats && input.hasStats) return "averages";
+  return null;
+};
+
+const getLayoutKind = (width: number, height: number): SpeedtestLayoutKind => {
+  if (width < TILE_WIDTH || (width < TILE_SHORT_WIDTH && height < STRIP_HEIGHT)) return "tile";
+  if (height < STRIP_HEIGHT) return "strip";
+  if (width < COLUMN_WIDTH) return "column";
+  return "board";
+};
+
 export const getSpeedtestLayout = (input: SpeedtestLayoutInput): SpeedtestLayout => {
   const { width, height } = input;
-  const values =
-    input.showLatestResult && input.hasLatestResult ? "latest" : input.showStats && input.hasStats ? "averages" : null;
+  const values = getValuesSection(input);
   const chartAvailable = input.showRecentResults && input.hasHistory;
   const averagesAvailable = values === "latest" && input.showStats && input.hasStats;
-
-  const kind: SpeedtestLayoutKind =
-    width < TILE_WIDTH || (width < TILE_SHORT_WIDTH && height < STRIP_HEIGHT)
-      ? "tile"
-      : height < STRIP_HEIGHT
-        ? "strip"
-        : width < COLUMN_WIDTH
-          ? "column"
-          : "board";
+  const kind = getLayoutKind(width, height);
 
   if (kind === "tile") {
     return {
@@ -108,21 +112,23 @@ export const getSpeedtestLayout = (input: SpeedtestLayoutInput): SpeedtestLayout
   const valueColumns = kind === "column" && width >= COLUMN_TWO_UP_WIDTH ? 2 : 1;
   const columnRows = (count: number) => COLUMN_ROW * Math.ceil(count / valueColumns);
 
-  let remaining = height - PADDING - (input.hasSourceLine ? SOURCE_LINE + GAP : 0);
+  let remaining = height - LAYOUT_PADDING;
+  if (input.hasSourceLine) remaining -= SOURCE_LINE + LAYOUT_GAP;
+  let leadingGap = 0;
   if (values !== null) {
     remaining -= SECTION_LABEL + (kind === "board" ? BOARD_VALUES : columnRows(4));
+    leadingGap = LAYOUT_GAP;
   }
-  const fits = (sectionHeight: number) => remaining >= (values === null ? 0 : GAP) + sectionHeight;
-  const take = (sectionHeight: number) => {
-    remaining -= GAP + sectionHeight;
+  const reserve = (sectionHeight: number) => {
+    if (remaining < leadingGap + sectionHeight) return false;
+    remaining -= LAYOUT_GAP + sectionHeight;
     return true;
   };
 
-  const showChart = chartAvailable && fits(SECTION_LABEL + CHART_MIN) && take(SECTION_LABEL + CHART_MIN);
+  const showChart = chartAvailable && reserve(SECTION_LABEL + CHART_MIN);
   const averagesHeight = kind === "board" ? BOARD_AVERAGES : SECTION_LABEL + columnRows(3);
-  const showAverages = averagesAvailable && fits(averagesHeight) && take(averagesHeight);
-  const showPingChart =
-    showChart && input.showPingGraph && fits(SECTION_LABEL + PING_CHART_MIN) && take(SECTION_LABEL + PING_CHART_MIN);
+  const showAverages = averagesAvailable && reserve(averagesHeight);
+  const showPingChart = showChart && input.showPingGraph && reserve(SECTION_LABEL + PING_CHART_MIN);
 
   return {
     kind,
