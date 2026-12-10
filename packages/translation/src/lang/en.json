@@ -850,7 +850,7 @@
   },
   "tips": {
     "dismiss": "Dismiss tip",
-    "multiSelectApps": "Tip: Hold Ctrl / ⌘ to select multiple apps at once"
+    "multiSelectApps": "Ctrl / ⌘ + click selects multiple widgets. On the keyboard, focus a widget and press Ctrl / ⌘ + Space."
   },
   "customWidget": {
     "secretEntry": {
@@ -2516,6 +2516,7 @@
       "moveTo": "Move selected items",
       "clear": "Clear selection",
       "clearShortcut": "Clear selection (Escape)",
+      "keyboardToggle": "Press Control or Command plus Space to add or remove this widget from the selection.",
       "saveErrorTitle": "Unable to update items",
       "saveErrorMessage": "The changes could not be saved. The board was refreshed.",
       "moveUnavailableTitle": "Unable to move selected items",
