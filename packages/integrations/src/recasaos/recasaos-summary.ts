@@ -59,15 +59,22 @@ export const toSystemHealthMonitoring = (summary: ReCasaOSSummary): SystemHealth
     throw new Error("ReCasaOS could not read CPU and memory usage");
   }
 
-  // The widgets join SMART to a file system by name, so a name two volumes share gets each one's mount point
+  // The widgets join SMART to a file system by name, so a name two volumes share gets each one's mount point,
+  // and a generated name never takes a name another volume already has
   const names = summary.volumes.map((volume) => volume.name);
-  const volumes = summary.volumes.map((volume, index) => ({
-    ...volume,
-    deviceName:
-      names.indexOf(volume.name) === names.lastIndexOf(volume.name)
-        ? volume.name
-        : `${volume.name} (${volume.mount_point ?? index + 1})`,
-  }));
+  const takenNames = new Set(names);
+  const volumes = summary.volumes.map((volume, index) => {
+    if (names.indexOf(volume.name) === names.lastIndexOf(volume.name)) {
+      return { ...volume, deviceName: volume.name };
+    }
+    const generatedName = `${volume.name} (${volume.mount_point ?? index + 1})`;
+    let deviceName = generatedName;
+    for (let suffix = 2; takenNames.has(deviceName); suffix++) {
+      deviceName = `${generatedName} ${suffix}`;
+    }
+    takenNames.add(deviceName);
+    return { ...volume, deviceName };
+  });
 
   return {
     version: summary.version ?? "",
@@ -104,14 +111,17 @@ export const toSystemHealthMonitoring = (summary: ReCasaOSSummary): SystemHealth
           ]
         : [];
     }),
-    gpu: summary.gpu.map((gpu) => ({
-      gpuId: gpu.id,
-      name: gpu.name,
-      processorUtilization: gpu.load ?? 0,
-      memoryUtilization:
-        gpu.memory_total !== null && gpu.memory_total > 0 ? ((gpu.memory_used ?? 0) / gpu.memory_total) * 100 : 0,
-      temperature: gpu.temperature,
-      fanSpeed: null,
-    })),
+    // A GPU with neither load nor memory figures is left out rather than shown as idle
+    gpu: summary.gpu
+      .filter((gpu) => gpu.load !== null || (gpu.memory_used !== null && (gpu.memory_total ?? 0) > 0))
+      .map((gpu) => ({
+        gpuId: gpu.id,
+        name: gpu.name,
+        processorUtilization: gpu.load ?? 0,
+        memoryUtilization:
+          gpu.memory_total !== null && gpu.memory_total > 0 ? ((gpu.memory_used ?? 0) / gpu.memory_total) * 100 : 0,
+        temperature: gpu.temperature,
+        fanSpeed: null,
+      })),
   };
 };

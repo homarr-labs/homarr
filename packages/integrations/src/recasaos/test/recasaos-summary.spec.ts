@@ -111,6 +111,41 @@ describe("ReCasaOS summary", () => {
     ]);
   });
 
+  test.each([
+    {
+      volumes: [
+        { name: "Backup", mount_point: "/a", disk: "vda" },
+        { name: "Backup", mount_point: "/b", disk: "vdb" },
+        { name: "Backup (/a)", mount_point: "/c", disk: "vdc" },
+      ],
+      expected: ["Backup (/a) 2", "Backup (/b)", "Backup (/a)"],
+    },
+    {
+      volumes: [
+        { name: "Backup", mount_point: null, disk: "vda" },
+        { name: "Backup", mount_point: "/b", disk: "vdb" },
+        { name: "Backup (1)", mount_point: "/c", disk: "vdc" },
+      ],
+      expected: ["Backup (1) 2", "Backup (/b)", "Backup (1)"],
+    },
+  ])("a generated name never takes another volume's name ($expected)", ({ volumes, expected }) => {
+    const sizes = { size: 100, used: 10, available: 90 };
+    const disks = ["vda", "vdb", "vdc"].map((name, index) => ({
+      name,
+      temperature: 30 + index,
+      smart: "passed",
+      healthy: true,
+    }));
+    const result = map({ volumes: volumes.map((volume) => ({ ...volume, ...sizes })), disks });
+
+    expect(result.fileSystem.map((fileSystem) => fileSystem.deviceName)).toEqual(expected);
+    expect(result.smart.map((entry) => [entry.deviceName, entry.temperature])).toEqual([
+      [expected[0], 30],
+      [expected[1], 31],
+      [expected[2], 32],
+    ]);
+  });
+
   test("keeps a partial summary", () => {
     const result = toSystemHealthMonitoring(recasaosSummarySchema.parse(partialSummary));
 
@@ -155,10 +190,23 @@ describe("ReCasaOS summary", () => {
     expect(
       map({ gpu: [{ ...gpu, memory_used: 2147483648, memory_total: 8589934592 }] }).gpu[0]?.memoryUtilization,
     ).toBe(25);
-    expect(map({ gpu: [{ ...gpu, load: null, memory_used: null, memory_total: null }] }).gpu[0]).toMatchObject({
-      processorUtilization: 0,
-      memoryUtilization: 0,
-    });
+  });
+
+  test("leaves out a GPU with neither load nor memory figures", () => {
+    const gpu = {
+      id: "0000:01:00.0",
+      name: "Radeon",
+      vendor: "amd",
+      load: null,
+      memory_used: null,
+      memory_total: null,
+      temperature: 50,
+    };
+
+    expect(map({ gpu: [gpu] }).gpu).toEqual([]);
+    expect(map({ gpu: [{ ...gpu, memory_used: 0, memory_total: 0 }] }).gpu).toEqual([]);
+    expect(map({ gpu: [{ ...gpu, load: 5 }] }).gpu).toHaveLength(1);
+    expect(map({ gpu: [{ ...gpu, memory_used: 1, memory_total: 4 }] }).gpu[0]?.memoryUtilization).toBe(25);
   });
 
   test("reads missing CPU cores as none", () => {
