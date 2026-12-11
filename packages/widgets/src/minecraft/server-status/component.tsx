@@ -222,6 +222,9 @@ const TinyTile = ({ title, data, details, showIcon, iconSize }: TinyTileProps) =
       label={lines.map((line, lineIndex) => (
         <div key={lineIndex}>{line}</div>
       ))}
+      multiline
+      maw="min(300px, calc(100vw - 2rem))"
+      style={{ overflowWrap: "anywhere" }}
       events={{ hover: true, focus: true, touch: true }}
     >
       <Flex
