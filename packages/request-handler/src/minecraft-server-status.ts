@@ -31,7 +31,7 @@ export type MinecraftServerStatus =
     };
 
 /** Average players per hour over the last 24 hours, oldest first. `null` where no player count was observed. */
-export type MinecraftServerHistory = { time: number; players: number | null }[];
+export type MinecraftServerHistory = (number | null)[];
 
 export const requestMinecraftServerStatusAsync = async (
   input: MinecraftServerStatusInput,
@@ -94,7 +94,7 @@ export const requestMinecraftServerHistoryAsync = async (
   if (!response.ok) throw new Error(`MCAPI.TR returned HTTP status ${response.status}`);
 
   const { data } = mcApiHistoryResponseSchema.parse(await response.json());
-  return data.points.map((point) => ({ time: Date.parse(point.timestamp), players: point.average_players }));
+  return data.points.map((point) => point.average_players);
 };
 
 export const minecraftServerHistoryRequestHandler = createWidgetRequestHandler({
@@ -139,6 +139,6 @@ const mcApiStatusResponseSchema = z.discriminatedUnion("online", [
 
 const mcApiHistoryResponseSchema = z.object({
   data: z.object({
-    points: z.array(z.object({ timestamp: z.iso.datetime(), average_players: z.number().nullable() })),
+    points: z.array(z.object({ average_players: z.number().nullable() })),
   }),
 });

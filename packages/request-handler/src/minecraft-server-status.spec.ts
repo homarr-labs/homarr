@@ -86,16 +86,14 @@ describe("requestMinecraftServerHistoryAsync", () => {
             points: [
               { timestamp: "2026-12-10T00:00:00.000Z", average_players: 10.5 },
               { timestamp: "2026-12-10T01:00:00.000Z", average_players: null },
+              { timestamp: "2026-12-10T02:00:00.000Z", average_players: 12 },
             ],
           },
         },
       },
     });
 
-    await expect(requestMinecraftServerHistoryAsync(input, signal)).resolves.toEqual([
-      { time: Date.UTC(2026, 11, 10, 0), players: 10.5 },
-      { time: Date.UTC(2026, 11, 10, 1), players: null },
-    ]);
+    await expect(requestMinecraftServerHistoryAsync(input, signal)).resolves.toEqual([10.5, null, 12]);
   });
 
   it("is empty for a server that has not been recorded yet", async () => {

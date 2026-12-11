@@ -20,6 +20,13 @@ const MIN_ICON_HEIGHT = 40;
 const HISTORY_HEIGHT = 36;
 const LINE_HEIGHT = 18;
 
+const detailsTooltipProps = {
+  multiline: true,
+  maw: "min(300px, calc(100vw - 2rem))",
+  style: { overflowWrap: "anywhere" },
+  events: { hover: true, focus: true, touch: true },
+} as const;
+
 export default function MinecraftServerStatusWidget({
   options,
   width,
@@ -75,7 +82,11 @@ export default function MinecraftServerStatusWidget({
       <TinyTile
         title={title}
         data={data}
-        details={[availableDetails.join(" · "), ...availableMotd].filter((line) => line.length > 0)}
+        details={[
+          availableDetails.join(" · "),
+          ...availableMotd,
+          showsMcApiData && options.showDetails && data.latencyMs !== undefined ? t("latencyHint") : "",
+        ].filter((line) => line.length > 0)}
         showIcon={!options.isBedrockServer}
         iconSize={Math.min(displayedWidth, displayedHeight) * 0.5}
       />
@@ -89,7 +100,8 @@ export default function MinecraftServerStatusWidget({
     return true;
   };
   const history = showsMcApiData && options.showHistory ? (historyResult?.data ?? []) : [];
-  const playerHistory = history.length > 1 && takeHeight(HISTORY_HEIGHT) ? history : [];
+  const playerHistory =
+    history.filter((players) => players !== null).length > 1 && takeHeight(HISTORY_HEIGHT) ? history : [];
   const details = availableDetails.length > 0 && takeHeight(LINE_HEIGHT) ? availableDetails : [];
   const motd = availableMotd.filter(() => takeHeight(LINE_HEIGHT));
   const playerPercent = data.online && data.players.max > 0 ? (data.players.online / data.players.max) * 100 : 0;
@@ -161,8 +173,14 @@ export default function MinecraftServerStatusWidget({
             {showCapacity && <Progress value={playerPercent} color={playerPercent >= 90 ? "orange" : "teal"} />}
           </Stack>
           {details.length > 0 && (
-            <Tooltip label={t("latencyHint")} disabled={data.latencyMs === undefined}>
-              <Text c="dimmed" size="xs" truncate="end" maw="100%">
+            <Tooltip {...detailsTooltipProps} label={t("latencyHint")} disabled={data.latencyMs === undefined}>
+              <Text
+                tabIndex={data.latencyMs === undefined ? undefined : 0}
+                c="dimmed"
+                size="xs"
+                truncate="end"
+                maw="100%"
+              >
                 {details.join(" · ")}
               </Text>
             </Tooltip>
@@ -175,11 +193,7 @@ export default function MinecraftServerStatusWidget({
           {playerHistory.length > 0 && (
             <Box w="100%" h="2rem" mt={4}>
               <VisuallyHidden>{t("history")}</VisuallyHidden>
-              <Sparkline
-                variant="area"
-                connectNulls={false}
-                series={[{ color: "teal", values: playerHistory.map((point) => point.players) }]}
-              />
+              <Sparkline variant="area" connectNulls={false} series={[{ color: "teal", values: playerHistory }]} />
             </Box>
           )}
         </>
@@ -222,10 +236,7 @@ const TinyTile = ({ title, data, details, showIcon, iconSize }: TinyTileProps) =
       label={lines.map((line, lineIndex) => (
         <div key={lineIndex}>{line}</div>
       ))}
-      multiline
-      maw="min(300px, calc(100vw - 2rem))"
-      style={{ overflowWrap: "anywhere" }}
-      events={{ hover: true, focus: true, touch: true }}
+      {...detailsTooltipProps}
     >
       <Flex
         tabIndex={0}
