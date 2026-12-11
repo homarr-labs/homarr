@@ -100,8 +100,9 @@ export default function MinecraftServerStatusWidget({
     return true;
   };
   const history = showsMcApiData && options.showHistory ? (historyResult?.data ?? []) : [];
-  const playerHistory =
-    history.filter((players) => players !== null).length > 1 && takeHeight(HISTORY_HEIGHT) ? history : [];
+  // Missing hours stay gaps, so a line only appears between two consecutive hours.
+  const isDrawable = history.slice(1).some((players, index) => players !== null && history[index] !== null);
+  const playerHistory = isDrawable && takeHeight(HISTORY_HEIGHT) ? history : [];
   const details = availableDetails.length > 0 && takeHeight(LINE_HEIGHT) ? availableDetails : [];
   const motd = availableMotd.filter(() => takeHeight(LINE_HEIGHT));
   const playerPercent = data.online && data.players.max > 0 ? (data.players.online / data.players.max) * 100 : 0;
