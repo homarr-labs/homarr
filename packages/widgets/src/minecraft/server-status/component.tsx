@@ -12,6 +12,7 @@ import { zoomCompensatedSize } from "@homarr/ui";
 import { Sparkline } from "../../common/sparkline";
 import { WidgetEmptyState } from "../../common/empty-state";
 import type { WidgetComponentProps } from "../../definition";
+import { hasDrawableHistory } from "./history";
 
 // Heights in displayed pixels.
 const TINY_TILE_SIZE = 120;
@@ -100,9 +101,7 @@ export default function MinecraftServerStatusWidget({
     return true;
   };
   const history = showsMcApiData && options.showHistory ? (historyResult?.data ?? []) : [];
-  // Missing hours stay gaps, so a line only appears between two consecutive hours.
-  const isDrawable = history.slice(1).some((players, index) => players !== null && history[index] !== null);
-  const playerHistory = isDrawable && takeHeight(HISTORY_HEIGHT) ? history : [];
+  const playerHistory = hasDrawableHistory(history) && takeHeight(HISTORY_HEIGHT) ? history : [];
   const details = availableDetails.length > 0 && takeHeight(LINE_HEIGHT) ? availableDetails : [];
   const motd = availableMotd.filter(() => takeHeight(LINE_HEIGHT));
   const playerPercent = data.online && data.players.max > 0 ? (data.players.online / data.players.max) * 100 : 0;

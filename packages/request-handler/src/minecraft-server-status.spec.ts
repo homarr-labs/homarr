@@ -101,7 +101,7 @@ describe("requestMinecraftServerHistoryAsync", () => {
     await expect(requestMinecraftServerHistoryAsync(input, signal)).resolves.toEqual([]);
   });
 
-  it("rejects other failures, so that the previous history is kept", async () => {
+  it("rejects other failures", async () => {
     respond({ "/history/": { status: 503, body: {} } });
     await expect(requestMinecraftServerHistoryAsync(input, signal)).rejects.toThrow("503");
   });

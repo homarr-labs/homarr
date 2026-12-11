@@ -98,10 +98,8 @@ export const requestMinecraftServerHistoryAsync = async (
 };
 
 export const minecraftServerHistoryRequestHandler = createWidgetRequestHandler({
-  // The history is made of hourly averages, so it changes slowly and stays useful when a request fails.
+  // The history is made of hourly averages, so it changes slowly.
   cacheTtlMs: 5 * 60_000,
-  fallbackToStaleOnError: true,
-  staleIfErrorTtlMs: 60 * 60_000,
   requestTimeoutMs: 10_000,
   requestAsync: requestMinecraftServerHistoryAsync,
 });
