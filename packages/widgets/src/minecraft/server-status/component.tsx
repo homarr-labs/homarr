@@ -61,18 +61,27 @@ export default function MinecraftServerStatusWidget({
   const displayedWidth = width * layoutScale;
   const displayedHeight = height * layoutScale;
 
+  const showsMcApiData = options.provider === "mcapi" && data.online;
+  const availableDetails =
+    showsMcApiData && options.showDetails
+      ? [data.version, data.latencyMs === undefined ? undefined : `${data.latencyMs} ms`].filter(
+          (detail) => detail !== undefined,
+        )
+      : [];
+  const availableMotd = showsMcApiData && options.showDetails ? (data.motd ?? []) : [];
+
   if (!isAdvanced && Math.min(displayedWidth, displayedHeight) < TINY_TILE_SIZE) {
     return (
       <TinyTile
         title={title}
         data={data}
+        details={[availableDetails.join(" · "), ...availableMotd].filter((line) => line.length > 0)}
         showIcon={!options.isBedrockServer}
         iconSize={Math.min(displayedWidth, displayedHeight) * 0.5}
       />
     );
   }
 
-  const showsMcApiData = options.provider === "mcapi" && data.online;
   let freeHeight = displayedHeight - BASE_HEIGHT - (showServerIcon && !options.isBedrockServer ? MIN_ICON_HEIGHT : 0);
   const takeHeight = (needed: number) => {
     if (freeHeight < needed) return false;
@@ -81,14 +90,7 @@ export default function MinecraftServerStatusWidget({
   };
   const history = showsMcApiData && options.showHistory ? (historyResult?.data ?? []) : [];
   const playerHistory = history.length > 1 && takeHeight(HISTORY_HEIGHT) ? history : [];
-  const availableDetails =
-    showsMcApiData && options.showDetails
-      ? [data.version, data.latencyMs === undefined ? undefined : `${data.latencyMs} ms`].filter(
-          (detail) => detail !== undefined,
-        )
-      : [];
   const details = availableDetails.length > 0 && takeHeight(LINE_HEIGHT) ? availableDetails : [];
-  const availableMotd = showsMcApiData && options.showDetails ? (data.motd ?? []) : [];
   const motd = availableMotd.filter(() => takeHeight(LINE_HEIGHT));
   const playerPercent = data.online && data.players.max > 0 ? (data.players.online / data.players.max) * 100 : 0;
 
@@ -137,12 +139,16 @@ export default function MinecraftServerStatusWidget({
               <Box
                 style={{
                   flex: 1,
+                  minHeight: 0,
                   display: "flex",
                   alignItems: "center",
                   justifyContent: "center",
                 }}
               >
-                <IconCube style={zoomCompensatedSize(iconSize)} color="var(--mantine-color-gray-5)" />
+                <IconCube
+                  style={{ ...zoomCompensatedSize(iconSize), maxHeight: "100%" }}
+                  color="var(--mantine-color-gray-5)"
+                />
               </Box>
             ))}
           <Stack gap={4} w={showCapacity ? "min(100%, 420px)" : "auto"} align="stretch">
@@ -190,17 +196,19 @@ export default function MinecraftServerStatusWidget({
 interface TinyTileProps {
   title: string;
   data: RouterOutputs["widget"]["minecraft"]["getServerStatus"]["data"];
+  details: string[];
   showIcon: boolean;
   iconSize: number;
 }
 
-/** A 1x1 tile on a small screen: only the icon, the status dot and the number of players fit. */
-const TinyTile = ({ title, data, showIcon, iconSize }: TinyTileProps) => {
+/** A 1x1 tile on a small screen: only the icon, the status dot and the number of players fit, the tooltip has the rest. */
+const TinyTile = ({ title, data, details, showIcon, iconSize }: TinyTileProps) => {
   const t = useI18n("widget.minecraftServerStatus");
   const status = data.online ? t("status.online") : t("status.offline");
   const summary = data.online
     ? `${status} · ${formatNumber(data.players.online, 1)} / ${formatNumber(data.players.max, 1)}`
     : status;
+  const lines = [`${title}: ${summary}`, ...details];
   const dot = (
     <Box
       aria-hidden
@@ -210,8 +218,14 @@ const TinyTile = ({ title, data, showIcon, iconSize }: TinyTileProps) => {
   );
 
   return (
-    <Tooltip label={`${title}: ${summary}`}>
+    <Tooltip
+      label={lines.map((line, lineIndex) => (
+        <div key={lineIndex}>{line}</div>
+      ))}
+      events={{ hover: true, focus: true, touch: true }}
+    >
       <Flex
+        tabIndex={0}
         className="minecraftServerStatus-wrapper"
         h="100%"
         w="100%"
@@ -221,7 +235,7 @@ const TinyTile = ({ title, data, showIcon, iconSize }: TinyTileProps) => {
         justify="center"
         align="center"
       >
-        <VisuallyHidden>{`${title}: ${summary}`}</VisuallyHidden>
+        <VisuallyHidden>{lines.join(", ")}</VisuallyHidden>
         {data.online && showIcon ? (
           <Box pos="relative" lh={0}>
             {data.icon ? (
