@@ -14,9 +14,10 @@ import type { appManageSchema } from "@homarr/validation/app";
 
 interface AppEditFormProps {
   app: RouterOutputs["app"]["byId"];
+  listQuery: string;
 }
 
-export const AppEditForm = ({ app }: AppEditFormProps) => {
+export const AppEditForm = ({ app, listQuery }: AppEditFormProps) => {
   const tScoped = useI18n("app.page.edit.notification");
   const tCommon = useI18n("common");
   const router = useRouter();
@@ -28,7 +29,7 @@ export const AppEditForm = ({ app }: AppEditFormProps) => {
         message: tScoped("success.message"),
       });
       void revalidatePathActionAsync("/manage/apps").then(() => {
-        router.push("/manage/apps");
+        router.push(`/manage/apps${listQuery}`);
       });
     },
     onError: () => {
