@@ -125,13 +125,12 @@ export const SystemHealthMonitoring = ({
           );
           const filteredSmart = filterStorageVolumes(healthInfo.smart, options.visibleStorageVolumes, integrationId);
           const disksData = matchFileSystemAndSmart(filteredFileSystem, filteredSmart);
-          const memoryUsage = formatMemoryUsage(
-            healthInfo.memAvailableInBytes,
-            healthInfo.memUsedInBytes,
-            formatBytes,
-            formatBytesPair,
-          );
-          const hasAttentionState = healthInfo.rebootRequired || healthInfo.availablePkgUpdates > 0;
+          const { memAvailableInBytes, memUsedInBytes, cpuUtilization } = healthInfo;
+          let memoryUsage = null;
+          if (memAvailableInBytes !== null && memUsedInBytes !== null)
+            memoryUsage = formatMemoryUsage(memAvailableInBytes, memUsedInBytes, formatBytes, formatBytesPair);
+          const updates = healthInfo.availablePkgUpdates ?? 0;
+          const hasAttentionState = healthInfo.rebootRequired === true || updates > 0;
           return (
             <Stack
               gap="sm"
@@ -159,11 +158,11 @@ export const SystemHealthMonitoring = ({
                   inline
                   processing
                   styles={{ indicator: { pointerEvents: "none" } }}
-                  color={healthInfo.rebootRequired ? "red" : healthInfo.availablePkgUpdates > 0 ? "blue" : "gray"}
+                  color={healthInfo.rebootRequired ? "red" : updates > 0 ? "blue" : "gray"}
                   position="top-end"
                   size={16}
-                  label={healthInfo.availablePkgUpdates > 0 ? healthInfo.availablePkgUpdates : undefined}
-                  disabled={!healthInfo.rebootRequired && healthInfo.availablePkgUpdates === 0}
+                  label={updates > 0 ? updates : undefined}
+                  disabled={!hasAttentionState}
                 >
                   <ActionIcon
                     className={combineClasses("health-monitoring-information-icon-avatar", actionTargetClasses.root)}
@@ -191,8 +190,8 @@ export const SystemHealthMonitoring = ({
                 </Modal>
               </Box>
               <Flex className="health-monitoring-information-card-elements" justify="center" align="center" wrap="wrap">
-                {showCpu && (
-                  <CpuRing cpuUtilization={healthInfo.cpuUtilization} isTiny={isTiny} ariaLabel={t("gauge.cpuUsage")} />
+                {showCpu && cpuUtilization !== null && (
+                  <CpuRing cpuUtilization={cpuUtilization} isTiny={isTiny} ariaLabel={t("gauge.cpuUsage")} />
                 )}
                 {showCpu && (
                   <CpuTempRing
@@ -202,10 +201,10 @@ export const SystemHealthMonitoring = ({
                     ariaLabel={t("gauge.cpuTemperature")}
                   />
                 )}
-                {showMemory && (
+                {showMemory && memAvailableInBytes !== null && memUsedInBytes !== null && (
                   <MemoryRing
-                    available={healthInfo.memAvailableInBytes}
-                    used={healthInfo.memUsedInBytes}
+                    available={memAvailableInBytes}
+                    used={memUsedInBytes}
                     isTiny={isTiny}
                     ariaLabel={t("gauge.memoryUsage")}
                   />
@@ -319,7 +318,7 @@ const SystemInformationList = ({
   compact = false,
 }: {
   healthInfo: HealthInfo;
-  memoryUsage: ReturnType<typeof formatMemoryUsage>;
+  memoryUsage: ReturnType<typeof formatMemoryUsage> | null;
   t: ScopedTranslationFunction<"widget.healthMonitoring">;
   compact?: boolean;
 }) => {
@@ -341,56 +340,71 @@ const SystemInformationList = ({
       >
         {t("popover.processor", { cpuModelName: healthInfo.cpuModelName })}
       </List.Item>
-      <List.Item
-        className="health-monitoring-information-memory"
-        icon={<IconBrain size={iconSizeProp} style={iconStyle} />}
-      >
-        {t("popover.memory", { memory: memoryUsage.memTotal.formatted })}
-      </List.Item>
-      <List.Item
-        className="health-monitoring-information-memory"
-        icon={<IconBrain size={iconSizeProp} style={iconStyle} />}
-      >
-        {t("popover.memoryAvailable", {
-          memoryAvailable: memoryUsage.memFree.formatted,
-          percent: String(memoryUsage.memFree.percent),
-        })}
-      </List.Item>
+      {memoryUsage && (
+        <List.Item
+          className="health-monitoring-information-memory"
+          icon={<IconBrain size={iconSizeProp} style={iconStyle} />}
+        >
+          {t("popover.memory", { memory: memoryUsage.memTotal.formatted })}
+        </List.Item>
+      )}
+      {memoryUsage && (
+        <List.Item
+          className="health-monitoring-information-memory"
+          icon={<IconBrain size={iconSizeProp} style={iconStyle} />}
+        >
+          {t("popover.memoryAvailable", {
+            memoryAvailable: memoryUsage.memFree.formatted,
+            percent: String(memoryUsage.memFree.percent),
+          })}
+        </List.Item>
+      )}
       <List.Item
         className="health-monitoring-information-version"
         icon={<IconVersions size={iconSizeProp} style={iconStyle} />}
       >
         {t("popover.version", { version: healthInfo.version })}
       </List.Item>
-      <List.Item
-        className="health-monitoring-information-uptime"
-        icon={<IconClock size={iconSizeProp} style={iconStyle} />}
-      >
-        {formatUptime(healthInfo.uptime, t)}
-      </List.Item>
+      {healthInfo.uptime !== null && (
+        <List.Item
+          className="health-monitoring-information-uptime"
+          icon={<IconClock size={iconSizeProp} style={iconStyle} />}
+        >
+          {formatUptime(healthInfo.uptime, t)}
+        </List.Item>
+      )}
       {healthInfo.loadAverage && (
         <List.Item
           className="health-monitoring-information-load-average"
           icon={<IconCpu size={iconSizeProp} style={iconStyle} />}
         >
-          {t("popover.loadAverage")}: {healthInfo.loadAverage["1min"]}% / {healthInfo.loadAverage["5min"]}% /{" "}
-          {healthInfo.loadAverage["15min"]}%
+          {t("popover.loadAverage")}: {formatLoad(healthInfo.loadAverage["1min"])} /{" "}
+          {formatLoad(healthInfo.loadAverage["5min"])} / {formatLoad(healthInfo.loadAverage["15min"])}
         </List.Item>
       )}
-      <List.Item
-        className="health-monitoring-information-updates"
-        icon={<IconPackages size={iconSizeProp} style={iconStyle} />}
-      >
-        {t("popover.updatesAvailable", { count: healthInfo.availablePkgUpdates })}
-      </List.Item>
-      <List.Item
-        className="health-monitoring-information-reboot"
-        icon={<IconRefreshAlert size={iconSizeProp} style={iconStyle} />}
-      >
-        {healthInfo.rebootRequired ? t("popover.rebootRequired") : t("popover.rebootNotRequired")}
-      </List.Item>
+      {healthInfo.availablePkgUpdates !== null && (
+        <List.Item
+          className="health-monitoring-information-updates"
+          icon={<IconPackages size={iconSizeProp} style={iconStyle} />}
+        >
+          {t("popover.updatesAvailable", { count: healthInfo.availablePkgUpdates })}
+        </List.Item>
+      )}
+      {healthInfo.rebootRequired !== null && (
+        <List.Item
+          className="health-monitoring-information-reboot"
+          icon={<IconRefreshAlert size={iconSizeProp} style={iconStyle} />}
+        >
+          {healthInfo.rebootRequired ? t("popover.rebootRequired") : t("popover.rebootNotRequired")}
+        </List.Item>
+      )}
     </List>
   );
+};
+
+const formatLoad = (value: number | null) => {
+  if (value === null) return "—";
+  return `${value}%`;
 };
 
 export const formatUptime = (uptimeInSeconds: number, t: ScopedTranslationFunction<"widget.healthMonitoring">) => {
@@ -417,14 +431,14 @@ const DiskStatus = ({
   overallStatus,
   statusReason,
 }: {
-  healthy?: boolean;
+  healthy?: boolean | null;
   overallStatus: string;
   statusReason?: SmartStatusReason;
 }) => {
   const mantineTheme = useMantineTheme();
   const t = useI18n("widget.healthMonitoring");
 
-  if (healthy === undefined) return null;
+  if (healthy === undefined || healthy === null) return null;
 
   const Icon = healthy ? IconCircleCheckFilled : IconCircleXFilled;
   const label = statusReason
@@ -491,7 +505,7 @@ interface SmartData {
   deviceName: string;
   temperature: number | null;
   overallStatus: string;
-  healthy?: boolean;
+  healthy?: boolean | null;
   statusReason?: SmartStatusReason;
 }
 

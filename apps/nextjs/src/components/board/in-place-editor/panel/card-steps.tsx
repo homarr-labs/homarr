@@ -17,8 +17,8 @@ import { KeyboardHints } from "./keyboard-hints";
 
 const submitVariables = () => ({
   root: {
-    "--button-bg": "color-mix(in srgb, var(--mantine-primary-color-filled) 85%, black)",
-    "--button-hover": "color-mix(in srgb, var(--mantine-primary-color-filled) 80%, black)",
+    "--button-bg": "color-mix(in srgb, var(--mantine-primary-color-filled) 45%, black)",
+    "--button-hover": "color-mix(in srgb, var(--mantine-primary-color-filled) 40%, black)",
     "--button-color": "white",
   },
 });

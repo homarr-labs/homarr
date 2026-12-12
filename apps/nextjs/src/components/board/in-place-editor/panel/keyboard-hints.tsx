@@ -24,7 +24,14 @@ export const KeyboardHints = ({
   ];
 
   return (
-    <Group gap={6} c="dimmed" fz={11} lh={1.3} w={section === "navigation" ? undefined : "100%"} style={{ rowGap: 4 }}>
+    <Group
+      gap={6}
+      c="var(--mantine-color-text)"
+      fz={11}
+      lh={1.3}
+      w={section === "navigation" ? undefined : "100%"}
+      style={{ rowGap: 4 }}
+    >
       {section !== "geometry" && (
         <>
           {!configuring && (

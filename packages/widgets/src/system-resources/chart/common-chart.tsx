@@ -25,12 +25,14 @@ export const CommonChart = ({
   plain = false,
   positions,
   showValueWithoutHistory = false,
+  connectNulls = true,
 }: {
   data: Record<string, any>[];
   /** Where each row sits across the chart, 0 to 1 (by its time). Without them the rows are evenly spaced. */
   positions?: readonly number[];
   /** Shows the last value also in compact mode while there is no history to draw. */
   showValueWithoutHistory?: boolean;
+  connectNulls?: boolean;
   series: { name: string; color: string }[];
   title: ReactNode;
   icon: TablerIcon;
@@ -186,6 +188,7 @@ export const CommonChart = ({
               }))}
               yDomain={yDomain}
               variant={chartType}
+              connectNulls={connectNulls}
             />
           </Box>
         )}

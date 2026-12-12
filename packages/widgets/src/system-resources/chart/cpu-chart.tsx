@@ -24,6 +24,8 @@ export const SystemResourceCPUChart = ({
   return (
     <CommonChart
       data={chartData}
+      showValueWithoutHistory
+      connectNulls={false}
       series={[{ name: "usage", color: "blue.5" }]}
       title={title}
       icon={IconCpu}

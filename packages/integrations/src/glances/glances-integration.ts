@@ -14,7 +14,7 @@ import type { ISystemHealthMonitoringIntegration } from "../interfaces/health-mo
 import type { SystemHealthMonitoring } from "../types";
 
 export class GlancesIntegration extends Integration implements ISystemHealthMonitoringIntegration {
-  private readonly sessionStore: SessionStore<{ version: string }>;
+  private readonly sessionStore: SessionStore<{ version: string; sensorsSplit?: boolean; smartSplit?: boolean }>;
 
   constructor(integration: IntegrationInput) {
     super(integration);
@@ -35,22 +35,49 @@ export class GlancesIntegration extends Integration implements ISystemHealthMoni
 
     if (session == null) throw new Error("Session was unexpectitly null");
 
-    const [stats, cpuTemp, smart] = await Promise.all([
-      this.getAllStatsAsync(),
-      this.getCpuTempAsync(),
-      this.getSmartAsync(),
-    ]);
+    // Fetch in parallel until this peer has supplied the plugin in /all.
+    // Only remember the response shape, never the readings themselves.
+    const statsRequest = this.getAllStatsAsync();
+    let sensorsRequest: Promise<number | undefined> | undefined;
+    let smartRequest: Promise<SystemHealthMonitoring["smart"]> | undefined;
+    if (session.sensorsSplit !== false) sensorsRequest = this.getCpuTempAsync();
+    if (session.smartSplit !== false) smartRequest = this.getSmartAsync();
 
+    const stats = await statsRequest;
+    const sensors = sensorsSchema.safeParse(stats.sensors);
+    const smartDevices = smartSchema.safeParse(stats.smart);
+    const sensorsSplit = !sensors.success;
+    const smartSplit = !smartDevices.success;
+
+    if (sensors.success) sensorsRequest = Promise.resolve(parseGlancesCpuTempFromSensors(sensors.data));
+    else sensorsRequest ??= this.getCpuTempAsync();
+    if (smartDevices.success) smartRequest = Promise.resolve(smartDevices.data.flatMap(mapGlancesSmartDevice));
+    else smartRequest ??= this.getSmartAsync();
+
+    let sessionUpdate = Promise.resolve();
+    if (session.sensorsSplit !== sensorsSplit || session.smartSplit !== smartSplit) {
+      sessionUpdate = this.sessionStore.setAsync({
+        ...session,
+        sensorsSplit,
+        smartSplit,
+      });
+    }
+    const [cpuTemp, smart] = await Promise.all([sensorsRequest, smartRequest, sessionUpdate]);
+
+    let network = null;
+    if (stats.network.length > 0) {
+      network = {
+        down: stats.network.reduce((sum, net) => sum + net.bytes_recv_rate_per_sec, 0),
+        up: stats.network.reduce((sum, net) => sum + net.bytes_sent_rate_per_sec, 0),
+      };
+    }
     return {
-      cpuUtilization: stats.cpu.total,
+      cpuUtilization: stats.cpu?.total ?? null,
       cpuCores: stats.percpu.map((core) => ({ id: core.cpu_number, utilization: core.total })),
-      memUsedInBytes: stats.mem.used,
-      memAvailableInBytes: stats.mem.total - stats.mem.used,
-      network: {
-        down: stats.network.reduce((acc, net) => net.bytes_recv_rate_per_sec + acc, 0),
-        up: stats.network.reduce((acc, net) => net.bytes_sent_rate_per_sec + acc, 0),
-      },
-      availablePkgUpdates: 0,
+      memUsedInBytes: stats.mem?.used ?? null,
+      memAvailableInBytes: stats.mem ? stats.mem.total - stats.mem.used : null,
+      network,
+      availablePkgUpdates: null,
       version: session.version,
       fileSystem: stats.fs.map((fileSystem) => ({
         deviceName: fileSystem.device_name,
@@ -60,7 +87,7 @@ export class GlancesIntegration extends Integration implements ISystemHealthMoni
         percentage: fileSystem.percent,
       })),
       uptime: stats.uptime.as("seconds"),
-      rebootRequired: false,
+      rebootRequired: null,
       cpuModelName: stats.quicklook?.cpu_name ?? "Unknown",
       loadAverage: null,
       smart,
@@ -68,8 +95,8 @@ export class GlancesIntegration extends Integration implements ISystemHealthMoni
       gpu: stats.gpu.map((gpu) => ({
         gpuId: gpu.gpu_id,
         name: gpu.name,
-        memoryUtilization: gpu.mem ?? 0,
-        processorUtilization: gpu.proc ?? 0,
+        memoryUtilization: gpu.mem ?? null,
+        processorUtilization: gpu.proc ?? null,
         temperature: gpu.temperature ?? null,
         fanSpeed: gpu.fan_speed ?? null,
       })),
@@ -157,33 +184,42 @@ export class GlancesIntegration extends Integration implements ISystemHealthMoni
 const regex = /^(?:(?<days>\d+) days?, )?(?<hours>\d+):(?<minutes>\d+):(?<seconds>\d+)$/m;
 
 const allSchema = z.object({
+  sensors: z.unknown().optional(),
+  smart: z.unknown().optional(),
   percpu: z
     .array(z.object({ cpu_number: z.number().int().min(0), total: z.number().min(0).max(100) }))
     .catch([])
     .default([]),
-  cpu: z.object({
-    total: z.number().min(0).max(100),
-  }),
-  mem: z.object({
-    total: z.number().min(0),
-    used: z.number().min(0),
-    free: z.number().min(0),
-  }),
-  network: z.array(
-    z.object({
-      bytes_sent_rate_per_sec: z.number().min(0),
-      bytes_recv_rate_per_sec: z.number().min(0),
-    }),
-  ),
-  fs: z.array(
-    z.object({
-      device_name: z.string(),
+  cpu: z
+    .object({
+      total: z.number().min(0).max(100),
+    })
+    .nullish(),
+  mem: z
+    .object({
+      total: z.number().min(0),
       used: z.number().min(0),
-      free: z.number().min(0),
-      size: z.number().min(0).optional().catch(undefined),
-      percent: z.number().min(0).max(100),
-    }),
-  ),
+    })
+    .nullish(),
+  network: z
+    .array(
+      z.object({
+        bytes_sent_rate_per_sec: z.number().min(0),
+        bytes_recv_rate_per_sec: z.number().min(0),
+      }),
+    )
+    .catch([]),
+  fs: z
+    .array(
+      z.object({
+        device_name: z.string(),
+        used: z.number().min(0),
+        free: z.number().min(0),
+        size: z.number().min(0).optional().catch(undefined),
+        percent: z.number().min(0).max(100),
+      }),
+    )
+    .default([]),
   uptime: z
     .string()
     .regex(new RegExp(regex))

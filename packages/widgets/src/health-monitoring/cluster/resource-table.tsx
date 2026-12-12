@@ -76,9 +76,9 @@ export const ResourceTable = ({ type, data, isTiny }: ResourceTableProps) => {
                       <TableTd style={{ WebkitLineClamp: "1" }}>{item.node}</TableTd>
                     ) : (
                       <>
-                        <TableTd style={{ whiteSpace: "nowrap" }}>{(item.cpu.utilization * 100).toFixed(1)}%</TableTd>
+                        <TableTd style={{ whiteSpace: "nowrap" }}>{formatRatio(item.cpu.utilization, 1)}</TableTd>
                         <TableTd style={{ whiteSpace: "nowrap" }}>
-                          {(item.memory.total ? (item.memory.used / item.memory.total) * 100 : 0).toFixed(1)}%
+                          {formatRatio(item.memory.used, item.memory.total)}
                         </TableTd>
                       </>
                     )}
@@ -90,4 +90,9 @@ export const ResourceTable = ({ type, data, isTiny }: ResourceTableProps) => {
       </TableTbody>
     </Table>
   );
+};
+
+const formatRatio = (value: number | null, total: number | null) => {
+  if (value === null || !total) return "—";
+  return `${((value / total) * 100).toFixed(1)}%`;
 };
