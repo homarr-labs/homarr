@@ -35,6 +35,7 @@ export const integrationTestStoredConnectionProcedure = protectedProcedure
           "request",
           "statusCode",
           "parse",
+          "credentialVerificationUnavailable",
           "unknown",
           "openmediavault",
           "frigate",

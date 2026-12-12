@@ -1085,9 +1085,16 @@ export const integrationDefs = {
     apiKeySettingsPath: "/profile",
   },
   llamacpp: {
-    httpAuth: { type: "none" },
+    httpAuth: {
+      type: "modes",
+      modes: [
+        { when: ["apiKey"], auth: { type: "bearer" } },
+        { when: [], auth: { type: "none" } },
+      ],
+    },
     name: "llama.cpp",
     secretKinds: [[]],
+    optionalSecretKinds: ["apiKey"],
     iconUrl: "https://cdn.jsdelivr.net/gh/selfhst/icons/svg/llama-cpp.svg",
     category: ["systemMonitoring"],
     documentationSlug: "llama-cpp",
