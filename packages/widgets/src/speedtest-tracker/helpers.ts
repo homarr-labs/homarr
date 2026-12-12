@@ -1,15 +1,37 @@
 import { formatBitRate } from "@homarr/common";
+import { isCompletedSpeedtestResult } from "@homarr/integrations/types";
 import type {
   SpeedtestTrackerDashboardData,
   SpeedtestTrackerResult,
   SpeedtestTrackerStats,
 } from "@homarr/integrations/types";
 
+import { getHistoryStats } from "../common/history-graph";
+
 export interface SpeedtestDashboardSource {
   integrationId: string;
   integrationName: string;
   dashboard: SpeedtestTrackerDashboardData;
 }
+
+/** A test with the integration it came from; test ids are only unique within one Speedtest Tracker instance. */
+export type SpeedtestSourceResult = SpeedtestTrackerResult & {
+  key: string;
+  integrationName: string;
+};
+
+export interface CombinedSpeedtestData {
+  /** The newest completed test of all sources. */
+  latestResult: SpeedtestSourceResult | null;
+  stats: SpeedtestTrackerStats | null;
+  /** Tests of any status from all sources, newest first. */
+  results: SpeedtestSourceResult[];
+}
+
+export type SpeedtestState =
+  | { kind: "running"; at: Date }
+  | { kind: "failed"; at: Date; message: string | undefined }
+  | { kind: "healthy" | "unhealthy"; at: Date };
 
 export const getAvailableSpeedtestDashboards = (
   results: readonly {
@@ -59,52 +81,113 @@ export const mergeStats = (
   };
 };
 
-export const selectLatestResult = (
-  current: SpeedtestTrackerResult | null,
-  candidate: SpeedtestTrackerResult | null,
-): SpeedtestTrackerResult | null => {
-  if (!candidate) return current;
-  if (!current) return candidate;
-  return candidate.created_at.getTime() > current.created_at.getTime() ? candidate : current;
-};
+const byNewestFirst = (left: SpeedtestTrackerResult, right: SpeedtestTrackerResult) =>
+  right.created_at.getTime() - left.created_at.getTime();
 
-export const combineSpeedtestDashboards = (
-  dashboards: SpeedtestTrackerDashboardData[],
-): SpeedtestTrackerDashboardData => {
-  const combined: SpeedtestTrackerDashboardData = { latestResult: null, stats: null, recentResults: [] };
-  for (const dashboard of dashboards) {
-    combined.latestResult = selectLatestResult(combined.latestResult, dashboard.latestResult);
-    combined.stats = mergeStats(combined.stats, dashboard.stats);
-    for (const result of dashboard.recentResults) combined.recentResults.push(result);
+export const combineSpeedtestDashboards = (sources: readonly SpeedtestDashboardSource[]): CombinedSpeedtestData => {
+  let stats: SpeedtestTrackerStats | null = null;
+  const results: SpeedtestSourceResult[] = [];
+  for (const { integrationId, integrationName, dashboard } of sources) {
+    stats = mergeStats(stats, dashboard.stats);
+    for (const result of dashboard.recentResults) {
+      results.push({ ...result, key: `${integrationId}:${result.id}`, integrationName });
+    }
   }
-  return combined;
+  results.sort(byNewestFirst);
+
+  return {
+    latestResult: results.find(isCompletedSpeedtestResult) ?? null,
+    stats,
+    results,
+  };
 };
 
-export const formatResultSpeed = (result: SpeedtestTrackerResult, dir: "download" | "upload"): string => {
-  const bits = dir === "download" ? result.download_bits : result.upload_bits;
-  if (bits != null) return formatBitRate(bits);
-  return "—";
+const IN_PROGRESS_STATUSES = new Set(["started", "checking", "running", "benchmarking", "waiting"]);
+export const isSpeedtestInProgress = (result: Pick<SpeedtestTrackerResult, "status">) =>
+  result.status !== undefined && IN_PROGRESS_STATUSES.has(result.status);
+// A test still in progress after this long was interrupted; Speedtest Tracker does not always clean those up
+const STALE_RUNNING_TEST_MS = 30 * 60 * 1000;
+
+/**
+ * What the widget reports about the newest test: one in progress, a failure newer than the last completed test,
+ * or the benchmark health of the last completed test. Null when there is nothing worth flagging.
+ */
+export const getSpeedtestState = (results: readonly SpeedtestTrackerResult[], now: number): SpeedtestState | null => {
+  for (const result of results) {
+    if (result.status === "skipped") continue;
+    if (isSpeedtestInProgress(result)) {
+      if (now - result.created_at.getTime() > STALE_RUNNING_TEST_MS) continue;
+      return { kind: "running", at: result.created_at };
+    }
+    if (result.status === "failed") {
+      return { kind: "failed", at: result.created_at, message: result.details.message };
+    }
+    if (result.healthy === null) return null;
+    return { kind: result.healthy ? "healthy" : "unhealthy", at: result.created_at };
+  }
+  return null;
 };
+
+export const speedtestRanges = ["day", "week"] as const;
+export type SpeedtestRange = (typeof speedtestRanges)[number];
+export const speedtestRangeHours: Record<SpeedtestRange, number> = { day: 24, week: 7 * 24 };
+
+const SPARSE_SCHEDULE_FALLBACK_COUNT = 12;
+
+export interface SpeedtestChartWindow {
+  /** Completed tests in the window, oldest first. */
+  results: SpeedtestSourceResult[];
+  /** Tests of any status in the window, newest first. */
+  allResults: SpeedtestSourceResult[];
+  /** Set when the window is the newest tests instead of a time range, because too few tests ran in the range. */
+  fallbackCount: number | null;
+}
+
+/**
+ * The tests of a time range. With a sparse schedule (for example one test a day) a time range holds too few tests
+ * for a trend, so the compact view falls back to the newest tests instead.
+ */
+export const getSpeedtestWindow = (
+  results: readonly SpeedtestSourceResult[],
+  now: number,
+  rangeHours: number,
+  allowFallback: boolean,
+): SpeedtestChartWindow => {
+  const cutoff = now - rangeHours * 60 * 60 * 1000;
+  const allResults = results.filter((result) => result.created_at.getTime() > cutoff);
+  const completed = allResults.filter(isCompletedSpeedtestResult);
+  if (completed.length >= 2 || !allowFallback) {
+    return { results: completed.toReversed(), allResults, fallbackCount: null };
+  }
+
+  const newest = results.filter(isCompletedSpeedtestResult).slice(0, SPARSE_SCHEDULE_FALLBACK_COUNT);
+  return { results: newest.toReversed(), allResults: newest, fallbackCount: newest.length };
+};
+
+export interface SpeedtestMetricSummary {
+  min: number;
+  average: number;
+  max: number;
+}
+
+export const summarizeSpeedtestWindow = (chartWindow: SpeedtestChartWindow) => ({
+  download: getHistoryStats(chartWindow.results.map((result) => result.download_bits ?? null)),
+  upload: getHistoryStats(chartWindow.results.map((result) => result.upload_bits ?? null)),
+  ping: getHistoryStats(chartWindow.results.map((result) => result.ping)),
+  jitter: getHistoryStats(chartWindow.results.map((result) => result.details.jitter ?? null)),
+  testCount: chartWindow.allResults.length,
+  failedCount: chartWindow.allResults.filter((result) => result.status === "failed").length,
+});
+
+export const formatSpeed = (bits: number | null | undefined): string => (bits == null ? "—" : formatBitRate(bits));
+
+export const formatMilliseconds = (value: number | null | undefined): string =>
+  value == null ? "—" : `${value.toFixed(1)} ms`;
+
+export const formatPercent = (value: number | null | undefined): string =>
+  value == null ? "—" : `${value.toFixed(1)} %`;
 
 export const formatStatsSpeed = (band: SpeedtestTrackerStats["download"]): string => {
   if (band.avg_bits != null) return formatBitRate(band.avg_bits);
   return formatBitRate(band.avg * 8);
-};
-
-type CompactSection = "latest" | "chart" | "averages";
-
-export const getCompactSections = (
-  height: number,
-  available: Record<CompactSection, boolean>,
-): Record<CompactSection, boolean> => {
-  const budget = height < 240 ? 1 : height < 360 ? 2 : 3;
-  const visible = new Set(
-    (["latest", "chart", "averages"] as const).filter((section) => available[section]).slice(0, budget),
-  );
-
-  return {
-    latest: visible.has("latest"),
-    chart: visible.has("chart"),
-    averages: visible.has("averages"),
-  };
 };
