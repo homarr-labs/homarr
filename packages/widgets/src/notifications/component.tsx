@@ -1,8 +1,20 @@
 "use client";
 
-import { useMemo } from "react";
-import { ActionIcon, Avatar, Badge, Card, Flex, Group, ScrollArea, SimpleGrid, Stack, Text } from "@mantine/core";
-import { IconClock, IconExternalLink, IconTrash } from "@tabler/icons-react";
+import { useEffect, useMemo, useRef } from "react";
+import {
+  ActionIcon,
+  Avatar,
+  Badge,
+  Button,
+  Card,
+  Flex,
+  Group,
+  ScrollArea,
+  SimpleGrid,
+  Stack,
+  Text,
+} from "@mantine/core";
+import { IconClock, IconExternalLink, IconTrash, IconVolume } from "@tabler/icons-react";
 
 import { clientApi } from "@homarr/api/client";
 import { useIntegrationsWithInteractAccess } from "@homarr/auth/client";
@@ -16,6 +28,14 @@ import { getSafeApplicationUrl, SAFE_NEW_TAB_REL } from "../common/application-u
 import { getUsableWidgetQueryData } from "../common/query-state";
 import type { WidgetComponentProps } from "../definition";
 import { NotificationBody } from "./notification-body";
+import {
+  enableAndTestNotificationSound,
+  isNotificationSoundAudioReady,
+  playNotificationSound,
+  subscribeToNotificationSoundAudio,
+  updateSeenNotificationIds,
+} from "./notification-sound";
+import type { NotificationSoundIntegrationSnapshot } from "./notification-sound";
 import { getNotificationDisplay } from "./display";
 import classes from "./component.module.css";
 
@@ -27,13 +47,25 @@ export default function NotificationsWidget({
   displayMode,
   displayScale = 1,
 }: WidgetComponentProps<"notifications">) {
-  const notificationsQuery = clientApi.widget.notifications.getNotifications.useQuery({
-    ...options,
-    integrationIds,
-  });
+  const notificationsQuery = clientApi.widget.notifications.getNotifications.useQuery(
+    {
+      ...options,
+      integrationIds,
+    },
+    { refetchIntervalInBackground: options.playSound },
+  );
   const notificationData = getUsableWidgetQueryData(notificationsQuery);
   const notificationIntegrations = useMemo(() => notificationData ?? [], [notificationData]);
   const { isPending } = notificationsQuery;
+  const notificationSnapshots = useMemo(
+    () =>
+      notificationIntegrations.map((integration) => ({
+        integrationId: integration.integration.id,
+        notificationIds: integration.data.map((notification) => notification.id),
+        isSuccessful: !integration.error,
+      })),
+    [notificationIntegrations],
+  );
 
   const t = useI18n("widget.notifications");
   const tCommon = useI18n("common");
@@ -86,6 +118,7 @@ export default function NotificationsWidget({
   return (
     <ScrollArea className="scroll-area-w100" w="100%" h="100%" p={isDense ? 4 : "xs"}>
       <Stack w="100%" gap={isAdvanced ? "xs" : "sm"}>
+        {options.playSound && <NotificationSoundControl snapshots={notificationSnapshots} />}
         {failedIntegrations.length > 0 && (
           <Group gap={4} wrap="wrap">
             {failedIntegrations.map((integration) => (
@@ -210,6 +243,37 @@ export default function NotificationsWidget({
     </ScrollArea>
   );
 }
+
+const NotificationSoundControl = ({ snapshots }: { snapshots: NotificationSoundIntegrationSnapshot[] }) => {
+  const t = useI18n("widget.notifications");
+  const seenNotificationIdsRef = useRef<Map<string, Map<string, number>>>(new Map());
+
+  useEffect(() => subscribeToNotificationSoundAudio(), []);
+
+  useEffect(() => {
+    const newNotificationIds = updateSeenNotificationIds(snapshots, seenNotificationIdsRef.current);
+    if (newNotificationIds.length > 0 && isNotificationSoundAudioReady()) {
+      playNotificationSound();
+    }
+  }, [snapshots]);
+
+  return (
+    <Group justify="flex-end">
+      <Button
+        size="compact-xs"
+        variant="subtle"
+        leftSection={<IconVolume style={iconSizes.sm} />}
+        onClick={() => {
+          void enableAndTestNotificationSound().catch((error: unknown) =>
+            console.error("Could not enable notification sound", error),
+          );
+        }}
+      >
+        {t("enableAndTestSound")}
+      </Button>
+    </Group>
+  );
+};
 
 const InfoDisplay = ({ date, source, dense }: { date: Date; source?: string; dense: boolean }) => {
   const timeAgo = useTimeAgo(date, 30000); // update every 30sec

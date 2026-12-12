@@ -5952,6 +5952,9 @@
         "hideLogos": {
           "label": "Hide logos"
         },
+        "playSound": {
+          "label": "Play sound for new notifications"
+        },
         "messageFormat": {
           "label": "Message format",
           "option": {
@@ -5962,6 +5965,7 @@
           }
         }
       },
+      "enableAndTestSound": "Enable and test sound",
       "openService": "Open notification service",
       "deleteNotification": "Delete notification from Gotify",
       "dismissNotification": "Dismiss notification in Home Assistant",
