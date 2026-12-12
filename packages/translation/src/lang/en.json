@@ -5965,6 +5965,13 @@
       "openService": "Open notification service",
       "deleteNotification": "Delete notification from Gotify",
       "dismissNotification": "Dismiss notification in Home Assistant",
+      "deleteAllNotifications": "Delete all notifications",
+      "deleteAllButton": "Delete all",
+      "deleteAllConfirmationMessage": "Click again to delete {count} notifications across {integrations}",
+      "deleteAllFailed": "Could not delete notifications",
+      "deleteAllFailedMessage": "Some notifications could not be deleted. Please try again.",
+      "refreshNotificationsFailed": "Could not refresh notifications",
+      "refreshNotificationsFailedMessage": "The notifications may have been deleted, but the list could not be refreshed. Refresh the list to see the latest state.",
       "deleteFailed": "Could not delete notification",
       "deleteFailedMessage": "The notification could not be deleted. Please try again."
     },
