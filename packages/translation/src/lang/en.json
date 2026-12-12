@@ -8651,6 +8651,16 @@
       "totalMemory": "Total Mem: {memory}"
     },
     "field": {
+      "health": {
+        "label": "Health check",
+        "option": {
+          "none": "No health check",
+          "starting": "Starting",
+          "healthy": "Healthy",
+          "unhealthy": "Unhealthy",
+          "unknown": "Unavailable"
+        }
+      },
       "state": {
         "option": {
           "created": "Created",
