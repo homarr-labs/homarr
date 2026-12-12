@@ -979,6 +979,8 @@
       "sectionNavigation": "自定义小部件部分",
       "widgetPreview": "小部件预览",
       "generalInformation": "基本信息",
+      "iconUrlDescription": "搜索图标库，或粘贴不含凭据的完整 HTTP 或 HTTPS 图片网址。",
+      "iconUrlError": "请输入不含凭据的完整 HTTP 或 HTTPS 图片网址，或清空此字段。",
       "invalidWidget": "无效的小部件",
       "section": {
         "general": "常规",

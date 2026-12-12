@@ -979,6 +979,8 @@
       "sectionNavigation": "Custom widget sections",
       "widgetPreview": "Widget preview",
       "generalInformation": "General information",
+      "iconUrlDescription": "Search the icon library or paste a full HTTP or HTTPS image URL without credentials.",
+      "iconUrlError": "Enter a full HTTP or HTTPS image URL without credentials, or clear the field.",
       "invalidWidget": "Invalid widget",
       "section": {
         "general": "General",
