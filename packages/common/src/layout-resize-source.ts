@@ -21,6 +21,7 @@ const resizeSourceSchema = z.object({
   elements: z.array(elementSchema),
   projectedGeometry: geometrySchema,
   projectedElements: z.array(elementSchema),
+  membership: z.string().optional(),
 });
 
 type LayoutGeometry = z.infer<typeof geometrySchema>;
@@ -51,6 +52,7 @@ export const getLayoutResizeSource = (
   geometry: LayoutGeometry,
   elements: GridAlgorithmItem[],
   serializedSource?: string | null,
+  membership: string | null = null,
 ): LayoutResizeSource => {
   if (serializedSource) {
     try {
@@ -58,7 +60,8 @@ export const getLayoutResizeSource = (
       if (
         parsed.success &&
         geometryKey(parsed.data.projectedGeometry) === geometryKey(geometry) &&
-        elementsKey(parsed.data.projectedElements) === elementsKey(elements)
+        elementsKey(parsed.data.projectedElements) === elementsKey(elements) &&
+        (parsed.data.membership ?? null) === membership
       ) {
         return { geometry: parsed.data.geometry, elements: parsed.data.elements };
       }
@@ -73,7 +76,9 @@ export const serializeLayoutResizeSource = (
   source: LayoutResizeSource,
   projectedGeometry: LayoutGeometry,
   projectedElements: GridAlgorithmItem[],
+  membership: string | null = null,
 ): string | null => {
   if (geometryKey(source.geometry) === geometryKey(projectedGeometry)) return null;
-  return JSON.stringify({ ...source, projectedGeometry, projectedElements });
+  if (membership === null) return JSON.stringify({ ...source, projectedGeometry, projectedElements });
+  return JSON.stringify({ ...source, projectedGeometry, projectedElements, membership });
 };

@@ -2,11 +2,16 @@
 
 import { useCallback } from "react";
 
+import { useCurrentLayout, useRequiredBoard } from "@homarr/boards/context";
+import { getDeckCardOfEntry } from "@homarr/boards/deck";
+
 import type { SectionItem } from "~/app/[locale]/boards/_types";
 import { useItemActions } from "~/components/board/items/item-actions";
 import { useAddInPlaceEntry } from "./use-add-in-place-entry";
 
 export const useEditItemInPlace = (item: SectionItem, onEdited?: () => void) => {
+  const board = useRequiredBoard();
+  const layoutId = useCurrentLayout();
   const { editInPlace } = useAddInPlaceEntry();
   const { updateItemOptions, updateItemAdvancedOptions, updateItemIntegrations, moveAndResizeItem } = useItemActions();
 
@@ -14,6 +19,8 @@ export const useEditItemInPlace = (item: SectionItem, onEdited?: () => void) => 
     () =>
       editInPlace({
         sectionId: item.sectionId,
+        cardId: getDeckCardOfEntry(board, item.sectionId, { id: item.id, type: "item" })?.id,
+        layoutId,
         area: { x: item.xOffset, y: item.yOffset, w: item.width, h: item.height },
         itemId: item.id,
         kind: item.kind,
@@ -40,8 +47,10 @@ export const useEditItemInPlace = (item: SectionItem, onEdited?: () => void) => 
         },
       }),
     [
+      board,
       editInPlace,
       item,
+      layoutId,
       moveAndResizeItem,
       onEdited,
       updateItemAdvancedOptions,

@@ -7,6 +7,8 @@ import { useCallbackRef, useIsomorphicEffect } from "@mantine/hooks";
 import { notifications } from "@mantine/notifications";
 
 import { useCurrentLayout, useRequiredBoard } from "@homarr/boards/context";
+import type { ItemDestination } from "@homarr/boards/deck";
+import { getContainerDeck, resolveDeckPlacement, updateContainerDeck } from "@homarr/boards/deck";
 import { useEditMode } from "@homarr/boards/edit-mode";
 import { getBoardTabs, useActiveBoardTabId } from "@homarr/boards/tabs";
 import { usePersistBoard } from "@homarr/boards/updater";
@@ -16,7 +18,8 @@ import { showErrorNotification, showSuccessNotification } from "@homarr/notifica
 import { useI18n } from "@homarr/translation/client";
 import { LazyLoadFeedback } from "@homarr/ui/lazy-content";
 
-import type { ContainerSection, ItemLayout } from "~/app/[locale]/boards/_types";
+import type { Board, ContainerSection, ItemLayout } from "~/app/[locale]/boards/_types";
+import { assignDeckCard, getPlacementKey } from "~/components/board/items/actions/assign-deck-card";
 import { createItemCallback } from "~/components/board/items/actions/create-item";
 import { getFirstEmptyPosition } from "~/components/board/items/actions/empty-position";
 import { getCrossTabMoveSnapshots } from "~/components/board/items/actions/move-entry-across-tabs";
@@ -30,6 +33,39 @@ import {
   serializeBoardItemsForClipboard,
 } from "./board-item-clipboard";
 
+interface RemovedMembership {
+  sectionId: string;
+  cardId: string;
+  itemIds: string[];
+}
+
+const restoreRemovedItems = (
+  previous: Board,
+  removedItems: Board["items"],
+  removedMemberships: readonly RemovedMembership[],
+): Board | null => {
+  let next: Board = { ...previous, items: [...previous.items, ...removedItems] };
+  for (const sectionId of new Set(removedMemberships.map((membership) => membership.sectionId))) {
+    if (!getContainerDeck(next, sectionId)) continue;
+    const cards = removedMemberships
+      .filter((membership) => membership.sectionId === sectionId && membership.itemIds.length > 0)
+      .map(({ cardId, itemIds }) => ({ cardId, itemIds }));
+    if (cards.length === 0) continue;
+    const restored = updateContainerDeck(next, sectionId, { type: "restore", cards });
+    if (restored === next) return null;
+    next = restored;
+    const restoredIds = new Set(cards.flatMap(({ itemIds }) => itemIds));
+    for (const card of getContainerDeck(next, sectionId)?.cards ?? []) {
+      const itemIds = card.itemIds.filter((id) => restoredIds.has(id));
+      if (itemIds.length === 0) continue;
+      const packed = assignDeckCard(next, sectionId, card.id, itemIds, new Set(), { boundByContent: true });
+      if (!packed) return null;
+      next = packed;
+    }
+  }
+  return next;
+};
+
 interface BoardSelectionContextValue {
   selectedItemIds: Set<string>;
   toggleSelectItem: (id: string) => void;
@@ -38,7 +74,7 @@ interface BoardSelectionContextValue {
   copySelectedItems: () => Promise<void>;
   pasteItems: () => Promise<void>;
   removeSelectedItems: () => void;
-  moveSelectedItemsToSection: (sectionId: string, maxRowCount?: number | null) => void;
+  moveSelectedItemsToSection: (destination: ItemDestination, maxRowCount?: number | null) => void;
   moveSelectedItemsToTab: (tabId: string) => void;
 }
 
@@ -62,6 +98,7 @@ export const BoardSelectionProvider = ({ children }: PropsWithChildren) => {
   const { updateAndPersistBoard } = usePersistBoard(board);
   const tCommon = useI18n("common");
   const tSelection = useI18n("item.selection");
+  const tDeckError = useI18n("section.container.deck.error");
   const pasteSession = useRef<AbortSignal | null>(null);
   const [pasteFeedback, setPasteFeedback] = useState<{ onRetry?: () => void } | null>(null);
 
@@ -160,7 +197,7 @@ export const BoardSelectionProvider = ({ children }: PropsWithChildren) => {
         for (const [index, item] of payload.items.entries()) {
           const id = pastedIds[index];
           if (!id) throw new Error("Missing pasted item ID");
-          next = createItemCallback({ ...item, id, targetSectionId: targetTabId })(next);
+          next = createItemCallback({ ...item, id, destination: { sectionId: targetTabId } })(next);
           const createdItem = next.items.at(-1);
           if (createdItem?.id !== id || createdItem.layouts.some((layout) => layout.sectionId !== targetTabId)) {
             return previous;
@@ -252,6 +289,13 @@ export const BoardSelectionProvider = ({ children }: PropsWithChildren) => {
 
     const count = selectedItemIds.size;
     const removedItems = board.items.filter((item) => selectedItemIds.has(item.id));
+    const removedMemberships = board.sections.flatMap((section) =>
+      (getContainerDeck(board, section.id)?.cards ?? []).map((card) => ({
+        sectionId: section.id,
+        cardId: card.id,
+        itemIds: card.itemIds.filter((itemId) => selectedItemIds.has(itemId)),
+      })),
+    );
 
     playTrashSound();
     clearSelection();
@@ -272,11 +316,17 @@ export const BoardSelectionProvider = ({ children }: PropsWithChildren) => {
             variant="subtle"
             size="compact-xs"
             onClick={() => {
-              persistBoard((previous) => ({
-                ...previous,
-                items: [...previous.items, ...removedItems],
-              }));
+              let didRestore = false;
+              persistBoard((previous) => {
+                const next = restoreRemovedItems(previous, removedItems, removedMemberships);
+                if (!next) return previous;
+                didRestore = true;
+                return next;
+              });
               notifications.hide(notificationId);
+              if (!didRestore) {
+                showErrorNotification({ title: tCommon("error"), message: tDeckError("restore") });
+              }
             }}
           >
             {tCommon("action.undo")}
@@ -285,12 +335,13 @@ export const BoardSelectionProvider = ({ children }: PropsWithChildren) => {
       ),
       autoClose: 10_000,
     });
-  }, [board.items, clearSelection, persistBoard, selectedItemIds, tCommon, tSelection]);
+  }, [board, clearSelection, persistBoard, selectedItemIds, tCommon, tDeckError, tSelection]);
 
   const moveSelectedItemsToSection = useCallback(
-    (targetSectionId: string, maxRowCount?: number | null) => {
+    (destination: ItemDestination, maxRowCount?: number | null) => {
       if (selectedItemIds.size === 0) return;
 
+      const targetSectionId = destination.sectionId;
       const idsToMove = new Set(selectedItemIds);
       let didMoveAll = false;
 
@@ -298,6 +349,12 @@ export const BoardSelectionProvider = ({ children }: PropsWithChildren) => {
         const targetSection = previous.sections.find((section) => section.id === targetSectionId);
         const boardLayout = previous.layouts.find((layout) => layout.id === currentLayoutId);
         if (!targetSection || !boardLayout) return previous;
+        const placement = resolveDeckPlacement(
+          previous,
+          destination,
+          [...idsToMove].map((id) => ({ id, type: "item" as const })),
+        );
+        if (placement.status === "rejected") return previous;
 
         const containerLayout =
           targetSection.kind === "container"
@@ -312,6 +369,7 @@ export const BoardSelectionProvider = ({ children }: PropsWithChildren) => {
 
         const existingContainers = previous.sections
           .filter((section): section is ContainerSection => section.kind === "container")
+          .filter(() => placement.status !== "card" || placement.holdsContainers)
           .flatMap((section) => {
             const layout = section.layouts.find(
               (candidate) => candidate.layoutId === currentLayoutId && candidate.parentSectionId === targetSection.id,
@@ -332,6 +390,7 @@ export const BoardSelectionProvider = ({ children }: PropsWithChildren) => {
           const layout = item.layouts.find(
             (candidate) => candidate.layoutId === currentLayoutId && candidate.sectionId === targetSection.id,
           );
+          if (placement.status === "card" && !placement.itemIds.includes(item.id)) return [];
           return layout
             ? [
                 {
@@ -397,9 +456,21 @@ export const BoardSelectionProvider = ({ children }: PropsWithChildren) => {
             entry: { ...sourceLayout, id: item.id, type: "item" },
             sourceSectionId: sourceLayout.sectionId,
             targetSectionId,
+            targetCardId: destination.cardId,
           });
           if (!snapshots) return previous;
           next = commitSectionGridsCallback(snapshots)(next);
+        }
+        if (placement.status === "card") {
+          const assigned = assignDeckCard(
+            next,
+            targetSectionId,
+            placement.cardId,
+            [...idsToMove],
+            new Set([...idsToMove].map((id) => getPlacementKey(currentLayoutId, id))),
+          );
+          if (!assigned) return previous;
+          next = assigned;
         }
         didMoveAll = true;
         return next;

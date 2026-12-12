@@ -8,6 +8,7 @@ import type { RouterOutputs } from "@homarr/api";
 import { clientApi } from "@homarr/api/client";
 
 import { useRequiredBoard } from "./context";
+import { pruneContainerDecks } from "./deck";
 
 type Board = RouterOutputs["board"]["getHomeBoard"];
 type BoardIdentity = Pick<Board, "id" | "name">;
@@ -39,7 +40,7 @@ const useBoardUpdater = ({ id, name }: BoardIdentity) => {
       let didUpdate = false;
       utils.board.getBoardByName.setData({ name }, (previous) => {
         if (!previous || previous.id !== id || previous.name !== name) return undefined;
-        const updatedBoard = updater(previous);
+        const updatedBoard = pruneContainerDecks(updater(previous));
         if (updatedBoard.id !== id || updatedBoard.name !== name) return undefined;
         didUpdate = true;
         return updatedBoard;

@@ -1,17 +1,17 @@
 import type { CSSProperties } from "react";
 import { Button, Menu } from "@mantine/core";
-import { IconArrowsMove, IconLayoutKanban, IconPencil, IconTrash } from "@tabler/icons-react";
+import { IconArrowsMove, IconCards, IconLayoutKanban, IconPencil, IconTrash } from "@tabler/icons-react";
 import combineClasses from "clsx";
 
 import { useEditMode } from "@homarr/boards/edit-mode";
-import { useModalAction } from "@homarr/modals";
 import { useI18n } from "@homarr/translation/client";
 import { InlineConfirmMenuItem } from "@homarr/ui";
 
 import type { ContainerSectionItem } from "~/app/[locale]/boards/_types";
 import { useOpenItemMoveModal } from "../../items/item-move-modal";
+import { useAddDeckCard } from "../deck/deck-card-menu";
 import { useContainerActions } from "./container-actions";
-import { ContainerEditModal } from "./container-edit-modal";
+import { useOpenContainerEditModal } from "./use-open-container-edit-modal";
 import classes from "./container-menu.module.css";
 
 interface ContainerEditBarProps {
@@ -23,22 +23,15 @@ interface ContainerEditBarProps {
 export const BoardContainerEditBar = ({ section, placement, depth }: ContainerEditBarProps) => {
   const tContainer = useI18n("section.container");
   const tItem = useI18n("item");
-  const { openModal } = useModalAction(ContainerEditModal);
+  const openEditModal = useOpenContainerEditModal(section);
+  const addDeckCard = useAddDeckCard(section.id);
   const openMoveModal = useOpenItemMoveModal();
-  const { updateContainer, removeContainer } = useContainerActions();
+  const { removeContainer } = useContainerActions();
   const [isEditMode] = useEditMode();
 
   if (!isEditMode) return null;
 
   const label = section.options.title.trim() || tContainer("untitled");
-
-  const openEditModal = () => {
-    openModal({
-      sectionId: section.id,
-      value: section.options,
-      onSuccessfulEdit: (newOptions) => updateContainer({ containerId: section.id, newOptions }),
-    });
-  };
 
   return (
     <div
@@ -69,6 +62,9 @@ export const BoardContainerEditBar = ({ section, placement, depth }: ContainerEd
           <Menu.Dropdown miw={128}>
             <Menu.Item leftSection={<IconPencil size={16} />} onClick={openEditModal}>
               {tItem("action.edit")}
+            </Menu.Item>
+            <Menu.Item leftSection={<IconCards size={16} />} onClick={() => addDeckCard()}>
+              {tContainer("deck.add")}
             </Menu.Item>
             <Menu.Item
               leftSection={<IconArrowsMove size={16} />}

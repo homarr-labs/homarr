@@ -2,6 +2,7 @@ import { getLayoutResizeSource } from "@homarr/common";
 import type { GridAlgorithmItem } from "@homarr/common";
 import type { LayoutRole, WidgetKind } from "@homarr/definitions";
 import { projectRootSections } from "@homarr/definitions";
+import { createDeckLayerResolver, getDeckMembershipSignature } from "@homarr/validation/container-deck";
 
 export interface BoardPreviewLayout {
   id: string;
@@ -55,6 +56,7 @@ type BoardPreviewSection =
       id: string;
       kind: "container";
       xOffset?: number | null;
+      options?: unknown;
       layouts: readonly BoardPreviewSectionLayout[];
     };
 
@@ -85,7 +87,8 @@ export const projectBoardLayout = (
   if (sourceLayout.id === targetLayout.id) {
     serializedSource = board.layouts.find((layout) => layout.id === sourceLayout.id)?.resizeSource;
   }
-  const source = getLayoutResizeSource(sourceLayout, currentElements, serializedSource);
+  const membership = getDeckMembershipSignature(board.sections, board.items, currentElements);
+  const source = getLayoutResizeSource(sourceLayout, currentElements, serializedSource, membership);
   const elements = source.elements;
 
   if (
@@ -98,7 +101,13 @@ export const projectBoardLayout = (
   }
 
   return (
-    projectRootSections({ sections: board.sections, elements, source: source.geometry, target: targetLayout }) ?? []
+    projectRootSections({
+      sections: board.sections,
+      elements,
+      source: source.geometry,
+      target: targetLayout,
+      getLayer: createDeckLayerResolver(board.sections, board.items, elements),
+    }) ?? []
   );
 };
 

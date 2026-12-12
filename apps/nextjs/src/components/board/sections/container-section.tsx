@@ -6,6 +6,8 @@ import { IconChevronDown, IconChevronUp, IconExternalLink } from "@tabler/icons-
 import combineClasses from "clsx";
 
 import { useRequiredBoard } from "@homarr/boards/context";
+import { getContainerDeck } from "@homarr/boards/deck";
+import type { DeckCard } from "@homarr/boards/deck";
 import { useEditMode } from "@homarr/boards/edit-mode";
 import { getRootSectionLane } from "@homarr/definitions";
 import { useI18n } from "@homarr/translation/client";
@@ -13,6 +15,7 @@ import { useI18n } from "@homarr/translation/client";
 import type { ContainerSectionItem } from "~/app/[locale]/boards/_types";
 import { CONTAINER_HEADER_HEIGHT } from "~/components/board/layout";
 import { useFitContentReporter } from "./auto-expand/fit-to-content";
+import { ContainerDeckView } from "./deck/container-deck";
 import { SectionGrid } from "./grid/section-grid";
 import { useAutoExpandTargetSectionIds, useIsAutoExpanded, useSectionCollapse } from "./section-collapse";
 import { useSectionContext } from "./section-context";
@@ -46,6 +49,7 @@ export const BoardContainerSection = ({ section }: Props) => {
   const t = useI18n("section.container");
   const tSection = useI18n("section");
   const options = section.options;
+  const deck = getContainerDeck(board, section.id);
   const hasAutoExpandTarget = useAutoExpandTargetSectionIds().has(section.id);
   const usesHiddenAutoExpand = hasAutoExpandTarget && options.autoExpand.inactiveDisplay === "hidden";
   const showCollapseToggle = options.collapsible && !usesHiddenAutoExpand;
@@ -62,6 +66,7 @@ export const BoardContainerSection = ({ section }: Props) => {
   const isHiddenInactive = usesHiddenAutoExpand && !isAutoExpanded && !isEditMode;
   const effectivelyCollapsed = isVisuallyCollapsed || isHiddenInactive;
   const fitsContent =
+    !deck &&
     options.autoExpand.enabled &&
     options.autoExpand.fitToContent &&
     isAutoExpanded &&
@@ -109,6 +114,20 @@ export const BoardContainerSection = ({ section }: Props) => {
       toggle();
     },
   };
+
+  const renderGrid = (deckCard?: DeckCard) => (
+    <SectionGrid
+      section={section}
+      columnCount={section.width}
+      containerInlineInsetCount={containerInlineInsetCount}
+      containerBlockInsetCount={containerBlockInsetCount}
+      requestedRowCount={section.height}
+      viewportRowCountOverride={isVisuallyCollapsed ? section.height : isHiddenInactive ? 0 : undefined}
+      fittedViewportRowCount={fitsContent ? parent.displayPlacementById?.get(section.id)?.h : undefined}
+      deckCard={deckCard}
+      label={label}
+    />
+  );
 
   return (
     <Box
@@ -235,16 +254,17 @@ export const BoardContainerSection = ({ section }: Props) => {
           inert={effectivelyCollapsed}
         >
           <ContainerDepthContext value={containerDepth + 1}>
-            <SectionGrid
-              section={section}
-              columnCount={section.width}
-              containerInlineInsetCount={containerInlineInsetCount}
-              containerBlockInsetCount={containerBlockInsetCount}
-              requestedRowCount={section.height}
-              viewportRowCountOverride={isVisuallyCollapsed ? section.height : isHiddenInactive ? 0 : undefined}
-              fittedViewportRowCount={fitsContent ? parent.displayPlacementById?.get(section.id)?.h : undefined}
-              label={label}
-            />
+            {deck ? (
+              <ContainerDeckView
+                section={section}
+                deck={deck}
+                label={label}
+                collapsed={effectivelyCollapsed}
+                renderCard={renderGrid}
+              />
+            ) : (
+              renderGrid()
+            )}
           </ContainerDepthContext>
         </Box>
         {isEditMode && (

@@ -8,6 +8,7 @@ import type { SectionGridPlacement } from "./grid/use-grid-layout-actions";
 
 interface SectionContextProps {
   section: Exclude<Section, { kind: "container" }> | ContainerSectionItem;
+  cardId?: string;
   innerSections: ContainerSectionItem[];
   items: SectionItem[];
   integrations: RouterOutputs["integration"]["all"] | undefined;
