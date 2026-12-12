@@ -51,7 +51,9 @@ const createHandler = <T>(integration: { name: string }, data: T) => ({
         "GET http://admin:password@internal.example/private/path?token=secret returned\nprivate response body",
       );
     }
-    return { data, timestamp: new Date() };
+    let expiresAt = Date.now() + 60_000;
+    if (integration.name === "Stale") expiresAt = Date.now() - 1;
+    return { data, timestamp: new Date(), expiresAt };
   },
 });
 
@@ -290,14 +292,19 @@ const createSession = (userId: string): Session => ({
   expires: new Date().toISOString(),
 });
 
-const setupAsync = async (kind: IntegrationKind, options: { allOffline?: boolean } = {}) => {
+const setupAsync = async (kind: IntegrationKind, options: { allOffline?: boolean; onlineName?: string } = {}) => {
   const db = createDb();
   const userId = createId();
   const onlineId = createId();
   const offlineId = createId();
   await db.insert(users).values({ id: userId });
   await db.insert(integrations).values([
-    { id: onlineId, kind, name: options.allOffline ? "Offline" : "Online", url: "https://online.example.com" },
+    {
+      id: onlineId,
+      kind,
+      name: options.allOffline ? "Offline" : (options.onlineName ?? "Online"),
+      url: "https://online.example.com",
+    },
     { id: offlineId, kind, name: "Offline", url: "https://offline.example.com" },
   ]);
   await db.insert(integrationUserPermissions).values([
@@ -574,6 +581,26 @@ describe("partial integration failures", () => {
         displayName: "Healthy user",
         integration: expect.objectContaining({ id: mediaRequests.onlineId }),
       }),
+    ]);
+  });
+
+  test("media request lists keep stale requests and mark their integration as failed", async () => {
+    const mediaRequests = await setupAsync("overseerr", { onlineName: "Stale" });
+    const caller = mediaRequestsRouter.createCaller({
+      db: mediaRequests.db,
+      deviceType: undefined,
+      session: mediaRequests.session,
+    });
+
+    const latest = await caller.getLatestRequests({
+      integrationIds: [mediaRequests.onlineId],
+      statuses: ["pending"],
+      recentDays: 0,
+    });
+
+    expect(latest.requests).toEqual([expect.objectContaining({ id: 42, integrationId: mediaRequests.onlineId })]);
+    expect(latest.failedIntegrations).toEqual([
+      expect.objectContaining({ integrationId: mediaRequests.onlineId, error: "INTEGRATION_REQUEST_FAILED" }),
     ]);
   });
 

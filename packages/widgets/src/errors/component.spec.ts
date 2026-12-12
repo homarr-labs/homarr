@@ -3,6 +3,7 @@
 import { act, createElement } from "react";
 import { createRoot } from "react-dom/client";
 import { MantineProvider } from "@mantine/core";
+import { TRPCClientError } from "@trpc/client";
 import { afterEach, describe, expect, test, vi } from "vitest";
 
 import { WidgetError } from "./component";
@@ -60,5 +61,28 @@ describe("WidgetError", () => {
     expect(host.textContent).toContain("common.error");
     expect(host.textContent).not.toContain(secret);
     expect(host.textContent).not.toMatch(/password|private\.local|token=secret/);
+  });
+
+  test("renders the generic error for a request that failed without error data", async () => {
+    vi.stubGlobal("IS_REACT_ACT_ENVIRONMENT", true);
+    vi.stubGlobal("matchMedia", matchMedia);
+    host = document.createElement("div");
+    document.body.append(host);
+    root = createRoot(host);
+
+    await act(async () =>
+      root?.render(
+        createElement(
+          MantineProvider,
+          null,
+          createElement(WidgetError, {
+            error: new TRPCClientError("Failed to fetch"),
+            resetErrorBoundary: vi.fn(),
+          }),
+        ),
+      ),
+    );
+
+    expect(host.textContent).toContain("common.error");
   });
 });
