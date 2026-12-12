@@ -14,7 +14,7 @@ import type { FocusRect } from "./geometry";
 interface ActiveFocus {
   itemId: string;
   source: HTMLElement;
-  restoreFocusTarget: HTMLElement;
+  restoreFocusTarget: HTMLElement | (() => HTMLElement | null);
   sourceRect: FocusRect;
   activation: "preview" | "manual";
   autofocusClose: boolean;
@@ -25,7 +25,7 @@ interface ActiveFocus {
 interface OpenAdvancedFocusOptions {
   activation?: ActiveFocus["activation"];
   autofocusClose?: boolean;
-  restoreFocusTarget?: HTMLElement;
+  restoreFocusTarget?: HTMLElement | (() => HTMLElement | null);
 }
 
 interface AdvancedFocusContextValue {
@@ -60,6 +60,7 @@ export const BoardAdvancedFocusProvider = ({ children }: PropsWithChildren) => {
   const hoverTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const previewLeaveTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const closeTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const pendingFocusReturn = useRef<ActiveFocus["restoreFocusTarget"] | null>(null);
   const holdIndicatorRef = useRef<HTMLDivElement | null>(null);
   const pointerPositionRef = useRef({ x: -100, y: -100 });
   const pointerFrameRef = useRef<number | null>(null);
@@ -110,6 +111,7 @@ export const BoardAdvancedFocusProvider = ({ children }: PropsWithChildren) => {
       cancelHoverTimer();
       cancelPreviewLeaveTimer();
       cancelCloseTimer();
+      pendingFocusReturn.current = null;
       updateViewportSize();
       const rect = source.getBoundingClientRect();
       updateActive({
@@ -136,9 +138,8 @@ export const BoardAdvancedFocusProvider = ({ children }: PropsWithChildren) => {
       const closeDuration = window.matchMedia("(prefers-reduced-motion: reduce)").matches ? 0 : CLOSE_DURATION_MS;
       closeTimerRef.current = setTimeout(() => {
         closeTimerRef.current = null;
+        if (restoreFocus) pendingFocusReturn.current = current.restoreFocusTarget;
         updateActive(null);
-        if (restoreFocus && current.restoreFocusTarget.isConnected)
-          requestAnimationFrame(() => current.restoreFocusTarget.focus());
       }, closeDuration);
     },
     [cancelHoverTimer, cancelPreviewLeaveTimer, updateActive],
@@ -380,6 +381,19 @@ export const BoardAdvancedFocusProvider = ({ children }: PropsWithChildren) => {
       });
     };
   }, [active?.activation]);
+
+  useIsomorphicEffect(() => {
+    if (active || !pendingFocusReturn.current) return;
+    const restore = pendingFocusReturn.current;
+    pendingFocusReturn.current = null;
+    // Close commits the compact portal and releases the modal's inert background.
+    const frame = requestAnimationFrame(() => {
+      if (activeRef.current || document.activeElement !== document.body) return;
+      const target = typeof restore === "function" ? restore() : restore;
+      if (target?.isConnected) target.focus();
+    });
+    return () => cancelAnimationFrame(frame);
+  }, [active]);
 
   const value = useMemo(
     () => ({ active, viewportSize, open, close, dismiss, hover, leave }),

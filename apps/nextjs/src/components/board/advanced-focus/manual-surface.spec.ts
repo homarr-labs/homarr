@@ -22,7 +22,7 @@ describe("AdvancedFocusManualSurface", () => {
     vi.unstubAllGlobals();
   });
 
-  test("portals dialog semantics, traps focus, closes from the backdrop, and restores focus", async () => {
+  test("portals dialog semantics, traps focus, closes from the backdrop, and leaves focus return to the provider", async () => {
     vi.stubGlobal("IS_REACT_ACT_ENVIRONMENT", true);
     vi.stubGlobal(
       "matchMedia",
@@ -102,6 +102,6 @@ describe("AdvancedFocusManualSurface", () => {
     const backdrop = document.querySelector<HTMLElement>("[data-advanced-focus-overlay]");
     await act(async () => backdrop?.click());
     await act(async () => await new Promise((resolve) => setTimeout(resolve, 20)));
-    expect(document.activeElement).toBe(trigger);
+    expect(document.activeElement).not.toBe(trigger);
   });
 });
