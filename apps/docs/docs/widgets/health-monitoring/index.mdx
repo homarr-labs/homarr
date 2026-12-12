@@ -18,6 +18,7 @@ import { dashDotIntegration } from "@site/docs/integrations/dash-dot";
 import { openMediaVaultIntegration } from "@site/docs/integrations/open-media-vault";
 import { proxmoxIntegration } from "@site/docs/integrations/proxmox";
 import { glancesIntegration } from "@site/docs/integrations/glances";
+import { recasaosIntegration } from "@site/docs/integrations/recasaos";
 
 <WidgetHeader widget={healthMonitoringWidget} categories={["Health monitoring"]} />
 
@@ -59,6 +60,10 @@ import { synologyIntegration } from "@site/docs/integrations/synology";
     },
     {
       integration: glancesIntegration,
+      note: "Will display information on the system tab",
+    },
+    {
+      integration: recasaosIntegration,
       note: "Will display information on the system tab",
     },
     {
