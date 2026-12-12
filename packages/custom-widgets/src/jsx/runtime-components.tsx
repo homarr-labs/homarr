@@ -1,5 +1,5 @@
 import type { ComponentType, ReactNode } from "react";
-import { createContext, createElement, useContext, useEffect, useId, useMemo, useRef } from "react";
+import { createContext, createElement, isValidElement, useContext, useEffect, useId, useMemo, useRef } from "react";
 import * as Core from "@mantine/core";
 import * as Charts from "@mantine/charts";
 import * as Dates from "@mantine/dates";
@@ -186,14 +186,57 @@ function emptyInputValue(type: WidgetInputType): WidgetInputValue {
   return "";
 }
 
+interface TooltipTargetProps {
+  templateProps: Record<string, unknown>;
+  "aria-describedby"?: string;
+}
+
+const tooltipTargets = new WeakMap<ComponentType<never>, ComponentType<TooltipTargetProps>>();
+
 function wrap(componentName: string, component: ComponentType<never>, additions: Record<string, unknown> = {}) {
-  return function SafeComponent(props: Record<string, unknown>) {
+  function useScopedProps(props: Record<string, unknown>) {
     const bound = useBoundProps(componentName, props);
     const scoped = { ...bound, ...additions };
     if (comboboxComponents.has(componentName)) scoped.comboboxProps = scopeOverlayProps(bound.comboboxProps);
     if (popoverInputComponents.has(componentName)) scoped.popoverProps = scopeOverlayProps(bound.popoverProps);
-    return createElement(component, scoped as never, props.children as ReactNode);
-  };
+    return scoped;
+  }
+
+  function SafeComponent(props: Record<string, unknown>) {
+    return createElement(component, useScopedProps(props) as never, props.children as ReactNode);
+  }
+
+  function TooltipTarget({
+    templateProps,
+    "aria-describedby": tooltipDescription,
+    ...tooltipWiring
+  }: TooltipTargetProps) {
+    const scoped = useScopedProps(templateProps);
+    if (tooltipDescription) {
+      const description = scoped["aria-describedby"];
+      scoped["aria-describedby"] =
+        typeof description === "string" ? `${description} ${tooltipDescription}` : tooltipDescription;
+    }
+    // Mantine supplies the ref and interaction props to this private target. Template props take the normal safe path.
+    return createElement(component, { ...scoped, ...tooltipWiring } as never, templateProps.children as ReactNode);
+  }
+
+  if (additions.withinPortal !== false) tooltipTargets.set(SafeComponent, TooltipTarget);
+  return SafeComponent;
+}
+
+function SafeTooltip(props: Record<string, unknown>) {
+  const scoped = useBoundProps("Tooltip", props);
+  scoped.withinPortal = false;
+  const children = props.children as ReactNode;
+  const child = Core.getSingleElementChild(children);
+  if (isValidElement<Record<string, unknown>>(child) && typeof child.type === "function") {
+    const Target = tooltipTargets.get(child.type as ComponentType<never>);
+    if (Target && (scoped.refProp === undefined || scoped.refProp === "ref")) {
+      return createElement(Core.Tooltip, scoped as never, <Target key={child.key} templateProps={child.props} />);
+    }
+  }
+  return createElement(Core.Tooltip, scoped as never, children);
 }
 
 function scopeOverlayProps(value: unknown) {
@@ -235,10 +278,12 @@ export function createCustomJsxComponents(adapters: CustomJsxComponentAdapters):
     const namespace = namespaces[descriptor.package];
     const component = namespace ? resolveExport(namespace, descriptor.name) : undefined;
     if (component) {
+      if (descriptor.name === "Tooltip") {
+        components.Tooltip = SafeTooltip;
+        continue;
+      }
       const additions: Record<string, unknown> = {};
-      if (
-        ["HoverCard", "Menu", "Popover", "Tooltip", "Tooltip.Floating", "TooltipFloating"].includes(descriptor.name)
-      ) {
+      if (["HoverCard", "Menu", "Popover", "Tooltip.Floating", "TooltipFloating"].includes(descriptor.name)) {
         additions.withinPortal = false;
       }
       if (modalPickerComponents.has(descriptor.name)) additions.dropdownType = "popover";
