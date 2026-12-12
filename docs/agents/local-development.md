@@ -17,7 +17,7 @@ Allocate a different SQLite file, app port, Redis endpoint, and named browser se
 
 ## Reproduce in the browser
 
-Bind the local Next.js server to loopback, especially for a writable demo with shared demo credentials. Use the allocated port, for example `PORT=3100 mise exec -- bun run dev --hostname 127.0.0.1`. Before opening the browser, check `/api/health/ready` for startup and `/api/health/live` for database and Redis connectivity. Start [standalone runtimes](../../.agents/skills/codebase-context/references/architecture.md#applications-and-runtimes) only when the case needs them.
+Bind the local Next.js server to loopback, especially for a writable demo with shared demo credentials. Use the allocated port, for example `PORT=3100 mise exec -- bun run dev --hostname localhost`. `localhost` still listens only on 127.0.0.1; `--hostname 127.0.0.1` makes the proxy's locale rewrite target `localhost` while the server is on `127.0.0.1`, so `/init` redirects to itself forever. Before opening the browser, check `/api/health/ready` for startup and `/api/health/live` for database and Redis connectivity. Start [standalone runtimes](../../.agents/skills/codebase-context/references/architecture.md#applications-and-runtimes) only when the case needs them.
 
 Use `agent-browser` with your named session. Wait for the affected controls to hydrate and confirm they respond. If they render without responding, check browser errors and whether the dev server allows the browser's origin.
 
