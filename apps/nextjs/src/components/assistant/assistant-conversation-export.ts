@@ -259,3 +259,6 @@ export const getAssistantConversationExportFilename = (title: string | null | un
     .toLowerCase();
   return `${slug || "assistant-conversation"}-${threadId.slice(0, 8)}.md`;
 };
+
+export const createAssistantMarkdownFile = (markdown: string, filename: string) =>
+  new File([markdown], filename, { type: "text/markdown;charset=utf-8" });
