@@ -13,8 +13,17 @@ import type { TestingResult } from "../base/test-connection/test-connection-serv
 import type { ISystemHealthMonitoringIntegration } from "../interfaces/health-monitoring/health-monitoring-integration";
 import type { SystemHealthMonitoring } from "../types";
 
+// Glances 5 only serves /api/5 and Glances 4 only serves /api/4.
+type GlancesApiVersion = 4 | 5;
+
+interface GlancesSession {
+  version: string;
+  // Sessions stored before Glances 5 support have no API version and belong to Glances 4.
+  apiVersion?: GlancesApiVersion;
+}
+
 export class GlancesIntegration extends Integration implements ISystemHealthMonitoringIntegration {
-  private readonly sessionStore: SessionStore<{ version: string }>;
+  private readonly sessionStore: SessionStore<GlancesSession>;
 
   constructor(integration: IntegrationInput) {
     super(integration);
@@ -22,23 +31,29 @@ export class GlancesIntegration extends Integration implements ISystemHealthMoni
   }
 
   public async getSystemInfoAsync(): Promise<SystemHealthMonitoring> {
-    let session = await this.sessionStore.getAsync();
+    const session = await this.sessionStore.getAsync();
 
     if (session == null) {
-      await this.sessionStore.setAsync({
-        version: await this.getGlancesVersionAsync(),
-      });
-
-      // update the store to re-use the values below.
-      session = await this.sessionStore.getAsync();
+      return await this.getSystemInfoForSessionAsync(await this.createSessionAsync());
     }
 
-    if (session == null) throw new Error("Session was unexpectitly null");
+    try {
+      return await this.getSystemInfoForSessionAsync(session);
+    } catch (error) {
+      // Glances may have been upgraded or downgraded since the session was stored.
+      const currentSession = await this.createSessionAsync().catch(() => undefined);
+      if (currentSession == null || currentSession.apiVersion === (session.apiVersion ?? 4)) throw error;
 
+      return await this.getSystemInfoForSessionAsync(currentSession);
+    }
+  }
+
+  private async getSystemInfoForSessionAsync(session: GlancesSession): Promise<SystemHealthMonitoring> {
+    const apiVersion = session.apiVersion ?? 4;
     const [stats, cpuTemp, smart] = await Promise.all([
-      this.getAllStatsAsync(),
-      this.getCpuTempAsync(),
-      this.getSmartAsync(),
+      this.getAllStatsAsync(apiVersion),
+      this.getCpuTempAsync(apiVersion),
+      this.getSmartAsync(apiVersion),
     ]);
 
     return {
@@ -76,64 +91,85 @@ export class GlancesIntegration extends Integration implements ISystemHealthMoni
     };
   }
 
-  private async getGlancesVersionAsync() {
+  private async createSessionAsync() {
+    const session = await this.getGlancesVersionAsync();
+    await this.sessionStore.setAsync(session);
+    return session;
+  }
+
+  private async getGlancesVersionAsync(): Promise<Required<GlancesSession>> {
+    const responseV5 = await fetchWithTrustedCertificatesAsync(this.url("/api/5/version"));
+
+    if (responseV5.ok) {
+      const { version } = await versionSchemaV5.parseAsync(await responseV5.json());
+      return { version, apiVersion: 5 };
+    }
+
+    if (responseV5.status !== 404) {
+      throw new ResponseError(responseV5);
+    }
+
     const response = await fetchWithTrustedCertificatesAsync(this.url("/api/4/version"));
 
     if (!response.ok) {
       throw new ResponseError(response);
     }
 
-    return await response.text();
+    return { version: await response.text(), apiVersion: 4 };
   }
 
-  private async getCpuTempAsync(): Promise<number | undefined> {
+  private async getCpuTempAsync(apiVersion: GlancesApiVersion): Promise<number | undefined> {
     // CPU temperature is optional data, so a transport error or payload drift on
-    // /api/4/sensors must not fail the whole getSystemInfoAsync() call.
+    // /sensors must not fail the whole getSystemInfoAsync() call.
     try {
-      const response = await fetchWithTrustedCertificatesAsync(this.url("/api/4/sensors"));
+      const response = await fetchWithTrustedCertificatesAsync(this.url(`/api/${apiVersion}/sensors`));
 
       if (!response.ok) {
         return undefined;
       }
 
-      const sensors = await sensorsSchema.parseAsync(await response.json());
+      const sensors = await (apiVersion === 5 ? sensorsSchemaV5 : sensorsSchema).parseAsync(await response.json());
       return parseGlancesCpuTempFromSensors(sensors);
     } catch {
       return undefined;
     }
   }
 
-  private async getSmartAsync(): Promise<SystemHealthMonitoring["smart"]> {
+  private async getSmartAsync(apiVersion: GlancesApiVersion): Promise<SystemHealthMonitoring["smart"]> {
     // The SMART plugin is disabled by default (Glances answers 400), so a missing
-    // or unexpected /api/4/smart response must not fail getSystemInfoAsync().
+    // or unexpected /smart response must not fail getSystemInfoAsync().
     try {
-      const response = await fetchWithTrustedCertificatesAsync(this.url("/api/4/smart"));
+      const response = await fetchWithTrustedCertificatesAsync(this.url(`/api/${apiVersion}/smart`));
 
       if (!response.ok) {
         return [];
       }
 
-      const devices = await smartSchema.parseAsync(await response.json());
+      const devices = await (apiVersion === 5 ? smartSchemaV5 : smartSchema).parseAsync(await response.json());
       return devices.flatMap(mapGlancesSmartDevice);
     } catch {
       return [];
     }
   }
 
-  private async getAllStatsAsync() {
-    const response = await fetchWithTrustedCertificatesAsync(this.url("/api/4/all"));
+  private async getAllStatsAsync(apiVersion: GlancesApiVersion) {
+    const response = await fetchWithTrustedCertificatesAsync(this.url(`/api/${apiVersion}/all`));
 
     if (!response.ok) {
       throw new ResponseError(response);
     }
 
-    return allSchema.parseAsync(await response.json());
+    return (apiVersion === 5 ? allSchemaV5 : allSchema).parseAsync(await response.json());
   }
 
   protected async testingAsync(_: IntegrationTestingInput): Promise<TestingResult> {
-    const response = await fetchWithTrustedCertificatesAsync(this.url("/api/4/status"), {
-      headers: { "User-Agent": "Homarr" },
-    });
+    const options = { headers: { "User-Agent": "Homarr" } };
+    // Glances 5 has no /api/5/status, so its version endpoint is used instead.
+    let response = await fetchWithTrustedCertificatesAsync(this.url("/api/5/version"), options);
+
+    if (response.status === 404) {
+      response = await fetchWithTrustedCertificatesAsync(this.url("/api/4/status"), options);
+    }
 
     if (!response.ok) {
       return TestConnectionError.StatusResult(response);
@@ -227,6 +263,36 @@ const sensorsSchema = z.array(
   }),
 );
 
+// Glances 5 wraps list plugins as { data: [...] }.
+const collectionSchemaV5 = <TOutput>(items: z.ZodType<TOutput>) =>
+  z
+    .object({ data: z.unknown() })
+    .transform(({ data }) => data)
+    .pipe(items);
+
+const versionSchemaV5 = z.object({ version: z.string() });
+
+// Same output as allSchema, so both API versions share the mapping.
+const allSchemaV5 = allSchema.extend({
+  percpu: collectionSchemaV5(allSchema.shape.percpu).catch([]).default([]),
+  network: collectionSchemaV5(
+    z.array(
+      z
+        // The rates are bytes per second and null until Glances has two samples of an interface.
+        .object({ bytes_sent: z.number().min(0).nullable(), bytes_recv: z.number().min(0).nullable() })
+        .transform((network) => ({
+          bytes_sent_rate_per_sec: network.bytes_sent ?? 0,
+          bytes_recv_rate_per_sec: network.bytes_recv ?? 0,
+        })),
+    ),
+  ),
+  fs: collectionSchemaV5(allSchema.shape.fs),
+  uptime: z.object({ seconds: z.number().min(0) }).transform(({ seconds }) => dayjs.duration({ seconds })),
+  gpu: collectionSchemaV5(allSchema.shape.gpu).default([]),
+});
+
+const sensorsSchemaV5 = collectionSchemaV5(sensorsSchema);
+
 const cpuTempLabelPriority = ["CPU", "Package id 0"] as const;
 
 export const parseGlancesCpuTempFromSensors = (sensors: z.infer<typeof sensorsSchema>): number | undefined => {
@@ -260,6 +326,15 @@ const smartAttributeSchema = z.object({
 });
 
 const smartSchema = z.array(z.object({ DeviceName: z.string() }).catchall(z.unknown()));
+
+// Glances 5 lists the attributes in an array instead of numbered keys.
+const smartSchemaV5 = collectionSchemaV5(
+  z.array(
+    z
+      .object({ name: z.string(), attributes: z.array(z.unknown()) })
+      .transform(({ name, attributes }): z.infer<typeof smartSchema>[number] => ({ ...attributes, DeviceName: name })),
+  ),
+);
 
 const ataTemperatureNames = ["Temperature_Celsius", "Airflow_Temperature_Cel"] as const;
 
