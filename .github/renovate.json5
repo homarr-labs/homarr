@@ -27,6 +27,17 @@
       matchNewValue: "8.*",
       enabled: false,
     },
+    // Node stays on 24 until the planned move to Node 26
+    {
+      matchPackageNames: ["node"],
+      matchUpdateTypes: ["major"],
+      enabled: false,
+    },
+    {
+      matchDepTypes: ["engines"],
+      matchPackageNames: ["node"],
+      enabled: false,
+    },
     {
       matchUpdateTypes: ["minor", "patch", "pin", "digest"],
       automerge: true,
