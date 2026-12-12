@@ -1,5 +1,9 @@
 export interface NetworkControllerSummary {
   wanStatus: "enabled" | "disabled";
+  wanThroughput?: {
+    downloadBytesPerSecond: number | null;
+    uploadBytesPerSecond: number | null;
+  };
 
   www: {
     status: "enabled" | "disabled";
