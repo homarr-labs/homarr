@@ -1,5 +1,7 @@
 import { describe, expect, test } from "vitest";
 
+import { widgetIntegrationSupport, widgetKinds } from "@homarr/definitions";
+
 import { getBoardRecipeDismissalKey, getBoardRecipeRecommendations } from "./board-recipe-recommendations";
 
 test("recipe dismissal is scoped to both the board and integration kind", () => {
@@ -47,9 +49,10 @@ describe("getBoardRecipeRecommendations", () => {
   });
 
   test("falls back to other configured integrations when the new service has no missing widgets", () => {
+    const piHoleWidgetKinds = widgetKinds.filter((kind) => widgetIntegrationSupport[kind]?.includes("piHole"));
     const recommendations = getBoardRecipeRecommendations({
       configuredIntegrationKinds: ["piHole", "jellyfin"],
-      existingItemKinds: ["dnsHoleSummary", "dnsHoleControls"],
+      existingItemKinds: piHoleWidgetKinds,
       preferredIntegrationKind: "piHole",
       limit: 1,
     });

@@ -41,7 +41,7 @@ export const { definition, componentLoader } = createWidgetDefinition("smartHome
           })),
           defaultValue: "entities",
         }),
-        title: factory.text(),
+        title: factory.text({ withDescription: true }),
         blocks: {
           ...factory.sortableItemList<SmartHomeBlockListItem, string>({
             ItemComponent: BlockListItem,
