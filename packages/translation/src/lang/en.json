@@ -3251,12 +3251,25 @@
         },
         "isBedrockServer": {
           "label": "Bedrock server"
+        },
+        "provider": {
+          "label": "Status provider",
+          "description": "The public API that checks the server"
+        },
+        "showDetails": {
+          "label": "Show version, latency and MOTD"
+        },
+        "showHistory": {
+          "label": "Show player history",
+          "description": "Average players over the last 24 hours"
         }
       },
       "status": {
         "online": "Online",
         "offline": "Offline"
-      }
+      },
+      "latencyHint": "Latency is measured from the status provider, not from your network",
+      "history": "Average players over the last 24 hours"
     },
     "timetable": {
       "name": "Timetable",

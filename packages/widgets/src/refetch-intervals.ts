@@ -32,6 +32,7 @@ export const widgetQueryRefetchIntervals = [
   { queryKey: [["widget", "mediaRelease"]], intervalSeconds: null },
   { queryKey: [["widget", "mediaTranscoding", "getDataAsync"]], intervalSeconds: 10 },
   { queryKey: [["widget", "minecraft", "getServerStatus"]], intervalSeconds: null },
+  { queryKey: [["widget", "minecraft", "getServerHistory"]], intervalSeconds: null },
   { queryKey: [["widget", "networkController"]], intervalSeconds: null },
   { queryKey: [["widget", "paperlessNgx"]], intervalSeconds: null },
   { queryKey: [["widget", "thingport", "getActivity"]], intervalSeconds: null },
