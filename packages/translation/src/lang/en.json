@@ -4293,6 +4293,14 @@
             "node": "Node"
           }
         }
+      },
+      "rework": {
+        "unavailable": "Unavailable",
+        "stale": "Last known reading · {time}",
+        "memoryAvailable": "Available",
+        "cpuAverage": "Average CPU · 1 / 5 / 15 min",
+        "filterSystems": "Filter systems",
+        "staleShort": "Stale"
       }
     },
     "dockerContainers": {
@@ -6354,8 +6362,19 @@
       }
     },
     "beszelSystemTable": {
-      "name": "Beszel Systems (Table)",
-      "description": "Table view of all Beszel-monitored systems with sortable columns and status indicators",
+      "name": "System info (table)",
+      "description": "System information with sortable columns and status indicators",
+      "columnSettings": {
+        "open": "Column settings",
+        "position": "Position {position} of {total}",
+        "width": "Width {width}",
+        "moveEarlier": "Move {column} earlier",
+        "moveLater": "Move {column} later",
+        "narrower": "Make {column} narrower",
+        "wider": "Make {column} wider",
+        "moved": "{column} moved to position {position} of {total}",
+        "resized": "{column} width {width}"
+      },
       "option": {
         "fahrenheit": {
           "label": "Temperature in Fahrenheit"
@@ -6549,6 +6568,12 @@
     "beszel": {
       "error": {
         "internalServerError": "Unable to connect to Beszel. Check your integration settings."
+      },
+      "status": {
+        "up": "Up",
+        "down": "Down",
+        "paused": "Paused",
+        "pending": "Pending"
       },
       "empty": {
         "noSystems": "No systems found"

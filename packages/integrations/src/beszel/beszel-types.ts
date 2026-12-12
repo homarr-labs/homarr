@@ -405,4 +405,10 @@ export interface BeszelSystemRow {
   /** total memory (bytes) */
   memoryTotal: number;
   osName: string;
+  /** Distinguishes measurements from default zeros in older Beszel summaries. */
+  reportedMetrics?: {
+    gpu: boolean;
+    netBytes: boolean;
+    services: boolean;
+  };
 }

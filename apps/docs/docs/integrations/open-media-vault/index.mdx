@@ -12,6 +12,7 @@ import { IconHeartRateMonitor } from "@tabler/icons-react";
 import { openMediaVaultIntegration } from ".";
 import Alert from "@/components/mdx/admonition";
 import { healthMonitoringWidget } from "@site/docs/widgets/health-monitoring";
+import { beszelSystemTableWidget } from "@site/docs/widgets/beszel-system-table";
 import { systemResourcesWidget } from "@site/docs/widgets/system-resources";
 
 <IntegrationHeader integration={openMediaVaultIntegration} categories={["System monitoring"]} />
@@ -26,6 +27,9 @@ import { systemResourcesWidget } from "@site/docs/widgets/system-resources";
     },
     {
       widget: systemResourcesWidget,
+    },
+    {
+      widget: beszelSystemTableWidget,
     },
   ]}
 />
