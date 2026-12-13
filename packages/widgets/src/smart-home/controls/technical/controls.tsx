@@ -183,7 +183,7 @@ function TemperatureStepper({
   bound,
 }: StepperProps & { target: number; bound?: "low" | "high" }) {
   const attributes = entity.attributes;
-  const step = attributes.temperatureStep ?? 0.5;
+  const step = attributes.temperatureStep ?? (bound ? attributes.defaultTemperatureRangeStep : undefined) ?? 0.5;
   let min = attributes.minTemperature ?? target;
   let max = attributes.maxTemperature ?? target;
   if (bound === "low") max = Math.min(max, attributes.targetTemperatureHigh ?? target);

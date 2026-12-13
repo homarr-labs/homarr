@@ -20,7 +20,7 @@ import type {
   ISmartHomeIntegration,
 } from "../interfaces/smart-home/smart-home-integration";
 import { untilAborted } from "../interfaces/smart-home/smart-home-integration";
-import { supportsSmartHomeAction } from "../interfaces/smart-home/smart-home-capabilities";
+import { getClimateTemperatureMode, supportsSmartHomeAction } from "../interfaces/smart-home/smart-home-capabilities";
 import type {
   SmartHomeAction,
   SmartHomeActionReceipt,
@@ -567,6 +567,18 @@ export class HomeAssistantIntegration
     return await Promise.all(
       raws.map(async (raw) => {
         const entity = normalizeEntity(raw, lookup(raw.entityId));
+        const attributes = entity.attributes;
+        if (
+          attributes.temperatureStep === undefined &&
+          attributes.targetTemperatureLow !== undefined &&
+          attributes.targetTemperatureHigh !== undefined &&
+          getClimateTemperatureMode(entity) === "range"
+        ) {
+          // Before Home Assistant 2026.11, climate states used the configured unit without reporting it.
+          const unit = attributes.temperatureUnit ?? (await this.getConnection().getConfiguredTemperatureUnitAsync());
+          if (unit === "°F") attributes.defaultTemperatureRangeStep = 1;
+        }
+
         const pictureUrl = await this.getPictureUrlAsync(raw, imageProxy).catch(() => undefined);
         if (!pictureUrl) return entity;
         return { ...entity, attributes: { ...entity.attributes, pictureUrl } };

@@ -30,6 +30,7 @@ const CONNECT_TIMEOUT_MS = 10_000;
 const STATES_INIT_TIMEOUT_MS = 10_000;
 const IDLE_TIMEOUT_MS = 5 * 60_000;
 const REGISTRY_TTL_MS = 60_000;
+const TEMPERATURE_UNIT_TTL_MS = 60_000;
 const CONFIGURATION_CHECK_MS = 2_000;
 const UNSUPPORTED_REGISTRY_CODES = new Set(["unknown_command", "unauthorized"]);
 
@@ -104,6 +105,7 @@ export class HomeAssistantConnection {
   private rejectStatesInit: ((error: unknown) => void) | undefined;
   private readonly stateListeners = new Set<HomeAssistantStateListener>();
   private registry: { value: Promise<HomeAssistantRegistry | null>; fetchedAt: number } | undefined;
+  private temperatureUnit: { value: Promise<string | undefined>; fetchedAt: number } | undefined;
   private lastRegistry: HomeAssistantRegistry | undefined;
   private registryEvents: Promise<number[]> | undefined;
   private registryPollTimer: NodeJS.Timeout | undefined;
@@ -143,6 +145,26 @@ export class HomeAssistantConnection {
     await this.ensureStatesAsync();
     if (this.closed) throw connectionClosedError();
     return this.states;
+  }
+
+  public getConfiguredTemperatureUnitAsync(): Promise<string | undefined> {
+    const now = Date.now();
+    if (this.temperatureUnit && now - this.temperatureUnit.fetchedAt < TEMPERATURE_UNIT_TTL_MS) {
+      return this.temperatureUnit.value;
+    }
+
+    const value = this.sendAsync({ type: "get_config" })
+      .then((config) => {
+        if (!isRecord(config) || !isRecord(config.unit_system)) return undefined;
+        const temperature = config.unit_system.temperature;
+        return typeof temperature === "string" ? temperature : undefined;
+      })
+      .catch((error: unknown) => {
+        logger.debug("Home Assistant temperature unit is unavailable", { reason: describeFailure(error) });
+        return undefined;
+      });
+    this.temperatureUnit = { value, fetchedAt: now };
+    return value;
   }
 
   public subscribeStates(listener: HomeAssistantStateListener) {
