@@ -52,10 +52,13 @@ export default function SpeedtestTrackerWidget({
 
   const now = nowDate.getTime();
   const state = getSpeedtestState(combined.results, now);
-  let indicatorResults: readonly { integrationId: string; integrationName: string; error?: string }[] = dashboardData;
-  if (dashboardQuery.error) {
-    indicatorResults = dashboardData.map((result) => ({ ...result, error: result.error ?? "query" }));
-  }
+  // A failed refresh keeps the last values on screen, either here or as the server's stale fallback
+  const indicatorResults = dashboardData.map((result) => {
+    let error = result.error;
+    if (result.isStale) error ??= "stale";
+    if (dashboardQuery.error) error ??= "query";
+    return { integrationId: result.integrationId, integrationName: result.integrationName, error };
+  });
   const errorIndicator = <IntegrationErrorIndicator results={indicatorResults} />;
   const sourceNames =
     dashboardData.length > 1 ? sources.map(({ integrationName }) => integrationName).join(" · ") : null;

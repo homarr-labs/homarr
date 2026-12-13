@@ -3,6 +3,9 @@ import type { SpeedtestTrackerDashboardData } from "@homarr/integrations/types";
 
 import { createIntegrationRequestHandler } from "./lib/integration-request-handler";
 
+// Tests run minutes or hours apart, and Speedtest Tracker shares one API rate limit between all clients
+export const speedtestTrackerCacheTtlMs = 2 * 60_000;
+
 export const speedtestTrackerRequestHandler = createIntegrationRequestHandler<
   SpeedtestTrackerDashboardData,
   "speedtestTracker",
@@ -11,8 +14,7 @@ export const speedtestTrackerRequestHandler = createIntegrationRequestHandler<
   cacheNamespace: "speedtest-tracker:dashboard",
   // v2: results carry their status and details, and latestResult is the newest completed test
   cacheVersion: "v2",
-  // Tests run minutes or hours apart, and Speedtest Tracker shares one API rate limit between all clients
-  cacheTtlMs: 2 * 60_000,
+  cacheTtlMs: speedtestTrackerCacheTtlMs,
   // Keep showing the last results while Speedtest Tracker restarts or is busy
   fallbackToStaleOnError: true,
   staleIfErrorTtlMs: 30 * 60_000,
