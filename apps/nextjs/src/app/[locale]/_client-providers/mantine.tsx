@@ -3,7 +3,7 @@
 import type { PropsWithChildren } from "react";
 import { useMemo } from "react";
 import type { MantineColorScheme, MantineColorSchemeManager } from "@mantine/core";
-import { DirectionProvider, MantineProvider, Notification } from "@mantine/core";
+import { DirectionProvider, MantineProvider, mergeThemeOverrides, Notification } from "@mantine/core";
 import dayjs from "dayjs";
 
 import { clientApi } from "@homarr/api/client";
@@ -33,13 +33,11 @@ export const CustomMantineProvider = ({
     const appearance = createAppearanceTheme(configuredBranding, preview ?? undefined);
     return {
       ...appearance,
-      theme: {
-        ...appearance.theme,
+      theme: mergeThemeOverrides(appearance.theme, {
         components: {
-          ...appearance.theme.components,
           Notification: Notification.extend({ defaultProps: { closeButtonProps: { "aria-label": closeLabel } } }),
         },
-      },
+      }),
     };
   }, [configuredBranding, preview, closeLabel]);
   return (
