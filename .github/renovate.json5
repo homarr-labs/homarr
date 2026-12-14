@@ -27,12 +27,13 @@
       matchNewValue: "8.*",
       enabled: false,
     },
-    // Node stays on 24 until the planned move to Node 26
+    // Keep runtime images and tooling on their respective Node majors.
     {
-      matchPackageNames: ["node"],
+      matchPackageNames: ["node", "actions/node-versions"],
       matchUpdateTypes: ["major"],
       enabled: false,
     },
+    // Raise the minimum supported Node version only as a deliberate runtime change.
     {
       matchDepTypes: ["engines"],
       matchPackageNames: ["node"],
