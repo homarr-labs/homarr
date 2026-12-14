@@ -211,6 +211,21 @@ describe("GlancesIntegration schema", () => {
 
     expect(result.cpuTemp).toBe(58);
   });
+
+  test("keeps zero and missing readings distinct without fetching plugins already in the bulk response", async () => {
+    const integration = new GlancesIntegration(integrationInput);
+    const sensor = { label: "CPU", type: "temperature", value: 0 };
+    mockGlancesFetch({ ...baseStats, cpu: { total: 0 }, sensors: [sensor], smart: [] }, []);
+    expect(await integration.getSystemInfoAsync()).toMatchObject({ cpuUtilization: 0, cpuTemp: 0, smart: [] });
+
+    mockGlancesFetch({ ...baseStats, cpu: undefined, sensors: [], smart: [] }, [sensor]);
+    expect(await integration.getSystemInfoAsync()).toMatchObject({
+      cpuUtilization: null,
+      cpuTemp: undefined,
+      smart: [],
+    });
+    expect(mockFetch).toHaveBeenCalledTimes(2);
+  });
 });
 
 describe("GlancesIntegration SMART", () => {

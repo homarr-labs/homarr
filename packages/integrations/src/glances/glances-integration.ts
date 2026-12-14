@@ -14,7 +14,7 @@ import type { ISystemHealthMonitoringIntegration } from "../interfaces/health-mo
 import type { SystemHealthMonitoring } from "../types";
 
 export class GlancesIntegration extends Integration implements ISystemHealthMonitoringIntegration {
-  private readonly sessionStore: SessionStore<{ version: string; sensorsSplit?: boolean; smartSplit?: boolean }>;
+  private readonly sessionStore: SessionStore<{ version: string }>;
 
   constructor(integration: IntegrationInput) {
     super(integration);
@@ -35,34 +35,13 @@ export class GlancesIntegration extends Integration implements ISystemHealthMoni
 
     if (session == null) throw new Error("Session was unexpectitly null");
 
-    // Fetch in parallel until this peer has supplied the plugin in /all.
-    // Only remember the response shape, never the readings themselves.
-    const statsRequest = this.getAllStatsAsync();
-    let sensorsRequest: Promise<number | undefined> | undefined;
-    let smartRequest: Promise<SystemHealthMonitoring["smart"]> | undefined;
-    if (session.sensorsSplit !== false) sensorsRequest = this.getCpuTempAsync();
-    if (session.smartSplit !== false) smartRequest = this.getSmartAsync();
-
-    const stats = await statsRequest;
+    const stats = await this.getAllStatsAsync();
     const sensors = sensorsSchema.safeParse(stats.sensors);
     const smartDevices = smartSchema.safeParse(stats.smart);
-    const sensorsSplit = !sensors.success;
-    const smartSplit = !smartDevices.success;
-
-    if (sensors.success) sensorsRequest = Promise.resolve(parseGlancesCpuTempFromSensors(sensors.data));
-    else sensorsRequest ??= this.getCpuTempAsync();
-    if (smartDevices.success) smartRequest = Promise.resolve(smartDevices.data.flatMap(mapGlancesSmartDevice));
-    else smartRequest ??= this.getSmartAsync();
-
-    let sessionUpdate = Promise.resolve();
-    if (session.sensorsSplit !== sensorsSplit || session.smartSplit !== smartSplit) {
-      sessionUpdate = this.sessionStore.setAsync({
-        ...session,
-        sensorsSplit,
-        smartSplit,
-      });
-    }
-    const [cpuTemp, smart] = await Promise.all([sensorsRequest, smartRequest, sessionUpdate]);
+    const [cpuTemp, smart] = await Promise.all([
+      sensors.success ? parseGlancesCpuTempFromSensors(sensors.data) : this.getCpuTempAsync(),
+      smartDevices.success ? smartDevices.data.flatMap(mapGlancesSmartDevice) : this.getSmartAsync(),
+    ]);
 
     let network = null;
     if (stats.network.length > 0) {
