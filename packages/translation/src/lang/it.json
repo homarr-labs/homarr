@@ -3494,7 +3494,7 @@
         },
         "title": {
           "label": "Titolo",
-          "description": "Lascia vuoto per usare il nome della stanza"
+          "description": "Lascia vuoto per nascondere il titolo del widget"
         },
         "blocks": {
           "label": "Blocchi",

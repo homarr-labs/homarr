@@ -43,8 +43,8 @@ describe("getBoardRecipeRecommendations", () => {
       limit: 10,
     });
 
-    const widgetKinds = recommendations.map(({ widgetKind }) => widgetKind);
-    expect(new Set(widgetKinds).size).toBe(widgetKinds.length);
+    const recommendedWidgetKinds = recommendations.map(({ widgetKind }) => widgetKind);
+    expect(new Set(recommendedWidgetKinds).size).toBe(recommendedWidgetKinds.length);
     expect(recommendations.every(({ integrationKind }) => integrationKind === "piHole")).toBe(true);
   });
 

@@ -3494,7 +3494,7 @@
         },
         "title": {
           "label": "Titel",
-          "description": "Leer lassen, um den Raumnamen zu verwenden"
+          "description": "Leer lassen, um die Überschrift des Widgets auszublenden"
         },
         "blocks": {
           "label": "Blöcke",
@@ -5567,7 +5567,7 @@
         },
         "descriptionMaxLength": {
           "label": "Beschreibung max. Länge",
-          "description": "Maximale Anzahl an Zeichen, die von der Feed-Beschreibung entfernt werden sollen"
+          "description": "Maximale Anzahl der Zeichen, die pro Beitragsbeschreibung erhalten bleiben"
         },
         "maximumAmountPosts": {
           "label": "Limit für Beiträge"
