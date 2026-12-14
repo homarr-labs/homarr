@@ -1,5 +1,7 @@
 import { z } from "zod/v4";
 
+import { storageDeviceNamesMatch } from "@homarr/common";
+
 import type { SystemHealthMonitoring } from "../interfaces/health-monitoring/health-monitoring-types";
 
 // Only the fields the mapping reads are declared; anything else a box sends is ignored.
@@ -59,20 +61,22 @@ export const toSystemHealthMonitoring = (summary: ReCasaOSSummary): SystemHealth
     throw new Error("ReCasaOS could not read CPU and memory usage");
   }
 
-  // The widgets join SMART to a file system by name, so a name two volumes share gets each one's mount point,
-  // and a generated name never takes a name another volume already has
-  const names = summary.volumes.map((volume) => volume.name);
-  const takenNames = new Set(names);
+  // Labels such as "sda1" and "sda2" can belong to different disks, even though the
+  // widgets match both to "sda". Reserve original and generated names using the same comparison.
+  const takenNames = summary.volumes.map((volume) => volume.name);
+  const isTaken = (candidate: string, ownIndex?: number) =>
+    takenNames.some((name, index) => index !== ownIndex && storageDeviceNamesMatch(name, candidate));
+
   const volumes = summary.volumes.map((volume, index) => {
-    if (names.indexOf(volume.name) === names.lastIndexOf(volume.name)) {
+    if (!isTaken(volume.name, index)) {
       return { ...volume, deviceName: volume.name };
     }
     const generatedName = `${volume.name} (${volume.mount_point ?? index + 1})`;
     let deviceName = generatedName;
-    for (let suffix = 2; takenNames.has(deviceName); suffix++) {
+    for (let suffix = 2; isTaken(deviceName); suffix++) {
       deviceName = `${generatedName} ${suffix}`;
     }
-    takenNames.add(deviceName);
+    takenNames.push(deviceName);
     return { ...volume, deviceName };
   });
 
