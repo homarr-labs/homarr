@@ -60,6 +60,7 @@ import {
   formatRelativeTime,
   getForecastMessage,
   getPrimaryAction,
+  getTemperatureScale,
   requiresConfirmation,
   stepNumber,
 } from "../semantics";
@@ -698,9 +699,13 @@ function ClimateControl({ entity, width, height }: ControlProps) {
   const temperatureMode = getClimateTemperatureMode(entity);
   const range = temperatureMode === "range" ? getTargetRange(attributes) : null;
   const target = temperatureMode === "single" ? attributes.targetTemperature : undefined;
-  const min = attributes.minTemperature ?? range?.low ?? target ?? 7;
-  const max = attributes.maxTemperature ?? range?.high ?? target ?? 35;
-  const step = attributes.temperatureStep ?? (range ? attributes.defaultTemperatureRangeStep : undefined) ?? 0.5;
+  const scale = getTemperatureScale(
+    attributes,
+    range !== null,
+    attributes.minTemperature ?? range?.low ?? target ?? 7,
+    attributes.maxTemperature ?? range?.high ?? target ?? 35,
+  );
+  const { min, max, step } = scale;
   const off = entity.state === "off" || theme.unavailable;
   const fixed = theme.unavailable || pending || (target === undefined && !range) || min >= max;
   const readout = getClimateReadout(entity);
@@ -735,9 +740,7 @@ function ClimateControl({ entity, width, height }: ControlProps) {
       value={target ?? null}
       range={range}
       emptyText={range ? `range ${readout}` : "no adjustable target reported in this mode"}
-      min={min}
-      max={max}
-      step={step}
+      {...scale}
       current={showsCurrent ? attributes.currentTemperature : undefined}
       size={size}
       label={`${entity.name} target temperature`}

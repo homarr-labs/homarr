@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import type { CSSProperties, KeyboardEvent, PointerEvent, ReactNode } from "react";
 import { UnstyledButton } from "@mantine/core";
 
+import { stepTemperature } from "../semantics";
 import { clamp, useDeviceControlDisabled, useHold } from "./hooks";
 import classes from "./styles.module.css";
 
@@ -240,6 +241,7 @@ interface DialProps {
   min: number;
   max: number;
   step: number;
+  wholeDegrees: boolean;
   current?: number;
   size: number;
   label: string;
@@ -259,6 +261,7 @@ export function Dial({
   min,
   max,
   step,
+  wholeDegrees,
   current,
   size,
   label,
@@ -346,8 +349,12 @@ export function Dial({
 
   const rangeAt = (handle: DialHandle, next: number): DialRange | null => {
     if (!shownRange) return null;
-    if (handle === "low") return { low: Math.min(next, shownRange.high), high: shownRange.high };
-    return { low: shownRange.low, high: Math.max(next, shownRange.low) };
+    if (handle === "low") {
+      const upper = wholeDegrees ? Math.floor(shownRange.high) : shownRange.high;
+      return upper < min ? shownRange : { low: Math.min(next, upper), high: shownRange.high };
+    }
+    const lower = wholeDegrees ? Math.ceil(shownRange.low) : shownRange.low;
+    return lower > max ? shownRange : { low: shownRange.low, high: Math.max(next, lower) };
   };
 
   const preview = (handle: DialHandle, next: number) => {
@@ -392,7 +399,7 @@ export function Dial({
     if (!up && !down && edge === undefined) return;
     event.preventDefault();
     event.stopPropagation();
-    const next = edge ?? snap(selected + (up ? step : -step));
+    const next = edge ?? snap(stepTemperature(selected, up ? step : -step, wholeDegrees));
     if (next !== selected) commit(handle, next);
   };
 

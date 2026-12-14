@@ -16,7 +16,14 @@ import {
   IconX,
 } from "@tabler/icons-react";
 
-import { formatNumber, formatOption, getPrimaryAction, getStateColor } from "../semantics";
+import {
+  formatNumber,
+  formatOption,
+  getPrimaryAction,
+  getStateColor,
+  getTemperatureScale,
+  stepTemperature,
+} from "../semantics";
 import type { HaAction, HaEntity } from "../types";
 import { needsCode, useEntityDetailOpener } from "../control-center/details";
 import classes from "./styles.module.css";
@@ -183,20 +190,21 @@ function TemperatureStepper({
   bound,
 }: StepperProps & { target: number; bound?: "low" | "high" }) {
   const attributes = entity.attributes;
-  const step = attributes.temperatureStep ?? (bound ? attributes.defaultTemperatureRangeStep : undefined) ?? 0.5;
-  let min = attributes.minTemperature ?? target;
-  let max = attributes.maxTemperature ?? target;
-  if (bound === "low") max = Math.min(max, attributes.targetTemperatureHigh ?? target);
-  if (bound === "high") min = Math.max(min, attributes.targetTemperatureLow ?? target);
+  let lower = attributes.minTemperature ?? target;
+  let upper = attributes.maxTemperature ?? target;
+  if (bound === "low") upper = Math.min(upper, attributes.targetTemperatureHigh ?? target);
+  if (bound === "high") lower = Math.max(lower, attributes.targetTemperatureLow ?? target);
+  const { min, max, step, wholeDegrees } = getTemperatureScale(attributes, bound !== undefined, lower, upper);
   const draft = useDraft(target);
-  const disabled = run.locked || run.pending;
+  const disabled = run.locked || run.pending || min > max;
   let label = "Target temperature";
   if (bound === "low") label = "Minimum target temperature";
   if (bound === "high") label = "Maximum target temperature";
 
   const change = (delta: number) => {
     if (disabled) return;
-    const stepped = Math.round(Math.round((draft.value + delta) / step) * step * 100) / 100;
+    const adjusted = stepTemperature(draft.value, delta, wholeDegrees);
+    const stepped = Math.round(Math.round(adjusted / step) * step * 100) / 100;
     const next = Math.min(max, Math.max(min, stepped));
     if (next === draft.value) return;
     draft.settle(next);
