@@ -302,9 +302,12 @@ export function Dial({
     if (bounded === min || bounded === max) return bounded;
     return clamp(Math.round((min + Math.round((bounded - min) / step) * step) * 100) / 100, min, max);
   };
+  // A reported fractional target can sit just outside the selectable whole degrees.
+  const dialMin = wholeDegrees && range ? Math.min(range.low, min) : min;
+  const dialMax = wholeDegrees && range ? Math.max(range.high, max) : max;
   const fractionOf = (input: number) => {
-    if (max <= min) return 0;
-    return clamp((input - min) / (max - min), 0, 1);
+    if (dialMax <= dialMin) return 0;
+    return clamp((input - dialMin) / (dialMax - dialMin), 0, 1);
   };
 
   const read = (event: PointerEvent<HTMLDivElement>) => {
@@ -315,7 +318,7 @@ export function Dial({
     const degrees = (Math.atan2(dy, dx) * 180) / Math.PI;
     let relative = (((degrees - START) % 360) + 360) % 360;
     if (relative > SWEEP) relative = relative - SWEEP < (360 - SWEEP) / 2 ? SWEEP : 0;
-    return min + (relative / SWEEP) * (max - min);
+    return dialMin + (relative / SWEEP) * (dialMax - dialMin);
   };
 
   const onPointerDown = (event: PointerEvent<HTMLDivElement>) => {
@@ -377,7 +380,7 @@ export function Dial({
     const { handle, coincident } = gesture;
     if (wholeDegrees && range && handle !== "value" && !Number.isInteger(range[handle])) {
       // Keep the reported position until a valid whole degree is closer to the pointer.
-      const start = clamp(range[handle], min, max);
+      const start = range[handle];
       const candidate = coincident === null ? (rangeAt(handle, next)?.[handle] ?? start) : next;
       if (Math.abs(raw - start) <= Math.abs(raw - candidate)) {
         setLocalRange(null);
@@ -525,8 +528,8 @@ export function Dial({
       {shownRange &&
         (["low", "high"] as const).map((handle) => {
           const point = polar(START + SWEEP * fractionOf(shownRange[handle]));
-          let minimum = min;
-          let maximum = max;
+          let minimum = dialMin;
+          let maximum = dialMax;
           let description = "minimum";
           if (handle === "low") maximum = shownRange.high;
           else {
