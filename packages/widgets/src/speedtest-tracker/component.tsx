@@ -111,7 +111,7 @@ export default function SpeedtestTrackerWidget({
     hasSourceLine: sourceNames !== null,
   });
 
-  // For example only the history is turned on and fewer than two tests completed so far
+  // For example only the history is turned on and no test has completed yet
   if (layout.values === null && !layout.showChart && (state === null || state.kind === "healthy")) {
     return (
       <Frame errorIndicator={errorIndicator}>
@@ -126,6 +126,7 @@ export default function SpeedtestTrackerWidget({
       data={combined}
       state={state}
       chartWindow={chartWindow}
+      showPingGraph={options.showPingGraph}
       rangeHours={rangeHours}
       width={width / uiScale}
       sourceNames={sourceNames}

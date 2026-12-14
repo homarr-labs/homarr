@@ -19,6 +19,7 @@ import type {
   UptimeKumaStatusPage,
 } from "@homarr/integrations/types";
 import type * as MediaRequestListHandlerModule from "@homarr/request-handler/media-request-list";
+import type * as SpeedtestTrackerHandlerModule from "@homarr/request-handler/speedtest-tracker";
 
 import { calendarRouter } from "../../widgets/calendar";
 import { dnsHoleRouter } from "../../widgets/dns-hole";
@@ -171,7 +172,8 @@ vi.mock("@homarr/request-handler/tracearr", () => ({
   },
 }));
 
-vi.mock("@homarr/request-handler/speedtest-tracker", () => ({
+vi.mock("@homarr/request-handler/speedtest-tracker", async (importOriginal) => ({
+  ...(await importOriginal<typeof SpeedtestTrackerHandlerModule>()),
   speedtestTrackerRequestHandler: {
     handler: (integration: { name: string }) =>
       createHandler(integration, {

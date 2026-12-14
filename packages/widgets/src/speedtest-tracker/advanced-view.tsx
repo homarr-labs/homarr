@@ -208,7 +208,7 @@ function LatestCards({ result, t }: { result: SpeedtestSourceResult; t: Translat
   return (
     <SimpleGrid type="container" cols={{ base: 2, "420px": 3, "640px": cards.length }} spacing="xs">
       {cards.map(({ key, ...card }) => (
-        <SpeedStatCard key={key} {...card} legacySurface />
+        <SpeedStatCard key={key} {...card} compact legacySurface />
       ))}
     </SimpleGrid>
   );

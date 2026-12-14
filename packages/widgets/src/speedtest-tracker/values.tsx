@@ -29,6 +29,7 @@ export interface SpeedtestValue {
   color: ValueColor;
   label: string;
   value: string;
+  shortValue?: string;
   /** More about the value, shown when hovering it. */
   description?: string;
 }
@@ -47,6 +48,7 @@ export const getStateValue = (state: SpeedtestState, t: Translate, statusLabel: 
   ...stateDisplay[state.kind],
   label: statusLabel,
   value: t(`state.${state.kind}`),
+  shortValue: state.kind === "failed" || state.kind === "running" ? t(`status.${state.kind}`) : undefined,
   description: state.kind === "failed" ? state.message : undefined,
 });
 
@@ -122,11 +124,11 @@ interface ValueListProps {
 /** One value per line: icon, an optional label and the value. Used by the tile and column layouts. */
 export function ValueList({ values, showLabels, columns = 1, dense = false }: ValueListProps) {
   return (
-    <SimpleGrid cols={columns} spacing="sm" verticalSpacing={4} style={{ minWidth: 0 }}>
+    <SimpleGrid cols={columns} spacing="sm" verticalSpacing={dense ? 2 : 4} style={{ minWidth: 0 }}>
       {values.map((value) => (
         <Tooltip key={value.key} label={withDescription(value)} withArrow>
-          <Group gap={dense ? 4 : 6} wrap="nowrap" style={{ minWidth: 0 }}>
-            <ValueIcon value={value} size={dense ? 12 : 14} />
+          <Group gap={dense ? 2 : 6} wrap="nowrap" style={{ minWidth: 0, containerType: "inline-size" }}>
+            <ValueIcon value={value} size={dense ? 10 : 14} />
             {showLabels && (
               <Text size="xs" c="dimmed" truncate style={{ flex: 1, minWidth: 0 }}>
                 {value.label}
@@ -135,13 +137,14 @@ export function ValueList({ values, showLabels, columns = 1, dense = false }: Va
             {!showLabels && <VisuallyHidden>{value.label}</VisuallyHidden>}
             <Text
               size={dense ? "xs" : "sm"}
+              fz={dense ? "min(var(--mantine-font-size-xs), 14cqi)" : undefined}
               fw={700}
-              lh={1.2}
+              lh={dense && values.length > 3 ? 1 : 1.2}
               truncate
               ta={showLabels ? "right" : undefined}
               style={{ minWidth: 0, flexShrink: showLabels ? 0 : 1 }}
             >
-              {value.value}
+              {dense ? (value.shortValue ?? value.value) : value.value}
             </Text>
           </Group>
         </Tooltip>
@@ -154,27 +157,27 @@ export function ValueList({ values, showLabels, columns = 1, dense = false }: Va
 export function ValueCell({
   value,
   showLabel,
-  iconBesideLabel = false,
+  dense = false,
 }: {
   value: SpeedtestValue;
   showLabel: boolean;
-  iconBesideLabel?: boolean;
+  dense?: boolean;
 }) {
-  // Without a label the icon stays beside the value, as it is then the only hint what the value is
-  const iconByLabel = iconBesideLabel && showLabel;
+  // Keep the icon above the value when a narrow cell cannot fit both on one line.
   return (
     <Tooltip label={withDescription(value)} withArrow>
       <Stack gap={2} align="center" justify="center" style={{ minWidth: 0 }}>
+        {dense && !showLabel && <ValueIcon value={value} size={14} />}
         <Group gap={4} wrap="nowrap" justify="center" style={{ minWidth: 0, maxWidth: "100%" }}>
-          {!iconByLabel && <ValueIcon value={value} size={16} />}
+          {!dense && <ValueIcon value={value} size={16} />}
           {!showLabel && <VisuallyHidden>{value.label}</VisuallyHidden>}
-          <Text size="sm" fw={700} lh={1.2} truncate style={{ minWidth: 0 }}>
-            {value.value}
+          <Text size={dense ? "xs" : "sm"} fw={700} lh={1.2} truncate style={{ minWidth: 0 }}>
+            {value.shortValue ?? value.value}
           </Text>
         </Group>
         {showLabel && (
           <Group gap={4} wrap="nowrap" justify="center" style={{ minWidth: 0, maxWidth: "100%" }}>
-            {iconByLabel && <ValueIcon value={value} size={12} />}
+            {dense && <ValueIcon value={value} size={12} />}
             <Text size="xs" c="dimmed" lh={1.2} truncate style={{ minWidth: 0 }}>
               {value.label}
             </Text>

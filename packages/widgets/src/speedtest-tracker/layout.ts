@@ -23,7 +23,7 @@ export interface SpeedtestLayoutInput {
 export interface SpeedtestLayout {
   kind: SpeedtestLayoutKind;
   /** Which values the main section shows; the averages take its place when the latest result is turned off. */
-  values: "latest" | "averages" | null;
+  values: "latest" | "averages" | "history" | null;
   showChart: boolean;
   /** The averages as their own section below the latest values. */
   showAverages: boolean;
@@ -65,6 +65,8 @@ const BOARD_AVERAGES = SECTION_LABEL + 44;
 const getValuesSection = (input: SpeedtestLayoutInput): SpeedtestLayout["values"] => {
   if (input.showLatestResult && input.hasLatestResult) return "latest";
   if (input.showStats && input.hasStats) return "averages";
+  // A history-only widget can show a single measurement before there are enough points for a line.
+  if (input.showRecentResults && input.hasLatestResult && !input.hasHistory) return "history";
   return null;
 };
 
@@ -92,7 +94,7 @@ export const getSpeedtestLayout = (input: SpeedtestLayoutInput): SpeedtestLayout
       showPingChart: false,
       showLabels: width >= TILE_LABEL_WIDTH,
       valueColumns: 1,
-      dense: width < DENSE_WIDTH,
+      dense: width < DENSE_WIDTH || height < STRIP_LABEL_HEIGHT,
     };
   }
 

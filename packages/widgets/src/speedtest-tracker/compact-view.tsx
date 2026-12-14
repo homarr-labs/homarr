@@ -30,6 +30,7 @@ interface CompactViewProps {
   data: CombinedSpeedtestData;
   state: SpeedtestState | null;
   chartWindow: SpeedtestChartWindow;
+  showPingGraph: boolean;
   rangeHours: number;
   /** Width in board pixels, for the number of columns. */
   width: number;
@@ -42,6 +43,7 @@ export function CompactView({
   data,
   state,
   chartWindow,
+  showPingGraph,
   rangeHours,
   width,
   sourceNames,
@@ -55,9 +57,16 @@ export function CompactView({
   const abnormalState = state?.kind === "healthy" ? null : state;
   let values: SpeedtestValue[] = [];
   let header: ReactNode = null;
-  if (layout.values === "latest" && data.latestResult) {
+  if ((layout.values === "latest" || layout.values === "history") && data.latestResult) {
     values = getLatestValues(data.latestResult, state, t, statusLabel);
-    header = <ValuesHeader label={t("latestResult")} time={formatTime(data.latestResult.created_at)} />;
+    const isHistory = layout.values === "history";
+    if (isHistory && !showPingGraph) values = values.filter((value) => value.key !== "ping");
+    header = (
+      <ValuesHeader
+        label={isHistory ? t("recentResults") : t("latestResult")}
+        time={formatTime(data.latestResult.created_at)}
+      />
+    );
   } else {
     if (layout.values === "averages" && data.stats) {
       // Only the column and board layouts show the "Averages" heading above these values
@@ -75,41 +84,43 @@ export function CompactView({
   const valuesWithoutHealthy = values.filter((value) => value.key !== "status" || state?.kind !== "healthy");
 
   if (layout.kind === "tile") {
-    return (
-      <Frame
-        errorIndicator={errorIndicator}
-        badge={layout.showChart && abnormalState && <StateBadge state={abnormalState} t={t} />}
-      >
-        {layout.showChart ? (
+    if (layout.showChart) {
+      return (
+        <Frame errorIndicator={errorIndicator} badge={abnormalState && <StateBadge state={abnormalState} t={t} />}>
           <SpeedHistory {...historyProps} label={null} />
-        ) : (
-          <Stack h="100%" justify="center" p="xs">
-            <ValueList values={valuesWithoutHealthy} showLabels={layout.showLabels} dense={layout.dense} />
-          </Stack>
-        )}
-      </Frame>
+        </Frame>
+      );
+    }
+    return (
+      <Stack h="100%" justify="center" gap={0} px={layout.dense ? 3 : "xs"}>
+        <Group justify="flex-end" mah={24}>
+          {errorIndicator}
+        </Group>
+        <ValueList values={valuesWithoutHealthy} showLabels={layout.showLabels} dense={layout.dense} />
+      </Stack>
     );
   }
 
   if (layout.kind === "strip") {
     const stripValues = layout.showChart || layout.dense ? valuesWithoutHealthy : values;
+    const dense = layout.dense || (layout.showChart && stripValues.length > 3);
     return (
       <Frame errorIndicator={errorIndicator}>
         <Group h="100%" p="xs" gap="sm" wrap="nowrap" align="stretch">
           {stripValues.length > 0 && (
             <SimpleGrid
               cols={stripValues.length}
-              spacing="xs"
-              // Next to the chart the values keep their natural width, up to 60 % of the strip
+              spacing={dense ? 4 : "xs"}
+              // Leave room for all four metrics before growing the chart.
               style={{ flex: layout.showChart ? "0 1 auto" : 1, minWidth: 0, alignContent: "center" }}
             >
               {stripValues.map((value) => (
-                <ValueCell key={value.key} value={value} showLabel={layout.showLabels} iconBesideLabel={layout.dense} />
+                <ValueCell key={value.key} value={value} showLabel={layout.showLabels} dense={dense} />
               ))}
             </SimpleGrid>
           )}
           {layout.showChart && (
-            <Box style={{ flex: "1 0 40%", minWidth: 0 }}>
+            <Box style={{ flex: "1 0 25%", minWidth: 0 }}>
               <SpeedHistory {...historyProps} label={null} />
             </Box>
           )}
