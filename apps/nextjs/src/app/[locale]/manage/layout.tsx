@@ -269,7 +269,13 @@ export default async function ManageLayout({ children }: PropsWithChildren) {
   );
 
   return (
-    <ManageTourGate enabled={shouldRunManageTour} isAdmin={isAdmin}>
+    <ManageTourGate
+      enabled={shouldRunManageTour}
+      isAdmin={isAdmin}
+      canCreateBoards={session?.user.permissions.includes("board-create") ?? false}
+      appsAccess={appsAccess}
+      integrationsAccess={integrationsAccess}
+    >
       {shell}
     </ManageTourGate>
   );

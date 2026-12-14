@@ -1,13 +1,14 @@
 "use client";
 
 import type { PropsWithChildren, ReactNode } from "react";
-import { useEffect, useEffectEvent, useMemo, useState } from "react";
+import { useEffect, useEffectEvent, useMemo, useState, useSyncExternalStore } from "react";
 import { usePathname, useRouter } from "next/navigation";
 import { Center, Image, Tour, useMatches } from "@mantine/core";
 import type { FloatingPosition, MantineBreakpoint } from "@mantine/core";
 import { useHotkeys, useIsomorphicEffect } from "@mantine/hooks";
 
 import { useSettings } from "@homarr/settings";
+import { spotlightStore } from "@homarr/spotlight/store";
 import { useCurrentLocale, useI18n } from "@homarr/translation/client";
 
 export interface TourShellStep {
@@ -168,7 +169,13 @@ export const TourShell = ({ steps, started, onEnd, stepRoutes, position, childre
     if (started) resumeAtCurrentStep();
   }, [started]);
 
-  const active = started && pendingStep === null;
+  // Only the topmost dialog should trap focus and handle Escape.
+  const spotlightOpened = useSyncExternalStore(
+    spotlightStore.subscribe,
+    () => spotlightStore.getState().opened,
+    () => false,
+  );
+  const active = started && pendingStep === null && !spotlightOpened;
   const activeTarget = useVisibleTourTarget(steps[step]?.id, active);
   useHotkeys(active ? [["Enter", goForward]] : [], ["INPUT", "TEXTAREA", "SELECT", "BUTTON", "A"]);
 

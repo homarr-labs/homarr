@@ -1,12 +1,8 @@
-import type { PropsWithChildren } from "react";
+import type { ManageTourProviderProps } from "./manage-tour";
 
-export const ManageTourGate = async ({
-  enabled,
-  isAdmin,
-  children,
-}: PropsWithChildren<{ enabled: boolean; isAdmin: boolean }>) => {
-  if (!enabled) return children;
+export const ManageTourGate = async ({ enabled, ...props }: ManageTourProviderProps & { enabled: boolean }) => {
+  if (!enabled) return props.children;
 
   const { ManageTourProvider } = await import("./manage-tour");
-  return <ManageTourProvider isAdmin={isAdmin}>{children}</ManageTourProvider>;
+  return <ManageTourProvider {...props} />;
 };
