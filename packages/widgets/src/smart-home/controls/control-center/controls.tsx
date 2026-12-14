@@ -400,6 +400,12 @@ export function Dial({
     event.preventDefault();
     event.stopPropagation();
     const next = edge ?? snap(stepTemperature(selected, up ? step : -step, wholeDegrees));
+    if (wholeDegrees && handle !== "value") {
+      // A fractional limit can leave no whole degree in the requested direction.
+      const bounded = rangeAt(handle, next)?.[handle] ?? selected;
+      const increasing = up || event.key === "End";
+      if (increasing ? bounded <= selected : bounded >= selected) return;
+    }
     if (next !== selected) commit(handle, next);
   };
 
