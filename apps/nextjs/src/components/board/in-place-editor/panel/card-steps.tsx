@@ -20,6 +20,7 @@ const submitVariables = () => ({
     "--button-bg": "color-mix(in srgb, var(--mantine-primary-color-filled) 45%, black)",
     "--button-hover": "color-mix(in srgb, var(--mantine-primary-color-filled) 40%, black)",
     "--button-color": "white",
+    "--button-bd": "1px solid var(--mantine-color-text)",
   },
 });
 
