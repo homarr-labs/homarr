@@ -321,7 +321,6 @@ export function Dial({
   const onPointerDown = (event: PointerEvent<HTMLDivElement>) => {
     if (event.button !== 0 || !interactive) return;
     const raw = read(event);
-    const next = snap(raw);
     let handle: DialHandle = "value";
     if (shownRange) {
       event.preventDefault();
@@ -335,7 +334,7 @@ export function Dial({
     };
     dragRef.current = gesture;
     setDragging(true);
-    preview(resolveHandle(gesture, next), next);
+    applyPointer(gesture, raw, preview);
   };
 
   const resolveHandle = (gesture: DialGesture, next: number) => {
@@ -373,10 +372,24 @@ export function Dial({
       onRangeCommit?.(updated.low, updated.high);
   };
 
+  const applyPointer = (gesture: DialGesture, raw: number, apply: typeof preview) => {
+    const next = snap(raw);
+    const { handle, coincident } = gesture;
+    if (wholeDegrees && range && handle !== "value" && !Number.isInteger(range[handle])) {
+      // Keep the reported position until a valid whole degree is closer to the pointer.
+      const start = clamp(range[handle], min, max);
+      const candidate = coincident === null ? (rangeAt(handle, next)?.[handle] ?? start) : next;
+      if (Math.abs(raw - start) <= Math.abs(raw - candidate)) {
+        setLocalRange(null);
+        return;
+      }
+    }
+    apply(resolveHandle(gesture, next), next);
+  };
+
   const onPointerMove = (event: PointerEvent<HTMLDivElement>) => {
     if (!interactive || !dragRef.current) return;
-    const next = snap(read(event));
-    preview(resolveHandle(dragRef.current, next), next);
+    applyPointer(dragRef.current, read(event), preview);
   };
 
   const onPointerUp = (event: PointerEvent<HTMLDivElement>) => {
@@ -385,8 +398,7 @@ export function Dial({
     dragRef.current = null;
     setDragging(false);
     if (!interactive) return;
-    const next = snap(read(event));
-    commit(resolveHandle(gesture, next), next);
+    applyPointer(gesture, read(event), commit);
   };
 
   const onKeyDown = (event: KeyboardEvent<HTMLElement>, handle: DialHandle) => {
@@ -400,7 +412,7 @@ export function Dial({
     event.preventDefault();
     event.stopPropagation();
     const next = edge ?? snap(stepTemperature(selected, up ? step : -step, wholeDegrees));
-    if (wholeDegrees && handle !== "value") {
+    if (wholeDegrees && handle !== "value" && (edge === undefined || (selected >= min && selected <= max))) {
       // A fractional limit can leave no whole degree in the requested direction.
       const bounded = rangeAt(handle, next)?.[handle] ?? selected;
       const increasing = up || event.key === "End";
