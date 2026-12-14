@@ -291,15 +291,13 @@ export function SystemInfoTable({
       if (accessor === "loadAvg") {
         aVal = loadSortValue(a);
         bVal = loadSortValue(b);
-      }
-      if (aVal == null && bVal == null) {
-        if (accessor === "loadAvg" && a.loadUnit === "load" && b.loadUnit === "load") {
-          const first = a.loadAvg?.[0];
-          const second = b.loadAvg?.[0];
-          if (first != null && second != null) return (first - second) * dir;
+        // Raw loads without core counts follow comparable values and still sort ahead of missing readings.
+        if (aVal === null && bVal === null) {
+          aVal = a.loadAvg?.[0] ?? null;
+          bVal = b.loadAvg?.[0] ?? null;
         }
-        return 0;
       }
+      if (aVal == null && bVal == null) return 0;
       if (aVal == null) return 1;
       if (bVal == null) return -1;
       if (typeof aVal === "string" && typeof bVal === "string") return aVal.localeCompare(bVal) * dir;

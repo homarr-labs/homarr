@@ -31,13 +31,14 @@ interface SourceQuery {
   refetch: (options: { cancelRefetch: boolean }) => Promise<unknown>;
 }
 
-function combineTableSources(queries: SourceQuery[]) {
+function combineTableSources(queries: SourceQuery[], integrationIds: readonly string[]) {
   const results: { result: SourceResult; refreshFailed: boolean }[] = [];
+  const unavailableSources: string[] = [];
   let loading = false;
   let paused = false;
   let error: unknown;
 
-  for (const query of queries) {
+  for (const [index, query] of queries.entries()) {
     if (isTrpcForbiddenError(query.error)) {
       error ??= query.error;
       continue;
@@ -45,15 +46,21 @@ function combineTableSources(queries: SourceQuery[]) {
     const isPaused = query.fetchStatus === "paused";
     if (query.data) {
       const refreshFailed = Boolean(query.error) || isPaused;
-      for (const result of query.data) results.push({ result, refreshFailed });
+      for (const result of query.data) {
+        results.push({ result, refreshFailed });
+        if (refreshFailed || "error" in result) unavailableSources.push(result.integrationName);
+      }
       continue;
     }
+    // A query can fail before the router returns a source name.
+    const integrationId = integrationIds[index];
+    if (integrationId && (query.error || isPaused)) unavailableSources.push(integrationId);
     if (query.error) error ??= query.error;
     if (isPaused) paused = true;
     else if (query.isPending) loading = true;
   }
 
-  return { results, loading, paused, error, refetchSources: queries.map(({ refetch }) => refetch) };
+  return { results, unavailableSources, loading, paused, error, refetchSources: queries.map(({ refetch }) => refetch) };
 }
 
 export default function BeszelSystemTableWidget(props: WidgetComponentProps<"beszelSystemTable">) {
@@ -64,12 +71,16 @@ export default function BeszelSystemTableWidget(props: WidgetComponentProps<"bes
   const now = useWidgetNow()?.getTime();
   const demoReadOnly = useDemoReadOnly();
   const integrationIds = useMemo(() => [...new Set(props.integrationIds)], [props.integrationIds]);
-  const { results, loading, paused, error, refetchSources } = clientApi.useQueries(
+  const combine = useCallback(
+    (queries: SourceQuery[]) => combineTableSources(queries, integrationIds),
+    [integrationIds],
+  );
+  const { results, unavailableSources, loading, paused, error, refetchSources } = clientApi.useQueries(
     (api) =>
       integrationIds.map((id) =>
         api.widget.beszel.getSystemTable({ integrationIds: [id] }, { refetchInterval: false }),
       ),
-    { combine: combineTableSources },
+    { combine },
   );
   const refreshSources = useEffectEvent(() => {
     if (document.visibilityState === "hidden") return;
@@ -159,10 +170,7 @@ export default function BeszelSystemTableWidget(props: WidgetComponentProps<"bes
       rows={rows}
       onRowClick={onRowClick}
       isRowInteractive={isBeszelRow}
-      unavailableSources={results.flatMap(({ result }) => {
-        if ("error" in result) return [result.integrationName];
-        return [];
-      })}
+      unavailableSources={unavailableSources}
     />
   );
 }

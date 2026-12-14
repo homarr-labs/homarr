@@ -181,10 +181,16 @@ function mapNetworkTraffic(utilization: z.infer<typeof synologyUtilizationDataSc
   };
 }
 
+function parseLoadAverage(value: number | string | undefined) {
+  // SYNO.Core.System.Utilization reports load averages in hundredths.
+  const hundredths = parseSynologyNumber(value);
+  return hundredths === null ? null : hundredths / 100;
+}
+
 function mapLoadAverage(utilization: z.infer<typeof synologyUtilizationDataSchema>) {
-  const oneMinute = parseSynologyNumber(utilization.cpu?.["1min_load"]);
-  const fiveMinute = parseSynologyNumber(utilization.cpu?.["5min_load"]);
-  const fifteenMinute = parseSynologyNumber(utilization.cpu?.["15min_load"]);
+  const oneMinute = parseLoadAverage(utilization.cpu?.["1min_load"]);
+  const fiveMinute = parseLoadAverage(utilization.cpu?.["5min_load"]);
+  const fifteenMinute = parseLoadAverage(utilization.cpu?.["15min_load"]);
 
   if (oneMinute === null && fiveMinute === null && fifteenMinute === null) {
     return null;

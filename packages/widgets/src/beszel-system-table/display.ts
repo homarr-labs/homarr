@@ -22,7 +22,9 @@ export const getBeszelTableVisibleMetricKeys = (
 ) => {
   let enabled: readonly string[] = beszelTableMetricOptionKeys;
   if (!isAdvanced && options.columns) {
-    enabled = options.columns.filter((key) => beszelTableMetricOptionKeys.some((allowed) => allowed === key));
+    enabled = [...new Set(options.columns)].filter((key) =>
+      beszelTableMetricOptionKeys.some((allowed) => allowed === key),
+    );
   } else if (!isAdvanced) {
     enabled = beszelTableMetricOptionKeys.filter((key) => options[key] !== false);
   }
