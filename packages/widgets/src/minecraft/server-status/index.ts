@@ -10,7 +10,13 @@ export const { componentLoader, definition } = createWidgetDefinition("minecraft
   queryKeys: [[["widget", "minecraft", "getServerStatus"]], [["widget", "minecraft", "getServerHistory"]]],
   queryMatcher: ({ path, input }, scope) => {
     const server = { domain: scope.options.domain, isBedrockServer: scope.options.isBedrockServer };
-    if (path.at(-1) === "getServerHistory") return widgetQueryInputMatches(input, server);
+    if (path.at(-1) === "getServerHistory") {
+      return (
+        scope.options.provider === "mcapi" &&
+        scope.options.showHistory === true &&
+        widgetQueryInputMatches(input, server)
+      );
+    }
     return widgetQueryInputMatches(input, {
       ...server,
       title: scope.options.title,
@@ -28,14 +34,16 @@ export const { componentLoader, definition } = createWidgetDefinition("minecraft
         isBedrockServer: factory.switch({ defaultValue: false }),
         provider: factory.select({
           defaultValue: "mcsrvstat",
+          allowDeselect: false,
           withDescription: true,
           options: [
             { value: "mcsrvstat", label: "mcsrvstat.us" },
             { value: "mcapi", label: "MCAPI.TR" },
           ],
         }),
-        showDetails: factory.switch({ defaultValue: false }),
-        showHistory: factory.switch({ defaultValue: false, withDescription: true }),
+        // The context menu lists switches without evaluating the editor's provider visibility rules.
+        showDetails: factory.switch({ defaultValue: false, skipContextMenu: true }),
+        showHistory: factory.switch({ defaultValue: false, withDescription: true, skipContextMenu: true }),
       }),
       {
         // Only MCAPI.TR reports latency and player history.
