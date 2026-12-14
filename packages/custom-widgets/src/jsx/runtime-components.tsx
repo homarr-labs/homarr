@@ -228,6 +228,13 @@ function wrap(componentName: string, component: ComponentType<never>, additions:
 function SafeTooltip(props: Record<string, unknown>) {
   const scoped = useBoundProps("Tooltip", props);
   scoped.withinPortal = false;
+  // A disabled tooltip can still describe its target on focus when kept mounted.
+  if (scoped.disabled) scoped.opened = false;
+  // Let short widgets use the space beside the target without reserving vertical padding.
+  scoped.middlewares ??= {
+    flip: { fallbackAxisSideDirection: "end" },
+    shift: { padding: { left: 8, right: 8 } },
+  } satisfies Core.TooltipProps["middlewares"];
   const children = props.children as ReactNode;
   const child = Core.getSingleElementChild(children);
   if (isValidElement<Record<string, unknown>>(child) && typeof child.type === "function") {
