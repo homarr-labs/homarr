@@ -56,15 +56,20 @@ export class GlancesIntegration extends Integration implements ISystemHealthMoni
       this.getSmartAsync(apiVersion),
     ]);
 
+    let network = null;
+    if (stats.network !== null) {
+      network = {
+        down: stats.network.reduce((sum, net) => sum + net.bytes_recv_rate_per_sec, 0),
+        up: stats.network.reduce((sum, net) => sum + net.bytes_sent_rate_per_sec, 0),
+      };
+    }
+
     return {
       cpuUtilization: stats.cpu.total,
       cpuCores: stats.percpu.map((core) => ({ id: core.cpu_number, utilization: core.total })),
       memUsedInBytes: stats.mem.used,
       memAvailableInBytes: stats.mem.total - stats.mem.used,
-      network: {
-        down: stats.network.reduce((acc, net) => net.bytes_recv_rate_per_sec + acc, 0),
-        up: stats.network.reduce((acc, net) => net.bytes_sent_rate_per_sec + acc, 0),
-      },
+      network,
       availablePkgUpdates: 0,
       version: session.version,
       fileSystem: stats.fs.map((fileSystem) => ({
@@ -272,20 +277,19 @@ const collectionSchemaV5 = <TOutput>(items: z.ZodType<TOutput>) =>
 
 const versionSchemaV5 = z.object({ version: z.string() });
 
-// Same output as allSchema, so both API versions share the mapping.
+// Normalize Glances 5 plugin payloads for the shared system information mapping.
 const allSchemaV5 = allSchema.extend({
   percpu: collectionSchemaV5(allSchema.shape.percpu).catch([]).default([]),
   network: collectionSchemaV5(
-    z.array(
-      z
-        // The rates are bytes per second and null until Glances has two samples of an interface.
-        .object({ bytes_sent: z.number().min(0).nullable(), bytes_recv: z.number().min(0).nullable() })
-        .transform((network) => ({
-          bytes_sent_rate_per_sec: network.bytes_sent ?? 0,
-          bytes_recv_rate_per_sec: network.bytes_recv ?? 0,
-        })),
-    ),
-  ),
+    z.array(z.object({ bytes_sent: z.number().min(0).nullable(), bytes_recv: z.number().min(0).nullable() })),
+  ).transform((interfaces) => {
+    // Glances needs two samples per interface. Keep unmeasured rates out of chart history.
+    const rates = interfaces.flatMap(({ bytes_sent, bytes_recv }) => {
+      if (bytes_sent === null || bytes_recv === null) return [];
+      return [{ bytes_sent_rate_per_sec: bytes_sent, bytes_recv_rate_per_sec: bytes_recv }];
+    });
+    return rates.length === 0 ? null : rates;
+  }),
   fs: collectionSchemaV5(allSchema.shape.fs),
   uptime: z.object({ seconds: z.number().min(0) }).transform(({ seconds }) => dayjs.duration({ seconds })),
   gpu: collectionSchemaV5(allSchema.shape.gpu).default([]),
