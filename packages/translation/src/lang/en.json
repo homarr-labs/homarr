@@ -5672,6 +5672,7 @@
         }
       },
       "enableAndTestSound": "Enable and test sound",
+      "soundUnavailable": "Could not play sound. Check that your browser supports audio and allows sound for this site.",
       "openService": "Open notification service",
       "deleteNotification": "Delete notification from Gotify",
       "dismissNotification": "Dismiss notification in Home Assistant",

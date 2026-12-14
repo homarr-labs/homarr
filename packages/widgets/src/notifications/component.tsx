@@ -35,7 +35,7 @@ import {
   subscribeToNotificationSoundAudio,
   updateSeenNotificationIds,
 } from "./notification-sound";
-import type { NotificationSoundIntegrationSnapshot } from "./notification-sound";
+import type { NotificationSoundHistory, NotificationSoundIntegrationSnapshot } from "./notification-sound";
 import { getNotificationDisplay } from "./display";
 import classes from "./component.module.css";
 
@@ -61,7 +61,7 @@ export default function NotificationsWidget({
     () =>
       notificationIntegrations.map((integration) => ({
         integrationId: integration.integration.id,
-        notificationIds: integration.data.map((notification) => notification.id),
+        notifications: integration.data,
         isSuccessful: !integration.error,
       })),
     [notificationIntegrations],
@@ -246,14 +246,14 @@ export default function NotificationsWidget({
 
 const NotificationSoundControl = ({ snapshots }: { snapshots: NotificationSoundIntegrationSnapshot[] }) => {
   const t = useI18n("widget.notifications");
-  const seenNotificationIdsRef = useRef<Map<string, Map<string, number>>>(new Map());
+  const seenNotificationIdsRef = useRef<Map<string, NotificationSoundHistory>>(new Map());
 
   useEffect(() => subscribeToNotificationSoundAudio(), []);
 
   useEffect(() => {
     const newNotificationIds = updateSeenNotificationIds(snapshots, seenNotificationIdsRef.current);
     if (newNotificationIds.length > 0 && isNotificationSoundAudioReady()) {
-      playNotificationSound();
+      playNotificationSound(newNotificationIds);
     }
   }, [snapshots]);
 
@@ -264,9 +264,9 @@ const NotificationSoundControl = ({ snapshots }: { snapshots: NotificationSoundI
         variant="subtle"
         leftSection={<IconVolume style={iconSizes.sm} />}
         onClick={() => {
-          void enableAndTestNotificationSound().catch((error: unknown) =>
-            console.error("Could not enable notification sound", error),
-          );
+          void enableAndTestNotificationSound().catch(() => {
+            showErrorNotification({ message: t("soundUnavailable") });
+          });
         }}
       >
         {t("enableAndTestSound")}

@@ -8,17 +8,20 @@ import {
   subscribeToNotificationSoundAudio,
   updateSeenNotificationIds,
 } from "./notification-sound";
+import type { NotificationSoundHistory } from "./notification-sound";
+
+const createNotifications = (ids: string[]) => ids.map((id, index) => ({ id, time: new Date(index) }));
 
 describe("notification sound deduplication", () => {
   test("seeds integrations on their first successful snapshot and detects later notifications", () => {
-    const seenNotificationIds = new Map<string, Map<string, number>>();
+    const seenNotificationIds = new Map<string, NotificationSoundHistory>();
     const now = 1_000;
 
     expect(
       updateSeenNotificationIds(
         [
-          { integrationId: "gotify", notificationIds: ["existing"], isSuccessful: true },
-          { integrationId: "home-assistant", notificationIds: [], isSuccessful: false },
+          { integrationId: "gotify", notifications: createNotifications(["existing"]), isSuccessful: true },
+          { integrationId: "home-assistant", notifications: [], isSuccessful: false },
         ],
         seenNotificationIds,
         now,
@@ -29,8 +32,8 @@ describe("notification sound deduplication", () => {
     expect(
       updateSeenNotificationIds(
         [
-          { integrationId: "gotify", notificationIds: ["existing", "new"], isSuccessful: true },
-          { integrationId: "home-assistant", notificationIds: ["existing"], isSuccessful: true },
+          { integrationId: "gotify", notifications: createNotifications(["existing", "new"]), isSuccessful: true },
+          { integrationId: "home-assistant", notifications: createNotifications(["existing"]), isSuccessful: true },
         ],
         seenNotificationIds,
         now + 30_000,
@@ -39,13 +42,15 @@ describe("notification sound deduplication", () => {
   });
 
   test("seeds recurring IDs again after their retention window", () => {
-    const seenNotificationIds = new Map<string, Map<string, number>>();
-    const initiallySeen = [{ integrationId: "gotify", notificationIds: ["123"], isSuccessful: true }];
+    const seenNotificationIds = new Map<string, NotificationSoundHistory>();
+    const initiallySeen = [
+      { integrationId: "gotify", notifications: createNotifications(["123"]), isSuccessful: true },
+    ];
 
     expect(updateSeenNotificationIds(initiallySeen, seenNotificationIds, 1_000)).toEqual([]);
     expect(
       updateSeenNotificationIds(
-        [{ integrationId: "gotify", notificationIds: [], isSuccessful: true }],
+        [{ integrationId: "gotify", notifications: [], isSuccessful: true }],
         seenNotificationIds,
         11 * 60_000,
       ),
@@ -54,14 +59,14 @@ describe("notification sound deduplication", () => {
   });
 
   test("keeps notifications seen across monitoring gaps while present", () => {
-    const seenNotificationIds = new Map<string, Map<string, number>>();
-    const existing = [{ integrationId: "gotify", notificationIds: ["123"], isSuccessful: true }];
+    const seenNotificationIds = new Map<string, NotificationSoundHistory>();
+    const existing = [{ integrationId: "gotify", notifications: createNotifications(["123"]), isSuccessful: true }];
 
     expect(updateSeenNotificationIds(existing, seenNotificationIds, 1_000)).toEqual([]);
     expect(updateSeenNotificationIds(existing, seenNotificationIds, 11 * 60_000)).toEqual([]);
     expect(
       updateSeenNotificationIds(
-        [{ integrationId: "gotify", notificationIds: [], isSuccessful: true }],
+        [{ integrationId: "gotify", notifications: [], isSuccessful: true }],
         seenNotificationIds,
         20 * 60_000,
       ),
@@ -69,7 +74,7 @@ describe("notification sound deduplication", () => {
     expect(updateSeenNotificationIds(existing, seenNotificationIds, 20 * 60_000)).toEqual([]);
     expect(
       updateSeenNotificationIds(
-        [{ integrationId: "gotify", notificationIds: [], isSuccessful: true }],
+        [{ integrationId: "gotify", notifications: [], isSuccessful: true }],
         seenNotificationIds,
         31 * 60_000,
       ),
@@ -78,14 +83,14 @@ describe("notification sound deduplication", () => {
   });
 
   test("bounds remembered notification IDs per integration and prunes removed integrations", () => {
-    const seenNotificationIds = new Map<string, Map<string, number>>();
+    const seenNotificationIds = new Map<string, NotificationSoundHistory>();
     const initialIds = Array.from({ length: maximumTrackedNotificationIds }, (_, index) => `id-${index}`);
 
     expect(
       updateSeenNotificationIds(
         [
-          { integrationId: "gotify", notificationIds: initialIds, isSuccessful: true },
-          { integrationId: "home-assistant", notificationIds: ["ha-1"], isSuccessful: true },
+          { integrationId: "gotify", notifications: createNotifications(initialIds), isSuccessful: true },
+          { integrationId: "home-assistant", notifications: createNotifications(["ha-1"]), isSuccessful: true },
         ],
         seenNotificationIds,
         1_000,
@@ -97,7 +102,7 @@ describe("notification sound deduplication", () => {
         [
           {
             integrationId: "gotify",
-            notificationIds: [...initialIds.slice(2), "id-new-1", "id-new-2"],
+            notifications: createNotifications([...initialIds.slice(2), "id-new-1", "id-new-2"]),
             isSuccessful: true,
           },
         ],
@@ -106,7 +111,7 @@ describe("notification sound deduplication", () => {
       ),
     ).toEqual(["gotify:id-new-1", "gotify:id-new-2"]);
 
-    const trackedIds = seenNotificationIds.get("gotify");
+    const trackedIds = seenNotificationIds.get("gotify")?.seenIds;
     expect(trackedIds?.size).toBe(maximumTrackedNotificationIds);
     expect(trackedIds?.has("id-0")).toBe(false);
     expect(trackedIds?.has("id-1")).toBe(false);
@@ -115,7 +120,24 @@ describe("notification sound deduplication", () => {
     expect(seenNotificationIds.has("home-assistant")).toBe(false);
   });
 
-  test("closes the shared audio context after the last widget unmounts", () => {
+  test("keeps oversized feeds silent when older items move back into view", () => {
+    const history = new Map<string, NotificationSoundHistory>();
+    const ids = Array.from({ length: maximumTrackedNotificationIds + 1 }, (_, index) => String(index));
+    const notifications = createNotifications([...ids, "new"]);
+    const observe = (items: typeof notifications) =>
+      updateSeenNotificationIds(
+        [{ integrationId: "home-assistant", notifications: items, isSuccessful: true }],
+        history,
+      );
+
+    expect(observe(notifications.slice(0, -1))).toEqual([]);
+    expect(observe(notifications.slice(0, -1))).toEqual([]);
+    expect(observe(notifications.toReversed())).toEqual(["home-assistant:new"]);
+    expect(history.get("home-assistant")?.seenIds.size).toBe(maximumTrackedNotificationIds);
+    expect(observe(notifications.slice(0, -2))).toEqual([]);
+  });
+
+  test("shares playback across widgets and closes the audio context on unmount", () => {
     const contexts: FakeAudioContext[] = [];
 
     class FakeAudioContext {
@@ -156,8 +178,11 @@ describe("notification sound deduplication", () => {
       expect(contexts[0]?.state).toBe("running");
       expect(isNotificationSoundAudioReady()).toBe(true);
       expect(contexts[0]?.createOscillator).toHaveBeenCalledTimes(2);
-      playNotificationSound();
+      playNotificationSound(["gotify:first", "gotify:second"]);
+      playNotificationSound(["gotify:second"]);
       expect(contexts[0]?.createOscillator).toHaveBeenCalledTimes(4);
+      playNotificationSound(["home-assistant:second"]);
+      expect(contexts[0]?.createOscillator).toHaveBeenCalledTimes(6);
 
       releaseAudio();
       expect(contexts[0]?.state).toBe("closed");

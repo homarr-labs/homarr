@@ -3,13 +3,18 @@ export const maximumTrackedNotificationIds = 5_000;
 
 export interface NotificationSoundIntegrationSnapshot {
   integrationId: string;
-  notificationIds: string[];
+  notifications: { id: string; time: Date }[];
   isSuccessful: boolean;
+}
+
+export interface NotificationSoundHistory {
+  seenIds: Map<string, number>;
+  overflowTime?: number;
 }
 
 export const updateSeenNotificationIds = (
   snapshots: NotificationSoundIntegrationSnapshot[],
-  seenNotificationIds: Map<string, Map<string, number>>,
+  seenNotificationIds: Map<string, NotificationSoundHistory>,
   now = Date.now(),
 ): string[] => {
   const newNotificationIds: string[] = [];
@@ -24,27 +29,32 @@ export const updateSeenNotificationIds = (
   for (const snapshot of snapshots) {
     if (!snapshot.isSuccessful) continue;
 
-    let seenIds = seenNotificationIds.get(snapshot.integrationId);
-    const hasSnapshot = seenIds !== undefined;
-    if (!seenIds) {
-      seenIds = new Map();
-      seenNotificationIds.set(snapshot.integrationId, seenIds);
+    const history = seenNotificationIds.get(snapshot.integrationId);
+    const seenIds = history?.seenIds ?? new Map<string, number>();
+    const currentIds = new Map(snapshot.notifications.map(({ id, time }) => [id, time.getTime()]));
+    let overflowTime: number | undefined;
+    if (currentIds.size > maximumTrackedNotificationIds) {
+      // Keep the newest IDs. Deleting one can expose an older item that was already in the feed.
+      const byTime = [...currentIds].toSorted((left, right) => right[1] - left[1]);
+      overflowTime = byTime[maximumTrackedNotificationIds]?.[1];
+      for (const [id] of byTime.slice(maximumTrackedNotificationIds)) currentIds.delete(id);
     }
 
-    const currentNotificationIds = new Set(snapshot.notificationIds);
     for (const [notificationId, seenAt] of seenIds) {
-      if (!currentNotificationIds.has(notificationId) && now - seenAt >= notificationSoundRetentionMs) {
+      if (!currentIds.has(notificationId) && now - seenAt >= notificationSoundRetentionMs) {
         seenIds.delete(notificationId);
       }
     }
 
-    for (const notificationId of snapshot.notificationIds) {
-      if (hasSnapshot && !seenIds.has(notificationId)) {
-        newNotificationIds.push(`${snapshot.integrationId}:${notificationId}`);
-      }
-
-      rememberSeenNotification(seenIds, notificationId, now);
+    // Compare the entire batch before inserting anything that could evict a still-visible ID.
+    for (const [notificationId, time] of currentIds) {
+      if (!history || seenIds.has(notificationId)) continue;
+      if (history.overflowTime !== undefined && time <= history.overflowTime) continue;
+      newNotificationIds.push(`${snapshot.integrationId}:${notificationId}`);
     }
+
+    for (const notificationId of currentIds.keys()) rememberSeenNotification(seenIds, notificationId, now);
+    seenNotificationIds.set(snapshot.integrationId, { seenIds, overflowTime });
   }
 
   return newNotificationIds;
@@ -52,6 +62,7 @@ export const updateSeenNotificationIds = (
 
 let sharedAudioContext: AudioContext | null = null;
 let audioSubscribers = 0;
+const playedNotificationIds = new Map<string, number>();
 
 export const isNotificationSoundAudioReady = () => sharedAudioContext?.state === "running";
 
@@ -59,7 +70,10 @@ export const subscribeToNotificationSoundAudio = (): (() => void) => {
   audioSubscribers += 1;
   return () => {
     audioSubscribers -= 1;
-    if (audioSubscribers !== 0 || !sharedAudioContext) return;
+    if (audioSubscribers !== 0) return;
+
+    playedNotificationIds.clear();
+    if (!sharedAudioContext) return;
 
     const context = sharedAudioContext;
     sharedAudioContext = null;
@@ -67,20 +81,32 @@ export const subscribeToNotificationSoundAudio = (): (() => void) => {
   };
 };
 
-export const playNotificationSound = () => {
+export const playNotificationSound = (notificationIds: string[]) => {
   const context = sharedAudioContext;
-  if (!context || context.state === "closed") return;
-  void resumeAndPlay(context);
+  if (context?.state !== "running") return;
+
+  // Widgets in this tab share audio, but each seeds its own first successful snapshot.
+  const now = Date.now();
+  const shouldPlay = notificationIds.some((id) => {
+    const playedAt = playedNotificationIds.get(id);
+    return playedAt === undefined || now - playedAt >= notificationSoundRetentionMs;
+  });
+  if (!shouldPlay) return;
+  for (const id of notificationIds) rememberSeenNotification(playedNotificationIds, id, now);
+  playChime(context);
 };
 
 export const enableAndTestNotificationSound = async () => {
-  if (typeof window === "undefined" || typeof window.AudioContext === "undefined") return;
+  if (typeof window === "undefined" || typeof window.AudioContext === "undefined") {
+    throw new Error("Web Audio is unavailable");
+  }
   if (!sharedAudioContext || sharedAudioContext.state === "closed") {
     sharedAudioContext = new window.AudioContext();
   }
 
   const context = sharedAudioContext;
-  await resumeAndPlay(context);
+  if (context.state === "suspended") await context.resume();
+  playChime(context);
 };
 
 const rememberSeenNotification = (seenIds: Map<string, number>, notificationId: string, seenAt: number) => {
@@ -91,18 +117,6 @@ const rememberSeenNotification = (seenIds: Map<string, number>, notificationId: 
     if (oldestNotificationId === undefined) break;
     seenIds.delete(oldestNotificationId);
   }
-};
-
-const resumeAndPlay = (context: AudioContext): Promise<void> => {
-  if (context.state !== "suspended") {
-    playChime(context);
-    return Promise.resolve();
-  }
-
-  return context.resume().then(
-    () => playChime(context),
-    (error: unknown) => console.error("Could not resume notification audio", error),
-  );
 };
 
 const playChime = (context: AudioContext) => {
