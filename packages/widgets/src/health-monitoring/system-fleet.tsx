@@ -279,7 +279,15 @@ export function SystemFleet({ snapshots, width, height, options, isEditMode, onI
                     {label}
                   </Text>
                 )}
-                <Text size="xs" fw={650} lh={1.2} className={classes.numeric} truncate>
+                <Text
+                  size="xs"
+                  fw={650}
+                  lh={1.2}
+                  className={classes.numeric}
+                  maw="100%"
+                  style={{ flexShrink: 0 }}
+                  truncate
+                >
                   {reading?.value ?? "—"}
                 </Text>
               </Group>

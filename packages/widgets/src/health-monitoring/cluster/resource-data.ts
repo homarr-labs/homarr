@@ -4,7 +4,7 @@ type Metric = "cpu" | "memory" | "storage";
 type Capacity = { used: number; total: number };
 
 export function resourceCapacity(resource: Resource, metric: Metric): Capacity | null {
-  if (!resource.isRunning) return null;
+  if (!resource.isRunning && metric !== "storage") return null;
   let used: number | null;
   let total: number | null;
   if (metric === "cpu") {

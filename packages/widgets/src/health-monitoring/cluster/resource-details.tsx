@@ -38,7 +38,7 @@ export function ResourceDetails({
   const [page, setPage] = useState(0);
   const choices = [{ value: "overview", label: t("resourceOverview") }];
   if (item.type !== "storage") {
-    if (Number.isFinite(item.network.in) || Number.isFinite(item.network.out))
+    if (hasCounter(item.network.in, item.isRunning) || hasCounter(item.network.out, item.isRunning))
       choices.push({ value: "network", label: t("resourceNetwork") });
     choices.push({ value: "storage", label: t("storage") });
   }
@@ -229,8 +229,11 @@ export function ResourceDetails({
   );
 }
 
+function hasCounter(value: number | null, running: boolean): value is number {
+  return running && value !== null && Number.isFinite(value) && value >= 0;
+}
+
 function counter(value: number | null, format: (value: number) => string, running: boolean) {
-  if (!running) return "—";
-  if (value === null || !Number.isFinite(value) || value < 0) return "—";
+  if (!hasCounter(value, running)) return "—";
   return format(value);
 }

@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { ActionIcon, Box, Group, Modal, Progress, Stack, Text, UnstyledButton } from "@mantine/core";
 import { useElementSize, useMediaQuery } from "@mantine/hooks";
 import { IconChevronLeft, IconChevronRight } from "@tabler/icons-react";
@@ -28,14 +28,26 @@ interface ResourceTableProps {
 
 type Metric = "cpu" | "memory" | "storage";
 
+export function resourceKey(resource: Resource) {
+  return resource.type + ":" + resource.id;
+}
+
+export function useResourceSelection(resources: Resource[]) {
+  const [key, setKey] = useState<string | null>(null);
+  const selected = resources.find((resource) => resourceKey(resource) === key);
+  useEffect(() => {
+    if (key !== null && !selected) setKey(null);
+  }, [key, selected]);
+  return { selected, setKey };
+}
+
 export function ResourceTable({ type, data, widgetProps, order = "name" }: ResourceTableProps) {
   const { width, height, displayMode, options, isEditMode } = widgetProps;
   const t = useI18n("widget.healthMonitoring.rework");
   const { formatBytesPair } = useByteFormatter();
-  const [selectedId, setSelectedId] = useState<string | null>(null);
+  const { selected, setKey } = useResourceSelection(data);
   const [page, setPage] = useState(0);
   const coarsePointer = useMediaQuery("(any-pointer: coarse)");
-  const selected = data.find((resource) => resource.id === selectedId);
   const advanced = displayMode === "advanced";
   const narrow = width < 520;
   const dense = narrow && height < 120;
@@ -135,7 +147,7 @@ export function ResourceTable({ type, data, widgetProps, order = "name" }: Resou
             aria-haspopup="dialog"
             onClick={(event) => {
               event.stopPropagation();
-              setSelectedId(first.id);
+              setKey(resourceKey(first));
             }}
           >
             <Stack gap={4} miw={0}>
@@ -210,7 +222,7 @@ export function ResourceTable({ type, data, widgetProps, order = "name" }: Resou
             });
             return (
               <UnstyledButton
-                key={resource.id}
+                key={resourceKey(resource)}
                 className={classes.resource}
                 disabled={isEditMode}
                 aria-label={t("inspectResource", { name: resource.name })}
@@ -220,7 +232,7 @@ export function ResourceTable({ type, data, widgetProps, order = "name" }: Resou
                 h={rowHeight}
                 onClick={(event) => {
                   event.stopPropagation();
-                  setSelectedId(resource.id);
+                  setKey(resourceKey(resource));
                 }}
               >
                 <Box
@@ -309,7 +321,7 @@ export function ResourceTable({ type, data, widgetProps, order = "name" }: Resou
           </Group>
         </Group>
       )}
-      <ResourceDialog selected={selected} onClose={() => setSelectedId(null)} />
+      <ResourceDialog selected={selected} onClose={() => setKey(null)} />
     </Stack>
   );
 }

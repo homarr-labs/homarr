@@ -15,7 +15,7 @@ import type { WidgetComponentProps } from "../../definition";
 import { percentage } from "../display";
 import { useHealthBounds } from "../use-health-bounds";
 import { clusterCapacity, resourcePercentage } from "./resource-data";
-import { ResourceDialog, ResourceTable } from "./resource-table";
+import { ResourceDialog, resourceKey, ResourceTable, useResourceSelection } from "./resource-table";
 
 type AdvancedView = "overview" | "workloads" | "storage";
 interface ClusterAdvancedProps {
@@ -130,7 +130,7 @@ function ClusterOverview({
   const tc = useI18n("widget.healthMonitoring.cluster");
   const { formatBytesPair } = useByteFormatter();
   const [page, setPage] = useState(0);
-  const [selectedId, setSelectedId] = useState<string | null>(null);
+  const { selected, setKey } = useResourceSelection(data.nodes);
   const chart = useHealthBounds();
   const online = data.nodes.filter((node) => node.isRunning);
   const offline = data.nodes.filter((node) => node.status === "offline").length;
@@ -167,7 +167,6 @@ function ClusterOverview({
   const pages = Math.max(1, Math.ceil(data.nodes.length / capacity));
   const currentPage = Math.min(page, pages - 1);
   const visible = data.nodes.slice(currentPage * capacity, (currentPage + 1) * capacity);
-  const selected = data.nodes.find((node) => node.id === selectedId);
   const chartData = visible.map((node) => {
     let name = node.name;
     if (!node.isRunning) name += " · " + node.status;
@@ -205,11 +204,11 @@ function ClusterOverview({
             size="xs"
             w={160}
             maw={width * 0.5}
-            value={selectedId}
+            value={selected ? resourceKey(selected) : null}
             placeholder={t("clusterInspectNode")}
             aria-label={t("clusterInspectNode")}
-            data={data.nodes.map((node) => ({ value: node.id, label: node.name + " · " + node.status }))}
-            onChange={(value) => setSelectedId(value)}
+            data={data.nodes.map((node) => ({ value: resourceKey(node), label: node.name + " · " + node.status }))}
+            onChange={setKey}
             disabled={isEditMode}
             searchable={data.nodes.length > 5}
           />
@@ -254,7 +253,7 @@ function ClusterOverview({
             disabled={isEditMode}
             onSelect={(index) => {
               const node = visible[index];
-              if (node) setSelectedId(node.id);
+              if (node) setKey(resourceKey(node));
             }}
           />
         )}
@@ -264,7 +263,7 @@ function ClusterOverview({
           </Text>
         )}
       </Box>
-      <ResourceDialog selected={selected} onClose={() => setSelectedId(null)} />
+      <ResourceDialog selected={selected} onClose={() => setKey(null)} />
     </Stack>
   );
 }

@@ -21,7 +21,15 @@ import { useCurrentIntlLocale, useI18n } from "@homarr/translation/client";
 
 import { useWidgetNow } from "../common/use-widget-now";
 
-import { healthAlertLabel, isStaleReading, percentage, pressureColor, temperature, uptime } from "./display";
+import {
+  healthAlertLabel,
+  historyWindowSeconds,
+  isStaleReading,
+  percentage,
+  pressureColor,
+  temperature,
+  uptime,
+} from "./display";
 import type { HealthOptions } from "./display";
 import type { HealthSystemSnapshot, HealthVolume } from "./model";
 import { finiteReading, isVolumeFull } from "./model";
@@ -54,10 +62,18 @@ export function SystemDetail({
   const [view, setView] = useState("overview");
   const [gpuId, setGpuId] = useState("");
   const health = snapshot.system.health;
+  const devices = new Map(health?.gpu.map((device) => [device.gpuId, device.name]));
+  const cutoff = (snapshot.system.history.at(-1)?.time ?? 0) - historyWindowSeconds(options.historyWindow) * 1000;
+  for (const sample of snapshot.system.history) {
+    if (sample.time < cutoff) continue;
+    for (const [id, reading] of Object.entries(sample.gpu)) {
+      if (devices.has(id)) continue;
+      if (reading.usage !== null || reading.memory !== null || reading.temperature !== null) devices.set(id, id);
+    }
+  }
   const tabs = [{ value: "overview", label: t("resourceOverview") }];
   if (snapshot.volumes.length > 0) tabs.push({ value: "storage", label: t("storage") + " " + snapshot.volumes.length });
-  if ((health?.gpu.length ?? 0) > 0)
-    tabs.push({ value: "graphics", label: t("gpuCount", { count: health?.gpu.length ?? 0 }) });
+  if (devices.size > 0) tabs.push({ value: "graphics", label: t("gpuCount", { count: devices.size }) });
   tabs.push({ value: "info", label: t("systemInfo") });
   const active = tabs.find((tab) => tab.value === view)?.value ?? "overview";
   const hasHistory = snapshot.system.history.some(
@@ -92,7 +108,7 @@ export function SystemDetail({
   let sectionHeight = 62;
   if (coarsePointer) sectionHeight = 80;
   const bodyHeight = Math.max(0, height - sectionHeight - statusHeight);
-  const gpu = health?.gpu.find((device) => device.gpuId === gpuId) ?? health?.gpu[0];
+  const selectedGpuId = devices.has(gpuId) ? gpuId : devices.keys().next().value;
   let content = (
     <Overview
       snapshot={snapshot}
@@ -112,24 +128,26 @@ export function SystemDetail({
   if (active === "storage")
     content = <StoragePage snapshot={snapshot} width={width - 24} height={bodyHeight} options={options} />;
   if (active === "info") content = <InformationPage snapshot={snapshot} height={bodyHeight} />;
-  if (active === "graphics" && gpu) {
+  if (active === "graphics" && selectedGpuId !== undefined) {
+    const gpu = health?.gpu.find((device) => device.gpuId === selectedGpuId);
     const facts: string[] = [];
-    if (finiteReading(gpu.temperature) !== null) facts.push(temperature(gpu.temperature, options.fahrenheit));
-    if (finiteReading(gpu.fanSpeed) !== null) facts.push(t("fanSpeed", { value: gpu.fanSpeed ?? 0 }));
+    if (gpu && finiteReading(gpu.temperature) !== null) facts.push(temperature(gpu.temperature, options.fahrenheit));
+    const fanSpeed = finiteReading(gpu?.fanSpeed);
+    if (fanSpeed !== null) facts.push(t("fanSpeed", { value: fanSpeed }));
     let gpuControls = 0;
-    if ((health?.gpu.length ?? 0) > 1) gpuControls += 38;
+    if (devices.size > 1) gpuControls += 38;
     if (facts.length > 0) gpuControls += 24;
     content = (
       <Stack h="100%" gap={8} mih={0} miw={0}>
-        {(health?.gpu.length ?? 0) > 1 && (
+        {devices.size > 1 && (
           <Select
             size="xs"
             aria-label={t("graphics")}
-            value={gpu.gpuId}
+            value={selectedGpuId}
             onChange={(id) => {
               if (id) setGpuId(id);
             }}
-            data={(health?.gpu ?? []).map((device) => ({ value: device.gpuId, label: device.name }))}
+            data={Array.from(devices, ([value, label]) => ({ value, label }))}
             allowDeselect={false}
             disabled={isEditMode}
             comboboxProps={{ withinPortal: true }}
@@ -137,7 +155,7 @@ export function SystemDetail({
         )}
         {facts.length > 0 && (
           <Text size="xs" c="dimmed" truncate>
-            {gpu.name} · {facts.join(" · ")}
+            {gpu?.name} · {facts.join(" · ")}
           </Text>
         )}
         <Box flex={1} mih={0} miw={0}>
@@ -147,7 +165,7 @@ export function SystemDetail({
             height={Math.max(0, bodyHeight - gpuControls)}
             options={options}
             mode="gpu"
-            gpuId={gpu.gpuId}
+            gpuId={selectedGpuId}
           />
         </Box>
       </Stack>

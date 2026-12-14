@@ -5,7 +5,7 @@ import type { HealthSystemSnapshot } from "./model";
 
 export type HistoryMetric = "cpu" | "memory" | "networkDown" | "networkUp" | "temperature";
 
-type HistoryPoint = { time: number; rawTime: string } & Record<string, number | string | null>;
+export type HistoryPoint = { time: number; rawTime: string } & Record<string, number | string | null>;
 
 export function comparisonTimeDomain(
   snapshots: HealthSystemSnapshot[],
@@ -23,10 +23,8 @@ export function comparisonHistory(
   fahrenheit: boolean,
 ) {
   const byTime = new Map<number, HistoryPoint>();
-  const byHost = new Map<string, { data: HistoryPoint[]; hasIsolated: boolean }>();
   let mostReadings = 0;
   for (const { system } of snapshots) {
-    const data: HistoryPoint[] = [];
     let readingCount = 0;
     for (const sample of system.history) {
       if (sample.time < cutoff || !Number.isFinite(sample.time)) continue;
@@ -41,16 +39,8 @@ export function comparisonHistory(
         if (metric === "temperature" && fahrenheit) reading = reading * 1.8 + 32;
       }
       point[system.id] = reading;
-      // The shared axis includes every timestamp. Only this host's own observations
-      // belong to its line, including explicit nulls that mark interruptions.
-      data.push(point);
     }
-    const hasIsolated = data.some(
-      (point, index) =>
-        point[system.id] !== null && data[index - 1]?.[system.id] == null && data[index + 1]?.[system.id] == null,
-    );
-    byHost.set(system.id, { data, hasIsolated });
     mostReadings = Math.max(mostReadings, readingCount);
   }
-  return { data: [...byTime.values()].toSorted((left, right) => left.time - right.time), byHost, mostReadings };
+  return { data: [...byTime.values()].toSorted((left, right) => left.time - right.time), mostReadings };
 }

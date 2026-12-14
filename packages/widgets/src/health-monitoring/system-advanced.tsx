@@ -16,7 +16,8 @@ import {
 } from "@mantine/core";
 import { useElementSize } from "@mantine/hooks";
 import { IconChevronLeft, IconChevronRight } from "@tabler/icons-react";
-import type { DotItemDotProps } from "recharts";
+import { AreaRevealShape } from "recharts";
+import type { AreaRevealShapeProps } from "recharts";
 
 import { useByteFormatter } from "@homarr/settings";
 import { useCurrentIntlLocale, useI18n } from "@homarr/translation/client";
@@ -35,7 +36,7 @@ import {
 import type { HealthOptions } from "./display";
 import { getHealthMetricOrder } from "./configuration";
 import { comparisonHistory, comparisonTimeDomain } from "./comparison-history";
-import type { HistoryMetric } from "./comparison-history";
+import type { HistoryMetric, HistoryPoint } from "./comparison-history";
 import { isVolumeFull } from "./model";
 import type { HealthSystemSnapshot, HealthVolume } from "./model";
 import classes from "./system-advanced.module.css";
@@ -279,9 +280,20 @@ function Compare({
   );
 }
 
-function isolatedHistoryDot({ points, index, cx, cy, stroke }: DotItemDotProps) {
-  if (cx === undefined || cy === undefined || points[index - 1]?.y != null || points[index + 1]?.y != null) return null;
-  return <circle cx={cx} cy={cy} r={3} fill={stroke} />;
+function renderHistoryArea(props: AreaRevealShapeProps, data: HistoryPoint[], hostId: string) {
+  // Recharts navigates per-area data in series order. Keep one sorted time axis for
+  // interaction and skip other hosts' timestamps only when drawing this line.
+  const points = props.points?.filter((_, index) => data[index]?.[hostId] !== undefined) ?? [];
+  return (
+    <>
+      <AreaRevealShape {...props} points={points} />
+      {points.map((point, index) => {
+        if (point.x == null || point.y == null || points[index - 1]?.y != null || points[index + 1]?.y != null)
+          return null;
+        return <circle key={point.x} cx={point.x} cy={point.y} r={3} fill={props.stroke} />;
+      })}
+    </>
+  );
 }
 
 export function SystemHistoryComparison({
@@ -441,11 +453,9 @@ export function SystemHistoryComparison({
           h: Math.max(48, Math.floor(plotHeight)),
           series,
           xAxisProps: { type: "number", domain, tickFormatter: timeFormat.format, allowDataOverflow: true },
-          areaProps: ({ name }) => {
-            const host = chart.byHost.get(name);
-            if (host?.hasIsolated) return { data: host.data, dot: isolatedHistoryDot };
-            return { data: host?.data };
-          },
+          areaProps: ({ name }) => ({
+            shape: (props: AreaRevealShapeProps) => renderHistoryArea(props, chart.data, name),
+          }),
           withXAxis: plotHeight >= 100,
           withLegend: false,
           yAxisFormatter: formatter,

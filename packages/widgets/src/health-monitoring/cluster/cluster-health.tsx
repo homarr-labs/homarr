@@ -1,7 +1,7 @@
 "use client";
 
 import dynamic from "next/dynamic";
-import { Badge, Box, Group, Progress, SegmentedControl, Select, Stack, Text } from "@mantine/core";
+import { Badge, Box, Button, Group, Progress, SegmentedControl, Select, Stack, Text } from "@mantine/core";
 import { useLocalStorage, useMediaQuery } from "@mantine/hooks";
 
 import { clientApi } from "@homarr/api/client";
@@ -97,13 +97,23 @@ export function ClusterHealthMonitoring(
   if (isTrpcForbiddenError(query.error)) data = undefined;
   if (!data)
     return (
-      <Stack gap="xs" p={padding} h="100%" justify="center">
+      <Stack gap="xs" p={padding} h="100%" justify="safe center" style={{ overflowY: "auto" }}>
         <Text size="sm" fw={600}>
           {props.integrationName ?? "Proxmox"}
         </Text>
         <Text component="output" size="xs" aria-live="polite">
           {tr("clusterUnavailable")}
         </Text>
+        <Button
+          size="compact-sm"
+          variant="light"
+          disabled={props.isEditMode}
+          loading={query.isFetching}
+          onClick={() => void query.refetch()}
+          style={{ flexShrink: 0 }}
+        >
+          {tr("clusterRetry")}
+        </Button>
       </Stack>
     );
   if (props.displayMode === "advanced")

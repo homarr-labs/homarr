@@ -116,42 +116,40 @@ export function SystemHistory({ snapshot, width, height, options, mode = "system
         maximum: "auto",
         current: convertedTemperature(snapshot.temperature, options.fahrenheit),
       });
-  } else {
-    const gpu = system.health?.gpu.find((device) => device.gpuId === gpuId) ?? system.health?.gpu[0];
-    if (gpu) {
-      const candidates = [
-        {
-          prefix: "gpu:",
-          title: t("gpuUsage"),
-          current: finiteReading(gpu.processorUtilization),
-          format: percent,
-          maximum: 100,
-        },
-        {
-          prefix: "gpuMemory:",
-          title: t("gpuMemory"),
-          current: finiteReading(gpu.memoryUtilization),
-          format: percent,
-          maximum: 100,
-        },
-        {
-          prefix: "gpuTemperature:",
-          title: t("gpuTemperature"),
-          current: convertedTemperature(gpu.temperature, options.fahrenheit),
-          format: degrees,
-          maximum: "auto",
-        },
-      ];
-      for (const candidate of candidates) {
-        const key = candidate.prefix + gpu.gpuId;
-        if (!has(key) && candidate.current === null) continue;
-        metrics.push({
-          ...candidate,
-          key,
-          label: candidate.title,
-          series: [{ name: key, label: gpu.name, color: monitoringChartColors.disk }],
-        });
-      }
+  } else if (gpuId !== undefined) {
+    const gpu = system.health?.gpu.find((device) => device.gpuId === gpuId);
+    const candidates = [
+      {
+        prefix: "gpu:",
+        title: t("gpuUsage"),
+        current: finiteReading(gpu?.processorUtilization),
+        format: percent,
+        maximum: 100,
+      },
+      {
+        prefix: "gpuMemory:",
+        title: t("gpuMemory"),
+        current: finiteReading(gpu?.memoryUtilization),
+        format: percent,
+        maximum: 100,
+      },
+      {
+        prefix: "gpuTemperature:",
+        title: t("gpuTemperature"),
+        current: convertedTemperature(gpu?.temperature, options.fahrenheit),
+        format: degrees,
+        maximum: "auto",
+      },
+    ];
+    for (const candidate of candidates) {
+      const key = candidate.prefix + gpuId;
+      if (!has(key) && candidate.current === null) continue;
+      metrics.push({
+        ...candidate,
+        key,
+        label: candidate.title,
+        series: [{ name: key, label: gpu?.name ?? gpuId, color: monitoringChartColors.disk }],
+      });
     }
   }
   const metric = metrics.find((entry) => entry.key === selectedMetric) ?? metrics[0];

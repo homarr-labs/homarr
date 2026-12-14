@@ -14,7 +14,7 @@ export function historyWaitingMessage(
   refreshSeconds: number | undefined,
   t: ScopedTranslationFunction<"widget.healthMonitoring.rework">,
 ) {
-  if (refreshSeconds !== undefined && refreshSeconds >= historyWindowSeconds(window))
+  if (refreshSeconds !== undefined && refreshSeconds > historyWindowSeconds(window))
     return t("historyIntervalTooLong", { seconds: refreshSeconds });
   return t("waitingHistory");
 }
