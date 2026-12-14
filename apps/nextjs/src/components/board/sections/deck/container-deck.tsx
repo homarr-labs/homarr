@@ -52,7 +52,7 @@ export const ContainerDeckView = ({ section, deck, label, collapsed, renderCard 
   const t = useI18n("section.container.deck");
   const getTitle = useDeckCardTitle();
   const count = deck.cards.length;
-  const rotation = useDeckRotation(count, {
+  const rotation = useDeckRotation(deck.cards, {
     ...deck.options,
     storageKey: `homarr-container-deck:${deck.sectionId}`,
     paused: isEditMode || collapsed,

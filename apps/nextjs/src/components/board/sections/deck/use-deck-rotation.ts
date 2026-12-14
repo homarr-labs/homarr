@@ -4,7 +4,7 @@ import type { FocusEvent } from "react";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useReducedMotion } from "@mantine/hooks";
 
-import type { DeckOptions } from "@homarr/boards/deck";
+import type { DeckCard, DeckOptions } from "@homarr/boards/deck";
 
 export interface DeckTransition {
   from: number;
@@ -20,41 +20,44 @@ interface DeckRotationOptions extends DeckOptions {
 
 const wrap = (index: number, count: number) => ((index % count) + count) % count;
 
-const readStoredIndex = (storageKey: string) => {
+const readInitialCardId = ({ firstCard, storageKey }: DeckRotationOptions, cards: readonly DeckCard[]) => {
+  const fallback = cards[0]?.id;
+  if (cards.length < 2) return fallback;
+  if (firstCard === "random") return cards[Math.floor(Math.random() * cards.length)]?.id;
+  if (firstCard !== "lastViewed") return fallback;
   try {
-    return Number(window.localStorage.getItem(storageKey));
+    const stored = window.localStorage.getItem(storageKey);
+    if (stored?.startsWith("id:")) return cards.find(({ id }) => id === stored.slice(3))?.id ?? fallback;
+    // Older selections stored a zero-based position.
+    const index = Number(stored);
+    return Number.isInteger(index) ? cards[wrap(index, cards.length)]?.id : fallback;
   } catch {
-    return Number.NaN;
+    return fallback;
   }
 };
 
-const writeStoredIndex = (storageKey: string, index: number) => {
+const writeStoredCardId = (storageKey: string, cardId: string) => {
   try {
-    window.localStorage.setItem(storageKey, String(index));
+    window.localStorage.setItem(storageKey, `id:${cardId}`);
   } catch {
     return;
   }
 };
 
-const readInitialIndex = ({ firstCard, storageKey }: DeckRotationOptions, count: number) => {
-  if (count < 2) return 0;
-  if (firstCard === "random") return Math.floor(Math.random() * count);
-  if (firstCard !== "lastViewed") return 0;
-  const stored = readStoredIndex(storageKey);
-  if (!Number.isInteger(stored)) return 0;
-  return wrap(stored, count);
-};
-
-export const useDeckRotation = (count: number, options: DeckRotationOptions) => {
+export const useDeckRotation = (cards: readonly DeckCard[], options: DeckRotationOptions) => {
+  const count = cards.length;
   const reducedMotion = useReducedMotion();
-  const [rawIndex, setIndex] = useState(0);
+  const [selectedCardId, setSelectedCardId] = useState<string>();
   const [transition, setTransition] = useState<DeckTransition | null>(null);
   const [hovered, setHovered] = useState(false);
   const [focused, setFocused] = useState(false);
   const [held, setHeld] = useState(false);
   const [deadline, setDeadline] = useState<number | null>(null);
   const holdTimer = useRef<ReturnType<typeof setTimeout>>(undefined);
-  const index = wrap(rawIndex, Math.max(count, 1));
+  const index = Math.max(
+    0,
+    cards.findIndex(({ id }) => id === selectedCardId),
+  );
   const animates = options.transition !== "none" && !options.paused;
   const effect = reducedMotion || options.transition === "fade" ? "fade" : "roll";
 
@@ -69,10 +72,9 @@ export const useDeckRotation = (count: number, options: DeckRotationOptions) => 
         holdTimer.current = setTimeout(() => setHeld(false), options.resumeAfterSeconds * 1000);
       }
       setTransition(animates ? { from: index, to, direction, effect } : null);
-      setIndex(to);
-      if (options.firstCard === "lastViewed") writeStoredIndex(options.storageKey, to);
+      setSelectedCardId(cards[to]?.id);
     },
-    [animates, count, effect, index, options.firstCard, options.resumeAfterSeconds, options.storageKey],
+    [animates, cards, count, effect, index, options.resumeAfterSeconds],
   );
 
   const next = useCallback(() => show(index + 1, 1, true), [index, show]);
@@ -99,10 +101,14 @@ export const useDeckRotation = (count: number, options: DeckRotationOptions) => 
   }, [index, options.intervalSeconds, paused, show]);
 
   const initialOptions = useRef(options);
-  const initialCount = useRef(count);
+  const initialCards = useRef(cards);
   useEffect(() => {
-    setIndex(readInitialIndex(initialOptions.current, initialCount.current));
+    setSelectedCardId(readInitialCardId(initialOptions.current, initialCards.current));
   }, []);
+
+  useEffect(() => {
+    if (options.firstCard === "lastViewed" && selectedCardId) writeStoredCardId(options.storageKey, selectedCardId);
+  }, [options.firstCard, options.storageKey, selectedCardId]);
 
   useEffect(() => () => clearTimeout(holdTimer.current), []);
 

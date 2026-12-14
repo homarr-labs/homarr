@@ -5,6 +5,7 @@ import { getRootSectionLane } from "@homarr/definitions";
 
 import type { Board, ItemLayout, Section } from "~/app/[locale]/boards/_types";
 import { getBoardLaneColumnCount } from "~/components/board/layout";
+import { getDeckRowLimit } from "./assign-deck-card";
 import { getFirstEmptyPosition } from "./empty-position";
 import type { DeckCardScope } from "./section-elements";
 import { getSectionElements } from "./section-elements";
@@ -110,7 +111,8 @@ const getEmptySectionPosition = (
   const sectionLayout = section.layouts.find((candidate) => candidate.layoutId === layout.layoutId);
   if (!sectionLayout) return;
 
-  return getFirstEmptyPosition(sectionElements, sectionLayout.width, sectionLayout.height, {
+  const rowCount = card ? getDeckRowLimit(section, sectionLayout) : sectionLayout.height;
+  return getFirstEmptyPosition(sectionElements, sectionLayout.width, rowCount, {
     width: layout.width,
     height: layout.height,
   });
