@@ -91,7 +91,7 @@ interface SystemDiskCardProps {
   percentage: number;
   displayText: string;
   temperature: number | null | undefined;
-  healthy: boolean;
+  healthy: boolean | null;
   showBackgroundBar: boolean;
   integrationName?: string;
   secondaryText?: string;
@@ -141,13 +141,14 @@ const SystemDiskCard = ({
     return () => observer.disconnect();
   }, []);
 
+  const isUnhealthy = healthy === false;
   const unhealthyLabel = t("status.unhealthy");
   const hasTemperature = temperature !== null && temperature !== undefined;
   const temperatureText = hasTemperature ? `${temperature}°C` : "—°C";
   const hasHiddenTemperature = hasTemperature && !showTemperature;
   const hasHiddenSecondaryText = Boolean(secondaryText && secondaryText !== displayText && !showSecondaryText);
   const tooltipLabel = [
-    healthy ? displayText : `${displayText} (${unhealthyLabel})`,
+    isUnhealthy ? `${displayText} (${unhealthyLabel})` : displayText,
     hasHiddenSecondaryText ? secondaryText : null,
     hasHiddenTemperature ? `${temperature}°C` : null,
   ]
@@ -157,8 +158,8 @@ const SystemDiskCard = ({
   const borderColor = "rgb(from var(--mantine-color-secondaryColor-filled) r g b / calc(var(--opacity, 1) * 0.45))";
   const legacyBackground = colorScheme === "dark" ? "dark.7" : "gray.1";
   const cardBackground = isAdvanced ? backgroundColor : legacyBackground;
-  const progressBackground = healthy ? "var(--mantine-color-green-light)" : "var(--mantine-color-red-light)";
-  const legacyProgressColor = healthy ? "green" : "red";
+  let progressColor = "gray";
+  if (healthy !== null) progressColor = healthy ? "green" : "red";
 
   return (
     <Tooltip
@@ -190,7 +191,7 @@ const SystemDiskCard = ({
               style={{ visibility: valueFits ? "visible" : "hidden" }}
             >
               <span>{displayText}</span>
-              {!healthy && <span style={{ marginLeft: 5 }}>{unhealthyLabel}</span>}
+              {isUnhealthy && <span style={{ marginLeft: 5 }}>{unhealthyLabel}</span>}
             </Text>
             {showSecondaryText && secondaryText && secondaryText !== displayText && (
               <Text size="xs" c="dimmed">
@@ -203,7 +204,7 @@ const SystemDiskCard = ({
               </Text>
             )}
             {isAdvanced && (
-              <Text size="xs" c={healthy ? "dimmed" : "red"}>
+              <Text size="xs" c={isUnhealthy ? "red" : "dimmed"}>
                 {t("status.smart")}: {smartStatus?.trim() || "—"}
               </Text>
             )}
@@ -215,7 +216,7 @@ const SystemDiskCard = ({
           </div>
         </Group>
         <Box
-          bg={isAdvanced ? undefined : legacyProgressColor}
+          bg={isAdvanced ? undefined : progressColor}
           style={{
             position: "absolute",
             top: 0,
@@ -224,7 +225,7 @@ const SystemDiskCard = ({
             height: "100%",
             zIndex: 0,
             display: showBackgroundBar ? "block" : "none",
-            backgroundColor: isAdvanced ? progressBackground : undefined,
+            backgroundColor: isAdvanced ? `var(--mantine-color-${progressColor}-light)` : undefined,
           }}
         ></Box>
       </Card>
@@ -315,7 +316,7 @@ export default function SystemResources({
                     : getDisplayText(item, options.displayMode, freeText, formatBytesPair)
                 }
                 temperature={isAdvanced || options.showTemperatureIfAvailable ? smartItem?.temperature : undefined}
-                healthy={smartItem?.healthy ?? true} // fall back to healthy if no information is available
+                healthy={smartItem?.healthy ?? null}
                 showBackgroundBar={isAdvanced || options.showBackgroundBar}
                 integrationName={isAdvanced || data.length > 1 ? integrationName : undefined}
                 secondaryText={advancedDisplayTexts.absolute}
