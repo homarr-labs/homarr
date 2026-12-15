@@ -3251,12 +3251,26 @@
         },
         "isBedrockServer": {
           "label": "Сервер Bedrock Edition"
+        },
+        "provider": {
+          "label": "",
+          "description": ""
+        },
+        "showDetails": {
+          "label": ""
+        },
+        "showHistory": {
+          "label": "",
+          "description": ""
         }
       },
       "status": {
         "online": "В сети",
-        "offline": "Не в сети"
-      }
+        "offline": "Не в сети",
+        "stale": ""
+      },
+      "latencyHint": "",
+      "history": ""
     },
     "timetable": {
       "name": "Расписание",

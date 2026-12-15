@@ -3251,12 +3251,26 @@
         },
         "isBedrockServer": {
           "label": "Serverul Bedrock"
+        },
+        "provider": {
+          "label": "",
+          "description": ""
+        },
+        "showDetails": {
+          "label": ""
+        },
+        "showHistory": {
+          "label": "",
+          "description": ""
         }
       },
       "status": {
         "online": "",
-        "offline": ""
-      }
+        "offline": "",
+        "stale": ""
+      },
+      "latencyHint": "",
+      "history": ""
     },
     "timetable": {
       "name": "Calendar",

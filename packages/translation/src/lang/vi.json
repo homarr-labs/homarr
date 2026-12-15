@@ -3251,12 +3251,26 @@
         },
         "isBedrockServer": {
           "label": "Máy chủ Bedrock"
+        },
+        "provider": {
+          "label": "",
+          "description": ""
+        },
+        "showDetails": {
+          "label": ""
+        },
+        "showHistory": {
+          "label": "",
+          "description": ""
         }
       },
       "status": {
         "online": "Trực tuyến",
-        "offline": "Ngoại tuyến"
-      }
+        "offline": "Ngoại tuyến",
+        "stale": ""
+      },
+      "latencyHint": "",
+      "history": ""
     },
     "timetable": {
       "name": "Lịch trình",

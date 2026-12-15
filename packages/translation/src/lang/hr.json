@@ -3251,12 +3251,26 @@
         },
         "isBedrockServer": {
           "label": "Bedrock poslužitelj"
+        },
+        "provider": {
+          "label": "",
+          "description": ""
+        },
+        "showDetails": {
+          "label": ""
+        },
+        "showHistory": {
+          "label": "",
+          "description": ""
         }
       },
       "status": {
         "online": "Na mreži",
-        "offline": "Izvan mreže"
-      }
+        "offline": "Izvan mreže",
+        "stale": ""
+      },
+      "latencyHint": "",
+      "history": ""
     },
     "timetable": {
       "name": "Vozni red",

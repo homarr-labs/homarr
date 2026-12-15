@@ -3251,12 +3251,26 @@
         },
         "isBedrockServer": {
           "label": "שרת Bedrock"
+        },
+        "provider": {
+          "label": "",
+          "description": ""
+        },
+        "showDetails": {
+          "label": ""
+        },
+        "showHistory": {
+          "label": "",
+          "description": ""
         }
       },
       "status": {
         "online": "מקוון",
-        "offline": "לא מקוון"
-      }
+        "offline": "לא מקוון",
+        "stale": ""
+      },
+      "latencyHint": "",
+      "history": ""
     },
     "timetable": {
       "name": "לוח זמנים",

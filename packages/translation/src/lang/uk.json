@@ -3251,12 +3251,26 @@
         },
         "isBedrockServer": {
           "label": "Сервер Bedrock"
+        },
+        "provider": {
+          "label": "",
+          "description": ""
+        },
+        "showDetails": {
+          "label": ""
+        },
+        "showHistory": {
+          "label": "",
+          "description": ""
         }
       },
       "status": {
         "online": "Онлайн",
-        "offline": "Офлайн"
-      }
+        "offline": "Офлайн",
+        "stale": ""
+      },
+      "latencyHint": "",
+      "history": ""
     },
     "timetable": {
       "name": "Розклад",

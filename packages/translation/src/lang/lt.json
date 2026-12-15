@@ -3251,12 +3251,26 @@
         },
         "isBedrockServer": {
           "label": "Bedrock serveris"
+        },
+        "provider": {
+          "label": "",
+          "description": ""
+        },
+        "showDetails": {
+          "label": ""
+        },
+        "showHistory": {
+          "label": "",
+          "description": ""
         }
       },
       "status": {
         "online": "Prisijungęs",
-        "offline": "Atsijungęs"
-      }
+        "offline": "Atsijungęs",
+        "stale": ""
+      },
+      "latencyHint": "",
+      "history": ""
     },
     "timetable": {
       "name": "Tvarkaraštis",

@@ -3251,12 +3251,26 @@
         },
         "isBedrockServer": {
           "label": "Bedrock 伺服器"
+        },
+        "provider": {
+          "label": "",
+          "description": ""
+        },
+        "showDetails": {
+          "label": ""
+        },
+        "showHistory": {
+          "label": "",
+          "description": ""
         }
       },
       "status": {
         "online": "在線",
-        "offline": "離線"
-      }
+        "offline": "離線",
+        "stale": ""
+      },
+      "latencyHint": "",
+      "history": ""
     },
     "timetable": {
       "name": "時刻表",

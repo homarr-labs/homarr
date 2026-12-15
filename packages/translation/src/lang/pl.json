@@ -3251,12 +3251,26 @@
         },
         "isBedrockServer": {
           "label": "Serwer Bedrock"
+        },
+        "provider": {
+          "label": "",
+          "description": ""
+        },
+        "showDetails": {
+          "label": ""
+        },
+        "showHistory": {
+          "label": "",
+          "description": ""
         }
       },
       "status": {
         "online": "Dostępny",
-        "offline": "Niedostępny"
-      }
+        "offline": "Niedostępny",
+        "stale": ""
+      },
+      "latencyHint": "",
+      "history": ""
     },
     "timetable": {
       "name": "Harmonogram",

@@ -3251,12 +3251,26 @@
         },
         "isBedrockServer": {
           "label": "Bedrock 서버"
+        },
+        "provider": {
+          "label": "",
+          "description": ""
+        },
+        "showDetails": {
+          "label": ""
+        },
+        "showHistory": {
+          "label": "",
+          "description": ""
         }
       },
       "status": {
         "online": "온라인",
-        "offline": "오프라인"
-      }
+        "offline": "오프라인",
+        "stale": ""
+      },
+      "latencyHint": "",
+      "history": ""
     },
     "timetable": {
       "name": "시간표",
