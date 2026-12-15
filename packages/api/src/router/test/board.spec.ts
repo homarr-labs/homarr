@@ -1410,6 +1410,12 @@ describe("saveBoard should save full board", () => {
       collapsible: false,
       showOpenAll: false,
       scrollable: false,
+      autoExpand: {
+        enabled: false,
+        itemId: null,
+        inactiveDisplay: "collapsed",
+        fitToContent: false,
+      },
     });
     expect(
       await db.query.sectionLayouts.findFirst({
