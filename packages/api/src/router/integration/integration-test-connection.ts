@@ -70,6 +70,10 @@ export const testConnectionAsync = async (
     (kind) => !secretKinds.includes(kind) && sourcedSecrets.some((secret) => secret.kind === kind),
   );
 
+  if (secretKinds.length === 0 && integration.secrets.some(({ kind }) => !optionalSecretKinds.includes(kind))) {
+    throw new MissingSecretError();
+  }
+
   const decryptedSecrets = [...secretKinds, ...optionalSecretKinds]
     .map((kind) => {
       const secrets = sourcedSecrets.filter((secret) => secret.kind === kind);
@@ -110,7 +114,7 @@ interface SourcedIntegrationSecret<TSource extends string = "db" | "form"> {
 
 const getSecretKindOption = (kind: IntegrationKind, sourcedSecrets: SourcedIntegrationSecret[]) => {
   const matchingSecretKindOptions = getAllSecretKindOptions(kind).filter((secretKinds) =>
-    secretKinds.every((kind) => sourcedSecrets.some((secret) => secret.kind === kind)),
+    secretKinds.every((secretKind) => sourcedSecrets.some((secret) => secret.kind === secretKind)),
   );
 
   if (matchingSecretKindOptions.length === 0) {
