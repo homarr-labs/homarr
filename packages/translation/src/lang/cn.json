@@ -8650,6 +8650,16 @@
       "totalMemory": "总内存：{memory}"
     },
     "field": {
+      "health": {
+        "label": "健康检查",
+        "option": {
+          "none": "未配置检查",
+          "starting": "启动中",
+          "healthy": "健康",
+          "unhealthy": "检查失败",
+          "unknown": "暂无数据"
+        }
+      },
       "state": {
         "option": {
           "created": "已创建",
