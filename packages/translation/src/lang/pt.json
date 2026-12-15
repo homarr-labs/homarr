@@ -5567,7 +5567,7 @@
         },
         "descriptionMaxLength": {
           "label": "Comprimento máximo da descrição",
-          "description": "Número máximo de caracteres para manter da descrição do feed"
+          "description": ""
         },
         "maximumAmountPosts": {
           "label": "Limite de quantidade de postagens"

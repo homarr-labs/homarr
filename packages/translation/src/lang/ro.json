@@ -5567,7 +5567,7 @@
         },
         "descriptionMaxLength": {
           "label": "Lungime max descriere",
-          "description": "Numărul maxim de caractere pentru a fi păstrat din descrierea fluxului"
+          "description": ""
         },
         "maximumAmountPosts": {
           "label": "Limită sumă postări"

@@ -5567,7 +5567,7 @@
         },
         "descriptionMaxLength": {
           "label": "Максимальна довжина опису",
-          "description": "Максимальна кількість символів, що зберігаються в описі стрічки"
+          "description": ""
         },
         "maximumAmountPosts": {
           "label": "Обмеження кількості публікацій"

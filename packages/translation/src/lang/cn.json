@@ -5567,7 +5567,7 @@
         },
         "descriptionMaxLength": {
           "label": "描述最大长度",
-          "description": "源描述中保留的最大字符数"
+          "description": ""
         },
         "maximumAmountPosts": {
           "label": "帖子数量限制"
