@@ -6016,6 +6016,40 @@
       "ok": "OK",
       "fail": "Fail",
       "noSectionsEnabled": "Enable at least one section in widget options.",
+      "state": {
+        "running": "Test running",
+        "failed": "Last test failed",
+        "healthy": "Healthy",
+        "unhealthy": "Unhealthy",
+        "unknown": "Unknown"
+      },
+      "status": {
+        "completed": "Completed",
+        "failed": "Failed",
+        "skipped": "Skipped",
+        "running": "Running"
+      },
+      "range": {
+        "day": "24 hours",
+        "week": "7 days"
+      },
+      "summary": {
+        "min": "Min",
+        "average": "Avg",
+        "max": "Max"
+      },
+      "jitter": "Jitter",
+      "packetLoss": "Packet loss",
+      "history": "History",
+      "lastHours": "Last {count} hours",
+      "lastTests": "Last {count} tests",
+      "lastTest": "Last test {time}",
+      "testsInRange": "{count} tests, {failed} failed",
+      "noTestsInRange": "No tests in this range",
+      "server": "Server",
+      "isp": "ISP",
+      "viewResult": "View result",
+      "time": "Time",
       "error": {
         "internalServerError": "Failed to fetch speedtest data"
       }
