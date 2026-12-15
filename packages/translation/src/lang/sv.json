@@ -5567,7 +5567,7 @@
         },
         "descriptionMaxLength": {
           "label": "Maximal längd för beskrivning",
-          "description": "Maximalt antal tecken att hålla från flödesbeskrivningen"
+          "description": ""
         },
         "maximumAmountPosts": {
           "label": "Gräns för antal inlägg"

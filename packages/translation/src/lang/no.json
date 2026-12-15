@@ -5567,7 +5567,7 @@
         },
         "descriptionMaxLength": {
           "label": "Beskrivelse maks lengde",
-          "description": "Maksimalt antall tegn for å beholde fra beskrivelsen"
+          "description": ""
         },
         "maximumAmountPosts": {
           "label": "Antall poster grense"

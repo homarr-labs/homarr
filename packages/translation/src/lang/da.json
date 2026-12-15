@@ -5567,7 +5567,7 @@
         },
         "descriptionMaxLength": {
           "label": "Maks. beskrivelse længde",
-          "description": "Maksimalt antal tegn, der skal holdes fra feed-beskrivelsen"
+          "description": ""
         },
         "maximumAmountPosts": {
           "label": "Grænse for antal indlæg"

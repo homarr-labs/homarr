@@ -5567,7 +5567,7 @@
         },
         "descriptionMaxLength": {
           "label": "説明の最大長さ",
-          "description": "フィードの説明から保持する最大文字数"
+          "description": ""
         },
         "maximumAmountPosts": {
           "label": "投稿数の上限"

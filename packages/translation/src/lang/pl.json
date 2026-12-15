@@ -5567,7 +5567,7 @@
         },
         "descriptionMaxLength": {
           "label": "Maksymalna długość opisu",
-          "description": "Maksymalna liczba znaków zachowanych z opisu kanału"
+          "description": ""
         },
         "maximumAmountPosts": {
           "label": "Limit liczby postów"

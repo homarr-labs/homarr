@@ -5567,7 +5567,7 @@
         },
         "descriptionMaxLength": {
           "label": "Μέγιστο μήκος περιγραφής",
-          "description": "Μέγιστος αριθμός χαρακτήρων που θα κρατηθούν από την περιγραφή της ροής"
+          "description": ""
         },
         "maximumAmountPosts": {
           "label": "Όριο αριθμού αναρτήσεων"

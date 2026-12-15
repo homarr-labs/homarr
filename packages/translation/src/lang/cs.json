@@ -5567,7 +5567,7 @@
         },
         "descriptionMaxLength": {
           "label": "Maximální délka popisu",
-          "description": "Maximální počet znaků uchovaných z popisu kanálu"
+          "description": ""
         },
         "maximumAmountPosts": {
           "label": "Limit počtu příspěvků"
