@@ -6015,6 +6015,40 @@
       "ok": "ОК",
       "fail": "Ошибка",
       "noSectionsEnabled": "Включите хотя бы один раздел в настройках виджета.",
+      "state": {
+        "running": "",
+        "failed": "",
+        "healthy": "Исправен",
+        "unhealthy": "Вредное",
+        "unknown": "Неизвестно"
+      },
+      "status": {
+        "completed": "Завершено",
+        "failed": "Ошибка",
+        "skipped": "",
+        "running": "Запущено"
+      },
+      "range": {
+        "day": "",
+        "week": "7 дня"
+      },
+      "summary": {
+        "min": "Мин.",
+        "average": "",
+        "max": "Максимум"
+      },
+      "jitter": "",
+      "packetLoss": "",
+      "history": "История",
+      "lastHours": "",
+      "lastTests": "",
+      "lastTest": "",
+      "testsInRange": "",
+      "noTestsInRange": "",
+      "server": "Сервер",
+      "isp": "",
+      "viewResult": "",
+      "time": "Время",
       "error": {
         "internalServerError": "Не удалось получить данные теста скорости"
       }

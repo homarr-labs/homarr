@@ -6015,6 +6015,40 @@
       "ok": "OK",
       "fail": "Échec",
       "noSectionsEnabled": "Activez au moins une section dans les options du widget.",
+      "state": {
+        "running": "",
+        "failed": "",
+        "healthy": "Sain",
+        "unhealthy": "Dysfonctionnement",
+        "unknown": "Inconnu"
+      },
+      "status": {
+        "completed": "Complété",
+        "failed": "Échec",
+        "skipped": "",
+        "running": "Exécution"
+      },
+      "range": {
+        "day": "",
+        "week": "7 jours"
+      },
+      "summary": {
+        "min": "Min",
+        "average": "",
+        "max": "Maximum"
+      },
+      "jitter": "",
+      "packetLoss": "",
+      "history": "Historique",
+      "lastHours": "",
+      "lastTests": "",
+      "lastTest": "",
+      "testsInRange": "",
+      "noTestsInRange": "",
+      "server": "",
+      "isp": "",
+      "viewResult": "",
+      "time": "Date et heure",
       "error": {
         "internalServerError": "Impossible de récupérer les données du test de vitesse"
       }

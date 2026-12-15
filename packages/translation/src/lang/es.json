@@ -6015,6 +6015,40 @@
       "ok": "Correcto",
       "fail": "Fallido",
       "noSectionsEnabled": "Habilitar al menos una sección en las opciones del widget.",
+      "state": {
+        "running": "",
+        "failed": "",
+        "healthy": "Buen estado",
+        "unhealthy": "Mal estado",
+        "unknown": "Desconocido"
+      },
+      "status": {
+        "completed": "Completado",
+        "failed": "Fallido",
+        "skipped": "",
+        "running": "En ejecución"
+      },
+      "range": {
+        "day": "",
+        "week": "7 días"
+      },
+      "summary": {
+        "min": "Mínimo",
+        "average": "",
+        "max": "Máximo"
+      },
+      "jitter": "",
+      "packetLoss": "",
+      "history": "Historial",
+      "lastHours": "",
+      "lastTests": "",
+      "lastTest": "",
+      "testsInRange": "",
+      "noTestsInRange": "",
+      "server": "",
+      "isp": "",
+      "viewResult": "",
+      "time": "Hora",
       "error": {
         "internalServerError": "Error al obtener los datos del test de velocidad"
       }

@@ -6015,6 +6015,40 @@
       "ok": "ΟΚ",
       "fail": "Αποτυχία",
       "noSectionsEnabled": "Ενεργοποιήστε τουλάχιστον μία ενότητα στις επιλογές του widget.",
+      "state": {
+        "running": "",
+        "failed": "",
+        "healthy": "Υγείες",
+        "unhealthy": "Μη υγιές",
+        "unknown": "Άγνωστο"
+      },
+      "status": {
+        "completed": "Ολοκληρώθηκε",
+        "failed": "Απέτυχε",
+        "skipped": "",
+        "running": "Εκτελείται"
+      },
+      "range": {
+        "day": "",
+        "week": ""
+      },
+      "summary": {
+        "min": "Ελάχιστο",
+        "average": "",
+        "max": "Μέγιστο"
+      },
+      "jitter": "",
+      "packetLoss": "",
+      "history": "",
+      "lastHours": "",
+      "lastTests": "",
+      "lastTest": "",
+      "testsInRange": "",
+      "noTestsInRange": "",
+      "server": "",
+      "isp": "",
+      "viewResult": "",
+      "time": "Ώρα",
       "error": {
         "internalServerError": "Αποτυχία λήψης δεδομένων speedtest"
       }

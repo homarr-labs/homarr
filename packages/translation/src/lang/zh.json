@@ -6015,6 +6015,40 @@
       "ok": "正常",
       "fail": "失敗",
       "noSectionsEnabled": "請在小工具選項中至少啟用一個區段。",
+      "state": {
+        "running": "",
+        "failed": "",
+        "healthy": "正常",
+        "unhealthy": "狀況不良",
+        "unknown": "未知"
+      },
+      "status": {
+        "completed": "已完成",
+        "failed": "失敗",
+        "skipped": "",
+        "running": "運行中"
+      },
+      "range": {
+        "day": "",
+        "week": ""
+      },
+      "summary": {
+        "min": "最小",
+        "average": "",
+        "max": "最大"
+      },
+      "jitter": "",
+      "packetLoss": "",
+      "history": "",
+      "lastHours": "",
+      "lastTests": "",
+      "lastTest": "",
+      "testsInRange": "",
+      "noTestsInRange": "",
+      "server": "",
+      "isp": "",
+      "viewResult": "",
+      "time": "",
       "error": {
         "internalServerError": "取得測速資料失敗"
       }

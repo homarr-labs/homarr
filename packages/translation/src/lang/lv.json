@@ -6015,6 +6015,40 @@
       "ok": "Labi",
       "fail": "Neizdevās",
       "noSectionsEnabled": "Logrīka opcijās iespējojiet vismaz vienu sadaļu.",
+      "state": {
+        "running": "",
+        "failed": "",
+        "healthy": "",
+        "unhealthy": "",
+        "unknown": "Nezināms"
+      },
+      "status": {
+        "completed": "Pabeigts",
+        "failed": "",
+        "skipped": "",
+        "running": "Darbojas"
+      },
+      "range": {
+        "day": "",
+        "week": ""
+      },
+      "summary": {
+        "min": "",
+        "average": "",
+        "max": ""
+      },
+      "jitter": "",
+      "packetLoss": "",
+      "history": "",
+      "lastHours": "",
+      "lastTests": "",
+      "lastTest": "",
+      "testsInRange": "",
+      "noTestsInRange": "",
+      "server": "",
+      "isp": "",
+      "viewResult": "",
+      "time": "",
       "error": {
         "internalServerError": "Neizdevās iegūt Speedtest datus"
       }

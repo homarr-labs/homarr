@@ -6015,6 +6015,40 @@
       "ok": "Ok",
       "fail": "Eșec",
       "noSectionsEnabled": "Activează cel puțin o secțiune în opțiunile widget-ului.",
+      "state": {
+        "running": "",
+        "failed": "",
+        "healthy": "sănătos",
+        "unhealthy": "nesănătoase",
+        "unknown": "Necunoscut"
+      },
+      "status": {
+        "completed": "Completat",
+        "failed": "Eșuat",
+        "skipped": "",
+        "running": "Rulează"
+      },
+      "range": {
+        "day": "",
+        "week": "7 zile"
+      },
+      "summary": {
+        "min": "Minim",
+        "average": "",
+        "max": "Maxim"
+      },
+      "jitter": "",
+      "packetLoss": "",
+      "history": "",
+      "lastHours": "",
+      "lastTests": "",
+      "lastTest": "",
+      "testsInRange": "",
+      "noTestsInRange": "",
+      "server": "",
+      "isp": "",
+      "viewResult": "",
+      "time": "Timp",
       "error": {
         "internalServerError": "Obținerea datelor testului de viteză a eșuat"
       }

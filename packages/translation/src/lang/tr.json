@@ -6015,6 +6015,40 @@
       "ok": "Tamam",
       "fail": "Başarısız",
       "noSectionsEnabled": "Widget seçeneklerinde en az bir bölümü etkinleştirin.",
+      "state": {
+        "running": "",
+        "failed": "",
+        "healthy": "Sağlıklı",
+        "unhealthy": "Sağlıksız",
+        "unknown": "Bilinmeyen"
+      },
+      "status": {
+        "completed": "Tamamlandı",
+        "failed": "Başarısız",
+        "skipped": "",
+        "running": "Çalışıyor"
+      },
+      "range": {
+        "day": "",
+        "week": "7 gün"
+      },
+      "summary": {
+        "min": "En Düşük",
+        "average": "",
+        "max": "Maksimum"
+      },
+      "jitter": "",
+      "packetLoss": "",
+      "history": "Geçmiş",
+      "lastHours": "",
+      "lastTests": "",
+      "lastTest": "",
+      "testsInRange": "",
+      "noTestsInRange": "",
+      "server": "",
+      "isp": "",
+      "viewResult": "",
+      "time": "",
       "error": {
         "internalServerError": "Hız testi verileri alınamadı"
       }

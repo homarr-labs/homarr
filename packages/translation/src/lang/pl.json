@@ -6015,6 +6015,40 @@
       "ok": "Ok",
       "fail": "Błąd",
       "noSectionsEnabled": "Włącz co najmniej jedną sekcję w opcjach widgetu.",
+      "state": {
+        "running": "",
+        "failed": "",
+        "healthy": "Działa prawidłowo",
+        "unhealthy": "Nieprawidłowy stan",
+        "unknown": "Nieznany"
+      },
+      "status": {
+        "completed": "Ukończony",
+        "failed": "Niepowodzenie",
+        "skipped": "",
+        "running": "Uruchomione"
+      },
+      "range": {
+        "day": "",
+        "week": "7 dni"
+      },
+      "summary": {
+        "min": "Min",
+        "average": "",
+        "max": "Maks"
+      },
+      "jitter": "",
+      "packetLoss": "",
+      "history": "Historia",
+      "lastHours": "",
+      "lastTests": "",
+      "lastTest": "",
+      "testsInRange": "",
+      "noTestsInRange": "",
+      "server": "Serwer",
+      "isp": "",
+      "viewResult": "",
+      "time": "Czas",
       "error": {
         "internalServerError": "Nie udało się pobrać danych testu prędkości"
       }

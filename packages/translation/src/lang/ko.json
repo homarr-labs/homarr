@@ -6015,6 +6015,40 @@
       "ok": "정상",
       "fail": "실패",
       "noSectionsEnabled": "위젯 옵션에서 하나 이상의 섹션을 활성화하세요.",
+      "state": {
+        "running": "",
+        "failed": "",
+        "healthy": "",
+        "unhealthy": "비정상",
+        "unknown": "알 수 없음"
+      },
+      "status": {
+        "completed": "완료",
+        "failed": "실패",
+        "skipped": "",
+        "running": "실행 중"
+      },
+      "range": {
+        "day": "",
+        "week": ""
+      },
+      "summary": {
+        "min": "최소",
+        "average": "",
+        "max": "최대"
+      },
+      "jitter": "",
+      "packetLoss": "",
+      "history": "",
+      "lastHours": "",
+      "lastTests": "",
+      "lastTest": "",
+      "testsInRange": "",
+      "noTestsInRange": "",
+      "server": "",
+      "isp": "",
+      "viewResult": "",
+      "time": "",
       "error": {
         "internalServerError": "속도 테스트 데이터를 가져오지 못했습니다"
       }

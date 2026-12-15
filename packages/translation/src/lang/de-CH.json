@@ -6015,6 +6015,40 @@
       "ok": "OK",
       "fail": "Fehlgeschlagen",
       "noSectionsEnabled": "Aktivieren Sie mindestens einen Abschnitt in den Widget-Optionen.",
+      "state": {
+        "running": "",
+        "failed": "",
+        "healthy": "Gesund",
+        "unhealthy": "Fehlerhaft",
+        "unknown": "Unbekannt"
+      },
+      "status": {
+        "completed": "Abgeschlossen",
+        "failed": "Fehlgeschlagen",
+        "skipped": "",
+        "running": "Wird ausgeführt"
+      },
+      "range": {
+        "day": "",
+        "week": ""
+      },
+      "summary": {
+        "min": "",
+        "average": "",
+        "max": ""
+      },
+      "jitter": "",
+      "packetLoss": "",
+      "history": "",
+      "lastHours": "",
+      "lastTests": "",
+      "lastTest": "",
+      "testsInRange": "",
+      "noTestsInRange": "",
+      "server": "",
+      "isp": "",
+      "viewResult": "",
+      "time": "",
       "error": {
         "internalServerError": "Fehler beim Abrufen der Speedtest-Daten"
       }

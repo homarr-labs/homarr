@@ -6015,6 +6015,40 @@
       "ok": "",
       "fail": "",
       "noSectionsEnabled": "",
+      "state": {
+        "running": "",
+        "failed": "",
+        "healthy": "Zdravý",
+        "unhealthy": "Nezdravý",
+        "unknown": "Neznámy"
+      },
+      "status": {
+        "completed": "Dokončené",
+        "failed": "Neúspešné",
+        "skipped": "",
+        "running": "Spustené"
+      },
+      "range": {
+        "day": "",
+        "week": "7 dní"
+      },
+      "summary": {
+        "min": "Min",
+        "average": "",
+        "max": "Maximálna"
+      },
+      "jitter": "",
+      "packetLoss": "",
+      "history": "",
+      "lastHours": "",
+      "lastTests": "",
+      "lastTest": "",
+      "testsInRange": "",
+      "noTestsInRange": "",
+      "server": "",
+      "isp": "",
+      "viewResult": "",
+      "time": "",
       "error": {
         "internalServerError": ""
       }
