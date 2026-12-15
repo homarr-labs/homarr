@@ -167,9 +167,8 @@
     visibility 0s;
 }
 
-.independentOpacity {
+.independentOpacity [data-section-kind="container"] {
   --border-color: initial;
-  --container-border-color: initial;
 }
 
 .containerBody[data-collapsed="true"] {
