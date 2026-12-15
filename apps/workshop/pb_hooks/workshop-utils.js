@@ -69,13 +69,21 @@ const getSubmissionIntegrationKinds = (record) => {
   return [...new Set(kinds)].slice(0, 8);
 };
 
+const decodeIconQueryKey = (key) => {
+  try {
+    return decodeURIComponent(key.replace(/\+/g, " "));
+  } catch {
+    return key;
+  }
+};
+
 const hasIconQueryCredentials = (value) => {
   const query = /^[^?#]*\?([^#]*)/.exec(value)?.[1];
   if (!query) return false;
   return query.split("&").some((entry) => {
     const separator = entry.indexOf("=");
     if (separator < 1 || separator === entry.length - 1) return false;
-    const key = decodeURIComponent(entry.slice(0, separator))
+    const key = decodeIconQueryKey(entry.slice(0, separator))
       .replace(/([a-z0-9])([A-Z])/g, "$1 $2")
       .replace(/[^A-Za-z0-9]+/g, " ")
       .trim();
