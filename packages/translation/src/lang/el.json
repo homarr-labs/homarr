@@ -3251,12 +3251,26 @@
         },
         "isBedrockServer": {
           "label": "Διακομιστής Bedrock"
+        },
+        "provider": {
+          "label": "",
+          "description": ""
+        },
+        "showDetails": {
+          "label": ""
+        },
+        "showHistory": {
+          "label": "",
+          "description": ""
         }
       },
       "status": {
         "online": "Σε σύνδεση",
-        "offline": "Εκτός"
-      }
+        "offline": "Εκτός",
+        "stale": ""
+      },
+      "latencyHint": "",
+      "history": ""
     },
     "timetable": {
       "name": "Πίνακας δρομολογίων",

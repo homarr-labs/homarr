@@ -3251,12 +3251,26 @@
         },
         "isBedrockServer": {
           "label": "Bedrock sunucusu"
+        },
+        "provider": {
+          "label": "",
+          "description": ""
+        },
+        "showDetails": {
+          "label": ""
+        },
+        "showHistory": {
+          "label": "",
+          "description": ""
         }
       },
       "status": {
         "online": "Çevrimiçi",
-        "offline": "Çevrimdışı"
-      }
+        "offline": "Çevrimdışı",
+        "stale": ""
+      },
+      "latencyHint": "",
+      "history": ""
     },
     "timetable": {
       "name": "Zaman Çizelgesi",

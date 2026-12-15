@@ -3251,12 +3251,26 @@
         },
         "isBedrockServer": {
           "label": "Strežnik Bedrock"
+        },
+        "provider": {
+          "label": "",
+          "description": ""
+        },
+        "showDetails": {
+          "label": ""
+        },
+        "showHistory": {
+          "label": "",
+          "description": ""
         }
       },
       "status": {
         "online": "Povezan",
-        "offline": "Brez zveze"
-      }
+        "offline": "Brez zveze",
+        "stale": ""
+      },
+      "latencyHint": "",
+      "history": ""
     },
     "timetable": {
       "name": "Vozni red",

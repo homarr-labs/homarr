@@ -3251,12 +3251,26 @@
         },
         "isBedrockServer": {
           "label": "Bedrock szerver"
+        },
+        "provider": {
+          "label": "",
+          "description": ""
+        },
+        "showDetails": {
+          "label": ""
+        },
+        "showHistory": {
+          "label": "",
+          "description": ""
         }
       },
       "status": {
         "online": "Elérhető",
-        "offline": "Nem elérhető"
-      }
+        "offline": "Nem elérhető",
+        "stale": ""
+      },
+      "latencyHint": "",
+      "history": ""
     },
     "timetable": {
       "name": "Órarend",

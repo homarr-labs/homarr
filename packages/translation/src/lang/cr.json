@@ -3251,12 +3251,26 @@
         },
         "isBedrockServer": {
           "label": "crwdns2490:0crwdne2490:0"
+        },
+        "provider": {
+          "label": "crwdns13745:0crwdne13745:0",
+          "description": "crwdns13747:0crwdne13747:0"
+        },
+        "showDetails": {
+          "label": "crwdns13749:0crwdne13749:0"
+        },
+        "showHistory": {
+          "label": "crwdns13751:0crwdne13751:0",
+          "description": "crwdns13753:0crwdne13753:0"
         }
       },
       "status": {
         "online": "crwdns2492:0crwdne2492:0",
-        "offline": "crwdns2494:0crwdne2494:0"
-      }
+        "offline": "crwdns2494:0crwdne2494:0",
+        "stale": "crwdns13755:0crwdne13755:0"
+      },
+      "latencyHint": "crwdns13757:0crwdne13757:0",
+      "history": "crwdns13759:0crwdne13759:0"
     },
     "timetable": {
       "name": "crwdns4000:0crwdne4000:0",

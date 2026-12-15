@@ -3251,12 +3251,26 @@
         },
         "isBedrockServer": {
           "label": "Bedrock 服务器"
+        },
+        "provider": {
+          "label": "",
+          "description": ""
+        },
+        "showDetails": {
+          "label": ""
+        },
+        "showHistory": {
+          "label": "",
+          "description": ""
         }
       },
       "status": {
         "online": "在线",
-        "offline": "离线"
-      }
+        "offline": "离线",
+        "stale": ""
+      },
+      "latencyHint": "",
+      "history": ""
     },
     "timetable": {
       "name": "时刻表",
