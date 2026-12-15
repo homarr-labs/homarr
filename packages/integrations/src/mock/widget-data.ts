@@ -46,7 +46,6 @@ const emptySpeedtestDetails: SpeedtestTrackerResult["details"] = {
   serverName: undefined,
   serverLocation: undefined,
   resultUrl: undefined,
-  message: undefined,
 };
 
 const demoSpeedtests: SpeedtestTrackerResult[] = Array.from({ length: 48 }, (_, index) => {
@@ -62,7 +61,7 @@ const demoSpeedtests: SpeedtestTrackerResult[] = Array.from({ length: 48 }, (_, 
       status: "failed",
       scheduled: true,
       created_at: createdAt,
-      details: { ...emptySpeedtestDetails, message: "Unable to connect to the speedtest server." },
+      details: emptySpeedtestDetails,
     };
   }
 

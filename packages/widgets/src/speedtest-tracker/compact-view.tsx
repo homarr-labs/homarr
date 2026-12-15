@@ -1,7 +1,7 @@
 "use client";
 
 import type { ReactNode } from "react";
-import { Badge, Box, Group, SimpleGrid, Stack, Text, Tooltip } from "@mantine/core";
+import { Badge, Box, Group, SimpleGrid, Stack, Text } from "@mantine/core";
 
 import type { ScopedTranslationFunction } from "@homarr/translation";
 import { useI18n } from "@homarr/translation/client";
@@ -238,7 +238,7 @@ function ValueCards({ values, width }: { values: SpeedtestValue[]; width: number
 export function StateBadge({ state, t, size = "xs" }: { state: SpeedtestState; t: Translate; size?: "xs" | "sm" }) {
   const value = getStateValue(state, t, "");
   const Icon = value.icon;
-  const badge = (
+  return (
     <Badge
       size={size}
       variant="light"
@@ -248,12 +248,5 @@ export function StateBadge({ state, t, size = "xs" }: { state: SpeedtestState; t
     >
       {value.value}
     </Badge>
-  );
-  return value.description ? (
-    <Tooltip label={value.description} withArrow multiline maw={280}>
-      {badge}
-    </Tooltip>
-  ) : (
-    badge
   );
 }

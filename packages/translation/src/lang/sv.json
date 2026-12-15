@@ -5567,7 +5567,7 @@
         },
         "descriptionMaxLength": {
           "label": "Maximal längd för beskrivning",
-          "description": "Maximalt antal tecken att hålla från flödesbeskrivningen"
+          "description": ""
         },
         "maximumAmountPosts": {
           "label": "Gräns för antal inlägg"
@@ -8650,6 +8650,16 @@
       "totalMemory": "Totalt minne: {memory}"
     },
     "field": {
+      "health": {
+        "label": "Hälsokontroll",
+        "option": {
+          "none": "",
+          "starting": "Startar",
+          "healthy": "Hälsosam",
+          "unhealthy": "Ej hälsosam",
+          "unknown": ""
+        }
+      },
       "state": {
         "option": {
           "created": "Adderad",

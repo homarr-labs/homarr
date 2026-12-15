@@ -12,7 +12,6 @@ const details: SpeedtestTrackerResult["details"] = {
   serverName: undefined,
   serverLocation: undefined,
   resultUrl: undefined,
-  message: undefined,
 };
 
 const stats = (average: number, totalResults: number): SpeedtestTrackerStats => ({

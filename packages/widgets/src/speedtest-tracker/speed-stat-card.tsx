@@ -40,9 +40,10 @@ export function SpeedStatCard({
   const surfaceBorder = "rgb(from var(--mantine-color-default-border) r g b / calc(var(--opacity, 1) * 0.45))";
 
   return (
-    <Tooltip label={`${label}: ${value}`} withArrow>
+    <Tooltip label={`${label}: ${value}`} withArrow events={{ hover: true, focus: true, touch: true }}>
       <Card
         ref={ref}
+        tabIndex={0}
         p={compact ? "xs" : "sm"}
         radius={board.itemRadius ?? undefined}
         withBorder={!legacySurface}

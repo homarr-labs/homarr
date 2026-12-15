@@ -5567,7 +5567,7 @@
         },
         "descriptionMaxLength": {
           "label": "説明の最大長さ",
-          "description": "フィードの説明から保持する最大文字数"
+          "description": ""
         },
         "maximumAmountPosts": {
           "label": "投稿数の上限"
@@ -8650,6 +8650,16 @@
       "totalMemory": ""
     },
     "field": {
+      "health": {
+        "label": "ヘルスチェック",
+        "option": {
+          "none": "",
+          "starting": "開始",
+          "healthy": "正常",
+          "unhealthy": "異常",
+          "unknown": ""
+        }
+      },
       "state": {
         "option": {
           "created": "作成",

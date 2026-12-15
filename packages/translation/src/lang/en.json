@@ -3494,7 +3494,7 @@
         },
         "title": {
           "label": "Title",
-          "description": "Leave empty to use the room name"
+          "description": "Leave empty to hide the widget heading"
         },
         "blocks": {
           "label": "Blocks",
@@ -5568,7 +5568,7 @@
         },
         "descriptionMaxLength": {
           "label": "Description max length",
-          "description": "Maximum number of characters to keep from the feed description"
+          "description": "Maximum number of characters to keep from each post’s description"
         },
         "maximumAmountPosts": {
           "label": "Amount posts limit"
@@ -6006,7 +6006,8 @@
         "running": "Test running",
         "failed": "Last test failed",
         "healthy": "Healthy",
-        "unhealthy": "Unhealthy"
+        "unhealthy": "Unhealthy",
+        "unknown": "Unknown"
       },
       "status": {
         "completed": "Completed",
@@ -8684,6 +8685,16 @@
       "totalMemory": "Total Mem: {memory}"
     },
     "field": {
+      "health": {
+        "label": "Health check",
+        "option": {
+          "none": "No health check",
+          "starting": "Starting",
+          "healthy": "Healthy",
+          "unhealthy": "Unhealthy",
+          "unknown": "Unavailable"
+        }
+      },
       "state": {
         "option": {
           "created": "Created",

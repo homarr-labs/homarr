@@ -7,6 +7,7 @@ import {
   IconArrowUp,
   IconCircleCheck,
   IconCircleX,
+  IconHelpCircle,
   IconLoader2,
   IconWaveSine,
 } from "@tabler/icons-react";
@@ -21,7 +22,7 @@ import { formatLocalizedDate } from "../common/locale";
 import type { SpeedtestState } from "./helpers";
 import { formatMilliseconds, formatSpeed, formatStatsSpeed } from "./helpers";
 
-type ValueColor = "blue" | "teal" | "orange" | "green" | "red" | "yellow";
+type ValueColor = "blue" | "teal" | "orange" | "green" | "red" | "yellow" | "gray";
 
 export interface SpeedtestValue {
   key: string;
@@ -29,8 +30,6 @@ export interface SpeedtestValue {
   color: ValueColor;
   label: string;
   value: string;
-  /** More about the value, shown when hovering it. */
-  description?: string;
 }
 
 type Translate = ScopedTranslationFunction<"widget.speedtestTracker">;
@@ -40,6 +39,7 @@ const stateDisplay = {
   failed: { icon: IconAlertTriangle, color: "red" },
   healthy: { icon: IconCircleCheck, color: "green" },
   unhealthy: { icon: IconCircleX, color: "yellow" },
+  unknown: { icon: IconHelpCircle, color: "gray" },
 } satisfies Record<SpeedtestState["kind"], { icon: TablerIcon; color: ValueColor }>;
 
 export const getStateValue = (state: SpeedtestState, t: Translate, statusLabel: string): SpeedtestValue => ({
@@ -47,7 +47,6 @@ export const getStateValue = (state: SpeedtestState, t: Translate, statusLabel: 
   ...stateDisplay[state.kind],
   label: statusLabel,
   value: t(`state.${state.kind}`),
-  description: state.kind === "failed" ? state.message : undefined,
 });
 
 export const getLatestValues = (
@@ -108,8 +107,7 @@ const ValueIcon = ({ value, size }: { value: SpeedtestValue; size: number }) => 
   );
 };
 
-const withDescription = (value: SpeedtestValue) =>
-  value.description ? `${value.label}: ${value.value} (${value.description})` : `${value.label}: ${value.value}`;
+const valueTooltipEvents = { hover: true, focus: true, touch: true };
 
 interface ValueListProps {
   values: SpeedtestValue[];
@@ -124,8 +122,8 @@ export function ValueList({ values, showLabels, columns = 1, dense = false }: Va
   return (
     <SimpleGrid cols={columns} spacing="sm" verticalSpacing={4} style={{ minWidth: 0 }}>
       {values.map((value) => (
-        <Tooltip key={value.key} label={withDescription(value)} withArrow>
-          <Group gap={dense ? 4 : 6} wrap="nowrap" style={{ minWidth: 0 }}>
+        <Tooltip key={value.key} label={`${value.label}: ${value.value}`} withArrow events={valueTooltipEvents}>
+          <Group tabIndex={0} gap={dense ? 4 : 6} wrap="nowrap" style={{ minWidth: 0 }}>
             <ValueIcon value={value} size={dense ? 12 : 14} />
             {showLabels && (
               <Text size="xs" c="dimmed" truncate style={{ flex: 1, minWidth: 0 }}>
@@ -163,8 +161,8 @@ export function ValueCell({
   // Without a label the icon stays beside the value, as it is then the only hint what the value is
   const iconByLabel = iconBesideLabel && showLabel;
   return (
-    <Tooltip label={withDescription(value)} withArrow>
-      <Stack gap={2} align="center" justify="center" style={{ minWidth: 0 }}>
+    <Tooltip label={`${value.label}: ${value.value}`} withArrow events={valueTooltipEvents}>
+      <Stack tabIndex={0} gap={2} align="center" justify="center" style={{ minWidth: 0 }}>
         <Group gap={4} wrap="nowrap" justify="center" style={{ minWidth: 0, maxWidth: "100%" }}>
           {!iconByLabel && <ValueIcon value={value} size={16} />}
           {!showLabel && <VisuallyHidden>{value.label}</VisuallyHidden>}

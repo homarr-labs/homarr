@@ -5567,7 +5567,7 @@
         },
         "descriptionMaxLength": {
           "label": "Max. lengte beschrijving",
-          "description": "Maximaal aantal tekens dat moet worden gebruikt voor de feedbeschrijving"
+          "description": ""
         },
         "maximumAmountPosts": {
           "label": "Aantal berichtenlimiet"
@@ -8650,6 +8650,16 @@
       "totalMemory": ""
     },
     "field": {
+      "health": {
+        "label": "Gezondheidscontrole",
+        "option": {
+          "none": "",
+          "starting": "Starten",
+          "healthy": "Gezond",
+          "unhealthy": "Niet-gezond",
+          "unknown": ""
+        }
+      },
       "state": {
         "option": {
           "created": "Aangemaakt",

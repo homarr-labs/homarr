@@ -331,12 +331,20 @@ existingStatsProviders.gluetun = adapter(
 );
 existingStatsProviders.unifiController = adapter(
   "unifiController",
-  [metric("wifi", "Wi-Fi clients"), metric("lan", "Wired clients"), metric("latency", "WAN latency", "milliseconds")],
+  [
+    metric("wifi", "Wi-Fi clients"),
+    metric("lan", "Wired clients"),
+    metric("latency", "WAN latency", "milliseconds"),
+    metric("wanDownload", "WAN download", "bytesPerSecond"),
+    metric("wanUpload", "WAN upload", "bytesPerSecond"),
+  ],
   (client) => client.getNetworkSummaryAsync(),
   (data) => ({
     wifi: data.wifi.users + data.wifi.guests,
     lan: data.lan.users + data.lan.guests,
     latency: data.www.latency,
+    wanDownload: data.wanThroughput?.downloadBytesPerSecond ?? null,
+    wanUpload: data.wanThroughput?.uploadBytesPerSecond ?? null,
   }),
 );
 existingStatsProviders.peaNut = adapter(

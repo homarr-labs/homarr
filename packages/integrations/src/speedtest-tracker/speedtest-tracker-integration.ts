@@ -8,6 +8,7 @@ import { TestConnectionError } from "../base/test-connection/test-connection-err
 import type { TestingResult } from "../base/test-connection/test-connection-service";
 import {
   isCompletedSpeedtestResult,
+  speedtestTrackerLatestResultEnvelopeSchema,
   speedtestTrackerResultsCollectionSchema,
   speedtestTrackerStatsEnvelopeSchema,
 } from "./speedtest-tracker-types";
@@ -19,7 +20,6 @@ import type {
 
 // A week of tests every 30 minutes (336), the widget's longest range. Speedtest Tracker allows up to 500 per page.
 const RECENT_RESULTS_LIMIT = 400;
-const LATEST_RESULT_SEARCH_LIMIT = 10;
 
 // Speedtest Tracker reads page[size] since November 2025; earlier versions also need per_page as the upper limit
 const createPageQuery = (size: number) => ({ "page[size]": String(size), per_page: String(size) });
@@ -42,16 +42,26 @@ export class SpeedtestTrackerIntegration extends Integration {
     return { success: true };
   }
 
-  /** The newest completed test, or null when none of the newest tests completed. */
   public async getLatestResultAsync(): Promise<SpeedtestTrackerResult | null> {
-    const results = await this.getRecentResultsAsync(LATEST_RESULT_SEARCH_LIMIT);
-    return results.find(isCompletedSpeedtestResult) ?? null;
+    const response = await this.getAsync("/api/v1/results/latest");
+
+    if (response.status === 404) {
+      await response.body?.cancel().catch(() => undefined);
+      return null;
+    }
+
+    if (!response.ok) {
+      throw new ResponseError(response);
+    }
+
+    return speedtestTrackerLatestResultEnvelopeSchema.parse(await response.json()).data;
   }
 
   public async getStatsAsync(): Promise<SpeedtestTrackerStats | null> {
     const response = await this.getAsync("/api/v1/stats");
 
     if (!response.ok) {
+      await response.body?.cancel().catch(() => undefined);
       throw new ResponseError(response);
     }
 
@@ -66,10 +76,12 @@ export class SpeedtestTrackerIntegration extends Integration {
     // API_MAX_RESULTS (500 by default) can lower the largest page Speedtest Tracker accepts, and a larger page
     // size fails with 422. Without a page size it returns its default page, which it keeps within that limit.
     if (response.status === 422) {
+      await response.body?.cancel().catch(() => undefined);
       response = await this.getAsync("/api/v1/results", { sort: "-created_at" });
     }
 
     if (!response.ok) {
+      await response.body?.cancel().catch(() => undefined);
       throw new ResponseError(response);
     }
 
@@ -77,15 +89,31 @@ export class SpeedtestTrackerIntegration extends Integration {
   }
 
   public async getDashboardDataAsync(): Promise<SpeedtestTrackerDashboardData> {
+    let stats: SpeedtestTrackerStats | null = null;
+    let recentResults: SpeedtestTrackerResult[] = [];
+    let failure: { error: unknown } | undefined;
+
     // Sequential on purpose. Every API request updates one shared rate-limit row, and on SQLite with
     // the default database cache, concurrent requests can fail at once with "database is locked" (HTTP 500).
-    const stats = await this.getStatsAsync();
-    const recentResults = await this.getRecentResultsAsync(RECENT_RESULTS_LIMIT);
+    try {
+      stats = await this.getStatsAsync();
+    } catch (error) {
+      failure = { error };
+    }
+
+    try {
+      recentResults = await this.getRecentResultsAsync(RECENT_RESULTS_LIMIT);
+    } catch (error) {
+      failure ??= { error };
+    }
+
+    if (failure && stats === null && recentResults.length === 0) throw failure.error;
 
     return {
       latestResult: recentResults.find(isCompletedSpeedtestResult) ?? null,
       stats,
       recentResults,
+      ...(failure && { isPartial: true }),
     };
   }
 

@@ -290,17 +290,18 @@ function ResultStatus({ result, t }: { result: SpeedtestSourceResult; t: Transla
     );
   }
 
-  const badge = (
-    <Badge size="xs" variant="light" color="red">
-      {t("status.failed")}
+  if (result.status === "failed") {
+    return (
+      <Badge size="xs" variant="light" color="red">
+        {t("status.failed")}
+      </Badge>
+    );
+  }
+
+  return (
+    <Badge size="xs" variant="light" color="gray">
+      {t("state.unknown")}
     </Badge>
-  );
-  return result.details.message ? (
-    <Text component="span" title={result.details.message}>
-      {badge}
-    </Text>
-  ) : (
-    badge
   );
 }
 

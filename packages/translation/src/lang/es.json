@@ -5567,7 +5567,7 @@
         },
         "descriptionMaxLength": {
           "label": "Longitud máxima de descripción",
-          "description": "Número máximo de caracteres a guardar en la descripción del feed"
+          "description": ""
         },
         "maximumAmountPosts": {
           "label": "Cantidad límite de publicaciones"
@@ -8650,6 +8650,16 @@
       "totalMemory": ""
     },
     "field": {
+      "health": {
+        "label": "Comprobación de salud",
+        "option": {
+          "none": "",
+          "starting": "Iniciando",
+          "healthy": "Buen estado",
+          "unhealthy": "Mal estado",
+          "unknown": ""
+        }
+      },
       "state": {
         "option": {
           "created": "Creado",

@@ -28,10 +28,10 @@ export interface CombinedSpeedtestData {
   results: SpeedtestSourceResult[];
 }
 
-export type SpeedtestState =
-  | { kind: "running"; at: Date }
-  | { kind: "failed"; at: Date; message: string | undefined }
-  | { kind: "healthy" | "unhealthy"; at: Date };
+export interface SpeedtestState {
+  kind: "running" | "failed" | "healthy" | "unhealthy" | "unknown";
+  at: Date;
+}
 
 export const getAvailableSpeedtestDashboards = (
   results: readonly {
@@ -120,7 +120,10 @@ export const getSpeedtestState = (results: readonly SpeedtestTrackerResult[], no
       return { kind: "running", at: result.created_at };
     }
     if (result.status === "failed") {
-      return { kind: "failed", at: result.created_at, message: result.details.message };
+      return { kind: "failed", at: result.created_at };
+    }
+    if (!isCompletedSpeedtestResult(result)) {
+      return { kind: "unknown", at: result.created_at };
     }
     if (result.healthy === null) return null;
     return { kind: result.healthy ? "healthy" : "unhealthy", at: result.created_at };

@@ -14,6 +14,7 @@ const numberLikeSchema = z.union([
     .transform(Number),
 ]);
 
+const optionalBandwidthSchema = numberLikeSchema.pipe(z.number().nonnegative()).nullish().catch(undefined);
 const optionalNumberSchema = z.number().optional().catch(undefined);
 const optionalTextSchema = z.string().trim().min(1).optional().catch(undefined);
 
@@ -26,7 +27,6 @@ const resultDataSchema = z
     timestamp: z.iso.datetime({ offset: true }).optional().catch(undefined),
     isp: optionalTextSchema,
     packetLoss: optionalNumberSchema,
-    message: optionalTextSchema,
     ping: z.object({ jitter: optionalNumberSchema }).optional().catch(undefined),
     server: z
       .object({ name: optionalTextSchema, location: optionalTextSchema, country: optionalTextSchema })
@@ -48,6 +48,8 @@ const resultDataSchema = z
 const rawResultSchema = z.object({
   id: z.number().int(),
   ping: numberLikeSchema.nullable(),
+  download: optionalBandwidthSchema,
+  upload: optionalBandwidthSchema,
   download_bits: z.number().int().nullish(),
   upload_bits: z.number().int().nullish(),
   healthy: z.boolean().nullable(),
@@ -79,7 +81,10 @@ const parseCreatedAt = (result: RawSpeedtestTrackerResult, upstreamUtcOffsetMs: 
 };
 
 const toSpeedtestTrackerResult = (result: RawSpeedtestTrackerResult, upstreamUtcOffsetMs: number | null) => {
-  const { data, ...fields } = result;
+  const { data, download, upload, ...fields } = result;
+  if (download != null) fields.download_bits ??= Math.round(download * 8);
+  if (upload != null) fields.upload_bits ??= Math.round(upload * 8);
+
   return {
     ...fields,
     created_at: parseCreatedAt(result, upstreamUtcOffsetMs),
@@ -90,7 +95,6 @@ const toSpeedtestTrackerResult = (result: RawSpeedtestTrackerResult, upstreamUtc
       serverName: data?.server?.name,
       serverLocation: [data?.server?.location, data?.server?.country].filter(Boolean).join(", ") || undefined,
       resultUrl: data?.result?.url,
-      message: data?.message,
     },
   };
 };
@@ -100,6 +104,8 @@ export const speedtestTrackerResultSchema = rawResultSchema.transform((result) =
 );
 
 export type SpeedtestTrackerResult = z.infer<typeof speedtestTrackerResultSchema>;
+
+export const speedtestTrackerLatestResultEnvelopeSchema = createEnvelopeSchema(speedtestTrackerResultSchema);
 
 /** Tests without a status come from versions that only stored completed tests. */
 export const isCompletedSpeedtestResult = (result: Pick<SpeedtestTrackerResult, "status" | "download_bits">) =>
@@ -143,4 +149,5 @@ export interface SpeedtestTrackerDashboardData {
   stats: SpeedtestTrackerStats | null;
   /** The newest tests of any status, newest first. */
   recentResults: SpeedtestTrackerResult[];
+  isPartial?: boolean;
 }

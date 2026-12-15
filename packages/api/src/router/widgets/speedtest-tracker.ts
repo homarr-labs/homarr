@@ -2,12 +2,12 @@ import { speedtestTrackerCacheTtlMs, speedtestTrackerRequestHandler } from "@hom
 import { mockWidgetData } from "@homarr/integrations";
 
 import { createManyWidgetIntegrationMiddleware } from "../../middlewares/integration";
-import { settleIntegrationQueries, toPublicIntegrationError } from "../../settle-integrations";
+import {
+  PUBLIC_INTEGRATION_ERROR,
+  settleIntegrationQueries,
+  toPublicIntegrationError,
+} from "../../settle-integrations";
 import { createTRPCRouter, publicProcedure } from "../../trpc";
-
-// Fresh data is never older than the cache lifetime, so older data is the fallback kept while requests fail.
-// The margin covers the time between the cache lookup and this check.
-const STALE_MARGIN_MS = 5_000;
 
 export const speedtestTrackerRouter = createTRPCRouter({
   getDashboard: publicProcedure
@@ -36,8 +36,8 @@ export const speedtestTrackerRouter = createTRPCRouter({
             integrationUrl: integration.url,
             dashboard: data,
             updatedAt: timestamp,
-            isStale: Date.now() - timestamp.getTime() > speedtestTrackerCacheTtlMs + STALE_MARGIN_MS,
-            error: undefined,
+            isStale: Date.now() - timestamp.getTime() >= speedtestTrackerCacheTtlMs,
+            error: data.isPartial ? PUBLIC_INTEGRATION_ERROR : undefined,
           };
         },
         {

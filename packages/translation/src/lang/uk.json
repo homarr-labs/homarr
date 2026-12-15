@@ -5567,7 +5567,7 @@
         },
         "descriptionMaxLength": {
           "label": "Максимальна довжина опису",
-          "description": "Максимальна кількість символів, що зберігаються в описі стрічки"
+          "description": ""
         },
         "maximumAmountPosts": {
           "label": "Обмеження кількості публікацій"
@@ -8650,6 +8650,16 @@
       "totalMemory": "Всього оперативної пам'яті: {memory}"
     },
     "field": {
+      "health": {
+        "label": "Перевірка працездатності",
+        "option": {
+          "none": "",
+          "starting": "Запускається",
+          "healthy": "Здоровий",
+          "unhealthy": "Нездоровий",
+          "unknown": "Недоступно"
+        }
+      },
       "state": {
         "option": {
           "created": "Створено",
