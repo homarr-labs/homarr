@@ -52,7 +52,6 @@ interface IconPickerProps {
   description?: ReactNode;
   placeholder?: string;
   suggestedSearch?: string | null;
-  allowLocalMedia?: boolean;
   /** Website whose own icon is offered as a suggestion, usually the URL of the app being created */
   faviconSourceUrl?: string | null;
   withAsterisk?: boolean;
@@ -71,7 +70,6 @@ export const IconPicker = ({
   description,
   placeholder,
   suggestedSearch,
-  allowLocalMedia = true,
   faviconSourceUrl,
 }: IconPickerProps) => {
   const [value, setValue] = useUncontrolled({ value: propsValue, onChange, defaultValue: "" });
@@ -90,7 +88,7 @@ export const IconPicker = ({
   const directUrl = isDirectImageUrl(draft) ? draft.trim() : null;
   const isCommittedValueDraft = debouncedDraft === (value ?? "");
   const searchText = directUrl !== null || isCommittedValueDraft ? "" : debouncedDraft.trim();
-  const canUpload = allowLocalMedia && (session?.user.permissions.includes("media-upload") ?? false);
+  const canUpload = session?.user.permissions.includes("media-upload") ?? false;
   const canDetectFavicon = session?.user.permissions.includes("app-create") ?? false;
 
   const combobox = useCombobox({
@@ -128,13 +126,10 @@ export const IconPicker = ({
     setPreviewState(directUrl ? "loading" : "idle");
   }, [directUrl]);
 
-  const sections = useMemo(() => {
-    const groups = query.data?.icons ?? [];
-    return arrangeIconPickerSections(
-      allowLocalMedia ? groups : groups.filter((group) => group.slug !== "local"),
-      searchText,
-    );
-  }, [allowLocalMedia, query.data?.icons, searchText]);
+  const sections = useMemo(
+    () => arrangeIconPickerSections(query.data?.icons ?? [], searchText),
+    [query.data?.icons, searchText],
+  );
   const detectedFavicon = useMemo(() => {
     if (!canDetectFavicon || detectedFaviconUrl === null || faviconHostname === null) return null;
     return { url: detectedFaviconUrl, hostname: faviconHostname };

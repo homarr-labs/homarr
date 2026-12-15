@@ -67,6 +67,9 @@ export function CustomWidgetGeneralSection({
   const w = useI18n("customWidget.workbench");
   const [suggestedIconSearch, setSuggestedIconSearch] = useState(() => form.getValues().name);
   const iconUrl = useCustomWidgetFormDocumentField("iconUrl");
+  const iconInvalid = useCustomWidgetFormAnalysisField("previewValidationIssues").some(
+    (issue) => issue.path === "iconUrl",
+  );
   const nameInputProps = form.getInputProps("name");
   const iconInputProps = form.getInputProps("iconUrl");
   useEffect(() => setSuggestedIconSearch(form.getValues().name), [form, formRevision]);
@@ -91,13 +94,11 @@ export function CustomWidgetGeneralSection({
       />
       <IconPicker
         key={form.key("iconUrl")}
-        allowLocalMedia={false}
         withAsterisk={false}
         description={w("iconUrlDescription")}
-        placeholder={tCommon("iconPicker.headerLoading")}
         suggestedSearch={mode === "create" ? suggestedIconSearch : undefined}
         {...iconInputProps}
-        error={iconInputProps.error ? w("iconUrlError") : undefined}
+        error={iconInvalid || iconInputProps.error ? w("iconUrlError") : undefined}
         value={iconUrl}
       />
     </EditorSection>

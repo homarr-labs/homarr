@@ -38,7 +38,6 @@ export function validateCredentialFreeExport(definition: Record<string, unknown>
   const { secrets: _secrets, ...exportedDefinition } = definition;
   inspect(exportedDefinition, [], ctx);
   inspectRequestPathQueries(definition.requests, ctx);
-  inspectUrlQuery(definition.iconUrl, ["iconUrl"], "Widget icon URLs", ctx);
 }
 
 function inspect(value: unknown, path: DefinitionPath, ctx: z.RefinementCtx): void {
@@ -96,17 +95,18 @@ function inspectRequestPathQueries(value: unknown, ctx: z.RefinementCtx): void {
   }
 }
 
-function inspectUrlQuery(value: unknown, path: DefinitionPath, label: string, ctx: z.RefinementCtx): void {
-  if (typeof value !== "string" || !URL.canParse(value)) return;
+export function validateIconCredentials(value: string, ctx: z.RefinementCtx): void {
+  if (!URL.canParse(value)) return;
   const url = new URL(value);
   if (
+    containsCustomWidgetCredentialLiteral(value) ||
     parseQueryEntries(url.search).some(
       ([key, queryValue]) =>
         (getCustomWidgetCredentialKeyRisk(key) === "strong" && queryValue.length > 0) ||
         containsCustomWidgetCredentialLiteral(queryValue),
     )
   ) {
-    ctx.addIssue({ code: "custom", path, message: `${label} cannot contain credentials` });
+    ctx.addIssue({ code: "custom", message: "Widget icon URLs cannot contain credentials" });
   }
 }
 
