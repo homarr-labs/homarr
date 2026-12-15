@@ -8650,6 +8650,16 @@
       "totalMemory": "Συνολική μνήμη: {memory}"
     },
     "field": {
+      "health": {
+        "label": "Έλεγχος υγείας",
+        "option": {
+          "none": "",
+          "starting": "Έναρξη",
+          "healthy": "Υγείες",
+          "unhealthy": "Μη υγιές",
+          "unknown": ""
+        }
+      },
       "state": {
         "option": {
           "created": "Δημιουργήθηκε",

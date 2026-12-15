@@ -8650,6 +8650,16 @@
       "totalMemory": ""
     },
     "field": {
+      "health": {
+        "label": "Helsesjekk",
+        "option": {
+          "none": "",
+          "starting": "Starter",
+          "healthy": "Frisk",
+          "unhealthy": "Usunn",
+          "unknown": ""
+        }
+      },
       "state": {
         "option": {
           "created": "Opprettet",

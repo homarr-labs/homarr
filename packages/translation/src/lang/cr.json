@@ -8650,6 +8650,16 @@
       "totalMemory": "crwdns5671:0{memory}crwdne5671:0"
     },
     "field": {
+      "health": {
+        "label": "crwdns13729:0crwdne13729:0",
+        "option": {
+          "none": "crwdns13731:0crwdne13731:0",
+          "starting": "crwdns13733:0crwdne13733:0",
+          "healthy": "crwdns13735:0crwdne13735:0",
+          "unhealthy": "crwdns13737:0crwdne13737:0",
+          "unknown": "crwdns13739:0crwdne13739:0"
+        }
+      },
       "state": {
         "option": {
           "created": "crwdns1904:0crwdne1904:0",

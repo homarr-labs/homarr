@@ -8650,6 +8650,16 @@
       "totalMemory": "Toplam Bellek: {memory}"
     },
     "field": {
+      "health": {
+        "label": "Sağlık kontrolü",
+        "option": {
+          "none": "",
+          "starting": "",
+          "healthy": "Sağlıklı",
+          "unhealthy": "Sağlıksız",
+          "unknown": ""
+        }
+      },
       "state": {
         "option": {
           "created": "Oluşturuldu",

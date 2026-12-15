@@ -8650,6 +8650,16 @@
       "totalMemory": "Всього оперативної пам'яті: {memory}"
     },
     "field": {
+      "health": {
+        "label": "Перевірка працездатності",
+        "option": {
+          "none": "",
+          "starting": "Запускається",
+          "healthy": "Здоровий",
+          "unhealthy": "Нездоровий",
+          "unknown": "Недоступно"
+        }
+      },
       "state": {
         "option": {
           "created": "Створено",

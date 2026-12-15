@@ -8650,6 +8650,16 @@
       "totalMemory": ""
     },
     "field": {
+      "health": {
+        "label": "Sundhedstjek",
+        "option": {
+          "none": "",
+          "starting": "Starter",
+          "healthy": "Sund",
+          "unhealthy": "Usund",
+          "unknown": ""
+        }
+      },
       "state": {
         "option": {
           "created": "Oprettet",

@@ -8650,6 +8650,16 @@
       "totalMemory": ""
     },
     "field": {
+      "health": {
+        "label": "Contrôle de santé",
+        "option": {
+          "none": "",
+          "starting": "Démarrage",
+          "healthy": "Sain",
+          "unhealthy": "Dysfonctionnement",
+          "unknown": "Indisponible"
+        }
+      },
       "state": {
         "option": {
           "created": "Créé",
