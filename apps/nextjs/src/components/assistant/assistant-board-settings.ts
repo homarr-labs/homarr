@@ -12,6 +12,7 @@ export const assistantBoardSettingKeys = [
   "primaryColor",
   "secondaryColor",
   "opacity",
+  "containerOpacity",
   "customCss",
   "iconColor",
   "itemRadius",
@@ -45,6 +46,7 @@ const appearanceKeys = new Set<keyof AssistantBoardSettingsChanges>([
   "primaryColor",
   "secondaryColor",
   "opacity",
+  "containerOpacity",
   "iconColor",
   "itemRadius",
 ]);

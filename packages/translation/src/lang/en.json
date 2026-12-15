@@ -7345,7 +7345,11 @@
         "label": "Secondary color"
       },
       "opacity": {
-        "label": "Opacity"
+        "label": "Item opacity"
+      },
+      "containerOpacity": {
+        "label": "Container opacity",
+        "inherit": "Match item opacity"
       },
       "iconColor": {
         "label": "Icon color"
