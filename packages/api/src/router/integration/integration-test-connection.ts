@@ -1,9 +1,10 @@
+import { FlattenError } from "@homarr/common";
 import { decryptSecret } from "@homarr/common/server";
 import { createLogger } from "@homarr/core/infrastructure/logs";
 import { ErrorWithMetadata } from "@homarr/core/infrastructure/logs/error";
 import type { Integration } from "@homarr/db/schema";
-import type { IntegrationKind, IntegrationSecretKind } from "@homarr/definitions";
-import { getAllSecretKindOptions, getOptionalSecretKinds } from "@homarr/definitions";
+import type { IntegrationSecretKind } from "@homarr/definitions";
+import { getAllSecretKindOptions, getIntegrationHttpAuthDefinition, getOptionalSecretKinds } from "@homarr/definitions";
 import { createIntegrationAsync } from "@homarr/integrations/factory";
 
 const logger = createLogger({ module: "integrationTestConnection" });
@@ -63,16 +64,12 @@ export const testConnectionAsync = async (
     .filter((secret): secret is SourcedIntegrationSecret<"form"> => secret.value !== null);
 
   const sourcedSecrets = [...formSecrets, ...decryptedDbSecrets];
-  const secretKinds = getSecretKindOption(integration.kind, sourcedSecrets);
+  const secretKinds = getSecretKindOption(integration, sourcedSecrets);
 
   // Optional secrets (for example a dashboard URL used for links) are passed along when they are set.
   const optionalSecretKinds = getOptionalSecretKinds(integration.kind).filter(
     (kind) => !secretKinds.includes(kind) && sourcedSecrets.some((secret) => secret.kind === kind),
   );
-
-  if (secretKinds.length === 0 && integration.secrets.some(({ kind }) => !optionalSecretKinds.includes(kind))) {
-    throw new MissingSecretError();
-  }
 
   const decryptedSecrets = [...secretKinds, ...optionalSecretKinds]
     .map((kind) => {
@@ -112,10 +109,12 @@ interface SourcedIntegrationSecret<TSource extends string = "db" | "form"> {
   source: TSource;
 }
 
-const getSecretKindOption = (kind: IntegrationKind, sourcedSecrets: SourcedIntegrationSecret[]) => {
-  const matchingSecretKindOptions = getAllSecretKindOptions(kind).filter((secretKinds) =>
-    secretKinds.every((secretKind) => sourcedSecrets.some((secret) => secret.kind === secretKind)),
-  );
+const getSecretKindOption = (integration: FormIntegration, sourcedSecrets: SourcedIntegrationSecret[]) => {
+  const requiresExactMatch = getIntegrationHttpAuthDefinition(integration.kind).type === "modes";
+  const matchingSecretKindOptions = getAllSecretKindOptions(integration.kind).filter((secretKinds) => {
+    if (requiresExactMatch && secretKinds.length !== integration.secrets.length) return false;
+    return secretKinds.every((kind) => sourcedSecrets.some((secret) => secret.kind === kind));
+  });
 
   if (matchingSecretKindOptions.length === 0) {
     throw new MissingSecretError();
@@ -156,8 +155,8 @@ const getSecretKindOption = (kind: IntegrationKind, sourcedSecrets: SourcedInteg
   return matchingSecretKindOptions[0]!;
 };
 
-export class MissingSecretError extends Error {
+export class MissingSecretError extends FlattenError {
   constructor() {
-    super("No secret defined for this integration");
+    super("Missing or invalid credentials for this integration", { type: "missingSecret" });
   }
 }

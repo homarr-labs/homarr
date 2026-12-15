@@ -102,9 +102,9 @@ export const EditIntegrationForm = ({
     },
   });
   const { mutateAsync, isPending } = clientApi.integration.update.useMutation({
-    onError(error, input) {
+    onError(error) {
       let message = tIntegration("page.edit.notification.error.message");
-      if (error.data?.code === "BAD_REQUEST" && input.secrets.some((secret) => secret.value === null)) {
+      if (error.data?.error?.type === "missingSecret") {
         message = tIntegration("page.edit.notification.error.missingSecret");
       }
       showErrorNotification({
