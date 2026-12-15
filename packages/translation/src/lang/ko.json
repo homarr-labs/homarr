@@ -8650,6 +8650,16 @@
       "totalMemory": "총 메모리: {memory}"
     },
     "field": {
+      "health": {
+        "label": "",
+        "option": {
+          "none": "",
+          "starting": "",
+          "healthy": "",
+          "unhealthy": "비정상",
+          "unknown": ""
+        }
+      },
       "state": {
         "option": {
           "created": "생성됨",

@@ -8650,6 +8650,16 @@
       "totalMemory": ""
     },
     "field": {
+      "health": {
+        "label": "Gezondheidscontrole",
+        "option": {
+          "none": "",
+          "starting": "Starten",
+          "healthy": "Gezond",
+          "unhealthy": "Niet-gezond",
+          "unknown": ""
+        }
+      },
       "state": {
         "option": {
           "created": "Aangemaakt",

@@ -8650,6 +8650,16 @@
       "totalMemory": "Gesamtspeicher: {memory}"
     },
     "field": {
+      "health": {
+        "label": "Gesundheitscheck",
+        "option": {
+          "none": "",
+          "starting": "",
+          "healthy": "Gesund",
+          "unhealthy": "Fehlerhaft",
+          "unknown": ""
+        }
+      },
       "state": {
         "option": {
           "created": "Erstellt",

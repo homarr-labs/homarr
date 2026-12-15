@@ -8650,6 +8650,16 @@
       "totalMemory": "Celkem paměti: {memory}"
     },
     "field": {
+      "health": {
+        "label": "Kontrola stavu",
+        "option": {
+          "none": "",
+          "starting": "Začíná",
+          "healthy": "V pořádku",
+          "unhealthy": "Nastal problém",
+          "unknown": ""
+        }
+      },
       "state": {
         "option": {
           "created": "Vytvořený",

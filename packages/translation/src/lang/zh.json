@@ -8650,6 +8650,16 @@
       "totalMemory": "總記憶體: {memory}"
     },
     "field": {
+      "health": {
+        "label": "健康檢查",
+        "option": {
+          "none": "",
+          "starting": "",
+          "healthy": "正常",
+          "unhealthy": "狀況不良",
+          "unknown": ""
+        }
+      },
       "state": {
         "option": {
           "created": "已創建",

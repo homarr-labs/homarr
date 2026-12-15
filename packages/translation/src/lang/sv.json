@@ -8650,6 +8650,16 @@
       "totalMemory": "Totalt minne: {memory}"
     },
     "field": {
+      "health": {
+        "label": "Hälsokontroll",
+        "option": {
+          "none": "",
+          "starting": "Startar",
+          "healthy": "Hälsosam",
+          "unhealthy": "Ej hälsosam",
+          "unknown": ""
+        }
+      },
       "state": {
         "option": {
           "created": "Adderad",

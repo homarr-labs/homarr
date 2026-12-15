@@ -8650,6 +8650,16 @@
       "totalMemory": "Teljes memória: {memory}"
     },
     "field": {
+      "health": {
+        "label": "Állapotfelmérés",
+        "option": {
+          "none": "",
+          "starting": "",
+          "healthy": "Rendben",
+          "unhealthy": "Hibás",
+          "unknown": ""
+        }
+      },
       "state": {
         "option": {
           "created": "Létrehozva",

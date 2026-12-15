@@ -8650,6 +8650,16 @@
       "totalMemory": "Całkowita Pamięć: {memory}"
     },
     "field": {
+      "health": {
+        "label": "Kontrola stanu",
+        "option": {
+          "none": "",
+          "starting": "Rozpoczęcie",
+          "healthy": "Działa prawidłowo",
+          "unhealthy": "Nieprawidłowy stan",
+          "unknown": "Niedostępne"
+        }
+      },
       "state": {
         "option": {
           "created": "Utworzony",

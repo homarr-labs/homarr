@@ -8650,6 +8650,16 @@
       "totalMemory": ""
     },
     "field": {
+      "health": {
+        "label": "בדיקת תקינות",
+        "option": {
+          "none": "",
+          "starting": "",
+          "healthy": "בָּרִיא",
+          "unhealthy": "לא בריא",
+          "unknown": ""
+        }
+      },
       "state": {
         "option": {
           "created": "נוצר",

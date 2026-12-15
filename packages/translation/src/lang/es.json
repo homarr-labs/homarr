@@ -8650,6 +8650,16 @@
       "totalMemory": ""
     },
     "field": {
+      "health": {
+        "label": "Comprobación de salud",
+        "option": {
+          "none": "",
+          "starting": "Iniciando",
+          "healthy": "Buen estado",
+          "unhealthy": "Mal estado",
+          "unknown": ""
+        }
+      },
       "state": {
         "option": {
           "created": "Creado",
