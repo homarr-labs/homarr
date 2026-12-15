@@ -149,6 +149,22 @@ export default function DnsHoleControlsWidget({
 
   if (isInitialWidgetQueryPending(summaryQuery)) return <WidgetQueryLoadingState />;
 
+  const controlsCards = summaries.map((summary) => (
+    <ControlsCard
+      key={summary.integration.id}
+      integrationsWithInteractions={integrationsWithInteractions}
+      toggleDns={toggleDns}
+      disableDns={(input) => void disableDns(input).catch(() => undefined)}
+      data={summary}
+      t={t}
+      hasIconColor={board.iconColor !== null}
+      rootWidth={width}
+      isAdvanced={displayMode === "advanced"}
+      actionsPending={actionsPending}
+      fillAvailableSpace={options.fillAvailableSpace}
+    />
+  ));
+
   return (
     <Stack
       className="dns-hole-controls-stack"
@@ -228,29 +244,23 @@ export default function DnsHoleControlsWidget({
         </Flex>
       )}
 
-      <ScrollArea.Autosize className="dns-hole-controls-integration-list-scroll-area flexed-scroll-area">
-        <Stack
-          className="dns-hole-controls-integration-list"
-          gap="sm"
-          flex={1}
-          justify={controlAllButtonsVisible ? "flex-end" : "space-evenly"}
-        >
-          {summaries.map((summary) => (
-            <ControlsCard
-              key={summary.integration.id}
-              integrationsWithInteractions={integrationsWithInteractions}
-              toggleDns={toggleDns}
-              disableDns={(input) => void disableDns(input).catch(() => undefined)}
-              data={summary}
-              t={t}
-              hasIconColor={board.iconColor !== null}
-              rootWidth={width}
-              isAdvanced={displayMode === "advanced"}
-              actionsPending={actionsPending}
-            />
-          ))}
+      {options.fillAvailableSpace && (
+        <Stack className="dns-hole-controls-integration-list" gap="sm" flex={1} mih={0} style={{ overflowY: "auto" }}>
+          {controlsCards}
         </Stack>
-      </ScrollArea.Autosize>
+      )}
+      {!options.fillAvailableSpace && (
+        <ScrollArea.Autosize className="dns-hole-controls-integration-list-scroll-area flexed-scroll-area">
+          <Stack
+            className="dns-hole-controls-integration-list"
+            gap="sm"
+            flex={1}
+            justify={controlAllButtonsVisible ? "flex-end" : "space-evenly"}
+          >
+            {controlsCards}
+          </Stack>
+        </ScrollArea.Autosize>
+      )}
 
       {bulkFailureCount > 0 && (
         <Text size="xs" c="red" ta="center">
@@ -278,6 +288,7 @@ interface ControlsCardProps {
   rootWidth: number;
   isAdvanced: boolean;
   actionsPending: boolean;
+  fillAvailableSpace: boolean;
 }
 
 const ControlsCard: React.FC<ControlsCardProps> = ({
@@ -290,6 +301,7 @@ const ControlsCard: React.FC<ControlsCardProps> = ({
   rootWidth,
   isAdvanced,
   actionsPending,
+  fillAvailableSpace,
 }) => {
   const isConnected = useIntegrationConnected(data.integration.updatedAt, { timeout: 30000 });
   const isEnabled = data.summary.status ? data.summary.status === "enabled" : undefined;
@@ -299,7 +311,12 @@ const ControlsCard: React.FC<ControlsCardProps> = ({
   const board = useRequiredBoard();
 
   const iconUrl = integrationDefs[data.integration.kind].iconUrl;
-  const layout = !isAdvanced && rootWidth < 256 ? "sm" : "md";
+  // The filling layout always uses the two action buttons, because they can grow with the widget
+  const layout = fillAvailableSpace || (!isAdvanced && rootWidth < 256) ? "sm" : "md";
+  const fillHeight = fillAvailableSpace ? "100%" : undefined;
+  const fillFlex = fillAvailableSpace ? 1 : undefined;
+  const actionSize = fillAvailableSpace ? "100%" : undefined;
+  const actionIconSize = fillAvailableSpace ? "var(--mantine-font-size-xl)" : "var(--mantine-font-size-xs)";
 
   return (
     <Indicator
@@ -307,6 +324,8 @@ const ControlsCard: React.FC<ControlsCardProps> = ({
       color={dnsLightStatus(isEnabled)}
       position="top-end"
       offset={14}
+      flex={fillFlex}
+      mih={fillAvailableSpace ? 72 : undefined}
     >
       <Card
         className={combineClasses(
@@ -318,9 +337,17 @@ const ControlsCard: React.FC<ControlsCardProps> = ({
         key={data.integration.id}
         p="sm"
         py={8}
+        h={fillHeight}
         radius={board.itemRadius ?? undefined}
       >
-        <Flex className="dns-hole-controls-item-container" gap="md" align="center" direction="row" w="100%">
+        <Flex
+          className="dns-hole-controls-item-container"
+          gap="md"
+          align={fillAvailableSpace ? "stretch" : "center"}
+          direction="row"
+          w="100%"
+          h={fillHeight}
+        >
           {layout === "md" && (
             <MaskedOrNormalImage
               imageUrl={iconUrl}
@@ -354,9 +381,9 @@ const ControlsCard: React.FC<ControlsCardProps> = ({
                 {data.integration.name}
               </Text>
             </Group>
-            <Flex className="dns-hole-controls-item-controls" direction="row" gap="sm" w="100%">
+            <Flex className="dns-hole-controls-item-controls" direction="row" gap="sm" w="100%" flex={fillFlex}>
               {layout === "sm" && (
-                <Group gap="xs" grow wrap="nowrap" w="100%">
+                <Group gap="xs" grow wrap="nowrap" w="100%" align={fillAvailableSpace ? "stretch" : undefined}>
                   {!isEnabled ? (
                     <ActionIcon
                       className={actionTargetClasses.root}
@@ -364,10 +391,11 @@ const ControlsCard: React.FC<ControlsCardProps> = ({
                       onClick={() => void toggleDns(data.integration.id).catch(() => undefined)}
                       disabled={!controlEnabled}
                       size="sm"
+                      h={actionSize}
                       color="green"
                       variant="light"
                     >
-                      <IconPlayerPlay size="var(--mantine-font-size-xs)" />
+                      <IconPlayerPlay size={actionIconSize} />
                     </ActionIcon>
                   ) : (
                     <ActionIcon
@@ -376,10 +404,11 @@ const ControlsCard: React.FC<ControlsCardProps> = ({
                       onClick={() => void toggleDns(data.integration.id).catch(() => undefined)}
                       disabled={!controlEnabled}
                       size="sm"
+                      h={actionSize}
                       color="red"
                       variant="light"
                     >
-                      <IconPlayerStop size="var(--mantine-font-size-xs)" />
+                      <IconPlayerStop size={actionIconSize} />
                     </ActionIcon>
                   )}
                   <TimerPopover
@@ -388,13 +417,14 @@ const ControlsCard: React.FC<ControlsCardProps> = ({
                         className={actionTargetClasses.root}
                         aria-label={`${t("controls.setTimer")}: ${data.integration.name}`}
                         size="sm"
+                        h={actionSize}
                         color="yellow"
                         variant="light"
                         display={isInteractPermitted ? undefined : "none"}
                         disabled={!controlEnabled || !isEnabled}
                         onClick={onClick}
                       >
-                        <IconClockPause size="var(--mantine-font-size-xs)" />
+                        <IconClockPause size={actionIconSize} />
                       </ActionIcon>
                     )}
                     selectedIntegrationIds={[data.integration.id]}
