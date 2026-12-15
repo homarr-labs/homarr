@@ -1,11 +1,13 @@
 "use client";
 
-import type { ReactElement, ReactNode } from "react";
-import { ActionIcon, Menu, Text, TextInput } from "@mantine/core";
+import type { ReactNode } from "react";
+import { useRef } from "react";
+import { ActionIcon, Menu, Stack, Text, TextInput } from "@mantine/core";
 import {
   IconArrowDown,
   IconArrowUp,
   IconDots,
+  IconLayoutGridAdd,
   IconPencil,
   IconPlus,
   IconSettings,
@@ -14,20 +16,23 @@ import {
 import { z } from "zod/v4";
 
 import type { ContainerDeck, DeckChange } from "@homarr/boards/deck";
-import { updateContainerDeck } from "@homarr/boards/deck";
+import { getDestinationKey, updateContainerDeck } from "@homarr/boards/deck";
+import { useRequiredBoard } from "@homarr/boards/context";
 import { useUpdateBoard } from "@homarr/boards/updater";
 import { createId } from "@homarr/common";
 import { useZodForm } from "@homarr/form";
 import { createModal, ModalFormFooter, useModalAction } from "@homarr/modals";
 import { showErrorNotification } from "@homarr/notifications";
 import { useI18n } from "@homarr/translation/client";
-import { zoomCompensatedSize } from "@homarr/ui";
+import { InlineConfirmMenuItem, zoomCompensatedSize } from "@homarr/ui";
 import { deckCardSchema } from "@homarr/validation/container-deck";
 
 import type { ContainerSectionItem } from "~/app/[locale]/boards/_types";
+import { ItemSelectModal } from "../../items/item-select-modal";
 import { useOpenContainerEditModal } from "../container/use-open-container-edit-modal";
 import { selectDeckCard } from "./deck-card-selection";
 import { useDeckCardTitle } from "./use-deck-card-title";
+import classes from "./deck.module.css";
 
 export const useDeckChange = (sectionId: string) => {
   const { updateBoard } = useUpdateBoard();
@@ -55,19 +60,26 @@ export const useAddDeckCard = (sectionId: string) => {
 
 const renameSchema = z.object({ title: deckCardSchema.shape.title });
 
-const DeckCardRenameModal = createModal<{ title: string; onRename: (title: string) => void }>(
+const DeckCardRenameModal = createModal<{ title: string; fallback: string; onRename: (title: string) => boolean }>(
   ({ actions, innerProps }) => {
     const t = useI18n("section.container.deck");
     const form = useZodForm(renameSchema, { initialValues: { title: innerProps.title } });
     return (
       <form
         onSubmit={form.onSubmit(({ title }) => {
-          innerProps.onRename(title);
-          actions.closeModal();
+          if (innerProps.onRename(title)) actions.closeModal();
         })}
       >
-        <TextInput label={t("field.title")} data-autofocus {...form.getInputProps("title")} />
-        <ModalFormFooter onCancel={actions.closeModal} />
+        <Stack>
+          <TextInput
+            label={t("field.title")}
+            data-autofocus
+            placeholder={innerProps.fallback}
+            description={t("renameHint", { title: innerProps.fallback })}
+            {...form.getInputProps("title")}
+          />
+          <ModalFormFooter onCancel={actions.closeModal} />
+        </Stack>
       </form>
     );
   },
@@ -82,19 +94,25 @@ interface DeckCardMenuProps {
   deck: ContainerDeck;
   cardIndex: number;
   label: string;
-  target?: ReactElement;
   children?: ReactNode;
 }
 
-export const DeckCardMenu = ({ section, deck, cardIndex, label, target, children }: DeckCardMenuProps) => {
+export const DeckCardMenu = ({ section, deck, cardIndex, label, children }: DeckCardMenuProps) => {
   const t = useI18n("section.container.deck");
+  const tBoard = useI18n("board.emptyState");
+  const board = useRequiredBoard();
+  const trigger = useRef<HTMLButtonElement>(null);
+  const restoreFocus = () => requestAnimationFrame(() => trigger.current?.focus());
   const getTitle = useDeckCardTitle();
   const applyChange = useDeckChange(section.id);
   const addCard = useAddDeckCard(section.id);
-  const openEditModal = useOpenContainerEditModal(section);
+  const openEditModal = useOpenContainerEditModal(section, { deckOnly: true, onClose: restoreFocus });
   const { openModal: openRenameModal } = useModalAction(DeckCardRenameModal);
+  const { openModal: openItemSelectModal } = useModalAction(ItemSelectModal);
   const card = deck.cards[cardIndex];
   if (!card) return null;
+  const title = getTitle(card, cardIndex);
+  const currentCard = t("currentCard", { title, index: String(cardIndex + 1), count: String(deck.cards.length) });
   const isLastCard = deck.cards.length === 1;
   const isRemoveBlocked = !isLastCard && card.itemIds.length > 0;
   const neighbour = deck.cards[cardIndex - 1] ?? deck.cards[cardIndex + 1];
@@ -103,32 +121,51 @@ export const DeckCardMenu = ({ section, deck, cardIndex, label, target, children
   };
 
   return (
-    <Menu withinPortal position="top-end">
+    <Menu withinPortal position="top-end" withInitialFocusPlaceholder={false}>
       <Menu.Target>
-        {target ?? (
-          <ActionIcon
-            size="var(--deck-control-size)"
-            variant="subtle"
-            color="gray"
-            aria-label={t("menu", { name: label, title: getTitle(card, cardIndex) })}
-          >
-            <IconDots style={zoomCompensatedSize(16)} />
-          </ActionIcon>
-        )}
+        <ActionIcon
+          ref={trigger}
+          className={classes.control}
+          size="var(--deck-control-size)"
+          variant="subtle"
+          color="gray"
+          aria-label={t("menu", { name: label, title })}
+        >
+          <IconDots style={zoomCompensatedSize(16)} />
+        </ActionIcon>
       </Menu.Target>
-      <Menu.Dropdown>
-        {children}
-        {children && <Menu.Divider />}
+      <Menu.Dropdown className={classes.dropdown}>
+        <Menu.Label c="var(--mantine-color-text)">{t("target", { container: label, card: currentCard })}</Menu.Label>
+        <Menu.Item
+          data-autofocus
+          leftSection={<IconLayoutGridAdd size={16} />}
+          onClick={() =>
+            openItemSelectModal(
+              {
+                boardId: board.id,
+                initialDeckTarget: getDestinationKey({ sectionId: section.id, cardId: card.id }),
+              },
+              { onClose: restoreFocus },
+            )
+          }
+        >
+          {tBoard("addWidget")}
+        </Menu.Item>
         <Menu.Item leftSection={<IconPlus size={16} />} onClick={addCard}>
           {t("add")}
         </Menu.Item>
+        <Menu.Divider />
         <Menu.Item
           leftSection={<IconPencil size={16} />}
           onClick={() =>
-            openRenameModal({
-              title: card.title,
-              onRename: (title) => applyChange({ type: "rename", cardId: card.id, title }),
-            })
+            openRenameModal(
+              {
+                title: card.title,
+                fallback: getTitle({ title: "" }, cardIndex),
+                onRename: (newTitle) => applyChange({ type: "rename", cardId: card.id, title: newTitle }),
+              },
+              { title: `${t("rename")}: ${title}`, onClose: restoreFocus },
+            )
           }
         >
           {t("rename")}
@@ -151,22 +188,26 @@ export const DeckCardMenu = ({ section, deck, cardIndex, label, target, children
           {t("settings")}
         </Menu.Item>
         <Menu.Divider />
-        <Menu.Item
+        <InlineConfirmMenuItem
+          key={card.id}
           color="red"
           leftSection={<IconTrash size={16} />}
           disabled={isRemoveBlocked}
           aria-describedby={isRemoveBlocked ? `deck-remove-reason-${card.id}` : undefined}
-          onClick={() => {
+          confirmLabel={isLastCard ? t("confirmTurnOff", { name: label }) : t("confirmRemove", { title })}
+          onConfirm={() => {
             if (applyChange({ type: "remove", cardId: card.id }) && neighbour) selectDeckCard(section.id, neighbour.id);
           }}
         >
           {isLastCard ? t("turnOff") : t("remove")}
-        </Menu.Item>
+        </InlineConfirmMenuItem>
         {isRemoveBlocked && (
-          <Text id={`deck-remove-reason-${card.id}`} size="xs" c="dimmed" px="sm" pb={4} maw={240}>
+          <Text id={`deck-remove-reason-${card.id}`} size="xs" px="sm" pb={4}>
             {t("removeBlocked")}
           </Text>
         )}
+        {children && <Menu.Divider />}
+        {children}
       </Menu.Dropdown>
     </Menu>
   );

@@ -1,10 +1,12 @@
 "use client";
 
-import type { FocusEvent } from "react";
+import type { FocusEvent, PointerEvent } from "react";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useReducedMotion } from "@mantine/hooks";
 
 import type { DeckCard, DeckOptions } from "@homarr/boards/deck";
+
+import { useBoardGridPortalHost } from "../grid/grid-portal-host";
 
 export interface DeckTransition {
   from: number;
@@ -16,6 +18,8 @@ export interface DeckTransition {
 interface DeckRotationOptions extends DeckOptions {
   storageKey: string;
   paused: boolean;
+  suspended: boolean;
+  onManualChange: (card: DeckCard, index: number) => void;
 }
 
 const wrap = (index: number, count: number) => ((index % count) + count) % count;
@@ -45,9 +49,13 @@ const writeStoredCardId = (storageKey: string, cardId: string) => {
 };
 
 export const useDeckRotation = (cards: readonly DeckCard[], options: DeckRotationOptions) => {
+  const { getEntryRuntime } = useBoardGridPortalHost();
+  const runtime = getEntryRuntime<{ cardId?: string; paused: boolean }>(options.storageKey, () => ({ paused: false }));
+  const { onManualChange, resumeAfterSeconds } = options;
   const count = cards.length;
   const reducedMotion = useReducedMotion();
-  const [selectedCardId, setSelectedCardId] = useState<string>();
+  const [selectedCardId, setSelectedCardId] = useState(runtime.cardId);
+  const [userPaused, setUserPaused] = useState(runtime.paused);
   const [transition, setTransition] = useState<DeckTransition | null>(null);
   const [hovered, setHovered] = useState(false);
   const [focused, setFocused] = useState(false);
@@ -66,15 +74,18 @@ export const useDeckRotation = (cards: readonly DeckCard[], options: DeckRotatio
       if (count < 2) return;
       const to = wrap(target, count);
       if (to === index) return;
-      if (manual && options.resumeAfterSeconds > 0) {
+      const card = cards[to];
+      if (!card) return;
+      if (manual) onManualChange(card, to);
+      if (manual && resumeAfterSeconds > 0) {
         setHeld(true);
         clearTimeout(holdTimer.current);
-        holdTimer.current = setTimeout(() => setHeld(false), options.resumeAfterSeconds * 1000);
+        holdTimer.current = setTimeout(() => setHeld(false), resumeAfterSeconds * 1000);
       }
       setTransition(animates ? { from: index, to, direction, effect } : null);
-      setSelectedCardId(cards[to]?.id);
+      setSelectedCardId(card.id);
     },
-    [animates, cards, count, effect, index, options.resumeAfterSeconds],
+    [animates, cards, count, effect, index, onManualChange, resumeAfterSeconds],
   );
 
   const next = useCallback(() => show(index + 1, 1, true), [index, show]);
@@ -87,7 +98,13 @@ export const useDeckRotation = (cards: readonly DeckCard[], options: DeckRotatio
   }, [options.paused]);
 
   const paused =
-    options.paused || !options.rotate || count < 2 || held || (options.pauseOnHover && (hovered || focused));
+    options.paused ||
+    options.suspended ||
+    userPaused ||
+    !options.rotate ||
+    count < 2 ||
+    held ||
+    (options.pauseOnHover && (hovered || focused));
 
   useEffect(() => {
     if (paused) {
@@ -103,19 +120,26 @@ export const useDeckRotation = (cards: readonly DeckCard[], options: DeckRotatio
   const initialOptions = useRef(options);
   const initialCards = useRef(cards);
   useEffect(() => {
-    setSelectedCardId(readInitialCardId(initialOptions.current, initialCards.current));
-  }, []);
+    if (!runtime.cardId) setSelectedCardId(readInitialCardId(initialOptions.current, initialCards.current));
+  }, [runtime]);
 
   useEffect(() => {
+    runtime.cardId = selectedCardId;
+    runtime.paused = userPaused;
     if (options.firstCard === "lastViewed" && selectedCardId) writeStoredCardId(options.storageKey, selectedCardId);
-  }, [options.firstCard, options.storageKey, selectedCardId]);
+  }, [options.firstCard, options.storageKey, runtime, selectedCardId, userPaused]);
 
   useEffect(() => () => clearTimeout(holdTimer.current), []);
 
   const rootProps = {
-    onPointerEnter: () => setHovered(true),
+    onPointerEnter: (event: PointerEvent<HTMLElement>) => setHovered(event.pointerType !== "touch"),
     onPointerLeave: () => setHovered(false),
-    onFocus: () => setFocused(true),
+    onPointerDown: (event: PointerEvent<HTMLElement>) => {
+      if ((event.target as Element).closest("[data-deck-footer]")) setFocused(false);
+    },
+    onFocus: (event: FocusEvent<HTMLElement>) => {
+      setFocused(!event.target.closest("[data-deck-footer]") || event.target.matches(":focus-visible"));
+    },
     onBlur: (event: FocusEvent<HTMLElement>) => {
       if (!event.currentTarget.contains(event.relatedTarget)) setFocused(false);
     },
@@ -123,6 +147,12 @@ export const useDeckRotation = (cards: readonly DeckCard[], options: DeckRotatio
 
   return {
     index,
+    userPaused,
+    toggleRotation: () => {
+      clearTimeout(holdTimer.current);
+      setHeld(false);
+      setUserPaused((value) => !value);
+    },
     transition: animates ? transition : null,
     deadline: reducedMotion ? null : deadline,
     next,

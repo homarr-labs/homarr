@@ -23,7 +23,7 @@ const listeners = new Set<() => void>();
 const sections = new Map<string, SectionOccupancy>();
 
 export interface CommitBridge {
-  create: (session: AddInPlaceSession, draft: WidgetEditModalState, size: AreaSize) => void;
+  create: (session: AddInPlaceSession, draft: WidgetEditModalState, size: AreaSize) => boolean;
 }
 
 let commitBridge: CommitBridge | null = null;
@@ -239,8 +239,9 @@ export const addInPlaceActions = {
     if (session.mode === "edit") {
       const changedArea = serialize(session.baselineArea) !== serialize(session.area);
       session.onCommit?.(draft, changedArea ? session.area : undefined);
-    } else {
-      commitBridge?.create(session, draft, size);
+    } else if (!commitBridge?.create(session, draft, size)) {
+      if (!session.draft) addInPlaceActions.setDraft(draft);
+      return;
     }
     setState(idleState);
   },

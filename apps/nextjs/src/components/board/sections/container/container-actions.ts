@@ -35,7 +35,8 @@ export const useContainerActions = () => {
 
   const removeContainer = useCallback(
     (input: RemoveContainerInput) => {
-      updateBoard(removeContainerCallback(input));
+      const updated = updateBoard(removeContainerCallback(input));
+      return updated && !updated.sections.some((section) => section.id === input.id);
     },
     [updateBoard],
   );

@@ -1762,14 +1762,20 @@ export const boardRouter = createTRPCRouter({
 
         const effectiveItems = getEffectiveItemPlacements(input.items, dbBoard.items);
         const repeatedItemIds = getRepeatedIds(input.items);
+        const storedSections = new Map(dbBoard.sections.map((section) => [section.id, section]));
         for (const section of input.sections) {
-          if (section.kind !== "container" || !section.options.smart) continue;
-          const smart = section.options.smart;
-          const memberIds = getDeckMemberIds(effectiveItems, section.id);
-          if (!smart.enabled || smart.states.length === 0) {
-            smart.states = pruneDeckCards(smart.states, memberIds);
+          const smart = section.kind === "container" ? section.options.smart : undefined;
+          if (!smart?.enabled || smart.states.length === 0) {
+            if (smart) smart.states = pruneDeckCards(smart.states, getDeckMemberIds(effectiveItems, section.id));
+            const stored = storedSections.get(section.id);
+            if (stored?.kind !== "container") continue;
+            const deck = stored.options.smart;
+            if (deck?.enabled && deck.states.length > 1) {
+              throwIfNewDeckCardOverlap(section.id, [], { effectiveItems, input, dbBoard });
+            }
             continue;
           }
+          const memberIds = getDeckMemberIds(effectiveItems, section.id);
           const repeatedItemId = memberIds.find((itemId) => repeatedItemIds.has(itemId));
           if (repeatedItemId) {
             throw new TRPCError({
@@ -1786,18 +1792,16 @@ export const boardRouter = createTRPCRouter({
             });
           }
           smart.states = canonical.data.states;
-          const overlap = getNewDeckCardOverlap(section.id, smart.states, { effectiveItems, input, dbBoard });
-          if (overlap) throw new TRPCError({ code: "BAD_REQUEST", message: overlap });
+          throwIfNewDeckCardOverlap(section.id, smart.states, { effectiveItems, input, dbBoard });
         }
 
         const storedItemIds = new Set(dbBoard.items.map(({ id }) => id));
-        const storedSectionIds = new Set(dbBoard.sections.map(({ id }) => id));
         const submittedItemIds = new Set(input.items.map(({ id }) => id));
         const submittedSectionIds = new Set(input.sections.map(({ id }) => id));
         const addedItems = input.items.filter(({ id }) => !storedItemIds.has(id));
-        const addedSections = input.sections.filter(({ id }) => !storedSectionIds.has(id));
+        const addedSections = input.sections.filter(({ id }) => !storedSections.has(id));
         const updatedItems = input.items.filter(({ id }) => storedItemIds.has(id));
-        const updatedSections = input.sections.filter(({ id }) => storedSectionIds.has(id));
+        const updatedSections = input.sections.filter(({ id }) => storedSections.has(id));
         const removedItems = dbBoard.items.filter(({ id }) => !submittedItemIds.has(id));
         const removedSections = dbBoard.sections.filter(({ id }) => !submittedSectionIds.has(id));
 
@@ -3393,7 +3397,7 @@ const getStoredDeckGroups = (stored: DeckBoardState, sectionId: string) => {
   return { getItemGroup: (itemId: string) => cardOfItem.get(itemId) ?? firstCardId, containerGroup: firstCardId };
 };
 
-const getNewDeckCardOverlap = (
+const throwIfNewDeckCardOverlap = (
   sectionId: string,
   states: readonly DeckCardOptions[],
   {
@@ -3411,15 +3415,18 @@ const getNewDeckCardOverlap = (
   const next = getSameGroupOverlaps(
     getDeckOccupants(submitted, sectionId, (itemId) => cardOfItem.get(itemId) ?? firstCardId, firstCardId),
   );
-  if (next.size === 0) return null;
+  if (next.size === 0) return;
   const { getItemGroup, containerGroup } = getStoredDeckGroups(dbBoard, sectionId);
   const previous = getSameGroupOverlaps(getDeckOccupants(dbBoard, sectionId, getItemGroup, containerGroup));
   for (const [key, overlap] of next) {
     if (previous.has(key)) continue;
     const [first, second] = overlap.labels;
-    return `${first} and ${second} would overlap on one card of deck "${sectionId}" in layout "${overlap.layoutId}"`;
+    const location = states.length === 0 ? `in container "${sectionId}"` : `on one card of deck "${sectionId}"`;
+    throw new TRPCError({
+      code: "BAD_REQUEST",
+      message: `${first} and ${second} would overlap ${location} in layout "${overlap.layoutId}"`,
+    });
   }
-  return null;
 };
 
 const overlaySubmittedLayouts = <TLayout extends { layoutId: string }>(

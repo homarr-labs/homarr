@@ -3,8 +3,7 @@
   --deck-ease: cubic-bezier(0.22, 0.8, 0.28, 1);
   --deck-footer-height: calc(34px * var(--board-canvas-ui-scale, 1));
   --deck-peek-height: calc(10px * var(--board-canvas-ui-scale, 1));
-  --deck-control-size: calc(28px * var(--board-canvas-ui-scale, 1));
-  --deck-side: calc(var(--deck-control-size) * 2 + 2px);
+  --deck-control-size: calc(32px * var(--board-canvas-ui-scale, 1));
   --deck-surface: var(--mantine-color-default);
   --deck-border: var(--border-color, var(--container-default-border-color));
   --deck-inset: calc(1px * var(--board-canvas-inverse-scale, 1));
@@ -32,11 +31,10 @@
 }
 
 .footer {
-  display: grid;
-  grid-template-columns: var(--deck-side) minmax(0, 1fr) var(--deck-side);
-  column-gap: 4px;
+  display: flex;
+  justify-content: center;
   align-items: center;
-  padding-inline: min(calc(3px * var(--board-canvas-ui-scale, 1)), 5%);
+  padding-inline: min(calc(2px * var(--board-canvas-ui-scale, 1)), 5%);
   overflow: hidden;
   touch-action: none;
   cursor: grab;
@@ -51,47 +49,78 @@
   cursor: grabbing;
 }
 
-.footer[data-compact] {
-  grid-template-columns: auto minmax(0, 1fr) auto;
-}
-
 .footer[data-narrow] {
   overflow: visible;
 }
 
-.center[data-dots-centred] {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
-}
-
-.center[data-dots-centred] > .centreTitle {
-  justify-self: end;
-}
-
-.footer[data-narrow] > .narrowTrigger {
+.footer[data-narrow] > button {
   position: absolute;
-  top: 50%;
-  left: 50%;
-  translate: -50% -50%;
   width: min(var(--deck-control-size), calc(100% + 2 * var(--board-container-inset, 0px)));
+  max-width: none;
+  background-color: var(--deck-surface);
+  border: 1px solid var(--deck-border);
+  border-radius: var(--mantine-radius-sm);
+}
+
+.footer .picker {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  justify-content: center;
+  gap: calc(6px * var(--board-canvas-ui-scale, 1));
+  height: 100%;
   min-width: 0;
+  overflow: hidden;
+  border-radius: var(--mantine-radius-sm);
 }
 
-.footerStart {
-  justify-self: start;
+.footer .control {
+  flex: none;
+  max-width: 100%;
+  min-width: 0;
+  color: var(--mantine-color-text);
 }
 
-.footerEnd {
-  justify-self: end;
+.footer .picker:is(:hover, [aria-expanded="true"]) {
+  background-color: var(--mantine-color-default-hover);
 }
 
-.handle {
-  border-radius: 99px;
-  translate: -50% 0;
+.picker > svg {
+  flex: none;
+}
+
+.footer button:focus-visible {
+  outline-offset: -2px;
+}
+
+.dropdown {
+  max-width: min(20rem, calc(100vw - 1rem));
+  max-height: min(24rem, 60dvh);
+  overflow-y: auto;
+  overflow-wrap: anywhere;
+}
+
+.footer[data-compact] .picker {
+  gap: calc(3px * var(--board-canvas-ui-scale, 1));
+  font-variant-numeric: tabular-nums;
+}
+
+.footer[data-compact]:not([data-narrow]) .picker:not(:hover, [aria-expanded="true"]) {
+  height: 85%;
+  background-color: var(--mantine-color-default-hover);
 }
 
 .track {
   pointer-events: none;
+}
+
+.track[data-deck-progress="fill"] {
+  height: calc(3px * var(--board-canvas-ui-scale, 1));
+  background-color: color-mix(in srgb, var(--mantine-primary-color-filled) 10%, transparent);
+}
+
+.track[data-deck-progress="fill"] :is(.timer, .position) {
+  background: var(--mantine-primary-color-filled);
 }
 
 .timer {

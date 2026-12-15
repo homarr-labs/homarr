@@ -115,6 +115,12 @@ export const BoardContainerSection = ({ section }: Props) => {
     },
   };
 
+  const displayRows = parent.displayPlacementById?.get(section.id)?.h;
+  let viewportRows: number | undefined;
+  if (deck && options.scrollable) viewportRows = displayRows;
+  if (isHiddenInactive) viewportRows = 0;
+  if (isVisuallyCollapsed) viewportRows = section.height;
+
   const renderGrid = (deckCard?: DeckCard) => (
     <SectionGrid
       section={section}
@@ -122,8 +128,8 @@ export const BoardContainerSection = ({ section }: Props) => {
       containerInlineInsetCount={containerInlineInsetCount}
       containerBlockInsetCount={containerBlockInsetCount}
       requestedRowCount={section.height}
-      viewportRowCountOverride={isVisuallyCollapsed ? section.height : isHiddenInactive ? 0 : undefined}
-      fittedViewportRowCount={fitsContent ? parent.displayPlacementById?.get(section.id)?.h : undefined}
+      viewportRowCountOverride={viewportRows}
+      fittedViewportRowCount={fitsContent ? displayRows : undefined}
       deckCard={deckCard}
       label={label}
     />

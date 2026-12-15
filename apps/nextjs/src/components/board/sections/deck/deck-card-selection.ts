@@ -1,5 +1,7 @@
 import { useSyncExternalStore } from "react";
 
+export const getDeckStorageKey = (sectionId: string) => `homarr-container-deck:${sectionId}`;
+
 const pendingCardBySection = new Map<string, string>();
 const listeners = new Set<() => void>();
 

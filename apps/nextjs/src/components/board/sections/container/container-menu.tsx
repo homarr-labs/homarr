@@ -1,9 +1,11 @@
 import type { CSSProperties } from "react";
+import { useRef } from "react";
 import { Button, Menu } from "@mantine/core";
 import { IconArrowsMove, IconCards, IconLayoutKanban, IconPencil, IconTrash } from "@tabler/icons-react";
 import combineClasses from "clsx";
 
 import { useEditMode } from "@homarr/boards/edit-mode";
+import { showErrorNotification } from "@homarr/notifications";
 import { useI18n } from "@homarr/translation/client";
 import { InlineConfirmMenuItem } from "@homarr/ui";
 
@@ -23,7 +25,10 @@ interface ContainerEditBarProps {
 export const BoardContainerEditBar = ({ section, placement, depth }: ContainerEditBarProps) => {
   const tContainer = useI18n("section.container");
   const tItem = useI18n("item");
-  const openEditModal = useOpenContainerEditModal(section);
+  const trigger = useRef<HTMLButtonElement>(null);
+  const openEditModal = useOpenContainerEditModal(section, {
+    onClose: () => requestAnimationFrame(() => trigger.current?.focus()),
+  });
   const addDeckCard = useAddDeckCard(section.id);
   const openMoveModal = useOpenItemMoveModal();
   const { removeContainer } = useContainerActions();
@@ -48,6 +53,7 @@ export const BoardContainerEditBar = ({ section, placement, depth }: ContainerEd
         <Menu withinPortal position="bottom-end">
           <Menu.Target>
             <Button
+              ref={trigger}
               size="compact-xs"
               variant="subtle"
               color="blue"
@@ -77,7 +83,11 @@ export const BoardContainerEditBar = ({ section, placement, depth }: ContainerEd
               color="red"
               confirmLabel={tContainer("remove.message")}
               leftSection={<IconTrash size={16} />}
-              onConfirm={() => removeContainer({ id: section.id })}
+              onConfirm={() => {
+                if (!removeContainer({ id: section.id })) {
+                  showErrorNotification({ title: tContainer("action.remove"), message: tContainer("remove.blocked") });
+                }
+              }}
             >
               {tContainer("action.remove")}
             </InlineConfirmMenuItem>

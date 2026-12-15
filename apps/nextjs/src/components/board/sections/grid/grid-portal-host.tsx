@@ -8,6 +8,7 @@ import { clientApi } from "@homarr/api/client";
 import { useSession } from "@homarr/auth/client";
 import { useRequiredBoard } from "@homarr/boards/context";
 import { useEditMode } from "@homarr/boards/edit-mode";
+import { getDeckStorageKey } from "../deck/deck-card-selection";
 import classes from "./section-grid.module.css";
 
 interface GridPortalHostContextValue {
@@ -38,7 +39,13 @@ export const BoardGridPortalHost = ({ children }: PropsWithChildren) => {
     entryRuntimesRef.current.set(entryId, runtime);
     return runtime;
   }, []);
-  const liveItemIds = useMemo(() => new Set(board.items.map((item) => item.id)), [board.items]);
+  const liveItemIds = useMemo(() => {
+    const ids = new Set(board.items.map((item) => item.id));
+    for (const section of board.sections) {
+      if (section.kind === "container" && section.options.smart?.enabled) ids.add(getDeckStorageKey(section.id));
+    }
+    return ids;
+  }, [board.items, board.sections]);
   useEffect(() => {
     for (const entryId of entryRuntimesRef.current.keys()) {
       if (!liveItemIds.has(entryId)) entryRuntimesRef.current.delete(entryId);

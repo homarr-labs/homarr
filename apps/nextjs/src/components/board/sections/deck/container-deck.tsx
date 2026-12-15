@@ -1,11 +1,11 @@
 "use client";
 
 import type { KeyboardEvent, ReactNode } from "react";
-import { useEffect } from "react";
+import { useCallback, useEffect, useState } from "react";
 import dynamic from "next/dynamic";
-import { ActionIcon, Box, Flex, Group, Menu, Text } from "@mantine/core";
+import { ActionIcon, Box, Flex, Menu, Text, UnstyledButton } from "@mantine/core";
 import { useElementSize } from "@mantine/hooks";
-import { IconChevronDown, IconChevronUp, IconSelector } from "@tabler/icons-react";
+import { IconChevronDown, IconChevronUp, IconPlayerPause, IconPlayerPlay, IconSelector } from "@tabler/icons-react";
 
 import type { ContainerDeck, DeckCard } from "@homarr/boards/deck";
 import { useEditMode } from "@homarr/boards/edit-mode";
@@ -13,15 +13,16 @@ import { useI18n } from "@homarr/translation/client";
 import { zoomCompensatedSize } from "@homarr/ui";
 
 import type { ContainerSectionItem } from "~/app/[locale]/boards/_types";
-import { resolveDeckCardSelection, usePendingDeckCard } from "./deck-card-selection";
+import { DECK_FOOTER_HEIGHT } from "~/components/board/layout";
+import { useBoardGridPortalHost } from "../grid/grid-portal-host";
+import { DeckActivityObserver } from "./deck-activity-observer";
+import { getDeckStorageKey, resolveDeckCardSelection, usePendingDeckCard } from "./deck-card-selection";
 import { DeckIndicator } from "./deck-indicator";
 import { useDeckCardTitle } from "./use-deck-card-title";
 import type { DeckTransition } from "./use-deck-rotation";
 import { useDeckRotation } from "./use-deck-rotation";
 import { useDeckSwipe } from "./use-deck-swipe";
 import classes from "./deck.module.css";
-
-const controlToFooterRatio = 28 / 34;
 
 const DeckCardMenu = dynamic(() => import("./deck-card-menu").then((module) => module.DeckCardMenu), { ssr: false });
 
@@ -52,20 +53,44 @@ export const ContainerDeckView = ({ section, deck, label, collapsed, renderCard 
   const t = useI18n("section.container.deck");
   const getTitle = useDeckCardTitle();
   const count = deck.cards.length;
+  const { announce } = useBoardGridPortalHost();
+  const [pickerOpen, setPickerOpen] = useState(false);
+  const onManualChange = useCallback(
+    (card: DeckCard, index: number) => {
+      const position = t("currentCard", {
+        title: getTitle(card, index),
+        index: String(index + 1),
+        count: String(count),
+      });
+      announce(t("target", { container: label, card: position }));
+    },
+    [announce, count, getTitle, label, t],
+  );
   const rotation = useDeckRotation(deck.cards, {
     ...deck.options,
-    storageKey: `homarr-container-deck:${deck.sectionId}`,
+    storageKey: getDeckStorageKey(deck.sectionId),
     paused: isEditMode || collapsed,
+    suspended: pickerOpen,
+    onManualChange,
   });
   const swipe = useDeckSwipe({ onNext: rotation.next, onPrevious: rotation.previous });
   const { ref: footerRef, width: footerWidth, height: footerHeight } = useElementSize();
-  const { ref: centerRef, width: centerWidth } = useElementSize();
-  const controlWidth = footerHeight * controlToFooterRatio;
-  const isMeasured = footerWidth > 0 && controlWidth > 0;
-  const isNarrow = isMeasured && footerWidth < controlWidth + 8;
-  const showsCenter = !isMeasured || footerWidth >= controlWidth * 5 + 16;
-  const showsPrevious = !isMeasured || footerWidth >= controlWidth * (isEditMode ? 3 : 2) + 12;
-  const showsNext = !isMeasured || !isEditMode || footerWidth >= controlWidth * 2 + 8;
+  const width = footerHeight > 0 ? (footerWidth / footerHeight) * DECK_FOOTER_HEIGHT : Infinity;
+  const rotating = !isEditMode && deck.options.rotate && count > 1;
+  const showPause = rotating && width >= 156;
+  const hasExtraControl = isEditMode || showPause;
+  const combinedMenu = isEditMode && width < 64;
+  const showArrows = count > 1 && width >= (hasExtraControl ? 130 : 98);
+  const centerWidth = width - 8 - (showArrows ? 64 : 0) - (hasExtraControl ? 32 : 0);
+  const showPosition = centerWidth >= (count > 9 ? 38 : 26);
+  const showTitle = deck.options.showTitle && centerWidth >= 68;
+  const showSelector =
+    !showPosition ||
+    centerWidth >= 92 ||
+    (!showArrows && centerWidth >= 56) ||
+    deck.options.indicator === "none" ||
+    count === 1;
+  const compact = centerWidth < 78;
   const pendingCardId = usePendingDeckCard(deck.sectionId);
   const { goTo } = rotation;
 
@@ -83,39 +108,52 @@ export const ContainerDeckView = ({ section, deck, label, collapsed, renderCard 
   if (!card) return null;
   const title = getTitle(card, rotation.index);
   const position = { index: String(rotation.index + 1), count: String(count) };
+  const { userPaused, toggleRotation } = rotation;
+  const rotationLabel = t(userPaused ? "resume" : "pause", { name: label });
+  const RotationIcon = userPaused ? IconPlayerPlay : IconPlayerPause;
   const navigationItems = (
     <>
-      <Menu.Label>{t("currentCard", { title, ...position })}</Menu.Label>
-      <Menu.Item leftSection={<IconChevronUp size={16} />} disabled={count < 2} onClick={rotation.previous}>
-        {t("previous", { name: label })}
-      </Menu.Item>
-      <Menu.Item leftSection={<IconChevronDown size={16} />} disabled={count < 2} onClick={rotation.next}>
-        {t("next", { name: label })}
-      </Menu.Item>
+      {rotating && !showPause && (
+        <>
+          <Menu.Item leftSection={<RotationIcon size={16} />} onClick={toggleRotation}>
+            {rotationLabel}
+          </Menu.Item>
+          <Menu.Divider />
+        </>
+      )}
+      {deck.cards.map((entry, index) => (
+        <Menu.RadioItem
+          key={entry.id}
+          value={entry.id}
+          checked={entry.id === card.id}
+          data-autofocus={entry.id === card.id || undefined}
+          onFocus={(event) => event.currentTarget.scrollIntoView({ block: "nearest", inline: "nearest" })}
+          onChange={() => goTo(index)}
+          closeMenuOnClick
+          rightSection={
+            <Text component="span" size="xs" aria-hidden>
+              {index + 1}
+            </Text>
+          }
+        >
+          {getTitle(entry, index)}
+        </Menu.RadioItem>
+      ))}
     </>
-  );
-  const narrowTrigger = (
-    <ActionIcon
-      className={classes.narrowTrigger}
-      size="var(--deck-control-size)"
-      variant="default"
-      data-deck-swipe
-      aria-label={t("menu", { name: label, title })}
-    >
-      <IconSelector style={zoomCompensatedSize(16)} />
-    </ActionIcon>
   );
 
   const handleKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
     const target = event.target as HTMLElement;
+    if (event.defaultPrevented || target.closest("[role=menu]")) return;
+    if (event.key !== "ArrowDown" && event.key !== "ArrowUp") return;
     const footerDeck = target.closest("[data-deck-footer]")?.closest("[data-board-container-deck]");
     if (target !== event.currentTarget && footerDeck !== event.currentTarget) return;
+    event.preventDefault();
+    if (target.closest("[aria-haspopup]")) return;
     if (event.key === "ArrowDown") {
-      event.preventDefault();
       rotation.next();
     }
     if (event.key === "ArrowUp") {
-      event.preventDefault();
       rotation.previous();
     }
   };
@@ -134,6 +172,9 @@ export const ContainerDeckView = ({ section, deck, label, collapsed, renderCard 
       data-board-container-deck
       {...rotation.rootProps}
     >
+      {section.options.autoExpand.enabled && count > 1 && (
+        <DeckActivityObserver section={section} card={card} outgoing={outgoing} />
+      )}
       <Box
         className={classes.cardArea}
         pos="relative"
@@ -193,98 +234,84 @@ export const ContainerDeckView = ({ section, deck, label, collapsed, renderCard 
         data-deck-footer
         data-grid-no-drag
         data-dragging={swipe.offset === null ? undefined : true}
-        data-compact={showsCenter ? undefined : true}
-        data-narrow={isNarrow || undefined}
+        data-compact={compact || undefined}
+        data-narrow={width < 32 || undefined}
         ref={footerRef}
         {...swipe.handleProps}
       >
-        {isNarrow && isEditMode && (
-          <DeckCardMenu section={section} deck={deck} cardIndex={rotation.index} label={label} target={narrowTrigger}>
-            {navigationItems}
-          </DeckCardMenu>
+        {showArrows && (
+          <ActionIcon
+            className={classes.control}
+            size="var(--deck-control-size)"
+            variant="subtle"
+            color="gray"
+            aria-label={t("previous", { name: label })}
+            onClick={rotation.previous}
+          >
+            <IconChevronUp style={zoomCompensatedSize(18)} />
+          </ActionIcon>
         )}
-        {isNarrow && !isEditMode && (
-          <Menu withinPortal position="top">
-            <Menu.Target>{narrowTrigger}</Menu.Target>
-            <Menu.Dropdown>{navigationItems}</Menu.Dropdown>
+        {showPause && (
+          <ActionIcon
+            className={classes.control}
+            size="var(--deck-control-size)"
+            variant="subtle"
+            color="gray"
+            aria-label={rotationLabel}
+            title={rotationLabel}
+            onClick={toggleRotation}
+          >
+            <RotationIcon style={zoomCompensatedSize(16)} />
+          </ActionIcon>
+        )}
+        {!combinedMenu && (
+          <Menu withinPortal position="top" onChange={setPickerOpen} withInitialFocusPlaceholder={false}>
+            <Menu.Target>
+              <UnstyledButton
+                className={classes.picker}
+                aria-label={t("choose", { name: label, title, ...position })}
+                title={t("currentCard", { title, ...position })}
+              >
+                {showTitle && (
+                  <Text component="span" size="sm" fw={600} truncate="end" miw={0}>
+                    {title}
+                  </Text>
+                )}
+                {showPosition && (
+                  <DeckIndicator
+                    kind={deck.options.indicator}
+                    count={count}
+                    index={rotation.index}
+                    deadline={rotation.deadline}
+                    intervalSeconds={deck.options.intervalSeconds}
+                    maxWidth={centerWidth - (showTitle ? 72 : 24)}
+                  />
+                )}
+                {showSelector && <IconSelector style={zoomCompensatedSize(15)} />}
+              </UnstyledButton>
+            </Menu.Target>
+            <Menu.Dropdown className={classes.dropdown}>
+              <Menu.Label c="var(--mantine-color-text)">{label}</Menu.Label>
+              {navigationItems}
+            </Menu.Dropdown>
           </Menu>
         )}
-        {!isNarrow && (
-          <>
-            <Box
-              component="span"
-              className={classes.handle}
-              pos="absolute"
-              top={3}
-              left="50%"
-              w={28}
-              h={3}
-              bg="var(--mantine-color-dimmed)"
-              opacity={0.5}
-              aria-hidden
-            />
-            <Group className={classes.footerStart} pos="relative" gap={2} wrap="nowrap">
-              {showsPrevious && (
-                <ActionIcon
-                  size="var(--deck-control-size)"
-                  variant="subtle"
-                  color="gray"
-                  disabled={count < 2}
-                  aria-label={t("previous", { name: label })}
-                  onClick={rotation.previous}
-                >
-                  <IconChevronUp style={zoomCompensatedSize(16)} />
-                </ActionIcon>
-              )}
-            </Group>
-            <Group
-              ref={centerRef}
-              className={classes.center}
-              miw={0}
-              gap={6}
-              wrap="nowrap"
-              justify="center"
-              data-dots-centred={
-                (deck.options.indicator === "dots" && deck.options.showTitle && count > 1) || undefined
-              }
-              aria-hidden
-            >
-              {showsCenter && deck.options.showTitle && (
-                <Text className={classes.centreTitle} pos="relative" size="xs" fw={600} truncate="end" miw={0}>
-                  {title}
-                </Text>
-              )}
-              {showsCenter && (
-                <DeckIndicator
-                  kind={deck.options.indicator}
-                  count={count}
-                  index={rotation.index}
-                  deadline={rotation.deadline}
-                  intervalSeconds={deck.options.intervalSeconds}
-                  maxWidth={centerWidth}
-                />
-              )}
-            </Group>
-            <Group className={classes.footerEnd} pos="relative" gap={2} wrap="nowrap" justify="flex-end">
-              {showsNext && (
-                <ActionIcon
-                  size="var(--deck-control-size)"
-                  variant="subtle"
-                  color="gray"
-                  disabled={count < 2}
-                  aria-label={t("next", { name: label })}
-                  onClick={rotation.next}
-                >
-                  <IconChevronDown style={zoomCompensatedSize(16)} />
-                </ActionIcon>
-              )}
-              {isEditMode && (
-                <DeckCardMenu section={section} deck={deck} cardIndex={rotation.index} label={label}>
-                  {!showsNext && navigationItems}
-                </DeckCardMenu>
-              )}
-            </Group>
-          </>
+        {showArrows && (
+          <ActionIcon
+            className={classes.control}
+            size="var(--deck-control-size)"
+            variant="subtle"
+            color="gray"
+            aria-label={t("next", { name: label })}
+            onClick={rotation.next}
+          >
+            <IconChevronDown style={zoomCompensatedSize(18)} />
+          </ActionIcon>
+        )}
+        {isEditMode && (
+          <DeckCardMenu section={section} deck={deck} cardIndex={rotation.index} label={label}>
+            {combinedMenu && navigationItems}
+          </DeckCardMenu>
         )}
       </Box>
     </Flex>

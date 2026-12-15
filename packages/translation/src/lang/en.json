@@ -2422,13 +2422,19 @@
         }
       },
       "remove": {
-        "message": "Remove this container? Its contents will move into the surrounding area."
+        "message": "Remove this container? Its contents will move into the surrounding area.",
+        "blocked": "The contents don’t fit in the surrounding area on every layout. Move some items out first."
       },
       "editBar": {
         "edit": "Edit"
       },
       "deck": {
         "roleDescription": "deck",
+        "choose": "Choose a card in {name}: {title}, {index} of {count}",
+        "pause": "Pause rotation in {name}",
+        "resume": "Resume rotation in {name}",
+        "empty": "No widgets on this card",
+        "renameHint": "Leave blank to use “{title}”. Up to 64 characters.",
         "region": "{name}, card {index} of {count}: {title}. Use the up and down arrow keys to change cards.",
         "shortPosition": "{index}/{count}",
         "cardTitle": "Card {index}",
@@ -2441,6 +2447,8 @@
         "moveLater": "Move card later",
         "settings": "Deck settings",
         "remove": "Remove card",
+        "confirmRemove": "Remove “{title}”?",
+        "confirmTurnOff": "Turn off the deck in {name}?",
         "removeBlocked": "Move or remove this card's items before removing it",
         "turnOff": "Turn off deck",
         "target": "{container}: {card}",

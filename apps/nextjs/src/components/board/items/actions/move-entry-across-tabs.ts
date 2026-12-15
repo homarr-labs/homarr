@@ -6,6 +6,7 @@ import type { Board, ContainerSection } from "~/app/[locale]/boards/_types";
 import { getSectionGridColumnCount, getSectionGridPlacements } from "../../sections/grid/section-grid-placements";
 import type { CommitSectionGridInput } from "../../sections/grid/use-grid-layout-actions";
 import type { MovableEntry } from "../item-move-modal";
+import { getDeckRowLimit } from "./assign-deck-card";
 import { getFirstEmptyPosition } from "./empty-position";
 
 export const getEntryMinimumSize = (board: Board, layoutId: string, entry: MovableEntry) => {
@@ -71,30 +72,28 @@ export const getCrossTabMoveSnapshots = ({
 
     const columnCount = getSectionGridColumnCount(board, layout.id, targetId);
     if (columnCount === null || columnCount === 0) return null;
+    const cardId = targetId === targetSectionId ? targetCardId : undefined;
+    const destination = resolveDeckPlacement(board, { sectionId: targetId, cardId, layoutId: layout.id }, entry);
+    if (destination.status === "rejected") return null;
     const target = board.sections.find((section) => section.id === targetId);
-    const maxRowCount =
-      target?.kind === "container"
-        ? target.layouts.find((candidate) => candidate.layoutId === layout.id)?.height
-        : null;
-    if (maxRowCount === undefined) return null;
+    let maxRowCount: number | undefined;
+    if (target?.kind === "container") {
+      const targetLayout = target.layouts.find((candidate) => candidate.layoutId === layout.id);
+      if (!targetLayout) return null;
+      maxRowCount = destination.status === "card" ? getDeckRowLimit(target, targetLayout) : targetLayout.height;
+    }
     const minimum = getEntryMinimumSize(board, layout.id, { ...entry, minW: undefined, minH: undefined });
     if (minimum.width > columnCount) return null;
     const size = {
       width: Math.max(minimum.width, Math.min(sourceLayout.width, columnCount)),
       height: Math.max(minimum.height, sourceLayout.height),
     };
-    const cardId = targetId === targetSectionId ? targetCardId : undefined;
-    if (
-      resolveDeckPlacement(board, { sectionId: targetId, cardId, layoutId: layout.id }, entry).status === "rejected"
-    ) {
-      return null;
-    }
     const sourceCardId = getDeckCardOfEntry(board, sourceId, entry)?.id;
     const placements = getSectionGridPlacements(board, layout.id, targetId, cardId).filter(
       (placement) => placement.id !== entry.id,
     );
     const occupied = placements.map(({ x, y, w, h }) => ({ xOffset: x, yOffset: y, width: w, height: h }));
-    const position = getFirstEmptyPosition(occupied, columnCount, maxRowCount ?? undefined, size);
+    const position = getFirstEmptyPosition(occupied, columnCount, maxRowCount, size);
     if (!position) return null;
 
     snapshots.push(

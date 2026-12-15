@@ -19,10 +19,11 @@ import { useI18n } from "@homarr/translation/client";
 import { LazyLoadFeedback } from "@homarr/ui/lazy-content";
 
 import type { Board, ContainerSection, ItemLayout } from "~/app/[locale]/boards/_types";
-import { assignDeckCard, getPlacementKey } from "~/components/board/items/actions/assign-deck-card";
+import { assignDeckCard, getDeckRowLimit, getPlacementKey } from "~/components/board/items/actions/assign-deck-card";
 import { createItemCallback } from "~/components/board/items/actions/create-item";
 import { getFirstEmptyPosition } from "~/components/board/items/actions/empty-position";
 import { getCrossTabMoveSnapshots } from "~/components/board/items/actions/move-entry-across-tabs";
+import { selectDeckCard } from "~/components/board/sections/deck/deck-card-selection";
 import { commitSectionGridsCallback } from "~/components/board/sections/grid/use-grid-layout-actions";
 import { moveItemsToTabCallback } from "~/components/board/tabs/tab-actions";
 import { playPopSound, playTrashSound } from "../audio/board-sounds";
@@ -356,15 +357,16 @@ export const BoardSelectionProvider = ({ children }: PropsWithChildren) => {
         );
         if (placement.status === "rejected") return previous;
 
-        const containerLayout =
-          targetSection.kind === "container"
-            ? targetSection.layouts.find((layout) => layout.layoutId === currentLayoutId)
-            : undefined;
-        const columnCount =
-          targetSection.kind === "container"
-            ? (containerLayout?.width ?? 0)
-            : getBoardLaneColumnCount(boardLayout, getRootSectionLane(targetSection.xOffset));
-        const rowCount = containerLayout?.height ?? maxRowCount ?? 9999;
+        let columnCount: number;
+        let rowCount = maxRowCount ?? 9999;
+        if (targetSection.kind === "container") {
+          const layout = targetSection.layouts.find((candidate) => candidate.layoutId === currentLayoutId);
+          if (!layout) return previous;
+          columnCount = layout.width;
+          rowCount = placement.status === "card" ? getDeckRowLimit(targetSection, layout) : layout.height;
+        } else {
+          columnCount = getBoardLaneColumnCount(boardLayout, getRootSectionLane(targetSection.xOffset));
+        }
         if (columnCount === 0 || rowCount === 0) return previous;
 
         const existingContainers = previous.sections
@@ -477,6 +479,7 @@ export const BoardSelectionProvider = ({ children }: PropsWithChildren) => {
       });
 
       if (didMoveAll) {
+        if (destination.cardId) selectDeckCard(targetSectionId, destination.cardId);
         clearSelection();
       } else {
         showErrorNotification({

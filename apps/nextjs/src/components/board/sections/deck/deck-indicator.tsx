@@ -56,7 +56,7 @@ const Progress = ({ count, index, deadline, intervalSeconds }: IndicatorParts) =
 };
 
 const PositionText = ({ position }: IndicatorParts) => (
-  <Text pos="relative" size="xs" c="dimmed" flex="none">
+  <Text component="span" size="xs" fw={500} flex="none">
     {position}
   </Text>
 );
@@ -64,7 +64,15 @@ const PositionText = ({ position }: IndicatorParts) => (
 const renderers: Record<DeckIndicatorKind, (parts: IndicatorParts) => ReactNode> = {
   fill: (parts) => (
     <>
-      <Box component="span" className={classes.track} pos="absolute" inset={0} data-deck-progress="fill">
+      <Box
+        component="span"
+        className={classes.track}
+        pos="absolute"
+        bottom={0}
+        left={0}
+        right={0}
+        data-deck-progress="fill"
+      >
         <Progress {...parts} />
       </Box>
       <PositionText {...parts} />
@@ -88,7 +96,7 @@ const renderers: Record<DeckIndicatorKind, (parts: IndicatorParts) => ReactNode>
     </>
   ),
   dots: ({ count, index, deadline, intervalSeconds }) => (
-    <Group pos="relative" gap={dotGap} wrap="nowrap" flex="none">
+    <Group component="span" pos="relative" gap={dotGap} wrap="nowrap" flex="none">
       {Array.from({ length: count }, (_, dotIndex) => {
         const active = dotIndex === index;
         return (
@@ -111,7 +119,7 @@ const renderers: Record<DeckIndicatorKind, (parts: IndicatorParts) => ReactNode>
     </Group>
   ),
   count: ({ position }) => (
-    <Text pos="relative" size="sm" fw={700} flex="none">
+    <Text component="span" size="xs" fw={700} flex="none">
       {position}
     </Text>
   ),
@@ -122,7 +130,7 @@ export const DeckIndicator = (props: DeckIndicatorProps) => {
   const t = useI18n("section.container.deck");
   if (props.count < 2) return null;
   const position = t("shortPosition", { index: String(props.index + 1), count: String(props.count) });
-  const dotsOverflow = props.kind === "dots" && props.maxWidth > 0 && getDotsWidth(props.count) > props.maxWidth;
+  const dotsOverflow = props.kind === "dots" && getDotsWidth(props.count) > props.maxWidth;
   const kind = dotsOverflow ? "count" : props.kind;
   return renderers[kind]({ ...props, position });
 };

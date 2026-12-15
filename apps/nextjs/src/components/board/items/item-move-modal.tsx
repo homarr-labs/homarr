@@ -3,7 +3,13 @@ import { Grid, Input, NumberInput, Select, Stack } from "@mantine/core";
 import { z } from "zod/v4";
 
 import { useCurrentLayout, useRequiredBoard } from "@homarr/boards/context";
-import { getDeckCardOfEntry, getDeckCardTitle, getDestinationOptions, resolveDeckPlacement } from "@homarr/boards/deck";
+import {
+  getDeckCardOfEntry,
+  getDeckCardTitle,
+  getDestinationOptions,
+  isContainerDeck,
+  resolveDeckPlacement,
+} from "@homarr/boards/deck";
 import { getBoardTabForSection } from "@homarr/boards/tabs";
 import { getBoardTabSections, getRootSectionLane } from "@homarr/definitions";
 import { useZodForm } from "@homarr/form";
@@ -19,6 +25,7 @@ import { selectDeckCard } from "../sections/deck/deck-card-selection";
 import { getSectionGridColumnCount, getSectionGridPlacements } from "../sections/grid/section-grid-placements";
 import type { CommitSectionGridInput, SectionGridPlacement } from "../sections/grid/use-grid-layout-actions";
 import { useGridLayoutActions } from "../sections/grid/use-grid-layout-actions";
+import { getDeckRowLimit } from "./actions/assign-deck-card";
 import { getCrossTabMoveSnapshots, getEntryMinimumSize, isSameOrDescendant } from "./actions/move-entry-across-tabs";
 
 export type MovableEntry = Pick<
@@ -377,7 +384,9 @@ export const getMoveTargets = (
 
     const layout = section.layouts.find((candidate) => candidate.layoutId === layoutId);
     if (!layout) return [];
-    const maxRowCount = registeredGridEditors?.get(section.id)?.placementMaxRowCount ?? layout.height;
+    const maxRowCount = isContainerDeck(section)
+      ? getDeckRowLimit(section, layout)
+      : (registeredGridEditors?.get(section.id)?.placementMaxRowCount ?? layout.height);
     if (
       (entry.type === "section" && isSameOrDescendant(board, layoutId, section.id, entry.id)) ||
       minimum.width > layout.width ||
@@ -449,9 +458,8 @@ const focusMovedEntry = (entryId: string, sectionId: string) => {
     const entry = Array.from(section?.querySelectorAll<HTMLElement>(":scope > [data-grid-item-id]") ?? []).find(
       (candidate) => candidate.dataset.gridItemId === entryId,
     );
-    const editorEntry = entry?.querySelector<HTMLElement>("[data-editor-grid-entry]");
-    if (editorEntry) {
-      editorEntry.focus();
+    if (entry?.hasAttribute("data-editor-grid-entry")) {
+      entry.focus();
       return;
     }
 
