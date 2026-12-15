@@ -1,5 +1,6 @@
 import { describe, expect, test } from "vitest";
 
+import { storageDeviceNamesMatch } from "../../../../widgets/src/filter-storage-volumes";
 import { recasaosSummarySchema, toSystemHealthMonitoring } from "../recasaos-summary";
 import { fullSummary } from "./full-summary.fixture";
 
@@ -111,6 +112,50 @@ describe("ReCasaOS summary", () => {
     ]);
   });
 
+  // System disks and Health monitoring both pick the first SMART entry whose device name matches the file system's
+  const smartShownFor = (result: ReturnType<typeof map>) =>
+    result.fileSystem.map(({ deviceName }) => ({
+      volume: deviceName,
+      healthy: result.smart.find((entry) => storageDeviceNamesMatch(entry.deviceName, deviceName))?.healthy,
+    }));
+  const sizes = { size: 100, used: 10, available: 90 };
+
+  test("volumes named like partitions of one disk but on two disks each show their own SMART result", () => {
+    const volumes = [
+      { ...sizes, name: "sda1", mount_point: "/media/a", disk: "sdb" },
+      { ...sizes, name: "sda2", mount_point: "/media/b", disk: "sdc" },
+    ];
+    const disks = [
+      { name: "sdb", temperature: 30, smart: "passed", healthy: true },
+      { name: "sdc", temperature: 61, smart: "failed", healthy: false },
+    ];
+    const result = map({ volumes, disks });
+
+    expect(smartShownFor(result)).toEqual([
+      { volume: "sda1 (/media/a)", healthy: true },
+      { volume: "sda2 (/media/b)", healthy: false },
+    ]);
+  });
+
+  test("partitions of the same disk keep their names and share their disk's SMART result", () => {
+    const volumes = [
+      { ...sizes, name: "sda1", mount_point: "/media/a", disk: "sda" },
+      { ...sizes, name: "sda2", mount_point: "/media/b", disk: "sda" },
+      { ...sizes, name: "nvme0n1p1", mount_point: "/media/c", disk: "nvme0n1" },
+    ];
+    const disks = [
+      { name: "sda", temperature: 61, smart: "failed", healthy: false },
+      { name: "nvme0n1", temperature: 40, smart: "passed", healthy: true },
+    ];
+    const result = map({ volumes, disks });
+
+    expect(smartShownFor(result)).toEqual([
+      { volume: "sda1", healthy: false },
+      { volume: "sda2", healthy: false },
+      { volume: "nvme0n1p1", healthy: true },
+    ]);
+  });
+
   test.each([
     {
       volumes: [
@@ -129,7 +174,6 @@ describe("ReCasaOS summary", () => {
       expected: ["Backup (1) 2", "Backup (/b)", "Backup (1)"],
     },
   ])("a generated name never takes another volume's name ($expected)", ({ volumes, expected }) => {
-    const sizes = { size: 100, used: 10, available: 90 };
     const disks = ["vda", "vdb", "vdc"].map((name, index) => ({
       name,
       temperature: 30 + index,

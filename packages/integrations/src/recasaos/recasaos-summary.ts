@@ -53,18 +53,33 @@ export const recasaosSummarySchema = z.object({
 
 export type ReCasaOSSummary = z.infer<typeof recasaosSummarySchema>;
 
+// The disk a partition-like name stands for, as the widgets read it (sda1 -> sda, nvme0n1p2 -> nvme0n1)
+const partitionBaseName = (name: string) =>
+  name.replace(
+    /^(\/dev\/)?((?:sd|vd)[a-z]+)[0-9]+$|^(\/dev\/)?((?:nvme[0-9]+n[0-9]+|mmcblk[0-9]+))p[0-9]+$/,
+    "$1$2$3$4",
+  );
+
 export const toSystemHealthMonitoring = (summary: ReCasaOSSummary): SystemHealthMonitoring => {
   const { cpu, memory } = summary;
   if (cpu === null || memory === null) {
     throw new Error("ReCasaOS could not read CPU and memory usage");
   }
 
-  // The widgets join SMART to a file system by name, so a name two volumes share gets each one's mount point,
-  // and a generated name never takes a name another volume already has
+  // The widgets join SMART to a file system by name and treat partitions of one disk as the same device
+  // (sda1 and sda2 both mean sda). A name two volumes share, or a name that reads as a partition of the
+  // same disk as a volume on another disk, gets each one's mount point. A generated name never takes a name
+  // another volume already has.
   const names = summary.volumes.map((volume) => volume.name);
   const takenNames = new Set(names);
   const volumes = summary.volumes.map((volume, index) => {
-    if (names.indexOf(volume.name) === names.lastIndexOf(volume.name)) {
+    const isAmbiguous = summary.volumes.some(
+      (other) =>
+        other !== volume &&
+        (other.name === volume.name ||
+          (other.disk !== volume.disk && partitionBaseName(other.name) === partitionBaseName(volume.name))),
+    );
+    if (!isAmbiguous) {
       return { ...volume, deviceName: volume.name };
     }
     const generatedName = `${volume.name} (${volume.mount_point ?? index + 1})`;
