@@ -5567,7 +5567,7 @@
         },
         "descriptionMaxLength": {
           "label": "Lungime max descriere",
-          "description": "Numărul maxim de caractere pentru a fi păstrat din descrierea fluxului"
+          "description": ""
         },
         "maximumAmountPosts": {
           "label": "Limită sumă postări"
@@ -8650,6 +8650,16 @@
       "totalMemory": ""
     },
     "field": {
+      "health": {
+        "label": "Verificarea stării de sănătate",
+        "option": {
+          "none": "",
+          "starting": "Pornire",
+          "healthy": "sănătos",
+          "unhealthy": "nesănătoase",
+          "unknown": ""
+        }
+      },
       "state": {
         "option": {
           "created": "Creat",

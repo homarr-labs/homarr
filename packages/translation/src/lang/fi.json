@@ -5567,7 +5567,7 @@
         },
         "descriptionMaxLength": {
           "label": "Kuvaus max pituus",
-          "description": "Enimmäismäärä merkkejä, jotka on säilytettävä syötteen kuvauksesta"
+          "description": ""
         },
         "maximumAmountPosts": {
           "label": ""
@@ -8650,6 +8650,16 @@
       "totalMemory": "Muisti yhteensä: {memory}"
     },
     "field": {
+      "health": {
+        "label": "Terveystarkastus",
+        "option": {
+          "none": "",
+          "starting": "Aloitetaan",
+          "healthy": "Tervettä",
+          "unhealthy": "Epäterveellistä",
+          "unknown": ""
+        }
+      },
       "state": {
         "option": {
           "created": "Luotu",

@@ -3494,7 +3494,7 @@
         },
         "title": {
           "label": "Titolo",
-          "description": "Lascia vuoto per usare il nome della stanza"
+          "description": "Lascia vuoto per nascondere il titolo del widget"
         },
         "blocks": {
           "label": "Blocchi",
@@ -5567,7 +5567,7 @@
         },
         "descriptionMaxLength": {
           "label": "Descrizione lunghezza massima",
-          "description": "Numero massimo di caratteri da conservare dalla descrizione del feed"
+          "description": ""
         },
         "maximumAmountPosts": {
           "label": "Limite di post"
@@ -8650,6 +8650,16 @@
       "totalMemory": "Mem Totale: {memory}"
     },
     "field": {
+      "health": {
+        "label": "Controllo integrità",
+        "option": {
+          "none": "",
+          "starting": "Avvio",
+          "healthy": "Normale funzionamento",
+          "unhealthy": "Compromesso",
+          "unknown": "Non disponibile"
+        }
+      },
       "state": {
         "option": {
           "created": "Creato",

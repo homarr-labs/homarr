@@ -1,10 +1,14 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-import { fetchWithTrustedCertificatesAsync } from "@homarr/core/infrastructure/http";
+import {
+  createAxiosCertificateInstanceAsync,
+  fetchWithTrustedCertificatesAsync,
+} from "@homarr/core/infrastructure/http";
 
 import { requestMinecraftServerHistoryAsync, requestMinecraftServerStatusAsync } from "./minecraft-server-status";
 
 vi.mock("@homarr/core/infrastructure/http", () => ({
+  createAxiosCertificateInstanceAsync: vi.fn(),
   fetchWithTrustedCertificatesAsync: vi.fn(),
 }));
 vi.mock("./lib/widget-request-handler", () => ({ createWidgetRequestHandler: vi.fn() }));
@@ -14,10 +18,17 @@ const signal = new AbortController().signal;
 const input = { domain: "play.example.com", isBedrockServer: false, provider: "mcapi" } as const;
 
 const respond = (responses: Record<string, { status?: number; body: unknown }>) => {
+  const findResponse = (url: string) => {
+    const match = Object.entries(responses).find(([path]) => url.includes(path));
+    if (!match) throw new Error(`Unexpected request to ${url}`);
+    return { data: match[1].body, status: match[1].status ?? 200 };
+  };
   fetchMock.mockImplementation((url) => {
-    const match = Object.entries(responses).find(([path]) => url.toString().includes(path));
-    if (!match) return Promise.reject(new Error(`Unexpected request to ${url.toString()}`));
-    return Promise.resolve(Response.json(match[1].body, { status: match[1].status ?? 200 }) as never);
+    const { data, status } = findResponse(url.toString());
+    return Promise.resolve(Response.json(data, { status }) as never);
+  });
+  vi.mocked(createAxiosCertificateInstanceAsync, { partial: true }).mockResolvedValue({
+    get: vi.fn().mockImplementation((url: string) => Promise.resolve(findResponse(url))),
   });
 };
 

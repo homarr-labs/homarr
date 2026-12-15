@@ -4,13 +4,21 @@ import { z } from "zod/v4";
 import { createWidgetDefinition, widgetQueryInputMatches } from "../../definition";
 import { optionsBuilder } from "../../options";
 
+const hideMcApiOption = (options: Record<string, unknown>) => options.provider !== "mcapi";
+
 export const { componentLoader, definition } = createWidgetDefinition("minecraftServerStatus", {
   supportsAdvancedFocus: false,
   icon: IconBrandMinecraft,
   queryKeys: [[["widget", "minecraft", "getServerStatus"]], [["widget", "minecraft", "getServerHistory"]]],
   queryMatcher: ({ path, input }, scope) => {
     const server = { domain: scope.options.domain, isBedrockServer: scope.options.isBedrockServer };
-    if (path.at(-1) === "getServerHistory") return widgetQueryInputMatches(input, server);
+    if (path.at(-1) === "getServerHistory") {
+      return (
+        scope.options.provider === "mcapi" &&
+        scope.options.showHistory === true &&
+        widgetQueryInputMatches(input, server)
+      );
+    }
     return widgetQueryInputMatches(input, {
       ...server,
       title: scope.options.title,
@@ -34,13 +42,13 @@ export const { componentLoader, definition } = createWidgetDefinition("minecraft
             { value: "mcapi", label: "MCAPI.TR" },
           ],
         }),
-        showDetails: factory.switch({ defaultValue: false }),
-        showHistory: factory.switch({ defaultValue: false, withDescription: true }),
+        showDetails: factory.switch({ defaultValue: false, skipContextMenu: hideMcApiOption }),
+        showHistory: factory.switch({ defaultValue: false, withDescription: true, skipContextMenu: hideMcApiOption }),
       }),
       {
         // Only MCAPI.TR reports latency and player history.
-        showDetails: { shouldHide: (options) => options.provider !== "mcapi" },
-        showHistory: { shouldHide: (options) => options.provider !== "mcapi" },
+        showDetails: { shouldHide: hideMcApiOption },
+        showHistory: { shouldHide: hideMcApiOption },
       },
     );
   },

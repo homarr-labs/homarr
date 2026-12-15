@@ -1,15 +1,16 @@
 import { z } from "zod/v4";
 
-import { fetchWithTrustedCertificatesAsync } from "@homarr/core/infrastructure/http";
+import {
+  createAxiosCertificateInstanceAsync,
+  fetchWithTrustedCertificatesAsync,
+} from "@homarr/core/infrastructure/http";
 
 import { createWidgetRequestHandler } from "./lib/widget-request-handler";
 
 export const minecraftServerStatusProviders = ["mcsrvstat", "mcapi"] as const;
 export type MinecraftServerStatusProvider = (typeof minecraftServerStatusProviders)[number];
 
-export interface MinecraftServerStatusInput extends Record<string, unknown> {
-  domain: string;
-  isBedrockServer: boolean;
+export interface MinecraftServerStatusInput extends MinecraftServerHistoryInput {
   provider: MinecraftServerStatusProvider;
 }
 
@@ -22,7 +23,8 @@ export type MinecraftServerStatus =
   | { online: false }
   | {
       online: true;
-      players: { online: number; max: number };
+      players?: { online: number; max: number };
+      stale?: boolean;
       icon?: string;
       version?: string;
       motd?: string[];
@@ -57,23 +59,36 @@ const requestMcSrvStatAsync = async (
   return mcSrvStatResponseSchema.parse(await response.json());
 };
 
+const getMcApiResponseAsync = async (path: string, signal: AbortSignal) => {
+  const client = await createAxiosCertificateInstanceAsync();
+  const response = await client.get<unknown>(`https://mcapi.tr/api/v1/${path}`, {
+    headers: { "User-Agent": "Homarr (https://github.com/homarr-labs/homarr)" },
+    signal,
+    maxRedirects: 0,
+    maxContentLength: 1024 * 1024,
+    validateStatus: () => true,
+  });
+  if (response.status !== 200 && response.status !== 404) {
+    throw new Error(`MCAPI.TR returned HTTP status ${response.status}`);
+  }
+  return response;
+};
+
 const requestMcApiAsync = async (
   input: MinecraftServerStatusInput,
   signal: AbortSignal,
 ): Promise<MinecraftServerStatus> => {
-  const response = await fetchWithTrustedCertificatesAsync(
-    `https://mcapi.tr/api/v1/status/${encodeURIComponent(input.domain)}?bedrock=${input.isBedrockServer}`,
-    { signal },
+  const response = await getMcApiResponseAsync(
+    `status/${encodeURIComponent(input.domain)}?bedrock=${input.isBedrockServer}`,
+    signal,
   );
-  // An unreachable server is answered with a 404 and a regular status body.
-  if (!response.ok && response.status !== 404) throw new Error(`MCAPI.TR returned HTTP status ${response.status}`);
-
-  const status = mcApiStatusResponseSchema.parse(await response.json());
+  const status = mcApiStatusResponseSchema.parse(response.data);
   if (!status.online) return { online: false };
 
   return {
     online: true,
-    players: status.players,
+    players: status.players ?? undefined,
+    stale: status.stale,
     icon: status.favicon ?? undefined,
     version: status.version?.name ?? undefined,
     motd: status.motd?.clean_lines.map((line) => line.trim()).filter((line) => line.length > 0),
@@ -85,15 +100,13 @@ export const requestMinecraftServerHistoryAsync = async (
   input: MinecraftServerHistoryInput,
   signal: AbortSignal,
 ): Promise<MinecraftServerHistory> => {
-  const response = await fetchWithTrustedCertificatesAsync(
-    `https://mcapi.tr/api/v1/history/${encodeURIComponent(input.domain)}?period=24h&bedrock=${input.isBedrockServer}`,
-    { signal },
+  const response = await getMcApiResponseAsync(
+    `history/${encodeURIComponent(input.domain)}?period=24h&bedrock=${input.isBedrockServer}`,
+    signal,
   );
   // Servers MCAPI.TR has not recorded yet have no history.
   if (response.status === 404) return [];
-  if (!response.ok) throw new Error(`MCAPI.TR returned HTTP status ${response.status}`);
-
-  const { data } = mcApiHistoryResponseSchema.parse(await response.json());
+  const { data } = mcApiHistoryResponseSchema.parse(response.data);
   return data.points.map((point) => point.average_players);
 };
 
@@ -127,8 +140,9 @@ const mcApiStatusResponseSchema = z.discriminatedUnion("online", [
   }),
   z.object({
     online: z.literal(true),
-    players: playersSchema,
-    favicon: z.string().nullish(),
+    players: playersSchema.nullish(),
+    stale: z.boolean().optional(),
+    favicon: z.string().startsWith("data:image/png;base64,").nullish().catch(undefined),
     version: z.object({ name: z.string().nullish() }).nullish(),
     motd: z.object({ clean_lines: z.array(z.string()) }).nullish(),
     roundTripLatency: z.number().nullish(),

@@ -1,7 +1,7 @@
 "use client";
 
 import { Badge, Box, Flex, Group, Progress, Stack, Text, Tooltip, VisuallyHidden } from "@mantine/core";
-import { IconCube, IconUsersGroup } from "@tabler/icons-react";
+import { IconClockExclamation, IconCube, IconUsersGroup } from "@tabler/icons-react";
 
 import type { RouterOutputs } from "@homarr/api";
 import { clientApi } from "@homarr/api/client";
@@ -27,6 +27,27 @@ const detailsTooltipProps = {
   style: { overflowWrap: "anywhere" },
   events: { hover: true, focus: true, touch: true },
 } as const;
+
+type ServerStatus = RouterOutputs["widget"]["minecraft"]["getServerStatus"]["data"];
+
+const getStatusKey = (data: ServerStatus) => {
+  if (!data.online) return "status.offline";
+  if (data.stale) return "status.stale";
+  return "status.online";
+};
+
+const StatusIndicator = ({ data, size }: { data: ServerStatus; size: number }) => {
+  if (data.online && data.stale) {
+    return <IconClockExclamation aria-hidden style={zoomCompensatedSize(size)} color="var(--mantine-color-yellow-6)" />;
+  }
+  return (
+    <Box
+      aria-hidden
+      bg={data.online ? "teal" : "red"}
+      style={{ ...zoomCompensatedSize(size), borderRadius: "100%", flexShrink: 0 }}
+    />
+  );
+};
 
 export default function MinecraftServerStatusWidget({
   options,
@@ -104,7 +125,9 @@ export default function MinecraftServerStatusWidget({
   const playerHistory = hasDrawableHistory(history) && takeHeight(HISTORY_HEIGHT) ? history : [];
   const details = availableDetails.length > 0 && takeHeight(LINE_HEIGHT) ? availableDetails : [];
   const motd = availableMotd.filter(() => takeHeight(LINE_HEIGHT));
-  const playerPercent = data.online && data.players.max > 0 ? (data.players.online / data.players.max) * 100 : 0;
+  const players = data.online ? data.players : undefined;
+  const playerPercent = players && players.max > 0 ? (players.online / players.max) * 100 : 0;
+  const status = t(getStatusKey(data));
 
   return (
     <Flex
@@ -117,10 +140,12 @@ export default function MinecraftServerStatusWidget({
       align="center"
     >
       <Group gap="xs" wrap="nowrap" align="center" maw="100%">
-        <Tooltip label={data.online ? t("status.online") : t("status.offline")}>
-          <Box aria-hidden miw="md" h="md" bg={data.online ? "teal" : "red"} style={{ borderRadius: "100%" }} />
+        <Tooltip {...detailsTooltipProps} label={status}>
+          <Box tabIndex={0} lh={0}>
+            <StatusIndicator data={data} size={16} />
+            <VisuallyHidden>{status}</VisuallyHidden>
+          </Box>
         </Tooltip>
-        <VisuallyHidden>{data.online ? t("status.online") : t("status.offline")}</VisuallyHidden>
         <Text size={showMetadata ? "lg" : "md"} fw="bold" truncate="end">
           {title}
         </Text>
@@ -163,15 +188,17 @@ export default function MinecraftServerStatusWidget({
                 />
               </Box>
             ))}
-          <Stack gap={4} w={showCapacity ? "min(100%, 420px)" : "auto"} align="stretch">
-            <Group gap={5} c="dimmed" align="center" justify="center">
-              <IconUsersGroup style={zoomCompensatedSize(showMetadata ? 20 : 16)} />
-              <Text size={showMetadata ? "lg" : isDense ? "sm" : "md"}>
-                {formatNumber(data.players.online, 1)} / {formatNumber(data.players.max, 1)}
-              </Text>
-            </Group>
-            {showCapacity && <Progress value={playerPercent} color={playerPercent >= 90 ? "orange" : "teal"} />}
-          </Stack>
+          {players && (
+            <Stack gap={4} w={showCapacity ? "min(100%, 420px)" : "auto"} align="stretch">
+              <Group gap={5} c="dimmed" align="center" justify="center">
+                <IconUsersGroup style={zoomCompensatedSize(showMetadata ? 20 : 16)} />
+                <Text size={showMetadata ? "lg" : isDense ? "sm" : "md"}>
+                  {formatNumber(players.online, 1)} / {formatNumber(players.max, 1)}
+                </Text>
+              </Group>
+              {showCapacity && <Progress value={playerPercent} color={playerPercent >= 90 ? "orange" : "teal"} />}
+            </Stack>
+          )}
           {details.length > 0 && (
             <Tooltip {...detailsTooltipProps} label={t("latencyHint")} disabled={data.latencyMs === undefined}>
               <Text
@@ -209,7 +236,7 @@ export default function MinecraftServerStatusWidget({
 
 interface TinyTileProps {
   title: string;
-  data: RouterOutputs["widget"]["minecraft"]["getServerStatus"]["data"];
+  data: ServerStatus;
   details: string[];
   showIcon: boolean;
   iconSize: number;
@@ -218,18 +245,13 @@ interface TinyTileProps {
 /** A 1x1 tile on a small screen: only the icon, the status dot and the number of players fit, the tooltip has the rest. */
 const TinyTile = ({ title, data, details, showIcon, iconSize }: TinyTileProps) => {
   const t = useI18n("widget.minecraftServerStatus");
-  const status = data.online ? t("status.online") : t("status.offline");
-  const summary = data.online
-    ? `${status} · ${formatNumber(data.players.online, 1)} / ${formatNumber(data.players.max, 1)}`
-    : status;
+  const status = t(getStatusKey(data));
+  const summary =
+    data.online && data.players
+      ? `${status} · ${formatNumber(data.players.online, 1)} / ${formatNumber(data.players.max, 1)}`
+      : status;
   const lines = [`${title}: ${summary}`, ...details];
-  const dot = (
-    <Box
-      aria-hidden
-      bg={data.online ? "teal" : "red"}
-      style={{ ...zoomCompensatedSize(10), borderRadius: "100%", flexShrink: 0 }}
-    />
-  );
+  const dot = <StatusIndicator data={data} size={12} />;
 
   return (
     <Tooltip
@@ -269,7 +291,7 @@ const TinyTile = ({ title, data, details, showIcon, iconSize }: TinyTileProps) =
             </Text>
           </Group>
         )}
-        {data.online && (
+        {data.online && data.players && (
           <Text aria-hidden size="xs" c="dimmed" lh={1.2} truncate="end" maw="100%">
             {formatNumber(data.players.online, 1)}
           </Text>

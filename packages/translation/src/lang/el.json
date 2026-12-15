@@ -5567,7 +5567,7 @@
         },
         "descriptionMaxLength": {
           "label": "Μέγιστο μήκος περιγραφής",
-          "description": "Μέγιστος αριθμός χαρακτήρων που θα κρατηθούν από την περιγραφή της ροής"
+          "description": ""
         },
         "maximumAmountPosts": {
           "label": "Όριο αριθμού αναρτήσεων"
@@ -8650,6 +8650,16 @@
       "totalMemory": "Συνολική μνήμη: {memory}"
     },
     "field": {
+      "health": {
+        "label": "Έλεγχος υγείας",
+        "option": {
+          "none": "",
+          "starting": "Έναρξη",
+          "healthy": "Υγείες",
+          "unhealthy": "Μη υγιές",
+          "unknown": ""
+        }
+      },
       "state": {
         "option": {
           "created": "Δημιουργήθηκε",

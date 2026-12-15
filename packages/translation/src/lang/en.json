@@ -3266,7 +3266,8 @@
       },
       "status": {
         "online": "Online",
-        "offline": "Offline"
+        "offline": "Offline",
+        "stale": "Could not refresh. Showing the last known status."
       },
       "latencyHint": "Latency is measured from the status provider, not from your network",
       "history": "Average players over the last 24 hours"
@@ -3507,7 +3508,7 @@
         },
         "title": {
           "label": "Title",
-          "description": "Leave empty to use the room name"
+          "description": "Leave empty to hide the widget heading"
         },
         "blocks": {
           "label": "Blocks",
@@ -5581,7 +5582,7 @@
         },
         "descriptionMaxLength": {
           "label": "Description max length",
-          "description": "Maximum number of characters to keep from the feed description"
+          "description": "Maximum number of characters to keep from each post’s description"
         },
         "maximumAmountPosts": {
           "label": "Amount posts limit"
@@ -8664,6 +8665,16 @@
       "totalMemory": "Total Mem: {memory}"
     },
     "field": {
+      "health": {
+        "label": "Health check",
+        "option": {
+          "none": "No health check",
+          "starting": "Starting",
+          "healthy": "Healthy",
+          "unhealthy": "Unhealthy",
+          "unknown": "Unavailable"
+        }
+      },
       "state": {
         "option": {
           "created": "Created",

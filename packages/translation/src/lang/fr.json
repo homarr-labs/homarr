@@ -5567,7 +5567,7 @@
         },
         "descriptionMaxLength": {
           "label": "Longueur max de la description",
-          "description": "Nombre maximum de caractères à conserver dans la description du flux"
+          "description": ""
         },
         "maximumAmountPosts": {
           "label": "Nombre maximum de publications"
@@ -8650,6 +8650,16 @@
       "totalMemory": ""
     },
     "field": {
+      "health": {
+        "label": "Contrôle de santé",
+        "option": {
+          "none": "",
+          "starting": "Démarrage",
+          "healthy": "Sain",
+          "unhealthy": "Dysfonctionnement",
+          "unknown": "Indisponible"
+        }
+      },
       "state": {
         "option": {
           "created": "Créé",

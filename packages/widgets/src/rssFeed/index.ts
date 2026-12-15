@@ -44,6 +44,7 @@ export const { definition, componentLoader } = createWidgetDefinition("rssFeed",
         descriptionMaxLength: factory.number({
           defaultValue: 250,
           validate: z.number().int().min(1).max(5000),
+          withDescription: true,
         }),
         maximumAmountPosts: factory.number({
           defaultValue: 100,
