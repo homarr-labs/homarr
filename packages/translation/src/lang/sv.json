@@ -6015,6 +6015,40 @@
       "ok": "OK",
       "fail": "Misslyckades",
       "noSectionsEnabled": "Aktivera minst en sektion i widgetalternativen.",
+      "state": {
+        "running": "",
+        "failed": "",
+        "healthy": "Hälsosam",
+        "unhealthy": "Ej hälsosam",
+        "unknown": "Okänt"
+      },
+      "status": {
+        "completed": "Slutförd",
+        "failed": "Misslyckades",
+        "skipped": "",
+        "running": "Körs"
+      },
+      "range": {
+        "day": "",
+        "week": ""
+      },
+      "summary": {
+        "min": "",
+        "average": "",
+        "max": ""
+      },
+      "jitter": "",
+      "packetLoss": "",
+      "history": "",
+      "lastHours": "",
+      "lastTests": "",
+      "lastTest": "",
+      "testsInRange": "",
+      "noTestsInRange": "",
+      "server": "",
+      "isp": "",
+      "viewResult": "",
+      "time": "Tid",
       "error": {
         "internalServerError": "Kunde inte hämta Speedtest-data"
       }

@@ -6015,6 +6015,40 @@
       "ok": "OK",
       "fail": "Không đạt",
       "noSectionsEnabled": "Bật ít nhất một phần trong các tùy chọn tiện ích.",
+      "state": {
+        "running": "",
+        "failed": "",
+        "healthy": "",
+        "unhealthy": "",
+        "unknown": "Không rõ"
+      },
+      "status": {
+        "completed": "Đã hoàn thành",
+        "failed": "",
+        "skipped": "",
+        "running": "Đang chạy"
+      },
+      "range": {
+        "day": "",
+        "week": ""
+      },
+      "summary": {
+        "min": "",
+        "average": "",
+        "max": ""
+      },
+      "jitter": "",
+      "packetLoss": "",
+      "history": "",
+      "lastHours": "",
+      "lastTests": "",
+      "lastTest": "",
+      "testsInRange": "",
+      "noTestsInRange": "",
+      "server": "",
+      "isp": "",
+      "viewResult": "",
+      "time": "",
       "error": {
         "internalServerError": "Không thể lấy dữ liệu Speedtest"
       }

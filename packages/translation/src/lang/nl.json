@@ -6015,6 +6015,40 @@
       "ok": "OK",
       "fail": "Mislukt",
       "noSectionsEnabled": "Schakel ten minste één sectie in de widgetopties in.",
+      "state": {
+        "running": "",
+        "failed": "",
+        "healthy": "Gezond",
+        "unhealthy": "Niet-gezond",
+        "unknown": "Onbekend"
+      },
+      "status": {
+        "completed": "Voltooid",
+        "failed": "Mislukt",
+        "skipped": "",
+        "running": "Actief"
+      },
+      "range": {
+        "day": "",
+        "week": "7 dagen"
+      },
+      "summary": {
+        "min": "Min.",
+        "average": "",
+        "max": "Max."
+      },
+      "jitter": "",
+      "packetLoss": "",
+      "history": "",
+      "lastHours": "",
+      "lastTests": "",
+      "lastTest": "",
+      "testsInRange": "",
+      "noTestsInRange": "",
+      "server": "",
+      "isp": "",
+      "viewResult": "",
+      "time": "Tijd",
       "error": {
         "internalServerError": "Ophalen van speedtestgegevens mislukt"
       }

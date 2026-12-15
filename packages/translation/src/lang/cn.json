@@ -6015,6 +6015,40 @@
       "ok": "正常",
       "fail": "失败",
       "noSectionsEnabled": "请至少选择一个小组件选项。",
+      "state": {
+        "running": "",
+        "failed": "",
+        "healthy": "健康",
+        "unhealthy": "检查失败",
+        "unknown": "未知"
+      },
+      "status": {
+        "completed": "已完成",
+        "failed": "失败",
+        "skipped": "",
+        "running": "运行中"
+      },
+      "range": {
+        "day": "24 小时",
+        "week": "7 天"
+      },
+      "summary": {
+        "min": "最小",
+        "average": "",
+        "max": "最大"
+      },
+      "jitter": "",
+      "packetLoss": "",
+      "history": "历史记录",
+      "lastHours": "",
+      "lastTests": "",
+      "lastTest": "",
+      "testsInRange": "",
+      "noTestsInRange": "",
+      "server": "",
+      "isp": "",
+      "viewResult": "",
+      "time": "时间",
       "error": {
         "internalServerError": "获取测速数据失败"
       }

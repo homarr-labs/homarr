@@ -6015,6 +6015,40 @@
       "ok": "",
       "fail": "",
       "noSectionsEnabled": "Ota ainakin yksi osio käyttöön widgetin asetuksista.",
+      "state": {
+        "running": "",
+        "failed": "",
+        "healthy": "Tervettä",
+        "unhealthy": "Epäterveellistä",
+        "unknown": "Tuntematon"
+      },
+      "status": {
+        "completed": "Suoritettu",
+        "failed": "Epäonnistui",
+        "skipped": "",
+        "running": "Käynnissä"
+      },
+      "range": {
+        "day": "",
+        "week": ""
+      },
+      "summary": {
+        "min": "Alin",
+        "average": "",
+        "max": "Ylin"
+      },
+      "jitter": "",
+      "packetLoss": "",
+      "history": "",
+      "lastHours": "",
+      "lastTests": "",
+      "lastTest": "",
+      "testsInRange": "",
+      "noTestsInRange": "",
+      "server": "",
+      "isp": "",
+      "viewResult": "",
+      "time": "Aika",
       "error": {
         "internalServerError": ""
       }

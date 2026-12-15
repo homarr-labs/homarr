@@ -6015,6 +6015,40 @@
       "ok": "OK",
       "fail": "Fallito",
       "noSectionsEnabled": "Abilita almeno una sezione nelle opzioni del widget.",
+      "state": {
+        "running": "",
+        "failed": "",
+        "healthy": "Normale funzionamento",
+        "unhealthy": "Compromesso",
+        "unknown": "Sconosciuto"
+      },
+      "status": {
+        "completed": "Completato",
+        "failed": "Non riuscito",
+        "skipped": "",
+        "running": "In esecuzione"
+      },
+      "range": {
+        "day": "24 ore",
+        "week": "7 giorni"
+      },
+      "summary": {
+        "min": "Min",
+        "average": "",
+        "max": "Max"
+      },
+      "jitter": "",
+      "packetLoss": "",
+      "history": "Cronologia",
+      "lastHours": "",
+      "lastTests": "",
+      "lastTest": "",
+      "testsInRange": "",
+      "noTestsInRange": "",
+      "server": "Server",
+      "isp": "",
+      "viewResult": "",
+      "time": "Tempo",
       "error": {
         "internalServerError": "Recupero dei dati di speedtest non riuscito"
       }

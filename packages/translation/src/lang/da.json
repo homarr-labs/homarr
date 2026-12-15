@@ -6015,6 +6015,40 @@
       "ok": "OK",
       "fail": "Fejl",
       "noSectionsEnabled": "Aktivér mindst én sektion i widget-indstillinger.",
+      "state": {
+        "running": "",
+        "failed": "",
+        "healthy": "Sund",
+        "unhealthy": "Usund",
+        "unknown": "Ukendt"
+      },
+      "status": {
+        "completed": "Fuldført",
+        "failed": "Mislykket",
+        "skipped": "",
+        "running": "Kører"
+      },
+      "range": {
+        "day": "",
+        "week": "7 dage"
+      },
+      "summary": {
+        "min": "Min",
+        "average": "",
+        "max": "Maks"
+      },
+      "jitter": "",
+      "packetLoss": "",
+      "history": "",
+      "lastHours": "",
+      "lastTests": "",
+      "lastTest": "",
+      "testsInRange": "",
+      "noTestsInRange": "",
+      "server": "",
+      "isp": "",
+      "viewResult": "",
+      "time": "Tid",
       "error": {
         "internalServerError": "Kunne ikke hente hastighedstestdata"
       }

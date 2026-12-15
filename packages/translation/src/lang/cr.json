@@ -6015,6 +6015,40 @@
       "ok": "crwdns4056:0crwdne4056:0",
       "fail": "crwdns4058:0crwdne4058:0",
       "noSectionsEnabled": "crwdns4060:0crwdne4060:0",
+      "state": {
+        "running": "crwdns13761:0crwdne13761:0",
+        "failed": "crwdns13763:0crwdne13763:0",
+        "healthy": "crwdns13765:0crwdne13765:0",
+        "unhealthy": "crwdns13767:0crwdne13767:0",
+        "unknown": "crwdns13769:0crwdne13769:0"
+      },
+      "status": {
+        "completed": "crwdns13771:0crwdne13771:0",
+        "failed": "crwdns13773:0crwdne13773:0",
+        "skipped": "crwdns13775:0crwdne13775:0",
+        "running": "crwdns13777:0crwdne13777:0"
+      },
+      "range": {
+        "day": "crwdns13779:0crwdne13779:0",
+        "week": "crwdns13781:0crwdne13781:0"
+      },
+      "summary": {
+        "min": "crwdns13783:0crwdne13783:0",
+        "average": "crwdns13785:0crwdne13785:0",
+        "max": "crwdns13787:0crwdne13787:0"
+      },
+      "jitter": "crwdns13789:0crwdne13789:0",
+      "packetLoss": "crwdns13791:0crwdne13791:0",
+      "history": "crwdns13793:0crwdne13793:0",
+      "lastHours": "crwdns13795:0{count}crwdne13795:0",
+      "lastTests": "crwdns13797:0{count}crwdne13797:0",
+      "lastTest": "crwdns13799:0{time}crwdne13799:0",
+      "testsInRange": "crwdns13801:0{count}crwdnd13801:0{failed}crwdne13801:0",
+      "noTestsInRange": "crwdns13803:0crwdne13803:0",
+      "server": "crwdns13805:0crwdne13805:0",
+      "isp": "crwdns13807:0crwdne13807:0",
+      "viewResult": "crwdns13809:0crwdne13809:0",
+      "time": "crwdns13811:0crwdne13811:0",
       "error": {
         "internalServerError": "crwdns4062:0crwdne4062:0"
       }

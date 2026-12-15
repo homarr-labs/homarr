@@ -6015,6 +6015,40 @@
       "ok": "OK",
       "fail": "Hiba",
       "noSectionsEnabled": "A widget beállításaiban legalább egy szakaszt engedélyezzen.",
+      "state": {
+        "running": "",
+        "failed": "",
+        "healthy": "Rendben",
+        "unhealthy": "Hibás",
+        "unknown": "Ismeretlen"
+      },
+      "status": {
+        "completed": "Befejezett",
+        "failed": "Sikertelen",
+        "skipped": "",
+        "running": "Fut"
+      },
+      "range": {
+        "day": "",
+        "week": "7 nap"
+      },
+      "summary": {
+        "min": "Legalább",
+        "average": "",
+        "max": "Legfeljebb"
+      },
+      "jitter": "",
+      "packetLoss": "",
+      "history": "",
+      "lastHours": "",
+      "lastTests": "",
+      "lastTest": "",
+      "testsInRange": "",
+      "noTestsInRange": "",
+      "server": "",
+      "isp": "",
+      "viewResult": "",
+      "time": "",
       "error": {
         "internalServerError": "A sebességteszt-adatok letöltése nem sikerült"
       }
