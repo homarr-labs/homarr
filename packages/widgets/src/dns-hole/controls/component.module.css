@@ -1,3 +1,43 @@
 .card {
   background-color: transparent;
 }
+
+/* Fill mode: the card is a size container, so its label and icons scale with it */
+.fillCard {
+  container-type: size;
+}
+
+.fillHeader {
+  flex: 2 1 0;
+  min-height: 0;
+  justify-content: center;
+}
+
+.fillName {
+  font-size: clamp(var(--mantine-font-size-sm), 10cqmin, var(--mantine-font-size-xl));
+  line-height: 1.2;
+  min-width: 0;
+}
+
+.fillLogo {
+  flex-shrink: 0;
+  width: clamp(1rem, 16cqmin, 2.5rem);
+  height: clamp(1rem, 16cqmin, 2.5rem);
+}
+
+/* A card about one grid cell wide has no room for the logo beside the name */
+@container (max-width: 9rem) {
+  .fillLogo {
+    display: none;
+  }
+}
+
+.fillControls {
+  flex: 3 1 0;
+  min-height: 0;
+}
+
+.fillActionIcon {
+  width: clamp(var(--mantine-font-size-sm), 22cqmin, 3.5rem);
+  height: clamp(var(--mantine-font-size-sm), 22cqmin, 3.5rem);
+}

@@ -316,7 +316,8 @@ const ControlsCard: React.FC<ControlsCardProps> = ({
   const fillHeight = fillAvailableSpace ? "100%" : undefined;
   const fillFlex = fillAvailableSpace ? 1 : undefined;
   const actionSize = fillAvailableSpace ? "100%" : undefined;
-  const actionIconSize = fillAvailableSpace ? "var(--mantine-font-size-xl)" : "var(--mantine-font-size-xs)";
+  const actionIconSize = "var(--mantine-font-size-xs)";
+  const actionIconClassName = fillAvailableSpace ? classes.fillActionIcon : undefined;
 
   return (
     <Indicator
@@ -333,6 +334,7 @@ const ControlsCard: React.FC<ControlsCardProps> = ({
           `dns-hole-controls-integration-item-${data.integration.id}`,
           `dns-hole-controls-integration-item-${data.integration.name}`,
           classes.card,
+          fillAvailableSpace && classes.fillCard,
         )}
         key={data.integration.id}
         p="sm"
@@ -363,25 +365,42 @@ const ControlsCard: React.FC<ControlsCardProps> = ({
           )}
 
           <Flex className="dns-hole-controls-item-data-stack" direction="column" w="100%" gap={5}>
-            <Group gap="xs" align="center" wrap="nowrap">
+            <Group
+              className={fillAvailableSpace ? classes.fillHeader : undefined}
+              gap="xs"
+              align="center"
+              wrap="nowrap"
+            >
               {layout === "sm" && (
                 <MaskedOrNormalImage
                   imageUrl={iconUrl}
                   hasColor={hasIconColor}
                   alt={data.integration.name}
-                  className="dns-hole-controls-item-icon"
+                  className={combineClasses("dns-hole-controls-item-icon", fillAvailableSpace && classes.fillLogo)}
                   style={{
-                    height: 16,
-                    width: 16,
+                    height: fillAvailableSpace ? undefined : 16,
+                    width: fillAvailableSpace ? undefined : 16,
                     filter: !isConnected ? "grayscale(100%)" : undefined,
                   }}
                 />
               )}
-              <Text className="dns-hole-controls-item-integration-name" fz="sm">
+              <Text
+                className={combineClasses(
+                  "dns-hole-controls-item-integration-name",
+                  fillAvailableSpace && classes.fillName,
+                )}
+                fz={fillAvailableSpace ? undefined : "sm"}
+                lineClamp={fillAvailableSpace ? 2 : undefined}
+              >
                 {data.integration.name}
               </Text>
             </Group>
-            <Flex className="dns-hole-controls-item-controls" direction="row" gap="sm" w="100%" flex={fillFlex}>
+            <Flex
+              className={combineClasses("dns-hole-controls-item-controls", fillAvailableSpace && classes.fillControls)}
+              direction="row"
+              gap="sm"
+              w="100%"
+            >
               {layout === "sm" && (
                 <Group gap="xs" grow wrap="nowrap" w="100%" align={fillAvailableSpace ? "stretch" : undefined}>
                   {!isEnabled ? (
@@ -395,7 +414,7 @@ const ControlsCard: React.FC<ControlsCardProps> = ({
                       color="green"
                       variant="light"
                     >
-                      <IconPlayerPlay size={actionIconSize} />
+                      <IconPlayerPlay className={actionIconClassName} size={actionIconSize} />
                     </ActionIcon>
                   ) : (
                     <ActionIcon
@@ -408,7 +427,7 @@ const ControlsCard: React.FC<ControlsCardProps> = ({
                       color="red"
                       variant="light"
                     >
-                      <IconPlayerStop size={actionIconSize} />
+                      <IconPlayerStop className={actionIconClassName} size={actionIconSize} />
                     </ActionIcon>
                   )}
                   <TimerPopover
@@ -424,7 +443,7 @@ const ControlsCard: React.FC<ControlsCardProps> = ({
                         disabled={!controlEnabled || !isEnabled}
                         onClick={onClick}
                       >
-                        <IconClockPause size={actionIconSize} />
+                        <IconClockPause className={actionIconClassName} size={actionIconSize} />
                       </ActionIcon>
                     )}
                     selectedIntegrationIds={[data.integration.id]}
