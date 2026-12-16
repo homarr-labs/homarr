@@ -334,6 +334,16 @@ export const integrationDefs = {
     defaultPort: 7912,
   },
 
+  freshrss: {
+    httpAuth: { type: "adapter" },
+    name: "FreshRSS",
+    secretKinds: [["username", "password"]],
+    iconUrl: "https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons@master/svg/freshrss.svg",
+    category: ["miscellaneous"],
+    documentationSlug: "freshrss",
+    defaultPort: 80,
+  },
+
   miniflux: {
     httpAuth: { type: "adapter" },
     name: "Miniflux",

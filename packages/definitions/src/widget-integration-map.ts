@@ -58,6 +58,7 @@ export const statsIntegrationKinds = [
   "trilium",
   "tandoor",
   "spoolman",
+  "freshrss",
   "miniflux",
   "maintainerr",
   "linkwarden",
