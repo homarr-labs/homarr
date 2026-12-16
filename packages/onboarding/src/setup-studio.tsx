@@ -84,6 +84,7 @@ import {
   getIntegrationName,
   getWidgetKindsForIntegration,
   generalWidgets,
+  isLlamaCppKeyOverHttp,
   isThemeId,
   themeNames,
 } from "@homarr/definitions";
@@ -152,6 +153,7 @@ const emptyDiscoveredApps: DockerDiscoveryData["apps"] = [];
 export const SetupStudio = ({ environment, assistantConfiguration }: OnboardingStudioProps) => {
   const t = useI18n("init.studio");
   const tCommon = useI18n("common.action");
+  const tConnectionError = useI18n("integration.testConnection.error");
   const currentLocale = useCurrentLocale();
   const { colorScheme, setColorScheme } = useMantineColorScheme();
   const sounds = useOnboardingSounds();
@@ -205,6 +207,17 @@ export const SetupStudio = ({ environment, assistantConfiguration }: OnboardingS
   });
   const complete = clientApi.onboard.completeSetup.useMutation({
     onError(error) {
+      const failure = error.data?.error;
+      const draft = drafts.find((candidate) => candidate.id === failure?.failedIntegrationSourceId);
+      if (draft) {
+        setActiveSection((current) => (current === "review" ? "connect" : current));
+        let message = t("connect.testErrorDescription");
+        if (failure?.type === "authorization" || failure?.type === "credentialVerificationUnavailable") {
+          message = tConnectionError(`${failure.type}.description`);
+        }
+        showErrorNotification({ title: `${draft.name}: ${t("connect.testError")}`, message });
+        return;
+      }
       showErrorNotification({ title: t("review.errorTitle"), message: error.message });
     },
   });
@@ -1232,6 +1245,7 @@ const IntegrationEditor = ({
 }) => {
   const t = useI18n("init.studio.connect");
   const tCommon = useI18n("common.field");
+  const tIntegration = useI18n("integration");
   const sounds = useOnboardingSounds();
   const options = getAllSecretKindOptions(draft.kind);
   const apiKeyUrl = getIntegrationApiKeyUrl(draft.url, draft.kind);
@@ -1302,6 +1316,9 @@ const IntegrationEditor = ({
             />
             <TextInput
               label={t("url")}
+              description={
+                isLlamaCppKeyOverHttp(draft.kind, draft.url, draft.secrets) && tIntegration("secrets.apiKeyOverHttp")
+              }
               value={draft.url}
               onChange={(event) => updateAndResetTest({ url: event.currentTarget.value, urlOverridden: true })}
             />

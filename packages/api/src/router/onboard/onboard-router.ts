@@ -4,7 +4,7 @@ import { TRPCError } from "@trpc/server";
 import SuperJSON from "superjson";
 import { z } from "zod/v4";
 
-import { createId } from "@homarr/common";
+import { createId, FlattenError } from "@homarr/common";
 import { encryptSecret } from "@homarr/common/server";
 import { createLogger } from "@homarr/core/infrastructure/logs";
 import { ErrorWithMetadata } from "@homarr/core/infrastructure/logs/error";
@@ -52,6 +52,8 @@ import { getOnboardingOrFallbackAsync, nextOnboardingStepAsync } from "./onboard
 import { probeRuntimeCapabilitiesAsync } from "./capability-probes";
 
 const logger = createLogger({ module: "onboardRouter" });
+
+class OnboardingConnectionError extends FlattenError {}
 
 interface PortInfo {
   IP?: string;
@@ -438,6 +440,15 @@ export const onboardRouter = createTRPCRouter({
             throw new TRPCError({ code: "BAD_REQUEST", message: error.message });
           });
           if (!result.success) {
+            if (integration.kind === "llamacpp" && integration.secrets.some((secret) => secret.kind === "apiKey")) {
+              throw new TRPCError({
+                code: "BAD_REQUEST",
+                cause: new OnboardingConnectionError("Could not verify the llama.cpp API key.", {
+                  failedIntegrationSourceId: integration.sourceId,
+                  type: result.error.type,
+                }),
+              });
+            }
             logger.warn("Creating onboarding integration after its connection test failed", {
               name: integration.name,
               kind: integration.kind,

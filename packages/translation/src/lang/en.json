@@ -1477,11 +1477,13 @@
       "edit": {
         "title": "Edit {name} integration",
         "notification": {
+          "cacheRefreshFailed": "The integration was saved, but the cache could not be refreshed. If widgets still show old data after Redis recovers, save the integration again.",
           "success": {
             "message": "The integration was successfully saved"
           },
           "error": {
             "message": "The integration could not be saved",
+            "conflict": "This integration changed while you were saving. Reload the page and review the latest settings before trying again.",
             "missingSecret": "Enter the credentials for this URL and try again."
           }
         },
@@ -1620,6 +1622,10 @@
         "authorization": {
           "title": "Authorization error",
           "description": "The request was not authorized. Please verify that the credentials are correct and you have them configured with enough permissions."
+        },
+        "credentialVerificationUnavailable": {
+          "title": "Could not verify the API key",
+          "description": "Check that the llama.cpp server URL exposes GET /props directly and requires the API key for that endpoint. If the server runs without authentication, select No secrets."
         },
         "statusCode": {
           "title": "Response error",
@@ -1818,6 +1824,7 @@
         "title": "Remove secret",
         "message": "Are you sure you want to remove this stored secret?"
       },
+      "apiKeyOverHttp": "HTTP sends your API key without encryption, even during a connection test. Use HTTPS unless you trust the entire network path.",
       "noSecretsRequired": {
         "segmentTitle": "No secrets",
         "text": "No secrets required for this integration"

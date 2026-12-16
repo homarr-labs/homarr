@@ -1105,9 +1105,15 @@ export const integrationDefs = {
     apiKeySettingsPath: "/profile",
   },
   llamacpp: {
-    httpAuth: { type: "none" },
+    httpAuth: {
+      type: "modes",
+      modes: [
+        { when: [], auth: { type: "none" } },
+        { when: ["apiKey"], auth: { type: "bearer" } },
+      ],
+    },
     name: "llama.cpp",
-    secretKinds: [[]],
+    secretKinds: [[], ["apiKey"]],
     iconUrl: "https://cdn.jsdelivr.net/gh/selfhst/icons/svg/llama-cpp.svg",
     category: ["systemMonitoring"],
     documentationSlug: "llama-cpp",
@@ -1206,6 +1212,16 @@ export const getIntegrationOnboardingMetadata = (kind: IntegrationKind) => {
     featuredOrder: definition.features?.onboarding?.featuredOrder ?? null,
     hidden: definition.features?.onboarding?.hidden ?? false,
   };
+};
+
+export const isLlamaCppKeyOverHttp = (
+  kind: IntegrationKind,
+  url: string,
+  secrets: readonly { kind: IntegrationSecretKind }[],
+) => {
+  if (kind !== "llamacpp" || !secrets.some((secret) => secret.kind === "apiKey")) return false;
+  const address = url.trim();
+  return address.length > 0 && !/^https:\/\//iu.test(address);
 };
 
 export const getIntegrationApiKeyUrl = (integrationUrl: string, kind: IntegrationKind): string | null => {

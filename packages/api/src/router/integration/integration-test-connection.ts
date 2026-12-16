@@ -23,6 +23,10 @@ export const testConnectionAsync = async (
     value: `${string}.${string}`;
   }[] = [],
 ) => {
+  if (new Set(integration.secrets.map((secret) => secret.kind)).size !== integration.secrets.length) {
+    throw new MissingSecretError();
+  }
+
   logger.info("Testing connection", {
     integrationName: integration.name,
     integrationKind: integration.kind,
