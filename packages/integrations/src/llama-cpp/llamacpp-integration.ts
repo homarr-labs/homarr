@@ -1,6 +1,7 @@
 import { validateHeaderValue } from "node:http";
+import { errors } from "undici";
 
-import { ParseError, ResponseError } from "@homarr/common/server";
+import { ParseError, RequestError, ResponseError } from "@homarr/common/server";
 import { fetchWithTrustedCertificatesAsync } from "@homarr/core/infrastructure/http";
 
 import type { IntegrationTestingInput } from "../base/integration";
@@ -61,7 +62,16 @@ export class LlamacppIntegration extends Integration {
       return TestConnectionError.CredentialVerificationUnavailableResult();
     }
 
-    const properties: unknown = await response.json().catch(() => undefined);
+    const properties: unknown = await response.json().catch((error: unknown) => {
+      if (error instanceof SyntaxError) return undefined;
+      if (error instanceof Error && signal.aborted) {
+        throw new RequestError({ type: "timeout", reason: "timeout", code: "ETIMEDOUT" }, { cause: error });
+      }
+      if (error instanceof TypeError && error.cause instanceof errors.SocketError) {
+        throw new RequestError({ type: "connection", reason: "reset", code: "ECONNRESET" }, { cause: error });
+      }
+      throw error;
+    });
     if (!llamacppPropsSchema.safeParse(properties).success) {
       return TestConnectionError.CredentialVerificationUnavailableResult();
     }

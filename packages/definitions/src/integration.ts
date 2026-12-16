@@ -1108,13 +1108,12 @@ export const integrationDefs = {
     httpAuth: {
       type: "modes",
       modes: [
-        { when: ["apiKey"], auth: { type: "bearer" } },
         { when: [], auth: { type: "none" } },
+        { when: ["apiKey"], auth: { type: "bearer" } },
       ],
     },
     name: "llama.cpp",
-    secretKinds: [[]],
-    optionalSecretKinds: ["apiKey"],
+    secretKinds: [[], ["apiKey"]],
     iconUrl: "https://cdn.jsdelivr.net/gh/selfhst/icons/svg/llama-cpp.svg",
     category: ["systemMonitoring"],
     documentationSlug: "llama-cpp",

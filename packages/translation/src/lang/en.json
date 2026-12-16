@@ -1623,7 +1623,7 @@
         },
         "credentialVerificationUnavailable": {
           "title": "Could not verify the API key",
-          "description": "Check that the llama.cpp server URL exposes GET /props directly and requires the API key for that endpoint. If the server runs without authentication, leave the API Key field blank."
+          "description": "Check that the llama.cpp server URL exposes GET /props directly and requires the API key for that endpoint. If the server runs without authentication, select No secrets."
         },
         "statusCode": {
           "title": "Response error",
