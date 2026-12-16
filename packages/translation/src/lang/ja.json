@@ -1481,7 +1481,8 @@
             "message": "連携機能が正常に作成されました"
           },
           "error": {
-            "message": "連携機能を保存できません"
+            "message": "連携機能を保存できません",
+            "missingSecret": ""
           }
         },
         "app": {
@@ -1807,6 +1808,7 @@
         "tooltip": "この必要なシークレットはまだ設定されていません"
       },
       "secureNotice": "このシークレットは作成後に取得できません",
+      "fenrusDashboardNotice": "",
       "reset": {
         "title": "シークレットをリセット",
         "message": "このシークレットをリセットしてもよろしいですか？"
@@ -1844,6 +1846,10 @@
         "personalAccessToken": {
           "label": "パーソナルアクセストークン",
           "newLabel": "新しいパーソナルアクセストークン"
+        },
+        "fenrusDashboardToken": {
+          "label": "",
+          "newLabel": ""
         },
         "topic": {
           "label": "トピック",
@@ -7379,6 +7385,10 @@
       },
       "opacity": {
         "label": "透明度"
+      },
+      "containerOpacity": {
+        "label": "",
+        "inherit": ""
       },
       "iconColor": {
         "label": "アイコンの色"

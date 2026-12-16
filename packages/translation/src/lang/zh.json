@@ -1481,7 +1481,8 @@
             "message": "集成已儲存成功"
           },
           "error": {
-            "message": "集成無法被儲存"
+            "message": "集成無法被儲存",
+            "missingSecret": ""
           }
         },
         "app": {
@@ -1807,6 +1808,7 @@
         "tooltip": "尚未設定此必填的密鑰"
       },
       "secureNotice": "創建後無法再次取得此密鑰",
+      "fenrusDashboardNotice": "",
       "reset": {
         "title": "重設密鑰",
         "message": "確認重設密鑰嗎？"
@@ -1844,6 +1846,10 @@
         "personalAccessToken": {
           "label": "個人存取權杖",
           "newLabel": "新增個人存取權杖"
+        },
+        "fenrusDashboardToken": {
+          "label": "",
+          "newLabel": ""
         },
         "topic": {
           "label": "主題",
@@ -7379,6 +7385,10 @@
       },
       "opacity": {
         "label": "不透明度"
+      },
+      "containerOpacity": {
+        "label": "",
+        "inherit": ""
       },
       "iconColor": {
         "label": "圖示顏色"

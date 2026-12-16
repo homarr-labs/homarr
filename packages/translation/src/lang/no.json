@@ -1481,7 +1481,8 @@
             "message": "Integrasjonen ble lagret"
           },
           "error": {
-            "message": "Integrasjonen kunne ikke lagres"
+            "message": "Integrasjonen kunne ikke lagres",
+            "missingSecret": ""
           }
         },
         "app": {
@@ -1807,6 +1808,7 @@
         "tooltip": "Denne nødvendige hemmeligheten er ikke satt enda"
       },
       "secureNotice": "Denne hemmeligheten kan ikke hentes etter opprettelse",
+      "fenrusDashboardNotice": "",
       "reset": {
         "title": "Tilbakestill hemmelighet",
         "message": "Er du sikker på at du vil tilbakestille denne hemmeligheten?"
@@ -1844,6 +1846,10 @@
         "personalAccessToken": {
           "label": "Personlig tilgangstoken",
           "newLabel": "Nytt personlig tilgangstoken"
+        },
+        "fenrusDashboardToken": {
+          "label": "",
+          "newLabel": ""
         },
         "topic": {
           "label": "Emne",
@@ -7379,6 +7385,10 @@
       },
       "opacity": {
         "label": "Gjennomsiktighet"
+      },
+      "containerOpacity": {
+        "label": "",
+        "inherit": ""
       },
       "iconColor": {
         "label": "Ikonfarge"

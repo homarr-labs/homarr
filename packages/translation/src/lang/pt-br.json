@@ -1481,7 +1481,8 @@
             "message": "A integração foi salva com sucesso"
           },
           "error": {
-            "message": "A integração não pôde ser salva"
+            "message": "A integração não pôde ser salva",
+            "missingSecret": ""
           }
         },
         "app": {
@@ -1807,6 +1808,7 @@
         "tooltip": "Esta credencial obrigatória ainda não foi definida"
       },
       "secureNotice": "Esta credencial não pode ser recuperada após a criação",
+      "fenrusDashboardNotice": "",
       "reset": {
         "title": "Redefinir credencial",
         "message": "Tem certeza de que deseja redefinir esta credencial?"
@@ -1844,6 +1846,10 @@
         "personalAccessToken": {
           "label": "Token de acesso pessoal",
           "newLabel": "Novo token de acesso pessoal"
+        },
+        "fenrusDashboardToken": {
+          "label": "",
+          "newLabel": ""
         },
         "topic": {
           "label": "Tópico",
@@ -7379,6 +7385,10 @@
       },
       "opacity": {
         "label": "Opacidade"
+      },
+      "containerOpacity": {
+        "label": "",
+        "inherit": ""
       },
       "iconColor": {
         "label": "Cor do ícone"

@@ -1481,7 +1481,8 @@
             "message": "La integració s'ha desat correctament"
           },
           "error": {
-            "message": "No s'ha pogut desar la integració"
+            "message": "No s'ha pogut desar la integració",
+            "missingSecret": ""
           }
         },
         "app": {
@@ -1807,6 +1808,7 @@
         "tooltip": "Aquest secret obligatori encara no s'ha establert"
       },
       "secureNotice": "Aquest secret no es pot recuperar després de la creació",
+      "fenrusDashboardNotice": "",
       "reset": {
         "title": "Restablir secret",
         "message": "Esteu segur que voleu restablir aquest secret?"
@@ -1844,6 +1846,10 @@
         "personalAccessToken": {
           "label": "Testimoni d'accés personal",
           "newLabel": "Testimoni d'accés personal nou"
+        },
+        "fenrusDashboardToken": {
+          "label": "",
+          "newLabel": ""
         },
         "topic": {
           "label": "Tema",
@@ -7379,6 +7385,10 @@
       },
       "opacity": {
         "label": "Opacitat"
+      },
+      "containerOpacity": {
+        "label": "",
+        "inherit": ""
       },
       "iconColor": {
         "label": "Color de la icona"

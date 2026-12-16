@@ -1481,7 +1481,8 @@
             "message": "Integrácia bola úspešne uložená"
           },
           "error": {
-            "message": "Integráciu sa nepodarilo uložiť"
+            "message": "Integráciu sa nepodarilo uložiť",
+            "missingSecret": ""
           }
         },
         "app": {
@@ -1807,6 +1808,7 @@
         "tooltip": "Toto požadované tajomstvo ešte nebolo nastavené"
       },
       "secureNotice": "Toto tajomstvo sa po vytvorení nedá obnoviť",
+      "fenrusDashboardNotice": "",
       "reset": {
         "title": "Obnoviť tajomstvo",
         "message": "Naozaj chcete obnoviť toto tajomstvo?"
@@ -1842,6 +1844,10 @@
           "newLabel": "Nová ríša"
         },
         "personalAccessToken": {
+          "label": "",
+          "newLabel": ""
+        },
+        "fenrusDashboardToken": {
           "label": "",
           "newLabel": ""
         },
@@ -7379,6 +7385,10 @@
       },
       "opacity": {
         "label": "Priehľadnosť"
+      },
+      "containerOpacity": {
+        "label": "",
+        "inherit": ""
       },
       "iconColor": {
         "label": "Farba ikony"

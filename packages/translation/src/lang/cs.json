@@ -1481,7 +1481,8 @@
             "message": "Integrace byla úspěšně uložena"
           },
           "error": {
-            "message": "Integraci se nepodařilo uložit"
+            "message": "Integraci se nepodařilo uložit",
+            "missingSecret": ""
           }
         },
         "app": {
@@ -1807,6 +1808,7 @@
         "tooltip": "Tento požadovaný tajný klíč ještě nebyl nastaven"
       },
       "secureNotice": "Tento tajný klíč nelze získat po vytvoření",
+      "fenrusDashboardNotice": "",
       "reset": {
         "title": "Resetovat tajný klíč",
         "message": "Jste si jisti, že chcete resetovat tento tajný klíč?"
@@ -1844,6 +1846,10 @@
         "personalAccessToken": {
           "label": "Osobní přístupový token",
           "newLabel": "Nový osobní přístupový token"
+        },
+        "fenrusDashboardToken": {
+          "label": "",
+          "newLabel": ""
         },
         "topic": {
           "label": "Téma",
@@ -7379,6 +7385,10 @@
       },
       "opacity": {
         "label": "Průhlednost"
+      },
+      "containerOpacity": {
+        "label": "",
+        "inherit": ""
       },
       "iconColor": {
         "label": "Barva ikony"

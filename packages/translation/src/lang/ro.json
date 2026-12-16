@@ -1481,7 +1481,8 @@
             "message": "Integrarea a fost salvată cu succes"
           },
           "error": {
-            "message": "Integrarea nu a putut fi salvată"
+            "message": "Integrarea nu a putut fi salvată",
+            "missingSecret": ""
           }
         },
         "app": {
@@ -1807,6 +1808,7 @@
         "tooltip": "Acest secret necesar nu a fost setat încă"
       },
       "secureNotice": "Acest secret nu poate fi regăsit după creare",
+      "fenrusDashboardNotice": "",
       "reset": {
         "title": "Resetare secret",
         "message": "Sunteţi sigur că doriţi să resetaţi acest secret?"
@@ -1844,6 +1846,10 @@
         "personalAccessToken": {
           "label": "Token de acces personal",
           "newLabel": "Token de acces personal nou"
+        },
+        "fenrusDashboardToken": {
+          "label": "",
+          "newLabel": ""
         },
         "topic": {
           "label": "Subiect",
@@ -7379,6 +7385,10 @@
       },
       "opacity": {
         "label": "Opacitate"
+      },
+      "containerOpacity": {
+        "label": "",
+        "inherit": ""
       },
       "iconColor": {
         "label": ""

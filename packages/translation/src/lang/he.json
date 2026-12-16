@@ -1481,7 +1481,8 @@
             "message": "האינטגרציה נשמרה בהצלחה"
           },
           "error": {
-            "message": "לא ניתן היה לשמור את האינטגרציה"
+            "message": "לא ניתן היה לשמור את האינטגרציה",
+            "missingSecret": ""
           }
         },
         "app": {
@@ -1807,6 +1808,7 @@
         "tooltip": "נתון הגישה הנדרש עדיין לא נקבע"
       },
       "secureNotice": "לא ניתן לאחזר את נתון הגישה לאחר היצירה",
+      "fenrusDashboardNotice": "",
       "reset": {
         "title": "איפוס נתון גישה",
         "message": "האם את/ה בטוח/ה שברצונך למחוק את נתון הגישה הזה?"
@@ -1844,6 +1846,10 @@
         "personalAccessToken": {
           "label": "טוקן גישה אישי",
           "newLabel": "טוקן גישה אישי חדש"
+        },
+        "fenrusDashboardToken": {
+          "label": "",
+          "newLabel": ""
         },
         "topic": {
           "label": "נושא",
@@ -7379,6 +7385,10 @@
       },
       "opacity": {
         "label": "אטימות"
+      },
+      "containerOpacity": {
+        "label": "",
+        "inherit": ""
       },
       "iconColor": {
         "label": "צבע סמל"

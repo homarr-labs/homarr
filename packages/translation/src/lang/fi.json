@@ -1481,7 +1481,8 @@
             "message": "Integraation tallennus onnistui"
           },
           "error": {
-            "message": "Integraatiota ei voitu tallentaa"
+            "message": "Integraatiota ei voitu tallentaa",
+            "missingSecret": ""
           }
         },
         "app": {
@@ -1807,6 +1808,7 @@
         "tooltip": ""
       },
       "secureNotice": "Salaisuutta ei ole mahdollista nähdä tallennuksen jälkeen",
+      "fenrusDashboardNotice": "",
       "reset": {
         "title": "Poista salaisuus",
         "message": "Haluatko varmasti poistaa salaisuuden?"
@@ -1843,6 +1845,10 @@
         },
         "personalAccessToken": {
           "label": "Henkilökohtainen käyttöavain",
+          "newLabel": ""
+        },
+        "fenrusDashboardToken": {
+          "label": "",
           "newLabel": ""
         },
         "topic": {
@@ -7379,6 +7385,10 @@
       },
       "opacity": {
         "label": "Läpinäkyvyys"
+      },
+      "containerOpacity": {
+        "label": "",
+        "inherit": ""
       },
       "iconColor": {
         "label": "Kuvakkeen väri"

@@ -1481,7 +1481,8 @@
             "message": "Integrationen blev gemt"
           },
           "error": {
-            "message": "Integration kunne ikke gemmes"
+            "message": "Integration kunne ikke gemmes",
+            "missingSecret": ""
           }
         },
         "app": {
@@ -1807,6 +1808,7 @@
         "tooltip": "Denne påkrævede hemmelighed er endnu ikke angivet"
       },
       "secureNotice": "Denne hemmelighed kan ikke hentes efter oprettelsen",
+      "fenrusDashboardNotice": "",
       "reset": {
         "title": "Nulstil hemmelighed",
         "message": "Er du sikker på, at du vil nulstille denne hemmelighed?"
@@ -1844,6 +1846,10 @@
         "personalAccessToken": {
           "label": "Personlig adgangstoken",
           "newLabel": "Ny Personlig adgangstoken"
+        },
+        "fenrusDashboardToken": {
+          "label": "",
+          "newLabel": ""
         },
         "topic": {
           "label": "Emne",
@@ -7379,6 +7385,10 @@
       },
       "opacity": {
         "label": "Gennemsigtighed"
+      },
+      "containerOpacity": {
+        "label": "",
+        "inherit": ""
       },
       "iconColor": {
         "label": "Ikonfarve"

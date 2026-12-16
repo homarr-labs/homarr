@@ -1481,7 +1481,8 @@
             "message": "Integracija je bila uspešno shranjena"
           },
           "error": {
-            "message": "Integracije ni bilo mogoče shraniti"
+            "message": "Integracije ni bilo mogoče shraniti",
+            "missingSecret": ""
           }
         },
         "app": {
@@ -1807,6 +1808,7 @@
         "tooltip": "Ta zahtevana skrivnost še ni nastavljena"
       },
       "secureNotice": "Te skrivnosti po ustvarjanju ni mogoče pridobiti",
+      "fenrusDashboardNotice": "",
       "reset": {
         "title": "Ponastavi skrivnost",
         "message": "Ali ste prepričani, da želite ponastaviti to skrivnost?"
@@ -1844,6 +1846,10 @@
         "personalAccessToken": {
           "label": "Osebni žeton za dostop",
           "newLabel": "Nov osebni žeton za dostop"
+        },
+        "fenrusDashboardToken": {
+          "label": "",
+          "newLabel": ""
         },
         "topic": {
           "label": "Tema",
@@ -7379,6 +7385,10 @@
       },
       "opacity": {
         "label": "Prosojnost"
+      },
+      "containerOpacity": {
+        "label": "",
+        "inherit": ""
       },
       "iconColor": {
         "label": "Barva ikone"

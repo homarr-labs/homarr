@@ -1481,7 +1481,8 @@
             "message": "L'integrazione è stata salvata correttamente"
           },
           "error": {
-            "message": "Non è stato possibile salvare l'integrazione"
+            "message": "Non è stato possibile salvare l'integrazione",
+            "missingSecret": ""
           }
         },
         "app": {
@@ -1807,6 +1808,7 @@
         "tooltip": "Il secret richiesto non è stato ancora impostato"
       },
       "secureNotice": "Questo segreto non può essere recuperato dopo la creazione",
+      "fenrusDashboardNotice": "",
       "reset": {
         "title": "Resetta segreto",
         "message": "Sei sicuro di voler resettare questo segreto?"
@@ -1844,6 +1846,10 @@
         "personalAccessToken": {
           "label": "Token d'Accesso Personale",
           "newLabel": "Nuovo Token di Accesso Personale"
+        },
+        "fenrusDashboardToken": {
+          "label": "",
+          "newLabel": ""
         },
         "topic": {
           "label": "Argomento",
@@ -6046,7 +6052,7 @@
       "testsInRange": "",
       "noTestsInRange": "",
       "server": "Server",
-      "isp": "",
+      "isp": "ISP",
       "viewResult": "",
       "time": "Tempo",
       "error": {
@@ -7379,6 +7385,10 @@
       },
       "opacity": {
         "label": "Opacità"
+      },
+      "containerOpacity": {
+        "label": "",
+        "inherit": ""
       },
       "iconColor": {
         "label": "Colore icona"

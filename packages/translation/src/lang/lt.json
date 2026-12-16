@@ -1481,7 +1481,8 @@
             "message": "Integracija sėkmingai išsaugota"
           },
           "error": {
-            "message": "Integracijos išsaugoti nepavyko"
+            "message": "Integracijos išsaugoti nepavyko",
+            "missingSecret": ""
           }
         },
         "app": {
@@ -1807,6 +1808,7 @@
         "tooltip": "Šis būtinas slaptas raktas dar nenustatytas"
       },
       "secureNotice": "Šios paslapties negalima gauti po sukūrimo",
+      "fenrusDashboardNotice": "",
       "reset": {
         "title": "Atstatyti paslaptį",
         "message": "Ar tikrai norite atstatyti šią paslaptį?"
@@ -1844,6 +1846,10 @@
         "personalAccessToken": {
           "label": "Asmeninės prieigos raktas",
           "newLabel": "Naujas asmeninės prieigos raktas"
+        },
+        "fenrusDashboardToken": {
+          "label": "",
+          "newLabel": ""
         },
         "topic": {
           "label": "Tema",
@@ -7379,6 +7385,10 @@
       },
       "opacity": {
         "label": "Nepermatomumas"
+      },
+      "containerOpacity": {
+        "label": "",
+        "inherit": ""
       },
       "iconColor": {
         "label": ""
