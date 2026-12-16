@@ -31,7 +31,7 @@ import { mediaOrganizerRouter } from "../../widgets/media-organizer";
 import { mediaRequestsRouter } from "../../widgets/media-requests";
 import { mediaServerRouter } from "../../widgets/media-server";
 import { networkControllerRouter } from "../../widgets/network-controller";
-import { notificationsRouter } from "../../widgets/notifications";
+import { FORCED_REFRESH_MIN_INTERVAL_MS, notificationsRouter } from "../../widgets/notifications";
 import { releasesRouter } from "../../widgets/releases";
 import { speedtestTrackerRouter } from "../../widgets/speedtest-tracker";
 import { tracearrRouter } from "../../widgets/tracearr";
@@ -40,8 +40,9 @@ import { upsRouter } from "../../widgets/ups";
 import { uptimeKumaRouter } from "../../widgets/uptime-kuma";
 import { vpnRouter } from "../../widgets/vpn";
 
-vi.hoisted(() => {
+const notificationsGetDataOptions = vi.hoisted(() => {
   process.env.SKIP_ENV_VALIDATION = "true";
+  return vi.fn();
 });
 
 const createHandler = <T>(integration: { name: string }, data: T) => ({
@@ -149,7 +150,17 @@ vi.mock("@homarr/request-handler/indexer-manager", () => ({
 }));
 
 vi.mock("@homarr/request-handler/notifications", () => ({
-  notificationsRequestHandler: { handler: (integration: { name: string }) => createHandler(integration, []) },
+  notificationsRequestHandler: {
+    handler: (integration: { name: string }) => {
+      const requestHandler = createHandler(integration, []);
+      return {
+        getDataAsync: async (options?: { maxAgeMs?: number }) => {
+          notificationsGetDataOptions(options);
+          return await requestHandler.getDataAsync();
+        },
+      };
+    },
+  },
 }));
 
 vi.mock("@homarr/request-handler/vpn", () => ({
@@ -375,6 +386,94 @@ const dashboardPartialFailureCases = [
 beforeEach(() => vi.clearAllMocks());
 
 describe("partial integration failures", () => {
+  test("enforces forced-refresh cooldown per integration while preserving normal-read caching", async () => {
+    vi.useFakeTimers();
+    try {
+      const setup = await setupAsync("ntfy");
+      const eligibleId = createId();
+      await setup.db.insert(integrations).values({
+        id: eligibleId,
+        kind: "ntfy",
+        name: "Eligible",
+        url: "https://eligible.example.com",
+      });
+      await setup.db.insert(integrationUserPermissions).values({
+        integrationId: eligibleId,
+        userId: setup.session.user.id,
+        permission: "use",
+      });
+      const caller = notificationsRouter.createCaller({
+        db: setup.db,
+        deviceType: undefined,
+        session: setup.session,
+      });
+
+      await caller.getNotifications({ integrationIds: [setup.onlineId] });
+      await caller.getNotifications({ integrationIds: [setup.onlineId], forceRefresh: true });
+      await expect(
+        caller.getNotifications({ integrationIds: [setup.onlineId], forceRefresh: true }),
+      ).rejects.toMatchObject({ code: "TOO_MANY_REQUESTS" });
+      await caller.getNotifications({ integrationIds: [setup.onlineId] });
+
+      // Mixed batch: cooled integration throws TOO_MANY_REQUESTS which becomes a fallback error entry,
+      // while eligible integrations are refreshed normally
+      const mixedResult = await caller.getNotifications({
+        integrationIds: [setup.onlineId, eligibleId],
+        forceRefresh: true,
+      });
+      expect(mixedResult).toHaveLength(2);
+      const onlineEntry = mixedResult.find((entry) => entry.integration.id === setup.onlineId);
+      const eligibleEntry = mixedResult.find((entry) => entry.integration.id === eligibleId);
+      expect(onlineEntry?.error).toBeDefined();
+      expect(eligibleEntry?.error).toBeUndefined();
+
+      // Failed forced attempts also start the cooldown for that integration
+      await expect(
+        caller.getNotifications({ integrationIds: [setup.offlineId], forceRefresh: true }),
+      ).rejects.toMatchObject({ code: "INTERNAL_SERVER_ERROR" });
+      await expect(
+        caller.getNotifications({ integrationIds: [setup.offlineId], forceRefresh: true }),
+      ).rejects.toMatchObject({ code: "TOO_MANY_REQUESTS" });
+      // Mixed batch with cooled offline integration returns fallback for offline and success for a fresh integration
+      const freshId = createId();
+      await setup.db.insert(integrations).values({
+        id: freshId,
+        kind: "ntfy",
+        name: "Fresh",
+        url: "https://fresh.example.com",
+      });
+      await setup.db.insert(integrationUserPermissions).values({
+        integrationId: freshId,
+        userId: setup.session.user.id,
+        permission: "use",
+      });
+      const mixedWithOffline = await caller.getNotifications({
+        integrationIds: [setup.offlineId, freshId],
+        forceRefresh: true,
+      });
+      expect(mixedWithOffline).toHaveLength(2);
+      const offlineEntry = mixedWithOffline.find((entry) => entry.integration.id === setup.offlineId);
+      const freshEntry = mixedWithOffline.find((entry) => entry.integration.id === freshId);
+      expect(offlineEntry?.error).toBeDefined();
+      expect(freshEntry?.error).toBeUndefined();
+
+      vi.advanceTimersByTime(FORCED_REFRESH_MIN_INTERVAL_MS);
+      await caller.getNotifications({ integrationIds: [setup.onlineId], forceRefresh: true });
+
+      expect(notificationsGetDataOptions.mock.calls).toEqual([
+        [undefined],
+        [{ maxAgeMs: 0 }],
+        [undefined],
+        [{ maxAgeMs: 0 }],
+        [{ maxAgeMs: 0 }],
+        [{ maxAgeMs: 0 }],
+        [{ maxAgeMs: 0 }],
+      ]);
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
   test("calendar and media server retain a failed integration record", async () => {
     const calendar = await setupAsync("sonarr");
     const calendarResults = await calendarRouter

@@ -1,8 +1,8 @@
 "use client";
 
-import { useMemo } from "react";
+import { useMemo, useState } from "react";
 import { ActionIcon, Avatar, Badge, Card, Flex, Group, ScrollArea, SimpleGrid, Stack, Text } from "@mantine/core";
-import { IconClock, IconExternalLink, IconTrash } from "@tabler/icons-react";
+import { IconClock, IconExternalLink, IconRefresh, IconTrash } from "@tabler/icons-react";
 
 import { clientApi } from "@homarr/api/client";
 import { useIntegrationsWithInteractAccess } from "@homarr/auth/client";
@@ -27,10 +27,8 @@ export default function NotificationsWidget({
   displayMode,
   displayScale = 1,
 }: WidgetComponentProps<"notifications">) {
-  const notificationsQuery = clientApi.widget.notifications.getNotifications.useQuery({
-    ...options,
-    integrationIds,
-  });
+  const notificationsQueryInput = { integrationIds };
+  const notificationsQuery = clientApi.widget.notifications.getNotifications.useQuery(notificationsQueryInput);
   const notificationData = getUsableWidgetQueryData(notificationsQuery);
   const notificationIntegrations = useMemo(() => notificationData ?? [], [notificationData]);
   const { isPending } = notificationsQuery;
@@ -41,10 +39,38 @@ export default function NotificationsWidget({
   const board = useOptionalBoard();
   const interactIntegrations = useIntegrationsWithInteractAccess();
   const utils = clientApi.useUtils();
+  const [isRefreshing, setIsRefreshing] = useState(false);
   const deleteNotification = clientApi.widget.notifications.deleteNotification.useMutation({
     onSuccess: () => utils.widget.notifications.getNotifications.invalidate(),
     onError: () => showErrorNotification({ title: t("deleteFailed"), message: t("deleteFailedMessage") }),
   });
+  const refreshNotifications = async () => {
+    setIsRefreshing(true);
+    try {
+      const refreshedData = await utils.client.widget.notifications.getNotifications.query({
+        ...notificationsQueryInput,
+        forceRefresh: true,
+      });
+      await utils.widget.notifications.getNotifications.cancel(notificationsQueryInput);
+      utils.widget.notifications.getNotifications.setData(notificationsQueryInput, (previous) => {
+        if (!previous) return refreshedData;
+
+        const previousById = new Map(previous.map((entry) => [entry.integration.id, entry]));
+        // ponytail: compares per-integration updatedAt for successes and failures alike; server fallback failures carry epoch updatedAt, so they never replace a previous success (upgrade: stamp failures with attempt time server-side)
+        return refreshedData.map((entry) => {
+          const previousEntry = previousById.get(entry.integration.id);
+          if (previousEntry && entry.integration.updatedAt.getTime() < previousEntry.integration.updatedAt.getTime()) {
+            return previousEntry;
+          }
+          return entry;
+        });
+      });
+    } catch {
+      showErrorNotification({ title: t("refreshFailed"), message: t("refreshFailedMessage") });
+    } finally {
+      setIsRefreshing(false);
+    }
+  };
 
   const sortedNotifications = useMemo(
     () =>
@@ -86,6 +112,20 @@ export default function NotificationsWidget({
   return (
     <ScrollArea className="scroll-area-w100" w="100%" h="100%" p={isDense ? 4 : "xs"}>
       <Stack w="100%" gap={isAdvanced ? "xs" : "sm"}>
+        <Group justify="flex-end" gap="xs" h={24} wrap="nowrap" preventGrowOverflow={false}>
+          <ActionIcon
+            size="sm"
+            variant="subtle"
+            color="gray"
+            aria-label={tCommon("action.refresh")}
+            title={tCommon("action.refresh")}
+            loading={notificationsQuery.isFetching || isRefreshing}
+            disabled={deleteNotification.isPending}
+            onClick={() => void refreshNotifications()}
+          >
+            <IconRefresh style={iconSizes.md} />
+          </ActionIcon>
+        </Group>
         {failedIntegrations.length > 0 && (
           <Group gap={4} wrap="wrap">
             {failedIntegrations.map((integration) => (
@@ -182,7 +222,7 @@ export default function NotificationsWidget({
                             color="red"
                             aria-label={actionLabel}
                             title={actionLabel}
-                            disabled={deleteNotification.isPending}
+                            disabled={deleteNotification.isPending || notificationsQuery.isFetching || isRefreshing}
                             onClick={() =>
                               deleteNotification.mutate({
                                 integrationId: notification.integrationId,
