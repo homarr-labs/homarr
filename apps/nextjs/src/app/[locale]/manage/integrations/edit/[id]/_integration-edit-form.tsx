@@ -24,7 +24,7 @@ import { useZodForm } from "@homarr/form";
 import { AppUrlLabel } from "@homarr/forms-collection";
 import { useConfirmModal, useModalAction } from "@homarr/modals";
 import { AppSelectModal } from "@homarr/modals-collection";
-import { showErrorNotification, showSuccessNotification } from "@homarr/notifications";
+import { showErrorNotification, showSuccessNotification, showWarningNotification } from "@homarr/notifications";
 import { useI18n } from "@homarr/translation/client";
 import { Link } from "@homarr/ui";
 import { integrationUpdateSchema } from "@homarr/validation/integration";
@@ -122,7 +122,7 @@ export const EditIntegrationForm = ({
   const [removedOptionalKinds, setRemovedOptionalKinds] = useState<IntegrationSecretKind[]>([]);
   const errorRef = useRef<HTMLDivElement>(null);
   const { getValues, isDirty, resetDirty, setValues } = form;
-  const isEmbeddedLlamaCpp = hideButtons && integration.kind === "llamacpp";
+  const isLlamaCpp = integration.kind === "llamacpp";
 
   const secretsMap = new Map(integration.secrets.map((secret) => [secret.kind, secret]));
 
@@ -178,7 +178,7 @@ export const EditIntegrationForm = ({
         return false;
       }
 
-      if (isEmbeddedLlamaCpp) {
+      if (isLlamaCpp) {
         const expectedApiKeyRevision = data?.apiKeyRevision;
         const secrets = values.secrets.map(({ kind }) => ({ kind, value: "" }));
         if (getValues().secrets[0]?.value === values.secrets[0]?.value) {
@@ -189,17 +189,25 @@ export const EditIntegrationForm = ({
         resetDirty({ ...values, app, optionalSecrets, secrets, expectedApiKeyRevision });
       }
 
-      showSuccessNotification({
-        title: tCommon("notification.update.success"),
-        message: tIntegration("page.edit.notification.success.message"),
-      });
+      if (data?.cacheRefreshFailed) {
+        showWarningNotification({
+          title: tCommon("notification.update.success"),
+          message: tIntegration("page.edit.notification.cacheRefreshFailed"),
+        });
+      } else {
+        showSuccessNotification({
+          title: tCommon("notification.update.success"),
+          message: tIntegration("page.edit.notification.success.message"),
+        });
+      }
       setRemovedOptionalKinds([]);
       void Promise.allSettled([utils.integration.invalidate(), utils.widget.invalidate()]);
+      if (isLlamaCpp && isDirty()) return false;
       onSuccess?.();
       if (!hideButtons) {
         void revalidatePathActionAsync("/manage/integrations").then(() => router.push("/manage/integrations"));
       }
-      return !isEmbeddedLlamaCpp || !isDirty();
+      return true;
     },
     [
       getValues,
@@ -208,7 +216,7 @@ export const EditIntegrationForm = ({
       integration.id,
       integration.secrets,
       isDirty,
-      isEmbeddedLlamaCpp,
+      isLlamaCpp,
       removedOptionalKinds,
       optionalSecretKinds,
       mutateAsync,
@@ -242,9 +250,9 @@ export const EditIntegrationForm = ({
       isDirty: () =>
         form.isDirty() ||
         removedOptionalKinds.length > 0 ||
-        (isEmbeddedLlamaCpp && objectKeys(form.getValues()).some((field) => form.isDirty(field))),
+        (isLlamaCpp && objectKeys(form.getValues()).some((field) => form.isDirty(field))),
     }),
-    [form, handleSubmitAsync, isEmbeddedLlamaCpp, removedOptionalKinds],
+    [form, handleSubmitAsync, isLlamaCpp, removedOptionalKinds],
   );
 
   const isInitialSecretKinds =

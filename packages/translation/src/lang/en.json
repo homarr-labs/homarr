@@ -1477,6 +1477,7 @@
       "edit": {
         "title": "Edit {name} integration",
         "notification": {
+          "cacheRefreshFailed": "The integration was saved, but the cache could not be refreshed. If widgets still show old data after Redis recovers, save the integration again.",
           "success": {
             "message": "The integration was successfully saved"
           },

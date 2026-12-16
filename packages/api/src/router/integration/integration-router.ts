@@ -434,9 +434,22 @@ export const integrationRouter = createTRPCRouter({
 
     // Invalidate all cached data for this integration so that widgets pick up the
     // new configuration immediately instead of serving stale (or errored) data.
-    await invalidateIntegrationCacheAsync(input.id);
+    let cacheRefreshFailed = false;
+    try {
+      await invalidateIntegrationCacheAsync(input.id);
+    } catch (error) {
+      if (integration.kind !== "llamacpp") throw error;
+      cacheRefreshFailed = true;
+      logger.warn("Failed to refresh the cache after saving the integration", {
+        integrationId: input.id,
+        error: String(error),
+      });
+    }
     if (integration.kind === "llamacpp") {
-      return { apiKeyRevision: getLlamaCppKeyRevision({ ...integration, url: input.url, secrets: savedSecrets }) };
+      return {
+        apiKeyRevision: getLlamaCppKeyRevision({ ...integration, url: input.url, secrets: savedSecrets }),
+        cacheRefreshFailed,
+      };
     }
   }),
   delete: protectedProcedure
