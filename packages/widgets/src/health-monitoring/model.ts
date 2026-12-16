@@ -9,6 +9,18 @@ import {
   storageVolumeNamesMatch,
 } from "../filter-storage-volumes";
 
+export interface HealthSample {
+  time: number;
+  unavailable: boolean;
+  cpu: number | null;
+  /** Used memory in bytes, independent of the installed memory capacity. */
+  memory: number | null;
+  networkUp: number | null;
+  networkDown: number | null;
+  temperature: number | null;
+  gpu: Record<string, { usage: number | null; memory: number | null; temperature: number | null }>;
+}
+
 export interface HealthSystem {
   id: string;
   name: string;
@@ -18,6 +30,7 @@ export interface HealthSystem {
   /** Configured sampling interval in seconds. */
   refreshInterval?: number;
   error?: string;
+  history: HealthSample[];
 }
 
 export interface SystemCapabilities {
@@ -227,4 +240,84 @@ export function projectHealthSystem(
 
 export function isVolumeFull(volume: HealthVolume, threshold: number) {
   return volume.percent !== null && volume.percent >= threshold;
+}
+
+export function createHealthSample(time: number, health: SystemHealthMonitoring | null): HealthSample {
+  const gpu: HealthSample["gpu"] = {};
+  for (const device of health?.gpu ?? []) {
+    gpu[device.gpuId] = {
+      usage: finiteReading(device.processorUtilization),
+      memory: finiteReading(device.memoryUtilization),
+      temperature: finiteReading(device.temperature),
+    };
+  }
+  const memory = memoryReading(health);
+  return {
+    time,
+    unavailable: health === null,
+    cpu: percentageReading(health?.cpuUtilization),
+    memory: memory?.used ?? null,
+    networkUp: nonNegativeReading(health?.network?.up),
+    networkDown: nonNegativeReading(health?.network?.down),
+    temperature: finiteReading(health?.cpuTemp),
+    gpu,
+  };
+}
+
+const systemHistoryMetrics = ["cpu", "memory", "networkUp", "networkDown", "temperature"] as const;
+const gpuHistoryMetrics = ["usage", "memory", "temperature"] as const;
+
+function sameAvailableReadings(previous: HealthSample, sample: HealthSample) {
+  if (previous.unavailable !== sample.unavailable) return false;
+  if (systemHistoryMetrics.some((key) => (previous[key] === null) !== (sample[key] === null))) return false;
+
+  const devices = Object.keys(previous.gpu);
+  if (devices.length !== Object.keys(sample.gpu).length) return false;
+  return devices.every((id) => {
+    const before = previous.gpu[id];
+    const after = sample.gpu[id];
+    return before && after && gpuHistoryMetrics.every((key) => (before[key] === null) === (after[key] === null));
+  });
+}
+
+const historyWindowSeconds = 15 * 60;
+
+/** Keep real observations only; cached responses do not create extra chart points. */
+export function appendHealthSample(
+  history: HealthSample[],
+  sample: HealthSample,
+  refreshInterval = 10,
+): HealthSample[] {
+  const previous = history.at(-1);
+  const outOfOrder = previous && previous.time >= sample.time;
+  if (outOfOrder) {
+    if (sample.unavailable || !previous.unavailable) return history;
+    const lastReading = history.findLast((point) => !point.unavailable);
+    if (lastReading && lastReading.time >= sample.time) return history;
+  }
+  const cutoff = sample.time - historyWindowSeconds * 1000;
+  const retained = history.filter((point) => point.time >= cutoff && point.time < sample.time);
+  // Retain the latest observation per five-second interval at fast refresh rates.
+  // Keep an interruption between two real readings even inside one interval.
+  if (
+    previous &&
+    Math.floor(previous.time / 5000) === Math.floor(sample.time / 5000) &&
+    sameAvailableReadings(previous, sample)
+  ) {
+    retained.pop();
+  }
+  const last = retained.at(-1);
+  if (outOfOrder && last && !last.unavailable) {
+    const gap = Math.min(1, (sample.time - last.time) / 2);
+    retained.push(createHealthSample(sample.time - gap, null));
+  }
+  // Long gaps remain visible instead of being drawn as a continuous line.
+  if (previous && sample.time - previous.time > Math.max(30_000, refreshInterval * 3000))
+    retained.push(createHealthSample(sample.time - 1, null));
+  retained.push(sample);
+  // At the fastest supported cadence every second can be an outage or recovery.
+  // Keep both ends of that window, including when availability changes on every poll.
+  const maxSamples = historyWindowSeconds + 1;
+  if (retained.length > maxSamples) retained.splice(0, retained.length - maxSamples);
+  return retained;
 }

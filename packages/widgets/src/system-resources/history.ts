@@ -69,10 +69,12 @@ export function updateResourceHistories(
   if (!results) return next;
   for (const result of results) {
     const prior = sameSelection ? previous.sources[result.integrationId] : undefined;
-    const time = new Date(result.updatedAt).getTime();
     const unavailable = result.healthInfo === null;
+    const time = new Date(result.updatedAt ?? 0).getTime();
+    const undatedFailure = unavailable && !result.updatedAt;
     const stale = prior && !prior.unavailable && prior.time >= time;
-    if (!Number.isFinite(time) || time <= 0 || stale || (prior?.unavailable && unavailable)) {
+    const skipReading = !undatedFailure && (!Number.isFinite(time) || time <= 0 || stale);
+    if (skipReading || (prior?.unavailable && unavailable)) {
       if (prior) next.sources[result.integrationId] = prior;
       continue;
     }

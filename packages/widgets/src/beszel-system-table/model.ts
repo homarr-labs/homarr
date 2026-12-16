@@ -107,6 +107,7 @@ export function healthSystemTableRow(
       name,
       kind,
       health,
+      history: [],
     });
   const load = health?.loadAverage;
   let loadAvg: SystemTableRow["loadAvg"] = null;
