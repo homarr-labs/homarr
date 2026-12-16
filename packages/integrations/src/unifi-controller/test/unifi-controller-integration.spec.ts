@@ -8,8 +8,10 @@ vi.hoisted(() => {
 
 const controllerCtor = vi.fn();
 const controllerLogin = vi.fn().mockResolvedValue(true);
+const controllerSites = vi.fn().mockResolvedValue([]);
 
 vi.mock("@homarr/redis", () => ({
+  getIntegrationSessionStoreKey: (id: string) => `fixture-session:${id}`,
   createGetSetChannel: () => ({
     getAsync: vi.fn().mockResolvedValue(null),
     setAsync: vi.fn().mockResolvedValue(undefined),
@@ -34,13 +36,6 @@ vi.mock("@homarr/core/infrastructure/certificates", () => ({
   getAllTrustedCertificatesAsync: vi.fn().mockResolvedValue([]),
 }));
 
-vi.mock("axios", () => ({
-  AxiosError: Error,
-  default: {
-    create: vi.fn().mockReturnValue({}),
-  },
-}));
-
 vi.mock("http-cookie-agent/http", () => ({
   HttpCookieAgent: class {},
   HttpsCookieAgent: class {},
@@ -57,6 +52,9 @@ vi.mock("@homarr/node-unifi", () => {
       return await controllerLogin(this.options.port);
     }
     public async getSitesStats(): Promise<unknown[]> {
+      return await controllerSites();
+    }
+    public async customApiRequest(): Promise<unknown[]> {
       return [];
     }
   }
@@ -138,4 +136,34 @@ describe("UnifiControllerIntegration port resolution", () => {
     expect(controllerCtor).toHaveBeenCalledTimes(1);
     expect(controllerCtor).toHaveBeenCalledWith(expect.objectContaining({ port: 443 }));
   });
+});
+
+const siteWithWanRates = (name: string, download: unknown, upload: unknown) => ({
+  name,
+  health: [
+    { subsystem: "wan", status: "ok", "rx_bytes-r": download, "tx_bytes-r": upload },
+    { subsystem: "www", status: "ok", latency: 8, speedtest_ping: 11, uptime: 300 },
+    { subsystem: "wlan", status: "ok", num_user: 1, num_guest: 0 },
+    { subsystem: "lan", status: "ok", num_user: 1, num_guest: 0 },
+    { subsystem: "vpn", status: "ok" },
+  ],
+});
+
+test.each([
+  { firstDownload: 1000, expectedDownload: 3000 },
+  { firstDownload: 0, expectedDownload: 2000 },
+  { firstDownload: undefined, expectedDownload: null },
+  { firstDownload: -1, expectedDownload: null },
+])("aggregates WAN rates with first site download $firstDownload", async ({ firstDownload, expectedDownload }) => {
+  controllerSites.mockResolvedValueOnce([
+    siteWithWanRates("office", firstDownload, 0),
+    siteWithWanRates("home", 2000, 500),
+  ]);
+  const summary = await createIntegration("https://controller.lan").getNetworkSummaryAsync();
+
+  expect(summary.wanThroughput).toEqual({
+    downloadBytesPerSecond: expectedDownload,
+    uploadBytesPerSecond: 500,
+  });
+  expect(summary.www.latency).toBe(8);
 });

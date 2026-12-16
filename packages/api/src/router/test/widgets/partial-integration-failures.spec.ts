@@ -150,9 +150,16 @@ vi.mock("@homarr/request-handler/indexer-manager", () => ({
   indexerManagerRequestHandler: { handler: (integration: { name: string }) => createHandler(integration, []) },
 }));
 
-vi.mock("@homarr/request-handler/notifications", () => ({
-  notificationsRequestHandler: { handler: (integration: { name: string }) => createHandler(integration, []) },
-}));
+vi.mock("@homarr/request-handler/notifications", async () => {
+  const { createRequestHandler } = await import("@homarr/request-handler/lib/request-handler");
+  return {
+    notificationsRequestHandler: createRequestHandler({
+      getCacheKey: (integration: { id: string; name: string }) => integration.id,
+      requestAsync: async (integration) =>
+        (await createHandler(integration, [{ id: integration.id }]).getDataAsync()).data,
+    }),
+  };
+});
 
 vi.mock("@homarr/request-handler/vpn", () => ({
   vpnSummaryHandler: { handler: (integration: { name: string }) => createHandler(integration, { connected: true }) },
@@ -174,6 +181,7 @@ vi.mock("@homarr/request-handler/tracearr", () => ({
 }));
 
 vi.mock("@homarr/request-handler/speedtest-tracker", () => ({
+  speedtestTrackerCacheTtlMs: 2 * 60_000,
   speedtestTrackerRequestHandler: {
     handler: (integration: { name: string }) =>
       createHandler(integration, {
@@ -382,6 +390,62 @@ const dashboardPartialFailureCases = [
 beforeEach(() => vi.clearAllMocks());
 
 describe("partial integration failures", () => {
+  test("enforces forced-refresh cooldown per integration while preserving normal-read caching", async () => {
+    vi.useFakeTimers();
+    try {
+      const setup = await setupAsync("ntfy");
+      const eligibleId = createId();
+      await setup.db.insert(integrations).values({
+        id: eligibleId,
+        kind: "ntfy",
+        name: "Eligible",
+        url: "https://eligible.example.com",
+      });
+      await setup.db.insert(integrationUserPermissions).values({
+        integrationId: eligibleId,
+        userId: setup.session.user.id,
+        permission: "use",
+      });
+      const caller = notificationsRouter.createCaller({
+        db: setup.db,
+        deviceType: undefined,
+        session: setup.session,
+      });
+
+      const input = { integrationIds: [setup.onlineId] };
+      const original = await caller.getNotifications(input);
+      vi.advanceTimersByTime(5_000);
+      expect(await caller.getNotifications(input)).toEqual(original);
+      const refreshed = await caller.getNotifications({ ...input, forceRefresh: true });
+      expect(refreshed[0]?.integration.updatedAt).toEqual(new Date());
+
+      vi.advanceTimersByTime(4_999);
+      const mixedResult = await caller.getNotifications({
+        integrationIds: [setup.onlineId, eligibleId],
+        forceRefresh: true,
+      });
+      expect(mixedResult).toHaveLength(2);
+      const onlineEntry = mixedResult.find((entry) => entry.integration.id === setup.onlineId);
+      const eligibleEntry = mixedResult.find((entry) => entry.integration.id === eligibleId);
+      expect(onlineEntry).toEqual(refreshed[0]);
+      expect(onlineEntry?.data).toEqual([{ id: setup.onlineId }]);
+      expect(eligibleEntry?.integration.updatedAt).toEqual(new Date());
+      expect(eligibleEntry?.error).toBeUndefined();
+
+      await expect(
+        caller.getNotifications({ integrationIds: [setup.offlineId], forceRefresh: true }),
+      ).rejects.toMatchObject({ code: "INTERNAL_SERVER_ERROR" });
+      const mixedWithOffline = await caller.getNotifications({
+        integrationIds: setup.integrationIds,
+        forceRefresh: true,
+      });
+      expect(mixedWithOffline.find((entry) => entry.integration.id === setup.offlineId)?.error).toBeDefined();
+      expect(mixedWithOffline).toContainEqual(onlineEntry);
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
   test("calendar and media server retain a failed integration record", async () => {
     const calendar = await setupAsync("sonarr");
     const calendarResults = await calendarRouter

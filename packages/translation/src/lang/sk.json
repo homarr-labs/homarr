@@ -1481,7 +1481,8 @@
             "message": "Integrácia bola úspešne uložená"
           },
           "error": {
-            "message": "Integráciu sa nepodarilo uložiť"
+            "message": "Integráciu sa nepodarilo uložiť",
+            "missingSecret": ""
           }
         },
         "app": {
@@ -1807,6 +1808,7 @@
         "tooltip": "Toto požadované tajomstvo ešte nebolo nastavené"
       },
       "secureNotice": "Toto tajomstvo sa po vytvorení nedá obnoviť",
+      "fenrusDashboardNotice": "",
       "reset": {
         "title": "Obnoviť tajomstvo",
         "message": "Naozaj chcete obnoviť toto tajomstvo?"
@@ -1842,6 +1844,10 @@
           "newLabel": "Nová ríša"
         },
         "personalAccessToken": {
+          "label": "",
+          "newLabel": ""
+        },
+        "fenrusDashboardToken": {
           "label": "",
           "newLabel": ""
         },
@@ -2909,6 +2915,10 @@
       "option": {
         "showToggleAllButtons": {
           "label": "Zobraziť prepínač všetkých tlačidiel"
+        },
+        "fillAvailableSpace": {
+          "label": "",
+          "description": ""
         }
       },
       "error": {
@@ -3251,12 +3261,26 @@
         },
         "isBedrockServer": {
           "label": "Bedrock server"
+        },
+        "provider": {
+          "label": "",
+          "description": ""
+        },
+        "showDetails": {
+          "label": ""
+        },
+        "showHistory": {
+          "label": "",
+          "description": ""
         }
       },
       "status": {
         "online": "Online",
-        "offline": "Odpojené"
-      }
+        "offline": "Odpojené",
+        "stale": ""
+      },
+      "latencyHint": "",
+      "history": ""
     },
     "timetable": {
       "name": "",
@@ -4189,6 +4213,67 @@
         "cluster": "Cluster"
       },
       "option": {
+        "visibleStorageVolumes": {
+          "description": ""
+        },
+        "sources": {
+          "selectAll": "",
+          "clear": "",
+          "search": "",
+          "more": "",
+          "collapse": ""
+        },
+        "presentation": {
+          "label": "",
+          "description": "",
+          "adaptive": "",
+          "list": "",
+          "table": "",
+          "cards": "",
+          "history": ""
+        },
+        "healthFilter": {
+          "label": ""
+        },
+        "systemSort": {
+          "label": "",
+          "configured": "",
+          "name": "",
+          "attention": "",
+          "cpu": "",
+          "memory": "",
+          "storage": "",
+          "provider": ""
+        },
+        "density": {
+          "label": "",
+          "auto": "",
+          "compact": "",
+          "comfortable": ""
+        },
+        "metricOrder": {
+          "label": "",
+          "add": "",
+          "automatic": "",
+          "customize": "",
+          "reset": "",
+          "reorder": "",
+          "position": "",
+          "remove": "",
+          "removeNamed": ""
+        },
+        "historyWindow": {
+          "label": ""
+        },
+        "cpuThreshold": {
+          "label": ""
+        },
+        "memoryThreshold": {
+          "label": ""
+        },
+        "storageThreshold": {
+          "label": ""
+        },
         "fahrenheit": {
           "label": "Teplota CPU v stupňoch Fahrenheita"
         },
@@ -4219,7 +4304,9 @@
           "label": "Viditeľné časti klastra"
         },
         "sectionIndicatorRequirement": {
-          "label": "Požiadavka na označenie sekcie"
+          "label": "Požiadavka na označenie sekcie",
+          "all": "",
+          "any": ""
         }
       },
       "popover": {
@@ -4292,6 +4379,132 @@
             "node": "Uzol"
           }
         }
+      },
+      "rework": {
+        "systems": "",
+        "sources": "",
+        "selectSystem": "Vybrať {name}",
+        "unavailable": "",
+        "unavailableDescription": "",
+        "stale": "",
+        "recentActivity": "",
+        "observedHistory": "",
+        "historyWindow": "",
+        "history5m": "",
+        "history15m": "",
+        "waitingHistory": "",
+        "historyIntervalTooLong": "",
+        "cpu": "Procesor",
+        "memory": "Pamäť",
+        "memoryUsed": "",
+        "memoryAvailable": "K dispozícii",
+        "cpuTemperature": "",
+        "network": "",
+        "download": "",
+        "upload": "",
+        "storage": "Úložisko",
+        "capacity": "Kapacita",
+        "diskHealth": "",
+        "poolHealth": "",
+        "volumeHealth": "",
+        "name": "Názov úlohy",
+        "temperature": "",
+        "healthy": "Zdravý",
+        "attention": "",
+        "unknown": "",
+        "storageSpace": "",
+        "capacityUnknown": "",
+        "graphics": "",
+        "gpuUsage": "",
+        "gpuMemory": "",
+        "gpuTemperature": "",
+        "fanSpeed": "",
+        "uptime": "Doba prevádzky",
+        "uptimeDays": "",
+        "uptimeHours": "",
+        "uptimeMinutes": "",
+        "processor": "",
+        "version": "Verzia",
+        "loadAverage": "",
+        "reboot": "",
+        "updates": "",
+        "diskIssues": "",
+        "noMetrics": "",
+        "saveFailed": "",
+        "saveFailedMessage": "",
+        "clusterResources": "",
+        "resourceStatus": "Stav",
+        "clusterUnavailable": "",
+        "clusterRetry": "",
+        "clusterStorage": "",
+        "clusterCores": "",
+        "clusterActive": "",
+        "noClusterResources": "",
+        "resourceNetwork": "",
+        "resourceDiskIO": "",
+        "nodeUptime": "",
+        "inspectResource": "",
+        "received": "",
+        "sent": "",
+        "read": "",
+        "written": "",
+        "refreshFailed": "",
+        "cpuAverage": "",
+        "columns": "Stĺpce",
+        "moveColumnEarlier": "",
+        "moveColumnLater": "",
+        "narrowColumn": "",
+        "widenColumn": "",
+        "columnWidth": "",
+        "automaticWidth": "",
+        "resetLayout": "",
+        "thisSession": "",
+        "volumeCount": "",
+        "gpuCount": "",
+        "system": "Systém",
+        "inspectSystem": "",
+        "attentionCount": "",
+        "allSystems": "",
+        "filterSystems": "",
+        "noAttention": "",
+        "inspectHint": "",
+        "pageRange": "",
+        "previousPage": "",
+        "nextPage": "",
+        "mostUsedVolume": "",
+        "details": "Podrobnosti",
+        "highStorage": "",
+        "highCpu": "",
+        "highMemory": "",
+        "freeSpace": "",
+        "closeSystemDetails": "",
+        "staleShort": "",
+        "historyMetric": "",
+        "resourceOverview": "",
+        "resourcePlacement": "",
+        "resourcePage": "",
+        "resourcePrevious": "",
+        "resourceNext": "",
+        "systemInfo": "",
+        "systemSections": "",
+        "previousItems": "",
+        "nextItems": "",
+        "unavailableHistory": "",
+        "advancedCompare": "",
+        "advancedHistory": "",
+        "advancedViews": "",
+        "advancedSort": "",
+        "advancedWidgetOrder": "",
+        "advancedInspect": "",
+        "advancedNoHistory": "",
+        "advancedNoStorage": "",
+        "clusterWorkloads": "",
+        "clusterNodeComparison": "",
+        "clusterOfflineNodes": "",
+        "clusterWorkloadCount": "",
+        "clusterAllWorkloads": "",
+        "clusterStorageRisk": "",
+        "clusterInspectNode": ""
       }
     },
     "dockerContainers": {
@@ -5965,7 +6178,9 @@
       "deleteNotification": "Odstrániť oznámenie z Gotify",
       "dismissNotification": "",
       "deleteFailed": "Oznámenie sa nepodarilo odstrániť",
-      "deleteFailedMessage": "Oznámenie sa nepodarilo odstrániť. Skúste to znova."
+      "deleteFailedMessage": "Oznámenie sa nepodarilo odstrániť. Skúste to znova.",
+      "refreshFailed": "",
+      "refreshFailedMessage": ""
     },
     "speedtestTracker": {
       "name": "",
@@ -6001,6 +6216,40 @@
       "ok": "",
       "fail": "",
       "noSectionsEnabled": "",
+      "state": {
+        "running": "",
+        "failed": "",
+        "healthy": "Zdravý",
+        "unhealthy": "Nezdravý",
+        "unknown": "Neznámy"
+      },
+      "status": {
+        "completed": "Dokončené",
+        "failed": "Neúspešné",
+        "skipped": "",
+        "running": "Spustené"
+      },
+      "range": {
+        "day": "",
+        "week": "7 dní"
+      },
+      "summary": {
+        "min": "Min",
+        "average": "",
+        "max": "Maximálna"
+      },
+      "jitter": "",
+      "packetLoss": "",
+      "history": "",
+      "lastHours": "",
+      "lastTests": "",
+      "lastTest": "",
+      "testsInRange": "",
+      "noTestsInRange": "",
+      "server": "",
+      "isp": "",
+      "viewResult": "",
+      "time": "",
       "error": {
         "internalServerError": ""
       }
@@ -6355,6 +6604,17 @@
     "beszelSystemTable": {
       "name": "Beszel systémy (tabuľka)",
       "description": "Tabuľkový pohľad všetkých systémov monitorovaných Beszel s triediteľnými stĺpcami a indikátormi stavu",
+      "columnSettings": {
+        "open": "",
+        "position": "",
+        "width": "",
+        "moveEarlier": "",
+        "moveLater": "",
+        "narrower": "",
+        "wider": "",
+        "moved": "",
+        "resized": ""
+      },
       "option": {
         "fahrenheit": {
           "label": "Teplota vo stupňoch Fahrenheita"
@@ -6548,6 +6808,12 @@
     "beszel": {
       "error": {
         "internalServerError": "K Beszelu sa nepodarilo pripojiť. Skontrolujte nastavenia integrácie."
+      },
+      "status": {
+        "up": "Celkom hore",
+        "down": "Rýchlosť sťahovania",
+        "paused": "Pozastavené",
+        "pending": "Čakajúce"
       },
       "empty": {
         "noSystems": "Nenašli sa žiadne systémy"
@@ -7331,6 +7597,10 @@
       },
       "opacity": {
         "label": "Priehľadnosť"
+      },
+      "containerOpacity": {
+        "label": "",
+        "inherit": ""
       },
       "iconColor": {
         "label": "Farba ikony"
@@ -8650,6 +8920,16 @@
       "totalMemory": ""
     },
     "field": {
+      "health": {
+        "label": "Kontrola stavu",
+        "option": {
+          "none": "",
+          "starting": "",
+          "healthy": "Zdravý",
+          "unhealthy": "Nezdravý",
+          "unknown": ""
+        }
+      },
       "state": {
         "option": {
           "created": "Vytvorené",

@@ -32,6 +32,21 @@ import type { HealthSubsystem } from "./unifi-controller-types";
 const logger = createLogger({ module: "unifi-controller-integration" });
 
 const remoteVpnSessionsSchema = z.array(z.object({ up: z.boolean() }));
+const wanRateSchema = z.number().nonnegative();
+
+const sumWanRate = (sites: SiteStats[], field: "rx_bytes-r" | "tx_bytes-r"): number | null => {
+  if (sites.length === 0) return null;
+
+  let total = 0;
+  for (const site of sites) {
+    const wan = site.health.find((subsystem) => subsystem.subsystem === "wan");
+    const rate = wanRateSchema.safeParse(wan?.[field]);
+    // An incomplete site total would underreport traffic for this controller.
+    if (!rate.success) return null;
+    total += rate.data;
+  }
+  return total;
+};
 
 @HandleIntegrationErrors([integrationAxiosHttpErrorHandler])
 export class UnifiControllerIntegration extends Integration implements NetworkControllerSummaryIntegration {
@@ -93,6 +108,10 @@ export class UnifiControllerIntegration extends Integration implements NetworkCo
 
     return {
       wanStatus: this.getStatusValueOverAllSites(stats, "wan", (site) => site.status === "ok"),
+      wanThroughput: {
+        downloadBytesPerSecond: sumWanRate(stats, "rx_bytes-r"),
+        uploadBytesPerSecond: sumWanRate(stats, "tx_bytes-r"),
+      },
       www: {
         status: this.getStatusValueOverAllSites(stats, "wan", (site) => site.status === "ok"),
         latency: this.getNumericValueOverAllSites(stats, "www", (site) => site.latency, "max"),

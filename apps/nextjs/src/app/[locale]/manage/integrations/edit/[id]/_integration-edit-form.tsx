@@ -102,10 +102,14 @@ export const EditIntegrationForm = ({
     },
   });
   const { mutateAsync, isPending } = clientApi.integration.update.useMutation({
-    onError() {
+    onError(error) {
+      let message = tIntegration("page.edit.notification.error.message");
+      if (error.data?.error?.type === "missingSecret") {
+        message = tIntegration("page.edit.notification.error.missingSecret");
+      }
       showErrorNotification({
         title: tCommon("notification.update.error"),
-        message: tIntegration("page.edit.notification.error.message"),
+        message,
       });
     },
   });
@@ -353,7 +357,7 @@ export const EditIntegrationForm = ({
     return formFields;
   }
 
-  return <form onSubmit={form.onSubmit(async (values) => await handleSubmitAsync(values))}>{formFields}</form>;
+  return <form onSubmit={form.onSubmit((values) => handleSubmitAsync(values).catch(() => false))}>{formFields}</form>;
 };
 
 type FormType = z.infer<typeof formSchema>;

@@ -1,0 +1,36 @@
+.rowGrid {
+  display: grid;
+  gap: var(--mantine-spacing-sm);
+  align-items: center;
+  min-width: 0;
+}
+
+.rowGrid[data-narrow] {
+  display: block;
+}
+
+.resource {
+  display: block;
+  min-width: 0;
+  border-bottom: 1px solid var(--mantine-color-default-border);
+}
+
+.resource:hover {
+  background: var(--mantine-color-default-hover);
+}
+
+.resource:focus-visible {
+  outline: 2px solid var(--mantine-primary-color-filled);
+  outline-offset: -2px;
+}
+
+@media (any-pointer: coarse) {
+  .microResource.microResource {
+    min-height: calc(44px * var(--board-canvas-ui-scale, 1));
+  }
+
+  .pagerButton.pagerButton {
+    min-width: calc(44px * var(--board-canvas-ui-scale, 1));
+    min-height: calc(44px * var(--board-canvas-ui-scale, 1));
+  }
+}

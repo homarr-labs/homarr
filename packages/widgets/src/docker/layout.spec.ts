@@ -9,6 +9,7 @@ describe("getDockerColumnVisibility", () => {
     expect(getDockerColumnVisibility(columns, false)).toEqual({
       name: true,
       state: true,
+      health: false,
       host: true,
       cpuUsage: true,
       memoryUsage: true,
@@ -20,6 +21,7 @@ describe("getDockerColumnVisibility", () => {
     expect(getDockerColumnVisibility(["name", "memoryUsage"], false)).toEqual({
       name: true,
       state: false,
+      health: false,
       host: false,
       cpuUsage: false,
       memoryUsage: true,
@@ -31,6 +33,7 @@ describe("getDockerColumnVisibility", () => {
     expect(getDockerColumnVisibility([], true)).toEqual({
       name: true,
       state: true,
+      health: true,
       host: true,
       cpuUsage: true,
       memoryUsage: true,
