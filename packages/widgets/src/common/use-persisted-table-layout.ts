@@ -236,6 +236,6 @@ export const usePersistedTableLayout = <T>({
   );
 
   if (syncedLayoutKey !== layoutKey)
-    return { effectiveColumns: savedColumns, storeKey, onColumnLayoutChange, setMultipleColumnWidths };
-  return { effectiveColumns, storeKey, onColumnLayoutChange, setMultipleColumnWidths };
+    return { effectiveColumns: savedColumns, storeKey, onColumnLayoutChange, setColumnsOrder, setMultipleColumnWidths };
+  return { effectiveColumns, storeKey, onColumnLayoutChange, setColumnsOrder, setMultipleColumnWidths };
 };

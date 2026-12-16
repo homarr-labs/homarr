@@ -1,0 +1,43 @@
+---
+title: "FreshRSS"
+description: "A self-hosted RSS and Atom feed aggregator."
+hide_title: true
+---
+
+import { IntegrationHeader } from "@site/src/components/integrations/header";
+import { IntegrationCapabilites } from "@site/src/components/integrations/widgets";
+import { AddingIntegration } from "@site/src/components/integrations/adding";
+import { IntegrationSecrets } from "@site/src/components/integrations/secrets";
+import { freshrssIntegration } from ".";
+import { statsWidget } from "@site/docs/widgets/stats";
+
+<IntegrationHeader integration={freshrssIntegration} categories={["Feed reader"]} />
+
+### Widgets & Capabilities
+
+<IntegrationCapabilites items={[{ widget: statsWidget }]} />
+
+The [Stats widget](/docs/widgets/stats) displays the total number of unread articles.
+
+### Adding the integration
+
+Use the address of your FreshRSS instance, including its sub-path if it has one.
+
+<AddingIntegration />
+
+### Secrets
+
+Homarr uses FreshRSS's Google Reader compatible API, which needs a separate API password.
+
+<IntegrationSecrets
+  secrets={[
+    {
+      credentials: ["username", "password"],
+      steps: [
+        "In FreshRSS, open Settings > Authentication as an administrator and enable Allow API access.",
+        "Open Settings > Profile and set an API password.",
+        "Enter the FreshRSS username and that API password, not the login password, in Homarr.",
+      ],
+    },
+  ]}
+/>

@@ -1481,7 +1481,8 @@
             "message": "De integratie is succesvol opgeslagen"
           },
           "error": {
-            "message": "De integratie kon niet worden opgeslagen"
+            "message": "De integratie kon niet worden opgeslagen",
+            "missingSecret": ""
           }
         },
         "app": {
@@ -1807,6 +1808,7 @@
         "tooltip": "Dit vereiste geheim is nog niet ingesteld"
       },
       "secureNotice": "Dit geheim kan niet worden opgehaald na aanmaken",
+      "fenrusDashboardNotice": "",
       "reset": {
         "title": "Geheim resetten",
         "message": "Weet je zeker dat je dit geheim wilt resetten?"
@@ -1844,6 +1846,10 @@
         "personalAccessToken": {
           "label": "Personal Access Token",
           "newLabel": "Nieuwe Personal Access Token"
+        },
+        "fenrusDashboardToken": {
+          "label": "",
+          "newLabel": ""
         },
         "topic": {
           "label": "Onderwerp",
@@ -2909,6 +2915,10 @@
       "option": {
         "showToggleAllButtons": {
           "label": "Alles omschakelen knoppen weergeven"
+        },
+        "fillAvailableSpace": {
+          "label": "",
+          "description": ""
         }
       },
       "error": {
@@ -3251,12 +3261,26 @@
         },
         "isBedrockServer": {
           "label": "Bedrock server"
+        },
+        "provider": {
+          "label": "",
+          "description": ""
+        },
+        "showDetails": {
+          "label": ""
+        },
+        "showHistory": {
+          "label": "",
+          "description": ""
         }
       },
       "status": {
         "online": "Online",
-        "offline": "Offline"
-      }
+        "offline": "Offline",
+        "stale": ""
+      },
+      "latencyHint": "",
+      "history": ""
     },
     "timetable": {
       "name": "Dienstregeling",
@@ -4189,6 +4213,67 @@
         "cluster": "Cluster"
       },
       "option": {
+        "visibleStorageVolumes": {
+          "description": ""
+        },
+        "sources": {
+          "selectAll": "",
+          "clear": "Selectie wissen",
+          "search": "",
+          "more": "",
+          "collapse": ""
+        },
+        "presentation": {
+          "label": "",
+          "description": "",
+          "adaptive": "Automatisch",
+          "list": "",
+          "table": "",
+          "cards": "",
+          "history": ""
+        },
+        "healthFilter": {
+          "label": ""
+        },
+        "systemSort": {
+          "label": "",
+          "configured": "",
+          "name": "",
+          "attention": "",
+          "cpu": "",
+          "memory": "",
+          "storage": "",
+          "provider": "Integratie type"
+        },
+        "density": {
+          "label": "",
+          "auto": "Automatisch",
+          "compact": "Compacte",
+          "comfortable": "Comfortabel"
+        },
+        "metricOrder": {
+          "label": "",
+          "add": "",
+          "automatic": "",
+          "customize": "",
+          "reset": "",
+          "reorder": "Herschikken {name}",
+          "position": "",
+          "remove": "Metrische eenheden verwijderen",
+          "removeNamed": "Verwijder {name}"
+        },
+        "historyWindow": {
+          "label": ""
+        },
+        "cpuThreshold": {
+          "label": ""
+        },
+        "memoryThreshold": {
+          "label": ""
+        },
+        "storageThreshold": {
+          "label": ""
+        },
         "fahrenheit": {
           "label": "CPU-temperatuur in fahrenheit"
         },
@@ -4219,7 +4304,9 @@
           "label": "Zichtbare cluster secties"
         },
         "sectionIndicatorRequirement": {
-          "label": "Sectie indicator vereiste"
+          "label": "Sectie indicator vereiste",
+          "all": "",
+          "any": ""
         }
       },
       "popover": {
@@ -4292,6 +4379,132 @@
             "node": "Node"
           }
         }
+      },
+      "rework": {
+        "systems": "",
+        "sources": "",
+        "selectSystem": "{name} selecteren",
+        "unavailable": "",
+        "unavailableDescription": "",
+        "stale": "",
+        "recentActivity": "",
+        "observedHistory": "",
+        "historyWindow": "",
+        "history5m": "",
+        "history15m": "",
+        "waitingHistory": "",
+        "historyIntervalTooLong": "",
+        "cpu": "Processor",
+        "memory": "Geheugen",
+        "memoryUsed": "",
+        "memoryAvailable": "Beschikbaar",
+        "cpuTemperature": "CPU temperatuur",
+        "network": "Netwerk",
+        "download": "downloaden",
+        "upload": "Uploaden",
+        "storage": "Opslag",
+        "capacity": "Capaciteit",
+        "diskHealth": "",
+        "poolHealth": "",
+        "volumeHealth": "",
+        "name": "Taaknaam",
+        "temperature": "Temperatuur",
+        "healthy": "Gezond",
+        "attention": "Heeft aandacht nodig",
+        "unknown": "Niet gerapporteerd",
+        "storageSpace": "",
+        "capacityUnknown": "",
+        "graphics": "",
+        "gpuUsage": "",
+        "gpuMemory": "",
+        "gpuTemperature": "",
+        "fanSpeed": "",
+        "uptime": "Uptime",
+        "uptimeDays": "",
+        "uptimeHours": "",
+        "uptimeMinutes": "",
+        "processor": "",
+        "version": "Versie",
+        "loadAverage": "",
+        "reboot": "",
+        "updates": "{count, plural, one {# update beschikbaar} other {# updates zijn beschikbaar}}",
+        "diskIssues": "",
+        "noMetrics": "",
+        "saveFailed": "",
+        "saveFailedMessage": "",
+        "clusterResources": "",
+        "resourceStatus": "Status",
+        "clusterUnavailable": "",
+        "clusterRetry": "",
+        "clusterStorage": "",
+        "clusterCores": "",
+        "clusterActive": "",
+        "noClusterResources": "",
+        "resourceNetwork": "",
+        "resourceDiskIO": "",
+        "nodeUptime": "",
+        "inspectResource": "",
+        "received": "Ontvangen",
+        "sent": "",
+        "read": "",
+        "written": "",
+        "refreshFailed": "",
+        "cpuAverage": "",
+        "columns": "Kolommen",
+        "moveColumnEarlier": "",
+        "moveColumnLater": "",
+        "narrowColumn": "",
+        "widenColumn": "",
+        "columnWidth": "",
+        "automaticWidth": "",
+        "resetLayout": "",
+        "thisSession": "",
+        "volumeCount": "",
+        "gpuCount": "",
+        "system": "Systeem",
+        "inspectSystem": "",
+        "attentionCount": "",
+        "allSystems": "",
+        "filterSystems": "",
+        "noAttention": "",
+        "inspectHint": "",
+        "pageRange": "",
+        "previousPage": "",
+        "nextPage": "",
+        "mostUsedVolume": "",
+        "details": "Details",
+        "highStorage": "",
+        "highCpu": "",
+        "highMemory": "",
+        "freeSpace": "",
+        "closeSystemDetails": "",
+        "staleShort": "",
+        "historyMetric": "",
+        "resourceOverview": "",
+        "resourcePlacement": "",
+        "resourcePage": "",
+        "resourcePrevious": "",
+        "resourceNext": "",
+        "systemInfo": "Informatie",
+        "systemSections": "",
+        "previousItems": "",
+        "nextItems": "",
+        "unavailableHistory": "",
+        "advancedCompare": "",
+        "advancedHistory": "",
+        "advancedViews": "",
+        "advancedSort": "",
+        "advancedWidgetOrder": "",
+        "advancedInspect": "",
+        "advancedNoHistory": "",
+        "advancedNoStorage": "",
+        "clusterWorkloads": "",
+        "clusterNodeComparison": "",
+        "clusterOfflineNodes": "",
+        "clusterWorkloadCount": "",
+        "clusterAllWorkloads": "",
+        "clusterStorageRisk": "",
+        "clusterInspectNode": ""
       }
     },
     "dockerContainers": {
@@ -5567,7 +5780,7 @@
         },
         "descriptionMaxLength": {
           "label": "Max. lengte beschrijving",
-          "description": "Maximaal aantal tekens dat moet worden gebruikt voor de feedbeschrijving"
+          "description": ""
         },
         "maximumAmountPosts": {
           "label": "Aantal berichtenlimiet"
@@ -5965,7 +6178,9 @@
       "deleteNotification": "Melding bij Gotify verwijderen",
       "dismissNotification": "",
       "deleteFailed": "Kan melding niet verwijderen",
-      "deleteFailedMessage": "De notificatie kon niet worden verwijderd. Probeer het opnieuw."
+      "deleteFailedMessage": "De notificatie kon niet worden verwijderd. Probeer het opnieuw.",
+      "refreshFailed": "",
+      "refreshFailedMessage": ""
     },
     "speedtestTracker": {
       "name": "Speedtest Tracker",
@@ -6001,6 +6216,40 @@
       "ok": "OK",
       "fail": "Mislukt",
       "noSectionsEnabled": "Schakel ten minste één sectie in de widgetopties in.",
+      "state": {
+        "running": "",
+        "failed": "",
+        "healthy": "Gezond",
+        "unhealthy": "Niet-gezond",
+        "unknown": "Onbekend"
+      },
+      "status": {
+        "completed": "Voltooid",
+        "failed": "Mislukt",
+        "skipped": "",
+        "running": "Actief"
+      },
+      "range": {
+        "day": "",
+        "week": "7 dagen"
+      },
+      "summary": {
+        "min": "Min.",
+        "average": "",
+        "max": "Max."
+      },
+      "jitter": "",
+      "packetLoss": "",
+      "history": "",
+      "lastHours": "",
+      "lastTests": "",
+      "lastTest": "",
+      "testsInRange": "",
+      "noTestsInRange": "",
+      "server": "",
+      "isp": "",
+      "viewResult": "",
+      "time": "Tijd",
       "error": {
         "internalServerError": "Ophalen van speedtestgegevens mislukt"
       }
@@ -6355,6 +6604,17 @@
     "beszelSystemTable": {
       "name": "Beszel-systemen (tabel)",
       "description": "Tabelweergave van alle door Beszel bewaakte systemen met sorteerbare kolommen en statusindicatoren",
+      "columnSettings": {
+        "open": "",
+        "position": "",
+        "width": "",
+        "moveEarlier": "",
+        "moveLater": "",
+        "narrower": "",
+        "wider": "",
+        "moved": "",
+        "resized": ""
+      },
       "option": {
         "fahrenheit": {
           "label": "Temperatuur in fahrenheit"
@@ -6548,6 +6808,12 @@
     "beszel": {
       "error": {
         "internalServerError": "Kan geen verbinding maken met Beszel. Controleer uw integratie-instellingen."
+      },
+      "status": {
+        "up": "Totaal up",
+        "down": "Totaal down",
+        "paused": "Gepauzeerd",
+        "pending": "In afwachting"
       },
       "empty": {
         "noSystems": "Geen systemen gevonden"
@@ -7331,6 +7597,10 @@
       },
       "opacity": {
         "label": "Dekking"
+      },
+      "containerOpacity": {
+        "label": "",
+        "inherit": ""
       },
       "iconColor": {
         "label": "Icoon kleur"
@@ -8650,6 +8920,16 @@
       "totalMemory": ""
     },
     "field": {
+      "health": {
+        "label": "Gezondheidscontrole",
+        "option": {
+          "none": "",
+          "starting": "Starten",
+          "healthy": "Gezond",
+          "unhealthy": "Niet-gezond",
+          "unknown": ""
+        }
+      },
       "state": {
         "option": {
           "created": "Aangemaakt",

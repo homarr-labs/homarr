@@ -249,7 +249,7 @@ describe("GlancesIntegration Glances 5", () => {
     const result = await new GlancesIntegration(integrationInput).getSystemInfoAsync();
 
     expect(result.version).toBe("5.0.0");
-    expect(session.value).toEqual({ version: "5.0.0", apiVersion: 5 });
+    expect(session.value).toEqual({ version: "5.0.0", apiVersion: 5, sensorsSplit: true, smartSplit: true });
   });
 });
 

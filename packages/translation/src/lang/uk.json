@@ -1481,7 +1481,8 @@
             "message": "Інтеграція успішно збережена"
           },
           "error": {
-            "message": "Не вдалося зберегти інтеграцію"
+            "message": "Не вдалося зберегти інтеграцію",
+            "missingSecret": ""
           }
         },
         "app": {
@@ -1807,6 +1808,7 @@
         "tooltip": "Обов’язковий ключ ще не був встановлений"
       },
       "secureNotice": "Цей секрет неможливо буде побачити після створення",
+      "fenrusDashboardNotice": "",
       "reset": {
         "title": "Скинути секрет",
         "message": "Ви впевнені, що хочете скинути цей секрет?"
@@ -1844,6 +1846,10 @@
         "personalAccessToken": {
           "label": "Особистий токен доступу",
           "newLabel": "Новий особистий токен доступу"
+        },
+        "fenrusDashboardToken": {
+          "label": "",
+          "newLabel": ""
         },
         "topic": {
           "label": "Тема",
@@ -2909,6 +2915,10 @@
       "option": {
         "showToggleAllButtons": {
           "label": "Показати всі кнопки"
+        },
+        "fillAvailableSpace": {
+          "label": "",
+          "description": ""
         }
       },
       "error": {
@@ -3251,12 +3261,26 @@
         },
         "isBedrockServer": {
           "label": "Сервер Bedrock"
+        },
+        "provider": {
+          "label": "",
+          "description": ""
+        },
+        "showDetails": {
+          "label": ""
+        },
+        "showHistory": {
+          "label": "",
+          "description": ""
         }
       },
       "status": {
         "online": "Онлайн",
-        "offline": "Офлайн"
-      }
+        "offline": "Офлайн",
+        "stale": ""
+      },
+      "latencyHint": "",
+      "history": ""
     },
     "timetable": {
       "name": "Розклад",
@@ -4189,6 +4213,67 @@
         "cluster": "Кластер"
       },
       "option": {
+        "visibleStorageVolumes": {
+          "description": ""
+        },
+        "sources": {
+          "selectAll": "",
+          "clear": "Очистити вибране",
+          "search": "",
+          "more": "",
+          "collapse": ""
+        },
+        "presentation": {
+          "label": "",
+          "description": "",
+          "adaptive": "Автоматично",
+          "list": "Список",
+          "table": "Таблиця",
+          "cards": "",
+          "history": ""
+        },
+        "healthFilter": {
+          "label": ""
+        },
+        "systemSort": {
+          "label": "",
+          "configured": "",
+          "name": "",
+          "attention": "",
+          "cpu": "",
+          "memory": "",
+          "storage": "",
+          "provider": "Тип інтеграції"
+        },
+        "density": {
+          "label": "",
+          "auto": "Автоматично",
+          "compact": "Компактний",
+          "comfortable": "Комфортний"
+        },
+        "metricOrder": {
+          "label": "",
+          "add": "",
+          "automatic": "",
+          "customize": "",
+          "reset": "",
+          "reorder": "Замовити {name}",
+          "position": "",
+          "remove": "Видалити метрику",
+          "removeNamed": "Видалити {name}"
+        },
+        "historyWindow": {
+          "label": ""
+        },
+        "cpuThreshold": {
+          "label": ""
+        },
+        "memoryThreshold": {
+          "label": ""
+        },
+        "storageThreshold": {
+          "label": ""
+        },
         "fahrenheit": {
           "label": "Температура ЦП у Фаренгейтах"
         },
@@ -4219,7 +4304,9 @@
           "label": "Видимі розділи кластеру"
         },
         "sectionIndicatorRequirement": {
-          "label": "Вимагати індикатора розділу"
+          "label": "Вимагати індикатора розділу",
+          "all": "",
+          "any": ""
         }
       },
       "popover": {
@@ -4292,6 +4379,132 @@
             "node": "Вузол"
           }
         }
+      },
+      "rework": {
+        "systems": "",
+        "sources": "",
+        "selectSystem": "Оберіть {name}",
+        "unavailable": "Недоступно",
+        "unavailableDescription": "",
+        "stale": "",
+        "recentActivity": "",
+        "observedHistory": "",
+        "historyWindow": "",
+        "history5m": "",
+        "history15m": "",
+        "waitingHistory": "",
+        "historyIntervalTooLong": "",
+        "cpu": "ЦП",
+        "memory": "Пам'ять",
+        "memoryUsed": "",
+        "memoryAvailable": "Доступно",
+        "cpuTemperature": "Температура процесора",
+        "network": "Мережа",
+        "download": "Завантажити",
+        "upload": "Вивантаж",
+        "storage": "Сховище",
+        "capacity": "Місткість",
+        "diskHealth": "",
+        "poolHealth": "",
+        "volumeHealth": "",
+        "name": "Назва",
+        "temperature": "Температура",
+        "healthy": "Здоровий",
+        "attention": "Потребує уваги",
+        "unknown": "На скаргу немає",
+        "storageSpace": "",
+        "capacityUnknown": "",
+        "graphics": "",
+        "gpuUsage": "",
+        "gpuMemory": "",
+        "gpuTemperature": "",
+        "fanSpeed": "",
+        "uptime": "Час роботи",
+        "uptimeDays": "",
+        "uptimeHours": "",
+        "uptimeMinutes": "",
+        "processor": "",
+        "version": "Версія",
+        "loadAverage": "",
+        "reboot": "",
+        "updates": "{count, plural, one {# оновлення доступні} other {# оновлень доступні}}",
+        "diskIssues": "",
+        "noMetrics": "",
+        "saveFailed": "",
+        "saveFailedMessage": "",
+        "clusterResources": "",
+        "resourceStatus": "Статус",
+        "clusterUnavailable": "",
+        "clusterRetry": "",
+        "clusterStorage": "",
+        "clusterCores": "",
+        "clusterActive": "",
+        "noClusterResources": "",
+        "resourceNetwork": "",
+        "resourceDiskIO": "",
+        "nodeUptime": "",
+        "inspectResource": "",
+        "received": "Отримано",
+        "sent": "Надіслати",
+        "read": "Читати",
+        "written": "",
+        "refreshFailed": "",
+        "cpuAverage": "",
+        "columns": "Стовпці",
+        "moveColumnEarlier": "",
+        "moveColumnLater": "",
+        "narrowColumn": "",
+        "widenColumn": "",
+        "columnWidth": "",
+        "automaticWidth": "",
+        "resetLayout": "",
+        "thisSession": "",
+        "volumeCount": "",
+        "gpuCount": "",
+        "system": "Система",
+        "inspectSystem": "",
+        "attentionCount": "",
+        "allSystems": "",
+        "filterSystems": "",
+        "noAttention": "",
+        "inspectHint": "",
+        "pageRange": "",
+        "previousPage": "",
+        "nextPage": "",
+        "mostUsedVolume": "",
+        "details": "Деталі",
+        "highStorage": "",
+        "highCpu": "",
+        "highMemory": "",
+        "freeSpace": "",
+        "closeSystemDetails": "",
+        "staleShort": "",
+        "historyMetric": "",
+        "resourceOverview": "",
+        "resourcePlacement": "",
+        "resourcePage": "",
+        "resourcePrevious": "",
+        "resourceNext": "",
+        "systemInfo": "Інформація",
+        "systemSections": "",
+        "previousItems": "",
+        "nextItems": "",
+        "unavailableHistory": "",
+        "advancedCompare": "",
+        "advancedHistory": "Історія",
+        "advancedViews": "",
+        "advancedSort": "",
+        "advancedWidgetOrder": "",
+        "advancedInspect": "",
+        "advancedNoHistory": "",
+        "advancedNoStorage": "",
+        "clusterWorkloads": "",
+        "clusterNodeComparison": "",
+        "clusterOfflineNodes": "",
+        "clusterWorkloadCount": "",
+        "clusterAllWorkloads": "",
+        "clusterStorageRisk": "",
+        "clusterInspectNode": ""
       }
     },
     "dockerContainers": {
@@ -5567,7 +5780,7 @@
         },
         "descriptionMaxLength": {
           "label": "Максимальна довжина опису",
-          "description": "Максимальна кількість символів, що зберігаються в описі стрічки"
+          "description": ""
         },
         "maximumAmountPosts": {
           "label": "Обмеження кількості публікацій"
@@ -5965,7 +6178,9 @@
       "deleteNotification": "Видалити сповіщення з Gotify",
       "dismissNotification": "",
       "deleteFailed": "Не вдалося видалити сповіщення",
-      "deleteFailedMessage": "Сповіщення не вдалося видалити. Будь ласка, спробуйте ще раз."
+      "deleteFailedMessage": "Сповіщення не вдалося видалити. Будь ласка, спробуйте ще раз.",
+      "refreshFailed": "",
+      "refreshFailedMessage": ""
     },
     "speedtestTracker": {
       "name": "Трекер швидкості",
@@ -6001,6 +6216,40 @@
       "ok": "Добре",
       "fail": "Невдало",
       "noSectionsEnabled": "Увімкніть принаймні один розділ в налаштуваннях віджету.",
+      "state": {
+        "running": "",
+        "failed": "",
+        "healthy": "Здоровий",
+        "unhealthy": "Нездоровий",
+        "unknown": "Невідомо"
+      },
+      "status": {
+        "completed": "Завершено",
+        "failed": "Невдало",
+        "skipped": "",
+        "running": "Запущено"
+      },
+      "range": {
+        "day": "",
+        "week": "7 днів"
+      },
+      "summary": {
+        "min": "Мін",
+        "average": "",
+        "max": "Максимально"
+      },
+      "jitter": "",
+      "packetLoss": "",
+      "history": "Історія",
+      "lastHours": "",
+      "lastTests": "",
+      "lastTest": "",
+      "testsInRange": "",
+      "noTestsInRange": "",
+      "server": "",
+      "isp": "",
+      "viewResult": "",
+      "time": "Час",
       "error": {
         "internalServerError": "Не вдалося отримати дані тесту швидкості"
       }
@@ -6355,6 +6604,17 @@
     "beszelSystemTable": {
       "name": "Beszel системи (Таблиця)",
       "description": "Вид таблиць всіх систем, що контролюються в Beszel, з сортованими стовпцями і індикатори стану",
+      "columnSettings": {
+        "open": "",
+        "position": "",
+        "width": "",
+        "moveEarlier": "",
+        "moveLater": "",
+        "narrower": "",
+        "wider": "",
+        "moved": "",
+        "resized": ""
+      },
       "option": {
         "fahrenheit": {
           "label": "Температура за Фаренгейтом"
@@ -6548,6 +6808,12 @@
     "beszel": {
       "error": {
         "internalServerError": "Не вдається підключитися до Beszel. Перевірте параметри інтеграції."
+      },
+      "status": {
+        "up": "Швидкість вивантаження",
+        "down": "Швидкість завантаження",
+        "paused": "Призупинено",
+        "pending": "Очікує підтвердження"
       },
       "empty": {
         "noSystems": "Системи не знайдені"
@@ -7331,6 +7597,10 @@
       },
       "opacity": {
         "label": "Непрозорість"
+      },
+      "containerOpacity": {
+        "label": "",
+        "inherit": ""
       },
       "iconColor": {
         "label": "Колір іконки"
@@ -8650,6 +8920,16 @@
       "totalMemory": "Всього оперативної пам'яті: {memory}"
     },
     "field": {
+      "health": {
+        "label": "Перевірка працездатності",
+        "option": {
+          "none": "",
+          "starting": "Запускається",
+          "healthy": "Здоровий",
+          "unhealthy": "Нездоровий",
+          "unknown": "Недоступно"
+        }
+      },
       "state": {
         "option": {
           "created": "Створено",

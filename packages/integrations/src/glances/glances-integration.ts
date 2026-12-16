@@ -2,7 +2,7 @@ import dayjs from "dayjs";
 import { z } from "zod/v4";
 
 import { ResponseError } from "@homarr/common/server";
-import { fetchWithTrustedCertificatesAsync } from "@homarr/core/infrastructure/http";
+import { cancelBodyAsync, fetchWithTrustedCertificatesAsync } from "@homarr/core/infrastructure/http";
 
 import type { IntegrationInput, IntegrationTestingInput } from "../base/integration";
 import { Integration } from "../base/integration";
@@ -20,7 +20,15 @@ interface GlancesSession {
   version: string;
   // Sessions stored before Glances 5 support have no API version and belong to Glances 4.
   apiVersion?: GlancesApiVersion;
+  sensorsSplit?: boolean;
+  smartSplit?: boolean;
 }
+
+const fetchGlancesAsync = async (url: URL, signal?: AbortSignal) => {
+  const response = await fetchWithTrustedCertificatesAsync(url, { headers: { "User-Agent": "Homarr" }, signal });
+  if (!response.ok && response.body) await cancelBodyAsync(response);
+  return response;
+};
 
 export class GlancesIntegration extends Integration implements ISystemHealthMonitoringIntegration {
   private readonly sessionStore: SessionStore<GlancesSession>;
@@ -34,14 +42,14 @@ export class GlancesIntegration extends Integration implements ISystemHealthMoni
     const session = await this.sessionStore.getAsync();
 
     if (session == null) {
-      return await this.getSystemInfoForSessionAsync(await this.createSessionAsync());
+      return await this.getSystemInfoForSessionAsync(await this.detectApiAsync());
     }
 
     try {
       return await this.getSystemInfoForSessionAsync(session);
     } catch (error) {
       // Glances may have been upgraded or downgraded since the session was stored.
-      const currentSession = await this.createSessionAsync().catch(() => undefined);
+      const currentSession = await this.detectApiAsync().catch(() => undefined);
       if (currentSession == null || currentSession.apiVersion === (session.apiVersion ?? 4)) throw error;
 
       return await this.getSystemInfoForSessionAsync(currentSession);
@@ -50,24 +58,63 @@ export class GlancesIntegration extends Integration implements ISystemHealthMoni
 
   private async getSystemInfoForSessionAsync(session: GlancesSession): Promise<SystemHealthMonitoring> {
     const apiVersion = session.apiVersion ?? 4;
-    const [stats, cpuTemp, smart] = await Promise.all([
-      this.getAllStatsAsync(apiVersion),
-      this.getCpuTempAsync(apiVersion),
-      this.getSmartAsync(apiVersion),
-    ]);
 
+    // Fetch in parallel until this peer has supplied the plugin in /all.
+    // Only remember the response shape, never the readings themselves.
+    const statsRequest = this.getAllStatsAsync(apiVersion);
+    const sensorsController = session.sensorsSplit !== false ? new AbortController() : undefined;
+    const smartController = session.smartSplit !== false ? new AbortController() : undefined;
+    let sensorsRequest: Promise<number | undefined> | undefined;
+    let smartRequest: Promise<SystemHealthMonitoring["smart"]> | undefined;
+    if (sensorsController) sensorsRequest = this.getCpuTempAsync(apiVersion, sensorsController.signal);
+    if (smartController) smartRequest = this.getSmartAsync(apiVersion, smartController.signal);
+
+    const stats = await statsRequest.catch((error: unknown) => {
+      sensorsController?.abort();
+      smartController?.abort();
+      throw error;
+    });
+    const sensors = schemas[apiVersion].sensors.safeParse(stats.sensors);
+    const smartDevices = schemas[apiVersion].smart.safeParse(stats.smart);
+    const sensorsSplit = !sensors.success;
+    const smartSplit = !smartDevices.success;
+
+    if (sensors.success) {
+      sensorsController?.abort();
+      sensorsRequest = Promise.resolve(parseGlancesCpuTempFromSensors(sensors.data));
+    } else sensorsRequest ??= this.getCpuTempAsync(apiVersion);
+    if (smartDevices.success) {
+      smartController?.abort();
+      smartRequest = Promise.resolve(smartDevices.data.flatMap(mapGlancesSmartDevice));
+    } else smartRequest ??= this.getSmartAsync(apiVersion);
+
+    let sessionUpdate = Promise.resolve();
+    if (session.apiVersion == null || session.sensorsSplit !== sensorsSplit || session.smartSplit !== smartSplit) {
+      sessionUpdate = this.sessionStore.setAsync({
+        version: session.version,
+        apiVersion,
+        sensorsSplit,
+        smartSplit,
+      });
+    }
+    const [cpuTemp, smart] = await Promise.all([sensorsRequest, smartRequest, sessionUpdate]);
+
+    let network: SystemHealthMonitoring["network"] = null;
+    for (const reading of stats.network) {
+      if (reading.bytes_recv_rate_per_sec == null || reading.bytes_sent_rate_per_sec == null) continue;
+      network ??= { down: 0, up: 0 };
+      network.down += reading.bytes_recv_rate_per_sec;
+      network.up += reading.bytes_sent_rate_per_sec;
+    }
     return {
-      cpuUtilization: stats.cpu.total,
+      cpuUtilization: stats.cpu?.total ?? null,
       cpuCores: stats.percpu.map((core) => ({ id: core.cpu_number, utilization: core.total })),
-      memUsedInBytes: stats.mem.used,
-      memAvailableInBytes: stats.mem.total - stats.mem.used,
-      network: {
-        down: stats.network.reduce((acc, net) => net.bytes_recv_rate_per_sec + acc, 0),
-        up: stats.network.reduce((acc, net) => net.bytes_sent_rate_per_sec + acc, 0),
-      },
-      availablePkgUpdates: 0,
+      memUsedInBytes: stats.mem?.used ?? null,
+      memAvailableInBytes: stats.mem ? stats.mem.total - stats.mem.used : null,
+      network,
+      availablePkgUpdates: null,
       version: session.version,
-      fileSystem: stats.fs.map((fileSystem) => ({
+      fileSystem: (stats.fs ?? []).map((fileSystem) => ({
         deviceName: fileSystem.device_name,
         used: `${fileSystem.used}`,
         available: `${fileSystem.free}`,
@@ -75,77 +122,63 @@ export class GlancesIntegration extends Integration implements ISystemHealthMoni
         percentage: fileSystem.percent,
       })),
       uptime: stats.uptime.as("seconds"),
-      rebootRequired: false,
+      rebootRequired: null,
       cpuModelName: stats.quicklook?.cpu_name ?? "Unknown",
       loadAverage: null,
       smart,
       cpuTemp,
-      gpu: stats.gpu.map((gpu) => ({
+      gpu: (stats.gpu ?? []).map((gpu) => ({
         gpuId: gpu.gpu_id,
         name: gpu.name,
-        memoryUtilization: gpu.mem ?? 0,
-        processorUtilization: gpu.proc ?? 0,
+        memoryUtilization: gpu.mem ?? null,
+        processorUtilization: gpu.proc ?? null,
         temperature: gpu.temperature ?? null,
         fanSpeed: gpu.fan_speed ?? null,
       })),
     };
   }
 
-  private async createSessionAsync() {
-    const session = await this.getGlancesVersionAsync();
-    await this.sessionStore.setAsync(session);
-    return session;
+  private async probeGlances5Async() {
+    const response = await fetchGlancesAsync(this.url("/api/5/version"));
+    if (response.status === 404) return null;
+    if (!response.ok) throw new ResponseError(response);
+    return versionSchemaV5.parse(await response.json()).version;
   }
 
-  private async getGlancesVersionAsync(): Promise<Required<GlancesSession>> {
-    const responseV5 = await fetchWithTrustedCertificatesAsync(this.url("/api/5/version"));
+  private async detectApiAsync(): Promise<{ version: string; apiVersion: GlancesApiVersion }> {
+    const version = await this.probeGlances5Async();
+    if (version !== null) return { version, apiVersion: 5 };
 
-    if (responseV5.ok) {
-      const { version } = await versionSchemaV5.parseAsync(await responseV5.json());
-      return { version, apiVersion: 5 };
-    }
-
-    if (responseV5.status !== 404) {
-      throw new ResponseError(responseV5);
-    }
-
-    const response = await fetchWithTrustedCertificatesAsync(this.url("/api/4/version"));
-
-    if (!response.ok) {
-      throw new ResponseError(response);
-    }
-
-    return { version: await response.text(), apiVersion: 4 };
+    const response = await fetchGlancesAsync(this.url("/api/4/version"));
+    if (!response.ok) throw new ResponseError(response);
+    return { version: (await response.text()).trim().replace(/^"(.*)"$/, "$1"), apiVersion: 4 };
   }
 
-  private async getCpuTempAsync(apiVersion: GlancesApiVersion): Promise<number | undefined> {
+  private async getCpuTempAsync(apiVersion: GlancesApiVersion, signal?: AbortSignal): Promise<number | undefined> {
     // CPU temperature is optional data, so a transport error or payload drift on
     // /sensors must not fail the whole getSystemInfoAsync() call.
     try {
-      const response = await fetchWithTrustedCertificatesAsync(this.url(`/api/${apiVersion}/sensors`));
+      const response = await fetchGlancesAsync(this.url(`/api/${apiVersion}/sensors`), signal);
+      if (!response.ok) return undefined;
 
-      if (!response.ok) {
-        return undefined;
-      }
-
-      const sensors = await (apiVersion === 5 ? sensorsSchemaV5 : sensorsSchema).parseAsync(await response.json());
+      const sensors = schemas[apiVersion].sensors.parse(await response.json());
       return parseGlancesCpuTempFromSensors(sensors);
     } catch {
       return undefined;
     }
   }
 
-  private async getSmartAsync(apiVersion: GlancesApiVersion): Promise<SystemHealthMonitoring["smart"]> {
+  private async getSmartAsync(
+    apiVersion: GlancesApiVersion,
+    signal?: AbortSignal,
+  ): Promise<SystemHealthMonitoring["smart"]> {
     // The SMART plugin is disabled by default (Glances answers 400), so a missing
     // or unexpected /smart response must not fail getSystemInfoAsync().
     try {
-      const response = await fetchWithTrustedCertificatesAsync(this.url(`/api/${apiVersion}/smart`));
+      const response = await fetchGlancesAsync(this.url(`/api/${apiVersion}/smart`), signal);
+      if (!response.ok) return [];
 
-      if (!response.ok) {
-        return [];
-      }
-
-      const devices = await (apiVersion === 5 ? smartSchemaV5 : smartSchema).parseAsync(await response.json());
+      const devices = schemas[apiVersion].smart.parse(await response.json());
       return devices.flatMap(mapGlancesSmartDevice);
     } catch {
       return [];
@@ -153,28 +186,18 @@ export class GlancesIntegration extends Integration implements ISystemHealthMoni
   }
 
   private async getAllStatsAsync(apiVersion: GlancesApiVersion) {
-    const response = await fetchWithTrustedCertificatesAsync(this.url(`/api/${apiVersion}/all`));
-
-    if (!response.ok) {
-      throw new ResponseError(response);
-    }
-
-    return (apiVersion === 5 ? allSchemaV5 : allSchema).parseAsync(await response.json());
+    const response = await fetchGlancesAsync(this.url(`/api/${apiVersion}/all`));
+    if (!response.ok) throw new ResponseError(response);
+    return schemas[apiVersion].all.parse(await response.json());
   }
 
   protected async testingAsync(_: IntegrationTestingInput): Promise<TestingResult> {
-    const options = { headers: { "User-Agent": "Homarr" } };
-    // Glances 5 has no /api/5/status, so its version endpoint is used instead.
-    let response = await fetchWithTrustedCertificatesAsync(this.url("/api/5/version"), options);
+    if ((await this.probeGlances5Async()) !== null) return { success: true };
 
-    if (response.status === 404) {
-      response = await fetchWithTrustedCertificatesAsync(this.url("/api/4/status"), options);
-    }
+    const response = await fetchGlancesAsync(this.url("/api/4/status"));
+    if (!response.ok) return TestConnectionError.StatusResult(response);
 
-    if (!response.ok) {
-      return TestConnectionError.StatusResult(response);
-    }
-
+    await cancelBodyAsync(response);
     return { success: true };
   }
 }
@@ -193,33 +216,42 @@ export class GlancesIntegration extends Integration implements ISystemHealthMoni
 const regex = /^(?:(?<days>\d+) days?, )?(?<hours>\d+):(?<minutes>\d+):(?<seconds>\d+)$/m;
 
 const allSchema = z.object({
+  sensors: z.unknown().optional(),
+  smart: z.unknown().optional(),
   percpu: z
     .array(z.object({ cpu_number: z.number().int().min(0), total: z.number().min(0).max(100) }))
     .catch([])
     .default([]),
-  cpu: z.object({
-    total: z.number().min(0).max(100),
-  }),
-  mem: z.object({
-    total: z.number().min(0),
-    used: z.number().min(0),
-    free: z.number().min(0),
-  }),
-  network: z.array(
-    z.object({
-      bytes_sent_rate_per_sec: z.number().min(0),
-      bytes_recv_rate_per_sec: z.number().min(0),
-    }),
-  ),
-  fs: z.array(
-    z.object({
-      device_name: z.string(),
+  cpu: z
+    .object({
+      total: z.number().min(0).max(100),
+    })
+    .nullish(),
+  mem: z
+    .object({
+      total: z.number().min(0),
       used: z.number().min(0),
-      free: z.number().min(0),
-      size: z.number().min(0).optional().catch(undefined),
-      percent: z.number().min(0).max(100),
-    }),
-  ),
+    })
+    .nullish(),
+  network: z
+    .array(
+      z.object({
+        bytes_sent_rate_per_sec: z.number().min(0).nullish(),
+        bytes_recv_rate_per_sec: z.number().min(0).nullish(),
+      }),
+    )
+    .catch([]),
+  fs: z
+    .array(
+      z.object({
+        device_name: z.string(),
+        used: z.number().min(0),
+        free: z.number().min(0),
+        size: z.number().min(0).optional().catch(undefined),
+        percent: z.number().min(0).max(100),
+      }),
+    )
+    .nullish(),
   uptime: z
     .string()
     .regex(new RegExp(regex))
@@ -240,7 +272,7 @@ const allSchema = z.object({
     .object({
       cpu_name: z.string(),
     })
-    .optional(),
+    .nullish(),
   gpu: z
     .array(
       z.object({
@@ -252,7 +284,7 @@ const allSchema = z.object({
         fan_speed: z.number().nullable().optional(),
       }),
     )
-    .default([]),
+    .nullish(),
 });
 
 const sensorsSchema = z.array(
@@ -267,28 +299,31 @@ const sensorsSchema = z.array(
 const collectionSchemaV5 = <TOutput>(items: z.ZodType<TOutput>) =>
   z
     .object({ data: z.unknown() })
-    .transform(({ data }) => data)
+    .nullish()
+    .transform((collection): unknown => collection?.data ?? undefined)
     .pipe(items);
 
-const versionSchemaV5 = z.object({ version: z.string() });
+const versionSchemaV5 = z.object({ version: z.string().trim().min(1) });
 
 // Same output as allSchema, so both API versions share the mapping.
 const allSchemaV5 = allSchema.extend({
-  percpu: collectionSchemaV5(allSchema.shape.percpu).catch([]).default([]),
+  percpu: collectionSchemaV5(allSchema.shape.percpu).catch([]),
   network: collectionSchemaV5(
-    z.array(
-      z
-        // The rates are bytes per second and null until Glances has two samples of an interface.
-        .object({ bytes_sent: z.number().min(0).nullable(), bytes_recv: z.number().min(0).nullable() })
-        .transform((network) => ({
-          bytes_sent_rate_per_sec: network.bytes_sent ?? 0,
-          bytes_recv_rate_per_sec: network.bytes_recv ?? 0,
-        })),
-    ),
+    z
+      .array(
+        z
+          // The rates are bytes per second and null until Glances has two samples of an interface.
+          .object({ bytes_sent: z.number().min(0).nullish(), bytes_recv: z.number().min(0).nullish() })
+          .transform((network) => ({
+            bytes_sent_rate_per_sec: network.bytes_sent,
+            bytes_recv_rate_per_sec: network.bytes_recv,
+          })),
+      )
+      .default([]),
   ),
   fs: collectionSchemaV5(allSchema.shape.fs),
   uptime: z.object({ seconds: z.number().min(0) }).transform(({ seconds }) => dayjs.duration({ seconds })),
-  gpu: collectionSchemaV5(allSchema.shape.gpu).default([]),
+  gpu: collectionSchemaV5(allSchema.shape.gpu),
 });
 
 const sensorsSchemaV5 = collectionSchemaV5(sensorsSchema);
@@ -335,6 +370,11 @@ const smartSchemaV5 = collectionSchemaV5(
       .transform(({ name, attributes }): z.infer<typeof smartSchema>[number] => ({ ...attributes, DeviceName: name })),
   ),
 );
+
+const schemas = {
+  4: { all: allSchema, sensors: sensorsSchema, smart: smartSchema },
+  5: { all: allSchemaV5, sensors: sensorsSchemaV5, smart: smartSchemaV5 },
+};
 
 const ataTemperatureNames = ["Temperature_Celsius", "Airflow_Temperature_Cel"] as const;
 
