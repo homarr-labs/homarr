@@ -1,7 +1,18 @@
 "use client";
 
 import dynamic from "next/dynamic";
-import { Badge, Box, Button, Group, Progress, SegmentedControl, Select, Stack, Text } from "@mantine/core";
+import {
+  Badge,
+  Box,
+  Button,
+  Group,
+  Progress,
+  SegmentedControl,
+  Select,
+  Stack,
+  Text,
+  VisuallyHidden,
+} from "@mantine/core";
 import { useLocalStorage, useMediaQuery } from "@mantine/hooks";
 
 import { clientApi } from "@homarr/api/client";
@@ -55,7 +66,7 @@ export function ClusterHealthMonitoring(
       time: new Date(query.dataUpdatedAt).toLocaleTimeString(locale, { hour: "numeric", minute: "2-digit" }),
     });
   }
-  const sections = getClusterVisibleSections(props.displayMode, props.options.visibleClusterSections);
+  const sections = [...new Set(getClusterVisibleSections(props.displayMode, props.options.visibleClusterSections))];
   const [savedSection, setSection] = useLocalStorage<string>({
     key:
       "health-resource-section-" +
@@ -136,11 +147,22 @@ export function ClusterHealthMonitoring(
   if (uptimes.length > 0 && props.options.showUptime) longestUptime = uptime(Math.max(...uptimes), tr);
   const choices = sections.map((section) => {
     const active = records[section].filter((resource) => resource.isRunning).length;
+    const total = records[section].length;
+    let color = "orange";
+    let status = tr("attention");
+    if (total === 0) {
+      color = "gray";
+      status = tr("noClusterResources");
+    } else if (active === total || (props.options.sectionIndicatorRequirement === "any" && active > 0)) {
+      color = "teal";
+      status = tr("healthy");
+    }
     return {
       value: section,
       label: t(`cluster.resource.${section}.name`),
-      active,
-      total: records[section].length,
+      count: `${active}/${total}`,
+      color,
+      status,
     };
   });
   return (
@@ -183,7 +205,7 @@ export function ClusterHealthMonitoring(
               }}
               data={choices.map((choice) => ({
                 value: choice.value,
-                label: choice.label + " · " + choice.active + "/" + choice.total,
+                label: `${choice.label} · ${choice.count} · ${choice.status}`,
               }))}
               aria-label={tr("clusterResources")}
               disabled={props.isEditMode}
@@ -202,38 +224,30 @@ export function ClusterHealthMonitoring(
               onChange={setSection}
               transitionDuration={0}
               style={{ flexShrink: 0 }}
-              data={choices.map((choice) => {
-                let color = "gray";
-                if (choice.total > 0) color = "orange";
-                if (
-                  choice.total > 0 &&
-                  (choice.active === choice.total ||
-                    (props.options.sectionIndicatorRequirement === "any" && choice.active > 0))
-                )
-                  color = "teal";
-                return {
-                  value: choice.value,
-                  label: (
-                    <Group gap={5} justify="center" wrap="nowrap">
-                      <Text size="xs">{choice.label}</Text>
-                      <Badge
-                        size="xs"
-                        variant="light"
-                        color={color}
-                        c="var(--mantine-color-text)"
-                        px={4}
-                        style={{ flexShrink: 0 }}
-                      >
-                        {choice.active}/{choice.total}
-                      </Badge>
-                    </Group>
-                  ),
-                };
-              })}
+              data={choices.map((choice) => ({
+                value: choice.value,
+                label: (
+                  <Group gap={5} justify="center" wrap="nowrap" title={choice.status}>
+                    <Text size="xs">{choice.label}</Text>
+                    <Badge
+                      size="xs"
+                      variant="light"
+                      color={choice.color}
+                      c="var(--mantine-color-text)"
+                      px={4}
+                      style={{ flexShrink: 0 }}
+                    >
+                      {choice.count}
+                    </Badge>
+                    <VisuallyHidden>{choice.status}</VisuallyHidden>
+                  </Group>
+                ),
+              }))}
             />
           )}
           <Box flex={1} mih={minimumTableHeight} miw={0} style={{ overflow: "hidden" }}>
             <ResourceTable
+              key={`${props.integrationId}:${selected}`}
               type={selected}
               data={records[selected]}
               widgetProps={{ ...props, width: width - padding * 2, height: bodyHeight, displayScale: 1 }}

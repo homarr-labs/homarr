@@ -97,6 +97,7 @@ export function ClusterAdvanced({ data, width, height, widgetProps, refreshMessa
             </Group>
             <Box flex={1} miw={0} mih={0} style={{ overflow: "hidden" }}>
               <ResourceTable
+                key={`${widgetProps.integrationId}:storage`}
                 type="storage"
                 data={data.storages}
                 order="storage-risk"
@@ -304,6 +305,7 @@ function ClusterWorkloads({ data, width, height, widgetProps }: ClusterAdvancedP
       </Group>
       <Box flex={1} miw={0} mih={0} style={{ overflow: "hidden" }}>
         <ResourceTable
+          key={`${widgetProps.integrationId}:${kind}`}
           type="qemu"
           data={resources}
           widgetProps={{ ...widgetProps, width, height: Math.max(40, height - 40), displayScale: 1 }}
