@@ -9,6 +9,7 @@ import { z } from "zod/v4";
 import type { RouterOutputs } from "@homarr/api";
 import { clientApi } from "@homarr/api/client";
 import { useSession } from "@homarr/auth/client";
+import { objectKeys } from "@homarr/common";
 import { revalidatePathActionAsync } from "@homarr/common/client";
 import type { IntegrationSecretKind } from "@homarr/definitions";
 import {
@@ -120,7 +121,8 @@ export const EditIntegrationForm = ({
   const [error, setError] = useState<null | AnyMappedTestConnectionError>(null);
   const [removedOptionalKinds, setRemovedOptionalKinds] = useState<IntegrationSecretKind[]>([]);
   const errorRef = useRef<HTMLDivElement>(null);
-  const { getValues, resetDirty, setValues } = form;
+  const { getValues, isDirty, resetDirty, setValues } = form;
+  const isEmbeddedLlamaCpp = hideButtons && integration.kind === "llamacpp";
 
   const secretsMap = new Map(integration.secrets.map((secret) => [secret.kind, secret]));
 
@@ -176,7 +178,7 @@ export const EditIntegrationForm = ({
         return false;
       }
 
-      if (hideButtons && integration.kind === "llamacpp") {
+      if (isEmbeddedLlamaCpp) {
         const expectedApiKeyRevision = data?.apiKeyRevision;
         const secrets = values.secrets.map(({ kind }) => ({ kind, value: "" }));
         if (getValues().secrets[0]?.value === values.secrets[0]?.value) {
@@ -197,15 +199,16 @@ export const EditIntegrationForm = ({
       if (!hideButtons) {
         void revalidatePathActionAsync("/manage/integrations").then(() => router.push("/manage/integrations"));
       }
-      return true;
+      return !isEmbeddedLlamaCpp || !isDirty();
     },
     [
       getValues,
       hasUrlSecret,
       hideButtons,
       integration.id,
-      integration.kind,
       integration.secrets,
+      isDirty,
+      isEmbeddedLlamaCpp,
       removedOptionalKinds,
       optionalSecretKinds,
       mutateAsync,
@@ -236,9 +239,12 @@ export const EditIntegrationForm = ({
             () => resolve(false),
           )();
         }),
-      isDirty: () => form.isDirty() || removedOptionalKinds.length > 0,
+      isDirty: () =>
+        form.isDirty() ||
+        removedOptionalKinds.length > 0 ||
+        (isEmbeddedLlamaCpp && objectKeys(form.getValues()).some((field) => form.isDirty(field))),
     }),
-    [form, handleSubmitAsync, removedOptionalKinds],
+    [form, handleSubmitAsync, isEmbeddedLlamaCpp, removedOptionalKinds],
   );
 
   const isInitialSecretKinds =
