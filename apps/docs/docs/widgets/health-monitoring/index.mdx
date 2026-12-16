@@ -37,7 +37,7 @@ Open a host for its individual readings, or use **Advanced view** from the widge
     { integration: unraidIntegration },
     {
       integration: proxmoxIntegration,
-      note: "If several Proxmox integrations are selected, use the cluster selector to switch between them.",
+      note: "Use the cluster selector to switch between Proxmox integrations. Viewers without Use access see numbered labels instead of the saved integration names.",
     },
   ]}
 />
@@ -53,6 +53,8 @@ Open a host for its individual readings, or use **Advanced view** from the widge
 Set shared defaults in the widget configuration and save the board. Changes made while inspecting readings apply to the current view.
 
 A custom metric order selects which readings appear first when space is tight. Leave the list empty to use the automatic order and the widget’s existing metric switches.
+
+**Rolling back:** Back up the database before downgrading. Avoid editing and saving this widget on an older version. Its editor can discard settings it does not recognize, including custom thresholds and metric order.
 
 **Needs attention** includes unavailable or stale systems, reported storage faults, pending updates or reboots, and CPU, memory, or volume usage at or above the configured threshold. Each usage threshold defaults to 90%. A healthy disk can still trigger a capacity warning. On Synology and OpenMediaVault, selecting volumes limits storage warnings to those volumes.
 

@@ -7,7 +7,7 @@ import { IconArrowsMaximize } from "@tabler/icons-react";
 
 import type { RouterOutputs } from "@homarr/api";
 import { clientApi } from "@homarr/api/client";
-import { isTrpcForbiddenError } from "@homarr/api/query-cache";
+import { useSession } from "@homarr/auth/client";
 import { useI18n } from "@homarr/translation/client";
 import { zoomCompensatedSize } from "@homarr/ui";
 
@@ -61,7 +61,7 @@ function HealthMonitoringContent(props: Props) {
   const accessible = getUsableWidgetQueryData(integrationsQuery);
   const { integrations, clusterIntegrationIds, systemIntegrationIds } = useMemo(() => {
     const byId = new Map(accessible?.map((integration) => [integration.id, integration]));
-    const selected = props.integrationIds.flatMap((id) => {
+    const selected = [...new Set(props.integrationIds)].flatMap((id) => {
       const integration = byId.get(id);
       if (integration) return [integration];
       return [];
@@ -177,15 +177,14 @@ function BoundedSystems(
 
 function ClusterPanels(props: Props) {
   const [selected, setSelected] = useState("");
-  const t = useI18n("widget.healthMonitoring.rework");
+  const t = useI18n("widget.healthMonitoring");
   const bounds = useHealthBounds(props.displayScale);
-  const namesQuery = clientApi.widget.healthMonitoring.getClusterIntegrationNames.useQuery(
-    { integrationIds: props.integrationIds },
-    { refetchInterval: false },
-  );
-  let names = namesQuery.data ?? [];
-  if (isTrpcForbiddenError(namesQuery.error)) names = [];
-  const namesById = new Map(names.map((integration) => [integration.integrationId, integration.integrationName]));
+  const { data: session } = useSession();
+  const integrations = clientApi.integration.all.useQuery(undefined, { enabled: Boolean(session) });
+  const namesById = new Map<string, string>();
+  if (session && !integrations.error) {
+    for (const integration of integrations.data ?? []) namesById.set(integration.id, integration.name);
+  }
   const id = props.integrationIds.find((entry) => entry === selected) ?? props.integrationIds[0];
   if (!id) return null;
   return (
@@ -196,7 +195,7 @@ function ClusterPanels(props: Props) {
           mx="sm"
           mt="xs"
           value={id}
-          aria-label={t("clusterResources")}
+          aria-label={t("tab.cluster")}
           data={props.integrationIds.map((integrationId, index) => ({
             value: integrationId,
             label: namesById.get(integrationId) ?? "Proxmox " + (index + 1),
