@@ -414,7 +414,7 @@ export function ResourceDialog({ selected, onClose }: { selected: Resource | und
         body: { flex: 1, minHeight: 0, overflowY: "auto" },
       }}
     >
-      <Box ref={detailRef} className={healthMonitoringClasses.resourceDialogBody} h="100%" miw={0}>
+      <Box ref={detailRef} className={healthMonitoringClasses.resourceDialogBody} h="max(100%, 13rem)" miw={0}>
         {selected && (
           <ResourceDetails
             item={selected}

@@ -28,10 +28,11 @@ import { useWidgetNow } from "../common/use-widget-now";
 import { historyWaitingMessage, needsAttention, percentage, pressureColor, temperature } from "./display";
 import type { HealthOptions } from "./display";
 import { getHealthMetricOrder } from "./configuration";
-import { comparisonHistory, comparisonTimeDomain } from "./comparison-history";
+import { comparisonHistory, comparisonTimeDomain, hasHistoryReading } from "./comparison-history";
 import type { HistoryMetric, HistoryPoint } from "./comparison-history";
 import { isVolumeFull } from "./model";
 import type { HealthSystemSnapshot, HealthVolume } from "./model";
+import { useSystemPage } from "./system-fleet";
 import classes from "./system-advanced.module.css";
 
 type AnalysisView = "compare" | "history" | "storage";
@@ -91,7 +92,7 @@ export function SystemAdvanced(props: SystemAdvancedProps) {
           { value: "storage", label: t("storage") },
         ]}
       />
-      <Box ref={ref} flex={1} mih={0} miw={0}>
+      <Box key={view} ref={ref} flex={1} mih={0} miw={0} style={{ overflowY: "auto" }}>
         {view === "compare" && (
           <Compare
             snapshots={snapshots}
@@ -141,7 +142,6 @@ function Compare({
   const t = useI18n("widget.healthMonitoring.rework");
   const [sort, setSort] = useState<Sort>("configured");
   const [attentionOnly, setAttentionOnly] = useState(options.healthFilter === "attention");
-  const [page, setPage] = useState(0);
   const [inspectId, setInspectId] = useState("");
   let ordered = snapshots;
   if (attentionOnly) ordered = ordered.filter((snapshot) => needsAttention(snapshot, now));
@@ -150,12 +150,10 @@ function Compare({
     ordered = ordered.toSorted((left, right) => (right.memory?.percent ?? -1) - (left.memory?.percent ?? -1));
   if (sort === "attention")
     ordered = ordered.toSorted((left, right) => Number(needsAttention(right, now)) - Number(needsAttention(left, now)));
-  const graphHeight = Math.max(1, Math.floor(height - 76));
+  const graphHeight = Math.max(38, Math.floor(height - 76));
   let capacity = Math.max(1, Math.floor((height - 118) / 44));
   if (graphHeight < 140) capacity = Math.max(1, Math.floor(graphHeight / 38));
-  const pages = Math.max(1, Math.ceil(ordered.length / capacity));
-  const currentPage = Math.min(page, pages - 1);
-  const visible = ordered.slice(currentPage * capacity, (currentPage + 1) * capacity);
+  const { currentPage, pages, setPage, visible } = useSystemPage(ordered, capacity);
   const chartData = visible.map((snapshot) => ({
     name: snapshot.displayName,
     cpu: snapshot.cpuPercent,
@@ -174,7 +172,7 @@ function Compare({
     labelMaxLength = 15;
   }
   return (
-    <Stack h="100%" gap={8} miw={0} mih={0}>
+    <Stack mih="100%" gap={8} miw={0}>
       <Group gap={8} justify="space-between" wrap="nowrap">
         <Select
           size="xs"
@@ -303,68 +301,40 @@ export function SystemHistoryComparison({
     }
     return "cpu";
   });
-  const [page, setPage] = useState(0);
-  const metrics: { value: HistoryMetric; label: string }[] = [];
-  if (
-    snapshots.some(
-      (snapshot) => snapshot.cpuPercent !== null || snapshot.system.history.some((sample) => sample.cpu !== null),
-    )
-  )
-    metrics.push({ value: "cpu", label: t("cpu") });
-  if (
-    snapshots.some(
-      (snapshot) => snapshot.memory !== null || snapshot.system.history.some((sample) => sample.memory !== null),
-    )
-  )
-    metrics.push({ value: "memory", label: t("memoryUsed") });
-  if (
-    snapshots.some(
-      (snapshot) =>
-        (snapshot.network?.down !== null && snapshot.network?.down !== undefined) ||
-        snapshot.system.history.some((sample) => sample.networkDown !== null),
-    )
-  )
-    metrics.push({ value: "networkDown", label: t("download") });
-  if (
-    snapshots.some(
-      (snapshot) =>
-        (snapshot.network?.up !== null && snapshot.network?.up !== undefined) ||
-        snapshot.system.history.some((sample) => sample.networkUp !== null),
-    )
-  )
-    metrics.push({ value: "networkUp", label: t("upload") });
-  if (
-    snapshots.some(
-      (snapshot) =>
-        snapshot.temperature !== null || snapshot.system.history.some((sample) => sample.temperature !== null),
-    )
-  )
-    metrics.push({ value: "temperature", label: t("temperature") });
+  const choices: { value: HistoryMetric; label: string }[] = [
+    { value: "cpu", label: t("cpu") },
+    { value: "memory", label: t("memoryUsed") },
+    { value: "networkDown", label: t("download") },
+    { value: "networkUp", label: t("upload") },
+    { value: "temperature", label: t("temperature") },
+  ];
+  const metrics = choices.filter(({ value }) => snapshots.some((snapshot) => hasMetric(snapshot, value)));
   let selectedMetric = metric;
   if (!metrics.some((entry) => entry.value === metric)) selectedMetric = metrics[0]?.value ?? "cpu";
-  const eligible = useMemo(
-    () =>
-      snapshots.filter(
-        (snapshot) =>
-          currentReading(snapshot, selectedMetric) !== null ||
-          snapshot.system.history.some((sample) => sample[selectedMetric] !== null),
-      ),
-    [snapshots, selectedMetric],
-  );
-  const domain = comparisonTimeDomain(eligible, options.historyWindow);
+  const comparison = useMemo(() => {
+    const eligible = snapshots.filter((snapshot) => hasMetric(snapshot, selectedMetric));
+    const domain = comparisonTimeDomain(eligible, options.historyWindow);
+    const hosts = snapshots
+      .map((snapshot, index) => ({
+        snapshot,
+        color: palette[index % palette.length] ?? monitoringChartColors.cpu,
+        hasPoints: hasHistoryReading(snapshot, selectedMetric, domain[0]),
+      }))
+      .toSorted((left, right) => Number(right.hasPoints) - Number(left.hasPoints));
+    return { domain, hosts };
+  }, [snapshots, selectedMetric, options.historyWindow]);
   let capacity = 6;
   if (width < 500) capacity = 4;
-  const pages = Math.max(1, Math.ceil(eligible.length / capacity));
-  const currentPage = Math.min(page, pages - 1);
-  const visible = useMemo(
-    () => eligible.slice(currentPage * capacity, (currentPage + 1) * capacity),
-    [eligible, currentPage, capacity],
-  );
-  const [cutoff] = domain;
-  const chart = useMemo(
-    () => comparisonHistory(visible, selectedMetric, cutoff, options.fahrenheit),
-    [visible, selectedMetric, cutoff, options.fahrenheit],
-  );
+  const { currentPage, pages, setPage, visible } = useSystemPage(comparison.hosts, capacity);
+  const [cutoff] = comparison.domain;
+  const chart = useMemo(() => {
+    const plotted = visible.filter((host) => host.hasPoints);
+    const systems = plotted.map((host) => host.snapshot);
+    return {
+      ...comparisonHistory(systems, selectedMetric, cutoff, options.fahrenheit),
+      series: plotted.map(({ snapshot, color }) => ({ name: snapshot.system.id, label: snapshot.displayName, color })),
+    };
+  }, [visible, selectedMetric, cutoff, options.fahrenheit]);
   const timeFormat = useMemo(
     () => new Intl.DateTimeFormat(locale, { hour: "numeric", minute: "2-digit", second: "2-digit" }),
     [locale],
@@ -379,21 +349,16 @@ export function SystemHistoryComparison({
     };
   let maximum: number | string = "auto";
   if (selectedMetric === "cpu") maximum = 100;
-  const series = visible.map((snapshot) => ({
-    name: snapshot.system.id,
-    label: snapshot.displayName,
-    color: palette[Math.max(0, snapshots.indexOf(snapshot)) % palette.length] ?? monitoringChartColors.cpu,
-  }));
   let guidance;
   if (chart.mostReadings < 2)
-    guidance = historyWaitingMessage(options.historyWindow, visible[0]?.system.refreshInterval, t);
+    guidance = historyWaitingMessage(options.historyWindow, visible[0]?.snapshot.system.refreshInterval, t);
   let emptyMessage;
-  if (visible.length === 0) emptyMessage = t("advancedNoHistory");
+  if (!visible.some(({ snapshot }) => hasMetric(snapshot, selectedMetric))) emptyMessage = t("advancedNoHistory");
   else if (chart.mostReadings === 0) emptyMessage = guidance;
   let plotHeight = height - 132;
   if (guidance && !emptyMessage) plotHeight -= 32;
   return (
-    <Stack h="100%" gap={8} miw={0} mih={0}>
+    <Stack mih="100%" gap={8} miw={0}>
       <Group justify="space-between" gap={8} wrap="nowrap">
         <Select
           size="xs"
@@ -425,7 +390,10 @@ export function SystemHistoryComparison({
           disabled={isEditMode}
           aria-label={t("historyWindow")}
           onChange={(value) => {
-            if (value === "5m" || value === "15m") onPreferences({ historyWindow: value });
+            if (value === "5m" || value === "15m") {
+              onPreferences({ historyWindow: value });
+              setPage(0);
+            }
           }}
           data={[
             { value: "5m", label: t("history5m") },
@@ -439,8 +407,13 @@ export function SystemHistoryComparison({
         chartProps={{
           data: chart.data,
           h: Math.max(48, Math.floor(plotHeight)),
-          series,
-          xAxisProps: { type: "number", domain, tickFormatter: timeFormat.format, allowDataOverflow: true },
+          series: chart.series,
+          xAxisProps: {
+            type: "number",
+            domain: comparison.domain,
+            tickFormatter: timeFormat.format,
+            allowDataOverflow: true,
+          },
           areaProps: ({ name }) => ({
             shape: (props: AreaRevealShapeProps) => renderHistoryArea(props, chart.data, name),
           }),
@@ -462,15 +435,16 @@ export function SystemHistoryComparison({
       )}
       <Group gap={6} wrap="nowrap" justify="space-between">
         <Group gap={6} wrap="wrap" miw={0}>
-          {visible.map((snapshot, index) => (
+          {visible.map(({ snapshot, hasPoints, color }) => (
             <UnstyledButton
               key={snapshot.system.id}
               disabled={isEditMode}
               onClick={() => onInspect(snapshot.system.id)}
               className={classes.legendButton}
               title={snapshot.displayName}
+              aria-description={hasPoints ? undefined : t("advancedNoHistory")}
             >
-              <Box w={6} h={6} bg={series[index]?.color} style={{ borderRadius: "50%", flexShrink: 0 }} />
+              {hasPoints && <Box w={6} h={6} bg={color} style={{ borderRadius: "50%", flexShrink: 0 }} />}
               <Text size="xs" truncate>
                 {snapshot.displayName}
               </Text>
@@ -493,7 +467,6 @@ function Storage({
 }: Omit<SystemAdvancedProps, "onPreferences">) {
   const t = useI18n("widget.healthMonitoring.rework");
   const { formatBytes } = useByteFormatter();
-  const [page, setPage] = useState(0);
   const [attentionOnly, setAttentionOnly] = useState(options.healthFilter === "attention");
   const all = snapshots
     .flatMap((snapshot) => snapshot.volumes.map((volume) => ({ snapshot, volume })))
@@ -508,11 +481,9 @@ function Storage({
   let rowHeight = 62;
   if (width < 500) rowHeight = 76;
   const capacity = Math.max(1, Math.floor((height - 70) / rowHeight));
-  const pages = Math.max(1, Math.ceil(rows.length / capacity));
-  const currentPage = Math.min(page, pages - 1);
-  const visible = rows.slice(currentPage * capacity, (currentPage + 1) * capacity);
+  const { currentPage, pages, setPage, visible } = useSystemPage(rows, capacity);
   return (
-    <Stack h="100%" gap={8} miw={0} mih={0}>
+    <Stack mih="100%" gap={8} miw={0}>
       <Group justify="space-between" wrap="nowrap" gap={8}>
         <Text size="xs" c="dimmed">
           {t("volumeCount", { count: all.length })}
@@ -532,7 +503,7 @@ function Storage({
           {t("attention")}
         </Button>
       </Group>
-      <Stack gap={0} flex={1} mih={0}>
+      <Stack gap={0} flex={1}>
         {visible.map(({ snapshot, volume }) => (
           <UnstyledButton
             key={snapshot.system.id + ":" + volume.id}
@@ -658,6 +629,10 @@ function Pager({
       </ActionIcon>
     </Group>
   );
+}
+
+function hasMetric(snapshot: HealthSystemSnapshot, metric: HistoryMetric) {
+  return currentReading(snapshot, metric) !== null || hasHistoryReading(snapshot, metric);
 }
 
 function currentReading(snapshot: HealthSystemSnapshot, metric: HistoryMetric) {

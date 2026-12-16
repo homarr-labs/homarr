@@ -7,6 +7,12 @@ export type HistoryMetric = "cpu" | "memory" | "networkDown" | "networkUp" | "te
 
 export type HistoryPoint = { time: number; rawTime: string } & Record<string, number | string | null>;
 
+export function hasHistoryReading(snapshot: HealthSystemSnapshot, metric: HistoryMetric, cutoff = 0) {
+  return snapshot.system.history.some(
+    (sample) => sample.time >= cutoff && Number.isFinite(sample.time) && finiteReading(sample[metric]) !== null,
+  );
+}
+
 export function comparisonTimeDomain(
   snapshots: HealthSystemSnapshot[],
   window: HealthOptions["historyWindow"],

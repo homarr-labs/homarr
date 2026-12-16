@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import { ActionIcon, Box, Group, Progress, SimpleGrid, Stack, Text, UnstyledButton } from "@mantine/core";
 import { useMediaQuery } from "@mantine/hooks";
 import { IconChevronLeft, IconChevronRight, IconFilter } from "@tabler/icons-react";
@@ -29,10 +29,21 @@ interface FleetProps {
   onPreferences: (options: Partial<HealthOptions>) => void;
 }
 
+export function useSystemPage<T>(items: T[], capacity: number) {
+  const [page, setPage] = useState(0);
+  const pages = Math.max(1, Math.ceil(items.length / capacity));
+  const currentPage = Math.min(page, pages - 1);
+  if (page !== currentPage) setPage(currentPage);
+  const visible = useMemo(
+    () => items.slice(currentPage * capacity, (currentPage + 1) * capacity),
+    [items, currentPage, capacity],
+  );
+  return { currentPage, pages, setPage, visible };
+}
+
 export function SystemFleet({ snapshots, width, height, options, isEditMode, onInspect, onPreferences }: FleetProps) {
   const t = useI18n("widget.healthMonitoring.rework");
   const glance = useGlanceReadings(options);
-  const [page, setPage] = useState(0);
   const coarsePointer = useMediaQuery("(any-pointer: coarse)");
   const now = useWidgetNow()?.getTime();
   const isStale = (snapshot: HealthSystemSnapshot) =>
@@ -80,9 +91,7 @@ export function SystemFleet({ snapshots, width, height, options, isEditMode, onI
   const showToolbar = showFilter || filtered.length > pageSizeForHeight(availableHeight);
   const bodyHeight = showToolbar ? heightWithToolbar : availableHeight;
   const pageSize = pageSizeForHeight(bodyHeight);
-  const pages = Math.max(1, Math.ceil(filtered.length / pageSize));
-  const current = Math.min(page, pages - 1);
-  const visible = filtered.slice(current * pageSize, (current + 1) * pageSize);
+  const { currentPage: current, pages, setPage, visible } = useSystemPage(filtered, pageSize);
   const renderedRowHeight = Math.max(40, Math.min(rowHeight, bodyHeight));
   const cardRows = Math.max(1, Math.ceil(Math.min(filtered.length, pageSize) / cardColumns));
   const renderedCardHeight = Math.min(
