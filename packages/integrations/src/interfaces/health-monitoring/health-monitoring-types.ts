@@ -32,6 +32,7 @@ export interface SystemHealthMonitoring {
   }[];
   smart: {
     deviceName: string;
+    physicalDeviceName?: string;
     temperature: number | null;
     overallStatus: string;
     healthy: boolean | null;

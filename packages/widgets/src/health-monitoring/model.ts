@@ -188,7 +188,10 @@ export function projectHealthSystem(
   const smartDevices = filterStorageVolumes(health?.smart ?? [], selection, system.id, matchesSmart);
   const matchedSmart = new Set<NonNullable<HealthVolume["smart"]>>();
   const volumes = fileSystems.map((fileSystem, index) => {
-    const smart = smartDevices.find((device) => matchesSmart(device.deviceName, fileSystem.deviceName));
+    const smart = smartDevices.find((device) => {
+      if (device.physicalDeviceName !== undefined) return device.deviceName === fileSystem.deviceName;
+      return matchesSmart(device.deviceName, fileSystem.deviceName);
+    });
     if (smart) matchedSmart.add(smart);
     return projectVolume(`filesystem:${fileSystem.deviceName}:${index}`, fileSystem, smart);
   });
@@ -201,7 +204,11 @@ export function projectHealthSystem(
     if (volume.percent === null) continue;
     if (fullestVolume === null || volume.percent > (fullestVolume.percent ?? 0)) fullestVolume = volume;
   }
-  const unhealthyDevices = smartDevices.filter((device) => device.healthy === false).length;
+  const unhealthyDevices = new Set(
+    smartDevices
+      .filter((device) => device.healthy === false)
+      .map((device, index) => device.physicalDeviceName ?? index),
+  ).size;
   let storageHealth: HealthVerdict = "unknown";
   if (unhealthyDevices > 0) storageHealth = "attention";
   else if (volumes.length > 0 && volumes.every((volume) => volume.health === "healthy")) storageHealth = "healthy";

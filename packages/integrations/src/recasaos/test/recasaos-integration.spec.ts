@@ -89,9 +89,14 @@ describe("ReCasaOSIntegration", () => {
     await expect(integration.getSystemInfoAsync()).rejects.toThrow();
   });
 
-  test("rejects a reply without CPU and memory", async () => {
+  test("keeps storage readings without CPU and memory", async () => {
     replyWith(200, noUtilization);
-    await expect(integration.getSystemInfoAsync()).rejects.toThrow();
+    await expect(integration.getSystemInfoAsync()).resolves.toMatchObject({
+      cpuUtilization: null,
+      memUsedInBytes: null,
+      memAvailableInBytes: null,
+      fileSystem: [{ deviceName: "System", percentage: 10 }],
+    });
   });
 
   test("widgets get an error for a refused token", async () => {

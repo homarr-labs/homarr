@@ -1,5 +1,7 @@
 import { z } from "zod/v4";
 
+import { storageDeviceNamesMatch, withoutDevicePrefix } from "@homarr/common/storage";
+
 import type { SystemHealthMonitoring } from "../interfaces/health-monitoring/health-monitoring-types";
 
 // Only the fields the mapping reads are declared; anything else a box sends is ignored.
@@ -9,31 +11,34 @@ const list = <T extends z.ZodType>(item: T) =>
     .nullish()
     .transform((value) => value ?? []);
 
+const nonNegative = z.number().nonnegative().nullish();
+const percentage = z.number().min(0).max(100).nullish();
+
 export const recasaosSummarySchema = z.object({
   schema: z.literal(1),
-  version: z.string().nullable(),
-  update: z.object({ available: z.boolean() }).nullable(),
-  uptime_seconds: z.number().nullable(),
-  reboot_required: z.boolean(),
-  load: z.object({ "1": z.number(), "5": z.number(), "15": z.number() }).nullable(),
+  version: z.string().nullish(),
+  update: z.object({ available: z.boolean().nullish() }).nullish(),
+  uptime_seconds: nonNegative,
+  reboot_required: z.boolean().nullish(),
+  load: z.object({ "1": nonNegative, "5": nonNegative, "15": nonNegative }).nullish(),
   cpu: z
     .object({
-      model: z.string().nullable(),
-      percent: z.number(),
-      cores: z.array(z.number()).nullable(),
-      temperature: z.number().nullable(),
+      model: z.string().nullish(),
+      percent: percentage,
+      cores: list(percentage),
+      temperature: z.number().nullish(),
     })
-    .nullable(),
-  memory: z.object({ total: z.number(), used: z.number() }).nullable(),
-  network: z.object({ up: z.number(), down: z.number() }).nullable(),
+    .nullish(),
+  memory: z.object({ total: nonNegative, used: nonNegative }).nullish(),
+  network: z.object({ up: nonNegative, down: nonNegative }).nullish(),
   gpu: list(
     z.object({
       id: z.string(),
       name: z.string(),
-      load: z.number().nullable(),
-      memory_used: z.number().nullable(),
-      memory_total: z.number().nullable(),
-      temperature: z.number().nullable(),
+      load: percentage,
+      memory_used: nonNegative,
+      memory_total: nonNegative,
+      temperature: z.number().nullish(),
     }),
   ),
   volumes: list(
@@ -41,102 +46,117 @@ export const recasaosSummarySchema = z.object({
       name: z.string(),
       mount_point: z.string().nullish(),
       disk: z.string().nullish(),
-      size: z.number(),
-      used: z.number(),
-      available: z.number(),
+      size: nonNegative,
+      used: nonNegative,
+      available: nonNegative,
     }),
   ),
   disks: list(
-    z.object({ name: z.string(), temperature: z.number().nullable(), smart: z.string(), healthy: z.boolean() }),
+    z.object({
+      name: z.string().min(1),
+      temperature: z.number().nullish(),
+      smart: z.string().nullish(),
+      healthy: z.boolean().nullish(),
+    }),
   ),
 });
 
 export type ReCasaOSSummary = z.infer<typeof recasaosSummarySchema>;
 
-// The disk a partition-like name stands for, as the widgets read it (sda1 -> sda, nvme0n1p2 -> nvme0n1)
-const partitionBaseName = (name: string) =>
-  name.replace(
-    /^(\/dev\/)?((?:sd|vd)[a-z]+)[0-9]+$|^(\/dev\/)?((?:nvme[0-9]+n[0-9]+|mmcblk[0-9]+))p[0-9]+$/,
-    "$1$2$3$4",
-  );
+type Disk = ReCasaOSSummary["disks"][number];
 
-export const toSystemHealthMonitoring = (summary: ReCasaOSSummary): SystemHealthMonitoring => {
-  const { cpu, memory } = summary;
-  if (cpu === null || memory === null) {
-    throw new Error("ReCasaOS could not read CPU and memory usage");
-  }
+function smartReading(disk: Disk, deviceName: string) {
+  const overallStatus = disk.smart?.trim() ?? "";
+  const verdict = overallStatus.toLowerCase();
+  let healthy: boolean | null = null;
+  if (verdict === "passed") healthy = disk.healthy ?? null;
+  if (verdict === "failed") healthy = false;
+  return {
+    deviceName,
+    physicalDeviceName: disk.name,
+    temperature: disk.temperature ?? null,
+    overallStatus,
+    healthy,
+  };
+}
 
-  // The widgets join SMART to a file system by name and treat partitions of one disk as the same device
-  // (sda1 and sda2 both mean sda). A name two volumes share, or a name that reads as a partition of the
-  // same disk as a volume on another disk, gets each one's mount point. A generated name never takes a name
-  // another volume already has.
-  const names = summary.volumes.map((volume) => volume.name);
-  const takenNames = new Set(names);
-  const volumes = summary.volumes.map((volume, index) => {
-    const isAmbiguous = summary.volumes.some(
+function mapStorage(summary: ReCasaOSSummary) {
+  const disks = new Map(summary.disks.map((disk) => [withoutDevicePrefix(disk.name), disk]));
+  const volumes = summary.volumes.flatMap(({ name, disk, mount_point, size, used, available }) => {
+    if (size == null || used == null || available == null) return [];
+    return [{ name, disk: withoutDevicePrefix(disk ?? ""), mountPoint: mount_point, size, used, available }];
+  });
+  const mounted = new Set(volumes.map((volume) => volume.disk));
+  const standalone = summary.disks.filter((disk) => !mounted.has(withoutDevicePrefix(disk.name)));
+  const reserved = new Set([...volumes, ...standalone].map(({ name }) => withoutDevicePrefix(name)));
+  const smart: SystemHealthMonitoring["smart"] = [];
+
+  const fileSystem = volumes.map((volume, index) => {
+    const ambiguous = volumes.some(
       (other) =>
         other !== volume &&
         (other.name === volume.name ||
-          (other.disk !== volume.disk && partitionBaseName(other.name) === partitionBaseName(volume.name))),
+          (other.disk !== volume.disk && storageDeviceNamesMatch(other.name, volume.name))),
     );
-    if (!isAmbiguous) {
-      return { ...volume, deviceName: volume.name };
+    let deviceName = volume.name;
+    if (ambiguous || standalone.some((disk) => storageDeviceNamesMatch(disk.name, volume.name))) {
+      const base = `${volume.name} (${volume.mountPoint || index + 1})`;
+      deviceName = base;
+      for (let suffix = 2; reserved.has(withoutDevicePrefix(deviceName)); suffix++) {
+        deviceName = `${base} ${suffix}`;
+      }
+      reserved.add(withoutDevicePrefix(deviceName));
     }
-    const generatedName = `${volume.name} (${volume.mount_point ?? index + 1})`;
-    let deviceName = generatedName;
-    for (let suffix = 2; takenNames.has(deviceName); suffix++) {
-      deviceName = `${generatedName} ${suffix}`;
-    }
-    takenNames.add(deviceName);
-    return { ...volume, deviceName };
-  });
-
-  return {
-    version: summary.version ?? "",
-    cpuModelName: cpu.model ?? "",
-    cpuUtilization: cpu.percent,
-    cpuCores: (cpu.cores ?? []).map((utilization, index) => ({ id: index, utilization })),
-    memUsedInBytes: memory.used,
-    memAvailableInBytes: Math.max(memory.total - memory.used, 0),
-    uptime: summary.uptime_seconds ?? 0,
-    network: summary.network,
-    loadAverage: summary.load && { "1min": summary.load["1"], "5min": summary.load["5"], "15min": summary.load["15"] },
-    rebootRequired: summary.reboot_required,
-    // ReCasaOS reports whether an update exists, not a package count
-    availablePkgUpdates: summary.update?.available ? 1 : 0,
-    cpuTemp: cpu.temperature ?? undefined,
-    fileSystem: volumes.map((volume) => ({
-      deviceName: volume.deviceName,
+    const disk = disks.get(volume.disk);
+    if (disk) smart.push(smartReading(disk, deviceName));
+    return {
+      deviceName,
       used: String(volume.used),
       available: String(volume.available),
       size: volume.size,
       percentage: volume.size > 0 ? (volume.used / volume.size) * 100 : 0,
-    })),
-    // Each SMART entry carries the device name of its volume's file system entry
-    smart: volumes.flatMap((volume) => {
-      const disk = summary.disks.find((candidate) => candidate.name === volume.disk);
-      return disk
-        ? [
-            {
-              deviceName: volume.deviceName,
-              temperature: disk.temperature,
-              overallStatus: disk.smart,
-              healthy: disk.healthy,
-            },
-          ]
-        : [];
+    };
+  });
+  for (const disk of standalone) smart.push(smartReading(disk, disk.name));
+  return { fileSystem, smart };
+}
+
+export const toSystemHealthMonitoring = (summary: ReCasaOSSummary): SystemHealthMonitoring => {
+  const { cpu, memory, network, load, update } = summary;
+  let memAvailableInBytes = null;
+  if (memory?.total != null && memory.used != null) memAvailableInBytes = Math.max(memory.total - memory.used, 0);
+  return {
+    version: summary.version ?? "",
+    cpuModelName: cpu?.model ?? "",
+    cpuUtilization: cpu?.percent ?? null,
+    cpuCores: (cpu?.cores ?? []).flatMap((utilization, id) => (utilization == null ? [] : [{ id, utilization }])),
+    memUsedInBytes: memory?.used ?? null,
+    memAvailableInBytes,
+    memTotalInBytes: memory?.total ?? undefined,
+    uptime: summary.uptime_seconds ?? null,
+    network: network?.up != null && network.down != null ? { up: network.up, down: network.down } : null,
+    loadAverage: load ? { "1min": load["1"] ?? null, "5min": load["5"] ?? null, "15min": load["15"] ?? null } : null,
+    rebootRequired: summary.reboot_required ?? null,
+    // ReCasaOS reports whether an update exists, not a package count
+    availablePkgUpdates: update?.available == null ? null : Number(update.available),
+    cpuTemp: cpu?.temperature ?? undefined,
+    ...mapStorage(summary),
+    gpu: summary.gpu.flatMap((gpu) => {
+      let memoryUtilization = null;
+      if (gpu.memory_used != null && gpu.memory_total != null && gpu.memory_total > 0) {
+        memoryUtilization = (gpu.memory_used / gpu.memory_total) * 100;
+      }
+      if (gpu.load == null && memoryUtilization === null && gpu.temperature == null) return [];
+      return [
+        {
+          gpuId: gpu.id,
+          name: gpu.name,
+          processorUtilization: gpu.load ?? null,
+          memoryUtilization,
+          temperature: gpu.temperature ?? null,
+          fanSpeed: null,
+        },
+      ];
     }),
-    // A GPU with neither load nor memory figures is left out rather than shown as idle
-    gpu: summary.gpu
-      .filter((gpu) => gpu.load !== null || (gpu.memory_used !== null && (gpu.memory_total ?? 0) > 0))
-      .map((gpu) => ({
-        gpuId: gpu.id,
-        name: gpu.name,
-        processorUtilization: gpu.load ?? 0,
-        memoryUtilization:
-          gpu.memory_total !== null && gpu.memory_total > 0 ? ((gpu.memory_used ?? 0) / gpu.memory_total) * 100 : 0,
-        temperature: gpu.temperature,
-        fanSpeed: null,
-      })),
   };
 };

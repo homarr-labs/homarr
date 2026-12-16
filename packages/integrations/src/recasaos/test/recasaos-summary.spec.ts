@@ -1,6 +1,7 @@
 import { describe, expect, test } from "vitest";
 
-import { storageDeviceNamesMatch } from "../../../../widgets/src/filter-storage-volumes";
+import { storageDeviceNamesMatch } from "@homarr/common/storage";
+
 import { recasaosSummarySchema, toSystemHealthMonitoring } from "../recasaos-summary";
 import { fullSummary } from "./full-summary.fixture";
 
@@ -43,6 +44,12 @@ const map = (overrides: Record<string, unknown> = {}) =>
   toSystemHealthMonitoring(recasaosSummarySchema.parse({ ...fullSummary, ...overrides }));
 const cpuWith = (extra: Record<string, unknown>) => ({ ...fullSummary.cpu, ...extra });
 
+const smartShownFor = (result: ReturnType<typeof map>) =>
+  result.fileSystem.map(({ deviceName }) => ({
+    volume: deviceName,
+    healthy: result.smart.find((entry) => storageDeviceNamesMatch(entry.deviceName, deviceName))?.healthy,
+  }));
+
 describe("ReCasaOS summary", () => {
   test("maps a full summary", () => {
     const result = toSystemHealthMonitoring(recasaosSummarySchema.parse(fullSummary));
@@ -67,7 +74,14 @@ describe("ReCasaOS summary", () => {
     expect(result.cpuCores).toHaveLength(24);
     expect(result.cpuCores?.[0]).toEqual({ id: 0, utilization: 1.1 });
     expect(result.smart).toEqual([
-      { deviceName: "System", temperature: null, overallStatus: "unavailable", healthy: true },
+      {
+        deviceName: "System",
+        physicalDeviceName: "vda",
+        temperature: null,
+        overallStatus: "unavailable",
+        healthy: null,
+      },
+      { deviceName: "vdb", physicalDeviceName: "vdb", temperature: null, overallStatus: "unavailable", healthy: null },
     ]);
   });
 
@@ -79,15 +93,16 @@ describe("ReCasaOS summary", () => {
     const disks = [{ name: "vda", temperature: 61, smart: "failed", healthy: false }];
 
     expect(map({ disks }).smart).toEqual([
-      { deviceName: "System", temperature: 61, overallStatus: "failed", healthy: false },
+      { deviceName: "System", physicalDeviceName: "vda", temperature: 61, overallStatus: "failed", healthy: false },
     ]);
   });
 
-  test("a volume without a matching disk has no SMART entry", () => {
+  test("a volume without a matching disk leaves physical drives separate", () => {
     const { disk: _disk, ...withoutDisk } = fullSummary.volumes[0] ?? { disk: "" };
 
-    expect(map({ volumes: [{ ...fullSummary.volumes[0], disk: "sdz" }] }).smart).toEqual([]);
-    expect(map({ volumes: [withoutDisk] }).smart).toEqual([]);
+    const drives = [{ deviceName: "vda" }, { deviceName: "vdb" }];
+    expect(map({ volumes: [{ ...fullSummary.volumes[0], disk: "sdz" }] }).smart).toMatchObject(drives);
+    expect(map({ volumes: [withoutDisk] }).smart).toMatchObject(drives);
   });
 
   test("two volumes with the same name keep their own SMART status", () => {
@@ -107,17 +122,23 @@ describe("ReCasaOS summary", () => {
       "Backup (/media/second)",
     ]);
     expect(result.smart).toEqual([
-      { deviceName: "Backup (/media/first)", temperature: 30, overallStatus: "passed", healthy: true },
-      { deviceName: "Backup (/media/second)", temperature: 61, overallStatus: "failed", healthy: false },
+      {
+        deviceName: "Backup (/media/first)",
+        physicalDeviceName: "vda",
+        temperature: 30,
+        overallStatus: "passed",
+        healthy: true,
+      },
+      {
+        deviceName: "Backup (/media/second)",
+        physicalDeviceName: "vdb",
+        temperature: 61,
+        overallStatus: "failed",
+        healthy: false,
+      },
     ]);
   });
 
-  // System disks and Health monitoring both pick the first SMART entry whose device name matches the file system's
-  const smartShownFor = (result: ReturnType<typeof map>) =>
-    result.fileSystem.map(({ deviceName }) => ({
-      volume: deviceName,
-      healthy: result.smart.find((entry) => storageDeviceNamesMatch(entry.deviceName, deviceName))?.healthy,
-    }));
   const sizes = { size: 100, used: 10, available: 90 };
 
   test("volumes named like partitions of one disk but on two disks each show their own SMART result", () => {
@@ -197,15 +218,18 @@ describe("ReCasaOS summary", () => {
     expect(result.smart).toEqual([]);
   });
 
-  test.each([{ cpu: null }, { memory: null }])("throws when CPU and memory usage are missing (%o)", (overrides) => {
-    expect(() => map(overrides)).toThrow(/could not read CPU and memory usage/);
+  test.each([{ cpu: null }, { memory: null }])("keeps independent readings when usage is missing (%o)", (overrides) => {
+    const result = map(overrides);
+    expect(result.cpuUtilization).toBe(overrides.cpu === null ? null : fullSummary.cpu.percent);
+    expect(result.memUsedInBytes).toBe(overrides.memory === null ? null : fullSummary.memory.used);
+    expect(result.fileSystem).toHaveLength(1);
   });
 
   test("reads missing parts as empty", () => {
     expect(map({ version: null }).version).toBe("");
-    expect(map({ update: null }).availablePkgUpdates).toBe(0);
+    expect(map({ update: null }).availablePkgUpdates).toBeNull();
     expect(map({ update: { available: false, latest: null } }).availablePkgUpdates).toBe(0);
-    expect(map({ uptime_seconds: null }).uptime).toBe(0);
+    expect(map({ uptime_seconds: null }).uptime).toBeNull();
     expect(map({ load: null }).loadAverage).toBeNull();
     expect(map({ network: null }).network).toBeNull();
     expect(map({ cpu: cpuWith({ model: null }) }).cpuModelName).toBe("");
@@ -227,7 +251,7 @@ describe("ReCasaOS summary", () => {
       gpuId: "0000:00:02.0",
       name: "Intel UHD 630",
       processorUtilization: 8,
-      memoryUtilization: 0,
+      memoryUtilization: null,
       temperature: null,
       fanSpeed: null,
     });
@@ -236,7 +260,7 @@ describe("ReCasaOS summary", () => {
     ).toBe(25);
   });
 
-  test("leaves out a GPU with neither load nor memory figures", () => {
+  test("keeps a GPU temperature without inventing load or memory figures", () => {
     const gpu = {
       id: "0000:01:00.0",
       name: "Radeon",
@@ -247,8 +271,10 @@ describe("ReCasaOS summary", () => {
       temperature: 50,
     };
 
-    expect(map({ gpu: [gpu] }).gpu).toEqual([]);
-    expect(map({ gpu: [{ ...gpu, memory_used: 0, memory_total: 0 }] }).gpu).toEqual([]);
+    expect(map({ gpu: [gpu] }).gpu).toMatchObject([
+      { processorUtilization: null, memoryUtilization: null, temperature: 50 },
+    ]);
+    expect(map({ gpu: [{ ...gpu, temperature: null, memory_used: 0, memory_total: 0 }] }).gpu).toEqual([]);
     expect(map({ gpu: [{ ...gpu, load: 5 }] }).gpu).toHaveLength(1);
     expect(map({ gpu: [{ ...gpu, memory_used: 1, memory_total: 4 }] }).gpu[0]?.memoryUtilization).toBe(25);
   });
