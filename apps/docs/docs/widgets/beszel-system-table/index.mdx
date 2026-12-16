@@ -22,6 +22,8 @@ import { dashDotIntegration } from "@site/docs/integrations/dash-dot";
 
 This widget displays systems from multiple monitoring integrations in one table. Available metrics vary by provider; unavailable values appear as a dash. When Beszel reports extra filesystems, the disk column shows a breakdown on hover. Select a Beszel system row to open its statistics, including per-filesystem usage and I/O charts.
 
+Before rolling back to a version that only supports Beszel, remove the other providers from this widget and save the board. Otherwise the older version cannot load any rows, including Beszel systems. If you already rolled back, upgrade again to recover the saved selection.
+
 ### Supported Integrations
 
 <WidgetIntegrations
