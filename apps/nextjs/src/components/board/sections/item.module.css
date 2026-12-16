@@ -167,6 +167,10 @@
     visibility 0s;
 }
 
+.independentOpacity [data-section-kind="container"] {
+  --border-color: initial;
+}
+
 .containerBody[data-collapsed="true"] {
   overflow: hidden;
   visibility: hidden;
