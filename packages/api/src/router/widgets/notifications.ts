@@ -1,8 +1,10 @@
 import { TRPCError } from "@trpc/server";
 import { z } from "zod/v4";
 
+import { createKeyedFingerprint } from "@homarr/common/server";
 import type { Notification } from "@homarr/integrations";
 import { createIntegrationAsync } from "@homarr/integrations/factory";
+import { getIntegrationCacheIdentity } from "@homarr/request-handler/lib/integration-request-handler";
 import { notificationsRequestHandler } from "@homarr/request-handler/notifications";
 
 import { createManyWidgetIntegrationMiddleware, createOneIntegrationMiddleware } from "../../middlewares/integration";
@@ -10,6 +12,13 @@ import { settleIntegrationQueries, toPublicIntegrationError } from "../../settle
 import { createTRPCRouter, protectedProcedure, publicProcedure } from "../../trpc";
 
 const FORCED_REFRESH_MIN_INTERVAL_MS = 5_000;
+const forcedRefreshOptions = {
+  maxAgeMs: FORCED_REFRESH_MIN_INTERVAL_MS,
+  retryDelayMs: FORCED_REFRESH_MIN_INTERVAL_MS,
+};
+
+const getSourceRevision = (integration: Parameters<typeof notificationsRequestHandler.handler>[0]) =>
+  createKeyedFingerprint(`notifications:${getIntegrationCacheIdentity({ integration, options: {} })}`);
 
 export const notificationsRouter = createTRPCRouter({
   deleteNotification: protectedProcedure
@@ -17,11 +26,15 @@ export const notificationsRouter = createTRPCRouter({
     .input(
       z.object({
         notificationId: z.string().min(1).max(512),
+        sourceRevision: z.string().length(64).optional(),
       }),
     )
     .mutation(async ({ ctx, input }) => {
       if (ctx.integration.kind === "gotify" && !/^[1-9]\d{0,19}$/.test(input.notificationId)) {
         throw new TRPCError({ code: "BAD_REQUEST", message: "Invalid Gotify notification ID" });
+      }
+      if (input.sourceRevision !== undefined && input.sourceRevision !== getSourceRevision(ctx.integration)) {
+        throw new TRPCError({ code: "CONFLICT", message: "Notification source changed. Refresh before deleting." });
       }
       const integration = await createIntegrationAsync(ctx.integration);
       await integration.deleteNotificationAsync(input.notificationId);
@@ -36,7 +49,7 @@ export const notificationsRouter = createTRPCRouter({
         async (integration) => {
           const { data, timestamp } = await notificationsRequestHandler
             .handler(integration, {})
-            .getDataAsync(input.forceRefresh ? { maxAgeMs: FORCED_REFRESH_MIN_INTERVAL_MS } : undefined);
+            .getDataAsync(input.forceRefresh ? forcedRefreshOptions : undefined);
 
           return {
             integration: {
@@ -44,6 +57,7 @@ export const notificationsRouter = createTRPCRouter({
               name: integration.name,
               kind: integration.kind,
               updatedAt: timestamp,
+              sourceRevision: getSourceRevision(integration),
             },
             data,
             error: undefined,
@@ -56,6 +70,7 @@ export const notificationsRouter = createTRPCRouter({
               name: integration.name,
               kind: integration.kind,
               updatedAt: new Date(0),
+              sourceRevision: undefined,
             },
             data: [] as Notification[],
             error: toPublicIntegrationError(error),

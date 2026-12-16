@@ -67,7 +67,13 @@ export default function NotificationsWidget({
           return refreshedData.map((entry) => {
             const previousEntry = previousById.get(entry.integration.id);
             if (!previousEntry) return entry;
-            if (entry.error) return { ...previousEntry, error: entry.error };
+            if (entry.error) {
+              return {
+                ...previousEntry,
+                integration: { ...previousEntry.integration, sourceRevision: undefined },
+                error: entry.error,
+              };
+            }
             if (previousEntry.integration.updatedAt > entry.integration.updatedAt) return previousEntry;
             return entry;
           });
@@ -90,6 +96,7 @@ export default function NotificationsWidget({
             integrationName: integration.integration.name,
             integrationId: integration.integration.id,
             integrationKind: integration.integration.kind,
+            sourceRevision: integration.integration.sourceRevision,
           })),
         )
         .sort((entryA, entryB) => entryB.time.getTime() - entryA.time.getTime()),
@@ -232,11 +239,17 @@ export default function NotificationsWidget({
                             color="red"
                             aria-label={actionLabel}
                             title={actionLabel}
-                            disabled={deleteNotification.isPending || notificationsQuery.isFetching}
+                            disabled={
+                              deleteNotification.isPending ||
+                              notificationsQuery.isFetching ||
+                              notificationsQuery.isError ||
+                              !notification.sourceRevision
+                            }
                             onClick={() =>
                               deleteNotification.mutate({
                                 integrationId: notification.integrationId,
                                 notificationId: notification.id,
+                                sourceRevision: notification.sourceRevision,
                               })
                             }
                           >
