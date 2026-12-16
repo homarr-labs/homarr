@@ -1,7 +1,7 @@
 import type { fetch as undiciFetch } from "undici";
 
 import { ResponseError } from "@homarr/common/server";
-import { fetchWithTrustedCertificatesAsync } from "@homarr/core/infrastructure/http";
+import { cancelBodyAsync, fetchWithTrustedCertificatesAsync } from "@homarr/core/infrastructure/http";
 
 import type { IntegrationTestingInput } from "../base/integration";
 import { Integration } from "../base/integration";
@@ -28,8 +28,10 @@ export class ReCasaOSIntegration extends Integration implements ISystemHealthMon
   }
 
   private async fetchSummaryAsync(fetchAsync: typeof undiciFetch) {
-    return await fetchAsync(this.url("/v2/mcp/summary"), {
+    const response = await fetchAsync(this.url("/v2/mcp/summary"), {
       headers: { Authorization: `Bearer ${this.getSecretValue("apiKey")}` },
     });
+    if (!response.ok) await cancelBodyAsync(response);
+    return response;
   }
 }

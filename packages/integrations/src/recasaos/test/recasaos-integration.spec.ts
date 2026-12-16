@@ -36,6 +36,7 @@ vi.mock("@homarr/core/infrastructure/logs", () => ({
 }));
 
 vi.mock("@homarr/core/infrastructure/http", () => ({
+  cancelBodyAsync: vi.fn(),
   fetchWithTrustedCertificatesAsync: trustedFetchMock,
   createAxiosCertificateInstanceAsync: vi.fn().mockResolvedValue({}),
   createCertificateAgentAsync: vi.fn().mockResolvedValue({ close: vi.fn() }),

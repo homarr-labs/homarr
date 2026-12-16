@@ -111,6 +111,7 @@ function mapStorage(summary: ReCasaOSSummary) {
     if (disk) smart.push(smartReading(disk, deviceName));
     return {
       deviceName,
+      hasMatchingDisk: disk !== undefined,
       used: String(volume.used),
       available: String(volume.available),
       size: volume.size,

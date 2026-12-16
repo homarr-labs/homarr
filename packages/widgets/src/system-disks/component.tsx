@@ -6,6 +6,7 @@ import { Box, Card, Group, ScrollArea, SimpleGrid, Text, Tooltip, useComputedCol
 import { clientApi } from "@homarr/api/client";
 import { useRequiredBoard } from "@homarr/boards/context";
 import { formatBytesPair as formatBytesPairDefault } from "@homarr/common";
+import type { SystemHealthMonitoring } from "@homarr/integrations/types";
 import { useByteFormatter } from "@homarr/settings";
 import { useI18n } from "@homarr/translation/client";
 
@@ -20,6 +21,7 @@ import { NoIntegrationDataError } from "../errors/no-data-integration";
 import { getWidgetRefreshInterval } from "../refresh-interval";
 
 type DiskDisplayMode = WidgetComponentProps<"systemDisks">["options"]["displayMode"];
+type DiskUsage = Pick<SystemHealthMonitoring["fileSystem"][number], "used" | "available" | "size" | "percentage">;
 
 const advancedColumnBreakpoints = [
   { minimumWidth: 1820, columns: 7 },
@@ -51,8 +53,17 @@ const getSystemDisksLayout = (width: number, diskCount: number, isAdvanced: bool
 
 export const clampPercentage = (percentage: number): number => Math.min(100, Math.max(0, percentage));
 
+const getFreePercentage = ({ available, size, percentage }: DiskUsage) => {
+  const availableInBytes = Number(available);
+  if (size === 0) return 0;
+  if (size !== undefined && size > 0 && Number.isFinite(size) && Number.isFinite(availableInBytes)) {
+    return Math.round(clampPercentage((availableInBytes / size) * 100));
+  }
+  return Math.round(100 - clampPercentage(percentage));
+};
+
 export const getDisplayText = (
-  item: { used: string; available: string; percentage: number },
+  item: DiskUsage,
   displayMode: DiskDisplayMode,
   translatedFreeText?: string,
   formatBytesPair: typeof formatBytesPairDefault = formatBytesPairDefault,
@@ -64,20 +75,20 @@ export const getDisplayText = (
       const usedInBytes = Number(item.used);
       const availableInBytes = Number(item.available);
       if (Number.isFinite(usedInBytes) && Number.isFinite(availableInBytes)) {
-        const { used, total } = formatBytesPair(usedInBytes, usedInBytes + availableInBytes);
+        const { used, total } = formatBytesPair(usedInBytes, item.size ?? usedInBytes + availableInBytes);
         return `${used} / ${total}`;
       }
       return `${item.used} / ${item.available}`;
     }
     case "free":
-      return translatedFreeText ?? `${Math.round(100 - clampPercentage(item.percentage))}% free`;
+      return translatedFreeText ?? `${getFreePercentage(item)}% free`;
     default:
       return `${Math.round(item.percentage)}%`;
   }
 };
 
 export const getAdvancedDisplayTexts = (
-  item: { used: string; available: string; percentage: number },
+  item: DiskUsage,
   translatedFreeText?: string,
   formatBytesPair: typeof formatBytesPairDefault = formatBytesPairDefault,
 ) => ({
@@ -304,7 +315,7 @@ export default function SystemResources({
         <SimpleGrid cols={layout.columns} spacing="xs" p="xs">
           {disks.map(({ integrationId, integrationName, item, smartItem }) => {
             const freeText = t("status.free", {
-              percentage: String(Math.round(100 - clampPercentage(item.percentage))),
+              percentage: String(getFreePercentage(item)),
             });
             const advancedDisplayTexts = getAdvancedDisplayTexts(item, freeText, formatBytesPair);
 
@@ -319,7 +330,7 @@ export default function SystemResources({
                     : getDisplayText(item, options.displayMode, freeText, formatBytesPair)
                 }
                 temperature={isAdvanced || options.showTemperatureIfAvailable ? smartItem?.temperature : undefined}
-                healthy={smartItem?.healthy}
+                healthy={item.hasMatchingDisk === false ? null : smartItem?.healthy}
                 showBackgroundBar={isAdvanced || options.showBackgroundBar}
                 integrationName={isAdvanced || data.length > 1 ? integrationName : undefined}
                 secondaryText={advancedDisplayTexts.absolute}
