@@ -1481,7 +1481,8 @@
             "message": "Інтеграція успішно збережена"
           },
           "error": {
-            "message": "Не вдалося зберегти інтеграцію"
+            "message": "Не вдалося зберегти інтеграцію",
+            "missingSecret": ""
           }
         },
         "app": {
@@ -1807,6 +1808,7 @@
         "tooltip": "Обов’язковий ключ ще не був встановлений"
       },
       "secureNotice": "Цей секрет неможливо буде побачити після створення",
+      "fenrusDashboardNotice": "",
       "reset": {
         "title": "Скинути секрет",
         "message": "Ви впевнені, що хочете скинути цей секрет?"
@@ -1844,6 +1846,10 @@
         "personalAccessToken": {
           "label": "Особистий токен доступу",
           "newLabel": "Новий особистий токен доступу"
+        },
+        "fenrusDashboardToken": {
+          "label": "",
+          "newLabel": ""
         },
         "topic": {
           "label": "Тема",
@@ -7379,6 +7385,10 @@
       },
       "opacity": {
         "label": "Непрозорість"
+      },
+      "containerOpacity": {
+        "label": "",
+        "inherit": ""
       },
       "iconColor": {
         "label": "Колір іконки"

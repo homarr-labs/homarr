@@ -1481,7 +1481,8 @@
             "message": "crwdns354:0crwdne354:0"
           },
           "error": {
-            "message": "crwdns358:0crwdne358:0"
+            "message": "crwdns358:0crwdne358:0",
+            "missingSecret": "crwdns13813:0crwdne13813:0"
           }
         },
         "app": {
@@ -1807,6 +1808,7 @@
         "tooltip": "crwdns2360:0crwdne2360:0"
       },
       "secureNotice": "crwdns452:0crwdne452:0",
+      "fenrusDashboardNotice": "crwdns13815:0crwdne13815:0",
       "reset": {
         "title": "crwdns454:0crwdne454:0",
         "message": "crwdns456:0crwdne456:0"
@@ -1844,6 +1846,10 @@
         "personalAccessToken": {
           "label": "crwdns3504:0crwdne3504:0",
           "newLabel": "crwdns3506:0crwdne3506:0"
+        },
+        "fenrusDashboardToken": {
+          "label": "crwdns13817:0crwdne13817:0",
+          "newLabel": "crwdns13819:0crwdne13819:0"
         },
         "topic": {
           "label": "crwdns3472:0crwdne3472:0",
@@ -7378,7 +7384,11 @@
         "label": "crwdns1478:0crwdne1478:0"
       },
       "opacity": {
-        "label": "crwdns1480:0crwdne1480:0"
+        "label": "crwdns13821:0crwdne13821:0"
+      },
+      "containerOpacity": {
+        "label": "crwdns13823:0crwdne13823:0",
+        "inherit": "crwdns13825:0crwdne13825:0"
       },
       "iconColor": {
         "label": "crwdns2814:0crwdne2814:0"

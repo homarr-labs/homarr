@@ -1481,7 +1481,8 @@
             "message": "Az integráció sikeresen mentve"
           },
           "error": {
-            "message": "Az integrációt nem sikerült menteni"
+            "message": "Az integrációt nem sikerült menteni",
+            "missingSecret": ""
           }
         },
         "app": {
@@ -1807,6 +1808,7 @@
         "tooltip": "Ez a szükséges titok még nincs beállítva"
       },
       "secureNotice": "Ezt a titkot a létrehozás után nem lehet visszakeresni",
+      "fenrusDashboardNotice": "",
       "reset": {
         "title": "Titok visszaállítása",
         "message": "Biztosan alaphelyzetbe szeretnéd állítani ezt a titkos értéket?"
@@ -1844,6 +1846,10 @@
         "personalAccessToken": {
           "label": "Személyes Hozzáférési Token",
           "newLabel": "Új Személyes Hozzáférési Token"
+        },
+        "fenrusDashboardToken": {
+          "label": "",
+          "newLabel": ""
         },
         "topic": {
           "label": "Téma",
@@ -7379,6 +7385,10 @@
       },
       "opacity": {
         "label": "Átlátszóság"
+      },
+      "containerOpacity": {
+        "label": "",
+        "inherit": ""
       },
       "iconColor": {
         "label": "Ikon színe"

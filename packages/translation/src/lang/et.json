@@ -1481,7 +1481,8 @@
             "message": "Integratsioon edukalt salvestatud"
           },
           "error": {
-            "message": "Integratsiooni ei saanud salvestada"
+            "message": "Integratsiooni ei saanud salvestada",
+            "missingSecret": ""
           }
         },
         "app": {
@@ -1807,6 +1808,7 @@
         "tooltip": "Seda nõutavat saladust pole veel määratud"
       },
       "secureNotice": "Seda saladust ei saa pärast loomist enam hankida",
+      "fenrusDashboardNotice": "",
       "reset": {
         "title": "Lähtesta saladus",
         "message": "Kas oled kindel, et soovid selle saladuse lähtestada?"
@@ -1844,6 +1846,10 @@
         "personalAccessToken": {
           "label": "Isiklik pääsutoken",
           "newLabel": "Uus isiklik pääsutoken"
+        },
+        "fenrusDashboardToken": {
+          "label": "",
+          "newLabel": ""
         },
         "topic": {
           "label": "Teema",
@@ -7379,6 +7385,10 @@
       },
       "opacity": {
         "label": "Läbipaistmatus"
+      },
+      "containerOpacity": {
+        "label": "",
+        "inherit": ""
       },
       "iconColor": {
         "label": "Ikooni värv"

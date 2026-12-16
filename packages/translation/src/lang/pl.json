@@ -1481,7 +1481,8 @@
             "message": "Integracja została pomyślnie zapisana"
           },
           "error": {
-            "message": "Integracja nie mogła zostać zapisana"
+            "message": "Integracja nie mogła zostać zapisana",
+            "missingSecret": ""
           }
         },
         "app": {
@@ -1807,6 +1808,7 @@
         "tooltip": "Ten wymagany sekret nie został jeszcze ustawiony"
       },
       "secureNotice": "Ten sekret nie może zostać odzyskany po utworzeniu",
+      "fenrusDashboardNotice": "",
       "reset": {
         "title": "Resetuj sekret",
         "message": "Czy na pewno chcesz zresetować ten sekret?"
@@ -1844,6 +1846,10 @@
         "personalAccessToken": {
           "label": "Osobisty Token Dostępu",
           "newLabel": "Nowy osobisty token dostępu"
+        },
+        "fenrusDashboardToken": {
+          "label": "",
+          "newLabel": ""
         },
         "topic": {
           "label": "Temat",
@@ -7379,6 +7385,10 @@
       },
       "opacity": {
         "label": "Przezroczystość"
+      },
+      "containerOpacity": {
+        "label": "",
+        "inherit": ""
       },
       "iconColor": {
         "label": "Kolor ikony"

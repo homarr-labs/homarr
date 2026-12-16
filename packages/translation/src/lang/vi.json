@@ -1481,7 +1481,8 @@
             "message": "Tích hợp đã được lưu thành công"
           },
           "error": {
-            "message": "Không thể lưu tích hợp"
+            "message": "Không thể lưu tích hợp",
+            "missingSecret": ""
           }
         },
         "app": {
@@ -1807,6 +1808,7 @@
         "tooltip": "Bí mật bắt buộc này chưa được thiết lập"
       },
       "secureNotice": "Bí mật này không thể truy xuất sau khi tạo",
+      "fenrusDashboardNotice": "",
       "reset": {
         "title": "Đặt lại bí mật",
         "message": "Bạn có chắc chắn muốn đặt lại bí mật này không?"
@@ -1844,6 +1846,10 @@
         "personalAccessToken": {
           "label": "Mã thông báo truy cập cá nhân",
           "newLabel": "Mã thông báo truy cập cá nhân mới"
+        },
+        "fenrusDashboardToken": {
+          "label": "",
+          "newLabel": ""
         },
         "topic": {
           "label": "Chủ đề",
@@ -7379,6 +7385,10 @@
       },
       "opacity": {
         "label": "Độ mờ"
+      },
+      "containerOpacity": {
+        "label": "",
+        "inherit": ""
       },
       "iconColor": {
         "label": "Màu biểu tượng"

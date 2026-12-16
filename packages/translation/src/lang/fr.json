@@ -1481,7 +1481,8 @@
             "message": "L'intégration a été enregistrée avec succès"
           },
           "error": {
-            "message": "L'intégration n'a pas pu être enregistrée"
+            "message": "L'intégration n'a pas pu être enregistrée",
+            "missingSecret": ""
           }
         },
         "app": {
@@ -1807,6 +1808,7 @@
         "tooltip": "Le secret requis n'a pas encore été défini"
       },
       "secureNotice": "Ce secret ne peut pas être récupéré après la création",
+      "fenrusDashboardNotice": "",
       "reset": {
         "title": "Réinitialiser le secret",
         "message": "Souhaitez-vous vraiment réinitialiser ce secret ?"
@@ -1844,6 +1846,10 @@
         "personalAccessToken": {
           "label": "Jeton d'accès personnel",
           "newLabel": "Nouveau jeton d'accès personnel"
+        },
+        "fenrusDashboardToken": {
+          "label": "",
+          "newLabel": ""
         },
         "topic": {
           "label": "Sujet",
@@ -7379,6 +7385,10 @@
       },
       "opacity": {
         "label": "Transparence"
+      },
+      "containerOpacity": {
+        "label": "",
+        "inherit": ""
       },
       "iconColor": {
         "label": "Couleur de l'icône"

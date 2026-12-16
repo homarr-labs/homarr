@@ -1481,7 +1481,8 @@
             "message": "集成已成功保存"
           },
           "error": {
-            "message": "无法保存此集成"
+            "message": "无法保存此集成",
+            "missingSecret": ""
           }
         },
         "app": {
@@ -1807,6 +1808,7 @@
         "tooltip": "尚未设置此必填的密钥"
       },
       "secureNotice": "创建后无法再次获取此密钥",
+      "fenrusDashboardNotice": "",
       "reset": {
         "title": "重置密钥",
         "message": "您确定要重置此秘钥吗？"
@@ -1844,6 +1846,10 @@
         "personalAccessToken": {
           "label": "个人访问令牌",
           "newLabel": "新建个人访问令牌"
+        },
+        "fenrusDashboardToken": {
+          "label": "",
+          "newLabel": ""
         },
         "topic": {
           "label": "主题",
@@ -7379,6 +7385,10 @@
       },
       "opacity": {
         "label": "不透明度"
+      },
+      "containerOpacity": {
+        "label": "",
+        "inherit": ""
       },
       "iconColor": {
         "label": "图标颜色"

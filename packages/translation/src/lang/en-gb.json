@@ -1481,7 +1481,8 @@
             "message": "The integration was successfully saved"
           },
           "error": {
-            "message": "The integration was unable to be saved"
+            "message": "The integration was unable to be saved",
+            "missingSecret": ""
           }
         },
         "app": {
@@ -1807,6 +1808,7 @@
         "tooltip": "The required secret has not currently been set"
       },
       "secureNotice": "The secret can not be viewed after creation",
+      "fenrusDashboardNotice": "",
       "reset": {
         "title": "Reset secret",
         "message": "Are you certain that you want to reset the secret?"
@@ -1844,6 +1846,10 @@
         "personalAccessToken": {
           "label": "Personal Access Token",
           "newLabel": "New Personal Access Token"
+        },
+        "fenrusDashboardToken": {
+          "label": "",
+          "newLabel": ""
         },
         "topic": {
           "label": "Topic",
@@ -7379,6 +7385,10 @@
       },
       "opacity": {
         "label": ""
+      },
+      "containerOpacity": {
+        "label": "",
+        "inherit": ""
       },
       "iconColor": {
         "label": "Icon colour"

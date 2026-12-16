@@ -1481,7 +1481,8 @@
             "message": "De integratie is succesvol opgeslagen"
           },
           "error": {
-            "message": "De integratie kon niet worden opgeslagen"
+            "message": "De integratie kon niet worden opgeslagen",
+            "missingSecret": ""
           }
         },
         "app": {
@@ -1807,6 +1808,7 @@
         "tooltip": "Dit vereiste geheim is nog niet ingesteld"
       },
       "secureNotice": "Dit geheim kan niet worden opgehaald na aanmaken",
+      "fenrusDashboardNotice": "",
       "reset": {
         "title": "Geheim resetten",
         "message": "Weet je zeker dat je dit geheim wilt resetten?"
@@ -1844,6 +1846,10 @@
         "personalAccessToken": {
           "label": "Personal Access Token",
           "newLabel": "Nieuwe Personal Access Token"
+        },
+        "fenrusDashboardToken": {
+          "label": "",
+          "newLabel": ""
         },
         "topic": {
           "label": "Onderwerp",
@@ -7379,6 +7385,10 @@
       },
       "opacity": {
         "label": "Dekking"
+      },
+      "containerOpacity": {
+        "label": "",
+        "inherit": ""
       },
       "iconColor": {
         "label": "Icoon kleur"

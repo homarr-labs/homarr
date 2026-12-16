@@ -1481,7 +1481,8 @@
             "message": "Integrationen sparad"
           },
           "error": {
-            "message": "Integrationen kunde inte sparas"
+            "message": "Integrationen kunde inte sparas",
+            "missingSecret": ""
           }
         },
         "app": {
@@ -1807,6 +1808,7 @@
         "tooltip": "Den här obligatoriska hemligheten har inte angetts ännu"
       },
       "secureNotice": "Den här hemligheten kan inte hämtas efter att den har skapats",
+      "fenrusDashboardNotice": "",
       "reset": {
         "title": "Återställ hemlighet",
         "message": "Är du säker på att du vill återställa denna hemlighet?"
@@ -1844,6 +1846,10 @@
         "personalAccessToken": {
           "label": "Personlig åtkomsttoken",
           "newLabel": "Ny personlig åtkomsttoken"
+        },
+        "fenrusDashboardToken": {
+          "label": "",
+          "newLabel": ""
         },
         "topic": {
           "label": "Ämne",
@@ -7379,6 +7385,10 @@
       },
       "opacity": {
         "label": "Opacitet"
+      },
+      "containerOpacity": {
+        "label": "",
+        "inherit": ""
       },
       "iconColor": {
         "label": "Färg på ikoner"

@@ -1481,7 +1481,8 @@
             "message": "D Integration isch erfougrich gspichert worde"
           },
           "error": {
-            "message": "D Integration het nöd chönne gspichert werde"
+            "message": "D Integration het nöd chönne gspichert werde",
+            "missingSecret": ""
           }
         },
         "app": {
@@ -1807,6 +1808,7 @@
         "tooltip": "Das erforderliche Secret wurde noch nicht festgelegt"
       },
       "secureNotice": "Das Secret kann nicht nach der Erstellung abgerufen werden",
+      "fenrusDashboardNotice": "",
       "reset": {
         "title": "Secret zurücksetzen",
         "message": "Bisch sicher, dass du das Gheimnis wotsch lösche?"
@@ -1844,6 +1846,10 @@
         "personalAccessToken": {
           "label": "Persönlicher Zugriffstoken",
           "newLabel": "Neuer persönlicher Zugriffstoken"
+        },
+        "fenrusDashboardToken": {
+          "label": "",
+          "newLabel": ""
         },
         "topic": {
           "label": "Thema",
@@ -7379,6 +7385,10 @@
       },
       "opacity": {
         "label": "Transparenz"
+      },
+      "containerOpacity": {
+        "label": "",
+        "inherit": ""
       },
       "iconColor": {
         "label": "Symbolfarbe"

@@ -1481,7 +1481,8 @@
             "message": "La integración se ha guardado correctamente"
           },
           "error": {
-            "message": "La integración no pudo ser creada"
+            "message": "La integración no pudo ser creada",
+            "missingSecret": ""
           }
         },
         "app": {
@@ -1807,6 +1808,7 @@
         "tooltip": "Aún no se ha establecido la credencial requerida"
       },
       "secureNotice": "No se puede recuperar la credencial después de la creación",
+      "fenrusDashboardNotice": "",
       "reset": {
         "title": "Restablecer credencial",
         "message": "¿Estás seguro de que deseas restablecer esta credencial?"
@@ -1844,6 +1846,10 @@
         "personalAccessToken": {
           "label": "Token de acceso personal",
           "newLabel": "Nuevo token de acceso personal"
+        },
+        "fenrusDashboardToken": {
+          "label": "",
+          "newLabel": ""
         },
         "topic": {
           "label": "Tema",
@@ -7379,6 +7385,10 @@
       },
       "opacity": {
         "label": "Opacidad"
+      },
+      "containerOpacity": {
+        "label": "",
+        "inherit": ""
       },
       "iconColor": {
         "label": "Color del icono"

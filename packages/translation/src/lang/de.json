@@ -1481,7 +1481,8 @@
             "message": "Die Integration wurde erfolgreich gespeichert"
           },
           "error": {
-            "message": "Die Integration konnte nicht gespeichert werden"
+            "message": "Die Integration konnte nicht gespeichert werden",
+            "missingSecret": ""
           }
         },
         "app": {
@@ -1807,6 +1808,7 @@
         "tooltip": "Das erforderliche Secret wurde noch nicht festgelegt"
       },
       "secureNotice": "Das Secret kann nicht nach der Erstellung abgerufen werden",
+      "fenrusDashboardNotice": "",
       "reset": {
         "title": "Secret zurücksetzen",
         "message": "Bist du sicher, dass du dieses Secret zurücksetzen möchtest?"
@@ -1844,6 +1846,10 @@
         "personalAccessToken": {
           "label": "Persönlicher Zugangs-Token",
           "newLabel": "Neuer persönlicher Zugangs-Token"
+        },
+        "fenrusDashboardToken": {
+          "label": "",
+          "newLabel": ""
         },
         "topic": {
           "label": "Thema",
@@ -7379,6 +7385,10 @@
       },
       "opacity": {
         "label": "Transparenz"
+      },
+      "containerOpacity": {
+        "label": "",
+        "inherit": ""
       },
       "iconColor": {
         "label": "Symbolfarbe"

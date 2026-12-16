@@ -1481,7 +1481,8 @@
             "message": "Entegrasyon başarıyla kaydedildi"
           },
           "error": {
-            "message": "Entegrasyon kaydedilemedi"
+            "message": "Entegrasyon kaydedilemedi",
+            "missingSecret": ""
           }
         },
         "app": {
@@ -1807,6 +1808,7 @@
         "tooltip": "Gizli anahtar gereklidir ve henüz ayarlanmadı"
       },
       "secureNotice": "Entegrasyonu oluşturduktan sonra gizli anahtarı tekrar görüntüleyemezsiniz",
+      "fenrusDashboardNotice": "",
       "reset": {
         "title": "Gizli anahtarı sıfırla",
         "message": "Gizli anahtarı sıfırlamak istediğinizden emin misiniz?"
@@ -1844,6 +1846,10 @@
         "personalAccessToken": {
           "label": "Kişisel Erişim Anahtarı",
           "newLabel": "Yeni Kişisel Erişim Anahtarı"
+        },
+        "fenrusDashboardToken": {
+          "label": "",
+          "newLabel": ""
         },
         "topic": {
           "label": "Konu",
@@ -7379,6 +7385,10 @@
       },
       "opacity": {
         "label": "Opaklık"
+      },
+      "containerOpacity": {
+        "label": "",
+        "inherit": ""
       },
       "iconColor": {
         "label": "Simge rengi"

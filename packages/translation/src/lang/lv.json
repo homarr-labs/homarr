@@ -1481,7 +1481,8 @@
             "message": "Integrācija tika veiksmīgi saglabāta"
           },
           "error": {
-            "message": "Integrāciju nevarēja saglabāt"
+            "message": "Integrāciju nevarēja saglabāt",
+            "missingSecret": ""
           }
         },
         "app": {
@@ -1807,6 +1808,7 @@
         "tooltip": "Šis nepieciešamais noslēpums vēl nav iestatīts"
       },
       "secureNotice": "Šo noslēpumu nevar iegūt pēc izveidošanas",
+      "fenrusDashboardNotice": "",
       "reset": {
         "title": "Atiestatīt noslēpumu",
         "message": "Vai esat pārliecināts, ka vēlaties atiestatīt šo noslēpumu?"
@@ -1844,6 +1846,10 @@
         "personalAccessToken": {
           "label": "Personīgās piekļuves pilnvara",
           "newLabel": "Jauna personīgās piekļuves pilnvara"
+        },
+        "fenrusDashboardToken": {
+          "label": "",
+          "newLabel": ""
         },
         "topic": {
           "label": "Tēma",
@@ -7379,6 +7385,10 @@
       },
       "opacity": {
         "label": ""
+      },
+      "containerOpacity": {
+        "label": "",
+        "inherit": ""
       },
       "iconColor": {
         "label": "Ikonas krāsa"
