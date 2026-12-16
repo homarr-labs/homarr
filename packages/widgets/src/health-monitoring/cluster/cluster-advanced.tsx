@@ -71,7 +71,7 @@ export function ClusterAdvanced({ data, width, height, widgetProps, refreshMessa
         transitionDuration={0}
         style={{ flexShrink: 0 }}
       />
-      <Box ref={body.ref} flex={1} miw={0} mih={140} style={{ overflow: "hidden" }}>
+      <Box ref={body.ref} flex={1} miw={0} mih={170} style={{ overflow: "hidden" }}>
         {view === "overview" && (
           <ClusterOverview
             key={widgetProps.integrationId}
@@ -337,11 +337,9 @@ function Summary({
       <Text size={valueSize} fw={650} truncate style={{ fontVariantNumeric: "tabular-nums" }}>
         {value}
       </Text>
-      {!compact && (
-        <Text size="xs" c={contextColor} truncate>
-          {context}
-        </Text>
-      )}
+      <Text size="xs" c={contextColor} truncate>
+        {context}
+      </Text>
     </Stack>
   );
 }

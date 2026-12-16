@@ -41,32 +41,91 @@ const ClusterAdvanced = dynamic(() => import("./cluster-advanced").then((module)
 });
 
 type Section = Resource["type"];
+type Props = WidgetComponentProps<"healthMonitoring">;
 
-export function ClusterHealthMonitoring(
-  props: WidgetComponentProps<"healthMonitoring"> & { integrationId: string; integrationName?: string },
-) {
+export function useClusterHealth(integrationIds: string[], { options, displayMode }: Props) {
   const t = useI18n("widget.healthMonitoring");
   const tr = useI18n("widget.healthMonitoring.rework");
   const locale = useCurrentIntlLocale();
   const now = useWidgetNow()?.getTime();
-  const { data: session } = useSession();
-  const refreshInterval = getWidgetRefreshInterval(props.options, 10);
+  const refreshInterval = getWidgetRefreshInterval(options, 10);
   const demoReadOnly = useDemoReadOnly();
-  const coarsePointer = useMediaQuery("(any-pointer: coarse)");
   let pollInterval: number | false = refreshInterval * 1000;
   if (demoReadOnly) pollInterval = false;
-  const query = clientApi.widget.healthMonitoring.getClusterHealthStatus.useQuery(
-    { integrationId: props.integrationId, refreshInterval },
-    { refetchInterval: pollInterval },
+  const queries = clientApi.useQueries((api) =>
+    integrationIds.map((integrationId) =>
+      api.widget.healthMonitoring.getClusterHealthStatus(
+        { integrationId, refreshInterval },
+        { refetchInterval: pollInterval },
+      ),
+    ),
   );
-  let refreshMessage: string | undefined;
-  if (query.isError || query.fetchStatus === "paused") refreshMessage = tr("refreshFailed");
-  if (!demoReadOnly && query.dataUpdatedAt > 0 && isStaleReading(query.dataUpdatedAt, now, refreshInterval)) {
-    refreshMessage = tr("stale", {
-      time: new Date(query.dataUpdatedAt).toLocaleTimeString(locale, { hour: "numeric", minute: "2-digit" }),
+  if (integrationIds.length === 0) return [];
+  const sections = [...new Set(getClusterVisibleSections(displayMode, options.visibleClusterSections))];
+  return integrationIds.flatMap((integrationId, index) => {
+    const query = queries[index];
+    if (!query) return [];
+    let data = query.data;
+    if (isTrpcForbiddenError(query.error)) data = undefined;
+    const pending = isInitialWidgetQueryPending(query) && query.fetchStatus !== "paused";
+    let refreshMessage: string | undefined;
+    if (query.isError || query.fetchStatus === "paused") refreshMessage = tr("refreshFailed");
+    if (!demoReadOnly && query.dataUpdatedAt > 0 && isStaleReading(query.dataUpdatedAt, now, refreshInterval)) {
+      refreshMessage = tr("stale", {
+        time: new Date(query.dataUpdatedAt).toLocaleTimeString(locale, { hour: "numeric", minute: "2-digit" }),
+      });
+    }
+    const records: Record<Section, Resource[]> = {
+      node: data?.nodes ?? [],
+      qemu: data?.vms ?? [],
+      lxc: data?.lxcs ?? [],
+      storage: data?.storages ?? [],
+    };
+    const choices = sections.map((section) => {
+      const active = records[section].filter((resource) => resource.isRunning).length;
+      const total = records[section].length;
+      let state: "unknown" | "attention" | "healthy" = "attention";
+      if (total === 0) state = "unknown";
+      else if (active === total || (options.sectionIndicatorRequirement === "any" && active > 0)) state = "healthy";
+      return {
+        value: section,
+        label: t(`cluster.resource.${section}.name`),
+        count: `${active}/${total}`,
+        state,
+        color: { unknown: "gray", attention: "orange", healthy: "teal" }[state],
+        status: tr(state === "unknown" ? "noClusterResources" : state),
+      };
     });
-  }
-  const sections = [...new Set(getClusterVisibleSections(props.displayMode, props.options.visibleClusterSections))];
+    const attention = choices.some((choice) => choice.state === "attention");
+    let status = tr("unknown");
+    if (choices.some((choice) => choice.state === "healthy")) status = tr("healthy");
+    if (attention) status = tr("attention");
+    if (refreshMessage) status = tr("staleShort");
+    if (!data) status = pending ? "" : tr("unavailable");
+    return [
+      {
+        integrationId,
+        data,
+        query,
+        pending,
+        refreshMessage,
+        records,
+        choices,
+        status,
+        needsAttention: !pending && (!data || Boolean(refreshMessage) || attention),
+      },
+    ];
+  });
+}
+
+export function ClusterHealthMonitoring({
+  cluster,
+  ...props
+}: Props & { integrationId: string; integrationName?: string; cluster: ReturnType<typeof useClusterHealth>[number] }) {
+  const { query, pending, data, refreshMessage, records, choices } = cluster;
+  const tr = useI18n("widget.healthMonitoring.rework");
+  const { data: session } = useSession();
+  const coarsePointer = useMediaQuery("(any-pointer: coarse)");
   const [savedSection, setSection] = useLocalStorage<string>({
     key:
       "health-resource-section-" +
@@ -79,8 +138,7 @@ export function ClusterHealthMonitoring(
       props.integrationId,
     defaultValue: "node",
   });
-  let selected = sections[0];
-  if (sections.some((section) => section === savedSection)) selected = savedSection as Section;
+  const selected = choices.find((choice) => choice.value === savedSection)?.value ?? choices[0]?.value;
   let scale = 1;
   if (props.displayMode !== "advanced" && Number.isFinite(props.displayScale) && (props.displayScale ?? 0) > 0)
     scale = props.displayScale ?? 1;
@@ -104,9 +162,7 @@ export function ClusterHealthMonitoring(
   if (refreshMessage) reservedHeight += 22;
   const minimumTableHeight = coarsePointer ? 44 : 22;
   const bodyHeight = Math.max(minimumTableHeight, height - reservedHeight);
-  if (isInitialWidgetQueryPending(query) && query.fetchStatus !== "paused") return <WidgetQueryLoadingState />;
-  let data = query.data;
-  if (isTrpcForbiddenError(query.error)) data = undefined;
+  if (pending) return <WidgetQueryLoadingState />;
   if (!data)
     return (
       <Stack gap="xs" p={padding} h="100%" justify="safe center" style={{ overflowY: "auto" }}>
@@ -132,12 +188,6 @@ export function ClusterHealthMonitoring(
     return (
       <ClusterAdvanced data={data} width={width} height={height} refreshMessage={refreshMessage} widgetProps={props} />
     );
-  const records: Record<Section, Resource[]> = {
-    node: data.nodes,
-    qemu: data.vms,
-    lxc: data.lxcs,
-    storage: data.storages,
-  };
   const uptimes = data.nodes.flatMap((node) => {
     if (node.isRunning && node.uptime !== null && Number.isFinite(node.uptime) && node.uptime >= 0)
       return [node.uptime];
@@ -145,26 +195,6 @@ export function ClusterHealthMonitoring(
   });
   let longestUptime;
   if (uptimes.length > 0 && props.options.showUptime) longestUptime = uptime(Math.max(...uptimes), tr);
-  const choices = sections.map((section) => {
-    const active = records[section].filter((resource) => resource.isRunning).length;
-    const total = records[section].length;
-    let color = "orange";
-    let status = tr("attention");
-    if (total === 0) {
-      color = "gray";
-      status = tr("noClusterResources");
-    } else if (active === total || (props.options.sectionIndicatorRequirement === "any" && active > 0)) {
-      color = "teal";
-      status = tr("healthy");
-    }
-    return {
-      value: section,
-      label: t(`cluster.resource.${section}.name`),
-      count: `${active}/${total}`,
-      color,
-      status,
-    };
-  });
   return (
     <Stack gap={gap} p={padding} h="100%" miw={0} mih={0} style={{ overflowX: "hidden", overflowY: "auto" }}>
       {!short && (

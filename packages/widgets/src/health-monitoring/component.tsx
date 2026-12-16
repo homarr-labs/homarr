@@ -1,9 +1,10 @@
 "use client";
 
 import { useMemo, useState } from "react";
+import type { ReactNode } from "react";
 import { ActionIcon, Box, Button, Flex, Group, Select, Stack, Tabs } from "@mantine/core";
 import { useMediaQuery } from "@mantine/hooks";
-import { IconArrowsMaximize } from "@tabler/icons-react";
+import { IconAlertTriangle, IconArrowsMaximize } from "@tabler/icons-react";
 
 import type { RouterOutputs } from "@homarr/api";
 import { clientApi } from "@homarr/api/client";
@@ -14,7 +15,7 @@ import { zoomCompensatedSize } from "@homarr/ui";
 import type { WidgetComponentProps } from "../definition";
 import { getUsableWidgetQueryData, isInitialWidgetQueryPending } from "../common/query-state";
 import { WidgetQueryLoadingState } from "../common/query-state-indicator";
-import { ClusterHealthMonitoring } from "./cluster/cluster-health";
+import { ClusterHealthMonitoring, useClusterHealth } from "./cluster/cluster-health";
 import { partitionHealthMonitoringIntegrations } from "./integration-selection";
 import { SystemHealthMonitoring } from "./system-health";
 import type { HealthOptions } from "./display";
@@ -72,6 +73,7 @@ function HealthMonitoringContent(props: Props) {
     });
     return { integrations: selected, ...partitionHealthMonitoringIntegrations(selected) };
   }, [accessible, props.integrationIds]);
+  const clusterHealth = useClusterHealth(clusterIntegrationIds, props);
   if (isInitialWidgetQueryPending(integrationsQuery)) return <WidgetQueryLoadingState />;
   const system = (
     <BoundedSystems
@@ -82,7 +84,21 @@ function HealthMonitoringContent(props: Props) {
       onPreferences={onPreferences}
     />
   );
-  const clusters = <ClusterPanels {...props} integrationIds={clusterIntegrationIds} />;
+  const clusterWarning = clusterHealth.some((cluster) => cluster.needsAttention) && (
+    <IconAlertTriangle
+      aria-label={t("rework.attention")}
+      color="var(--health-warning)"
+      style={zoomCompensatedSize(16)}
+    />
+  );
+  const clusters = (
+    <ClusterPanels
+      {...props}
+      integrationIds={clusterIntegrationIds}
+      clusters={clusterHealth}
+      warning={systemIntegrationIds.length === 0 && clusterWarning}
+    />
+  );
   const expandIcon = (
     <ActionIcon
       size={44}
@@ -130,6 +146,7 @@ function HealthMonitoringContent(props: Props) {
   if (props.options.tabOrder === "cluster-first") tabs.reverse();
   return (
     <Tabs
+      keepMountedMode="display-none"
       value={options.defaultTab}
       onChange={(value) => {
         if (value === "system" || value === "cluster") onPreferences({ defaultTab: value });
@@ -143,6 +160,7 @@ function HealthMonitoringContent(props: Props) {
             <Tabs.Tab
               key={tab}
               value={tab}
+              rightSection={tab === "cluster" && clusterWarning}
               fz="xs"
               miw={0}
               px={props.width < 240 ? 4 : undefined}
@@ -179,7 +197,11 @@ function BoundedSystems(
   );
 }
 
-function ClusterPanels(props: Props) {
+function ClusterPanels({
+  clusters,
+  warning,
+  ...props
+}: Props & { clusters: ReturnType<typeof useClusterHealth>; warning: ReactNode }) {
   const [selected, setSelected] = useState("");
   const t = useI18n("widget.healthMonitoring");
   const bounds = useHealthBounds(props.displayScale);
@@ -189,31 +211,44 @@ function ClusterPanels(props: Props) {
   if (session && !integrations.error) {
     for (const integration of integrations.data ?? []) namesById.set(integration.id, integration.name);
   }
-  const id = props.integrationIds.find((entry) => entry === selected) ?? props.integrationIds[0];
-  if (!id) return null;
+  const cluster = clusters.find((entry) => entry.integrationId === selected) ?? clusters[0];
+  if (!cluster) return null;
+  const id = cluster.integrationId;
+  const alerts: string[] = [];
+  const choices = clusters.map(({ integrationId, status, needsAttention }, index) => {
+    const name = namesById.get(integrationId) ?? "Proxmox " + (index + 1);
+    const label = [name, status].filter(Boolean).join(" · ");
+    if (needsAttention) alerts.push(label);
+    return { value: integrationId, label };
+  });
+  const warningText = alerts.join(", ") || undefined;
   return (
     <Stack h="100%" gap={0} miw={0} mih={0}>
-      {props.integrationIds.length > 1 && (
-        <Select
-          size="xs"
-          mx="sm"
-          mt="xs"
-          value={id}
-          aria-label={t("tab.cluster")}
-          data={props.integrationIds.map((integrationId, index) => ({
-            value: integrationId,
-            label: namesById.get(integrationId) ?? "Proxmox " + (index + 1),
-          }))}
-          onChange={(value) => {
-            if (value) setSelected(value);
-          }}
-          allowDeselect={false}
-          disabled={props.isEditMode}
-        />
+      {clusters.length > 1 && (
+        <Group wrap="nowrap" gap="xs" mx="sm" mt="xs" style={{ flexShrink: 0 }}>
+          <Select
+            classNames={{ input: classes.touchControl, option: classes.touchControl }}
+            flex={1}
+            miw={0}
+            size="xs"
+            value={id}
+            aria-label={t("tab.cluster")}
+            aria-description={warningText}
+            data={choices}
+            onChange={(value) => {
+              if (value) setSelected(value);
+            }}
+            allowDeselect={false}
+            disabled={props.isEditMode}
+          />
+          {warning && <Box title={warningText}>{warning}</Box>}
+        </Group>
       )}
       <Box ref={bounds.ref} flex={1} mih={0} miw={0}>
         <ClusterHealthMonitoring
+          key={id}
           {...props}
+          cluster={cluster}
           integrationId={id}
           integrationName={namesById.get(id)}
           width={bounds.width || props.width}

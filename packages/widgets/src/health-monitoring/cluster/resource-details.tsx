@@ -82,6 +82,8 @@ export function ResourceDetails({
       const memoryBytes = formatBytesPair(memoryCapacity.used, memoryCapacity.total);
       memoryValue = formatPercent(memory);
       memoryContext = memoryBytes.used + " / " + memoryBytes.total;
+    } else if (item.memory.total !== null && Number.isFinite(item.memory.total) && item.memory.total > 0) {
+      memoryContext = t("capacity") + ": " + formatBytes(item.memory.total);
     }
     if (item.isRunning && item.uptime !== null && Number.isFinite(item.uptime) && item.uptime >= 0)
       uptime = formatUptime(item.uptime);
@@ -114,6 +116,10 @@ export function ResourceDetails({
   const rows = Math.max(1, Math.floor((bodyHeight - 28) / 96));
   const capacity = rows * columns;
   const { currentPage, pages, setPage, visible } = useSystemPage(data, capacity);
+  if (selectedTab !== tab) {
+    setTab(selectedTab);
+    setPage(0);
+  }
   return (
     <Stack gap={10} h="100%" miw={0} mih={0} style={{ overflow: "hidden" }}>
       <Group gap="sm" justify="space-between" wrap="nowrap" style={{ flexShrink: 0 }}>

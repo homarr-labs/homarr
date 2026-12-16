@@ -9,6 +9,10 @@
   --health-success: light-dark(var(--mantine-color-teal-9), var(--mantine-color-teal-4));
 }
 
+.systemDialogBody {
+  min-height: 300px;
+}
+
 @media (any-pointer: coarse) {
   .root:global(.mantine-Modal-content) :global(.mantine-SegmentedControl-label) {
     min-width: 44px;

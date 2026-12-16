@@ -295,13 +295,7 @@ export function SystemHistoryComparison({
   const t = useI18n("widget.healthMonitoring.rework");
   const locale = useCurrentIntlLocale();
   const { formatBytes, formatByteRate } = useByteFormatter();
-  const [metric, setMetric] = useState<HistoryMetric>(() => {
-    for (const key of getHealthMetricOrder(options)) {
-      if (key === "cpu" || key === "memory" || key === "temperature") return key;
-      if (key === "network") return "networkDown";
-    }
-    return "cpu";
-  });
+  const [metric, setMetric] = useState<HistoryMetric | null>(null);
   const choices: { value: HistoryMetric; label: string }[] = [
     { value: "cpu", label: t("cpu") },
     { value: "memory", label: t("memoryUsed") },
@@ -310,8 +304,19 @@ export function SystemHistoryComparison({
     { value: "temperature", label: t("temperature") },
   ];
   const metrics = choices.filter(({ value }) => snapshots.some((snapshot) => hasMetric(snapshot, value)));
-  let selectedMetric = metric;
-  if (!metrics.some((entry) => entry.value === metric)) selectedMetric = metrics[0]?.value ?? "cpu";
+  const preferred: HistoryMetric[] = [];
+  for (const key of getHealthMetricOrder(options)) {
+    if (key === "cpu" || key === "memory" || key === "temperature") preferred.push(key);
+    if (key === "network") preferred.push("networkDown", "networkUp");
+  }
+  const available = metrics.map(({ value }) => value);
+  const ordered = [...new Set([...preferred, ...available])].filter((value) => available.includes(value));
+  const [windowStart] = comparisonTimeDomain(snapshots, options.historyWindow);
+  const selectedMetric =
+    available.find((value) => value === metric) ??
+    ordered.find((value) => snapshots.some((snapshot) => hasHistoryReading(snapshot, value, windowStart))) ??
+    ordered[0] ??
+    "cpu";
   const comparison = useMemo(() => {
     const eligible = snapshots.filter((snapshot) => hasMetric(snapshot, selectedMetric));
     const domain = comparisonTimeDomain(eligible, options.historyWindow);

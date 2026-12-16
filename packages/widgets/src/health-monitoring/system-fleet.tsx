@@ -214,6 +214,8 @@ export function SystemFleet({ snapshots, width, height, options, isEditMode, onI
             details.push(uptime(snapshot.system.health.uptime, t));
           const context = [status, ...details].filter(Boolean).join(" · ");
           let rowMetrics = columns;
+          if (narrow)
+            rowMetrics = orderedMetrics.filter((metric) => hasGlanceReading(snapshot, metric)).slice(0, metricLimit);
           const alert = snapshot.alerts[0]?.type;
           let alertMetric: HealthMetric | undefined;
           if (alert === "capacity") alertMetric = "storage";
@@ -224,9 +226,9 @@ export function SystemFleet({ snapshots, width, height, options, isEditMode, onI
             !stale &&
             alertMetric &&
             orderedMetrics.includes(alertMetric) &&
-            !columns.includes(alertMetric)
+            !rowMetrics.includes(alertMetric)
           ) {
-            rowMetrics = [alertMetric, ...columns.slice(0, metricLimit - 1)];
+            rowMetrics = [alertMetric, ...rowMetrics.slice(0, metricLimit - 1)];
           }
           const readings = rowMetrics.map((metric) => {
             const label = glance.label(metric);

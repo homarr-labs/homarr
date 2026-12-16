@@ -77,6 +77,7 @@ export function SystemDetail({
   if (devices.size > 0) tabs.push({ value: "graphics", label: t("gpuCount", { count: devices.size }) });
   tabs.push({ value: "info", label: t("systemInfo") });
   const active = tabs.find((tab) => tab.value === view)?.value ?? "overview";
+  if (active !== view) setView(active);
   const hasHistory = snapshot.system.history.some(
     (sample) =>
       [sample.cpu, sample.memory, sample.temperature, sample.networkDown, sample.networkUp].some(
