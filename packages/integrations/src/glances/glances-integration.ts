@@ -99,10 +99,10 @@ export class GlancesIntegration extends Integration implements ISystemHealthMoni
     }
     const [cpuTemp, smart] = await Promise.all([sensorsRequest, smartRequest, sessionUpdate]);
 
-    let cpuCoreCount: number | undefined;
+    let cpuCoreCount: SystemHealthMonitoring["cpuCoreCount"];
     if (apiVersion === 5) {
       if (stats.cpu && "cpucore" in stats.cpu) cpuCoreCount = stats.cpu.cpucore;
-      cpuCoreCount ??= stats.percpu.length || undefined;
+      cpuCoreCount ??= stats.percpu.some((core) => core === null) ? null : stats.percpu.length || null;
     }
 
     let network: SystemHealthMonitoring["network"] = null;
@@ -114,9 +114,9 @@ export class GlancesIntegration extends Integration implements ISystemHealthMoni
     }
     return {
       cpuUtilization: stats.cpu?.total ?? null,
-      ...(cpuCoreCount && { cpuCoreCount }),
+      ...(cpuCoreCount !== undefined && { cpuCoreCount }),
       cpuCores: stats.percpu.flatMap((core) => {
-        if (core.total == null) return [];
+        if (core?.total == null) return [];
         return [{ id: core.cpu_number, utilization: core.total }];
       }),
       memUsedInBytes: stats.mem?.used ?? null,
@@ -314,9 +314,7 @@ const versionSchemaV5 = z.object({ version: z.string().trim().min(1) });
 
 // Same output as allSchema, so both API versions share the mapping.
 const allSchemaV5 = allSchema.extend({
-  percpu: collectionSchemaV5(
-    z.array(cpuCoreSchemaV5.nullable().catch(null)).transform((cores) => cores.filter((core) => core !== null)),
-  ).catch([]),
+  percpu: collectionSchemaV5(z.array(cpuCoreSchemaV5.nullable().catch(null))).catch([]),
   cpu: z
     .object({ total: cpuTotalSchema.nullish(), cpucore: z.number().int().positive().optional().catch(undefined) })
     .nullish(),
