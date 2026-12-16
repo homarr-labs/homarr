@@ -6,6 +6,7 @@ export interface SystemHealthMonitoring {
   cpuUtilization: number | null;
   /** Usage per logical CPU, when the integration provides it. */
   cpuCores?: { id: number; utilization: number }[];
+  cpuCoreCount?: number | null;
   memUsedInBytes: number | null;
   memAvailableInBytes: number | null;
   memTotalInBytes?: number;
