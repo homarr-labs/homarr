@@ -2915,6 +2915,10 @@
       "option": {
         "showToggleAllButtons": {
           "label": "Show Toggle All Buttons"
+        },
+        "fillAvailableSpace": {
+          "label": "Fill available space",
+          "description": "Stretch the controls and their buttons to fill the widget."
         }
       },
       "error": {
