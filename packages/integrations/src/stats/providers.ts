@@ -12,6 +12,7 @@ import { komgaStatsProvider } from "./providers/komga";
 import { linkwardenStatsProvider } from "./providers/linkwarden";
 import { maintainerrStatsProvider } from "./providers/maintainerr";
 import { mealieStatsProvider } from "./providers/mealie";
+import { freshRssStatsProvider } from "./providers/freshrss";
 import { minifluxStatsProvider } from "./providers/miniflux";
 import { netdataStatsProvider } from "./providers/netdata";
 import { netalertxStatsProvider } from "./providers/netalertx";
@@ -46,6 +47,7 @@ export const statsProviders = {
   linkwarden: linkwardenStatsProvider,
   maintainerr: maintainerrStatsProvider,
   mealie: mealieStatsProvider,
+  freshrss: freshRssStatsProvider,
   miniflux: minifluxStatsProvider,
   netdata: netdataStatsProvider,
   netalertx: netalertxStatsProvider,

@@ -1481,7 +1481,8 @@
             "message": "A integração foi salva com sucesso"
           },
           "error": {
-            "message": "A integração não pôde ser salva"
+            "message": "A integração não pôde ser salva",
+            "missingSecret": ""
           }
         },
         "app": {
@@ -1807,6 +1808,7 @@
         "tooltip": "Esta credencial obrigatória ainda não foi definida"
       },
       "secureNotice": "Esta credencial não pode ser recuperada após a criação",
+      "fenrusDashboardNotice": "",
       "reset": {
         "title": "Redefinir credencial",
         "message": "Tem certeza de que deseja redefinir esta credencial?"
@@ -1844,6 +1846,10 @@
         "personalAccessToken": {
           "label": "Token de acesso pessoal",
           "newLabel": "Novo token de acesso pessoal"
+        },
+        "fenrusDashboardToken": {
+          "label": "",
+          "newLabel": ""
         },
         "topic": {
           "label": "Tópico",
@@ -2909,6 +2915,10 @@
       "option": {
         "showToggleAllButtons": {
           "label": "Exibir botões \"Alternar Todos\""
+        },
+        "fillAvailableSpace": {
+          "label": "",
+          "description": ""
         }
       },
       "error": {
@@ -3251,12 +3261,26 @@
         },
         "isBedrockServer": {
           "label": "Servidor Bedrock"
+        },
+        "provider": {
+          "label": "",
+          "description": ""
+        },
+        "showDetails": {
+          "label": ""
+        },
+        "showHistory": {
+          "label": "",
+          "description": ""
         }
       },
       "status": {
         "online": "Online",
-        "offline": "Offline"
-      }
+        "offline": "Offline",
+        "stale": ""
+      },
+      "latencyHint": "",
+      "history": ""
     },
     "timetable": {
       "name": "Horários",
@@ -5567,7 +5591,7 @@
         },
         "descriptionMaxLength": {
           "label": "Comprimento máximo da descrição",
-          "description": "Número máximo de caracteres para manter da descrição do feed"
+          "description": ""
         },
         "maximumAmountPosts": {
           "label": "Limite de quantidade de postagens"
@@ -6001,6 +6025,40 @@
       "ok": "OK",
       "fail": "Falhou",
       "noSectionsEnabled": "Habilite ao menos uma seção nas opções do widget.",
+      "state": {
+        "running": "",
+        "failed": "",
+        "healthy": "Saudável",
+        "unhealthy": "Com problemas",
+        "unknown": "Desconhecido"
+      },
+      "status": {
+        "completed": "Concluído",
+        "failed": "Falhou",
+        "skipped": "",
+        "running": "Em execução"
+      },
+      "range": {
+        "day": "",
+        "week": "7 dias"
+      },
+      "summary": {
+        "min": "Mínimo",
+        "average": "",
+        "max": "Máximo"
+      },
+      "jitter": "",
+      "packetLoss": "",
+      "history": "",
+      "lastHours": "",
+      "lastTests": "",
+      "lastTest": "",
+      "testsInRange": "",
+      "noTestsInRange": "",
+      "server": "",
+      "isp": "",
+      "viewResult": "",
+      "time": "Horário",
       "error": {
         "internalServerError": "Falha ao obter dados do Speedtest"
       }
@@ -7332,6 +7390,10 @@
       "opacity": {
         "label": "Opacidade"
       },
+      "containerOpacity": {
+        "label": "",
+        "inherit": ""
+      },
       "iconColor": {
         "label": "Cor do ícone"
       },
@@ -8650,6 +8712,16 @@
       "totalMemory": "Memória total: {memory}"
     },
     "field": {
+      "health": {
+        "label": "Verificação de saúde",
+        "option": {
+          "none": "",
+          "starting": "Iniciando",
+          "healthy": "Saudável",
+          "unhealthy": "Com problemas",
+          "unknown": ""
+        }
+      },
       "state": {
         "option": {
           "created": "Criado",

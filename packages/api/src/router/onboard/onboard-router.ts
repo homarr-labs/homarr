@@ -408,6 +408,7 @@ export const onboardRouter = createTRPCRouter({
               primaryColor: null,
               secondaryColor: null,
               opacity: 100,
+              containerOpacity: null,
               customCss: null,
               iconColor: null,
               itemRadius: null,

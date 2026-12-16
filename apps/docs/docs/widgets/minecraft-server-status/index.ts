@@ -26,6 +26,24 @@ export const minecraftServerStatusWidget: WidgetDefinition = {
         values: { type: "boolean" },
         defaultValue: "no",
       },
+      {
+        name: "Status provider",
+        description: "The public API that checks the server",
+        values: { type: "select", options: ["mcsrvstat.us", "MCAPI.TR"] },
+        defaultValue: "mcsrvstat.us",
+      },
+      {
+        name: "Show version, latency and MOTD",
+        description: "Only with MCAPI.TR. Latency is measured from the provider, not from your network.",
+        values: { type: "boolean" },
+        defaultValue: "no",
+      },
+      {
+        name: "Show player history",
+        description: "Average players over the last 24 hours. Only with MCAPI.TR, for servers it has recorded.",
+        values: { type: "boolean" },
+        defaultValue: "no",
+      },
     ],
   },
 };

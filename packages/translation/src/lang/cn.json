@@ -1481,7 +1481,8 @@
             "message": "集成已成功保存"
           },
           "error": {
-            "message": "无法保存此集成"
+            "message": "无法保存此集成",
+            "missingSecret": ""
           }
         },
         "app": {
@@ -1807,6 +1808,7 @@
         "tooltip": "尚未设置此必填的密钥"
       },
       "secureNotice": "创建后无法再次获取此密钥",
+      "fenrusDashboardNotice": "",
       "reset": {
         "title": "重置密钥",
         "message": "您确定要重置此秘钥吗？"
@@ -1844,6 +1846,10 @@
         "personalAccessToken": {
           "label": "个人访问令牌",
           "newLabel": "新建个人访问令牌"
+        },
+        "fenrusDashboardToken": {
+          "label": "",
+          "newLabel": ""
         },
         "topic": {
           "label": "主题",
@@ -2909,6 +2915,10 @@
       "option": {
         "showToggleAllButtons": {
           "label": "显示全部切换按钮"
+        },
+        "fillAvailableSpace": {
+          "label": "",
+          "description": ""
         }
       },
       "error": {
@@ -3251,12 +3261,26 @@
         },
         "isBedrockServer": {
           "label": "Bedrock 服务器"
+        },
+        "provider": {
+          "label": "",
+          "description": ""
+        },
+        "showDetails": {
+          "label": ""
+        },
+        "showHistory": {
+          "label": "",
+          "description": ""
         }
       },
       "status": {
         "online": "在线",
-        "offline": "离线"
-      }
+        "offline": "离线",
+        "stale": ""
+      },
+      "latencyHint": "",
+      "history": ""
     },
     "timetable": {
       "name": "时刻表",
@@ -5567,7 +5591,7 @@
         },
         "descriptionMaxLength": {
           "label": "描述最大长度",
-          "description": "源描述中保留的最大字符数"
+          "description": ""
         },
         "maximumAmountPosts": {
           "label": "帖子数量限制"
@@ -6001,6 +6025,40 @@
       "ok": "正常",
       "fail": "失败",
       "noSectionsEnabled": "请至少选择一个小组件选项。",
+      "state": {
+        "running": "",
+        "failed": "",
+        "healthy": "健康",
+        "unhealthy": "检查失败",
+        "unknown": "未知"
+      },
+      "status": {
+        "completed": "已完成",
+        "failed": "失败",
+        "skipped": "",
+        "running": "运行中"
+      },
+      "range": {
+        "day": "24 小时",
+        "week": "7 天"
+      },
+      "summary": {
+        "min": "最小",
+        "average": "",
+        "max": "最大"
+      },
+      "jitter": "",
+      "packetLoss": "",
+      "history": "历史记录",
+      "lastHours": "",
+      "lastTests": "",
+      "lastTest": "",
+      "testsInRange": "",
+      "noTestsInRange": "",
+      "server": "",
+      "isp": "",
+      "viewResult": "",
+      "time": "时间",
       "error": {
         "internalServerError": "获取测速数据失败"
       }
@@ -7332,6 +7390,10 @@
       "opacity": {
         "label": "不透明度"
       },
+      "containerOpacity": {
+        "label": "",
+        "inherit": ""
+      },
       "iconColor": {
         "label": "图标颜色"
       },
@@ -8650,6 +8712,16 @@
       "totalMemory": "总内存：{memory}"
     },
     "field": {
+      "health": {
+        "label": "健康检查",
+        "option": {
+          "none": "未配置检查",
+          "starting": "启动中",
+          "healthy": "健康",
+          "unhealthy": "检查失败",
+          "unknown": "暂无数据"
+        }
+      },
       "state": {
         "option": {
           "created": "已创建",

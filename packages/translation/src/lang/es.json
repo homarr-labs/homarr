@@ -1481,7 +1481,8 @@
             "message": "La integración se ha guardado correctamente"
           },
           "error": {
-            "message": "La integración no pudo ser creada"
+            "message": "La integración no pudo ser creada",
+            "missingSecret": ""
           }
         },
         "app": {
@@ -1807,6 +1808,7 @@
         "tooltip": "Aún no se ha establecido la credencial requerida"
       },
       "secureNotice": "No se puede recuperar la credencial después de la creación",
+      "fenrusDashboardNotice": "",
       "reset": {
         "title": "Restablecer credencial",
         "message": "¿Estás seguro de que deseas restablecer esta credencial?"
@@ -1844,6 +1846,10 @@
         "personalAccessToken": {
           "label": "Token de acceso personal",
           "newLabel": "Nuevo token de acceso personal"
+        },
+        "fenrusDashboardToken": {
+          "label": "",
+          "newLabel": ""
         },
         "topic": {
           "label": "Tema",
@@ -2909,6 +2915,10 @@
       "option": {
         "showToggleAllButtons": {
           "label": "Mostrar pulsar todos los botones"
+        },
+        "fillAvailableSpace": {
+          "label": "",
+          "description": ""
         }
       },
       "error": {
@@ -3251,12 +3261,26 @@
         },
         "isBedrockServer": {
           "label": "Servidor Bedrock"
+        },
+        "provider": {
+          "label": "",
+          "description": ""
+        },
+        "showDetails": {
+          "label": ""
+        },
+        "showHistory": {
+          "label": "",
+          "description": ""
         }
       },
       "status": {
         "online": "Conectado",
-        "offline": "Desconectado"
-      }
+        "offline": "Desconectado",
+        "stale": ""
+      },
+      "latencyHint": "",
+      "history": ""
     },
     "timetable": {
       "name": "Horarios de estación",
@@ -5567,7 +5591,7 @@
         },
         "descriptionMaxLength": {
           "label": "Longitud máxima de descripción",
-          "description": "Número máximo de caracteres a guardar en la descripción del feed"
+          "description": ""
         },
         "maximumAmountPosts": {
           "label": "Cantidad límite de publicaciones"
@@ -6001,6 +6025,40 @@
       "ok": "Correcto",
       "fail": "Fallido",
       "noSectionsEnabled": "Habilitar al menos una sección en las opciones del widget.",
+      "state": {
+        "running": "",
+        "failed": "",
+        "healthy": "Buen estado",
+        "unhealthy": "Mal estado",
+        "unknown": "Desconocido"
+      },
+      "status": {
+        "completed": "Completado",
+        "failed": "Fallido",
+        "skipped": "",
+        "running": "En ejecución"
+      },
+      "range": {
+        "day": "",
+        "week": "7 días"
+      },
+      "summary": {
+        "min": "Mínimo",
+        "average": "",
+        "max": "Máximo"
+      },
+      "jitter": "",
+      "packetLoss": "",
+      "history": "Historial",
+      "lastHours": "",
+      "lastTests": "",
+      "lastTest": "",
+      "testsInRange": "",
+      "noTestsInRange": "",
+      "server": "",
+      "isp": "",
+      "viewResult": "",
+      "time": "Hora",
       "error": {
         "internalServerError": "Error al obtener los datos del test de velocidad"
       }
@@ -7332,6 +7390,10 @@
       "opacity": {
         "label": "Opacidad"
       },
+      "containerOpacity": {
+        "label": "",
+        "inherit": ""
+      },
       "iconColor": {
         "label": "Color del icono"
       },
@@ -8650,6 +8712,16 @@
       "totalMemory": ""
     },
     "field": {
+      "health": {
+        "label": "Comprobación de salud",
+        "option": {
+          "none": "",
+          "starting": "Iniciando",
+          "healthy": "Buen estado",
+          "unhealthy": "Mal estado",
+          "unknown": ""
+        }
+      },
       "state": {
         "option": {
           "created": "Creado",

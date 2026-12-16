@@ -1481,7 +1481,8 @@
             "message": "Integratsioon edukalt salvestatud"
           },
           "error": {
-            "message": "Integratsiooni ei saanud salvestada"
+            "message": "Integratsiooni ei saanud salvestada",
+            "missingSecret": ""
           }
         },
         "app": {
@@ -1807,6 +1808,7 @@
         "tooltip": "Seda nõutavat saladust pole veel määratud"
       },
       "secureNotice": "Seda saladust ei saa pärast loomist enam hankida",
+      "fenrusDashboardNotice": "",
       "reset": {
         "title": "Lähtesta saladus",
         "message": "Kas oled kindel, et soovid selle saladuse lähtestada?"
@@ -1844,6 +1846,10 @@
         "personalAccessToken": {
           "label": "Isiklik pääsutoken",
           "newLabel": "Uus isiklik pääsutoken"
+        },
+        "fenrusDashboardToken": {
+          "label": "",
+          "newLabel": ""
         },
         "topic": {
           "label": "Teema",
@@ -2909,6 +2915,10 @@
       "option": {
         "showToggleAllButtons": {
           "label": "Näita lülita kõik nuppe"
+        },
+        "fillAvailableSpace": {
+          "label": "",
+          "description": ""
         }
       },
       "error": {
@@ -3251,12 +3261,26 @@
         },
         "isBedrockServer": {
           "label": "Bedrocki server"
+        },
+        "provider": {
+          "label": "",
+          "description": ""
+        },
+        "showDetails": {
+          "label": ""
+        },
+        "showHistory": {
+          "label": "",
+          "description": ""
         }
       },
       "status": {
         "online": "Võrgus",
-        "offline": "Offline"
-      }
+        "offline": "Offline",
+        "stale": ""
+      },
+      "latencyHint": "",
+      "history": ""
     },
     "timetable": {
       "name": "Sõiduplaan",
@@ -6001,6 +6025,40 @@
       "ok": "OK",
       "fail": "Ebaõnnestus",
       "noSectionsEnabled": "Luba vidina suvandites vähemalt üks jaotis.",
+      "state": {
+        "running": "",
+        "failed": "",
+        "healthy": "",
+        "unhealthy": "",
+        "unknown": ""
+      },
+      "status": {
+        "completed": "Lõpetatud",
+        "failed": "",
+        "skipped": "",
+        "running": ""
+      },
+      "range": {
+        "day": "",
+        "week": ""
+      },
+      "summary": {
+        "min": "",
+        "average": "",
+        "max": ""
+      },
+      "jitter": "",
+      "packetLoss": "",
+      "history": "",
+      "lastHours": "",
+      "lastTests": "",
+      "lastTest": "",
+      "testsInRange": "",
+      "noTestsInRange": "",
+      "server": "",
+      "isp": "",
+      "viewResult": "",
+      "time": "",
       "error": {
         "internalServerError": "Speedtesti andmete toomine ebaõnnestus"
       }
@@ -7332,6 +7390,10 @@
       "opacity": {
         "label": "Läbipaistmatus"
       },
+      "containerOpacity": {
+        "label": "",
+        "inherit": ""
+      },
       "iconColor": {
         "label": "Ikooni värv"
       },
@@ -8650,6 +8712,16 @@
       "totalMemory": "Mälu kokku: {memory}"
     },
     "field": {
+      "health": {
+        "label": "",
+        "option": {
+          "none": "",
+          "starting": "",
+          "healthy": "",
+          "unhealthy": "",
+          "unknown": ""
+        }
+      },
       "state": {
         "option": {
           "created": "Loodud",

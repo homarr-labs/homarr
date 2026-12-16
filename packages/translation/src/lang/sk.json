@@ -1481,7 +1481,8 @@
             "message": "Integrácia bola úspešne uložená"
           },
           "error": {
-            "message": "Integráciu sa nepodarilo uložiť"
+            "message": "Integráciu sa nepodarilo uložiť",
+            "missingSecret": ""
           }
         },
         "app": {
@@ -1807,6 +1808,7 @@
         "tooltip": "Toto požadované tajomstvo ešte nebolo nastavené"
       },
       "secureNotice": "Toto tajomstvo sa po vytvorení nedá obnoviť",
+      "fenrusDashboardNotice": "",
       "reset": {
         "title": "Obnoviť tajomstvo",
         "message": "Naozaj chcete obnoviť toto tajomstvo?"
@@ -1842,6 +1844,10 @@
           "newLabel": "Nová ríša"
         },
         "personalAccessToken": {
+          "label": "",
+          "newLabel": ""
+        },
+        "fenrusDashboardToken": {
           "label": "",
           "newLabel": ""
         },
@@ -2909,6 +2915,10 @@
       "option": {
         "showToggleAllButtons": {
           "label": "Zobraziť prepínač všetkých tlačidiel"
+        },
+        "fillAvailableSpace": {
+          "label": "",
+          "description": ""
         }
       },
       "error": {
@@ -3251,12 +3261,26 @@
         },
         "isBedrockServer": {
           "label": "Bedrock server"
+        },
+        "provider": {
+          "label": "",
+          "description": ""
+        },
+        "showDetails": {
+          "label": ""
+        },
+        "showHistory": {
+          "label": "",
+          "description": ""
         }
       },
       "status": {
         "online": "Online",
-        "offline": "Odpojené"
-      }
+        "offline": "Odpojené",
+        "stale": ""
+      },
+      "latencyHint": "",
+      "history": ""
     },
     "timetable": {
       "name": "",
@@ -6001,6 +6025,40 @@
       "ok": "",
       "fail": "",
       "noSectionsEnabled": "",
+      "state": {
+        "running": "",
+        "failed": "",
+        "healthy": "Zdravý",
+        "unhealthy": "Nezdravý",
+        "unknown": "Neznámy"
+      },
+      "status": {
+        "completed": "Dokončené",
+        "failed": "Neúspešné",
+        "skipped": "",
+        "running": "Spustené"
+      },
+      "range": {
+        "day": "",
+        "week": "7 dní"
+      },
+      "summary": {
+        "min": "Min",
+        "average": "",
+        "max": "Maximálna"
+      },
+      "jitter": "",
+      "packetLoss": "",
+      "history": "",
+      "lastHours": "",
+      "lastTests": "",
+      "lastTest": "",
+      "testsInRange": "",
+      "noTestsInRange": "",
+      "server": "",
+      "isp": "",
+      "viewResult": "",
+      "time": "",
       "error": {
         "internalServerError": ""
       }
@@ -7332,6 +7390,10 @@
       "opacity": {
         "label": "Priehľadnosť"
       },
+      "containerOpacity": {
+        "label": "",
+        "inherit": ""
+      },
       "iconColor": {
         "label": "Farba ikony"
       },
@@ -8650,6 +8712,16 @@
       "totalMemory": ""
     },
     "field": {
+      "health": {
+        "label": "Kontrola stavu",
+        "option": {
+          "none": "",
+          "starting": "",
+          "healthy": "Zdravý",
+          "unhealthy": "Nezdravý",
+          "unknown": ""
+        }
+      },
       "state": {
         "option": {
           "created": "Vytvorené",

@@ -1481,7 +1481,8 @@
             "message": "Integracja została pomyślnie zapisana"
           },
           "error": {
-            "message": "Integracja nie mogła zostać zapisana"
+            "message": "Integracja nie mogła zostać zapisana",
+            "missingSecret": ""
           }
         },
         "app": {
@@ -1807,6 +1808,7 @@
         "tooltip": "Ten wymagany sekret nie został jeszcze ustawiony"
       },
       "secureNotice": "Ten sekret nie może zostać odzyskany po utworzeniu",
+      "fenrusDashboardNotice": "",
       "reset": {
         "title": "Resetuj sekret",
         "message": "Czy na pewno chcesz zresetować ten sekret?"
@@ -1844,6 +1846,10 @@
         "personalAccessToken": {
           "label": "Osobisty Token Dostępu",
           "newLabel": "Nowy osobisty token dostępu"
+        },
+        "fenrusDashboardToken": {
+          "label": "",
+          "newLabel": ""
         },
         "topic": {
           "label": "Temat",
@@ -2909,6 +2915,10 @@
       "option": {
         "showToggleAllButtons": {
           "label": "Pokaż przyciski „przełącz wszystkie\""
+        },
+        "fillAvailableSpace": {
+          "label": "",
+          "description": ""
         }
       },
       "error": {
@@ -3251,12 +3261,26 @@
         },
         "isBedrockServer": {
           "label": "Serwer Bedrock"
+        },
+        "provider": {
+          "label": "",
+          "description": ""
+        },
+        "showDetails": {
+          "label": ""
+        },
+        "showHistory": {
+          "label": "",
+          "description": ""
         }
       },
       "status": {
         "online": "Dostępny",
-        "offline": "Niedostępny"
-      }
+        "offline": "Niedostępny",
+        "stale": ""
+      },
+      "latencyHint": "",
+      "history": ""
     },
     "timetable": {
       "name": "Harmonogram",
@@ -5567,7 +5591,7 @@
         },
         "descriptionMaxLength": {
           "label": "Maksymalna długość opisu",
-          "description": "Maksymalna liczba znaków zachowanych z opisu kanału"
+          "description": ""
         },
         "maximumAmountPosts": {
           "label": "Limit liczby postów"
@@ -6001,6 +6025,40 @@
       "ok": "Ok",
       "fail": "Błąd",
       "noSectionsEnabled": "Włącz co najmniej jedną sekcję w opcjach widgetu.",
+      "state": {
+        "running": "",
+        "failed": "",
+        "healthy": "Działa prawidłowo",
+        "unhealthy": "Nieprawidłowy stan",
+        "unknown": "Nieznany"
+      },
+      "status": {
+        "completed": "Ukończony",
+        "failed": "Niepowodzenie",
+        "skipped": "",
+        "running": "Uruchomione"
+      },
+      "range": {
+        "day": "",
+        "week": "7 dni"
+      },
+      "summary": {
+        "min": "Min",
+        "average": "",
+        "max": "Maks"
+      },
+      "jitter": "",
+      "packetLoss": "",
+      "history": "Historia",
+      "lastHours": "",
+      "lastTests": "",
+      "lastTest": "",
+      "testsInRange": "",
+      "noTestsInRange": "",
+      "server": "Serwer",
+      "isp": "",
+      "viewResult": "",
+      "time": "Czas",
       "error": {
         "internalServerError": "Nie udało się pobrać danych testu prędkości"
       }
@@ -7332,6 +7390,10 @@
       "opacity": {
         "label": "Przezroczystość"
       },
+      "containerOpacity": {
+        "label": "",
+        "inherit": ""
+      },
       "iconColor": {
         "label": "Kolor ikony"
       },
@@ -8650,6 +8712,16 @@
       "totalMemory": "Całkowita Pamięć: {memory}"
     },
     "field": {
+      "health": {
+        "label": "Kontrola stanu",
+        "option": {
+          "none": "",
+          "starting": "Rozpoczęcie",
+          "healthy": "Działa prawidłowo",
+          "unhealthy": "Nieprawidłowy stan",
+          "unknown": "Niedostępne"
+        }
+      },
       "state": {
         "option": {
           "created": "Utworzony",

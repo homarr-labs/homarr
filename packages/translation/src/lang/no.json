@@ -1481,7 +1481,8 @@
             "message": "Integrasjonen ble lagret"
           },
           "error": {
-            "message": "Integrasjonen kunne ikke lagres"
+            "message": "Integrasjonen kunne ikke lagres",
+            "missingSecret": ""
           }
         },
         "app": {
@@ -1807,6 +1808,7 @@
         "tooltip": "Denne nødvendige hemmeligheten er ikke satt enda"
       },
       "secureNotice": "Denne hemmeligheten kan ikke hentes etter opprettelse",
+      "fenrusDashboardNotice": "",
       "reset": {
         "title": "Tilbakestill hemmelighet",
         "message": "Er du sikker på at du vil tilbakestille denne hemmeligheten?"
@@ -1844,6 +1846,10 @@
         "personalAccessToken": {
           "label": "Personlig tilgangstoken",
           "newLabel": "Nytt personlig tilgangstoken"
+        },
+        "fenrusDashboardToken": {
+          "label": "",
+          "newLabel": ""
         },
         "topic": {
           "label": "Emne",
@@ -2909,6 +2915,10 @@
       "option": {
         "showToggleAllButtons": {
           "label": "Vis av/på alle knapper"
+        },
+        "fillAvailableSpace": {
+          "label": "",
+          "description": ""
         }
       },
       "error": {
@@ -3251,12 +3261,26 @@
         },
         "isBedrockServer": {
           "label": "Bedrock server"
+        },
+        "provider": {
+          "label": "",
+          "description": ""
+        },
+        "showDetails": {
+          "label": ""
+        },
+        "showHistory": {
+          "label": "",
+          "description": ""
         }
       },
       "status": {
         "online": "Online",
-        "offline": "Offline"
-      }
+        "offline": "Offline",
+        "stale": ""
+      },
+      "latencyHint": "",
+      "history": ""
     },
     "timetable": {
       "name": "Timeplan",
@@ -5567,7 +5591,7 @@
         },
         "descriptionMaxLength": {
           "label": "Beskrivelse maks lengde",
-          "description": "Maksimalt antall tegn for å beholde fra beskrivelsen"
+          "description": ""
         },
         "maximumAmountPosts": {
           "label": "Antall poster grense"
@@ -6001,6 +6025,40 @@
       "ok": "OK",
       "fail": "Feil",
       "noSectionsEnabled": "Aktiver minst ett avsnitt i widgetalternativer.",
+      "state": {
+        "running": "",
+        "failed": "",
+        "healthy": "Frisk",
+        "unhealthy": "Usunn",
+        "unknown": "Ukjent"
+      },
+      "status": {
+        "completed": "Fullført",
+        "failed": "Feilet",
+        "skipped": "",
+        "running": "Kjører"
+      },
+      "range": {
+        "day": "",
+        "week": "7 dager"
+      },
+      "summary": {
+        "min": "Min",
+        "average": "",
+        "max": "Maks"
+      },
+      "jitter": "",
+      "packetLoss": "",
+      "history": "Historikk",
+      "lastHours": "",
+      "lastTests": "",
+      "lastTest": "",
+      "testsInRange": "",
+      "noTestsInRange": "",
+      "server": "",
+      "isp": "",
+      "viewResult": "",
+      "time": "Tid",
       "error": {
         "internalServerError": "Kunne ikke hente hastighetsteste data"
       }
@@ -7332,6 +7390,10 @@
       "opacity": {
         "label": "Gjennomsiktighet"
       },
+      "containerOpacity": {
+        "label": "",
+        "inherit": ""
+      },
       "iconColor": {
         "label": "Ikonfarge"
       },
@@ -8650,6 +8712,16 @@
       "totalMemory": ""
     },
     "field": {
+      "health": {
+        "label": "Helsesjekk",
+        "option": {
+          "none": "",
+          "starting": "Starter",
+          "healthy": "Frisk",
+          "unhealthy": "Usunn",
+          "unknown": ""
+        }
+      },
       "state": {
         "option": {
           "created": "Opprettet",

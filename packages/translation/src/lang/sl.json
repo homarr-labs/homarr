@@ -1481,7 +1481,8 @@
             "message": "Integracija je bila uspešno shranjena"
           },
           "error": {
-            "message": "Integracije ni bilo mogoče shraniti"
+            "message": "Integracije ni bilo mogoče shraniti",
+            "missingSecret": ""
           }
         },
         "app": {
@@ -1807,6 +1808,7 @@
         "tooltip": "Ta zahtevana skrivnost še ni nastavljena"
       },
       "secureNotice": "Te skrivnosti po ustvarjanju ni mogoče pridobiti",
+      "fenrusDashboardNotice": "",
       "reset": {
         "title": "Ponastavi skrivnost",
         "message": "Ali ste prepričani, da želite ponastaviti to skrivnost?"
@@ -1844,6 +1846,10 @@
         "personalAccessToken": {
           "label": "Osebni žeton za dostop",
           "newLabel": "Nov osebni žeton za dostop"
+        },
+        "fenrusDashboardToken": {
+          "label": "",
+          "newLabel": ""
         },
         "topic": {
           "label": "Tema",
@@ -2909,6 +2915,10 @@
       "option": {
         "showToggleAllButtons": {
           "label": "Pokaži gumbe za preklop vseh"
+        },
+        "fillAvailableSpace": {
+          "label": "",
+          "description": ""
         }
       },
       "error": {
@@ -3251,12 +3261,26 @@
         },
         "isBedrockServer": {
           "label": "Strežnik Bedrock"
+        },
+        "provider": {
+          "label": "",
+          "description": ""
+        },
+        "showDetails": {
+          "label": ""
+        },
+        "showHistory": {
+          "label": "",
+          "description": ""
         }
       },
       "status": {
         "online": "Povezan",
-        "offline": "Brez zveze"
-      }
+        "offline": "Brez zveze",
+        "stale": ""
+      },
+      "latencyHint": "",
+      "history": ""
     },
     "timetable": {
       "name": "Vozni red",
@@ -6001,6 +6025,40 @@
       "ok": "V redu",
       "fail": "Neuspeh",
       "noSectionsEnabled": "V možnostih pripomočka omogočite vsaj en razdelek.",
+      "state": {
+        "running": "",
+        "failed": "",
+        "healthy": "",
+        "unhealthy": "",
+        "unknown": "Neznano"
+      },
+      "status": {
+        "completed": "Zaključeno",
+        "failed": "",
+        "skipped": "",
+        "running": "Se izvaja"
+      },
+      "range": {
+        "day": "",
+        "week": ""
+      },
+      "summary": {
+        "min": "",
+        "average": "",
+        "max": ""
+      },
+      "jitter": "",
+      "packetLoss": "",
+      "history": "",
+      "lastHours": "",
+      "lastTests": "",
+      "lastTest": "",
+      "testsInRange": "",
+      "noTestsInRange": "",
+      "server": "",
+      "isp": "",
+      "viewResult": "",
+      "time": "",
       "error": {
         "internalServerError": "Podatkov Speedtest ni bilo mogoče pridobiti"
       }
@@ -7332,6 +7390,10 @@
       "opacity": {
         "label": "Prosojnost"
       },
+      "containerOpacity": {
+        "label": "",
+        "inherit": ""
+      },
       "iconColor": {
         "label": "Barva ikone"
       },
@@ -8650,6 +8712,16 @@
       "totalMemory": "Skupaj pomnilnika: {memory}"
     },
     "field": {
+      "health": {
+        "label": "",
+        "option": {
+          "none": "",
+          "starting": "",
+          "healthy": "",
+          "unhealthy": "",
+          "unknown": ""
+        }
+      },
       "state": {
         "option": {
           "created": "Ustvarjeno",

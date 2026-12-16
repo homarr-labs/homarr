@@ -3,6 +3,7 @@ interface Options<TData, TInput extends Record<string, unknown>> {
   getCacheKey?: (input: TInput) => string;
   cacheTtlMs?: number | ((data: TData) => number);
   fallbackToStaleOnError?: boolean;
+  mergeWithStale?: (data: TData, stale: Readonly<CacheEntry<TData>>) => TData;
   staleIfErrorTtlMs?: number;
   requestTimeoutMs?: number;
   getSharedCacheAsync?: (input: TInput, cacheIdentity: string) => Promise<SharedCacheAdapter<TData>>;
@@ -350,8 +351,11 @@ export const createRequestHandler = <TData, TInput extends Record<string, unknow
           try {
             const request = startRequestWithDeadline(input, deadlineAt, inflightKey);
             upstreamSettledAsync = request.settledAsync;
-            const data = await request.resultAsync;
+            let data: TData = await request.resultAsync;
             const completedAt = Date.now();
+            if (options.mergeWithStale && stale && completedAt < stale.staleUntil && generation === requestGeneration) {
+              data = options.mergeWithStale(data, stale);
+            }
             const entryTtlMs = resolveTtlMs(ttl, data);
             const staleIfErrorTtlMs = options.fallbackToStaleOnError
               ? Math.max(0, options.staleIfErrorTtlMs ?? DEFAULT_STALE_IF_ERROR_TTL_MS)

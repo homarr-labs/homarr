@@ -1481,7 +1481,8 @@
             "message": "The integration was successfully saved"
           },
           "error": {
-            "message": "The integration could not be saved"
+            "message": "The integration could not be saved",
+            "missingSecret": "Enter the credentials for this URL and try again."
           }
         },
         "app": {
@@ -1807,6 +1808,7 @@
         "tooltip": "This required secret has not been set yet"
       },
       "secureNotice": "This secret cannot be retrieved after creation",
+      "fenrusDashboardNotice": "In FileFlows, enable Config → General → Fenrus Dashboard Endpoint and copy its token. Use the FileFlows base URL above.",
       "reset": {
         "title": "Reset secret",
         "message": "Are you sure you want to reset this secret?"
@@ -1844,6 +1846,10 @@
         "personalAccessToken": {
           "label": "Personal Access Token",
           "newLabel": "New Personal Access Token"
+        },
+        "fenrusDashboardToken": {
+          "label": "Fenrus dashboard token",
+          "newLabel": "New Fenrus dashboard token"
         },
         "topic": {
           "label": "Topic",
@@ -2909,6 +2915,10 @@
       "option": {
         "showToggleAllButtons": {
           "label": "Show Toggle All Buttons"
+        },
+        "fillAvailableSpace": {
+          "label": "Fill available space",
+          "description": "Stretch the controls and their buttons to fill the widget."
         }
       },
       "error": {
@@ -3251,12 +3261,26 @@
         },
         "isBedrockServer": {
           "label": "Bedrock server"
+        },
+        "provider": {
+          "label": "Status provider",
+          "description": "The public API that checks the server"
+        },
+        "showDetails": {
+          "label": "Show version, latency and MOTD"
+        },
+        "showHistory": {
+          "label": "Show player history",
+          "description": "Average players over the last 24 hours"
         }
       },
       "status": {
         "online": "Online",
-        "offline": "Offline"
-      }
+        "offline": "Offline",
+        "stale": "Could not refresh. Showing the last known status."
+      },
+      "latencyHint": "Latency is measured from the status provider, not from your network",
+      "history": "Average players over the last 24 hours"
     },
     "timetable": {
       "name": "Timetable",
@@ -3494,7 +3518,7 @@
         },
         "title": {
           "label": "Title",
-          "description": "Leave empty to use the room name"
+          "description": "Leave empty to hide the widget heading"
         },
         "blocks": {
           "label": "Blocks",
@@ -5576,7 +5600,7 @@
         },
         "descriptionMaxLength": {
           "label": "Description max length",
-          "description": "Maximum number of characters to keep from the feed description"
+          "description": "Maximum number of characters to keep from each post’s description"
         },
         "maximumAmountPosts": {
           "label": "Amount posts limit"
@@ -6010,6 +6034,40 @@
       "ok": "OK",
       "fail": "Fail",
       "noSectionsEnabled": "Enable at least one section in widget options.",
+      "state": {
+        "running": "Test running",
+        "failed": "Last test failed",
+        "healthy": "Healthy",
+        "unhealthy": "Unhealthy",
+        "unknown": "Unknown"
+      },
+      "status": {
+        "completed": "Completed",
+        "failed": "Failed",
+        "skipped": "Skipped",
+        "running": "Running"
+      },
+      "range": {
+        "day": "24 hours",
+        "week": "7 days"
+      },
+      "summary": {
+        "min": "Min",
+        "average": "Avg",
+        "max": "Max"
+      },
+      "jitter": "Jitter",
+      "packetLoss": "Packet loss",
+      "history": "History",
+      "lastHours": "Last {count} hours",
+      "lastTests": "Last {count} tests",
+      "lastTest": "Last test {time}",
+      "testsInRange": "{count} tests, {failed} failed",
+      "noTestsInRange": "No tests in this range",
+      "server": "Server",
+      "isp": "ISP",
+      "viewResult": "View result",
+      "time": "Time",
       "error": {
         "internalServerError": "Failed to fetch speedtest data"
       }
@@ -7356,7 +7414,11 @@
         "label": "Secondary color"
       },
       "opacity": {
-        "label": "Opacity"
+        "label": "Item opacity"
+      },
+      "containerOpacity": {
+        "label": "Container opacity",
+        "inherit": "Match item opacity"
       },
       "iconColor": {
         "label": "Icon color"
@@ -8676,6 +8738,16 @@
       "totalMemory": "Total Mem: {memory}"
     },
     "field": {
+      "health": {
+        "label": "Health check",
+        "option": {
+          "none": "No health check",
+          "starting": "Starting",
+          "healthy": "Healthy",
+          "unhealthy": "Unhealthy",
+          "unknown": "Unavailable"
+        }
+      },
       "state": {
         "option": {
           "created": "Created",

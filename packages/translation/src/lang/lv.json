@@ -1481,7 +1481,8 @@
             "message": "Integrācija tika veiksmīgi saglabāta"
           },
           "error": {
-            "message": "Integrāciju nevarēja saglabāt"
+            "message": "Integrāciju nevarēja saglabāt",
+            "missingSecret": ""
           }
         },
         "app": {
@@ -1807,6 +1808,7 @@
         "tooltip": "Šis nepieciešamais noslēpums vēl nav iestatīts"
       },
       "secureNotice": "Šo noslēpumu nevar iegūt pēc izveidošanas",
+      "fenrusDashboardNotice": "",
       "reset": {
         "title": "Atiestatīt noslēpumu",
         "message": "Vai esat pārliecināts, ka vēlaties atiestatīt šo noslēpumu?"
@@ -1844,6 +1846,10 @@
         "personalAccessToken": {
           "label": "Personīgās piekļuves pilnvara",
           "newLabel": "Jauna personīgās piekļuves pilnvara"
+        },
+        "fenrusDashboardToken": {
+          "label": "",
+          "newLabel": ""
         },
         "topic": {
           "label": "Tēma",
@@ -2909,6 +2915,10 @@
       "option": {
         "showToggleAllButtons": {
           "label": "Rādīt Pārslēgt Visas pogas"
+        },
+        "fillAvailableSpace": {
+          "label": "",
+          "description": ""
         }
       },
       "error": {
@@ -3251,12 +3261,26 @@
         },
         "isBedrockServer": {
           "label": "Bedrock serveris"
+        },
+        "provider": {
+          "label": "",
+          "description": ""
+        },
+        "showDetails": {
+          "label": ""
+        },
+        "showHistory": {
+          "label": "",
+          "description": ""
         }
       },
       "status": {
         "online": "Tiešsaistē",
-        "offline": "Bezsaistē"
-      }
+        "offline": "Bezsaistē",
+        "stale": ""
+      },
+      "latencyHint": "",
+      "history": ""
     },
     "timetable": {
       "name": "Kustības saraksts",
@@ -6001,6 +6025,40 @@
       "ok": "Labi",
       "fail": "Neizdevās",
       "noSectionsEnabled": "Logrīka opcijās iespējojiet vismaz vienu sadaļu.",
+      "state": {
+        "running": "",
+        "failed": "",
+        "healthy": "",
+        "unhealthy": "",
+        "unknown": "Nezināms"
+      },
+      "status": {
+        "completed": "Pabeigts",
+        "failed": "",
+        "skipped": "",
+        "running": "Darbojas"
+      },
+      "range": {
+        "day": "",
+        "week": ""
+      },
+      "summary": {
+        "min": "",
+        "average": "",
+        "max": ""
+      },
+      "jitter": "",
+      "packetLoss": "",
+      "history": "",
+      "lastHours": "",
+      "lastTests": "",
+      "lastTest": "",
+      "testsInRange": "",
+      "noTestsInRange": "",
+      "server": "",
+      "isp": "",
+      "viewResult": "",
+      "time": "",
       "error": {
         "internalServerError": "Neizdevās iegūt Speedtest datus"
       }
@@ -7332,6 +7390,10 @@
       "opacity": {
         "label": ""
       },
+      "containerOpacity": {
+        "label": "",
+        "inherit": ""
+      },
       "iconColor": {
         "label": "Ikonas krāsa"
       },
@@ -8650,6 +8712,16 @@
       "totalMemory": "Kopējā atmiņa: {memory}"
     },
     "field": {
+      "health": {
+        "label": "",
+        "option": {
+          "none": "",
+          "starting": "",
+          "healthy": "",
+          "unhealthy": "",
+          "unknown": ""
+        }
+      },
       "state": {
         "option": {
           "created": "Izveidots",

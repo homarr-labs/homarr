@@ -12,8 +12,16 @@ import { fileflowsIntegration } from ".";
 
 ### Widgets & Capabilities
 
-The [Stats widget](/docs/widgets/stats) reads FileFlows' unauthenticated `GET /api/status` endpoint and displays queued, processing, and processed file counts together with FileFlows' formatted processing time.
+The [Statistics widget](/docs/widgets/stats) shows queued, processing and processed file counts. **Queued** is the number of files FileFlows reports as `Unprocessed`.
 
 ### Adding the integration
 
 <AddingIntegration />
+
+1. In FileFlows 26.10.2 or newer, open **Config → General** and enable the [Fenrus Dashboard Endpoint](https://fileflows.com/docs/webconsole/config/settings/general#fenrus-dashboard-endpoint). This works without a paid license.
+2. In Homarr, enter the FileFlows **base URL**, for example `http://fileflows:19200`. Homarr appends `/webhook/fenrus`.
+3. Select **Fenrus dashboard token** and paste the **Token** from that endpoint. The FileFlows API token and your single sign-on credentials are for different services.
+
+If you use a reverse proxy such as Authentik, make sure Homarr can reach `GET /webhook/fenrus` with the `X-Webhook-Token` header without an interactive login. You can use an internal URL for Homarr and set **External URL** to the address you open in your browser.
+
+**No secrets** keeps the legacy `/api/status` connection for installations that allow anonymous access. Only this endpoint provides **Processing time**. The dashboard endpoint shows `—` for that metric.

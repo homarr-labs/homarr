@@ -172,6 +172,7 @@ vi.mock("@homarr/request-handler/tracearr", () => ({
 }));
 
 vi.mock("@homarr/request-handler/speedtest-tracker", () => ({
+  speedtestTrackerCacheTtlMs: 2 * 60_000,
   speedtestTrackerRequestHandler: {
     handler: (integration: { name: string }) =>
       createHandler(integration, {

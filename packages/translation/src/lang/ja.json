@@ -1481,7 +1481,8 @@
             "message": "連携機能が正常に作成されました"
           },
           "error": {
-            "message": "連携機能を保存できません"
+            "message": "連携機能を保存できません",
+            "missingSecret": ""
           }
         },
         "app": {
@@ -1807,6 +1808,7 @@
         "tooltip": "この必要なシークレットはまだ設定されていません"
       },
       "secureNotice": "このシークレットは作成後に取得できません",
+      "fenrusDashboardNotice": "",
       "reset": {
         "title": "シークレットをリセット",
         "message": "このシークレットをリセットしてもよろしいですか？"
@@ -1844,6 +1846,10 @@
         "personalAccessToken": {
           "label": "パーソナルアクセストークン",
           "newLabel": "新しいパーソナルアクセストークン"
+        },
+        "fenrusDashboardToken": {
+          "label": "",
+          "newLabel": ""
         },
         "topic": {
           "label": "トピック",
@@ -2909,6 +2915,10 @@
       "option": {
         "showToggleAllButtons": {
           "label": "すべてのボタンを表示"
+        },
+        "fillAvailableSpace": {
+          "label": "",
+          "description": ""
         }
       },
       "error": {
@@ -3251,12 +3261,26 @@
         },
         "isBedrockServer": {
           "label": "Bedrock サーバー"
+        },
+        "provider": {
+          "label": "",
+          "description": ""
+        },
+        "showDetails": {
+          "label": ""
+        },
+        "showHistory": {
+          "label": "",
+          "description": ""
         }
       },
       "status": {
         "online": "オンライン",
-        "offline": "オフライン"
-      }
+        "offline": "オフライン",
+        "stale": ""
+      },
+      "latencyHint": "",
+      "history": ""
     },
     "timetable": {
       "name": "タイムテーブル",
@@ -5567,7 +5591,7 @@
         },
         "descriptionMaxLength": {
           "label": "説明の最大長さ",
-          "description": "フィードの説明から保持する最大文字数"
+          "description": ""
         },
         "maximumAmountPosts": {
           "label": "投稿数の上限"
@@ -6001,6 +6025,40 @@
       "ok": "成功",
       "fail": "失敗",
       "noSectionsEnabled": "ウィジェットオプションで少なくとも1つのセクションを有効にします。",
+      "state": {
+        "running": "",
+        "failed": "",
+        "healthy": "正常",
+        "unhealthy": "異常",
+        "unknown": "不明"
+      },
+      "status": {
+        "completed": "完了",
+        "failed": "失敗",
+        "skipped": "",
+        "running": "実行中"
+      },
+      "range": {
+        "day": "",
+        "week": "7 日"
+      },
+      "summary": {
+        "min": "最小",
+        "average": "",
+        "max": "最大"
+      },
+      "jitter": "",
+      "packetLoss": "",
+      "history": "",
+      "lastHours": "",
+      "lastTests": "",
+      "lastTest": "",
+      "testsInRange": "",
+      "noTestsInRange": "",
+      "server": "",
+      "isp": "",
+      "viewResult": "",
+      "time": "時刻",
       "error": {
         "internalServerError": "スピードテストデータの取得に失敗しました"
       }
@@ -7332,6 +7390,10 @@
       "opacity": {
         "label": "透明度"
       },
+      "containerOpacity": {
+        "label": "",
+        "inherit": ""
+      },
       "iconColor": {
         "label": "アイコンの色"
       },
@@ -8650,6 +8712,16 @@
       "totalMemory": ""
     },
     "field": {
+      "health": {
+        "label": "ヘルスチェック",
+        "option": {
+          "none": "",
+          "starting": "開始",
+          "healthy": "正常",
+          "unhealthy": "異常",
+          "unknown": ""
+        }
+      },
       "state": {
         "option": {
           "created": "作成",

@@ -1481,7 +1481,8 @@
             "message": "Integrace byla úspěšně uložena"
           },
           "error": {
-            "message": "Integraci se nepodařilo uložit"
+            "message": "Integraci se nepodařilo uložit",
+            "missingSecret": ""
           }
         },
         "app": {
@@ -1807,6 +1808,7 @@
         "tooltip": "Tento požadovaný tajný klíč ještě nebyl nastaven"
       },
       "secureNotice": "Tento tajný klíč nelze získat po vytvoření",
+      "fenrusDashboardNotice": "",
       "reset": {
         "title": "Resetovat tajný klíč",
         "message": "Jste si jisti, že chcete resetovat tento tajný klíč?"
@@ -1844,6 +1846,10 @@
         "personalAccessToken": {
           "label": "Osobní přístupový token",
           "newLabel": "Nový osobní přístupový token"
+        },
+        "fenrusDashboardToken": {
+          "label": "",
+          "newLabel": ""
         },
         "topic": {
           "label": "Téma",
@@ -2909,6 +2915,10 @@
       "option": {
         "showToggleAllButtons": {
           "label": "Zobrazit všechna přepínací tlačítka"
+        },
+        "fillAvailableSpace": {
+          "label": "",
+          "description": ""
         }
       },
       "error": {
@@ -3251,12 +3261,26 @@
         },
         "isBedrockServer": {
           "label": "Server Bedrock"
+        },
+        "provider": {
+          "label": "",
+          "description": ""
+        },
+        "showDetails": {
+          "label": ""
+        },
+        "showHistory": {
+          "label": "",
+          "description": ""
         }
       },
       "status": {
         "online": "Online",
-        "offline": "Offline"
-      }
+        "offline": "Offline",
+        "stale": ""
+      },
+      "latencyHint": "",
+      "history": ""
     },
     "timetable": {
       "name": "Jízdní řád",
@@ -5567,7 +5591,7 @@
         },
         "descriptionMaxLength": {
           "label": "Maximální délka popisu",
-          "description": "Maximální počet znaků uchovaných z popisu kanálu"
+          "description": ""
         },
         "maximumAmountPosts": {
           "label": "Limit počtu příspěvků"
@@ -6001,6 +6025,40 @@
       "ok": "OK",
       "fail": "Selhání",
       "noSectionsEnabled": "V možnostech widgetu povolte alespoň jednu část.",
+      "state": {
+        "running": "",
+        "failed": "",
+        "healthy": "V pořádku",
+        "unhealthy": "Nastal problém",
+        "unknown": "Neznámý"
+      },
+      "status": {
+        "completed": "Hotovo",
+        "failed": "Selhalo",
+        "skipped": "",
+        "running": "Běží"
+      },
+      "range": {
+        "day": "",
+        "week": ""
+      },
+      "summary": {
+        "min": "Min",
+        "average": "",
+        "max": "Max"
+      },
+      "jitter": "",
+      "packetLoss": "",
+      "history": "",
+      "lastHours": "",
+      "lastTests": "",
+      "lastTest": "",
+      "testsInRange": "",
+      "noTestsInRange": "",
+      "server": "",
+      "isp": "",
+      "viewResult": "",
+      "time": "Čas",
       "error": {
         "internalServerError": "Nepodařilo se načíst data Speedtestu"
       }
@@ -7332,6 +7390,10 @@
       "opacity": {
         "label": "Průhlednost"
       },
+      "containerOpacity": {
+        "label": "",
+        "inherit": ""
+      },
       "iconColor": {
         "label": "Barva ikony"
       },
@@ -8650,6 +8712,16 @@
       "totalMemory": "Celkem paměti: {memory}"
     },
     "field": {
+      "health": {
+        "label": "Kontrola stavu",
+        "option": {
+          "none": "",
+          "starting": "Začíná",
+          "healthy": "V pořádku",
+          "unhealthy": "Nastal problém",
+          "unknown": ""
+        }
+      },
       "state": {
         "option": {
           "created": "Vytvořený",

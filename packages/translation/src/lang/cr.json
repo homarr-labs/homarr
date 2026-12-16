@@ -1481,7 +1481,8 @@
             "message": "crwdns354:0crwdne354:0"
           },
           "error": {
-            "message": "crwdns358:0crwdne358:0"
+            "message": "crwdns358:0crwdne358:0",
+            "missingSecret": "crwdns13813:0crwdne13813:0"
           }
         },
         "app": {
@@ -1807,6 +1808,7 @@
         "tooltip": "crwdns2360:0crwdne2360:0"
       },
       "secureNotice": "crwdns452:0crwdne452:0",
+      "fenrusDashboardNotice": "crwdns13815:0crwdne13815:0",
       "reset": {
         "title": "crwdns454:0crwdne454:0",
         "message": "crwdns456:0crwdne456:0"
@@ -1844,6 +1846,10 @@
         "personalAccessToken": {
           "label": "crwdns3504:0crwdne3504:0",
           "newLabel": "crwdns3506:0crwdne3506:0"
+        },
+        "fenrusDashboardToken": {
+          "label": "crwdns13817:0crwdne13817:0",
+          "newLabel": "crwdns13819:0crwdne13819:0"
         },
         "topic": {
           "label": "crwdns3472:0crwdne3472:0",
@@ -2909,6 +2915,10 @@
       "option": {
         "showToggleAllButtons": {
           "label": "crwdns806:0crwdne806:0"
+        },
+        "fillAvailableSpace": {
+          "label": "crwdns13827:0crwdne13827:0",
+          "description": "crwdns13829:0crwdne13829:0"
         }
       },
       "error": {
@@ -3251,12 +3261,26 @@
         },
         "isBedrockServer": {
           "label": "crwdns2490:0crwdne2490:0"
+        },
+        "provider": {
+          "label": "crwdns13745:0crwdne13745:0",
+          "description": "crwdns13747:0crwdne13747:0"
+        },
+        "showDetails": {
+          "label": "crwdns13749:0crwdne13749:0"
+        },
+        "showHistory": {
+          "label": "crwdns13751:0crwdne13751:0",
+          "description": "crwdns13753:0crwdne13753:0"
         }
       },
       "status": {
         "online": "crwdns2492:0crwdne2492:0",
-        "offline": "crwdns2494:0crwdne2494:0"
-      }
+        "offline": "crwdns2494:0crwdne2494:0",
+        "stale": "crwdns13755:0crwdne13755:0"
+      },
+      "latencyHint": "crwdns13757:0crwdne13757:0",
+      "history": "crwdns13759:0crwdne13759:0"
     },
     "timetable": {
       "name": "crwdns4000:0crwdne4000:0",
@@ -3494,7 +3518,7 @@
         },
         "title": {
           "label": "crwdns12283:0crwdne12283:0",
-          "description": "crwdns12285:0crwdne12285:0"
+          "description": "crwdns13741:0crwdne13741:0"
         },
         "blocks": {
           "label": "crwdns12287:0crwdne12287:0",
@@ -5567,7 +5591,7 @@
         },
         "descriptionMaxLength": {
           "label": "crwdns10889:0crwdne10889:0",
-          "description": "crwdns10891:0crwdne10891:0"
+          "description": "crwdns13743:0crwdne13743:0"
         },
         "maximumAmountPosts": {
           "label": "crwdns1362:0crwdne1362:0"
@@ -6001,6 +6025,40 @@
       "ok": "crwdns4056:0crwdne4056:0",
       "fail": "crwdns4058:0crwdne4058:0",
       "noSectionsEnabled": "crwdns4060:0crwdne4060:0",
+      "state": {
+        "running": "crwdns13761:0crwdne13761:0",
+        "failed": "crwdns13763:0crwdne13763:0",
+        "healthy": "crwdns13765:0crwdne13765:0",
+        "unhealthy": "crwdns13767:0crwdne13767:0",
+        "unknown": "crwdns13769:0crwdne13769:0"
+      },
+      "status": {
+        "completed": "crwdns13771:0crwdne13771:0",
+        "failed": "crwdns13773:0crwdne13773:0",
+        "skipped": "crwdns13775:0crwdne13775:0",
+        "running": "crwdns13777:0crwdne13777:0"
+      },
+      "range": {
+        "day": "crwdns13779:0crwdne13779:0",
+        "week": "crwdns13781:0crwdne13781:0"
+      },
+      "summary": {
+        "min": "crwdns13783:0crwdne13783:0",
+        "average": "crwdns13785:0crwdne13785:0",
+        "max": "crwdns13787:0crwdne13787:0"
+      },
+      "jitter": "crwdns13789:0crwdne13789:0",
+      "packetLoss": "crwdns13791:0crwdne13791:0",
+      "history": "crwdns13793:0crwdne13793:0",
+      "lastHours": "crwdns13795:0{count}crwdne13795:0",
+      "lastTests": "crwdns13797:0{count}crwdne13797:0",
+      "lastTest": "crwdns13799:0{time}crwdne13799:0",
+      "testsInRange": "crwdns13801:0{count}crwdnd13801:0{failed}crwdne13801:0",
+      "noTestsInRange": "crwdns13803:0crwdne13803:0",
+      "server": "crwdns13805:0crwdne13805:0",
+      "isp": "crwdns13807:0crwdne13807:0",
+      "viewResult": "crwdns13809:0crwdne13809:0",
+      "time": "crwdns13811:0crwdne13811:0",
       "error": {
         "internalServerError": "crwdns4062:0crwdne4062:0"
       }
@@ -7330,7 +7388,11 @@
         "label": "crwdns1478:0crwdne1478:0"
       },
       "opacity": {
-        "label": "crwdns1480:0crwdne1480:0"
+        "label": "crwdns13821:0crwdne13821:0"
+      },
+      "containerOpacity": {
+        "label": "crwdns13823:0crwdne13823:0",
+        "inherit": "crwdns13825:0crwdne13825:0"
       },
       "iconColor": {
         "label": "crwdns2814:0crwdne2814:0"
@@ -8650,6 +8712,16 @@
       "totalMemory": "crwdns5671:0{memory}crwdne5671:0"
     },
     "field": {
+      "health": {
+        "label": "crwdns13729:0crwdne13729:0",
+        "option": {
+          "none": "crwdns13731:0crwdne13731:0",
+          "starting": "crwdns13733:0crwdne13733:0",
+          "healthy": "crwdns13735:0crwdne13735:0",
+          "unhealthy": "crwdns13737:0crwdne13737:0",
+          "unknown": "crwdns13739:0crwdne13739:0"
+        }
+      },
       "state": {
         "option": {
           "created": "crwdns1904:0crwdne1904:0",
