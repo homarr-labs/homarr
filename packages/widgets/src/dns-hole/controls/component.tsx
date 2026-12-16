@@ -314,7 +314,6 @@ const ControlsCard: React.FC<ControlsCardProps> = ({
   // The filling layout always uses the two action buttons, because they can grow with the widget
   const layout = fillAvailableSpace || (!isAdvanced && rootWidth < 256) ? "sm" : "md";
   const fillHeight = fillAvailableSpace ? "100%" : undefined;
-  const fillFlex = fillAvailableSpace ? 1 : undefined;
   const actionSize = fillAvailableSpace ? "100%" : undefined;
   const actionIconSize = "var(--mantine-font-size-xs)";
   const actionIconClassName = fillAvailableSpace ? classes.fillActionIcon : undefined;
@@ -325,8 +324,7 @@ const ControlsCard: React.FC<ControlsCardProps> = ({
       color={dnsLightStatus(isEnabled)}
       position="top-end"
       offset={14}
-      flex={fillFlex}
-      mih={fillAvailableSpace ? 72 : undefined}
+      className={fillAvailableSpace ? classes.fillItem : undefined}
     >
       <Card
         className={combineClasses(

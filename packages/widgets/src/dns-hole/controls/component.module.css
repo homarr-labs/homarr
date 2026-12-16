@@ -3,6 +3,11 @@
 }
 
 /* Fill mode: the card is a size container, so its label and icons scale with it */
+.fillItem {
+  flex: 1;
+  min-height: 4.5rem;
+}
+
 .fillCard {
   container-type: size;
 }
@@ -40,4 +45,16 @@
 .fillActionIcon {
   width: clamp(var(--mantine-font-size-sm), 22cqmin, 3.5rem);
   height: clamp(var(--mantine-font-size-sm), 22cqmin, 3.5rem);
+}
+
+/* Touch targets stay 44px tall, so the smallest card grows and the name gives way before the buttons do */
+@media (any-pointer: coarse) {
+  .fillItem {
+    min-height: 6.5rem;
+  }
+
+  .fillControls {
+    flex-shrink: 0;
+    min-height: 44px;
+  }
 }
