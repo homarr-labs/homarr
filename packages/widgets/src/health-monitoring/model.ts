@@ -6,6 +6,7 @@ import {
   filterStorageVolumes,
   isSameStorageDevice,
   storageDeviceNamesMatch,
+  storageVolumeNamesMatch,
 } from "../filter-storage-volumes";
 
 export interface HealthSample {
@@ -179,11 +180,14 @@ export function projectHealthSystem(
   const health = system.health;
   const providerCapabilities = getSystemCapabilities(system.kind);
   const selection = canSelectStorageVolumes(system.kind) ? visibleStorageVolumes : undefined;
-  const fileSystems = filterStorageVolumes(health?.fileSystem ?? [], selection, system.id);
-  const smartDevices = filterStorageVolumes(health?.smart ?? [], selection, system.id);
+  const diskHealth = providerCapabilities.healthScope === "disk";
+  const matchesFileSystem = diskHealth ? storageVolumeNamesMatch : Object.is;
+  const matchesSmart = diskHealth ? storageDeviceNamesMatch : Object.is;
+  const fileSystems = filterStorageVolumes(health?.fileSystem ?? [], selection, system.id, matchesFileSystem);
+  const smartDevices = filterStorageVolumes(health?.smart ?? [], selection, system.id, matchesSmart);
   const matchedSmart = new Set<NonNullable<HealthVolume["smart"]>>();
   const volumes = fileSystems.map((fileSystem, index) => {
-    const smart = smartDevices.find((device) => storageDeviceNamesMatch(device.deviceName, fileSystem.deviceName));
+    const smart = smartDevices.find((device) => matchesSmart(device.deviceName, fileSystem.deviceName));
     if (smart) matchedSmart.add(smart);
     return projectVolume(`filesystem:${fileSystem.deviceName}:${index}`, fileSystem, smart);
   });
