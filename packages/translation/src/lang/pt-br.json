@@ -1481,7 +1481,8 @@
             "message": "A integração foi salva com sucesso"
           },
           "error": {
-            "message": "A integração não pôde ser salva"
+            "message": "A integração não pôde ser salva",
+            "missingSecret": ""
           }
         },
         "app": {
@@ -1807,6 +1808,7 @@
         "tooltip": "Esta credencial obrigatória ainda não foi definida"
       },
       "secureNotice": "Esta credencial não pode ser recuperada após a criação",
+      "fenrusDashboardNotice": "",
       "reset": {
         "title": "Redefinir credencial",
         "message": "Tem certeza de que deseja redefinir esta credencial?"
@@ -1844,6 +1846,10 @@
         "personalAccessToken": {
           "label": "Token de acesso pessoal",
           "newLabel": "Novo token de acesso pessoal"
+        },
+        "fenrusDashboardToken": {
+          "label": "",
+          "newLabel": ""
         },
         "topic": {
           "label": "Tópico",
@@ -2909,6 +2915,10 @@
       "option": {
         "showToggleAllButtons": {
           "label": "Exibir botões \"Alternar Todos\""
+        },
+        "fillAvailableSpace": {
+          "label": "",
+          "description": ""
         }
       },
       "error": {
@@ -3251,12 +3261,26 @@
         },
         "isBedrockServer": {
           "label": "Servidor Bedrock"
+        },
+        "provider": {
+          "label": "",
+          "description": ""
+        },
+        "showDetails": {
+          "label": ""
+        },
+        "showHistory": {
+          "label": "",
+          "description": ""
         }
       },
       "status": {
         "online": "Online",
-        "offline": "Offline"
-      }
+        "offline": "Offline",
+        "stale": ""
+      },
+      "latencyHint": "",
+      "history": ""
     },
     "timetable": {
       "name": "Calendário",
@@ -4189,6 +4213,67 @@
         "cluster": "Cluster"
       },
       "option": {
+        "visibleStorageVolumes": {
+          "description": ""
+        },
+        "sources": {
+          "selectAll": "",
+          "clear": "Limpar seleção",
+          "search": "",
+          "more": "",
+          "collapse": ""
+        },
+        "presentation": {
+          "label": "",
+          "description": "",
+          "adaptive": "Automático",
+          "list": "Lista",
+          "table": "",
+          "cards": "",
+          "history": ""
+        },
+        "healthFilter": {
+          "label": ""
+        },
+        "systemSort": {
+          "label": "",
+          "configured": "",
+          "name": "",
+          "attention": "",
+          "cpu": "",
+          "memory": "",
+          "storage": "",
+          "provider": "Tipo de integração"
+        },
+        "density": {
+          "label": "",
+          "auto": "Automático",
+          "compact": "Compacta",
+          "comfortable": "Confortável"
+        },
+        "metricOrder": {
+          "label": "",
+          "add": "",
+          "automatic": "",
+          "customize": "",
+          "reset": "",
+          "reorder": "Reordenar {name}",
+          "position": "",
+          "remove": "Remover métrica",
+          "removeNamed": "Remover {name}"
+        },
+        "historyWindow": {
+          "label": ""
+        },
+        "cpuThreshold": {
+          "label": ""
+        },
+        "memoryThreshold": {
+          "label": ""
+        },
+        "storageThreshold": {
+          "label": ""
+        },
         "fahrenheit": {
           "label": "Temperatura da CPU em Fahrenheit"
         },
@@ -4219,7 +4304,9 @@
           "label": "Seções de cluster visíveis"
         },
         "sectionIndicatorRequirement": {
-          "label": "Requisito do indicador de seção"
+          "label": "Requisito do indicador de seção",
+          "all": "",
+          "any": ""
         }
       },
       "popover": {
@@ -4292,6 +4379,132 @@
             "node": "Nó"
           }
         }
+      },
+      "rework": {
+        "systems": "",
+        "sources": "",
+        "selectSystem": "Selecionar {name}",
+        "unavailable": "",
+        "unavailableDescription": "",
+        "stale": "",
+        "recentActivity": "",
+        "observedHistory": "",
+        "historyWindow": "",
+        "history5m": "",
+        "history15m": "",
+        "waitingHistory": "",
+        "historyIntervalTooLong": "",
+        "cpu": "CPU",
+        "memory": "Memória",
+        "memoryUsed": "",
+        "memoryAvailable": "Disponível",
+        "cpuTemperature": "Temperatura da CPU",
+        "network": "Rede",
+        "download": "Download",
+        "upload": "Upload",
+        "storage": "Armazenamento",
+        "capacity": "Capacidade",
+        "diskHealth": "",
+        "poolHealth": "",
+        "volumeHealth": "",
+        "name": "Nome do trabalho",
+        "temperature": "Temperatura",
+        "healthy": "Saudável",
+        "attention": "Precisa de atenção",
+        "unknown": "Não denunciado",
+        "storageSpace": "",
+        "capacityUnknown": "",
+        "graphics": "",
+        "gpuUsage": "",
+        "gpuMemory": "",
+        "gpuTemperature": "",
+        "fanSpeed": "",
+        "uptime": "Tempo de atividade",
+        "uptimeDays": "",
+        "uptimeHours": "",
+        "uptimeMinutes": "",
+        "processor": "",
+        "version": "Versão",
+        "loadAverage": "",
+        "reboot": "",
+        "updates": "{count, plural, one {# atualização disponível} other {# atualizações disponíveis}}",
+        "diskIssues": "",
+        "noMetrics": "",
+        "saveFailed": "",
+        "saveFailedMessage": "",
+        "clusterResources": "",
+        "resourceStatus": "Status",
+        "clusterUnavailable": "",
+        "clusterRetry": "",
+        "clusterStorage": "",
+        "clusterCores": "",
+        "clusterActive": "",
+        "noClusterResources": "",
+        "resourceNetwork": "",
+        "resourceDiskIO": "",
+        "nodeUptime": "",
+        "inspectResource": "",
+        "received": "Recebido",
+        "sent": "",
+        "read": "",
+        "written": "",
+        "refreshFailed": "",
+        "cpuAverage": "",
+        "columns": "Colunas",
+        "moveColumnEarlier": "",
+        "moveColumnLater": "",
+        "narrowColumn": "",
+        "widenColumn": "",
+        "columnWidth": "",
+        "automaticWidth": "",
+        "resetLayout": "",
+        "thisSession": "",
+        "volumeCount": "",
+        "gpuCount": "",
+        "system": "Sistema",
+        "inspectSystem": "",
+        "attentionCount": "",
+        "allSystems": "",
+        "filterSystems": "",
+        "noAttention": "",
+        "inspectHint": "",
+        "pageRange": "",
+        "previousPage": "",
+        "nextPage": "",
+        "mostUsedVolume": "",
+        "details": "Detalhes",
+        "highStorage": "",
+        "highCpu": "",
+        "highMemory": "",
+        "freeSpace": "",
+        "closeSystemDetails": "",
+        "staleShort": "",
+        "historyMetric": "",
+        "resourceOverview": "",
+        "resourcePlacement": "",
+        "resourcePage": "",
+        "resourcePrevious": "",
+        "resourceNext": "",
+        "systemInfo": "Informação",
+        "systemSections": "",
+        "previousItems": "",
+        "nextItems": "",
+        "unavailableHistory": "",
+        "advancedCompare": "",
+        "advancedHistory": "",
+        "advancedViews": "",
+        "advancedSort": "",
+        "advancedWidgetOrder": "",
+        "advancedInspect": "",
+        "advancedNoHistory": "",
+        "advancedNoStorage": "",
+        "clusterWorkloads": "",
+        "clusterNodeComparison": "",
+        "clusterOfflineNodes": "",
+        "clusterWorkloadCount": "",
+        "clusterAllWorkloads": "",
+        "clusterStorageRisk": "",
+        "clusterInspectNode": ""
       }
     },
     "dockerContainers": {
@@ -5567,7 +5780,7 @@
         },
         "descriptionMaxLength": {
           "label": "Comprimento máximo da descrição",
-          "description": "Número máximo de caracteres para manter da descrição do feed"
+          "description": ""
         },
         "maximumAmountPosts": {
           "label": "Limite de quantidade de posts"
@@ -5965,7 +6178,9 @@
       "deleteNotification": "Excluir notificação do Gotify",
       "dismissNotification": "",
       "deleteFailed": "Não foi possível excluir a notificação",
-      "deleteFailedMessage": "A notificação não pode ser excluída. Por favor, tente novamente."
+      "deleteFailedMessage": "A notificação não pode ser excluída. Por favor, tente novamente.",
+      "refreshFailed": "",
+      "refreshFailedMessage": ""
     },
     "speedtestTracker": {
       "name": "Speedtest Tracker",
@@ -6001,6 +6216,40 @@
       "ok": "Ok",
       "fail": "Falhou",
       "noSectionsEnabled": "Habilite ao menos uma seção nas opções do widget.",
+      "state": {
+        "running": "",
+        "failed": "",
+        "healthy": "Saudável",
+        "unhealthy": "Com problemas",
+        "unknown": "Desconhecido"
+      },
+      "status": {
+        "completed": "Concluído",
+        "failed": "Falhou",
+        "skipped": "",
+        "running": "Em execução"
+      },
+      "range": {
+        "day": "",
+        "week": "7 dias"
+      },
+      "summary": {
+        "min": "Mínimo",
+        "average": "",
+        "max": "Máximo"
+      },
+      "jitter": "",
+      "packetLoss": "",
+      "history": "",
+      "lastHours": "",
+      "lastTests": "",
+      "lastTest": "",
+      "testsInRange": "",
+      "noTestsInRange": "",
+      "server": "",
+      "isp": "",
+      "viewResult": "",
+      "time": "Horário",
       "error": {
         "internalServerError": "Falha ao obter dados do Speedtest"
       }
@@ -6355,6 +6604,17 @@
     "beszelSystemTable": {
       "name": "Sistemas Beszel (Tabela)",
       "description": "Visualização em tabela de todos os sistemas monitorados pelo Beszel com colunas classificáveis e indicadores de status",
+      "columnSettings": {
+        "open": "",
+        "position": "",
+        "width": "",
+        "moveEarlier": "",
+        "moveLater": "",
+        "narrower": "",
+        "wider": "",
+        "moved": "",
+        "resized": ""
+      },
       "option": {
         "fahrenheit": {
           "label": "Temperatura em Fahrenheit"
@@ -6548,6 +6808,12 @@
     "beszel": {
       "error": {
         "internalServerError": "Não foi possível conectar ao Beszel. Verifique suas configurações de integração."
+      },
+      "status": {
+        "up": "Total enviado",
+        "down": "Velocidade de Transferência",
+        "paused": "Pausado",
+        "pending": "Pendente"
       },
       "empty": {
         "noSystems": "Nenhum sistema encontrado"
@@ -7331,6 +7597,10 @@
       },
       "opacity": {
         "label": "Opacidade"
+      },
+      "containerOpacity": {
+        "label": "",
+        "inherit": ""
       },
       "iconColor": {
         "label": "Cor do ícone"
@@ -8650,6 +8920,16 @@
       "totalMemory": "Memória total: {memory}"
     },
     "field": {
+      "health": {
+        "label": "Verificação de saúde",
+        "option": {
+          "none": "",
+          "starting": "Iniciando",
+          "healthy": "Saudável",
+          "unhealthy": "Com problemas",
+          "unknown": ""
+        }
+      },
       "state": {
         "option": {
           "created": "Criado",

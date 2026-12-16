@@ -1481,7 +1481,8 @@
             "message": "Интеграция успешно сохранена"
           },
           "error": {
-            "message": "Не удалось сохранить интеграцию"
+            "message": "Не удалось сохранить интеграцию",
+            "missingSecret": ""
           }
         },
         "app": {
@@ -1807,6 +1808,7 @@
         "tooltip": "Обязательное значение ещё не установлено"
       },
       "secureNotice": "Эти данные нельзя будет просмотреть после создания",
+      "fenrusDashboardNotice": "",
       "reset": {
         "title": "Сбросить данные авторизации",
         "message": "Вы уверены, что хотите сбросить эти данные авторизации?"
@@ -1844,6 +1846,10 @@
         "personalAccessToken": {
           "label": "Персональный токен доступа",
           "newLabel": "Новый персональный токен доступа"
+        },
+        "fenrusDashboardToken": {
+          "label": "",
+          "newLabel": ""
         },
         "topic": {
           "label": "Тема",
@@ -2909,6 +2915,10 @@
       "option": {
         "showToggleAllButtons": {
           "label": "Показывать кнопки управления защитой"
+        },
+        "fillAvailableSpace": {
+          "label": "",
+          "description": ""
         }
       },
       "error": {
@@ -3251,12 +3261,26 @@
         },
         "isBedrockServer": {
           "label": "Сервер Bedrock Edition"
+        },
+        "provider": {
+          "label": "",
+          "description": ""
+        },
+        "showDetails": {
+          "label": ""
+        },
+        "showHistory": {
+          "label": "",
+          "description": ""
         }
       },
       "status": {
         "online": "В сети",
-        "offline": "Не в сети"
-      }
+        "offline": "Не в сети",
+        "stale": ""
+      },
+      "latencyHint": "",
+      "history": ""
     },
     "timetable": {
       "name": "Расписание",
@@ -4189,6 +4213,67 @@
         "cluster": "Кластер"
       },
       "option": {
+        "visibleStorageVolumes": {
+          "description": ""
+        },
+        "sources": {
+          "selectAll": "",
+          "clear": "Снять выделение",
+          "search": "",
+          "more": "",
+          "collapse": ""
+        },
+        "presentation": {
+          "label": "",
+          "description": "",
+          "adaptive": "Автоматически",
+          "list": "Список",
+          "table": "Таблица",
+          "cards": "",
+          "history": ""
+        },
+        "healthFilter": {
+          "label": ""
+        },
+        "systemSort": {
+          "label": "",
+          "configured": "",
+          "name": "",
+          "attention": "",
+          "cpu": "",
+          "memory": "",
+          "storage": "",
+          "provider": "Тип интеграции"
+        },
+        "density": {
+          "label": "",
+          "auto": "Автоматически",
+          "compact": "Компактно",
+          "comfortable": "Свободный"
+        },
+        "metricOrder": {
+          "label": "",
+          "add": "",
+          "automatic": "",
+          "customize": "",
+          "reset": "",
+          "reorder": "Переместить {name}",
+          "position": "",
+          "remove": "Удалить метрику",
+          "removeNamed": "Удалить {name}"
+        },
+        "historyWindow": {
+          "label": ""
+        },
+        "cpuThreshold": {
+          "label": ""
+        },
+        "memoryThreshold": {
+          "label": ""
+        },
+        "storageThreshold": {
+          "label": ""
+        },
         "fahrenheit": {
           "label": "Температура ЦП в градусах Фаренгейта"
         },
@@ -4219,7 +4304,9 @@
           "label": "Видимые разделы кластера"
         },
         "sectionIndicatorRequirement": {
-          "label": "Пороговое значение индикатора раздела"
+          "label": "Пороговое значение индикатора раздела",
+          "all": "",
+          "any": ""
         }
       },
       "popover": {
@@ -4292,6 +4379,132 @@
             "node": "Узел"
           }
         }
+      },
+      "rework": {
+        "systems": "",
+        "sources": "",
+        "selectSystem": "Выбрать {name}",
+        "unavailable": "Недоступно",
+        "unavailableDescription": "",
+        "stale": "",
+        "recentActivity": "",
+        "observedHistory": "",
+        "historyWindow": "",
+        "history5m": "",
+        "history15m": "",
+        "waitingHistory": "",
+        "historyIntervalTooLong": "",
+        "cpu": "ЦП",
+        "memory": "Память",
+        "memoryUsed": "",
+        "memoryAvailable": "Доступно",
+        "cpuTemperature": "Температура ЦП",
+        "network": "Сеть",
+        "download": "Скачивание",
+        "upload": "Загрузка",
+        "storage": "Хранилище",
+        "capacity": "Ёмкость",
+        "diskHealth": "",
+        "poolHealth": "",
+        "volumeHealth": "",
+        "name": "Имя",
+        "temperature": "Температура",
+        "healthy": "Исправен",
+        "attention": "Требует внимания",
+        "unknown": "Нет данных",
+        "storageSpace": "",
+        "capacityUnknown": "",
+        "graphics": "",
+        "gpuUsage": "",
+        "gpuMemory": "",
+        "gpuTemperature": "",
+        "fanSpeed": "",
+        "uptime": "Время работы",
+        "uptimeDays": "",
+        "uptimeHours": "",
+        "uptimeMinutes": "",
+        "processor": "",
+        "version": "Версия",
+        "loadAverage": "",
+        "reboot": "",
+        "updates": "{count, plural, one {Доступно # обновление} few {Доступно # обновления} many {Доступно # обновлений} other {Доступно # обновления}}",
+        "diskIssues": "",
+        "noMetrics": "",
+        "saveFailed": "",
+        "saveFailedMessage": "",
+        "clusterResources": "",
+        "resourceStatus": "Статус",
+        "clusterUnavailable": "",
+        "clusterRetry": "Повторить",
+        "clusterStorage": "",
+        "clusterCores": "",
+        "clusterActive": "",
+        "noClusterResources": "",
+        "resourceNetwork": "",
+        "resourceDiskIO": "",
+        "nodeUptime": "",
+        "inspectResource": "",
+        "received": "Получено",
+        "sent": "Отправлено",
+        "read": "(чтение)",
+        "written": "",
+        "refreshFailed": "",
+        "cpuAverage": "",
+        "columns": "Столбцы",
+        "moveColumnEarlier": "",
+        "moveColumnLater": "",
+        "narrowColumn": "",
+        "widenColumn": "",
+        "columnWidth": "",
+        "automaticWidth": "",
+        "resetLayout": "",
+        "thisSession": "",
+        "volumeCount": "",
+        "gpuCount": "",
+        "system": "Системная",
+        "inspectSystem": "",
+        "attentionCount": "",
+        "allSystems": "",
+        "filterSystems": "",
+        "noAttention": "",
+        "inspectHint": "",
+        "pageRange": "",
+        "previousPage": "",
+        "nextPage": "",
+        "mostUsedVolume": "",
+        "details": "Подробности",
+        "highStorage": "",
+        "highCpu": "",
+        "highMemory": "",
+        "freeSpace": "",
+        "closeSystemDetails": "",
+        "staleShort": "",
+        "historyMetric": "",
+        "resourceOverview": "Обзор",
+        "resourcePlacement": "",
+        "resourcePage": "",
+        "resourcePrevious": "",
+        "resourceNext": "",
+        "systemInfo": "Информация",
+        "systemSections": "",
+        "previousItems": "",
+        "nextItems": "",
+        "unavailableHistory": "",
+        "advancedCompare": "",
+        "advancedHistory": "История",
+        "advancedViews": "",
+        "advancedSort": "",
+        "advancedWidgetOrder": "",
+        "advancedInspect": "",
+        "advancedNoHistory": "",
+        "advancedNoStorage": "",
+        "clusterWorkloads": "",
+        "clusterNodeComparison": "",
+        "clusterOfflineNodes": "",
+        "clusterWorkloadCount": "",
+        "clusterAllWorkloads": "",
+        "clusterStorageRisk": "",
+        "clusterInspectNode": ""
       }
     },
     "dockerContainers": {
@@ -5567,7 +5780,7 @@
         },
         "descriptionMaxLength": {
           "label": "Максимальная длина описания",
-          "description": "Максимальное число символов, оставляемых из описания ленты"
+          "description": ""
         },
         "maximumAmountPosts": {
           "label": "Максимальное количество записей"
@@ -5965,7 +6178,9 @@
       "deleteNotification": "Удалить уведомление из Gotify",
       "dismissNotification": "",
       "deleteFailed": "Не удалось удалить уведомление",
-      "deleteFailedMessage": "Не удалось удалить уведомление. Попробуйте ещё раз."
+      "deleteFailedMessage": "Не удалось удалить уведомление. Попробуйте ещё раз.",
+      "refreshFailed": "",
+      "refreshFailedMessage": ""
     },
     "speedtestTracker": {
       "name": "Speedtest Tracker",
@@ -6001,6 +6216,40 @@
       "ok": "ОК",
       "fail": "Ошибка",
       "noSectionsEnabled": "Включите хотя бы один раздел в настройках виджета.",
+      "state": {
+        "running": "",
+        "failed": "",
+        "healthy": "Исправен",
+        "unhealthy": "Вредное",
+        "unknown": "Неизвестно"
+      },
+      "status": {
+        "completed": "Завершено",
+        "failed": "Ошибка",
+        "skipped": "",
+        "running": "Запущено"
+      },
+      "range": {
+        "day": "",
+        "week": "7 дня"
+      },
+      "summary": {
+        "min": "Мин.",
+        "average": "",
+        "max": "Максимум"
+      },
+      "jitter": "",
+      "packetLoss": "",
+      "history": "История",
+      "lastHours": "",
+      "lastTests": "",
+      "lastTest": "",
+      "testsInRange": "",
+      "noTestsInRange": "",
+      "server": "Сервер",
+      "isp": "",
+      "viewResult": "",
+      "time": "Время",
       "error": {
         "internalServerError": "Не удалось получить данные теста скорости"
       }
@@ -6355,6 +6604,17 @@
     "beszelSystemTable": {
       "name": "Системы Beszel (таблица)",
       "description": "Таблица всех систем, отслеживаемых Beszel, с сортировкой по столбцам и индикаторами статуса",
+      "columnSettings": {
+        "open": "",
+        "position": "",
+        "width": "",
+        "moveEarlier": "",
+        "moveLater": "",
+        "narrower": "",
+        "wider": "",
+        "moved": "",
+        "resized": ""
+      },
       "option": {
         "fahrenheit": {
           "label": "Температура в градусах Фаренгейта"
@@ -6548,6 +6808,12 @@
     "beszel": {
       "error": {
         "internalServerError": "Не удается подключиться к Beszel. Проверьте настройки интеграции."
+      },
+      "status": {
+        "up": "Отдано",
+        "down": "Скачано",
+        "paused": "Пауза",
+        "pending": "В ожидании"
       },
       "empty": {
         "noSystems": "Систем не найдено"
@@ -7331,6 +7597,10 @@
       },
       "opacity": {
         "label": "Непрозрачн."
+      },
+      "containerOpacity": {
+        "label": "",
+        "inherit": ""
       },
       "iconColor": {
         "label": "Цвет значка"
@@ -8650,6 +8920,16 @@
       "totalMemory": "Всего ОЗУ: {memory}"
     },
     "field": {
+      "health": {
+        "label": "Проверка",
+        "option": {
+          "none": "",
+          "starting": "Запускается",
+          "healthy": "Исправен",
+          "unhealthy": "Вредное",
+          "unknown": "Недоступно"
+        }
+      },
       "state": {
         "option": {
           "created": "Создан",

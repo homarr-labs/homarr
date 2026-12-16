@@ -265,6 +265,7 @@ export const integrationRouter = createTRPCRouter({
         throw new TRPCError({
           code: "BAD_REQUEST",
           message: error.message,
+          cause: error,
         });
       });
 
@@ -352,6 +353,7 @@ export const integrationRouter = createTRPCRouter({
       throw new TRPCError({
         code: "BAD_REQUEST",
         message: error.message,
+        cause: error,
       });
     });
 

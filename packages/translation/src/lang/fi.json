@@ -1481,7 +1481,8 @@
             "message": "Integraation tallennus onnistui"
           },
           "error": {
-            "message": "Integraatiota ei voitu tallentaa"
+            "message": "Integraatiota ei voitu tallentaa",
+            "missingSecret": ""
           }
         },
         "app": {
@@ -1807,6 +1808,7 @@
         "tooltip": ""
       },
       "secureNotice": "Salaisuutta ei ole mahdollista nähdä tallennuksen jälkeen",
+      "fenrusDashboardNotice": "",
       "reset": {
         "title": "Poista salaisuus",
         "message": "Haluatko varmasti poistaa salaisuuden?"
@@ -1843,6 +1845,10 @@
         },
         "personalAccessToken": {
           "label": "Henkilökohtainen käyttöavain",
+          "newLabel": ""
+        },
+        "fenrusDashboardToken": {
+          "label": "",
           "newLabel": ""
         },
         "topic": {
@@ -2909,6 +2915,10 @@
       "option": {
         "showToggleAllButtons": {
           "label": ""
+        },
+        "fillAvailableSpace": {
+          "label": "",
+          "description": ""
         }
       },
       "error": {
@@ -3251,12 +3261,26 @@
         },
         "isBedrockServer": {
           "label": ""
+        },
+        "provider": {
+          "label": "",
+          "description": ""
+        },
+        "showDetails": {
+          "label": ""
+        },
+        "showHistory": {
+          "label": "",
+          "description": ""
         }
       },
       "status": {
         "online": "",
-        "offline": ""
-      }
+        "offline": "",
+        "stale": ""
+      },
+      "latencyHint": "",
+      "history": ""
     },
     "timetable": {
       "name": "",
@@ -4189,6 +4213,67 @@
         "cluster": ""
       },
       "option": {
+        "visibleStorageVolumes": {
+          "description": ""
+        },
+        "sources": {
+          "selectAll": "",
+          "clear": "Tyhjennä valinta",
+          "search": "",
+          "more": "",
+          "collapse": ""
+        },
+        "presentation": {
+          "label": "",
+          "description": "",
+          "adaptive": "Automaattinen",
+          "list": "",
+          "table": "",
+          "cards": "",
+          "history": ""
+        },
+        "healthFilter": {
+          "label": ""
+        },
+        "systemSort": {
+          "label": "",
+          "configured": "",
+          "name": "",
+          "attention": "",
+          "cpu": "",
+          "memory": "",
+          "storage": "",
+          "provider": "Integraation tyyppi"
+        },
+        "density": {
+          "label": "",
+          "auto": "Automaattinen",
+          "compact": "Kompakti",
+          "comfortable": "Mukava"
+        },
+        "metricOrder": {
+          "label": "",
+          "add": "",
+          "automatic": "",
+          "customize": "",
+          "reset": "",
+          "reorder": "Järjestä {name}",
+          "position": "",
+          "remove": "Poista metrinen",
+          "removeNamed": ""
+        },
+        "historyWindow": {
+          "label": ""
+        },
+        "cpuThreshold": {
+          "label": ""
+        },
+        "memoryThreshold": {
+          "label": ""
+        },
+        "storageThreshold": {
+          "label": ""
+        },
         "fahrenheit": {
           "label": ""
         },
@@ -4219,7 +4304,9 @@
           "label": ""
         },
         "sectionIndicatorRequirement": {
-          "label": ""
+          "label": "",
+          "all": "",
+          "any": ""
         }
       },
       "popover": {
@@ -4292,6 +4379,132 @@
             "node": ""
           }
         }
+      },
+      "rework": {
+        "systems": "",
+        "sources": "",
+        "selectSystem": "Valitse {name}",
+        "unavailable": "",
+        "unavailableDescription": "",
+        "stale": "",
+        "recentActivity": "",
+        "observedHistory": "",
+        "historyWindow": "",
+        "history5m": "",
+        "history15m": "",
+        "waitingHistory": "",
+        "historyIntervalTooLong": "",
+        "cpu": "Suoritin",
+        "memory": "Muisti",
+        "memoryUsed": "",
+        "memoryAvailable": "Saatavilla",
+        "cpuTemperature": "Suorittimen lämpötila",
+        "network": "Verkko",
+        "download": "Lataus",
+        "upload": "Lähetys",
+        "storage": "",
+        "capacity": "Tilavuus",
+        "diskHealth": "",
+        "poolHealth": "",
+        "volumeHealth": "",
+        "name": "Työn nimi",
+        "temperature": "Lämpötila",
+        "healthy": "Tervettä",
+        "attention": "Tarvitsee huomiota",
+        "unknown": "Ei raportoitu",
+        "storageSpace": "",
+        "capacityUnknown": "",
+        "graphics": "",
+        "gpuUsage": "",
+        "gpuMemory": "",
+        "gpuTemperature": "",
+        "fanSpeed": "",
+        "uptime": "Käyttöaika",
+        "uptimeDays": "",
+        "uptimeHours": "",
+        "uptimeMinutes": "",
+        "processor": "",
+        "version": "Versio",
+        "loadAverage": "",
+        "reboot": "",
+        "updates": "{count, plural, one {# päivitys saatavilla} other {# päivitystä saatavilla}}",
+        "diskIssues": "",
+        "noMetrics": "",
+        "saveFailed": "",
+        "saveFailedMessage": "",
+        "clusterResources": "",
+        "resourceStatus": "Tila",
+        "clusterUnavailable": "",
+        "clusterRetry": "",
+        "clusterStorage": "",
+        "clusterCores": "",
+        "clusterActive": "",
+        "noClusterResources": "",
+        "resourceNetwork": "",
+        "resourceDiskIO": "",
+        "nodeUptime": "",
+        "inspectResource": "",
+        "received": "",
+        "sent": "",
+        "read": "",
+        "written": "",
+        "refreshFailed": "",
+        "cpuAverage": "",
+        "columns": "Sarakkeet",
+        "moveColumnEarlier": "",
+        "moveColumnLater": "",
+        "narrowColumn": "",
+        "widenColumn": "",
+        "columnWidth": "",
+        "automaticWidth": "",
+        "resetLayout": "",
+        "thisSession": "",
+        "volumeCount": "",
+        "gpuCount": "",
+        "system": "Järjestelmä",
+        "inspectSystem": "",
+        "attentionCount": "",
+        "allSystems": "",
+        "filterSystems": "",
+        "noAttention": "",
+        "inspectHint": "",
+        "pageRange": "",
+        "previousPage": "",
+        "nextPage": "",
+        "mostUsedVolume": "",
+        "details": "",
+        "highStorage": "",
+        "highCpu": "",
+        "highMemory": "",
+        "freeSpace": "",
+        "closeSystemDetails": "",
+        "staleShort": "",
+        "historyMetric": "",
+        "resourceOverview": "",
+        "resourcePlacement": "",
+        "resourcePage": "",
+        "resourcePrevious": "",
+        "resourceNext": "",
+        "systemInfo": "Informatiivinen",
+        "systemSections": "",
+        "previousItems": "",
+        "nextItems": "",
+        "unavailableHistory": "",
+        "advancedCompare": "",
+        "advancedHistory": "",
+        "advancedViews": "",
+        "advancedSort": "",
+        "advancedWidgetOrder": "",
+        "advancedInspect": "",
+        "advancedNoHistory": "",
+        "advancedNoStorage": "",
+        "clusterWorkloads": "",
+        "clusterNodeComparison": "",
+        "clusterOfflineNodes": "",
+        "clusterWorkloadCount": "",
+        "clusterAllWorkloads": "",
+        "clusterStorageRisk": "",
+        "clusterInspectNode": ""
       }
     },
     "dockerContainers": {
@@ -5567,7 +5780,7 @@
         },
         "descriptionMaxLength": {
           "label": "Kuvaus max pituus",
-          "description": "Enimmäismäärä merkkejä, jotka on säilytettävä syötteen kuvauksesta"
+          "description": ""
         },
         "maximumAmountPosts": {
           "label": ""
@@ -5965,7 +6178,9 @@
       "deleteNotification": "Poista ilmoitus Gotifysta",
       "dismissNotification": "",
       "deleteFailed": "Ilmoitusta ei voitu poistaa",
-      "deleteFailedMessage": "Ilmoitusta ei voitu poistaa. Yritä uudelleen."
+      "deleteFailedMessage": "Ilmoitusta ei voitu poistaa. Yritä uudelleen.",
+      "refreshFailed": "",
+      "refreshFailedMessage": ""
     },
     "speedtestTracker": {
       "name": "",
@@ -6001,6 +6216,40 @@
       "ok": "",
       "fail": "",
       "noSectionsEnabled": "Ota ainakin yksi osio käyttöön widgetin asetuksista.",
+      "state": {
+        "running": "",
+        "failed": "",
+        "healthy": "Tervettä",
+        "unhealthy": "Epäterveellistä",
+        "unknown": "Tuntematon"
+      },
+      "status": {
+        "completed": "Suoritettu",
+        "failed": "Epäonnistui",
+        "skipped": "",
+        "running": "Käynnissä"
+      },
+      "range": {
+        "day": "",
+        "week": ""
+      },
+      "summary": {
+        "min": "Alin",
+        "average": "",
+        "max": "Ylin"
+      },
+      "jitter": "",
+      "packetLoss": "",
+      "history": "",
+      "lastHours": "",
+      "lastTests": "",
+      "lastTest": "",
+      "testsInRange": "",
+      "noTestsInRange": "",
+      "server": "",
+      "isp": "",
+      "viewResult": "",
+      "time": "Aika",
       "error": {
         "internalServerError": ""
       }
@@ -6355,6 +6604,17 @@
     "beszelSystemTable": {
       "name": "Beszel-järjestelmät (taulukko)",
       "description": "Taulukkonäkymä kaikista Beszel-valvotuista järjestelmistä, lajiteltavilla sarakkeilla ja tilaindikaattoreilla",
+      "columnSettings": {
+        "open": "",
+        "position": "",
+        "width": "",
+        "moveEarlier": "",
+        "moveLater": "",
+        "narrower": "",
+        "wider": "",
+        "moved": "",
+        "resized": ""
+      },
       "option": {
         "fahrenheit": {
           "label": "Käytä lämpötilalle Fahrenheit-yksikköä"
@@ -6548,6 +6808,12 @@
     "beszel": {
       "error": {
         "internalServerError": "Beszel-yhteyden muodostaminen epäonnistui. Tarkista integraatioasetuksesi."
+      },
+      "status": {
+        "up": "Lähetty kaikkiaan",
+        "down": "Ladattu kaikkiaan",
+        "paused": "Keskeytetty",
+        "pending": "Odottaa"
       },
       "empty": {
         "noSystems": "Järjestelmiä ei löytynyt"
@@ -7331,6 +7597,10 @@
       },
       "opacity": {
         "label": "Läpinäkyvyys"
+      },
+      "containerOpacity": {
+        "label": "",
+        "inherit": ""
       },
       "iconColor": {
         "label": "Kuvakkeen väri"
@@ -8650,6 +8920,16 @@
       "totalMemory": "Muisti yhteensä: {memory}"
     },
     "field": {
+      "health": {
+        "label": "Terveystarkastus",
+        "option": {
+          "none": "",
+          "starting": "Aloitetaan",
+          "healthy": "Tervettä",
+          "unhealthy": "Epäterveellistä",
+          "unknown": ""
+        }
+      },
       "state": {
         "option": {
           "created": "Luotu",

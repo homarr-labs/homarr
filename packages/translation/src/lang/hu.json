@@ -1481,7 +1481,8 @@
             "message": "Az integráció sikeresen mentve"
           },
           "error": {
-            "message": "Az integrációt nem sikerült menteni"
+            "message": "Az integrációt nem sikerült menteni",
+            "missingSecret": ""
           }
         },
         "app": {
@@ -1807,6 +1808,7 @@
         "tooltip": "Ez a szükséges titok még nincs beállítva"
       },
       "secureNotice": "Ezt a titkot a létrehozás után nem lehet visszakeresni",
+      "fenrusDashboardNotice": "",
       "reset": {
         "title": "Titok visszaállítása",
         "message": "Biztosan alaphelyzetbe szeretnéd állítani ezt a titkos értéket?"
@@ -1844,6 +1846,10 @@
         "personalAccessToken": {
           "label": "Személyes Hozzáférési Token",
           "newLabel": "Új Személyes Hozzáférési Token"
+        },
+        "fenrusDashboardToken": {
+          "label": "",
+          "newLabel": ""
         },
         "topic": {
           "label": "Téma",
@@ -2909,6 +2915,10 @@
       "option": {
         "showToggleAllButtons": {
           "label": "Összes gomb megjelenítése"
+        },
+        "fillAvailableSpace": {
+          "label": "",
+          "description": ""
         }
       },
       "error": {
@@ -3251,12 +3261,26 @@
         },
         "isBedrockServer": {
           "label": "Bedrock szerver"
+        },
+        "provider": {
+          "label": "",
+          "description": ""
+        },
+        "showDetails": {
+          "label": ""
+        },
+        "showHistory": {
+          "label": "",
+          "description": ""
         }
       },
       "status": {
         "online": "Elérhető",
-        "offline": "Nem elérhető"
-      }
+        "offline": "Nem elérhető",
+        "stale": ""
+      },
+      "latencyHint": "",
+      "history": ""
     },
     "timetable": {
       "name": "Órarend",
@@ -4189,6 +4213,67 @@
         "cluster": "Klaszter"
       },
       "option": {
+        "visibleStorageVolumes": {
+          "description": ""
+        },
+        "sources": {
+          "selectAll": "",
+          "clear": "",
+          "search": "",
+          "more": "",
+          "collapse": ""
+        },
+        "presentation": {
+          "label": "",
+          "description": "",
+          "adaptive": "",
+          "list": "",
+          "table": "",
+          "cards": "",
+          "history": ""
+        },
+        "healthFilter": {
+          "label": ""
+        },
+        "systemSort": {
+          "label": "",
+          "configured": "",
+          "name": "",
+          "attention": "",
+          "cpu": "",
+          "memory": "",
+          "storage": "",
+          "provider": ""
+        },
+        "density": {
+          "label": "",
+          "auto": "",
+          "compact": "",
+          "comfortable": ""
+        },
+        "metricOrder": {
+          "label": "",
+          "add": "",
+          "automatic": "",
+          "customize": "",
+          "reset": "",
+          "reorder": "",
+          "position": "",
+          "remove": "",
+          "removeNamed": ""
+        },
+        "historyWindow": {
+          "label": ""
+        },
+        "cpuThreshold": {
+          "label": ""
+        },
+        "memoryThreshold": {
+          "label": ""
+        },
+        "storageThreshold": {
+          "label": ""
+        },
         "fahrenheit": {
           "label": "CPU hőmérséklet Fahrenheitben"
         },
@@ -4219,7 +4304,9 @@
           "label": "Látható klaszterrészek"
         },
         "sectionIndicatorRequirement": {
-          "label": "A szakaszjelzőre vonatkozó követelmény"
+          "label": "A szakaszjelzőre vonatkozó követelmény",
+          "all": "",
+          "any": ""
         }
       },
       "popover": {
@@ -4292,6 +4379,132 @@
             "node": "Gép"
           }
         }
+      },
+      "rework": {
+        "systems": "",
+        "sources": "",
+        "selectSystem": "Kiválasztás {name}",
+        "unavailable": "",
+        "unavailableDescription": "",
+        "stale": "",
+        "recentActivity": "",
+        "observedHistory": "",
+        "historyWindow": "",
+        "history5m": "",
+        "history15m": "",
+        "waitingHistory": "",
+        "historyIntervalTooLong": "",
+        "cpu": "CPU",
+        "memory": "Memória",
+        "memoryUsed": "",
+        "memoryAvailable": "Elérhető",
+        "cpuTemperature": "",
+        "network": "Hálózat",
+        "download": "Letöltés",
+        "upload": "Feltöltés",
+        "storage": "Tárhely",
+        "capacity": "",
+        "diskHealth": "",
+        "poolHealth": "",
+        "volumeHealth": "",
+        "name": "Folyamat neve",
+        "temperature": "",
+        "healthy": "Rendben",
+        "attention": "",
+        "unknown": "",
+        "storageSpace": "",
+        "capacityUnknown": "",
+        "graphics": "",
+        "gpuUsage": "",
+        "gpuMemory": "",
+        "gpuTemperature": "",
+        "fanSpeed": "",
+        "uptime": "Üzemidő",
+        "uptimeDays": "",
+        "uptimeHours": "",
+        "uptimeMinutes": "",
+        "processor": "",
+        "version": "Verzió",
+        "loadAverage": "",
+        "reboot": "",
+        "updates": "",
+        "diskIssues": "",
+        "noMetrics": "",
+        "saveFailed": "",
+        "saveFailedMessage": "",
+        "clusterResources": "",
+        "resourceStatus": "Állapot",
+        "clusterUnavailable": "",
+        "clusterRetry": "",
+        "clusterStorage": "",
+        "clusterCores": "",
+        "clusterActive": "",
+        "noClusterResources": "",
+        "resourceNetwork": "",
+        "resourceDiskIO": "",
+        "nodeUptime": "",
+        "inspectResource": "",
+        "received": "Kézbesített",
+        "sent": "",
+        "read": "",
+        "written": "",
+        "refreshFailed": "",
+        "cpuAverage": "",
+        "columns": "Oszlopok",
+        "moveColumnEarlier": "",
+        "moveColumnLater": "",
+        "narrowColumn": "",
+        "widenColumn": "",
+        "columnWidth": "",
+        "automaticWidth": "",
+        "resetLayout": "",
+        "thisSession": "",
+        "volumeCount": "",
+        "gpuCount": "",
+        "system": "Rendszer",
+        "inspectSystem": "",
+        "attentionCount": "",
+        "allSystems": "",
+        "filterSystems": "",
+        "noAttention": "",
+        "inspectHint": "",
+        "pageRange": "",
+        "previousPage": "",
+        "nextPage": "",
+        "mostUsedVolume": "",
+        "details": "Részletek",
+        "highStorage": "",
+        "highCpu": "",
+        "highMemory": "",
+        "freeSpace": "",
+        "closeSystemDetails": "",
+        "staleShort": "",
+        "historyMetric": "",
+        "resourceOverview": "",
+        "resourcePlacement": "",
+        "resourcePage": "",
+        "resourcePrevious": "",
+        "resourceNext": "",
+        "systemInfo": "Infó",
+        "systemSections": "",
+        "previousItems": "",
+        "nextItems": "",
+        "unavailableHistory": "",
+        "advancedCompare": "",
+        "advancedHistory": "",
+        "advancedViews": "",
+        "advancedSort": "",
+        "advancedWidgetOrder": "",
+        "advancedInspect": "",
+        "advancedNoHistory": "",
+        "advancedNoStorage": "",
+        "clusterWorkloads": "",
+        "clusterNodeComparison": "",
+        "clusterOfflineNodes": "",
+        "clusterWorkloadCount": "",
+        "clusterAllWorkloads": "",
+        "clusterStorageRisk": "",
+        "clusterInspectNode": ""
       }
     },
     "dockerContainers": {
@@ -5965,7 +6178,9 @@
       "deleteNotification": "Értesítés törlése a Gotifyból",
       "dismissNotification": "",
       "deleteFailed": "Nem sikerült törölni az értesítést",
-      "deleteFailedMessage": "Az értesítést nem sikerült törölni. Próbáld újra."
+      "deleteFailedMessage": "Az értesítést nem sikerült törölni. Próbáld újra.",
+      "refreshFailed": "",
+      "refreshFailedMessage": ""
     },
     "speedtestTracker": {
       "name": "Hálózatsebesség Monitorozó",
@@ -6001,6 +6216,40 @@
       "ok": "OK",
       "fail": "Hiba",
       "noSectionsEnabled": "A widget beállításaiban legalább egy szakaszt engedélyezzen.",
+      "state": {
+        "running": "",
+        "failed": "",
+        "healthy": "Rendben",
+        "unhealthy": "Hibás",
+        "unknown": "Ismeretlen"
+      },
+      "status": {
+        "completed": "Befejezett",
+        "failed": "Sikertelen",
+        "skipped": "",
+        "running": "Fut"
+      },
+      "range": {
+        "day": "",
+        "week": "7 nap"
+      },
+      "summary": {
+        "min": "Legalább",
+        "average": "",
+        "max": "Legfeljebb"
+      },
+      "jitter": "",
+      "packetLoss": "",
+      "history": "",
+      "lastHours": "",
+      "lastTests": "",
+      "lastTest": "",
+      "testsInRange": "",
+      "noTestsInRange": "",
+      "server": "",
+      "isp": "",
+      "viewResult": "",
+      "time": "",
       "error": {
         "internalServerError": "A sebességteszt-adatok letöltése nem sikerült"
       }
@@ -6355,6 +6604,17 @@
     "beszelSystemTable": {
       "name": "Beszel Rendszerek (Táblázat)",
       "description": "Az összes Beszel által figyelt rendszer táblázatos nézete rendezhető oszlopokkal és állapotjelzőkkel",
+      "columnSettings": {
+        "open": "",
+        "position": "",
+        "width": "",
+        "moveEarlier": "",
+        "moveLater": "",
+        "narrower": "",
+        "wider": "",
+        "moved": "",
+        "resized": ""
+      },
       "option": {
         "fahrenheit": {
           "label": "Hőmérséklet Fahrenheitben"
@@ -6548,6 +6808,12 @@
     "beszel": {
       "error": {
         "internalServerError": "Nem sikerült kapcsolódni a Beszelhez. Ellenőrizd az integráció beállításait."
+      },
+      "status": {
+        "up": "Teljesen fönn",
+        "down": "Letöltési sebesség",
+        "paused": "Szüneteltetve",
+        "pending": "Függőben"
       },
       "empty": {
         "noSystems": "Nem található rendszer"
@@ -7331,6 +7597,10 @@
       },
       "opacity": {
         "label": "Átlátszóság"
+      },
+      "containerOpacity": {
+        "label": "",
+        "inherit": ""
       },
       "iconColor": {
         "label": "Ikon színe"
@@ -8650,6 +8920,16 @@
       "totalMemory": "Teljes memória: {memory}"
     },
     "field": {
+      "health": {
+        "label": "Állapotfelmérés",
+        "option": {
+          "none": "",
+          "starting": "",
+          "healthy": "Rendben",
+          "unhealthy": "Hibás",
+          "unknown": ""
+        }
+      },
       "state": {
         "option": {
           "created": "Létrehozva",

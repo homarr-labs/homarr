@@ -125,6 +125,7 @@ export type HomarrDocumentationPath =
   | "/docs/integrations/dockhand"
   | "/docs/integrations/emby"
   | "/docs/integrations/fileflows"
+  | "/docs/integrations/freshrss"
   | "/docs/integrations/frigate"
   | "/docs/integrations/gatus"
   | "/docs/integrations/glances"

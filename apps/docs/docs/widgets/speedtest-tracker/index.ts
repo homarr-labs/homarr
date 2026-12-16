@@ -10,8 +10,7 @@ export const speedtestTrackerWidget: WidgetDefinition = {
     items: [
       {
         name: "Show latest result",
-        description:
-          "Displays the most recent speed test result, including download speed, upload speed, ping, and health status.",
+        description: "Displays download speed, upload speed, and ping from the latest completed test.",
         values: { type: "boolean" },
         defaultValue: "yes",
       },
@@ -23,15 +22,16 @@ export const speedtestTrackerWidget: WidgetDefinition = {
       },
       {
         name: "Show recent results",
-        description: "Displays an area chart of the last 12 hours of speed test results.",
+        description:
+          "Charts download and upload speeds for the last 24 hours. If fewer than two tests completed in that time, the chart uses the latest 12 completed tests instead. At least two completed tests are required.",
         values: { type: "boolean" },
         defaultValue: "yes",
       },
       {
-        name: "Show ping results",
-        description: "Displays a chart of ping results. Only shown if 'Show recent results' is disabled.",
+        name: "Show ping graph",
+        description: "Adds a ping chart for the same tests when space allows. Requires 'Show recent results'.",
         values: { type: "boolean" },
-        defaultValue: "no",
+        defaultValue: "yes",
       },
     ],
   },

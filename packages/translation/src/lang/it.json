@@ -1481,7 +1481,8 @@
             "message": "L'integrazione è stata salvata correttamente"
           },
           "error": {
-            "message": "Non è stato possibile salvare l'integrazione"
+            "message": "Non è stato possibile salvare l'integrazione",
+            "missingSecret": ""
           }
         },
         "app": {
@@ -1807,6 +1808,7 @@
         "tooltip": "Il secret richiesto non è stato ancora impostato"
       },
       "secureNotice": "Questo segreto non può essere recuperato dopo la creazione",
+      "fenrusDashboardNotice": "",
       "reset": {
         "title": "Resetta segreto",
         "message": "Sei sicuro di voler resettare questo segreto?"
@@ -1844,6 +1846,10 @@
         "personalAccessToken": {
           "label": "Token d'Accesso Personale",
           "newLabel": "Nuovo Token di Accesso Personale"
+        },
+        "fenrusDashboardToken": {
+          "label": "",
+          "newLabel": ""
         },
         "topic": {
           "label": "Argomento",
@@ -2909,6 +2915,10 @@
       "option": {
         "showToggleAllButtons": {
           "label": "Mostra tutti i pulsanti di attivazione/disattivazione"
+        },
+        "fillAvailableSpace": {
+          "label": "",
+          "description": ""
         }
       },
       "error": {
@@ -3251,12 +3261,26 @@
         },
         "isBedrockServer": {
           "label": "Server Bedrock"
+        },
+        "provider": {
+          "label": "",
+          "description": ""
+        },
+        "showDetails": {
+          "label": ""
+        },
+        "showHistory": {
+          "label": "",
+          "description": ""
         }
       },
       "status": {
         "online": "Online",
-        "offline": "Offline"
-      }
+        "offline": "Offline",
+        "stale": ""
+      },
+      "latencyHint": "",
+      "history": ""
     },
     "timetable": {
       "name": "Orario",
@@ -3494,7 +3518,7 @@
         },
         "title": {
           "label": "Titolo",
-          "description": "Lascia vuoto per usare il nome della stanza"
+          "description": "Lascia vuoto per nascondere il titolo del widget"
         },
         "blocks": {
           "label": "Blocchi",
@@ -4189,6 +4213,67 @@
         "cluster": "Cluster"
       },
       "option": {
+        "visibleStorageVolumes": {
+          "description": ""
+        },
+        "sources": {
+          "selectAll": "",
+          "clear": "Cancella selezione",
+          "search": "",
+          "more": "",
+          "collapse": ""
+        },
+        "presentation": {
+          "label": "",
+          "description": "",
+          "adaptive": "Automatico",
+          "list": "Elenco",
+          "table": "Tabella",
+          "cards": "",
+          "history": ""
+        },
+        "healthFilter": {
+          "label": ""
+        },
+        "systemSort": {
+          "label": "",
+          "configured": "",
+          "name": "",
+          "attention": "",
+          "cpu": "",
+          "memory": "",
+          "storage": "",
+          "provider": "Tipo di integrazione"
+        },
+        "density": {
+          "label": "",
+          "auto": "Automatico",
+          "compact": "Compatto",
+          "comfortable": "Confortevole"
+        },
+        "metricOrder": {
+          "label": "",
+          "add": "",
+          "automatic": "",
+          "customize": "",
+          "reset": "",
+          "reorder": "Riordina {name}",
+          "position": "",
+          "remove": "Rimuovi metrica",
+          "removeNamed": "Rimuovi {name}"
+        },
+        "historyWindow": {
+          "label": ""
+        },
+        "cpuThreshold": {
+          "label": ""
+        },
+        "memoryThreshold": {
+          "label": ""
+        },
+        "storageThreshold": {
+          "label": ""
+        },
         "fahrenheit": {
           "label": "Temperatura CPU in Fahrenheit"
         },
@@ -4219,7 +4304,9 @@
           "label": "Sezione cluster visibile"
         },
         "sectionIndicatorRequirement": {
-          "label": "Requisito dell'indicatore di sezione"
+          "label": "Requisito dell'indicatore di sezione",
+          "all": "",
+          "any": ""
         }
       },
       "popover": {
@@ -4292,6 +4379,132 @@
             "node": "Nodo"
           }
         }
+      },
+      "rework": {
+        "systems": "",
+        "sources": "",
+        "selectSystem": "Seleziona {name}",
+        "unavailable": "Non disponibile",
+        "unavailableDescription": "",
+        "stale": "",
+        "recentActivity": "",
+        "observedHistory": "",
+        "historyWindow": "",
+        "history5m": "",
+        "history15m": "",
+        "waitingHistory": "",
+        "historyIntervalTooLong": "",
+        "cpu": "CPU",
+        "memory": "Memoria",
+        "memoryUsed": "",
+        "memoryAvailable": "Disponibile",
+        "cpuTemperature": "Temperatura CPU",
+        "network": "Rete",
+        "download": "Download",
+        "upload": "Upload",
+        "storage": "Spazio di archiviazione",
+        "capacity": "Capacità",
+        "diskHealth": "",
+        "poolHealth": "",
+        "volumeHealth": "",
+        "name": "Nome del job",
+        "temperature": "Temperatura",
+        "healthy": "Normale funzionamento",
+        "attention": "Richiede attenzione",
+        "unknown": "Non segnalato",
+        "storageSpace": "",
+        "capacityUnknown": "",
+        "graphics": "",
+        "gpuUsage": "",
+        "gpuMemory": "",
+        "gpuTemperature": "",
+        "fanSpeed": "",
+        "uptime": "Uptime",
+        "uptimeDays": "",
+        "uptimeHours": "",
+        "uptimeMinutes": "",
+        "processor": "",
+        "version": "Versione",
+        "loadAverage": "",
+        "reboot": "",
+        "updates": "{count, plural, one {# aggiornamento disponibile} other {# aggiornamenti disponibili}}",
+        "diskIssues": "",
+        "noMetrics": "",
+        "saveFailed": "",
+        "saveFailedMessage": "",
+        "clusterResources": "",
+        "resourceStatus": "Stato",
+        "clusterUnavailable": "",
+        "clusterRetry": "Riprova",
+        "clusterStorage": "",
+        "clusterCores": "",
+        "clusterActive": "",
+        "noClusterResources": "",
+        "resourceNetwork": "",
+        "resourceDiskIO": "",
+        "nodeUptime": "",
+        "inspectResource": "",
+        "received": "Ricevuti",
+        "sent": "Inviati",
+        "read": "Lettura",
+        "written": "",
+        "refreshFailed": "",
+        "cpuAverage": "",
+        "columns": "Colonne",
+        "moveColumnEarlier": "",
+        "moveColumnLater": "",
+        "narrowColumn": "",
+        "widenColumn": "",
+        "columnWidth": "",
+        "automaticWidth": "",
+        "resetLayout": "",
+        "thisSession": "",
+        "volumeCount": "",
+        "gpuCount": "",
+        "system": "Sistema",
+        "inspectSystem": "",
+        "attentionCount": "",
+        "allSystems": "",
+        "filterSystems": "",
+        "noAttention": "",
+        "inspectHint": "",
+        "pageRange": "",
+        "previousPage": "",
+        "nextPage": "",
+        "mostUsedVolume": "",
+        "details": "Dettagli",
+        "highStorage": "",
+        "highCpu": "",
+        "highMemory": "",
+        "freeSpace": "",
+        "closeSystemDetails": "",
+        "staleShort": "",
+        "historyMetric": "",
+        "resourceOverview": "Panoramica",
+        "resourcePlacement": "",
+        "resourcePage": "",
+        "resourcePrevious": "",
+        "resourceNext": "",
+        "systemInfo": "Info",
+        "systemSections": "",
+        "previousItems": "",
+        "nextItems": "",
+        "unavailableHistory": "",
+        "advancedCompare": "",
+        "advancedHistory": "Cronologia",
+        "advancedViews": "",
+        "advancedSort": "",
+        "advancedWidgetOrder": "",
+        "advancedInspect": "",
+        "advancedNoHistory": "",
+        "advancedNoStorage": "",
+        "clusterWorkloads": "",
+        "clusterNodeComparison": "",
+        "clusterOfflineNodes": "",
+        "clusterWorkloadCount": "",
+        "clusterAllWorkloads": "",
+        "clusterStorageRisk": "",
+        "clusterInspectNode": ""
       }
     },
     "dockerContainers": {
@@ -5567,7 +5780,7 @@
         },
         "descriptionMaxLength": {
           "label": "Descrizione lunghezza massima",
-          "description": "Numero massimo di caratteri da conservare dalla descrizione del feed"
+          "description": ""
         },
         "maximumAmountPosts": {
           "label": "Limite di post"
@@ -5965,7 +6178,9 @@
       "deleteNotification": "Elimina notifica da Gotify",
       "dismissNotification": "Ignora la notifica in Home Assistant",
       "deleteFailed": "Impossibile eliminare la notifica",
-      "deleteFailedMessage": "La notifica non può essere eliminata. Riprova."
+      "deleteFailedMessage": "La notifica non può essere eliminata. Riprova.",
+      "refreshFailed": "",
+      "refreshFailedMessage": ""
     },
     "speedtestTracker": {
       "name": "SpeedTest Tracker",
@@ -6001,6 +6216,40 @@
       "ok": "OK",
       "fail": "Fallito",
       "noSectionsEnabled": "Abilita almeno una sezione nelle opzioni del widget.",
+      "state": {
+        "running": "",
+        "failed": "",
+        "healthy": "Normale funzionamento",
+        "unhealthy": "Compromesso",
+        "unknown": "Sconosciuto"
+      },
+      "status": {
+        "completed": "Completato",
+        "failed": "Non riuscito",
+        "skipped": "",
+        "running": "In esecuzione"
+      },
+      "range": {
+        "day": "24 ore",
+        "week": "7 giorni"
+      },
+      "summary": {
+        "min": "Min",
+        "average": "",
+        "max": "Max"
+      },
+      "jitter": "",
+      "packetLoss": "",
+      "history": "Cronologia",
+      "lastHours": "",
+      "lastTests": "",
+      "lastTest": "",
+      "testsInRange": "",
+      "noTestsInRange": "",
+      "server": "Server",
+      "isp": "ISP",
+      "viewResult": "",
+      "time": "Tempo",
       "error": {
         "internalServerError": "Recupero dei dati di speedtest non riuscito"
       }
@@ -6355,6 +6604,17 @@
     "beszelSystemTable": {
       "name": "Sistemi Beszel (Tabella)",
       "description": "Vista tabellare di tutti i sistemi monitorati da Beszel con colonne ordinabili e indicatori di stato",
+      "columnSettings": {
+        "open": "",
+        "position": "",
+        "width": "",
+        "moveEarlier": "",
+        "moveLater": "",
+        "narrower": "",
+        "wider": "",
+        "moved": "",
+        "resized": ""
+      },
       "option": {
         "fahrenheit": {
           "label": "Temperatura in Fahrenheit"
@@ -6548,6 +6808,12 @@
     "beszel": {
       "error": {
         "internalServerError": "Impossibile connettersi a Beszel. Controlla le tue impostazioni di integrazione."
+      },
+      "status": {
+        "up": "Totale su",
+        "down": "Totale giù",
+        "paused": "In pausa",
+        "pending": "In sospeso"
       },
       "empty": {
         "noSystems": "Nessun sistema trovato"
@@ -7331,6 +7597,10 @@
       },
       "opacity": {
         "label": "Opacità"
+      },
+      "containerOpacity": {
+        "label": "",
+        "inherit": ""
       },
       "iconColor": {
         "label": "Colore icona"
@@ -8650,6 +8920,16 @@
       "totalMemory": "Mem Totale: {memory}"
     },
     "field": {
+      "health": {
+        "label": "Controllo integrità",
+        "option": {
+          "none": "",
+          "starting": "Avvio",
+          "healthy": "Normale funzionamento",
+          "unhealthy": "Compromesso",
+          "unknown": "Non disponibile"
+        }
+      },
       "state": {
         "option": {
           "created": "Creato",

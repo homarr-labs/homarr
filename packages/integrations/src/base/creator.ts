@@ -196,6 +196,13 @@ const integrationCreators = {
     return new StatsIntegration(input, spoolmanStatsProvider);
   },
 
+  freshrss: async (input: IntegrationInput) => {
+    const [{ StatsIntegration }, { freshRssStatsProvider }] = await Promise.all([
+      import("../stats/stats-integration"),
+      import("../stats/providers/freshrss"),
+    ]);
+    return new StatsIntegration(input, freshRssStatsProvider);
+  },
   miniflux: async (input: IntegrationInput) => {
     const [{ StatsIntegration }, { minifluxStatsProvider }] = await Promise.all([
       import("../stats/stats-integration"),

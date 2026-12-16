@@ -19,6 +19,10 @@ export const { definition, componentLoader } = createWidgetDefinition(widgetKind
       showToggleAllButtons: factory.switch({
         defaultValue: true,
       }),
+      fillAvailableSpace: factory.switch({
+        defaultValue: false,
+        withDescription: true,
+      }),
     }));
   },
   ...getWidgetIntegrationConfig("dnsHoleControls"),
