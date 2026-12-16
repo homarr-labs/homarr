@@ -74,11 +74,15 @@ const PrivateSecretInput = ({ kind, ...props }: IntegrationSecretInputProps) => 
     );
   }
 
+  let description = tIntegration("secrets.secureNotice");
+  if (kind === "totpSecret") description = tIntegration("secrets.totpNotice");
+  if (kind === "fenrusDashboardToken") description = tIntegration("secrets.fenrusDashboardNotice");
+
   return (
     <PasswordInput
       {...props}
       label={props.label ?? tIntegration(`secrets.kind.${kind}.label` as never)}
-      description={tIntegration(kind === "totpSecret" ? "secrets.totpNotice" : "secrets.secureNotice")}
+      description={description}
       w="100%"
       leftSection={<Icon size={20} stroke={1.5} />}
     />

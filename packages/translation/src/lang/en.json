@@ -1481,7 +1481,8 @@
             "message": "The integration was successfully saved"
           },
           "error": {
-            "message": "The integration could not be saved"
+            "message": "The integration could not be saved",
+            "missingSecret": "Enter the credentials for this URL and try again."
           }
         },
         "app": {
@@ -1807,6 +1808,7 @@
         "tooltip": "This required secret has not been set yet"
       },
       "secureNotice": "This secret cannot be retrieved after creation",
+      "fenrusDashboardNotice": "In FileFlows, enable Config → General → Fenrus Dashboard Endpoint and copy its token. Use the FileFlows base URL above.",
       "reset": {
         "title": "Reset secret",
         "message": "Are you sure you want to reset this secret?"
@@ -1844,6 +1846,10 @@
         "personalAccessToken": {
           "label": "Personal Access Token",
           "newLabel": "New Personal Access Token"
+        },
+        "fenrusDashboardToken": {
+          "label": "Fenrus dashboard token",
+          "newLabel": "New Fenrus dashboard token"
         },
         "topic": {
           "label": "Topic",

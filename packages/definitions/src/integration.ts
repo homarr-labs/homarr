@@ -15,6 +15,7 @@ export const integrationSecretKindObject = {
   tokenId: { isPublic: true, multiline: false },
   realm: { isPublic: true, multiline: false },
   personalAccessToken: { isPublic: false, multiline: false },
+  fenrusDashboardToken: { isPublic: false, multiline: false },
   topic: { isPublic: true, multiline: false },
   opnsenseApiKey: { isPublic: false, multiline: false },
   opnsenseApiSecret: { isPublic: false, multiline: false },
@@ -285,9 +286,18 @@ export const integrationDefs = {
   },
 
   fileflows: {
-    httpAuth: { type: "adapter" },
+    httpAuth: {
+      type: "modes",
+      modes: [
+        {
+          when: ["fenrusDashboardToken"],
+          auth: { type: "apiKeyHeader", name: "X-Webhook-Token", secretKind: "fenrusDashboardToken" },
+        },
+        { when: [], auth: { type: "none" } },
+      ],
+    },
     name: "FileFlows",
-    secretKinds: [[]],
+    secretKinds: [["fenrusDashboardToken"], []],
     iconUrl: "https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons@master/svg/fileflows.svg",
     category: ["miscellaneous"],
     documentationSlug: "fileflows",
