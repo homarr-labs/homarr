@@ -2,10 +2,12 @@
 
 import { useCallback, useEffect, useEffectEvent, useMemo } from "react";
 import { Text } from "@mantine/core";
+import { z } from "zod/v4";
 
 import type { RouterOutputs } from "@homarr/api";
 import { clientApi } from "@homarr/api/client";
 import { isTrpcForbiddenError, queryCacheDefaultRefetchIntervalMs } from "@homarr/api/query-cache";
+import { getWidgetIntegrationConfig } from "@homarr/definitions";
 import { useModalAction } from "@homarr/modals";
 import { useCurrentIntlLocale, useI18n } from "@homarr/translation/client";
 
@@ -24,9 +26,19 @@ const isBeszelRow = (row: SystemTableRow) => row.beszel !== null;
 
 type SourceResult = RouterOutputs["widget"]["beszel"]["getSystemTable"][number];
 
+const unavailableSourceSchema = z.object({
+  integrationId: z.string(),
+  integrationName: z.string(),
+  integrationKind: z.enum(getWidgetIntegrationConfig("beszelSystemTable").supportedIntegrations),
+  systems: z.null(),
+  healthInfo: z.null(),
+  updatedAt: z.date(),
+  error: z.string(),
+});
+
 interface SourceQuery {
   data: SourceResult[] | undefined;
-  error: unknown;
+  error: ReturnType<typeof clientApi.widget.beszel.getSystemTable.useQuery>["error"];
   isPending: boolean;
   fetchStatus: "fetching" | "idle" | "paused";
   refetch: (options: { cancelRefetch: boolean }) => Promise<unknown>;
@@ -55,6 +67,14 @@ function combineTableSources(queries: SourceQuery[], integrationIds: readonly st
     }
     // A query can fail before the router returns a source name.
     const integrationId = integrationIds[index];
+    if (query.error && integrationId) {
+      const source = unavailableSourceSchema.safeParse(query.error.data?.error);
+      if (source.success && source.data.integrationId === integrationId) {
+        results.push({ result: source.data, refreshFailed: true });
+        unavailableSources.push(source.data.integrationName);
+        continue;
+      }
+    }
     if (integrationId && (query.error || isPaused)) unavailableSources.push(integrationId);
     if (query.error) error ??= query.error;
     if (isPaused) paused = true;
@@ -80,7 +100,7 @@ export default function BeszelSystemTableWidget(props: WidgetComponentProps<"bes
   const { results, unavailableSources, loading, paused, error, refetchSources } = clientApi.useQueries(
     (api) =>
       integrationIds.map((id) =>
-        api.widget.beszel.getSystemTable({ integrationIds: [id] }, { refetchInterval: false }),
+        api.widget.beszel.getSystemTable({ integrationIds: [id] }, { refetchInterval: false, retry: false }),
       ),
     { combine },
   );
