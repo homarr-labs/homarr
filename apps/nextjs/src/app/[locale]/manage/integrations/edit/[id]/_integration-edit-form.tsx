@@ -120,6 +120,7 @@ export const EditIntegrationForm = ({
   const [error, setError] = useState<null | AnyMappedTestConnectionError>(null);
   const [removedOptionalKinds, setRemovedOptionalKinds] = useState<IntegrationSecretKind[]>([]);
   const errorRef = useRef<HTMLDivElement>(null);
+  const { getValues, resetDirty, setValues } = form;
 
   const secretsMap = new Map(integration.secrets.map((secret) => [secret.kind, secret]));
 
@@ -175,6 +176,17 @@ export const EditIntegrationForm = ({
         return false;
       }
 
+      if (hideButtons && integration.kind === "llamacpp") {
+        const expectedApiKeyRevision = data?.apiKeyRevision;
+        const secrets = values.secrets.map(({ kind }) => ({ kind, value: "" }));
+        if (getValues().secrets[0]?.value === values.secrets[0]?.value) {
+          setValues({ secrets, expectedApiKeyRevision });
+        } else {
+          setValues({ expectedApiKeyRevision });
+        }
+        resetDirty({ ...values, app, optionalSecrets, secrets, expectedApiKeyRevision });
+      }
+
       showSuccessNotification({
         title: tCommon("notification.update.success"),
         message: tIntegration("page.edit.notification.success.message"),
@@ -188,15 +200,19 @@ export const EditIntegrationForm = ({
       return true;
     },
     [
+      getValues,
       hasUrlSecret,
       hideButtons,
       integration.id,
+      integration.kind,
       integration.secrets,
       removedOptionalKinds,
       optionalSecretKinds,
       mutateAsync,
       onSuccess,
+      resetDirty,
       router,
+      setValues,
       tCommon,
       tIntegration,
       utils.integration,

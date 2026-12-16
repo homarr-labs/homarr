@@ -364,12 +364,16 @@ export const integrationRouter = createTRPCRouter({
         .where(snapshotQuery.where)
         .getSQL(),
     ];
+    const savedSecrets: Pick<IntegrationSecret, "kind" | "value">[] = [];
     for (const { kind, value } of input.secrets) {
-      if (value === null) continue;
       const stored = integration.secrets.find((secret) => secret.kind === kind);
-      if (stored && isSameSecret(stored, value)) continue;
+      if (value === null || (stored && isSameSecret(stored, value))) {
+        if (stored) savedSecrets.push(stored);
+        continue;
+      }
 
       const encrypted = encryptSecret(value);
+      savedSecrets.push({ kind, value: encrypted });
       writes.push(
         ctx.db
           .insert(integrationSecrets)
@@ -431,6 +435,9 @@ export const integrationRouter = createTRPCRouter({
     // Invalidate all cached data for this integration so that widgets pick up the
     // new configuration immediately instead of serving stale (or errored) data.
     await invalidateIntegrationCacheAsync(input.id);
+    if (integration.kind === "llamacpp") {
+      return { apiKeyRevision: getLlamaCppKeyRevision({ ...integration, url: input.url, secrets: savedSecrets }) };
+    }
   }),
   delete: protectedProcedure
     .meta({
