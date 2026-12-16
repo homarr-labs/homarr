@@ -55,6 +55,7 @@ export class DashDotIntegration extends Integration implements ISystemHealthMoni
       cpuCores: cpuLoad.cores,
       memUsedInBytes: memoryLoad,
       memAvailableInBytes: availableMemory,
+      memTotalInBytes: info.maxAvailableMemoryBytes,
       network: networkLoad,
       fileSystem: info.storage.flatMap((storage, index) => {
         const used = storageLoad[index];

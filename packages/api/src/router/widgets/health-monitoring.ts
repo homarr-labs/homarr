@@ -18,10 +18,25 @@ interface SystemHealthQueryResult {
   error?: string;
 }
 
-const forLegacyWidget = (health: SystemHealthMonitoring) => {
-  if (health.cpuUtilization === null) return null;
+const forLegacyWidget = (
+  health: SystemHealthMonitoring,
+  kind: (typeof healthMonitoringSystemIntegrationKinds)[number],
+) => {
+  let { cpuUtilization, memUsedInBytes, memAvailableInBytes } = health;
+  if (kind === "dashDot") {
+    cpuUtilization ??= 0;
+    if (memUsedInBytes === null && health.memTotalInBytes) {
+      memUsedInBytes = 0;
+      memAvailableInBytes = health.memTotalInBytes;
+    }
+  }
+  if (cpuUtilization === null || memUsedInBytes === null || memAvailableInBytes === null) return null;
+  if (memUsedInBytes + memAvailableInBytes <= 0) return null;
   return {
     ...health,
+    cpuUtilization,
+    memUsedInBytes,
+    memAvailableInBytes,
     gpu: health.gpu.filter((gpu) => gpu.processorUtilization !== null && gpu.memoryUtilization !== null),
   };
 };
@@ -54,7 +69,7 @@ export const healthMonitoringRouter = createTRPCRouter({
           return {
             integrationId: integration.id,
             integrationName: integration.name,
-            healthInfo: legacyWidget ? forLegacyWidget(data) : data,
+            healthInfo: legacyWidget ? forLegacyWidget(data, integration.kind) : data,
             updatedAt: timestamp,
           };
         },
