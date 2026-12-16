@@ -9,7 +9,7 @@ import { createId, objectEntries } from "@homarr/common";
 import { createKeyedFingerprint, decryptSecret, encryptSecret } from "@homarr/common/server";
 import { createLogger } from "@homarr/core/infrastructure/logs";
 import type { Database, SQL } from "@homarr/db";
-import { and, asc, eq, handleTransactionsAsync, inArray, like } from "@homarr/db";
+import { and, asc, eq, executeWritePlanAsync, handleTransactionsAsync, inArray, like } from "@homarr/db";
 import type { Integration, IntegrationSecret } from "@homarr/db/schema";
 import {
   apps,
@@ -274,44 +274,36 @@ export const integrationRouter = createTRPCRouter({
         };
       }
 
-      const appId = await createAppIfNecessaryAsync(ctx.db, input.app, ctx.session.user);
+      const { appId, newApp } = await prepareLinkedAppAsync(input.app, ctx.session.user);
+      const writes: SQL[] = [];
+      if (newApp) writes.push(ctx.db.insert(apps).values(newApp).getSQL());
 
-      const integrationId = createId();
-      await ctx.db.insert(integrations).values({
-        id: integrationId,
-        name: input.name,
-        url: input.url,
-        externalUrl: input.externalUrl,
-        kind: input.kind,
-        appId,
-      });
-
-      if (input.secrets.length >= 1) {
-        await ctx.db.insert(integrationSecrets).values(
-          input.secrets.map((secret) => ({
-            kind: secret.kind,
-            value: encryptSecret(secret.value),
-            integrationId,
-          })),
-        );
-      }
-
-      logger.info("Created integration", {
-        id: integrationId,
+      const integration = {
+        id: createId(),
         name: input.name,
         kind: input.kind,
         url: input.url,
-      });
-
-      return {
-        integration: {
-          id: integrationId,
-          name: input.name,
-          kind: input.kind,
-          url: input.url,
-        },
-        appId,
       };
+      writes.push(
+        ctx.db
+          .insert(integrations)
+          .values({ ...integration, externalUrl: input.externalUrl, appId })
+          .getSQL(),
+      );
+
+      const secrets = input.secrets.map(({ kind, value }) => ({
+        kind,
+        value: encryptSecret(value),
+        integrationId: integration.id,
+      }));
+      if (secrets.length > 0) writes.push(ctx.db.insert(integrationSecrets).values(secrets).getSQL());
+
+      await executeWritePlanAsync(ctx.db, writes);
+
+      if (newApp) logger.info("Created app", { id: appId, name: newApp.name, url: newApp.href });
+      logger.info("Created integration", integration);
+
+      return { integration, appId };
     }),
   update: protectedProcedure.input(integrationUpdateSchema).mutation(async ({ ctx, input }) => {
     await throwIfActionForbiddenAsync(ctx, eq(integrations.id, input.id), "full");
@@ -895,13 +887,8 @@ const isSameSecret = (stored: IntegrationSecret, value: string) => {
   }
 };
 
-const createAppIfNecessaryAsync = async (
-  db: Database,
-  app: z.infer<typeof integrationCreateSchema>["app"],
-  user: Session["user"],
-) => {
-  if (!app) return null;
-  if ("id" in app) return app.id;
+const prepareLinkedAppAsync = async (app: z.infer<typeof integrationCreateSchema>["app"], user: Session["user"]) => {
+  if (!app || "id" in app) return { appId: app?.id ?? null, newApp: null };
   if (app.dockerContainer) await validateAppDockerContainerAsync(app.dockerContainer, user);
 
   logger.info("Creating app", {
@@ -909,21 +896,8 @@ const createAppIfNecessaryAsync = async (
     url: app.href,
   });
   const appId = createId();
-  await db.insert(apps).values({
-    id: appId,
-    name: app.name,
-    dockerContainer: app.dockerContainer ?? null,
-    description: app.description,
-    iconUrl: app.iconUrl,
-    href: app.href,
-    pingUrl: app.pingUrl,
-  });
-
-  logger.info("Created app", {
-    id: appId,
-    name: app.name,
-    url: app.href,
-  });
-
-  return appId;
+  return {
+    appId,
+    newApp: { ...app, id: appId, dockerContainer: app.dockerContainer ?? null },
+  };
 };
