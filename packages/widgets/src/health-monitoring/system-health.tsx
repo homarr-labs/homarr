@@ -5,13 +5,15 @@ import { Box, Stack, Text, Tooltip } from "@mantine/core";
 
 import type { RouterOutputs } from "@homarr/api";
 import { clientApi } from "@homarr/api/client";
+import { isTrpcForbiddenError } from "@homarr/api/query-cache";
 import { useI18n } from "@homarr/translation/client";
 
 import { getWidgetRefreshInterval } from "../refresh-interval";
 import { useDemoReadOnly } from "../demo-read-only";
 import type { WidgetComponentProps } from "../definition";
-import { getUsableWidgetQueryData, isInitialWidgetQueryPending } from "../common/query-state";
+import { isInitialWidgetQueryPending } from "../common/query-state";
 import { WidgetQueryLoadingState } from "../common/query-state-indicator";
+import { HealthUnavailable } from "./health-unavailable";
 import type { HealthSystem } from "./model";
 import { SystemHealthView } from "./system-view";
 import { useHealthHistory } from "./use-health-history";
@@ -37,8 +39,13 @@ export function SystemHealthMonitoring(
     { integrationIds: props.integrationIds, refreshInterval, supportsNullableMetrics: true },
     { refetchInterval: pollInterval },
   );
-  const results = getUsableWidgetQueryData(healthQuery) ?? emptyResults;
-  const histories = useHealthHistory(results, healthQuery.dataUpdatedAt, props.widgetStateRef, refreshInterval);
+  let { data, dataUpdatedAt: updatedAt } = healthQuery;
+  if (isTrpcForbiddenError(healthQuery.error)) {
+    data = undefined;
+    updatedAt = healthQuery.errorUpdatedAt;
+  }
+  const results = data ?? emptyResults;
+  const histories = useHealthHistory(results, updatedAt, props.widgetStateRef, refreshInterval);
   const bounds = useHealthBounds(props.displayScale);
   const systems = useMemo(() => {
     const byId = new Map(results.map((result) => [result.integrationId, result]));
@@ -61,7 +68,11 @@ export function SystemHealthMonitoring(
       ];
     });
   }, [results, props.integrationIds, props.integrations, histories, refreshInterval]);
-  if (isInitialWidgetQueryPending(healthQuery)) return <WidgetQueryLoadingState />;
+  if (isInitialWidgetQueryPending(healthQuery) && healthQuery.fetchStatus !== "paused")
+    return <WidgetQueryLoadingState />;
+  if (!data) {
+    return <HealthUnavailable query={healthQuery} isEditMode={props.isEditMode} />;
+  }
   return (
     <Stack h="100%" gap={0} mih={0} miw={0}>
       {healthQuery.isError && (
