@@ -53,37 +53,39 @@ export class LlamacppIntegration extends Integration {
     // With no model query, GET /props reads router-wide properties without loading a model.
     const url = this.url("/props");
     const options = { signal, redirect: "manual", cache: "no-store" } as const;
-    const response = await fetchAsync(url, { ...options, headers: await this.getRequestHeadersAsync() });
-    if (!response.ok) {
-      await response.body?.cancel().catch(() => undefined);
-      if (response.status === 401 || response.status === 403) {
-        return TestConnectionError.UnauthorizedResult(response.status);
+    try {
+      const response = await fetchAsync(url, { ...options, headers: await this.getRequestHeadersAsync() });
+      if (!response.ok) {
+        await response.body?.cancel().catch(() => undefined);
+        if (response.status === 401 || response.status === 403) {
+          return TestConnectionError.UnauthorizedResult(response.status);
+        }
+        return TestConnectionError.CredentialVerificationUnavailableResult();
       }
-      return TestConnectionError.CredentialVerificationUnavailableResult();
-    }
 
-    const properties: unknown = await response.json().catch((error: unknown) => {
-      if (error instanceof SyntaxError) return undefined;
-      if (error instanceof Error && signal.aborted) {
-        throw new RequestError({ type: "timeout", reason: "timeout", code: "ETIMEDOUT" }, { cause: error });
+      const properties: unknown = await response.json();
+      if (!llamacppPropsSchema.safeParse(properties).success) {
+        return TestConnectionError.CredentialVerificationUnavailableResult();
       }
+
+      // A successful response alone cannot verify a key when authentication is disabled.
+      const anonymousResponse = await fetchAsync(url, options);
+      await anonymousResponse.body?.cancel().catch(() => undefined);
+      if (anonymousResponse.status !== 401 && anonymousResponse.status !== 403) {
+        return TestConnectionError.CredentialVerificationUnavailableResult();
+      }
+
+      return { success: true } as const;
+    } catch (error) {
+      if (signal.aborted && signal.reason instanceof Error) {
+        throw new RequestError({ type: "timeout", reason: "timeout", code: "ETIMEDOUT" }, { cause: signal.reason });
+      }
+      if (error instanceof SyntaxError) return TestConnectionError.CredentialVerificationUnavailableResult();
       if (error instanceof TypeError && error.cause instanceof errors.SocketError) {
         throw new RequestError({ type: "connection", reason: "reset", code: "ECONNRESET" }, { cause: error });
       }
       throw error;
-    });
-    if (!llamacppPropsSchema.safeParse(properties).success) {
-      return TestConnectionError.CredentialVerificationUnavailableResult();
     }
-
-    // A successful response alone cannot verify a key when authentication is disabled.
-    const anonymousResponse = await fetchAsync(url, options);
-    await anonymousResponse.body?.cancel().catch(() => undefined);
-    if (anonymousResponse.status !== 401 && anonymousResponse.status !== 403) {
-      return TestConnectionError.CredentialVerificationUnavailableResult();
-    }
-
-    return { success: true } as const;
   }
 
   public async getStatsAsync(): Promise<LlamacppStats> {
