@@ -10,6 +10,7 @@ import { useI18n } from "@homarr/translation/client";
 
 import { thresholdColor } from "../../beszel/_shared/colors";
 import { formatPercent, formatUptime } from "../../beszel/_shared/format";
+import { useSystemPage } from "../use-system-page";
 import { resourceCapacity, resourcePercentage } from "./resource-data";
 
 interface Datum {
@@ -35,7 +36,6 @@ export function ResourceDetails({
   const tc = useI18n("widget.healthMonitoring.cluster.popover");
   const { formatBytes, formatBytesPair } = useByteFormatter();
   const [tab, setTab] = useState<DetailTab>("overview");
-  const [page, setPage] = useState(0);
   const choices = [{ value: "overview", label: t("resourceOverview") }];
   if (item.type !== "storage") {
     if (hasCounter(item.network.in, item.isRunning) || hasCounter(item.network.out, item.isRunning))
@@ -113,9 +113,7 @@ export function ResourceDetails({
   useEffect(() => onPreferredHeight?.(preferredHeight), [onPreferredHeight, preferredHeight]);
   const rows = Math.max(1, Math.floor((bodyHeight - 28) / 96));
   const capacity = rows * columns;
-  const pages = Math.max(1, Math.ceil(data.length / capacity));
-  const currentPage = Math.min(page, pages - 1);
-  const visible = data.slice(currentPage * capacity, (currentPage + 1) * capacity);
+  const { currentPage, pages, setPage, visible } = useSystemPage(data, capacity);
   return (
     <Stack gap={10} h="100%" miw={0} mih={0} style={{ overflow: "hidden" }}>
       <Group gap="sm" justify="space-between" wrap="nowrap" style={{ flexShrink: 0 }}>

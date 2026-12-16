@@ -14,6 +14,7 @@ import { monitoringChartColors } from "../../common/monitoring-chart-colors";
 import type { WidgetComponentProps } from "../../definition";
 import { percentage } from "../display";
 import { useHealthBounds } from "../use-health-bounds";
+import { useSystemPage } from "../use-system-page";
 import { clusterCapacity, resourcePercentage } from "./resource-data";
 import { ResourceDialog, resourceKey, ResourceTable, useResourceSelection } from "./resource-table";
 
@@ -131,7 +132,6 @@ function ClusterOverview({
   const t = useI18n("widget.healthMonitoring.rework");
   const tc = useI18n("widget.healthMonitoring.cluster");
   const { formatBytesPair } = useByteFormatter();
-  const [page, setPage] = useState(0);
   const { selected, setKey } = useResourceSelection(data.nodes);
   const chart = useHealthBounds();
   const online = data.nodes.filter((node) => node.isRunning);
@@ -166,9 +166,7 @@ function ClusterOverview({
   const chartHeight = Math.max(1, Math.floor(chart.height || height - 180));
   let capacity = Math.max(1, Math.floor((chartHeight - 50) / 56));
   if (chartHeight < 140) capacity = Math.max(1, Math.floor(chartHeight / 38));
-  const pages = Math.max(1, Math.ceil(data.nodes.length / capacity));
-  const currentPage = Math.min(page, pages - 1);
-  const visible = data.nodes.slice(currentPage * capacity, (currentPage + 1) * capacity);
+  const { currentPage, pages, setPage, visible } = useSystemPage(data.nodes, capacity);
   const chartData = visible.map((node) => {
     let name = node.name;
     if (!node.isRunning) name += " · " + node.status;

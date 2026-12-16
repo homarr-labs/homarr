@@ -34,6 +34,7 @@ import type { HealthOptions } from "./display";
 import type { HealthSystemSnapshot, HealthVolume } from "./model";
 import { finiteReading, isVolumeFull } from "./model";
 import { SystemHistory } from "./system-history";
+import { useSystemPage } from "./use-system-page";
 import classes from "./system-view.module.css";
 
 export interface SystemDetailProps {
@@ -324,21 +325,18 @@ function StoragePage({
   options: HealthOptions;
 }) {
   const t = useI18n("widget.healthMonitoring.rework");
-  const [page, setPage] = useState(0);
   let columns = 1;
   if (width >= 720 && snapshot.volumes.length > 1) columns = 2;
   const rows = Math.max(1, Math.floor((height - 34) / 104));
   const capacity = rows * columns;
-  const pages = Math.max(1, Math.ceil(snapshot.volumes.length / capacity));
-  const current = Math.min(page, pages - 1);
-  const volumes = snapshot.volumes.slice(current * capacity, (current + 1) * capacity);
+  const { currentPage, pages, setPage, visible } = useSystemPage(snapshot.volumes, capacity);
   let healthTitle = t("diskHealth");
   if (snapshot.capabilities.healthScope === "pool") healthTitle = t("poolHealth");
   if (snapshot.capabilities.healthScope === "volume") healthTitle = t("volumeHealth");
   return (
     <Stack h="100%" gap={8} miw={0} mih={0}>
       <SimpleGrid cols={columns} spacing="lg" verticalSpacing={10} miw={0}>
-        {volumes.map((volume) => (
+        {visible.map((volume) => (
           <Volume key={volume.id} volume={volume} options={options} healthTitle={healthTitle} />
         ))}
       </SimpleGrid>
@@ -346,7 +344,7 @@ function StoragePage({
         <Text size="xs" c="dimmed">
           {t("volumeCount", { count: snapshot.volumes.length })}
         </Text>
-        <DetailPager page={current} pages={pages} onChange={setPage} />
+        <DetailPager page={currentPage} pages={pages} onChange={setPage} />
       </Group>
     </Stack>
   );
@@ -438,7 +436,6 @@ function Volume({
 function InformationPage({ snapshot, height }: { snapshot: HealthSystemSnapshot; height: number }) {
   const t = useI18n("widget.healthMonitoring.rework");
   const { formatBytes } = useByteFormatter();
-  const [page, setPage] = useState(0);
   const health = snapshot.system.health;
   const rows: { label: string; value: string }[] = [];
   if (health?.cpuModelName.trim()) rows.push({ label: t("processor"), value: health.cpuModelName });
@@ -465,11 +462,10 @@ function InformationPage({ snapshot, height }: { snapshot: HealthSystemSnapshot;
   }
   for (const alert of snapshot.alerts) rows.push({ label: t("attention"), value: healthAlertLabel(alert, t) });
   const capacity = Math.max(1, Math.floor((height - 34) / 42));
-  const pages = Math.max(1, Math.ceil(rows.length / capacity));
-  const current = Math.min(page, pages - 1);
+  const { currentPage, pages, setPage, visible } = useSystemPage(rows, capacity);
   return (
     <Stack h="100%" gap={8} miw={0} mih={0}>
-      {rows.slice(current * capacity, (current + 1) * capacity).map((row, index) => (
+      {visible.map((row, index) => (
         <Group key={index} justify="space-between" gap="sm" wrap="nowrap" mih={34}>
           <Text size="xs" c="dimmed" maw="40%" truncate>
             {row.label}
@@ -485,7 +481,7 @@ function InformationPage({ snapshot, height }: { snapshot: HealthSystemSnapshot;
         </Text>
       )}
       <Box mt="auto">
-        <DetailPager page={current} pages={pages} onChange={setPage} />
+        <DetailPager page={currentPage} pages={pages} onChange={setPage} />
       </Box>
     </Stack>
   );

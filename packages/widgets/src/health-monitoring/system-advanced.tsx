@@ -32,7 +32,7 @@ import { comparisonHistory, comparisonTimeDomain, hasHistoryReading } from "./co
 import type { HistoryMetric, HistoryPoint } from "./comparison-history";
 import { isVolumeFull } from "./model";
 import type { HealthSystemSnapshot, HealthVolume } from "./model";
-import { useSystemPage } from "./system-fleet";
+import { useSystemPage } from "./use-system-page";
 import classes from "./system-advanced.module.css";
 
 type AnalysisView = "compare" | "history" | "storage";

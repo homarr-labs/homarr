@@ -13,6 +13,7 @@ import { zoomCompensatedSize } from "@homarr/ui";
 import { thresholdColor } from "../../beszel/_shared/colors";
 import { formatPercent, formatUptime } from "../../beszel/_shared/format";
 import type { WidgetComponentProps } from "../../definition";
+import { useSystemPage } from "../use-system-page";
 import { ResourceDetails } from "./resource-details";
 import { resourceCapacity, resourcePercentage } from "./resource-data";
 export { resourcePercentage } from "./resource-data";
@@ -49,7 +50,6 @@ export function ResourceTable({ type, data, widgetProps, order = "name" }: Resou
   const t = useI18n("widget.healthMonitoring.rework");
   const { formatBytesPair } = useByteFormatter();
   const { selected, setKey } = useResourceSelection(data);
-  const [page, setPage] = useState(0);
   const coarsePointer = useMediaQuery("(any-pointer: coarse)");
   const advanced = displayMode === "advanced";
   const narrow = width < 520;
@@ -82,10 +82,8 @@ export function ResourceTable({ type, data, widgetProps, order = "name" }: Resou
       }),
     [data, order],
   );
-  const pages = Math.max(1, Math.ceil(records.length / capacity));
-  const currentPage = Math.min(page, pages - 1);
+  const { currentPage, pages, setPage, visible } = useSystemPage(records, capacity);
   const start = currentPage * capacity;
-  const visible = records.slice(start, start + capacity);
   const first = visible[0];
   const metrics: Metric[] = [];
   if (type !== "storage" && (advanced || options.cpu)) metrics.push("cpu");
@@ -102,9 +100,14 @@ export function ResourceTable({ type, data, widgetProps, order = "name" }: Resou
     if (metric === "memory") return t("memory");
     return t("storage");
   };
+  const showNodeInName = type === "storage" && (micro || dense);
+  function resourceLabel(resource: Resource) {
+    if (showNodeInName && resource.node) return resource.node + " · " + resource.name;
+    return resource.name;
+  }
   function describeResource(resource: Resource, visibleMetrics: Metric[]) {
     const readings = [resource.status];
-    if (resource.type !== "node") readings.push(resource.node);
+    if (resource.type !== "node" && !showNodeInName && resource.node) readings.push(resource.node);
     for (const metric of visibleMetrics) {
       const value = resourcePercentage(resource, metric);
       let reading = t("unavailable");
@@ -146,7 +149,7 @@ export function ResourceTable({ type, data, widgetProps, order = "name" }: Resou
             flex={1}
             miw={0}
             disabled={isEditMode}
-            aria-label={t("inspectResource", { name: first.name })}
+            aria-label={t("inspectResource", { name: resourceLabel(first) })}
             aria-description={describeResource(first, metrics.slice(0, microMetricCount))}
             aria-haspopup="dialog"
             onClick={(event) => {
@@ -157,7 +160,7 @@ export function ResourceTable({ type, data, widgetProps, order = "name" }: Resou
             <Stack gap={4} miw={0}>
               <Group gap={4} wrap="nowrap" miw={0}>
                 <Text size="xs" fw={600} truncate>
-                  {first.name}
+                  {resourceLabel(first)}
                 </Text>
                 <Text size="xs" c="dimmed" style={{ flexShrink: 0 }}>
                   {first.status}
@@ -229,7 +232,7 @@ export function ResourceTable({ type, data, widgetProps, order = "name" }: Resou
                 key={resourceKey(resource)}
                 className={classes.resource}
                 disabled={isEditMode}
-                aria-label={t("inspectResource", { name: resource.name })}
+                aria-label={t("inspectResource", { name: resourceLabel(resource) })}
                 aria-description={describeResource(resource, metrics)}
                 aria-haspopup="dialog"
                 w="100%"
@@ -257,7 +260,7 @@ export function ResourceTable({ type, data, widgetProps, order = "name" }: Resou
                     <Stack gap={1} miw={0}>
                       <Group gap={4} wrap="nowrap" miw={0}>
                         <Text size="xs" fw={650} truncate>
-                          {resource.name}
+                          {resourceLabel(resource)}
                         </Text>
                         {dense && (
                           <Text size="xs" c="dimmed" style={{ flexShrink: 0 }}>

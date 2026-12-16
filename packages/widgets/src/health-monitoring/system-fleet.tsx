@@ -1,6 +1,5 @@
 "use client";
 
-import { useMemo, useState } from "react";
 import { ActionIcon, Box, Group, Progress, SimpleGrid, Stack, Text, UnstyledButton } from "@mantine/core";
 import { useMediaQuery } from "@mantine/hooks";
 import { IconChevronLeft, IconChevronRight, IconFilter } from "@tabler/icons-react";
@@ -17,6 +16,7 @@ import type { HealthOptions } from "./display";
 import { hasGlanceReading, useGlanceReadings } from "./glance-readings";
 import type { HealthSystemSnapshot } from "./model";
 import { SystemTile } from "./system-tile";
+import { useSystemPage } from "./use-system-page";
 import classes from "./system-view.module.css";
 
 interface FleetProps {
@@ -27,18 +27,6 @@ interface FleetProps {
   isEditMode: boolean;
   onInspect: (id: string) => void;
   onPreferences: (options: Partial<HealthOptions>) => void;
-}
-
-export function useSystemPage<T>(items: T[], capacity: number) {
-  const [page, setPage] = useState(0);
-  const pages = Math.max(1, Math.ceil(items.length / capacity));
-  const currentPage = Math.min(page, pages - 1);
-  if (page !== currentPage) setPage(currentPage);
-  const visible = useMemo(
-    () => items.slice(currentPage * capacity, (currentPage + 1) * capacity),
-    [items, currentPage, capacity],
-  );
-  return { currentPage, pages, setPage, visible };
 }
 
 export function SystemFleet({ snapshots, width, height, options, isEditMode, onInspect, onPreferences }: FleetProps) {
