@@ -38,7 +38,7 @@ import {
 import type { RouterOutputs } from "@homarr/api";
 import { clientApi } from "@homarr/api/client";
 import type { UrlTemplateMode } from "@homarr/definitions";
-import { getIntegrationName, invariantTechnicalLabels } from "@homarr/definitions";
+import { getDockerIntegrationSuggestion, getIntegrationName, invariantTechnicalLabels } from "@homarr/definitions";
 import { useModalAction } from "@homarr/modals";
 import { AddDockerAppToHomarr } from "@homarr/modals-collection";
 import { showErrorNotification } from "@homarr/notifications";
@@ -251,9 +251,10 @@ const DockerReconciliationCandidate = ({
   const { openModal: openAppModal } = useModalAction(AddDockerAppToHomarr);
   const { openModal: openIntegrationModal } = useModalAction(IntegrationSelectModal);
   const templateUrl = getTemplateUrl(candidate, serverOrigin, urlMode);
-  const urlSuggestions = Array.from(
-    new Set([templateUrl, ...candidate.urlCandidates.map(({ url }) => url)].filter((url) => url.length > 0)),
+  const dockerUrls = candidate.urlCandidates.map(({ url }) =>
+    getDockerIntegrationSuggestion(url, candidate.match?.kind),
   );
+  const urlSuggestions = Array.from(new Set([templateUrl, ...dockerUrls].filter((url) => url.length > 0)));
   const initialUrl = urlSuggestions[0] ?? "";
   const [url, setUrl] = useState(initialUrl);
   const isUrlEdited = useRef(false);
@@ -317,7 +318,7 @@ const DockerReconciliationCandidate = ({
                 openIntegrationModal({
                   initialKind: target.integrationKind,
                   initialName: candidate.container.name,
-                  initialUrl: normalizeServiceUrl(url) ?? url,
+                  initialUrl: normalizeServiceUrl(url, target.integrationKind) ?? url,
                 })
               }
             >

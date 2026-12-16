@@ -78,6 +78,7 @@ import {
   buildIntegrationUrl,
   getAllSecretKindOptions,
   getDefaultWidgetConfig,
+  getDockerIntegrationSuggestion,
   getIntegrationApiKeyUrl,
   getIntegrationDefaultUrl,
   getIntegrationDocumentationUrl,
@@ -268,7 +269,10 @@ export const SetupStudio = ({ environment, assistantConfiguration }: OnboardingS
           serverUrl: serverOrigin
             ? buildIntegrationUrl(discovered.kind, serverOrigin, urlMode, discovered.publishedPort ?? undefined)
             : null,
-          fallbackUrl: discovered.suggestedUrl,
+          fallbackUrl:
+            discovered.source === "docker"
+              ? getDockerIntegrationSuggestion(discovered.suggestedUrl, discovered.kind)
+              : discovered.suggestedUrl,
         });
         next.push(
           existingDraft
@@ -426,7 +430,7 @@ export const SetupStudio = ({ environment, assistantConfiguration }: OnboardingS
           return {
             sourceId: draft.sourceId ?? draft.id,
             name: draft.name,
-            url: normalizeServiceUrl(draft.url) ?? draft.url,
+            url: normalizeServiceUrl(draft.url, draft.kind) ?? draft.url,
             kind: draft.kind,
             secrets: draft.secrets,
             iconUrl: discovered?.iconUrl ?? null,
@@ -1379,7 +1383,7 @@ const IntegrationEditor = ({
                 testConnection.mutate({
                   sourceId: draft.sourceId ?? draft.id,
                   name: draft.name,
-                  url: normalizeServiceUrl(draft.url) ?? draft.url,
+                  url: normalizeServiceUrl(draft.url, draft.kind) ?? draft.url,
                   kind: draft.kind,
                   secrets: draft.secrets,
                 });

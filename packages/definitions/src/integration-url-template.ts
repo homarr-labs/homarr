@@ -6,13 +6,16 @@ import { getIntegrationDefaultPort } from "./integration";
 
 export type UrlTemplateMode = "hostPort" | "subdomain" | "path";
 
-const getSlugForKind = (kind: IntegrationKind): string => integrationIconSlugs[kind];
+export const getDefaultServiceProtocol = (kind?: IntegrationKind) => (kind === "recasaos" ? "https:" : "http:");
 
-const normalizeBaseHost = (value: string) => {
+export const getDockerIntegrationSuggestion = (url: string, kind?: IntegrationKind) =>
+  url.replace(/^http:/u, getDefaultServiceProtocol(kind));
+
+const normalizeBaseHost = (value: string, kind?: IntegrationKind) => {
   const trimmed = value.trim();
   if (!trimmed) return null;
   try {
-    const url = trimmed.includes("://") ? trimmed : `http://${trimmed}`;
+    const url = trimmed.includes("://") ? trimmed : `${getDefaultServiceProtocol(kind)}//${trimmed}`;
     const authority = url
       .match(/^[a-z][a-z0-9+.-]*:\/\/([^/?#]*)/iu)?.[1]
       ?.split("@")
@@ -31,13 +34,26 @@ const normalizeBaseHost = (value: string) => {
   }
 };
 
-const buildUrl = (slug: string, rawHost: string, mode: UrlTemplateMode, port?: number): string => {
-  const base = normalizeBaseHost(rawHost);
+const buildUrl = (
+  slug: string,
+  rawHost: string,
+  mode: UrlTemplateMode,
+  dockerPort?: number,
+  kind?: IntegrationKind,
+): string => {
+  const base = normalizeBaseHost(rawHost, kind);
   if (!base) return "";
-  const effectivePort = port ?? base.port;
+  let port = dockerPort;
+  let protocol: string | undefined;
+  if (kind === "recasaos") {
+    protocol = base.protocol;
+  } else {
+    port ??= kind && getIntegrationDefaultPort(kind);
+    port ??= base.port;
+  }
   const modeBuilders: Record<UrlTemplateMode, () => string> = {
-    subdomain: () => (base.hostname.startsWith("[") ? "" : `https://${slug}.${base.hostname}`),
-    hostPort: () => (effectivePort ? `http://${base.hostname}:${effectivePort}` : `http://${base.hostname}`),
+    subdomain: () => (base.hostname.startsWith("[") ? "" : `${protocol ?? "https:"}//${slug}.${base.hostname}`),
+    hostPort: () => `${protocol ?? "http:"}//${base.hostname}${port ? `:${port}` : ""}`,
     path: () => `${base.protocol}//${base.hostname}${base.port ? `:${base.port}` : ""}${base.pathname}/${slug}`,
   };
   return modeBuilders[mode]();
@@ -50,8 +66,7 @@ export const buildIntegrationUrl = (
   dockerPort?: number,
 ): string => {
   const host = removeTrailingSlash(baseHost.trim());
-  const port = dockerPort ?? getIntegrationDefaultPort(kind);
-  return buildUrl(getSlugForKind(kind), host, mode, port ?? undefined);
+  return buildUrl(integrationIconSlugs[kind], host, mode, dockerPort, kind);
 };
 
 export const buildAppUrl = (
