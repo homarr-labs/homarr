@@ -19,6 +19,10 @@ const MEBIBYTE = 1024 ** 2;
 
 export type { BeszelSystemRow } from "@homarr/integrations/types";
 
+function cpuCount(...counts: (number | undefined)[]) {
+  return counts.find((count) => count !== undefined && Number.isSafeInteger(count) && count > 0);
+}
+
 /**
  * Maps raw Beszel API responses (BeszelSystem + BeszelSystemDetails) into a
  * normalized BeszelSystemRow for widget consumption.
@@ -26,14 +30,26 @@ export type { BeszelSystemRow } from "@homarr/integrations/types";
  * BeszelSystemInfo uses short field names (see beszel-types.ts for full docs):
  * cpu=CPU%, mp=memory%, dp=disk%, g=GPU%, la=loadAvg, u=uptime(s), v=version,
  * bb=bandwidth(bytes/s), b=bandwidth(MiB/s legacy), dt=disk temp, bat=battery,
- * sv=[running,total] services, h=hostname, m=CPU model, c=cores, ct=threads
+ * sv=[running,total] services, h=hostname, m=CPU model, c=cores, t=threads
  */
 function mapToSystemRow(system: BeszelSystem, details: BeszelSystemDetails | null): BeszelSystemRow {
   const info = system.info;
+  const cores = cpuCount(details?.cores, info.c);
+  const threads = cpuCount(info.t, details?.threads);
+  const hasSample =
+    system.status === "up" ||
+    [info.u, info.cpu, info.mp, info.dp, info.bb, info.b].some((value) => value != null && value > 0) ||
+    info.la?.some((value) => value > 0) ||
+    info.g != null ||
+    info.dt != null ||
+    info.bat != null ||
+    info.sv?.[0] != null ||
+    Object.keys(info.efs ?? {}).length > 0;
   return {
     id: system.id,
     name: system.name,
     status: system.status,
+    statusUpdatedAt: system.updated,
     cpu: info.cpu,
     memory: info.mp,
     disk: info.dp,
@@ -49,10 +65,13 @@ function mapToSystemRow(system: BeszelSystem, details: BeszelSystemDetails | nul
     agentVersion: info.v,
     hostname: details?.hostname ?? info.h ?? system.name,
     cpuModel: details?.cpu ?? info.m ?? "Unknown",
-    cores: details?.cores ?? info.ct ?? info.c ?? 1,
+    cores: cores ?? threads ?? 1,
+    threads,
     memoryTotal: details?.memory ?? 0,
     osName: details?.os_name ?? "",
     reportedMetrics: {
+      sample: hasSample,
+      cores: cores !== undefined,
       gpu: info.g != null,
       netBytes: info.bb != null || info.b != null,
       services: info.sv?.[0] != null,
@@ -66,7 +85,7 @@ export const beszelSystemsRequestHandler = createIntegrationRequestHandler<
   Record<string, never>
 >({
   cacheNamespace: "beszel:systems",
-  cacheVersion: "reported-metrics-v1",
+  cacheVersion: "reported-metrics-v2",
   async requestAsync(integration) {
     const start = performance.now();
     const instance = await createIntegrationAsync(integration);

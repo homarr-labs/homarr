@@ -484,7 +484,7 @@ export function SystemInfoTable({
         ),
         sortable: true,
         render: (record) =>
-          record.beszel ? (
+          record.beszel && record.disk !== null ? (
             <DiskUsage
               system={record.beszel}
               fontSize={size.fontSize}

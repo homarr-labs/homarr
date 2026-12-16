@@ -10,6 +10,7 @@ import { useModalAction } from "@homarr/modals";
 import { useCurrentIntlLocale, useI18n } from "@homarr/translation/client";
 
 import { BeszelSystemStatsModal } from "../beszel/_shared/system-stats-modal";
+import { formatLocalizedDateTime } from "../common/locale";
 import { WidgetQueryLoadingState } from "../common/query-state-indicator";
 import { useWidgetNow } from "../common/use-widget-now";
 import type { WidgetComponentProps } from "../definition";
@@ -67,6 +68,7 @@ export default function BeszelSystemTableWidget(props: WidgetComponentProps<"bes
   const { openModal } = useModalAction(BeszelSystemStatsModal);
   const tBeszel = useI18n("widget.beszel");
   const tHealth = useI18n("widget.healthMonitoring.rework");
+  const tPopover = useI18n("widget.healthMonitoring.popover");
   const locale = useCurrentIntlLocale();
   const now = useWidgetNow()?.getTime();
   const demoReadOnly = useDemoReadOnly();
@@ -110,8 +112,16 @@ export default function BeszelSystemTableWidget(props: WidgetComponentProps<"bes
       if (systems) {
         return systems.map((system) => {
           const row = beszelSystemTableRow(integrationId, integrationName, system, integrationKind);
+          const statusLabel = tBeszel(`status.${system.status}`);
+          if (system.status !== "up") {
+            if (system.reportedMetrics?.sample === false) return { ...row, statusLabel };
+            const lastSeen = formatLocalizedDateTime(system.statusUpdatedAt ?? "", locale, {}, "");
+            let statusDetail = staleLabel;
+            if (lastSeen) statusDetail += ` · ${tPopover("lastSeen", { lastSeen })}`;
+            return { ...row, statusLabel, statusDetail };
+          }
           if (stale) return { ...row, statusLabel: staleLabel, statusDetail: staleDetail, statusColor: "gray" };
-          return { ...row, statusLabel: tBeszel(`status.${system.status}`) };
+          return { ...row, statusLabel };
         });
       }
 
@@ -128,7 +138,7 @@ export default function BeszelSystemTableWidget(props: WidgetComponentProps<"bes
       return [{ ...row, statusLabel: tHealth("unavailable") }];
     });
     return labelDuplicateSystemTableRows(tableRows);
-  }, [demoReadOnly, locale, now, results, tBeszel, tHealth]);
+  }, [demoReadOnly, locale, now, results, tBeszel, tHealth, tPopover]);
   const onRowClick = useCallback(
     (row: SystemTableRow) => {
       if (!row.beszel) return;
