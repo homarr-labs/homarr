@@ -196,4 +196,5 @@ const persistViewportWidth = (viewportWidth: number) => {
   document.cookie = `${boardViewportWidthCookieName}=${Math.round(viewportWidth)}; Path=/; Max-Age=31536000; SameSite=Lax`;
 };
 
-const getViewportWidth = () => document.documentElement.clientWidth || window.innerWidth;
+// Match viewport breakpoints even when the board starts or stops scrolling.
+const getViewportWidth = () => window.innerWidth;
