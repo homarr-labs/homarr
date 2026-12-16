@@ -2522,6 +2522,7 @@
       "moveTo": "Premakni izbrane elemente",
       "clear": "Počisti izbor",
       "clearShortcut": "Počisti izbor (Escape)",
+      "keyboardToggle": "",
       "saveErrorTitle": "Elementov ni bilo mogoče posodobiti",
       "saveErrorMessage": "Sprememb ni bilo mogoče shraniti. Nadzorna plošča je bila osvežena.",
       "moveUnavailableTitle": "Izbranih elementov ni bilo mogoče premakniti",

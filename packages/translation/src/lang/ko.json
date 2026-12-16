@@ -2522,6 +2522,7 @@
       "moveTo": "선택한 항목 이동",
       "clear": "선택 해제",
       "clearShortcut": "선택 해제(Escape)",
+      "keyboardToggle": "",
       "saveErrorTitle": "항목을 업데이트할 수 없음",
       "saveErrorMessage": "변경 사항을 저장할 수 없습니다. 보드가 새로 고쳐졌습니다.",
       "moveUnavailableTitle": "선택한 항목을 이동할 수 없음",

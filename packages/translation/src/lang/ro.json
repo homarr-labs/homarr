@@ -2522,6 +2522,7 @@
       "moveTo": "Mută elementele selectate",
       "clear": "Ștergeți selecția",
       "clearShortcut": "Șterge selecția (Escape)",
+      "keyboardToggle": "",
       "saveErrorTitle": "Imposibil de actualizat elementele",
       "saveErrorMessage": "Modificările nu au putut fi salvate. Secţiunea a fost reîmprospătată.",
       "moveUnavailableTitle": "Imposibil de mutat elementele selectate",

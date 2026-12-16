@@ -2522,6 +2522,7 @@
       "moveTo": "Premjesti odabrane stavke",
       "clear": "Izbriši odabir",
       "clearShortcut": "Izbriši odabir (Escape)",
+      "keyboardToggle": "",
       "saveErrorTitle": "Stavke nije moguće ažurirati",
       "saveErrorMessage": "Promjene nije moguće spremiti. Ploča je osvježena.",
       "moveUnavailableTitle": "Odabrane stavke nije moguće premjestiti",

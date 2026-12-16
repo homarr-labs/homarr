@@ -2522,6 +2522,7 @@
       "moveTo": "移动选中项目",
       "clear": "清除选择",
       "clearShortcut": "清除选择（Escape）",
+      "keyboardToggle": "",
       "saveErrorTitle": "无法更新项目",
       "saveErrorMessage": "无法保存更改。看板已刷新。",
       "moveUnavailableTitle": "无法移动选中的项目",

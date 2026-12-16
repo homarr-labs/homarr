@@ -2522,6 +2522,7 @@
       "moveTo": "Ausgewählte Elemente verschieben",
       "clear": "Auswahl löschen",
       "clearShortcut": "Auswahl löschen (Escape)",
+      "keyboardToggle": "",
       "saveErrorTitle": "Artikel konnten nicht aktualisiert werden",
       "saveErrorMessage": "Die Änderungen konnten nicht gespeichert werden. Das Board wurde aktualisiert.",
       "moveUnavailableTitle": "Ausgewählte Elemente können nicht verschoben werden",

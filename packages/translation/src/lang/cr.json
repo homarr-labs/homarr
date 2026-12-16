@@ -850,7 +850,7 @@
   },
   "tips": {
     "dismiss": "crwdns6741:0crwdne6741:0",
-    "multiSelectApps": "crwdns13713:0crwdne13713:0"
+    "multiSelectApps": "crwdns14195:0crwdne14195:0"
   },
   "customWidget": {
     "secretEntry": {
@@ -2522,6 +2522,7 @@
       "moveTo": "crwdns7781:0crwdne7781:0",
       "clear": "crwdns7785:0crwdne7785:0",
       "clearShortcut": "crwdns7787:0crwdne7787:0",
+      "keyboardToggle": "crwdns14197:0crwdne14197:0",
       "saveErrorTitle": "crwdns7789:0crwdne7789:0",
       "saveErrorMessage": "crwdns7791:0crwdne7791:0",
       "moveUnavailableTitle": "crwdns7793:0crwdne7793:0",

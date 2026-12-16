@@ -2522,6 +2522,7 @@
       "moveTo": "העברת הפריטים שנבחרו",
       "clear": "ניקוי הבחירה",
       "clearShortcut": "ניקוי הבחירה (Escape)",
+      "keyboardToggle": "",
       "saveErrorTitle": "לא ניתן לעדכן פריטים",
       "saveErrorMessage": "לא ניתן היה לשמור את השינויים. הלוח רוענן.",
       "moveUnavailableTitle": "לא ניתן להעביר את הפריטים שנבחרו",

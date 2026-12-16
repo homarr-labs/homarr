@@ -2522,6 +2522,7 @@
       "moveTo": "Déplacer les éléments sélectionnés",
       "clear": "Effacer la sélection",
       "clearShortcut": "Effacer la sélection (paysage)",
+      "keyboardToggle": "",
       "saveErrorTitle": "Impossible de mettre à jour les éléments",
       "saveErrorMessage": "Les modifications n'ont pas pu être enregistrées. Le tableau a été actualisé.",
       "moveUnavailableTitle": "Impossible de déplacer les éléments sélectionnés",

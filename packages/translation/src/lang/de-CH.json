@@ -2522,6 +2522,7 @@
       "moveTo": "Ausgewählte Elemente verschieben",
       "clear": "Auswahl aufheben",
       "clearShortcut": "Auswahl aufheben (Escape)",
+      "keyboardToggle": "",
       "saveErrorTitle": "Elemente konnten nicht aktualisiert werden",
       "saveErrorMessage": "Die Änderungen konnten nicht gespeichert werden. Das Dashboard wurde aktualisiert.",
       "moveUnavailableTitle": "Ausgewählte Elemente konnten nicht verschoben werden",

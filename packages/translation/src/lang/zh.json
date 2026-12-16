@@ -2522,6 +2522,7 @@
       "moveTo": "移動所選項目",
       "clear": "清除選取項目",
       "clearShortcut": "清除選取項目（Escape）",
+      "keyboardToggle": "",
       "saveErrorTitle": "無法更新項目",
       "saveErrorMessage": "無法儲存變更。面板已重新整理。",
       "moveUnavailableTitle": "無法移動所選項目",
