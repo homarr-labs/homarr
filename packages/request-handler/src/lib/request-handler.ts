@@ -267,6 +267,7 @@ export const createRequestHandler = <TData, TInput extends Record<string, unknow
       }: { maxAgeMs?: number; maxLocalAgeMs?: number; retryDelayMs?: number } = {}): Promise<{
         data: TData;
         timestamp: Date;
+        expiresAt: number;
         retryAt?: number;
       }> {
         const deadlineAt = Date.now() + requestTimeoutMs;
