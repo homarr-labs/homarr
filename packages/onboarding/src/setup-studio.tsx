@@ -78,6 +78,7 @@ import {
   buildIntegrationUrl,
   getAllSecretKindOptions,
   getDefaultWidgetConfig,
+  getDockerIntegrationSuggestion,
   getIntegrationApiKeyUrl,
   getIntegrationDefaultUrl,
   getIntegrationDocumentationUrl,
@@ -275,13 +276,18 @@ export const SetupStudio = ({ environment, assistantConfiguration }: OnboardingS
         if (!selectedIntegrationSourceIds.includes(discovered.sourceId)) continue;
         const id = discovered.sourceId;
         const existingDraft = existing.get(id);
+        const useLabelUrl = discovered.kind === "recasaos" && discovered.source === "label";
         const generatedUrl = resolveIntegrationDraftUrl({
           currentUrl: existingDraft?.url ?? "",
           overridden: existingDraft?.urlOverridden ?? false,
-          serverUrl: serverOrigin
-            ? buildIntegrationUrl(discovered.kind, serverOrigin, urlMode, discovered.publishedPort ?? undefined)
-            : null,
-          fallbackUrl: discovered.suggestedUrl,
+          serverUrl:
+            serverOrigin && !useLabelUrl
+              ? buildIntegrationUrl(discovered.kind, serverOrigin, urlMode, discovered.publishedPort ?? undefined)
+              : null,
+          fallbackUrl:
+            discovered.source === "docker"
+              ? getDockerIntegrationSuggestion(discovered.suggestedUrl, discovered.kind)
+              : discovered.suggestedUrl,
         });
         next.push(
           existingDraft
@@ -439,7 +445,7 @@ export const SetupStudio = ({ environment, assistantConfiguration }: OnboardingS
           return {
             sourceId: draft.sourceId ?? draft.id,
             name: draft.name,
-            url: normalizeServiceUrl(draft.url) ?? draft.url,
+            url: normalizeServiceUrl(draft.url, draft.kind) ?? draft.url,
             kind: draft.kind,
             secrets: draft.secrets,
             iconUrl: discovered?.iconUrl ?? null,
@@ -1396,7 +1402,7 @@ const IntegrationEditor = ({
                 testConnection.mutate({
                   sourceId: draft.sourceId ?? draft.id,
                   name: draft.name,
-                  url: normalizeServiceUrl(draft.url) ?? draft.url,
+                  url: normalizeServiceUrl(draft.url, draft.kind) ?? draft.url,
                   kind: draft.kind,
                   secrets: draft.secrets,
                 });

@@ -47,7 +47,7 @@ export const healthMonitoringRouter = createTRPCRouter({
       mcp: {
         enabled: true,
         description:
-          "Get system health status (CPU, memory, disk, network) from NAS/server monitoring integrations. REQUIRED: integrationIds (array of TrueNAS/Synology/Unraid/Glances/OpenMediaVault/DashDot integration IDs from integration_all)",
+          "Get CPU, memory, disk and network health for TrueNAS, Synology, Unraid, Glances, OpenMediaVault, DashDot or ReCasaOS. Pass integrationIds from integration_all. The caller needs query permission for each integration.",
       },
     })
     .input(

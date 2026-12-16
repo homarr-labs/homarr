@@ -25,6 +25,7 @@ export interface SystemHealthMonitoring {
   cpuTemp: number | undefined;
   fileSystem: {
     deviceName: string;
+    hasMatchingDisk?: boolean;
     used: string;
     available: string;
     /** Total capacity in bytes, when the provider reports it separately. */
@@ -33,6 +34,7 @@ export interface SystemHealthMonitoring {
   }[];
   smart: {
     deviceName: string;
+    physicalDeviceName?: string;
     temperature: number | null;
     overallStatus: string;
     healthy: boolean | null;
