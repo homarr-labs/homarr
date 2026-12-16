@@ -53,11 +53,12 @@ export function SystemFleet({ snapshots, width, height, options, isEditMode, onI
   if (coarsePointer) targetSize = 44;
   const showColumnLabels = !cards && !narrow && height >= 140;
   const headerHeight = showColumnLabels ? 22 : 0;
-  const bodyHeight = Math.max(1, height - padding * 2 - targetSize - 4 - headerHeight);
+  const availableHeight = Math.max(1, height - padding * 2 - headerHeight);
+  const heightWithToolbar = Math.max(1, availableHeight - targetSize - 4);
   let rowHeight = 49;
   if (narrow) rowHeight = 70;
-  if (narrow && bodyHeight < 240) rowHeight = 50;
-  if (compact) rowHeight = narrow ? 48 : 36;
+  if (narrow && heightWithToolbar < 240) rowHeight = 50;
+  if (compact) rowHeight = narrow ? 48 : 40;
   if (options.density === "comfortable") rowHeight = narrow ? 84 : 62;
   if (coarsePointer) rowHeight = Math.max(44, rowHeight);
 
@@ -72,8 +73,13 @@ export function SystemFleet({ snapshots, width, height, options, isEditMode, onI
     cardHeight = 174;
   }
   const cardColumns = Math.max(1, Math.min(filtered.length, Math.floor((innerWidth + 6) / (cardWidth + 6))));
-  let pageSize = Math.max(1, Math.floor((bodyHeight + 4) / (rowHeight + 4)));
-  if (cards) pageSize = cardColumns * Math.max(1, Math.floor((bodyHeight + 6) / (cardHeight + 6)));
+  function pageSizeForHeight(space: number) {
+    if (cards) return cardColumns * Math.max(1, Math.floor((space + 6) / (cardHeight + 6)));
+    return Math.max(1, Math.floor((space + 4) / (rowHeight + 4)));
+  }
+  const showToolbar = showFilter || filtered.length > pageSizeForHeight(availableHeight);
+  const bodyHeight = showToolbar ? heightWithToolbar : availableHeight;
+  const pageSize = pageSizeForHeight(bodyHeight);
   const pages = Math.max(1, Math.ceil(filtered.length / pageSize));
   const current = Math.min(page, pages - 1);
   const visible = filtered.slice(current * pageSize, (current + 1) * pageSize);
@@ -95,7 +101,6 @@ export function SystemFleet({ snapshots, width, height, options, isEditMode, onI
     .filter((metric) => filtered.some((snapshot) => hasGlanceReading(snapshot, metric)))
     .slice(0, metricLimit);
   const template = "minmax(0, 1.5fr)" + " minmax(0, 1fr)".repeat(columns.length);
-  const compactToolbar = showFilter && (innerWidth < 230 || (pages > 1 && innerWidth < 380));
   const showPageNumber = innerWidth >= 240;
   const singlePager = innerWidth < 230;
 
@@ -110,56 +115,53 @@ export function SystemFleet({ snapshots, width, height, options, isEditMode, onI
       data-layout={cards ? "cards" : "rows"}
       style={{ overflowY: "auto" }}
     >
-      <Group gap={4} wrap="nowrap" mih={targetSize} style={{ flexShrink: 0 }}>
-        {!compactToolbar && (
-          <Text size="sm" fw={600} truncate>
-            {t("systemCount", { count: snapshots.length })}
-          </Text>
-        )}
-        {showFilter && (
-          <HealthAttentionFilter
-            count={alerting.length}
-            active={attentionOnly}
-            height={targetSize}
-            disabled={isEditMode}
-            onChange={(healthFilter) => {
-              onPreferences({ healthFilter });
-              setPage(0);
-            }}
-          />
-        )}
-        {pages > 1 && (
-          <Group ml="auto" gap={2} wrap="nowrap" style={{ flexShrink: 0 }}>
-            {showPageNumber && (
-              <Text size="xs" c="dimmed">
-                {current + 1}/{pages}
-              </Text>
-            )}
-            {!singlePager && (
+      {showToolbar && (
+        <Group gap={4} wrap="nowrap" mih={targetSize} style={{ flexShrink: 0 }}>
+          {showFilter && (
+            <HealthAttentionFilter
+              count={alerting.length}
+              active={attentionOnly}
+              height={targetSize}
+              disabled={isEditMode}
+              onChange={(healthFilter) => {
+                onPreferences({ healthFilter });
+                setPage(0);
+              }}
+            />
+          )}
+          {pages > 1 && (
+            <Group ml="auto" gap={2} wrap="nowrap" style={{ flexShrink: 0 }}>
+              {showPageNumber && (
+                <Text size="xs" c="dimmed">
+                  {current + 1}/{pages}
+                </Text>
+              )}
+              {!singlePager && (
+                <ActionIcon
+                  size={targetSize}
+                  variant="subtle"
+                  color="gray"
+                  aria-label={t("previousPage")}
+                  disabled={current === 0 || isEditMode}
+                  onClick={() => setPage(current - 1)}
+                >
+                  <IconChevronLeft style={zoomCompensatedSize(16)} aria-hidden />
+                </ActionIcon>
+              )}
               <ActionIcon
                 size={targetSize}
                 variant="subtle"
                 color="gray"
-                aria-label={t("previousPage")}
-                disabled={current === 0 || isEditMode}
-                onClick={() => setPage(current - 1)}
+                aria-label={t("nextPage")}
+                disabled={(!singlePager && current + 1 >= pages) || isEditMode}
+                onClick={() => setPage((current + 1) % pages)}
               >
-                <IconChevronLeft style={zoomCompensatedSize(16)} aria-hidden />
+                <IconChevronRight style={zoomCompensatedSize(16)} aria-hidden />
               </ActionIcon>
-            )}
-            <ActionIcon
-              size={targetSize}
-              variant="subtle"
-              color="gray"
-              aria-label={t("nextPage")}
-              disabled={(!singlePager && current + 1 >= pages) || isEditMode}
-              onClick={() => setPage((current + 1) % pages)}
-            >
-              <IconChevronRight style={zoomCompensatedSize(16)} aria-hidden />
-            </ActionIcon>
-          </Group>
-        )}
-      </Group>
+            </Group>
+          )}
+        </Group>
+      )}
       {showColumnLabels && (
         <Box
           display="grid"

@@ -25,14 +25,7 @@ import { useCurrentIntlLocale, useI18n } from "@homarr/translation/client";
 import { makeTooltipProps, MonitoringChartPanel, monitoringChartColors } from "../common/monitoring-chart";
 import { MonitoringComparisonChart } from "../common/monitoring-comparison-chart";
 import { useWidgetNow } from "../common/use-widget-now";
-import {
-  historyWaitingMessage,
-  needsAttention,
-  isStaleReading,
-  percentage,
-  pressureColor,
-  temperature,
-} from "./display";
+import { historyWaitingMessage, needsAttention, percentage, pressureColor, temperature } from "./display";
 import type { HealthOptions } from "./display";
 import { getHealthMetricOrder } from "./configuration";
 import { comparisonHistory, comparisonTimeDomain } from "./comparison-history";
@@ -70,26 +63,21 @@ export function SystemAdvanced(props: SystemAdvancedProps) {
   const [view, setView] = useState<AnalysisView>("compare");
   const now = useWidgetNow()?.getTime();
   const { ref, height: bodyHeight } = useElementSize<HTMLDivElement>();
-  const available = snapshots.filter((snapshot) => snapshot.available && !stale(snapshot, now)).length;
   const attention = snapshots.filter((snapshot) => needsAttention(snapshot, now)).length;
-  const panelHeight = bodyHeight || Math.max(0, height - 84);
+  const panelHeight = bodyHeight || Math.max(0, height - (attention > 0 ? 84 : 64));
   const panelWidth = Math.max(0, width - 24);
 
   return (
     <Stack h="100%" mih={0} miw={0} p={12} gap={8} className={classes.workspace}>
-      <Group justify="space-between" gap="xs" wrap="nowrap" pe={28}>
-        <Text size="sm" fw={600}>
-          {t("advancedReporting", { available, total: snapshots.length })}
-        </Text>
-        {attention > 0 && (
-          <Badge size="sm" variant="light" color="orange" c="var(--mantine-color-text)">
-            {t("attentionCount", { count: attention })}
-          </Badge>
-        )}
-      </Group>
+      {attention > 0 && (
+        <Badge size="sm" variant="light" color="orange" c="var(--mantine-color-text)" ms="auto" me={28}>
+          {t("attentionCount", { count: attention })}
+        </Badge>
+      )}
       <SegmentedControl
         size="xs"
         fullWidth
+        me={attention === 0 ? 28 : 0}
         value={view}
         onChange={(value) => {
           if (value === "compare" || value === "history" || value === "storage") setView(value);
@@ -527,10 +515,7 @@ function Storage({
     <Stack h="100%" gap={8} miw={0} mih={0}>
       <Group justify="space-between" wrap="nowrap" gap={8}>
         <Text size="xs" c="dimmed">
-          {t("advancedVolumes", {
-            count: all.length,
-            sources: snapshots.filter((snapshot) => snapshot.volumes.length > 0).length,
-          })}
+          {t("volumeCount", { count: all.length })}
         </Text>
         <Button
           size="compact-xs"
@@ -673,10 +658,6 @@ function Pager({
       </ActionIcon>
     </Group>
   );
-}
-
-function stale(snapshot: HealthSystemSnapshot, now?: number) {
-  return isStaleReading(snapshot.system.updatedAt, now, snapshot.system.refreshInterval);
 }
 
 function currentReading(snapshot: HealthSystemSnapshot, metric: HistoryMetric) {
