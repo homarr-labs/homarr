@@ -210,7 +210,7 @@ export class GlancesIntegration extends Integration implements ISystemHealthMoni
   }
 
   protected async testingAsync(_: IntegrationTestingInput): Promise<TestingResult> {
-    if ((await this.probeApiAsync()) !== null) return { success: true };
+    if ((await this.probeApiAsync())?.apiVersion === 5) return { success: true };
 
     const response = await fetchGlancesAsync(this.url("/api/4/status"));
     if (!response.ok) return TestConnectionError.StatusResult(response);
