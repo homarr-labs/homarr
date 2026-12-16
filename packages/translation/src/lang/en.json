@@ -1482,6 +1482,7 @@
           },
           "error": {
             "message": "The integration could not be saved",
+            "conflict": "This integration changed while you were saving. Reload the page and review the latest settings before trying again.",
             "missingSecret": "Enter the credentials for this URL and try again."
           }
         },

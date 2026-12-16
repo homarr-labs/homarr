@@ -104,7 +104,9 @@ export const EditIntegrationForm = ({
   const { mutateAsync, isPending } = clientApi.integration.update.useMutation({
     onError(error) {
       let message = tIntegration("page.edit.notification.error.message");
-      if (error.data?.error?.type === "missingSecret") {
+      if (error.data?.code === "CONFLICT") {
+        message = tIntegration("page.edit.notification.error.conflict");
+      } else if (error.data?.error?.type === "missingSecret") {
         message = tIntegration("page.edit.notification.error.missingSecret");
       }
       showErrorNotification({
