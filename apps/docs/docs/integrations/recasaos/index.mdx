@@ -12,6 +12,7 @@ import { recasaosIntegration } from ".";
 import { healthMonitoringWidget } from "@site/docs/widgets/health-monitoring";
 import { systemResourcesWidget } from "@site/docs/widgets/system-resources";
 import { systemDisksWidget } from "@site/docs/widgets/system-disks";
+import { beszelSystemTableWidget } from "@site/docs/widgets/beszel-system-table";
 
 <IntegrationHeader integration={recasaosIntegration} categories={["System monitoring"]} />
 
@@ -28,6 +29,9 @@ import { systemDisksWidget } from "@site/docs/widgets/system-disks";
     {
       widget: systemDisksWidget,
     },
+    {
+      widget: beszelSystemTableWidget,
+    },
   ]}
 />
 
@@ -42,9 +46,9 @@ import { systemDisksWidget } from "@site/docs/widgets/system-disks";
     {
       credentials: ["apiKey"],
       steps: [
-        "In the ReCasaOS dashboard, open Modules and install AI access (MCP), version 0.6.0 or later.",
-        "On the dashboard's AI access card, choose New token, give it a name and keep the Read only level.",
-        "Paste that token into the API Key secret field in Homarr, with the address of your ReCasaOS box as the URL.",
+        "On ReCasaOS 0.5.285 or later, open Modules and install AI access (MCP) 0.6.0 or later.",
+        "As the owner, open AI access, choose New token, give it a name and keep the Read only level. Select Create and copy the token now. It is only shown once.",
+        "In Homarr, enter the base URL of your ReCasaOS server without /v2/mcp/server and paste the token into API Key.",
       ],
     },
   ]}
@@ -52,4 +56,6 @@ import { systemDisksWidget } from "@site/docs/widgets/system-disks";
 
 ### Data
 
-Homarr reads the summary of your box at the refresh interval of each widget. The health monitoring widget's update count is 1 when a newer ReCasaOS release exists and 0 otherwise. It is not a package count.
+The update count refers to ReCasaOS releases, not individual packages. It is 1 when a newer release is available and 0 when the server is up to date. ReCasaOS checks for updates every ten minutes.
+
+If a reading is unavailable, the other readings still appear. Network rates require two samples. A disk without a SMART verdict has unknown health, even if it reports a temperature.

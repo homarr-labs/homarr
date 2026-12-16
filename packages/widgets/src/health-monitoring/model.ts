@@ -81,6 +81,7 @@ const capabilities: Partial<Record<IntegrationKind, SystemCapabilities>> = {
   truenas: { loadUnit: "none", healthScope: "pool", updates: false, reboot: false },
   unraid: { loadUnit: "none", healthScope: "disk", updates: false, reboot: false },
   glances: { loadUnit: "none", healthScope: "disk", updates: false, reboot: false },
+  recasaos: { loadUnit: "load", healthScope: "disk", updates: true, reboot: true },
   synology: { loadUnit: "load", healthScope: "volume", updates: true, reboot: true },
   mock: { loadUnit: "load", healthScope: "disk", updates: true, reboot: true },
 };
