@@ -25,7 +25,9 @@ The llama.cpp integration lets Homarr connect to a [llama-server](https://github
 
 <Alert type="info" title="URL configuration">
 
-Use the root URL of your `llama-server`, for example `http://192.168.1.50:8080`. Homarr calls the `/health`, `/v1/models`, `/metrics` and `/slots` endpoints under that URL automatically.
+Use the root URL of your `llama-server`, for example `https://llama.example.com`. Homarr adds the endpoint paths automatically.
+
+Use HTTPS for API keys. Only use HTTP if you trust the entire connection between Homarr and the server. Even a failed connection test can send the key without encryption. If a key was exposed, rotate it on `llama-server` and update it in Homarr.
 
 </Alert>
 
@@ -53,7 +55,9 @@ For servers without authentication, keep **No secrets** (the default). Homarr ch
 
 If you start `llama-server` with `--api-key` or `--api-key-file`, select **API Key** and enter one of the configured keys. Homarr reuses the saved key only for the same server URL. If you change the URL, enter the key again.
 
-**Test connection and save** checks that `GET /props` accepts the key and rejects a request without it. If verification fails, check that your server exposes `/props` directly and that your reverse proxy preserves its authentication. This read-only check works with metrics and slots disabled and does not load a model in router mode.
+Homarr checks that `GET /props` accepts the key and rejects a request without it. If verification fails, check that your server exposes `/props` directly and that your reverse proxy preserves its authentication. This read-only check works with metrics and slots disabled and does not load a model in router mode.
+
+**Rolling back:** Homarr v2.16.0 checks only `/health` and does not send the saved key. A successful health check can still leave the widget unable to read a protected server. Use a version with API key support to verify the key and read that server.
 
 <IntegrationSecrets
   secrets={[

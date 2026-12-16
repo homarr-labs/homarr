@@ -1214,6 +1214,16 @@ export const getIntegrationOnboardingMetadata = (kind: IntegrationKind) => {
   };
 };
 
+export const isLlamaCppKeyOverHttp = (
+  kind: IntegrationKind,
+  url: string,
+  secrets: readonly { kind: IntegrationSecretKind }[],
+) => {
+  if (kind !== "llamacpp" || !secrets.some((secret) => secret.kind === "apiKey")) return false;
+  const address = url.trim();
+  return address.length > 0 && !/^https:\/\//iu.test(address);
+};
+
 export const getIntegrationApiKeyUrl = (integrationUrl: string, kind: IntegrationKind): string | null => {
   const definition = integrationDefs[kind];
   if (!("apiKeySettingsPath" in definition)) return null;
