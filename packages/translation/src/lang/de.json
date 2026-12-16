@@ -5989,7 +5989,9 @@
       "deleteNotification": "Benachrichtigung von Gotify löschen",
       "dismissNotification": "",
       "deleteFailed": "Benachrichtigung konnte nicht gelöscht werden",
-      "deleteFailedMessage": "Die Benachrichtigung konnte nicht gelöscht werden. Bitte versuchen Sie es erneut."
+      "deleteFailedMessage": "Die Benachrichtigung konnte nicht gelöscht werden. Bitte versuchen Sie es erneut.",
+      "refreshFailed": "",
+      "refreshFailedMessage": ""
     },
     "speedtestTracker": {
       "name": "Speedtest Tracker",

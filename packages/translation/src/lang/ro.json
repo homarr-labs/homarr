@@ -5989,7 +5989,9 @@
       "deleteNotification": "Șterge notificarea din Gotify",
       "dismissNotification": "",
       "deleteFailed": "Nu s-a putut șterge notificarea",
-      "deleteFailedMessage": "Notificarea nu a putut fi ștearsă. Încercați din nou."
+      "deleteFailedMessage": "Notificarea nu a putut fi ștearsă. Încercați din nou.",
+      "refreshFailed": "",
+      "refreshFailedMessage": ""
     },
     "speedtestTracker": {
       "name": "Tracker de accelerare",

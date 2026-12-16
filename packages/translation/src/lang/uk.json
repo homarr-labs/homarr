@@ -5989,7 +5989,9 @@
       "deleteNotification": "Видалити сповіщення з Gotify",
       "dismissNotification": "",
       "deleteFailed": "Не вдалося видалити сповіщення",
-      "deleteFailedMessage": "Сповіщення не вдалося видалити. Будь ласка, спробуйте ще раз."
+      "deleteFailedMessage": "Сповіщення не вдалося видалити. Будь ласка, спробуйте ще раз.",
+      "refreshFailed": "",
+      "refreshFailedMessage": ""
     },
     "speedtestTracker": {
       "name": "Трекер швидкості",

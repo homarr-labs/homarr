@@ -5989,7 +5989,9 @@
       "deleteNotification": "Értesítés törlése a Gotifyból",
       "dismissNotification": "",
       "deleteFailed": "Nem sikerült törölni az értesítést",
-      "deleteFailedMessage": "Az értesítést nem sikerült törölni. Próbáld újra."
+      "deleteFailedMessage": "Az értesítést nem sikerült törölni. Próbáld újra.",
+      "refreshFailed": "",
+      "refreshFailedMessage": ""
     },
     "speedtestTracker": {
       "name": "Hálózatsebesség Monitorozó",

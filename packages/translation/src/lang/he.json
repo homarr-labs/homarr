@@ -5989,7 +5989,9 @@
       "deleteNotification": "מחק התראה מ-Gotify",
       "dismissNotification": "",
       "deleteFailed": "לא ניתן למחוק את ההתראה",
-      "deleteFailedMessage": "לא ניתן למחוק את ההתראה. נסה שוב."
+      "deleteFailedMessage": "לא ניתן למחוק את ההתראה. נסה שוב.",
+      "refreshFailed": "",
+      "refreshFailedMessage": ""
     },
     "speedtestTracker": {
       "name": "מעקב Speedtest",

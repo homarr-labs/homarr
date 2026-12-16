@@ -5989,7 +5989,9 @@
       "deleteNotification": "Xóa thông báo khỏi Gotify",
       "dismissNotification": "",
       "deleteFailed": "Không thể xóa thông báo",
-      "deleteFailedMessage": "Không thể xóa thông báo. Vui lòng thử lại."
+      "deleteFailedMessage": "Không thể xóa thông báo. Vui lòng thử lại.",
+      "refreshFailed": "",
+      "refreshFailedMessage": ""
     },
     "speedtestTracker": {
       "name": "Speedtest Tracker",

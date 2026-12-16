@@ -5989,7 +5989,9 @@
       "deleteNotification": "Usuń powiadomienie z Gotify",
       "dismissNotification": "",
       "deleteFailed": "Nie można usunąć powiadomienia",
-      "deleteFailedMessage": "Nie można usunąć powiadomienia. Spróbuj ponownie."
+      "deleteFailedMessage": "Nie można usunąć powiadomienia. Spróbuj ponownie.",
+      "refreshFailed": "",
+      "refreshFailedMessage": ""
     },
     "speedtestTracker": {
       "name": "Speedtest Tracker",

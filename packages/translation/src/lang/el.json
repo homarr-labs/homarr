@@ -5989,7 +5989,9 @@
       "deleteNotification": "Διαγραφή ειδοποίησης από Gotify",
       "dismissNotification": "",
       "deleteFailed": "Αδυναμία διαγραφής ειδοποίησης",
-      "deleteFailedMessage": "Δεν ήταν δυνατή η διαγραφή της ειδοποίησης. Παρακαλώ δοκιμάστε ξανά."
+      "deleteFailedMessage": "Δεν ήταν δυνατή η διαγραφή της ειδοποίησης. Παρακαλώ δοκιμάστε ξανά.",
+      "refreshFailed": "",
+      "refreshFailedMessage": ""
     },
     "speedtestTracker": {
       "name": "Speedtest Tracker",

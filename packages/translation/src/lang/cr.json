@@ -5989,7 +5989,9 @@
       "deleteNotification": "crwdns8823:0crwdne8823:0",
       "dismissNotification": "crwdns12963:0crwdne12963:0",
       "deleteFailed": "crwdns8825:0crwdne8825:0",
-      "deleteFailedMessage": "crwdns8827:0crwdne8827:0"
+      "deleteFailedMessage": "crwdns8827:0crwdne8827:0",
+      "refreshFailed": "crwdns13831:0crwdne13831:0",
+      "refreshFailedMessage": "crwdns13833:0crwdne13833:0"
     },
     "speedtestTracker": {
       "name": "crwdns4014:0crwdne4014:0",

@@ -5989,7 +5989,9 @@
       "deleteNotification": "Slett varsel fra Gotify",
       "dismissNotification": "",
       "deleteFailed": "Kan ikke slette varsel",
-      "deleteFailedMessage": "Varselet kunne ikke slettes. Vennligst prøv igjen."
+      "deleteFailedMessage": "Varselet kunne ikke slettes. Vennligst prøv igjen.",
+      "refreshFailed": "",
+      "refreshFailedMessage": ""
     },
     "speedtestTracker": {
       "name": "Speedtest tracker",

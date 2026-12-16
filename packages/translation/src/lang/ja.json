@@ -5989,7 +5989,9 @@
       "deleteNotification": "Goティフィスから通知を削除",
       "dismissNotification": "",
       "deleteFailed": "通知を削除できませんでした",
-      "deleteFailedMessage": "通知を削除できませんでした。もう一度やり直してください。"
+      "deleteFailedMessage": "通知を削除できませんでした。もう一度やり直してください。",
+      "refreshFailed": "",
+      "refreshFailedMessage": ""
     },
     "speedtestTracker": {
       "name": "スピードテストトラッカー",

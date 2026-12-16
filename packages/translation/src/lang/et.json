@@ -5989,7 +5989,9 @@
       "deleteNotification": "Kustuta teavitus Gotifyst",
       "dismissNotification": "",
       "deleteFailed": "Teavituse kustutamine nurjus",
-      "deleteFailedMessage": "Teavitust ei saanud kustutada. Proovi uuesti."
+      "deleteFailedMessage": "Teavitust ei saanud kustutada. Proovi uuesti.",
+      "refreshFailed": "",
+      "refreshFailedMessage": ""
     },
     "speedtestTracker": {
       "name": "Speedtest Tracker",

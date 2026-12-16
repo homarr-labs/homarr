@@ -5989,7 +5989,9 @@
       "deleteNotification": "Elimina notifica da Gotify",
       "dismissNotification": "Ignora la notifica in Home Assistant",
       "deleteFailed": "Impossibile eliminare la notifica",
-      "deleteFailedMessage": "La notifica non può essere eliminata. Riprova."
+      "deleteFailedMessage": "La notifica non può essere eliminata. Riprova.",
+      "refreshFailed": "",
+      "refreshFailedMessage": ""
     },
     "speedtestTracker": {
       "name": "SpeedTest Tracker",

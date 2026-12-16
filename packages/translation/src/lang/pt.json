@@ -5989,7 +5989,9 @@
       "deleteNotification": "Excluir notificação do Gotify",
       "dismissNotification": "",
       "deleteFailed": "Não foi possível excluir a notificação",
-      "deleteFailedMessage": "A notificação não pode ser excluída. Por favor, tente novamente."
+      "deleteFailedMessage": "A notificação não pode ser excluída. Por favor, tente novamente.",
+      "refreshFailed": "",
+      "refreshFailedMessage": ""
     },
     "speedtestTracker": {
       "name": "Speedtest Tracker",
