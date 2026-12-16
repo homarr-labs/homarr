@@ -1481,7 +1481,8 @@
             "message": "Інтеграція успішно збережена"
           },
           "error": {
-            "message": "Не вдалося зберегти інтеграцію"
+            "message": "Не вдалося зберегти інтеграцію",
+            "missingSecret": ""
           }
         },
         "app": {
@@ -1807,6 +1808,7 @@
         "tooltip": "Обов’язковий ключ ще не був встановлений"
       },
       "secureNotice": "Цей секрет неможливо буде побачити після створення",
+      "fenrusDashboardNotice": "",
       "reset": {
         "title": "Скинути секрет",
         "message": "Ви впевнені, що хочете скинути цей секрет?"
@@ -1844,6 +1846,10 @@
         "personalAccessToken": {
           "label": "Особистий токен доступу",
           "newLabel": "Новий особистий токен доступу"
+        },
+        "fenrusDashboardToken": {
+          "label": "",
+          "newLabel": ""
         },
         "topic": {
           "label": "Тема",
@@ -2909,6 +2915,10 @@
       "option": {
         "showToggleAllButtons": {
           "label": "Показати всі кнопки"
+        },
+        "fillAvailableSpace": {
+          "label": "",
+          "description": ""
         }
       },
       "error": {
@@ -3251,12 +3261,26 @@
         },
         "isBedrockServer": {
           "label": "Сервер Bedrock"
+        },
+        "provider": {
+          "label": "",
+          "description": ""
+        },
+        "showDetails": {
+          "label": ""
+        },
+        "showHistory": {
+          "label": "",
+          "description": ""
         }
       },
       "status": {
         "online": "Онлайн",
-        "offline": "Офлайн"
-      }
+        "offline": "Офлайн",
+        "stale": ""
+      },
+      "latencyHint": "",
+      "history": ""
     },
     "timetable": {
       "name": "Розклад",
@@ -5567,7 +5591,7 @@
         },
         "descriptionMaxLength": {
           "label": "Максимальна довжина опису",
-          "description": "Максимальна кількість символів, що зберігаються в описі стрічки"
+          "description": ""
         },
         "maximumAmountPosts": {
           "label": "Обмеження кількості публікацій"
@@ -5965,7 +5989,9 @@
       "deleteNotification": "Видалити сповіщення з Gotify",
       "dismissNotification": "",
       "deleteFailed": "Не вдалося видалити сповіщення",
-      "deleteFailedMessage": "Сповіщення не вдалося видалити. Будь ласка, спробуйте ще раз."
+      "deleteFailedMessage": "Сповіщення не вдалося видалити. Будь ласка, спробуйте ще раз.",
+      "refreshFailed": "",
+      "refreshFailedMessage": ""
     },
     "speedtestTracker": {
       "name": "Трекер швидкості",
@@ -6001,6 +6027,40 @@
       "ok": "Добре",
       "fail": "Невдало",
       "noSectionsEnabled": "Увімкніть принаймні один розділ в налаштуваннях віджету.",
+      "state": {
+        "running": "",
+        "failed": "",
+        "healthy": "Здоровий",
+        "unhealthy": "Нездоровий",
+        "unknown": "Невідомо"
+      },
+      "status": {
+        "completed": "Завершено",
+        "failed": "Невдало",
+        "skipped": "",
+        "running": "Запущено"
+      },
+      "range": {
+        "day": "",
+        "week": "7 днів"
+      },
+      "summary": {
+        "min": "Мін",
+        "average": "",
+        "max": "Максимально"
+      },
+      "jitter": "",
+      "packetLoss": "",
+      "history": "Історія",
+      "lastHours": "",
+      "lastTests": "",
+      "lastTest": "",
+      "testsInRange": "",
+      "noTestsInRange": "",
+      "server": "",
+      "isp": "",
+      "viewResult": "",
+      "time": "Час",
       "error": {
         "internalServerError": "Не вдалося отримати дані тесту швидкості"
       }
@@ -7332,6 +7392,10 @@
       "opacity": {
         "label": "Непрозорість"
       },
+      "containerOpacity": {
+        "label": "",
+        "inherit": ""
+      },
       "iconColor": {
         "label": "Колір іконки"
       },
@@ -8650,6 +8714,16 @@
       "totalMemory": "Всього оперативної пам'яті: {memory}"
     },
     "field": {
+      "health": {
+        "label": "Перевірка працездатності",
+        "option": {
+          "none": "",
+          "starting": "Запускається",
+          "healthy": "Здоровий",
+          "unhealthy": "Нездоровий",
+          "unknown": "Недоступно"
+        }
+      },
       "state": {
         "option": {
           "created": "Створено",

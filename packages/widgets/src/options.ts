@@ -19,7 +19,7 @@ import type { ReleasesRepository } from "./releases/releases-repository";
 interface CommonInput<TType> {
   defaultValue?: TType;
   withDescription?: boolean;
-  skipContextMenu?: boolean;
+  skipContextMenu?: boolean | ((options: Record<string, unknown>) => boolean);
 }
 
 interface TextInput extends CommonInput<string> {

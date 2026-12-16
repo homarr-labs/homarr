@@ -1481,7 +1481,8 @@
             "message": "D Integration isch erfougrich gspichert worde"
           },
           "error": {
-            "message": "D Integration het nöd chönne gspichert werde"
+            "message": "D Integration het nöd chönne gspichert werde",
+            "missingSecret": ""
           }
         },
         "app": {
@@ -1807,6 +1808,7 @@
         "tooltip": "Das erforderliche Secret wurde noch nicht festgelegt"
       },
       "secureNotice": "Das Secret kann nicht nach der Erstellung abgerufen werden",
+      "fenrusDashboardNotice": "",
       "reset": {
         "title": "Secret zurücksetzen",
         "message": "Bisch sicher, dass du das Gheimnis wotsch lösche?"
@@ -1844,6 +1846,10 @@
         "personalAccessToken": {
           "label": "Persönlicher Zugriffstoken",
           "newLabel": "Neuer persönlicher Zugriffstoken"
+        },
+        "fenrusDashboardToken": {
+          "label": "",
+          "newLabel": ""
         },
         "topic": {
           "label": "Thema",
@@ -2909,6 +2915,10 @@
       "option": {
         "showToggleAllButtons": {
           "label": "Alle Schaltflächen anzeigen"
+        },
+        "fillAvailableSpace": {
+          "label": "",
+          "description": ""
         }
       },
       "error": {
@@ -3251,12 +3261,26 @@
         },
         "isBedrockServer": {
           "label": "Bedrock Server"
+        },
+        "provider": {
+          "label": "",
+          "description": ""
+        },
+        "showDetails": {
+          "label": ""
+        },
+        "showHistory": {
+          "label": "",
+          "description": ""
         }
       },
       "status": {
         "online": "Online",
-        "offline": "Offline"
-      }
+        "offline": "Offline",
+        "stale": ""
+      },
+      "latencyHint": "",
+      "history": ""
     },
     "timetable": {
       "name": "Fahrplan",
@@ -5965,7 +5989,9 @@
       "deleteNotification": "Benachrichtigung aus Gotify löschen",
       "dismissNotification": "",
       "deleteFailed": "Benachrichtigung konnte nicht gelöscht werden",
-      "deleteFailedMessage": "Die Benachrichtigung konnte nicht gelöscht werden. Bitte versuche es erneut."
+      "deleteFailedMessage": "Die Benachrichtigung konnte nicht gelöscht werden. Bitte versuche es erneut.",
+      "refreshFailed": "",
+      "refreshFailedMessage": ""
     },
     "speedtestTracker": {
       "name": "Speedtest Tracker",
@@ -6001,6 +6027,40 @@
       "ok": "OK",
       "fail": "Fehlgeschlagen",
       "noSectionsEnabled": "Aktivieren Sie mindestens einen Abschnitt in den Widget-Optionen.",
+      "state": {
+        "running": "",
+        "failed": "",
+        "healthy": "Gesund",
+        "unhealthy": "Fehlerhaft",
+        "unknown": "Unbekannt"
+      },
+      "status": {
+        "completed": "Abgeschlossen",
+        "failed": "Fehlgeschlagen",
+        "skipped": "",
+        "running": "Wird ausgeführt"
+      },
+      "range": {
+        "day": "",
+        "week": ""
+      },
+      "summary": {
+        "min": "",
+        "average": "",
+        "max": ""
+      },
+      "jitter": "",
+      "packetLoss": "",
+      "history": "",
+      "lastHours": "",
+      "lastTests": "",
+      "lastTest": "",
+      "testsInRange": "",
+      "noTestsInRange": "",
+      "server": "",
+      "isp": "",
+      "viewResult": "",
+      "time": "",
       "error": {
         "internalServerError": "Fehler beim Abrufen der Speedtest-Daten"
       }
@@ -7332,6 +7392,10 @@
       "opacity": {
         "label": "Transparenz"
       },
+      "containerOpacity": {
+        "label": "",
+        "inherit": ""
+      },
       "iconColor": {
         "label": "Symbolfarbe"
       },
@@ -8650,6 +8714,16 @@
       "totalMemory": "Gesamtspeicher: {memory}"
     },
     "field": {
+      "health": {
+        "label": "Gesundheitscheck",
+        "option": {
+          "none": "",
+          "starting": "",
+          "healthy": "Gesund",
+          "unhealthy": "Fehlerhaft",
+          "unknown": ""
+        }
+      },
       "state": {
         "option": {
           "created": "Erstellt",

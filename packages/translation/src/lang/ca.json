@@ -1481,7 +1481,8 @@
             "message": "La integració s'ha desat correctament"
           },
           "error": {
-            "message": "No s'ha pogut desar la integració"
+            "message": "No s'ha pogut desar la integració",
+            "missingSecret": ""
           }
         },
         "app": {
@@ -1807,6 +1808,7 @@
         "tooltip": "Aquest secret obligatori encara no s'ha establert"
       },
       "secureNotice": "Aquest secret no es pot recuperar després de la creació",
+      "fenrusDashboardNotice": "",
       "reset": {
         "title": "Restablir secret",
         "message": "Esteu segur que voleu restablir aquest secret?"
@@ -1844,6 +1846,10 @@
         "personalAccessToken": {
           "label": "Testimoni d'accés personal",
           "newLabel": "Testimoni d'accés personal nou"
+        },
+        "fenrusDashboardToken": {
+          "label": "",
+          "newLabel": ""
         },
         "topic": {
           "label": "Tema",
@@ -2909,6 +2915,10 @@
       "option": {
         "showToggleAllButtons": {
           "label": "Mostra els botons per activar/desactivar tot"
+        },
+        "fillAvailableSpace": {
+          "label": "",
+          "description": ""
         }
       },
       "error": {
@@ -3251,12 +3261,26 @@
         },
         "isBedrockServer": {
           "label": "Servidor Bedrock"
+        },
+        "provider": {
+          "label": "",
+          "description": ""
+        },
+        "showDetails": {
+          "label": ""
+        },
+        "showHistory": {
+          "label": "",
+          "description": ""
         }
       },
       "status": {
         "online": "En línia",
-        "offline": "Fora de línia"
-      }
+        "offline": "Fora de línia",
+        "stale": ""
+      },
+      "latencyHint": "",
+      "history": ""
     },
     "timetable": {
       "name": "Horari",
@@ -5965,7 +5989,9 @@
       "deleteNotification": "Elimina la notificació de Gotify",
       "dismissNotification": "",
       "deleteFailed": "No s'ha pogut eliminar la notificació",
-      "deleteFailedMessage": "No s'ha pogut eliminar la notificació. Torna-ho a provar."
+      "deleteFailedMessage": "No s'ha pogut eliminar la notificació. Torna-ho a provar.",
+      "refreshFailed": "",
+      "refreshFailedMessage": ""
     },
     "speedtestTracker": {
       "name": "Speedtest Tracker",
@@ -6001,6 +6027,40 @@
       "ok": "Correcte",
       "fail": "Error",
       "noSectionsEnabled": "Activa com a mínim una secció a les opcions del giny.",
+      "state": {
+        "running": "",
+        "failed": "",
+        "healthy": "",
+        "unhealthy": "",
+        "unknown": ""
+      },
+      "status": {
+        "completed": "",
+        "failed": "",
+        "skipped": "",
+        "running": ""
+      },
+      "range": {
+        "day": "",
+        "week": ""
+      },
+      "summary": {
+        "min": "",
+        "average": "",
+        "max": ""
+      },
+      "jitter": "",
+      "packetLoss": "",
+      "history": "",
+      "lastHours": "",
+      "lastTests": "",
+      "lastTest": "",
+      "testsInRange": "",
+      "noTestsInRange": "",
+      "server": "",
+      "isp": "",
+      "viewResult": "",
+      "time": "",
       "error": {
         "internalServerError": "No s'han pogut obtenir les dades de Speedtest"
       }
@@ -7332,6 +7392,10 @@
       "opacity": {
         "label": "Opacitat"
       },
+      "containerOpacity": {
+        "label": "",
+        "inherit": ""
+      },
       "iconColor": {
         "label": "Color de la icona"
       },
@@ -8650,6 +8714,16 @@
       "totalMemory": "Memòria total: {memory}"
     },
     "field": {
+      "health": {
+        "label": "",
+        "option": {
+          "none": "",
+          "starting": "",
+          "healthy": "",
+          "unhealthy": "",
+          "unknown": ""
+        }
+      },
       "state": {
         "option": {
           "created": "Creat",

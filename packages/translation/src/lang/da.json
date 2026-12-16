@@ -1481,7 +1481,8 @@
             "message": "Integrationen blev gemt"
           },
           "error": {
-            "message": "Integration kunne ikke gemmes"
+            "message": "Integration kunne ikke gemmes",
+            "missingSecret": ""
           }
         },
         "app": {
@@ -1807,6 +1808,7 @@
         "tooltip": "Denne påkrævede hemmelighed er endnu ikke angivet"
       },
       "secureNotice": "Denne hemmelighed kan ikke hentes efter oprettelsen",
+      "fenrusDashboardNotice": "",
       "reset": {
         "title": "Nulstil hemmelighed",
         "message": "Er du sikker på, at du vil nulstille denne hemmelighed?"
@@ -1844,6 +1846,10 @@
         "personalAccessToken": {
           "label": "Personlig adgangstoken",
           "newLabel": "Ny Personlig adgangstoken"
+        },
+        "fenrusDashboardToken": {
+          "label": "",
+          "newLabel": ""
         },
         "topic": {
           "label": "Emne",
@@ -2909,6 +2915,10 @@
       "option": {
         "showToggleAllButtons": {
           "label": "Vis Alle Knapper Til/Fra"
+        },
+        "fillAvailableSpace": {
+          "label": "",
+          "description": ""
         }
       },
       "error": {
@@ -3251,12 +3261,26 @@
         },
         "isBedrockServer": {
           "label": "Bedrock server"
+        },
+        "provider": {
+          "label": "",
+          "description": ""
+        },
+        "showDetails": {
+          "label": ""
+        },
+        "showHistory": {
+          "label": "",
+          "description": ""
         }
       },
       "status": {
         "online": "Online",
-        "offline": "Offline"
-      }
+        "offline": "Offline",
+        "stale": ""
+      },
+      "latencyHint": "",
+      "history": ""
     },
     "timetable": {
       "name": "Tidsskema",
@@ -5567,7 +5591,7 @@
         },
         "descriptionMaxLength": {
           "label": "Maks. beskrivelse længde",
-          "description": "Maksimalt antal tegn, der skal holdes fra feed-beskrivelsen"
+          "description": ""
         },
         "maximumAmountPosts": {
           "label": "Grænse for antal indlæg"
@@ -5965,7 +5989,9 @@
       "deleteNotification": "Slet notifikation fra Gotify",
       "dismissNotification": "",
       "deleteFailed": "Kunne ikke slette notifikation",
-      "deleteFailedMessage": "Meddelelsen kunne ikke slettes. Prøv venligst igen."
+      "deleteFailedMessage": "Meddelelsen kunne ikke slettes. Prøv venligst igen.",
+      "refreshFailed": "",
+      "refreshFailedMessage": ""
     },
     "speedtestTracker": {
       "name": "Speedtest Tracker",
@@ -6001,6 +6027,40 @@
       "ok": "OK",
       "fail": "Fejl",
       "noSectionsEnabled": "Aktivér mindst én sektion i widget-indstillinger.",
+      "state": {
+        "running": "",
+        "failed": "",
+        "healthy": "Sund",
+        "unhealthy": "Usund",
+        "unknown": "Ukendt"
+      },
+      "status": {
+        "completed": "Fuldført",
+        "failed": "Mislykket",
+        "skipped": "",
+        "running": "Kører"
+      },
+      "range": {
+        "day": "",
+        "week": "7 dage"
+      },
+      "summary": {
+        "min": "Min",
+        "average": "",
+        "max": "Maks"
+      },
+      "jitter": "",
+      "packetLoss": "",
+      "history": "",
+      "lastHours": "",
+      "lastTests": "",
+      "lastTest": "",
+      "testsInRange": "",
+      "noTestsInRange": "",
+      "server": "",
+      "isp": "",
+      "viewResult": "",
+      "time": "Tid",
       "error": {
         "internalServerError": "Kunne ikke hente hastighedstestdata"
       }
@@ -7332,6 +7392,10 @@
       "opacity": {
         "label": "Gennemsigtighed"
       },
+      "containerOpacity": {
+        "label": "",
+        "inherit": ""
+      },
       "iconColor": {
         "label": "Ikonfarve"
       },
@@ -8650,6 +8714,16 @@
       "totalMemory": ""
     },
     "field": {
+      "health": {
+        "label": "Sundhedstjek",
+        "option": {
+          "none": "",
+          "starting": "Starter",
+          "healthy": "Sund",
+          "unhealthy": "Usund",
+          "unknown": ""
+        }
+      },
       "state": {
         "option": {
           "created": "Oprettet",

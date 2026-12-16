@@ -1481,7 +1481,8 @@
             "message": "Integrationen sparad"
           },
           "error": {
-            "message": "Integrationen kunde inte sparas"
+            "message": "Integrationen kunde inte sparas",
+            "missingSecret": ""
           }
         },
         "app": {
@@ -1807,6 +1808,7 @@
         "tooltip": "Den här obligatoriska hemligheten har inte angetts ännu"
       },
       "secureNotice": "Den här hemligheten kan inte hämtas efter att den har skapats",
+      "fenrusDashboardNotice": "",
       "reset": {
         "title": "Återställ hemlighet",
         "message": "Är du säker på att du vill återställa denna hemlighet?"
@@ -1844,6 +1846,10 @@
         "personalAccessToken": {
           "label": "Personlig åtkomsttoken",
           "newLabel": "Ny personlig åtkomsttoken"
+        },
+        "fenrusDashboardToken": {
+          "label": "",
+          "newLabel": ""
         },
         "topic": {
           "label": "Ämne",
@@ -2909,6 +2915,10 @@
       "option": {
         "showToggleAllButtons": {
           "label": "Visa knappar för att växla alla"
+        },
+        "fillAvailableSpace": {
+          "label": "",
+          "description": ""
         }
       },
       "error": {
@@ -3251,12 +3261,26 @@
         },
         "isBedrockServer": {
           "label": "Bedrock-server"
+        },
+        "provider": {
+          "label": "",
+          "description": ""
+        },
+        "showDetails": {
+          "label": ""
+        },
+        "showHistory": {
+          "label": "",
+          "description": ""
         }
       },
       "status": {
         "online": "Online",
-        "offline": "Offline"
-      }
+        "offline": "Offline",
+        "stale": ""
+      },
+      "latencyHint": "",
+      "history": ""
     },
     "timetable": {
       "name": "Tidtabell",
@@ -5567,7 +5591,7 @@
         },
         "descriptionMaxLength": {
           "label": "Maximal längd för beskrivning",
-          "description": "Maximalt antal tecken att hålla från flödesbeskrivningen"
+          "description": ""
         },
         "maximumAmountPosts": {
           "label": "Gräns för antal inlägg"
@@ -5965,7 +5989,9 @@
       "deleteNotification": "Ta bort avisering från Gotify",
       "dismissNotification": "",
       "deleteFailed": "Kunde inte ta bort avisering",
-      "deleteFailedMessage": "Meddelandet kunde inte raderas. Försök igen."
+      "deleteFailedMessage": "Meddelandet kunde inte raderas. Försök igen.",
+      "refreshFailed": "",
+      "refreshFailedMessage": ""
     },
     "speedtestTracker": {
       "name": "Speedtest Tracker",
@@ -6001,6 +6027,40 @@
       "ok": "OK",
       "fail": "Misslyckades",
       "noSectionsEnabled": "Aktivera minst en sektion i widgetalternativen.",
+      "state": {
+        "running": "",
+        "failed": "",
+        "healthy": "Hälsosam",
+        "unhealthy": "Ej hälsosam",
+        "unknown": "Okänt"
+      },
+      "status": {
+        "completed": "Slutförd",
+        "failed": "Misslyckades",
+        "skipped": "",
+        "running": "Körs"
+      },
+      "range": {
+        "day": "",
+        "week": ""
+      },
+      "summary": {
+        "min": "",
+        "average": "",
+        "max": ""
+      },
+      "jitter": "",
+      "packetLoss": "",
+      "history": "",
+      "lastHours": "",
+      "lastTests": "",
+      "lastTest": "",
+      "testsInRange": "",
+      "noTestsInRange": "",
+      "server": "",
+      "isp": "",
+      "viewResult": "",
+      "time": "Tid",
       "error": {
         "internalServerError": "Kunde inte hämta Speedtest-data"
       }
@@ -7332,6 +7392,10 @@
       "opacity": {
         "label": "Opacitet"
       },
+      "containerOpacity": {
+        "label": "",
+        "inherit": ""
+      },
       "iconColor": {
         "label": "Färg på ikoner"
       },
@@ -8650,6 +8714,16 @@
       "totalMemory": "Totalt minne: {memory}"
     },
     "field": {
+      "health": {
+        "label": "Hälsokontroll",
+        "option": {
+          "none": "",
+          "starting": "Startar",
+          "healthy": "Hälsosam",
+          "unhealthy": "Ej hälsosam",
+          "unknown": ""
+        }
+      },
       "state": {
         "option": {
           "created": "Adderad",

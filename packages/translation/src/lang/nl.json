@@ -1481,7 +1481,8 @@
             "message": "De integratie is succesvol opgeslagen"
           },
           "error": {
-            "message": "De integratie kon niet worden opgeslagen"
+            "message": "De integratie kon niet worden opgeslagen",
+            "missingSecret": ""
           }
         },
         "app": {
@@ -1807,6 +1808,7 @@
         "tooltip": "Dit vereiste geheim is nog niet ingesteld"
       },
       "secureNotice": "Dit geheim kan niet worden opgehaald na aanmaken",
+      "fenrusDashboardNotice": "",
       "reset": {
         "title": "Geheim resetten",
         "message": "Weet je zeker dat je dit geheim wilt resetten?"
@@ -1844,6 +1846,10 @@
         "personalAccessToken": {
           "label": "Personal Access Token",
           "newLabel": "Nieuwe Personal Access Token"
+        },
+        "fenrusDashboardToken": {
+          "label": "",
+          "newLabel": ""
         },
         "topic": {
           "label": "Onderwerp",
@@ -2909,6 +2915,10 @@
       "option": {
         "showToggleAllButtons": {
           "label": "Alles omschakelen knoppen weergeven"
+        },
+        "fillAvailableSpace": {
+          "label": "",
+          "description": ""
         }
       },
       "error": {
@@ -3251,12 +3261,26 @@
         },
         "isBedrockServer": {
           "label": "Bedrock server"
+        },
+        "provider": {
+          "label": "",
+          "description": ""
+        },
+        "showDetails": {
+          "label": ""
+        },
+        "showHistory": {
+          "label": "",
+          "description": ""
         }
       },
       "status": {
         "online": "Online",
-        "offline": "Offline"
-      }
+        "offline": "Offline",
+        "stale": ""
+      },
+      "latencyHint": "",
+      "history": ""
     },
     "timetable": {
       "name": "Dienstregeling",
@@ -5567,7 +5591,7 @@
         },
         "descriptionMaxLength": {
           "label": "Max. lengte beschrijving",
-          "description": "Maximaal aantal tekens dat moet worden gebruikt voor de feedbeschrijving"
+          "description": ""
         },
         "maximumAmountPosts": {
           "label": "Aantal berichtenlimiet"
@@ -5965,7 +5989,9 @@
       "deleteNotification": "Melding bij Gotify verwijderen",
       "dismissNotification": "",
       "deleteFailed": "Kan melding niet verwijderen",
-      "deleteFailedMessage": "De notificatie kon niet worden verwijderd. Probeer het opnieuw."
+      "deleteFailedMessage": "De notificatie kon niet worden verwijderd. Probeer het opnieuw.",
+      "refreshFailed": "",
+      "refreshFailedMessage": ""
     },
     "speedtestTracker": {
       "name": "Speedtest Tracker",
@@ -6001,6 +6027,40 @@
       "ok": "OK",
       "fail": "Mislukt",
       "noSectionsEnabled": "Schakel ten minste één sectie in de widgetopties in.",
+      "state": {
+        "running": "",
+        "failed": "",
+        "healthy": "Gezond",
+        "unhealthy": "Niet-gezond",
+        "unknown": "Onbekend"
+      },
+      "status": {
+        "completed": "Voltooid",
+        "failed": "Mislukt",
+        "skipped": "",
+        "running": "Actief"
+      },
+      "range": {
+        "day": "",
+        "week": "7 dagen"
+      },
+      "summary": {
+        "min": "Min.",
+        "average": "",
+        "max": "Max."
+      },
+      "jitter": "",
+      "packetLoss": "",
+      "history": "",
+      "lastHours": "",
+      "lastTests": "",
+      "lastTest": "",
+      "testsInRange": "",
+      "noTestsInRange": "",
+      "server": "",
+      "isp": "",
+      "viewResult": "",
+      "time": "Tijd",
       "error": {
         "internalServerError": "Ophalen van speedtestgegevens mislukt"
       }
@@ -7332,6 +7392,10 @@
       "opacity": {
         "label": "Dekking"
       },
+      "containerOpacity": {
+        "label": "",
+        "inherit": ""
+      },
       "iconColor": {
         "label": "Icoon kleur"
       },
@@ -8650,6 +8714,16 @@
       "totalMemory": ""
     },
     "field": {
+      "health": {
+        "label": "Gezondheidscontrole",
+        "option": {
+          "none": "",
+          "starting": "Starten",
+          "healthy": "Gezond",
+          "unhealthy": "Niet-gezond",
+          "unknown": ""
+        }
+      },
       "state": {
         "option": {
           "created": "Aangemaakt",

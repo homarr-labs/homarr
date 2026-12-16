@@ -1481,7 +1481,8 @@
             "message": "The integration was successfully saved"
           },
           "error": {
-            "message": "The integration was unable to be saved"
+            "message": "The integration was unable to be saved",
+            "missingSecret": ""
           }
         },
         "app": {
@@ -1807,6 +1808,7 @@
         "tooltip": "The required secret has not currently been set"
       },
       "secureNotice": "The secret can not be viewed after creation",
+      "fenrusDashboardNotice": "",
       "reset": {
         "title": "Reset secret",
         "message": "Are you certain that you want to reset the secret?"
@@ -1844,6 +1846,10 @@
         "personalAccessToken": {
           "label": "Personal Access Token",
           "newLabel": "New Personal Access Token"
+        },
+        "fenrusDashboardToken": {
+          "label": "",
+          "newLabel": ""
         },
         "topic": {
           "label": "Topic",
@@ -2909,6 +2915,10 @@
       "option": {
         "showToggleAllButtons": {
           "label": "Show Toggle All Buttons"
+        },
+        "fillAvailableSpace": {
+          "label": "",
+          "description": ""
         }
       },
       "error": {
@@ -3251,12 +3261,26 @@
         },
         "isBedrockServer": {
           "label": "Bedrock server"
+        },
+        "provider": {
+          "label": "",
+          "description": ""
+        },
+        "showDetails": {
+          "label": ""
+        },
+        "showHistory": {
+          "label": "",
+          "description": ""
         }
       },
       "status": {
         "online": "Online",
-        "offline": "Offline"
-      }
+        "offline": "Offline",
+        "stale": ""
+      },
+      "latencyHint": "",
+      "history": ""
     },
     "timetable": {
       "name": "Timetable",
@@ -5965,7 +5989,9 @@
       "deleteNotification": "Delete notification from Gotify",
       "dismissNotification": "",
       "deleteFailed": "Could not delete notification",
-      "deleteFailedMessage": "The notification could not be deleted. Please try again."
+      "deleteFailedMessage": "The notification could not be deleted. Please try again.",
+      "refreshFailed": "",
+      "refreshFailedMessage": ""
     },
     "speedtestTracker": {
       "name": "",
@@ -6001,6 +6027,40 @@
       "ok": "",
       "fail": "",
       "noSectionsEnabled": "",
+      "state": {
+        "running": "",
+        "failed": "",
+        "healthy": "",
+        "unhealthy": "",
+        "unknown": "Unknown"
+      },
+      "status": {
+        "completed": "",
+        "failed": "",
+        "skipped": "",
+        "running": "Running"
+      },
+      "range": {
+        "day": "",
+        "week": "7 days"
+      },
+      "summary": {
+        "min": "Minimum",
+        "average": "",
+        "max": "Max"
+      },
+      "jitter": "",
+      "packetLoss": "",
+      "history": "",
+      "lastHours": "",
+      "lastTests": "",
+      "lastTest": "",
+      "testsInRange": "",
+      "noTestsInRange": "",
+      "server": "",
+      "isp": "",
+      "viewResult": "",
+      "time": "",
       "error": {
         "internalServerError": ""
       }
@@ -7332,6 +7392,10 @@
       "opacity": {
         "label": ""
       },
+      "containerOpacity": {
+        "label": "",
+        "inherit": ""
+      },
       "iconColor": {
         "label": "Icon colour"
       },
@@ -8650,6 +8714,16 @@
       "totalMemory": "Total Mem: {memory}"
     },
     "field": {
+      "health": {
+        "label": "",
+        "option": {
+          "none": "",
+          "starting": "",
+          "healthy": "",
+          "unhealthy": "",
+          "unknown": ""
+        }
+      },
       "state": {
         "option": {
           "created": "",

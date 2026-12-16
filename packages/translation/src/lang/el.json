@@ -1481,7 +1481,8 @@
             "message": "Η ενσωμάτωση αποθηκεύτηκε επιτυχώς"
           },
           "error": {
-            "message": "Δεν ήταν δυνατή η αποθήκευση της ενσωμάτωσης"
+            "message": "Δεν ήταν δυνατή η αποθήκευση της ενσωμάτωσης",
+            "missingSecret": ""
           }
         },
         "app": {
@@ -1807,6 +1808,7 @@
         "tooltip": "Αυτό το απαιτούμενο μυστικό δεν έχει οριστεί ακόμη"
       },
       "secureNotice": "Αυτό το μυστικό δεν μπορεί να ανακτηθεί μετά τη δημιουργία",
+      "fenrusDashboardNotice": "",
       "reset": {
         "title": "Επαναφορά μυστικού",
         "message": "Είστε βέβαιοι ότι θέλετε να επαναφέρετε αυτό το μυστικό;"
@@ -1844,6 +1846,10 @@
         "personalAccessToken": {
           "label": "Προσωπικό διακριτικό πρόσβασης",
           "newLabel": "Νέο προσωπικό διακριτικό πρόσβασης"
+        },
+        "fenrusDashboardToken": {
+          "label": "",
+          "newLabel": ""
         },
         "topic": {
           "label": "Θέμα",
@@ -2909,6 +2915,10 @@
       "option": {
         "showToggleAllButtons": {
           "label": "Εμφάνιση κουμπιών εναλλαγής όλων"
+        },
+        "fillAvailableSpace": {
+          "label": "",
+          "description": ""
         }
       },
       "error": {
@@ -3251,12 +3261,26 @@
         },
         "isBedrockServer": {
           "label": "Διακομιστής Bedrock"
+        },
+        "provider": {
+          "label": "",
+          "description": ""
+        },
+        "showDetails": {
+          "label": ""
+        },
+        "showHistory": {
+          "label": "",
+          "description": ""
         }
       },
       "status": {
         "online": "Σε σύνδεση",
-        "offline": "Εκτός"
-      }
+        "offline": "Εκτός",
+        "stale": ""
+      },
+      "latencyHint": "",
+      "history": ""
     },
     "timetable": {
       "name": "Πίνακας δρομολογίων",
@@ -5567,7 +5591,7 @@
         },
         "descriptionMaxLength": {
           "label": "Μέγιστο μήκος περιγραφής",
-          "description": "Μέγιστος αριθμός χαρακτήρων που θα κρατηθούν από την περιγραφή της ροής"
+          "description": ""
         },
         "maximumAmountPosts": {
           "label": "Όριο αριθμού αναρτήσεων"
@@ -5965,7 +5989,9 @@
       "deleteNotification": "Διαγραφή ειδοποίησης από Gotify",
       "dismissNotification": "",
       "deleteFailed": "Αδυναμία διαγραφής ειδοποίησης",
-      "deleteFailedMessage": "Δεν ήταν δυνατή η διαγραφή της ειδοποίησης. Παρακαλώ δοκιμάστε ξανά."
+      "deleteFailedMessage": "Δεν ήταν δυνατή η διαγραφή της ειδοποίησης. Παρακαλώ δοκιμάστε ξανά.",
+      "refreshFailed": "",
+      "refreshFailedMessage": ""
     },
     "speedtestTracker": {
       "name": "Speedtest Tracker",
@@ -6001,6 +6027,40 @@
       "ok": "ΟΚ",
       "fail": "Αποτυχία",
       "noSectionsEnabled": "Ενεργοποιήστε τουλάχιστον μία ενότητα στις επιλογές του widget.",
+      "state": {
+        "running": "",
+        "failed": "",
+        "healthy": "Υγείες",
+        "unhealthy": "Μη υγιές",
+        "unknown": "Άγνωστο"
+      },
+      "status": {
+        "completed": "Ολοκληρώθηκε",
+        "failed": "Απέτυχε",
+        "skipped": "",
+        "running": "Εκτελείται"
+      },
+      "range": {
+        "day": "",
+        "week": ""
+      },
+      "summary": {
+        "min": "Ελάχιστο",
+        "average": "",
+        "max": "Μέγιστο"
+      },
+      "jitter": "",
+      "packetLoss": "",
+      "history": "",
+      "lastHours": "",
+      "lastTests": "",
+      "lastTest": "",
+      "testsInRange": "",
+      "noTestsInRange": "",
+      "server": "",
+      "isp": "",
+      "viewResult": "",
+      "time": "Ώρα",
       "error": {
         "internalServerError": "Αποτυχία λήψης δεδομένων speedtest"
       }
@@ -7332,6 +7392,10 @@
       "opacity": {
         "label": "Αδιαφάνεια"
       },
+      "containerOpacity": {
+        "label": "",
+        "inherit": ""
+      },
       "iconColor": {
         "label": "Χρώμα εικονιδίου"
       },
@@ -8650,6 +8714,16 @@
       "totalMemory": "Συνολική μνήμη: {memory}"
     },
     "field": {
+      "health": {
+        "label": "Έλεγχος υγείας",
+        "option": {
+          "none": "",
+          "starting": "Έναρξη",
+          "healthy": "Υγείες",
+          "unhealthy": "Μη υγιές",
+          "unknown": ""
+        }
+      },
       "state": {
         "option": {
           "created": "Δημιουργήθηκε",

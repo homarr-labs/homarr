@@ -1481,7 +1481,8 @@
             "message": "Интеграция успешно сохранена"
           },
           "error": {
-            "message": "Не удалось сохранить интеграцию"
+            "message": "Не удалось сохранить интеграцию",
+            "missingSecret": ""
           }
         },
         "app": {
@@ -1807,6 +1808,7 @@
         "tooltip": "Обязательное значение ещё не установлено"
       },
       "secureNotice": "Эти данные нельзя будет просмотреть после создания",
+      "fenrusDashboardNotice": "",
       "reset": {
         "title": "Сбросить данные авторизации",
         "message": "Вы уверены, что хотите сбросить эти данные авторизации?"
@@ -1844,6 +1846,10 @@
         "personalAccessToken": {
           "label": "Персональный токен доступа",
           "newLabel": "Новый персональный токен доступа"
+        },
+        "fenrusDashboardToken": {
+          "label": "",
+          "newLabel": ""
         },
         "topic": {
           "label": "Тема",
@@ -2909,6 +2915,10 @@
       "option": {
         "showToggleAllButtons": {
           "label": "Показывать кнопки управления защитой"
+        },
+        "fillAvailableSpace": {
+          "label": "",
+          "description": ""
         }
       },
       "error": {
@@ -3251,12 +3261,26 @@
         },
         "isBedrockServer": {
           "label": "Сервер Bedrock Edition"
+        },
+        "provider": {
+          "label": "",
+          "description": ""
+        },
+        "showDetails": {
+          "label": ""
+        },
+        "showHistory": {
+          "label": "",
+          "description": ""
         }
       },
       "status": {
         "online": "В сети",
-        "offline": "Не в сети"
-      }
+        "offline": "Не в сети",
+        "stale": ""
+      },
+      "latencyHint": "",
+      "history": ""
     },
     "timetable": {
       "name": "Расписание",
@@ -5567,7 +5591,7 @@
         },
         "descriptionMaxLength": {
           "label": "Максимальная длина описания",
-          "description": "Максимальное число символов, оставляемых из описания ленты"
+          "description": ""
         },
         "maximumAmountPosts": {
           "label": "Максимальное количество записей"
@@ -5965,7 +5989,9 @@
       "deleteNotification": "Удалить уведомление из Gotify",
       "dismissNotification": "",
       "deleteFailed": "Не удалось удалить уведомление",
-      "deleteFailedMessage": "Не удалось удалить уведомление. Попробуйте ещё раз."
+      "deleteFailedMessage": "Не удалось удалить уведомление. Попробуйте ещё раз.",
+      "refreshFailed": "",
+      "refreshFailedMessage": ""
     },
     "speedtestTracker": {
       "name": "Speedtest Tracker",
@@ -6001,6 +6027,40 @@
       "ok": "ОК",
       "fail": "Ошибка",
       "noSectionsEnabled": "Включите хотя бы один раздел в настройках виджета.",
+      "state": {
+        "running": "",
+        "failed": "",
+        "healthy": "Исправен",
+        "unhealthy": "Вредное",
+        "unknown": "Неизвестно"
+      },
+      "status": {
+        "completed": "Завершено",
+        "failed": "Ошибка",
+        "skipped": "",
+        "running": "Запущено"
+      },
+      "range": {
+        "day": "",
+        "week": "7 дня"
+      },
+      "summary": {
+        "min": "Мин.",
+        "average": "",
+        "max": "Максимум"
+      },
+      "jitter": "",
+      "packetLoss": "",
+      "history": "История",
+      "lastHours": "",
+      "lastTests": "",
+      "lastTest": "",
+      "testsInRange": "",
+      "noTestsInRange": "",
+      "server": "Сервер",
+      "isp": "",
+      "viewResult": "",
+      "time": "Время",
       "error": {
         "internalServerError": "Не удалось получить данные теста скорости"
       }
@@ -7332,6 +7392,10 @@
       "opacity": {
         "label": "Непрозрачн."
       },
+      "containerOpacity": {
+        "label": "",
+        "inherit": ""
+      },
       "iconColor": {
         "label": "Цвет значка"
       },
@@ -8650,6 +8714,16 @@
       "totalMemory": "Всего ОЗУ: {memory}"
     },
     "field": {
+      "health": {
+        "label": "Проверка",
+        "option": {
+          "none": "",
+          "starting": "Запускается",
+          "healthy": "Исправен",
+          "unhealthy": "Вредное",
+          "unknown": "Недоступно"
+        }
+      },
       "state": {
         "option": {
           "created": "Создан",

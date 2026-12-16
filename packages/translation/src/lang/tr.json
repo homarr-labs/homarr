@@ -1481,7 +1481,8 @@
             "message": "Entegrasyon başarıyla kaydedildi"
           },
           "error": {
-            "message": "Entegrasyon kaydedilemedi"
+            "message": "Entegrasyon kaydedilemedi",
+            "missingSecret": ""
           }
         },
         "app": {
@@ -1807,6 +1808,7 @@
         "tooltip": "Gizli anahtar gereklidir ve henüz ayarlanmadı"
       },
       "secureNotice": "Entegrasyonu oluşturduktan sonra gizli anahtarı tekrar görüntüleyemezsiniz",
+      "fenrusDashboardNotice": "",
       "reset": {
         "title": "Gizli anahtarı sıfırla",
         "message": "Gizli anahtarı sıfırlamak istediğinizden emin misiniz?"
@@ -1844,6 +1846,10 @@
         "personalAccessToken": {
           "label": "Kişisel Erişim Anahtarı",
           "newLabel": "Yeni Kişisel Erişim Anahtarı"
+        },
+        "fenrusDashboardToken": {
+          "label": "",
+          "newLabel": ""
         },
         "topic": {
           "label": "Konu",
@@ -2909,6 +2915,10 @@
       "option": {
         "showToggleAllButtons": {
           "label": "Tüm Geçiş Yap Düğmelerini Göster"
+        },
+        "fillAvailableSpace": {
+          "label": "",
+          "description": ""
         }
       },
       "error": {
@@ -3251,12 +3261,26 @@
         },
         "isBedrockServer": {
           "label": "Bedrock sunucusu"
+        },
+        "provider": {
+          "label": "",
+          "description": ""
+        },
+        "showDetails": {
+          "label": ""
+        },
+        "showHistory": {
+          "label": "",
+          "description": ""
         }
       },
       "status": {
         "online": "Çevrimiçi",
-        "offline": "Çevrimdışı"
-      }
+        "offline": "Çevrimdışı",
+        "stale": ""
+      },
+      "latencyHint": "",
+      "history": ""
     },
     "timetable": {
       "name": "Zaman Çizelgesi",
@@ -5965,7 +5989,9 @@
       "deleteNotification": "Gotify'dan bildirimi sil",
       "dismissNotification": "",
       "deleteFailed": "Bildirim silinemedi",
-      "deleteFailedMessage": "Bildirim silinemedi. Lütfen yeniden deneyin."
+      "deleteFailedMessage": "Bildirim silinemedi. Lütfen yeniden deneyin.",
+      "refreshFailed": "",
+      "refreshFailedMessage": ""
     },
     "speedtestTracker": {
       "name": "Speedtest Tracker",
@@ -6001,6 +6027,40 @@
       "ok": "Tamam",
       "fail": "Başarısız",
       "noSectionsEnabled": "Widget seçeneklerinde en az bir bölümü etkinleştirin.",
+      "state": {
+        "running": "",
+        "failed": "",
+        "healthy": "Sağlıklı",
+        "unhealthy": "Sağlıksız",
+        "unknown": "Bilinmeyen"
+      },
+      "status": {
+        "completed": "Tamamlandı",
+        "failed": "Başarısız",
+        "skipped": "",
+        "running": "Çalışıyor"
+      },
+      "range": {
+        "day": "",
+        "week": "7 gün"
+      },
+      "summary": {
+        "min": "En Düşük",
+        "average": "",
+        "max": "Maksimum"
+      },
+      "jitter": "",
+      "packetLoss": "",
+      "history": "Geçmiş",
+      "lastHours": "",
+      "lastTests": "",
+      "lastTest": "",
+      "testsInRange": "",
+      "noTestsInRange": "",
+      "server": "",
+      "isp": "",
+      "viewResult": "",
+      "time": "",
       "error": {
         "internalServerError": "Hız testi verileri alınamadı"
       }
@@ -7332,6 +7392,10 @@
       "opacity": {
         "label": "Opaklık"
       },
+      "containerOpacity": {
+        "label": "",
+        "inherit": ""
+      },
       "iconColor": {
         "label": "Simge rengi"
       },
@@ -8650,6 +8714,16 @@
       "totalMemory": "Toplam Bellek: {memory}"
     },
     "field": {
+      "health": {
+        "label": "Sağlık kontrolü",
+        "option": {
+          "none": "",
+          "starting": "",
+          "healthy": "Sağlıklı",
+          "unhealthy": "Sağlıksız",
+          "unknown": ""
+        }
+      },
       "state": {
         "option": {
           "created": "Oluşturuldu",

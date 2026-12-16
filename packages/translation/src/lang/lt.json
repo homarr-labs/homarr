@@ -1481,7 +1481,8 @@
             "message": "Integracija sėkmingai išsaugota"
           },
           "error": {
-            "message": "Integracijos išsaugoti nepavyko"
+            "message": "Integracijos išsaugoti nepavyko",
+            "missingSecret": ""
           }
         },
         "app": {
@@ -1807,6 +1808,7 @@
         "tooltip": "Šis būtinas slaptas raktas dar nenustatytas"
       },
       "secureNotice": "Šios paslapties negalima gauti po sukūrimo",
+      "fenrusDashboardNotice": "",
       "reset": {
         "title": "Atstatyti paslaptį",
         "message": "Ar tikrai norite atstatyti šią paslaptį?"
@@ -1844,6 +1846,10 @@
         "personalAccessToken": {
           "label": "Asmeninės prieigos raktas",
           "newLabel": "Naujas asmeninės prieigos raktas"
+        },
+        "fenrusDashboardToken": {
+          "label": "",
+          "newLabel": ""
         },
         "topic": {
           "label": "Tema",
@@ -2909,6 +2915,10 @@
       "option": {
         "showToggleAllButtons": {
           "label": "Rodyti perjungimo visus mygtukus"
+        },
+        "fillAvailableSpace": {
+          "label": "",
+          "description": ""
         }
       },
       "error": {
@@ -3251,12 +3261,26 @@
         },
         "isBedrockServer": {
           "label": "Bedrock serveris"
+        },
+        "provider": {
+          "label": "",
+          "description": ""
+        },
+        "showDetails": {
+          "label": ""
+        },
+        "showHistory": {
+          "label": "",
+          "description": ""
         }
       },
       "status": {
         "online": "Prisijungęs",
-        "offline": "Atsijungęs"
-      }
+        "offline": "Atsijungęs",
+        "stale": ""
+      },
+      "latencyHint": "",
+      "history": ""
     },
     "timetable": {
       "name": "Tvarkaraštis",
@@ -5965,7 +5989,9 @@
       "deleteNotification": "Ištrinti pranešimą iš Gotify",
       "dismissNotification": "",
       "deleteFailed": "Nepavyko ištrinti pranešimo",
-      "deleteFailedMessage": "Pranešimo ištrinti nepavyko. Bandykite dar kartą."
+      "deleteFailedMessage": "Pranešimo ištrinti nepavyko. Bandykite dar kartą.",
+      "refreshFailed": "",
+      "refreshFailedMessage": ""
     },
     "speedtestTracker": {
       "name": "Speedtest Tracker",
@@ -6001,6 +6027,40 @@
       "ok": "Gerai",
       "fail": "Nepavyko",
       "noSectionsEnabled": "Valdiklio parinktyse įjunkite bent vieną sekciją.",
+      "state": {
+        "running": "",
+        "failed": "",
+        "healthy": "",
+        "unhealthy": "",
+        "unknown": "Nežinoma"
+      },
+      "status": {
+        "completed": "",
+        "failed": "",
+        "skipped": "",
+        "running": "Veikia"
+      },
+      "range": {
+        "day": "",
+        "week": ""
+      },
+      "summary": {
+        "min": "",
+        "average": "",
+        "max": ""
+      },
+      "jitter": "",
+      "packetLoss": "",
+      "history": "",
+      "lastHours": "",
+      "lastTests": "",
+      "lastTest": "",
+      "testsInRange": "",
+      "noTestsInRange": "",
+      "server": "",
+      "isp": "",
+      "viewResult": "",
+      "time": "",
       "error": {
         "internalServerError": "Nepavyko gauti greičio testo duomenų"
       }
@@ -7332,6 +7392,10 @@
       "opacity": {
         "label": "Nepermatomumas"
       },
+      "containerOpacity": {
+        "label": "",
+        "inherit": ""
+      },
       "iconColor": {
         "label": ""
       },
@@ -8650,6 +8714,16 @@
       "totalMemory": "Bendra atmintis: {memory}"
     },
     "field": {
+      "health": {
+        "label": "",
+        "option": {
+          "none": "",
+          "starting": "",
+          "healthy": "",
+          "unhealthy": "",
+          "unknown": ""
+        }
+      },
       "state": {
         "option": {
           "created": "Sukurta",

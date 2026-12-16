@@ -1481,7 +1481,8 @@
             "message": "האינטגרציה נשמרה בהצלחה"
           },
           "error": {
-            "message": "לא ניתן היה לשמור את האינטגרציה"
+            "message": "לא ניתן היה לשמור את האינטגרציה",
+            "missingSecret": ""
           }
         },
         "app": {
@@ -1807,6 +1808,7 @@
         "tooltip": "נתון הגישה הנדרש עדיין לא נקבע"
       },
       "secureNotice": "לא ניתן לאחזר את נתון הגישה לאחר היצירה",
+      "fenrusDashboardNotice": "",
       "reset": {
         "title": "איפוס נתון גישה",
         "message": "האם את/ה בטוח/ה שברצונך למחוק את נתון הגישה הזה?"
@@ -1844,6 +1846,10 @@
         "personalAccessToken": {
           "label": "טוקן גישה אישי",
           "newLabel": "טוקן גישה אישי חדש"
+        },
+        "fenrusDashboardToken": {
+          "label": "",
+          "newLabel": ""
         },
         "topic": {
           "label": "נושא",
@@ -2909,6 +2915,10 @@
       "option": {
         "showToggleAllButtons": {
           "label": "הצג את כל הלחצנים"
+        },
+        "fillAvailableSpace": {
+          "label": "",
+          "description": ""
         }
       },
       "error": {
@@ -3251,12 +3261,26 @@
         },
         "isBedrockServer": {
           "label": "שרת Bedrock"
+        },
+        "provider": {
+          "label": "",
+          "description": ""
+        },
+        "showDetails": {
+          "label": ""
+        },
+        "showHistory": {
+          "label": "",
+          "description": ""
         }
       },
       "status": {
         "online": "מקוון",
-        "offline": "לא מקוון"
-      }
+        "offline": "לא מקוון",
+        "stale": ""
+      },
+      "latencyHint": "",
+      "history": ""
     },
     "timetable": {
       "name": "לוח זמנים",
@@ -5965,7 +5989,9 @@
       "deleteNotification": "מחק התראה מ-Gotify",
       "dismissNotification": "",
       "deleteFailed": "לא ניתן למחוק את ההתראה",
-      "deleteFailedMessage": "לא ניתן למחוק את ההתראה. נסה שוב."
+      "deleteFailedMessage": "לא ניתן למחוק את ההתראה. נסה שוב.",
+      "refreshFailed": "",
+      "refreshFailedMessage": ""
     },
     "speedtestTracker": {
       "name": "מעקב Speedtest",
@@ -6001,6 +6027,40 @@
       "ok": "בסדר",
       "fail": "כשל",
       "noSectionsEnabled": "הפעל לפחות מקטע אחד באפשרויות הווידג'ט.",
+      "state": {
+        "running": "",
+        "failed": "",
+        "healthy": "בָּרִיא",
+        "unhealthy": "לא בריא",
+        "unknown": "לא ידוע"
+      },
+      "status": {
+        "completed": "הושלם",
+        "failed": "נכשל",
+        "skipped": "",
+        "running": "פועל"
+      },
+      "range": {
+        "day": "",
+        "week": ""
+      },
+      "summary": {
+        "min": "מינימום",
+        "average": "",
+        "max": "מקסימום"
+      },
+      "jitter": "",
+      "packetLoss": "",
+      "history": "",
+      "lastHours": "",
+      "lastTests": "",
+      "lastTest": "",
+      "testsInRange": "",
+      "noTestsInRange": "",
+      "server": "",
+      "isp": "",
+      "viewResult": "",
+      "time": "",
       "error": {
         "internalServerError": "אחזור נתוני speedtest נכשל"
       }
@@ -7332,6 +7392,10 @@
       "opacity": {
         "label": "אטימות"
       },
+      "containerOpacity": {
+        "label": "",
+        "inherit": ""
+      },
       "iconColor": {
         "label": "צבע סמל"
       },
@@ -8650,6 +8714,16 @@
       "totalMemory": ""
     },
     "field": {
+      "health": {
+        "label": "בדיקת תקינות",
+        "option": {
+          "none": "",
+          "starting": "",
+          "healthy": "בָּרִיא",
+          "unhealthy": "לא בריא",
+          "unknown": ""
+        }
+      },
       "state": {
         "option": {
           "created": "נוצר",

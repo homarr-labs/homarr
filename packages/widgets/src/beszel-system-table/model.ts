@@ -138,7 +138,7 @@ export function healthSystemTableRow(
     status: health ? "up" : "down",
     cpu: projected.cpuPercent,
     memory: projected.memory?.percent ?? null,
-    memoryTotal: projected.memory?.total ?? null,
+    memoryTotal: reading(health?.memTotalInBytes) || projected.memory?.total || null,
     disk: projected.fullestVolume?.percent ?? null,
     extraFilesystems: {},
     gpu: peakGpuUtilization(health?.gpu ?? [])?.utilization ?? null,

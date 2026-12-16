@@ -1481,7 +1481,8 @@
             "message": "Az integráció sikeresen mentve"
           },
           "error": {
-            "message": "Az integrációt nem sikerült menteni"
+            "message": "Az integrációt nem sikerült menteni",
+            "missingSecret": ""
           }
         },
         "app": {
@@ -1807,6 +1808,7 @@
         "tooltip": "Ez a szükséges titok még nincs beállítva"
       },
       "secureNotice": "Ezt a titkot a létrehozás után nem lehet visszakeresni",
+      "fenrusDashboardNotice": "",
       "reset": {
         "title": "Titok visszaállítása",
         "message": "Biztosan alaphelyzetbe szeretnéd állítani ezt a titkos értéket?"
@@ -1844,6 +1846,10 @@
         "personalAccessToken": {
           "label": "Személyes Hozzáférési Token",
           "newLabel": "Új Személyes Hozzáférési Token"
+        },
+        "fenrusDashboardToken": {
+          "label": "",
+          "newLabel": ""
         },
         "topic": {
           "label": "Téma",
@@ -2909,6 +2915,10 @@
       "option": {
         "showToggleAllButtons": {
           "label": "Összes gomb megjelenítése"
+        },
+        "fillAvailableSpace": {
+          "label": "",
+          "description": ""
         }
       },
       "error": {
@@ -3251,12 +3261,26 @@
         },
         "isBedrockServer": {
           "label": "Bedrock szerver"
+        },
+        "provider": {
+          "label": "",
+          "description": ""
+        },
+        "showDetails": {
+          "label": ""
+        },
+        "showHistory": {
+          "label": "",
+          "description": ""
         }
       },
       "status": {
         "online": "Elérhető",
-        "offline": "Nem elérhető"
-      }
+        "offline": "Nem elérhető",
+        "stale": ""
+      },
+      "latencyHint": "",
+      "history": ""
     },
     "timetable": {
       "name": "Órarend",
@@ -5965,7 +5989,9 @@
       "deleteNotification": "Értesítés törlése a Gotifyból",
       "dismissNotification": "",
       "deleteFailed": "Nem sikerült törölni az értesítést",
-      "deleteFailedMessage": "Az értesítést nem sikerült törölni. Próbáld újra."
+      "deleteFailedMessage": "Az értesítést nem sikerült törölni. Próbáld újra.",
+      "refreshFailed": "",
+      "refreshFailedMessage": ""
     },
     "speedtestTracker": {
       "name": "Hálózatsebesség Monitorozó",
@@ -6001,6 +6027,40 @@
       "ok": "OK",
       "fail": "Hiba",
       "noSectionsEnabled": "A widget beállításaiban legalább egy szakaszt engedélyezzen.",
+      "state": {
+        "running": "",
+        "failed": "",
+        "healthy": "Rendben",
+        "unhealthy": "Hibás",
+        "unknown": "Ismeretlen"
+      },
+      "status": {
+        "completed": "Befejezett",
+        "failed": "Sikertelen",
+        "skipped": "",
+        "running": "Fut"
+      },
+      "range": {
+        "day": "",
+        "week": "7 nap"
+      },
+      "summary": {
+        "min": "Legalább",
+        "average": "",
+        "max": "Legfeljebb"
+      },
+      "jitter": "",
+      "packetLoss": "",
+      "history": "",
+      "lastHours": "",
+      "lastTests": "",
+      "lastTest": "",
+      "testsInRange": "",
+      "noTestsInRange": "",
+      "server": "",
+      "isp": "",
+      "viewResult": "",
+      "time": "",
       "error": {
         "internalServerError": "A sebességteszt-adatok letöltése nem sikerült"
       }
@@ -7332,6 +7392,10 @@
       "opacity": {
         "label": "Átlátszóság"
       },
+      "containerOpacity": {
+        "label": "",
+        "inherit": ""
+      },
       "iconColor": {
         "label": "Ikon színe"
       },
@@ -8650,6 +8714,16 @@
       "totalMemory": "Teljes memória: {memory}"
     },
     "field": {
+      "health": {
+        "label": "Állapotfelmérés",
+        "option": {
+          "none": "",
+          "starting": "",
+          "healthy": "Rendben",
+          "unhealthy": "Hibás",
+          "unknown": ""
+        }
+      },
       "state": {
         "option": {
           "created": "Létrehozva",

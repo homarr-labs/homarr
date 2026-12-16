@@ -1481,7 +1481,8 @@
             "message": "集成已儲存成功"
           },
           "error": {
-            "message": "集成無法被儲存"
+            "message": "集成無法被儲存",
+            "missingSecret": ""
           }
         },
         "app": {
@@ -1807,6 +1808,7 @@
         "tooltip": "尚未設定此必填的密鑰"
       },
       "secureNotice": "創建後無法再次取得此密鑰",
+      "fenrusDashboardNotice": "",
       "reset": {
         "title": "重設密鑰",
         "message": "確認重設密鑰嗎？"
@@ -1844,6 +1846,10 @@
         "personalAccessToken": {
           "label": "個人存取權杖",
           "newLabel": "新增個人存取權杖"
+        },
+        "fenrusDashboardToken": {
+          "label": "",
+          "newLabel": ""
         },
         "topic": {
           "label": "主題",
@@ -2909,6 +2915,10 @@
       "option": {
         "showToggleAllButtons": {
           "label": "顯示全部按鈕"
+        },
+        "fillAvailableSpace": {
+          "label": "",
+          "description": ""
         }
       },
       "error": {
@@ -3251,12 +3261,26 @@
         },
         "isBedrockServer": {
           "label": "Bedrock 伺服器"
+        },
+        "provider": {
+          "label": "",
+          "description": ""
+        },
+        "showDetails": {
+          "label": ""
+        },
+        "showHistory": {
+          "label": "",
+          "description": ""
         }
       },
       "status": {
         "online": "在線",
-        "offline": "離線"
-      }
+        "offline": "離線",
+        "stale": ""
+      },
+      "latencyHint": "",
+      "history": ""
     },
     "timetable": {
       "name": "時刻表",
@@ -5965,7 +5989,9 @@
       "deleteNotification": "從 Gotify 刪除通知",
       "dismissNotification": "",
       "deleteFailed": "無法刪除通知",
-      "deleteFailedMessage": "無法刪除通知。請再試一次。"
+      "deleteFailedMessage": "無法刪除通知。請再試一次。",
+      "refreshFailed": "",
+      "refreshFailedMessage": ""
     },
     "speedtestTracker": {
       "name": "Speedtest Tracker",
@@ -6001,6 +6027,40 @@
       "ok": "正常",
       "fail": "失敗",
       "noSectionsEnabled": "請在小工具選項中至少啟用一個區段。",
+      "state": {
+        "running": "",
+        "failed": "",
+        "healthy": "正常",
+        "unhealthy": "狀況不良",
+        "unknown": "未知"
+      },
+      "status": {
+        "completed": "已完成",
+        "failed": "失敗",
+        "skipped": "",
+        "running": "運行中"
+      },
+      "range": {
+        "day": "",
+        "week": ""
+      },
+      "summary": {
+        "min": "最小",
+        "average": "",
+        "max": "最大"
+      },
+      "jitter": "",
+      "packetLoss": "",
+      "history": "",
+      "lastHours": "",
+      "lastTests": "",
+      "lastTest": "",
+      "testsInRange": "",
+      "noTestsInRange": "",
+      "server": "",
+      "isp": "",
+      "viewResult": "",
+      "time": "",
       "error": {
         "internalServerError": "取得測速資料失敗"
       }
@@ -7332,6 +7392,10 @@
       "opacity": {
         "label": "不透明度"
       },
+      "containerOpacity": {
+        "label": "",
+        "inherit": ""
+      },
       "iconColor": {
         "label": "圖示顏色"
       },
@@ -8650,6 +8714,16 @@
       "totalMemory": "總記憶體: {memory}"
     },
     "field": {
+      "health": {
+        "label": "健康檢查",
+        "option": {
+          "none": "",
+          "starting": "",
+          "healthy": "正常",
+          "unhealthy": "狀況不良",
+          "unknown": ""
+        }
+      },
       "state": {
         "option": {
           "created": "已創建",

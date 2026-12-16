@@ -1481,7 +1481,8 @@
             "message": "Integracija je uspješno spremljena"
           },
           "error": {
-            "message": "Integraciju nije moguće spremiti"
+            "message": "Integraciju nije moguće spremiti",
+            "missingSecret": ""
           }
         },
         "app": {
@@ -1807,6 +1808,7 @@
         "tooltip": "Ova obavezna tajna još nije postavljena"
       },
       "secureNotice": "Ova tajna se ne može dohvatiti nakon kreiranja",
+      "fenrusDashboardNotice": "",
       "reset": {
         "title": "Poništi tajnu",
         "message": "Jeste li sigurni da želite poništiti ovu tajnu?"
@@ -1844,6 +1846,10 @@
         "personalAccessToken": {
           "label": "Osobni pristupni token",
           "newLabel": "Novi osobni pristupni token"
+        },
+        "fenrusDashboardToken": {
+          "label": "",
+          "newLabel": ""
         },
         "topic": {
           "label": "Tema",
@@ -2909,6 +2915,10 @@
       "option": {
         "showToggleAllButtons": {
           "label": "Prikaži gumbe za uključivanje/isključivanje svih"
+        },
+        "fillAvailableSpace": {
+          "label": "",
+          "description": ""
         }
       },
       "error": {
@@ -3251,12 +3261,26 @@
         },
         "isBedrockServer": {
           "label": "Bedrock poslužitelj"
+        },
+        "provider": {
+          "label": "",
+          "description": ""
+        },
+        "showDetails": {
+          "label": ""
+        },
+        "showHistory": {
+          "label": "",
+          "description": ""
         }
       },
       "status": {
         "online": "Na mreži",
-        "offline": "Izvan mreže"
-      }
+        "offline": "Izvan mreže",
+        "stale": ""
+      },
+      "latencyHint": "",
+      "history": ""
     },
     "timetable": {
       "name": "Vozni red",
@@ -5965,7 +5989,9 @@
       "deleteNotification": "Izbriši obavijest iz Gotifyja",
       "dismissNotification": "",
       "deleteFailed": "Obavijest nije moguće izbrisati",
-      "deleteFailedMessage": "Obavijest nije moguće izbrisati. Pokušajte ponovno."
+      "deleteFailedMessage": "Obavijest nije moguće izbrisati. Pokušajte ponovno.",
+      "refreshFailed": "",
+      "refreshFailedMessage": ""
     },
     "speedtestTracker": {
       "name": "Speedtest Tracker",
@@ -6001,6 +6027,40 @@
       "ok": "U redu",
       "fail": "Neuspjeh",
       "noSectionsEnabled": "Omogućite barem jedan odjeljak u opcijama widgeta.",
+      "state": {
+        "running": "",
+        "failed": "",
+        "healthy": "",
+        "unhealthy": "",
+        "unknown": "Nepoznato"
+      },
+      "status": {
+        "completed": "Završeno",
+        "failed": "",
+        "skipped": "",
+        "running": "U radu"
+      },
+      "range": {
+        "day": "",
+        "week": ""
+      },
+      "summary": {
+        "min": "",
+        "average": "",
+        "max": ""
+      },
+      "jitter": "",
+      "packetLoss": "",
+      "history": "",
+      "lastHours": "",
+      "lastTests": "",
+      "lastTest": "",
+      "testsInRange": "",
+      "noTestsInRange": "",
+      "server": "",
+      "isp": "",
+      "viewResult": "",
+      "time": "",
       "error": {
         "internalServerError": "Neuspješno dohvaćanje podataka Speedtesta"
       }
@@ -7332,6 +7392,10 @@
       "opacity": {
         "label": "Neprozirnost"
       },
+      "containerOpacity": {
+        "label": "",
+        "inherit": ""
+      },
       "iconColor": {
         "label": "Boja ikone"
       },
@@ -8650,6 +8714,16 @@
       "totalMemory": "Ukupna memorija: {memory}"
     },
     "field": {
+      "health": {
+        "label": "",
+        "option": {
+          "none": "",
+          "starting": "",
+          "healthy": "",
+          "unhealthy": "",
+          "unknown": ""
+        }
+      },
       "state": {
         "option": {
           "created": "Kreirano",

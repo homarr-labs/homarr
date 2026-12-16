@@ -1481,7 +1481,8 @@
             "message": "L'intégration a été enregistrée avec succès"
           },
           "error": {
-            "message": "L'intégration n'a pas pu être enregistrée"
+            "message": "L'intégration n'a pas pu être enregistrée",
+            "missingSecret": ""
           }
         },
         "app": {
@@ -1807,6 +1808,7 @@
         "tooltip": "Le secret requis n'a pas encore été défini"
       },
       "secureNotice": "Ce secret ne peut pas être récupéré après la création",
+      "fenrusDashboardNotice": "",
       "reset": {
         "title": "Réinitialiser le secret",
         "message": "Souhaitez-vous vraiment réinitialiser ce secret ?"
@@ -1844,6 +1846,10 @@
         "personalAccessToken": {
           "label": "Jeton d'accès personnel",
           "newLabel": "Nouveau jeton d'accès personnel"
+        },
+        "fenrusDashboardToken": {
+          "label": "",
+          "newLabel": ""
         },
         "topic": {
           "label": "Sujet",
@@ -2909,6 +2915,10 @@
       "option": {
         "showToggleAllButtons": {
           "label": "Afficher le bouton \"Afficher tout\""
+        },
+        "fillAvailableSpace": {
+          "label": "",
+          "description": ""
         }
       },
       "error": {
@@ -3251,12 +3261,26 @@
         },
         "isBedrockServer": {
           "label": "Serveur Bedrock"
+        },
+        "provider": {
+          "label": "",
+          "description": ""
+        },
+        "showDetails": {
+          "label": ""
+        },
+        "showHistory": {
+          "label": "",
+          "description": ""
         }
       },
       "status": {
         "online": "En ligne",
-        "offline": "Hors ligne"
-      }
+        "offline": "Hors ligne",
+        "stale": ""
+      },
+      "latencyHint": "",
+      "history": ""
     },
     "timetable": {
       "name": "Horaires",
@@ -5567,7 +5591,7 @@
         },
         "descriptionMaxLength": {
           "label": "Longueur max de la description",
-          "description": "Nombre maximum de caractères à conserver dans la description du flux"
+          "description": ""
         },
         "maximumAmountPosts": {
           "label": "Nombre maximum de publications"
@@ -5965,7 +5989,9 @@
       "deleteNotification": "Supprimer la notification de Gotify",
       "dismissNotification": "",
       "deleteFailed": "Impossible de supprimer la notification",
-      "deleteFailedMessage": "La notification n'a pas pu être supprimée. Veuillez réessayer."
+      "deleteFailedMessage": "La notification n'a pas pu être supprimée. Veuillez réessayer.",
+      "refreshFailed": "",
+      "refreshFailedMessage": ""
     },
     "speedtestTracker": {
       "name": "Suivi de test de vitesse",
@@ -6001,6 +6027,40 @@
       "ok": "OK",
       "fail": "Échec",
       "noSectionsEnabled": "Activez au moins une section dans les options du widget.",
+      "state": {
+        "running": "",
+        "failed": "",
+        "healthy": "Sain",
+        "unhealthy": "Dysfonctionnement",
+        "unknown": "Inconnu"
+      },
+      "status": {
+        "completed": "Complété",
+        "failed": "Échec",
+        "skipped": "",
+        "running": "Exécution"
+      },
+      "range": {
+        "day": "",
+        "week": "7 jours"
+      },
+      "summary": {
+        "min": "Min",
+        "average": "",
+        "max": "Maximum"
+      },
+      "jitter": "",
+      "packetLoss": "",
+      "history": "Historique",
+      "lastHours": "",
+      "lastTests": "",
+      "lastTest": "",
+      "testsInRange": "",
+      "noTestsInRange": "",
+      "server": "",
+      "isp": "",
+      "viewResult": "",
+      "time": "Date et heure",
       "error": {
         "internalServerError": "Impossible de récupérer les données du test de vitesse"
       }
@@ -7332,6 +7392,10 @@
       "opacity": {
         "label": "Transparence"
       },
+      "containerOpacity": {
+        "label": "",
+        "inherit": ""
+      },
       "iconColor": {
         "label": "Couleur de l'icône"
       },
@@ -8650,6 +8714,16 @@
       "totalMemory": ""
     },
     "field": {
+      "health": {
+        "label": "Contrôle de santé",
+        "option": {
+          "none": "",
+          "starting": "Démarrage",
+          "healthy": "Sain",
+          "unhealthy": "Dysfonctionnement",
+          "unknown": "Indisponible"
+        }
+      },
       "state": {
         "option": {
           "created": "Créé",
