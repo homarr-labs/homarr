@@ -18,6 +18,14 @@ interface SystemHealthQueryResult {
   error?: string;
 }
 
+const forLegacyWidget = (health: SystemHealthMonitoring) => {
+  if (health.cpuUtilization === null) return null;
+  return {
+    ...health,
+    gpu: health.gpu.filter((gpu) => gpu.processorUtilization !== null && gpu.memoryUtilization !== null),
+  };
+};
+
 export const healthMonitoringRouter = createTRPCRouter({
   getClusterIntegrationNames: publicProcedure
     .concat(createManyIntegrationMiddleware("query", ...healthMonitoringClusterIntegrationKinds))
@@ -38,10 +46,13 @@ export const healthMonitoringRouter = createTRPCRouter({
     .input(
       z.object({
         refreshInterval: widgetRefreshIntervalSchema.default(10),
+        supportsNullableMetrics: z.boolean().optional(),
       }),
     )
     .concat(createManyIntegrationMiddleware("query", ...healthMonitoringSystemIntegrationKinds))
-    .query(async ({ ctx, input }) => {
+    .query(async ({ ctx, input, path }) => {
+      const isWidget = path.startsWith("widget.");
+      const legacyWidget = isWidget && !input.supportsNullableMetrics;
       return await settleIntegrationQueries<(typeof ctx.integrations)[number], SystemHealthQueryResult>(
         ctx.integrations,
         async (integration) => {
@@ -51,7 +62,7 @@ export const healthMonitoringRouter = createTRPCRouter({
           return {
             integrationId: integration.id,
             integrationName: integration.name,
-            healthInfo: data,
+            healthInfo: legacyWidget ? forLegacyWidget(data) : data,
             updatedAt: timestamp,
           };
         },
@@ -63,7 +74,7 @@ export const healthMonitoringRouter = createTRPCRouter({
             updatedAt: new Date(),
             error: PUBLIC_INTEGRATION_ERROR,
           }),
-          throwOnAllFailures: false,
+          throwOnAllFailures: !isWidget || legacyWidget,
         },
       );
     }),

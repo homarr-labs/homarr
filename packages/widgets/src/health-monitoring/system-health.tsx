@@ -34,7 +34,7 @@ export function SystemHealthMonitoring(
   let pollInterval: number | false = refreshInterval * 1000;
   if (demoReadOnly) pollInterval = false;
   const healthQuery = clientApi.widget.healthMonitoring.getSystemHealthStatus.useQuery(
-    { integrationIds: props.integrationIds, refreshInterval },
+    { integrationIds: props.integrationIds, refreshInterval, supportsNullableMetrics: true },
     { refetchInterval: pollInterval },
   );
   const results = getUsableWidgetQueryData(healthQuery) ?? emptyResults;
