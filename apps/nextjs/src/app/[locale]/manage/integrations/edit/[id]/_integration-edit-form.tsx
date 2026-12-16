@@ -17,6 +17,7 @@ import {
   getOptionalSecretKinds,
   integrationSecretKindObject,
   invariantTechnicalLabels,
+  isLlamaCppKeyOverHttp,
 } from "@homarr/definitions";
 import { useZodForm } from "@homarr/form";
 import { AppUrlLabel } from "@homarr/forms-collection";
@@ -240,7 +241,15 @@ export const EditIntegrationForm = ({
       <TextInput withAsterisk label={tCommon("field.name")} {...form.getInputProps("name")} />
 
       {hasUrlSecret ? null : (
-        <TextInput withAsterisk label={invariantTechnicalLabels.url} {...form.getInputProps("url")} />
+        <TextInput
+          withAsterisk
+          label={invariantTechnicalLabels.url}
+          description={
+            isLlamaCppKeyOverHttp(integration.kind, form.values.url, form.values.secrets) &&
+            tIntegration("secrets.apiKeyOverHttp")
+          }
+          {...form.getInputProps("url")}
+        />
       )}
 
       <TextInput
