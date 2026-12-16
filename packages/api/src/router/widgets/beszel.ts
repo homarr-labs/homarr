@@ -1,6 +1,7 @@
 import { TRPCError } from "@trpc/server";
 import { z } from "zod/v4";
 
+import { FlattenError } from "@homarr/common";
 import { createLogger } from "@homarr/core/infrastructure/logs";
 import { beszelTimePeriodSchema, defaultBeszelTimePeriod } from "@homarr/definitions/beszel";
 import { createIntegrationAsync } from "@homarr/integrations/factory";
@@ -20,6 +21,8 @@ import { BoundedAsyncQueue } from "./bounded-async-queue";
 
 const logger = createLogger({ module: "beszelRouter" });
 const MAX_PENDING_LIVE_EVENTS = 4;
+
+class SystemTableSourceError extends FlattenError {}
 
 export const beszelRouter = createTRPCRouter({
   getSystemTable: publicProcedure
@@ -54,16 +57,25 @@ export const beszelRouter = createTRPCRouter({
           };
         },
         {
-          fallback: (integration, error) => ({
-            integrationId: integration.id,
-            integrationKind: integration.kind,
-            integrationName: integration.name,
-            systems: null,
-            healthInfo: null,
-            updatedAt: new Date(0),
-            error: toPublicIntegrationError(error),
-          }),
-          throwOnAllFailures: false,
+          fallback: (integration, error) => {
+            const unavailable = {
+              integrationId: integration.id,
+              integrationKind: integration.kind,
+              integrationName: integration.name,
+              systems: null,
+              healthInfo: null,
+              updatedAt: new Date(0),
+              error: toPublicIntegrationError(error),
+            };
+            if (ctx.integrations.length === 1) {
+              throw new TRPCError({
+                code: "INTERNAL_SERVER_ERROR",
+                cause: new SystemTableSourceError(unavailable.error, unavailable),
+              });
+            }
+            return unavailable;
+          },
+          throwOnAllFailures: true,
         },
       );
     }),
