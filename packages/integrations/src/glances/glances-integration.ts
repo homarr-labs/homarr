@@ -121,7 +121,7 @@ export class GlancesIntegration extends Integration implements ISystemHealthMoni
         size: fileSystem.size,
         percentage: fileSystem.percent,
       })),
-      uptime: stats.uptime.as("seconds"),
+      uptime: stats.uptime,
       rebootRequired: null,
       cpuModelName: stats.quicklook?.cpu_name ?? "Unknown",
       loadAverage: null,
@@ -215,18 +215,14 @@ export class GlancesIntegration extends Integration implements ISystemHealthMoni
 // See https://github.com/nicolargo/glances/blob/4139b10c5c3a98afc67a19ae67d66d2d94d7db6a/glances/plugins/uptime/__init__.py#L58
 const regex = /^(?:(?<days>\d+) days?, )?(?<hours>\d+):(?<minutes>\d+):(?<seconds>\d+)$/m;
 
+const cpuTotalSchema = z.number().min(0).max(100);
+const cpuCoreSchema = z.object({ cpu_number: z.number().int().min(0), total: cpuTotalSchema });
+
 const allSchema = z.object({
   sensors: z.unknown().optional(),
   smart: z.unknown().optional(),
-  percpu: z
-    .array(z.object({ cpu_number: z.number().int().min(0), total: z.number().min(0).max(100) }))
-    .catch([])
-    .default([]),
-  cpu: z
-    .object({
-      total: z.number().min(0).max(100),
-    })
-    .nullish(),
+  percpu: z.array(cpuCoreSchema).catch([]).default([]),
+  cpu: z.object({ total: cpuTotalSchema }).nullish(),
   mem: z
     .object({
       total: z.number().min(0),
@@ -266,7 +262,7 @@ const allSchema = z.object({
       const minutes = "minutes" in match.groups ? Number(match.groups.minutes) : undefined;
       const seconds = "seconds" in match.groups ? Number(match.groups.seconds) : undefined;
 
-      return dayjs.duration({ days, hours, minutes, seconds });
+      return dayjs.duration({ days, hours, minutes, seconds }).as("seconds");
     }),
   quicklook: z
     .object({
@@ -307,7 +303,10 @@ const versionSchemaV5 = z.object({ version: z.string().trim().min(1) });
 
 // Same output as allSchema, so both API versions share the mapping.
 const allSchemaV5 = allSchema.extend({
-  percpu: collectionSchemaV5(allSchema.shape.percpu).catch([]),
+  percpu: collectionSchemaV5(
+    z.array(cpuCoreSchema.nullable().catch(null)).transform((cores) => cores.filter((core) => core !== null)),
+  ).catch([]),
+  cpu: z.object({ total: cpuTotalSchema.nullish() }).nullish(),
   network: collectionSchemaV5(
     z
       .array(
@@ -322,7 +321,10 @@ const allSchemaV5 = allSchema.extend({
       .default([]),
   ),
   fs: collectionSchemaV5(allSchema.shape.fs),
-  uptime: z.object({ seconds: z.number().min(0) }).transform(({ seconds }) => dayjs.duration({ seconds })),
+  uptime: z
+    .object({ seconds: z.number().min(0).nullish() })
+    .nullish()
+    .transform((uptime) => uptime?.seconds ?? null),
   gpu: collectionSchemaV5(allSchema.shape.gpu),
 });
 
