@@ -2915,6 +2915,10 @@
       "option": {
         "showToggleAllButtons": {
           "label": "הצג את כל הלחצנים"
+        },
+        "fillAvailableSpace": {
+          "label": "",
+          "description": ""
         }
       },
       "error": {

@@ -2915,6 +2915,10 @@
       "option": {
         "showToggleAllButtons": {
           "label": "Összes gomb megjelenítése"
+        },
+        "fillAvailableSpace": {
+          "label": "",
+          "description": ""
         }
       },
       "error": {

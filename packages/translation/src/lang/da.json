@@ -2915,6 +2915,10 @@
       "option": {
         "showToggleAllButtons": {
           "label": "Vis Alle Knapper Til/Fra"
+        },
+        "fillAvailableSpace": {
+          "label": "",
+          "description": ""
         }
       },
       "error": {

@@ -2915,6 +2915,10 @@
       "option": {
         "showToggleAllButtons": {
           "label": "显示全部切换按钮"
+        },
+        "fillAvailableSpace": {
+          "label": "",
+          "description": ""
         }
       },
       "error": {

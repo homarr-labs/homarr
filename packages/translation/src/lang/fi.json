@@ -2915,6 +2915,10 @@
       "option": {
         "showToggleAllButtons": {
           "label": ""
+        },
+        "fillAvailableSpace": {
+          "label": "",
+          "description": ""
         }
       },
       "error": {
