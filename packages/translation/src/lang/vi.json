@@ -2915,6 +2915,10 @@
       "option": {
         "showToggleAllButtons": {
           "label": "Hiện nút Bật/Tắt Tất cả"
+        },
+        "fillAvailableSpace": {
+          "label": "",
+          "description": ""
         }
       },
       "error": {

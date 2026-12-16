@@ -2915,6 +2915,10 @@
       "option": {
         "showToggleAllButtons": {
           "label": "모두 토글 버튼 표시"
+        },
+        "fillAvailableSpace": {
+          "label": "",
+          "description": ""
         }
       },
       "error": {

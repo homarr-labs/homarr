@@ -2915,6 +2915,10 @@
       "option": {
         "showToggleAllButtons": {
           "label": "Показати всі кнопки"
+        },
+        "fillAvailableSpace": {
+          "label": "",
+          "description": ""
         }
       },
       "error": {

@@ -2915,6 +2915,10 @@
       "option": {
         "showToggleAllButtons": {
           "label": "Mostra tutti i pulsanti di attivazione/disattivazione"
+        },
+        "fillAvailableSpace": {
+          "label": "",
+          "description": ""
         }
       },
       "error": {

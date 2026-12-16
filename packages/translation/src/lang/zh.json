@@ -2915,6 +2915,10 @@
       "option": {
         "showToggleAllButtons": {
           "label": "顯示全部按鈕"
+        },
+        "fillAvailableSpace": {
+          "label": "",
+          "description": ""
         }
       },
       "error": {
