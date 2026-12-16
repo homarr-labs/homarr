@@ -1,3 +1,4 @@
+import { isDeepStrictEqual } from "node:util";
 import { TRPCError } from "@trpc/server";
 import { z } from "zod/v4";
 
@@ -8,7 +9,8 @@ import { createId, objectEntries } from "@homarr/common";
 import { decryptSecret, encryptSecret } from "@homarr/common/server";
 import { createLogger } from "@homarr/core/infrastructure/logs";
 import type { Database, SQL } from "@homarr/db";
-import { and, asc, eq, handleTransactionsAsync, inArray, like, or } from "@homarr/db";
+import { and, asc, eq, handleTransactionsAsync, inArray, like } from "@homarr/db";
+import type { IntegrationSecret } from "@homarr/db/schema";
 import {
   apps,
   groupMembers,
@@ -18,12 +20,7 @@ import {
   integrationSecrets,
   integrationUserPermissions,
 } from "@homarr/db/schema";
-import type {
-  GroupPermissionKey,
-  IntegrationKindByCategory,
-  IntegrationPermission,
-  IntegrationSecretKind,
-} from "@homarr/definitions";
+import type { GroupPermissionKey, IntegrationKindByCategory, IntegrationPermission } from "@homarr/definitions";
 import {
   getIntegrationKindsByCategory,
   getPermissionsWithParents,
@@ -322,12 +319,11 @@ export const integrationRouter = createTRPCRouter({
       id: input.id,
     });
 
-    const integration = await ctx.db.query.integrations.findFirst({
+    const snapshotQuery = {
       where: eq(integrations.id, input.id),
-      with: {
-        secrets: true,
-      },
-    });
+      with: { secrets: { orderBy: asc(integrationSecrets.kind) } },
+    };
+    const integration = await ctx.db.query.integrations.findFirst(snapshotQuery);
 
     if (!integration) {
       throw new TRPCError({
@@ -364,55 +360,69 @@ export const integrationRouter = createTRPCRouter({
       };
     }
 
-    await ctx.db
-      .update(integrations)
-      .set({
-        name: input.name,
-        url: input.url,
-        externalUrl: input.externalUrl,
-        appId: input.appId,
-      })
-      .where(eq(integrations.id, input.id));
+    const writes = [
+      ctx.db
+        .update(integrations)
+        .set({ name: input.name, url: input.url, externalUrl: input.externalUrl, appId: input.appId })
+        .where(snapshotQuery.where)
+        .getSQL(),
+    ];
+    for (const { kind, value } of input.secrets) {
+      if (value === null) continue;
+      const stored = integration.secrets.find((secret) => secret.kind === kind);
+      if (stored && isSameSecret(stored, value)) continue;
 
-    const changedSecrets = input.secrets.filter(
-      (secret): secret is { kind: IntegrationSecretKind; value: string } =>
-        secret.value !== null && // only update secrets that have a value
-        !integration.secrets.find(
-          // Checked above
-          // eslint-disable-next-line @typescript-eslint/no-non-null-assertion
-          (dbSecret) => dbSecret.kind === secret.kind && dbSecret.value === encryptSecret(secret.value!),
-        ),
-    );
-
-    if (changedSecrets.length > 0) {
-      for (const changedSecret of changedSecrets) {
-        const secretInput = {
-          integrationId: input.id,
-          value: changedSecret.value,
-          kind: changedSecret.kind,
-        };
-        if (!integration.secrets.some((secret) => secret.kind === changedSecret.kind)) {
-          await addSecretAsync(ctx.db, secretInput);
-        } else {
-          await updateSecretAsync(ctx.db, secretInput);
-        }
-      }
+      const encrypted = encryptSecret(value);
+      writes.push(
+        ctx.db
+          .insert(integrationSecrets)
+          .values({ integrationId: input.id, kind, value: encrypted })
+          .onConflictDoUpdate({
+            target: [integrationSecrets.integrationId, integrationSecrets.kind],
+            set: { value: encrypted },
+          })
+          .getSQL(),
+      );
     }
 
-    const removedSecrets = integration.secrets.filter(
-      (dbSecret) => !input.secrets.some((secret) => dbSecret.kind === secret.kind),
-    );
-    if (removedSecrets.length >= 1) {
-      await ctx.db
-        .delete(integrationSecrets)
-        .where(
-          or(
-            ...removedSecrets.map((secret) =>
-              and(eq(integrationSecrets.integrationId, input.id), eq(integrationSecrets.kind, secret.kind)),
-            ),
-          ),
+    const removedKinds = integration.secrets
+      .filter(({ kind }) => !input.secrets.some((secret) => secret.kind === kind))
+      .map(({ kind }) => kind);
+    if (removedKinds.length > 0) {
+      writes.push(
+        ctx.db
+          .delete(integrationSecrets)
+          .where(and(eq(integrationSecrets.integrationId, input.id), inArray(integrationSecrets.kind, removedKinds)))
+          .getSQL(),
+      );
+    }
+
+    const assertCurrent = (current: typeof integration | undefined) => {
+      if (isDeepStrictEqual(current, integration)) return;
+      throw new TRPCError({ code: "CONFLICT", message: "Integration changed during verification. Reload and retry." });
+    };
+    await handleTransactionsAsync(ctx.db, {
+      async handleAsync(database, schema) {
+        await database.transaction(async (transaction) => {
+          await transaction
+            .select({ id: schema.integrations.id })
+            .from(schema.integrations)
+            .where(snapshotQuery.where)
+            .for("update");
+          assertCurrent(await transaction.query.integrations.findFirst(snapshotQuery));
+          for (const write of writes) await transaction.execute(write);
+        });
+      },
+      handleSync(database) {
+        database.transaction(
+          (transaction) => {
+            assertCurrent(transaction.query.integrations.findFirst(snapshotQuery).sync());
+            for (const write of writes) transaction.run(write);
+          },
+          { behavior: "immediate" },
         );
-    }
+      },
+    });
 
     logger.info("Updated integration", {
       id: input.id,
@@ -863,32 +873,12 @@ const getAccessibleMediaRequestSearchIntegrationsAsync = async (
   return integrationsWithAccess;
 };
 
-interface UpdateSecretInput {
-  integrationId: string;
-  value: string;
-  kind: IntegrationSecretKind;
-}
-const updateSecretAsync = async (db: Database, input: UpdateSecretInput) => {
-  await db
-    .update(integrationSecrets)
-    .set({
-      value: encryptSecret(input.value),
-    })
-    .where(and(eq(integrationSecrets.integrationId, input.integrationId), eq(integrationSecrets.kind, input.kind)));
-};
-
-interface AddSecretInput {
-  integrationId: string;
-  value: string;
-  kind: IntegrationSecretKind;
-}
-
-const addSecretAsync = async (db: Database, input: AddSecretInput) => {
-  await db.insert(integrationSecrets).values({
-    kind: input.kind,
-    value: encryptSecret(input.value),
-    integrationId: input.integrationId,
-  });
+const isSameSecret = (stored: IntegrationSecret, value: string) => {
+  try {
+    return decryptSecret(stored.value) === value;
+  } catch {
+    return false;
+  }
 };
 
 const createAppIfNecessaryAsync = async (
