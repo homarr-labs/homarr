@@ -61,10 +61,6 @@ export function SystemHealthMonitoring(
       ];
     });
   }, [results, props.integrationIds, props.integrations, histories, refreshInterval]);
-  let layoutScale = 1;
-  if (props.displayMode !== "advanced" && Number.isFinite(props.displayScale) && (props.displayScale ?? 0) > 0) {
-    layoutScale = props.displayScale ?? 1;
-  }
   if (isInitialWidgetQueryPending(healthQuery)) return <WidgetQueryLoadingState />;
   return (
     <Stack h="100%" gap={0} mih={0} miw={0}>
@@ -90,8 +86,8 @@ export function SystemHealthMonitoring(
           selectedId={props.options.selectedSystem}
           onSelect={(id) => props.onPreferences({ selectedSystem: id })}
           onPreferences={props.onPreferences}
-          width={bounds.width || props.width * layoutScale}
-          height={bounds.height || props.height * layoutScale}
+          width={bounds.width || props.width}
+          height={bounds.height || props.height}
           advanced={props.displayMode === "advanced"}
           options={props.options}
           isEditMode={props.isEditMode}

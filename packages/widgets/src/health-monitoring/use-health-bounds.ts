@@ -23,7 +23,7 @@ export function useHealthBounds(scale = 1) {
       const rect = element.getBoundingClientRect();
       if (rect.width <= 0 || rect.height <= 0) return;
       setBounds((current) => {
-        if (Math.abs(current.width - rect.width) < 1 && Math.abs(current.height - rect.height) < 1) return current;
+        if (current.width === rect.width && current.height === rect.height) return current;
         return { width: rect.width, height: rect.height };
       });
     };

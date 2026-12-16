@@ -40,7 +40,7 @@ export default function HealthMonitoringWidget(props: Props) {
         {...props}
         width={bounds.width || props.width * scale}
         height={bounds.height || props.height * scale}
-        displayScale={1}
+        displayScale={scale}
       />
     </Box>
   );
@@ -167,15 +167,10 @@ function BoundedSystems(
     onPreferences: (changes: Partial<HealthOptions>) => void;
   },
 ) {
-  const bounds = useHealthBounds();
+  const bounds = useHealthBounds(props.displayScale);
   return (
     <Box ref={bounds.ref} h="100%" mih={0} miw={0}>
-      <SystemHealthMonitoring
-        {...props}
-        width={bounds.width || props.width}
-        height={bounds.height || props.height}
-        displayScale={1}
-      />
+      <SystemHealthMonitoring {...props} width={bounds.width || props.width} height={bounds.height || props.height} />
     </Box>
   );
 }
@@ -183,7 +178,7 @@ function BoundedSystems(
 function ClusterPanels(props: Props) {
   const [selected, setSelected] = useState("");
   const t = useI18n("widget.healthMonitoring.rework");
-  const bounds = useHealthBounds();
+  const bounds = useHealthBounds(props.displayScale);
   const namesQuery = clientApi.widget.healthMonitoring.getClusterIntegrationNames.useQuery(
     { integrationIds: props.integrationIds },
     { refetchInterval: false },

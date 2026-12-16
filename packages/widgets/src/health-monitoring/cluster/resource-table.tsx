@@ -42,7 +42,10 @@ export function useResourceSelection(resources: Resource[]) {
 }
 
 export function ResourceTable({ type, data, widgetProps, order = "name" }: ResourceTableProps) {
-  const { width, height, displayMode, options, isEditMode } = widgetProps;
+  const { width, displayMode, options, isEditMode } = widgetProps;
+  const { ref: measureRef, height: tableHeight, width: scaledRem } = useElementSize<HTMLDivElement>();
+  let height = widgetProps.height;
+  if (scaledRem > 0) height = (tableHeight * 16) / scaledRem;
   const t = useI18n("widget.healthMonitoring.rework");
   const { formatBytesPair } = useByteFormatter();
   const { selected, setKey } = useResourceSelection(data);
@@ -112,7 +115,8 @@ export function ResourceTable({ type, data, widgetProps, order = "name" }: Resou
     return readings.join(", ");
   }
   return (
-    <Stack gap={0} h="100%" miw={0} mih={0} style={{ overflow: "hidden" }}>
+    <Stack pos="relative" gap={0} h="100%" miw={0} mih={0} style={{ overflow: "hidden" }}>
+      <Box ref={measureRef} pos="absolute" h="100%" w={16} aria-hidden style={{ visibility: "hidden" }} />
       {visible.length === 0 && (
         <Text size="xs" c="dimmed" py={2} style={{ overflowY: "auto" }}>
           {t("noClusterResources")}

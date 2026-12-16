@@ -91,7 +91,8 @@ export function ClusterHealthMonitoring(
   if (!short) reservedHeight += gap;
   if (showCapacity) reservedHeight += 54;
   if (refreshMessage) reservedHeight += 22;
-  const bodyHeight = Math.max(20, height - reservedHeight);
+  const minimumTableHeight = coarsePointer ? 44 : 22;
+  const bodyHeight = Math.max(minimumTableHeight, height - reservedHeight);
   if (isInitialWidgetQueryPending(query) && query.fetchStatus !== "paused") return <WidgetQueryLoadingState />;
   let data = query.data;
   if (isTrpcForbiddenError(query.error)) data = undefined;
@@ -143,7 +144,7 @@ export function ClusterHealthMonitoring(
     };
   });
   return (
-    <Stack gap={gap} p={padding} h="100%" miw={0} mih={0} style={{ overflow: "hidden" }}>
+    <Stack gap={gap} p={padding} h="100%" miw={0} mih={0} style={{ overflowX: "hidden", overflowY: "auto" }}>
       {!short && (
         <Group justify="space-between" wrap="nowrap" gap="xs" h={headerHeight} style={{ flexShrink: 0 }}>
           <Text size="sm" fw={650} truncate>
@@ -231,7 +232,7 @@ export function ClusterHealthMonitoring(
               })}
             />
           )}
-          <Box flex={1} mih={0} miw={0} style={{ overflow: "hidden" }}>
+          <Box flex={1} mih={minimumTableHeight} miw={0} style={{ overflow: "hidden" }}>
             <ResourceTable
               type={selected}
               data={records[selected]}
