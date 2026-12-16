@@ -8,10 +8,15 @@ import { getIntegrationCacheIdentity } from "@homarr/request-handler/lib/integra
 import { notificationsRequestHandler } from "@homarr/request-handler/notifications";
 
 import { createManyWidgetIntegrationMiddleware, createOneIntegrationMiddleware } from "../../middlewares/integration";
-import { settleIntegrationQueries, toPublicIntegrationError } from "../../settle-integrations";
+import {
+  PUBLIC_INTEGRATION_ERROR,
+  settleIntegrationQueries,
+  toPublicIntegrationError,
+} from "../../settle-integrations";
 import { createTRPCRouter, protectedProcedure, publicProcedure } from "../../trpc";
 
 const FORCED_REFRESH_MIN_INTERVAL_MS = 5_000;
+const normalReadOptions = { maxLocalAgeMs: FORCED_REFRESH_MIN_INTERVAL_MS };
 const forcedRefreshOptions = {
   maxAgeMs: FORCED_REFRESH_MIN_INTERVAL_MS,
   retryDelayMs: FORCED_REFRESH_MIN_INTERVAL_MS,
@@ -47,9 +52,9 @@ export const notificationsRouter = createTRPCRouter({
       return await settleIntegrationQueries(
         ctx.integrations,
         async (integration) => {
-          const { data, timestamp } = await notificationsRequestHandler
+          const { data, timestamp, retryAt } = await notificationsRequestHandler
             .handler(integration, {})
-            .getDataAsync(input.forceRefresh ? forcedRefreshOptions : undefined);
+            .getDataAsync(input.forceRefresh ? forcedRefreshOptions : normalReadOptions);
 
           return {
             integration: {
@@ -57,10 +62,10 @@ export const notificationsRouter = createTRPCRouter({
               name: integration.name,
               kind: integration.kind,
               updatedAt: timestamp,
-              sourceRevision: getSourceRevision(integration),
+              sourceRevision: retryAt === undefined ? getSourceRevision(integration) : undefined,
             },
             data,
-            error: undefined,
+            error: retryAt === undefined ? undefined : PUBLIC_INTEGRATION_ERROR,
           };
         },
         {
