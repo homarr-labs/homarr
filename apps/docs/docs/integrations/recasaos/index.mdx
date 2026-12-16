@@ -48,7 +48,8 @@ import { beszelSystemTableWidget } from "@site/docs/widgets/beszel-system-table"
       steps: [
         "On ReCasaOS 0.5.285 or later, open Modules and install AI access (MCP) 0.6.0 or later.",
         "As the owner, open AI access, choose New token, give it a name and keep the Read only level. Select Create and copy the token now. It is only shown once.",
-        "In Homarr, enter the base URL of your ReCasaOS server without /v2/mcp/server and paste the token into API Key.",
+        "In Homarr, enter the HTTPS base URL of your ReCasaOS server without /v2/mcp/server. If your server only supports HTTP, enter http:// explicitly. HTTP sends the token without encryption.",
+        "Paste the token into API Key and select Test connection and create.",
       ],
     },
   ]}
@@ -59,3 +60,7 @@ import { beszelSystemTableWidget } from "@site/docs/widgets/beszel-system-table"
 The update count refers to ReCasaOS releases, not individual packages. It is 1 when a newer release is available and 0 when the server is up to date. ReCasaOS checks for updates every ten minutes.
 
 If a reading is unavailable, the other readings still appear. Network rates require two samples. A disk without a SMART verdict has unknown health, even if it reports a temperature.
+
+### Rolling back Homarr
+
+Before returning to a version without ReCasaOS support, remove the connection from your widgets and delete it in **Management → Integrations**. Older versions can fail to open the integrations page if the connection is still saved. If you already rolled back, upgrade again to remove it or restore your pre-upgrade backup.
