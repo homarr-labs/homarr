@@ -8,6 +8,7 @@ export interface SystemHealthMonitoring {
   cpuCores?: { id: number; utilization: number }[];
   memUsedInBytes: number | null;
   memAvailableInBytes: number | null;
+  memTotalInBytes?: number;
   uptime: number | null;
   network: {
     up: number;

@@ -100,7 +100,7 @@ export default function BeszelSystemTableWidget(props: WidgetComponentProps<"bes
   const { results, unavailableSources, loading, paused, error, refetchSources } = clientApi.useQueries(
     (api) =>
       integrationIds.map((id) =>
-        api.widget.beszel.getSystemTable({ integrationIds: [id] }, { refetchInterval: false, retry: false }),
+        api.widget.beszel.getSystemTable({ integrationIds: [id] }, { refetchInterval: false }),
       ),
     { combine },
   );

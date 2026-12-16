@@ -22,7 +22,7 @@ const snapshotRestoreBudgetMs = 50;
 const maxQueryBytes = 128 * 1024;
 const maxBeszelStatsBytes = 256 * 1024;
 const maxSnapshotBytes = 512 * 1024;
-const snapshotVersion = "board-widget-queries-v2";
+const snapshotVersion = "board-widget-queries-v3";
 
 type Integrations = Awaited<ReturnType<typeof getIntegrationsWithPermissionsAsync>>;
 type CachedQuery = PersistedClient["clientState"]["queries"][number];

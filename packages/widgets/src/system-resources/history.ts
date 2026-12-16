@@ -70,16 +70,13 @@ export function updateResourceHistories(
   for (const result of results) {
     const prior = sameSelection ? previous.sources[result.integrationId] : undefined;
     const time = new Date(result.updatedAt).getTime();
-    if (!Number.isFinite(time) || time <= 0 || (prior && prior.time >= time)) {
+    const unavailable = result.healthInfo === null;
+    const stale = prior && !prior.unavailable && prior.time >= time;
+    if (!Number.isFinite(time) || time <= 0 || stale || (prior?.unavailable && unavailable)) {
       if (prior) next.sources[result.integrationId] = prior;
       continue;
     }
-    const unavailable = result.healthInfo === null;
-    let items = prior?.items ?? [];
-    // A single gap represents the entire outage and keeps the earlier readings until new samples replace them.
-    if (!unavailable || !prior?.unavailable) {
-      items = appendBoundedHistory(items, toChartItem(result.healthInfo), limit);
-    }
+    const items = appendBoundedHistory(prior?.items ?? [], toChartItem(result.healthInfo), limit);
     next.sources[result.integrationId] = { time, unavailable, items };
   }
   return next;
