@@ -2522,6 +2522,7 @@
       "moveTo": "Move selected items",
       "clear": "Clear selection",
       "clearShortcut": "Clear selection (Escape)",
+      "keyboardToggle": "",
       "saveErrorTitle": "Unable to update items",
       "saveErrorMessage": "The changes could not be saved. The board was refreshed.",
       "moveUnavailableTitle": "Unable to move selected items",

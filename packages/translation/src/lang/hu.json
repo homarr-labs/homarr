@@ -2522,6 +2522,7 @@
       "moveTo": "Kiválasztott elemek áthelyezése",
       "clear": "Kijelölés törlése",
       "clearShortcut": "Kijelölés törlése (Escape)",
+      "keyboardToggle": "",
       "saveErrorTitle": "Nem sikerült frissíteni az elemeket",
       "saveErrorMessage": "A módosításokat nem sikerült menteni. A tábla frissítve lett.",
       "moveUnavailableTitle": "Nem sikerült áthelyezni a kiválasztott elemeket",

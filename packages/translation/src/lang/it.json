@@ -2522,6 +2522,7 @@
       "moveTo": "Sposta gli elementi selezionati",
       "clear": "Cancella selezione",
       "clearShortcut": "Cancella selezione (Escape)",
+      "keyboardToggle": "",
       "saveErrorTitle": "Impossibile aggiornare gli elementi",
       "saveErrorMessage": "Le modifiche non possono essere salvate. La scheda è stata aggiornata.",
       "moveUnavailableTitle": "Impossibile spostare gli elementi selezionati",

@@ -2522,6 +2522,7 @@
       "moveTo": "Mover itens selecionados",
       "clear": "Limpar seleção",
       "clearShortcut": "Limpar seleção (Escape)",
+      "keyboardToggle": "",
       "saveErrorTitle": "Não é possível atualizar itens",
       "saveErrorMessage": "As alterações não puderam ser salvas. O board foi atualizado.",
       "moveUnavailableTitle": "Não é possível mover os itens selecionados",

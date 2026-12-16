@@ -2522,6 +2522,7 @@
       "moveTo": "Di chuyển các mục đã chọn",
       "clear": "Xóa lựa chọn",
       "clearShortcut": "Xóa lựa chọn (Escape)",
+      "keyboardToggle": "",
       "saveErrorTitle": "Không thể cập nhật các mục",
       "saveErrorMessage": "Không thể lưu thay đổi. Bảng đã được làm mới.",
       "moveUnavailableTitle": "Không thể di chuyển các mục đã chọn",

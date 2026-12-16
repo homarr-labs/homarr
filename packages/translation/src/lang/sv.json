@@ -2522,6 +2522,7 @@
       "moveTo": "Flytta valda objekt",
       "clear": "Rensa markering",
       "clearShortcut": "Rensa markering (Escape)",
+      "keyboardToggle": "",
       "saveErrorTitle": "Det gick inte att uppdatera objekt",
       "saveErrorMessage": "Ändringarna kunde inte sparas. Tavlan har uppdaterats.",
       "moveUnavailableTitle": "Kunde inte flytta valda objekt",

@@ -2522,6 +2522,7 @@
       "moveTo": "Flytt valgte elementer",
       "clear": "Tøm valg",
       "clearShortcut": "Nullstill valg (landskap)",
+      "keyboardToggle": "",
       "saveErrorTitle": "Kan ikke oppdatere elementer",
       "saveErrorMessage": "Endringene kunne ikke lagres. Tavlen ble oppdatert.",
       "moveUnavailableTitle": "Kan ikke flytte valgte elementer",

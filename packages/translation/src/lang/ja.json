@@ -2522,6 +2522,7 @@
       "moveTo": "選択したアイテムを移動",
       "clear": "選択をクリア",
       "clearShortcut": "選択をクリア (エスケープ)",
+      "keyboardToggle": "",
       "saveErrorTitle": "アイテムを更新できません",
       "saveErrorMessage": "変更を保存できませんでした。ボードが更新されました。",
       "moveUnavailableTitle": "選択したアイテムを移動できません",

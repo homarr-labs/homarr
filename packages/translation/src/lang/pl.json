@@ -2522,6 +2522,7 @@
       "moveTo": "Przenieś wybrane elementy",
       "clear": "Wyczyść zaznaczenie",
       "clearShortcut": "Wyczyść zaznaczenie (Escape)",
+      "keyboardToggle": "",
       "saveErrorTitle": "Nie można zaktualizować elementów",
       "saveErrorMessage": "Zmiany nie mogły zostać zapisane. Dział został odświeżony.",
       "moveUnavailableTitle": "Nie można przenieść zaznaczonych elementów",

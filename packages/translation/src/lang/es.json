@@ -2522,6 +2522,7 @@
       "moveTo": "Mover elementos seleccionados",
       "clear": "Borrar selección",
       "clearShortcut": "Borrar selección (Escape)",
+      "keyboardToggle": "",
       "saveErrorTitle": "No se pueden actualizar los artículos",
       "saveErrorMessage": "No se han podido guardar los cambios. El tablero ha sido actualizado.",
       "moveUnavailableTitle": "No se puede mover los elementos seleccionados",

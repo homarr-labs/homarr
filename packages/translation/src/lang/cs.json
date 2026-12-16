@@ -2522,6 +2522,7 @@
       "moveTo": "Přesunout vybrané položky",
       "clear": "Vymazat výběr",
       "clearShortcut": "Vymazat výběr (Escape)",
+      "keyboardToggle": "",
       "saveErrorTitle": "Položky nelze aktualizovat",
       "saveErrorMessage": "Změny nelze uložit. Tabule byla obnovena.",
       "moveUnavailableTitle": "Nelze přesunout vybrané položky",
