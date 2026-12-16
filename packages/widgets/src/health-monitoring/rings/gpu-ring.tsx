@@ -9,8 +9,8 @@ interface GpuRingProps {
   gpu: {
     gpuId: string;
     name: string;
-    memoryUtilization: number;
-    processorUtilization: number;
+    memoryUtilization: number | null;
+    processorUtilization: number | null;
     temperature: number | null;
     fanSpeed: number | null;
   };
@@ -27,7 +27,25 @@ export const GpuRing = ({ gpu, isTiny, fahrenheit, ariaLabel }: GpuRingProps) =>
         : `${gpu.temperature}°C`
       : null;
 
-  const percentage = Math.max(0, Math.min(100, Number(gpu.processorUtilization.toFixed(2))));
+  const utilization = gpu.processorUtilization;
+  let utilizationLabel: string;
+  let ringProps: RingProgress.Props;
+  if (utilization === null) {
+    utilizationLabel = "—";
+    ringProps = { role: "img", "aria-label": `${ariaLabel}: ${utilizationLabel}`, sections: [] };
+  } else {
+    const percentage = Math.max(0, Math.min(100, Number(utilization.toFixed(2))));
+    utilizationLabel = `${utilization.toFixed(0)}%`;
+    ringProps = {
+      role: "meter",
+      "aria-label": ariaLabel,
+      "aria-valuemin": 0,
+      "aria-valuemax": 100,
+      "aria-valuenow": percentage,
+      "aria-valuetext": utilizationLabel,
+      sections: [{ value: percentage, color: progressColor(percentage) }],
+    };
+  }
 
   return (
     <Tooltip
@@ -36,7 +54,7 @@ export const GpuRing = ({ gpu, isTiny, fahrenheit, ariaLabel }: GpuRingProps) =>
           <Text size="xs" fw={600}>
             {gpu.name}
           </Text>
-          <Text size="xs">VRAM: {gpu.memoryUtilization.toFixed(1)}%</Text>
+          {gpu.memoryUtilization !== null && <Text size="xs">VRAM: {gpu.memoryUtilization.toFixed(1)}%</Text>}
           {tempDisplay && <Text size="xs">Temp: {tempDisplay}</Text>}
           {gpu.fanSpeed != null && <Text size="xs">Fan: {gpu.fanSpeed} RPM</Text>}
         </Stack>
@@ -45,23 +63,15 @@ export const GpuRing = ({ gpu, isTiny, fahrenheit, ariaLabel }: GpuRingProps) =>
     >
       <RingProgress
         className={`health-monitoring-gpu health-monitoring-gpu-${gpu.gpuId}`}
-        aria-label={ariaLabel}
+        {...ringProps}
         roundCaps
         size={isTiny ? 50 : 100}
         thickness={isTiny ? 4 : 8}
-        // oxlint-disable-next-line jsx-a11y/prefer-tag-over-role -- RingProgress renders the custom meter graphic.
-        role="meter"
-        aria-valuemin={0}
-        aria-valuemax={100}
-        aria-valuenow={percentage}
-        aria-valuetext={`${percentage.toFixed(0)}%`}
-        sections={[{ value: percentage, color: progressColor(percentage) }]}
         label={
           <Center style={{ flexDirection: "column" }}>
-            <Text
-              className="health-monitoring-gpu-utilization-value"
-              size={isTiny ? "8px" : "xs"}
-            >{`${gpu.processorUtilization.toFixed(0)}%`}</Text>
+            <Text className="health-monitoring-gpu-utilization-value" size={isTiny ? "8px" : "xs"}>
+              {utilizationLabel}
+            </Text>
             <IconDeviceDesktop
               className="health-monitoring-gpu-utilization-icon"
               style={zoomCompensatedSize(isTiny ? 8 : 16)}

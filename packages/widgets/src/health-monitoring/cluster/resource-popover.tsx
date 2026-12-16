@@ -77,7 +77,7 @@ export const ResourceTypeEntryDetails = ({ item }: { item: Resource }) => {
 
 interface RightSectionProps {
   label: string;
-  value: string | number;
+  value: string | number | null;
 }
 
 const RightSection = ({ label, value }: RightSectionProps) => {
@@ -87,7 +87,7 @@ const RightSection = ({ label, value }: RightSectionProps) => {
         {label}
       </Text>
       <Text c="dimmed" size="xs">
-        {value}
+        {value ?? "—"}
       </Text>
     </Stack>
   );
@@ -96,22 +96,24 @@ const RightSection = ({ label, value }: RightSectionProps) => {
 const ComputeResourceDetails = ({ item }: { item: ComputeResource }) => {
   const t = useI18n("widget.healthMonitoring.cluster.popover.detail");
   const { formatBytesPair } = useByteFormatter();
-  const memory = formatBytesPair(item.memory.used, item.memory.total);
-  const storage = formatBytesPair(item.storage.used, item.storage.total);
+  const memory = formatCapacity(item.memory.used, item.memory.total, formatBytesPair);
+  const storage = formatCapacity(item.storage.used, item.storage.total, formatBytesPair);
   return (
     <List>
       <List.Item icon={<IconCpu size="var(--mantine-font-size-md)" />}>
-        {t("cpu")} - {item.cpu.cores}
+        {t("cpu")} - {item.cpu.cores ?? "—"}
       </List.Item>
       <List.Item icon={<IconBrain size="var(--mantine-font-size-md)" />}>
-        {t("memory")} - {memory.used} / {memory.total}
+        {t("memory")} - {memory}
       </List.Item>
       <List.Item icon={<IconDatabase size="var(--mantine-font-size-md)" />}>
-        {t("storage")} - {storage.used} / {storage.total}
+        {t("storage")} - {storage}
       </List.Item>
-      <List.Item icon={<IconClockHour3 size="var(--mantine-font-size-md)" />}>
-        {t("uptime")} - {dayjs(dayjs().add(-item.uptime, "seconds")).fromNow(true)}
-      </List.Item>
+      {item.uptime !== null && (
+        <List.Item icon={<IconClockHour3 size="var(--mantine-font-size-md)" />}>
+          {t("uptime")} - {dayjs(dayjs().add(-item.uptime, "seconds")).fromNow(true)}
+        </List.Item>
+      )}
       {item.haState && (
         <List.Item icon={<IconHeartBolt size="var(--mantine-font-size-md)" />}>
           {t("haState")} - {capitalize(item.haState)}
@@ -126,8 +128,9 @@ const ComputeResourceDetails = ({ item }: { item: ComputeResource }) => {
 const StorageResourceDetails = ({ item }: { item: StorageResource }) => {
   const t = useI18n("widget.healthMonitoring.cluster.popover.detail");
   const { formatBytesPair } = useByteFormatter();
-  const storagePercent = item.total ? (item.used / item.total) * 100 : 0;
-  const storage = formatBytesPair(item.used, item.total);
+  let storagePercent = null;
+  if (item.used !== null && item.total) storagePercent = (item.used / item.total) * 100;
+  const storage = formatCapacity(item.used, item.total, formatBytesPair);
   return (
     <Stack gap={0}>
       <Center>
@@ -135,12 +138,12 @@ const StorageResourceDetails = ({ item }: { item: StorageResource }) => {
           roundCaps
           size={100}
           thickness={10}
-          label={<Text ta="center">{storagePercent.toFixed(1)}%</Text>}
-          sections={[{ value: storagePercent, color: storagePercent > 75 ? "orange" : "green" }]}
+          label={<Text ta="center">{formatPercentage(storagePercent)}</Text>}
+          sections={[{ value: storagePercent ?? 0, color: (storagePercent ?? 0) > 75 ? "orange" : "green" }]}
         />
         <Group align="center" gap={0}>
           <Text>
-            {t("storage")} - {storage.used} / {storage.total}
+            {t("storage")} - {storage}
           </Text>
         </Group>
       </Center>
@@ -217,4 +220,19 @@ const ResourceIcon = ({ type, size }: { type: Resource["type"]; size: number }) 
       console.error(`Unknown resource type: ${type as string}`);
       return <IconQuestionMark style={style} />;
   }
+};
+
+const formatCapacity = (
+  used: number | null,
+  total: number | null,
+  formatBytesPair: (used: number, total: number) => { used: string; total: string },
+) => {
+  if (used === null || total === null) return "—";
+  const formatted = formatBytesPair(used, total);
+  return `${formatted.used} / ${formatted.total}`;
+};
+
+const formatPercentage = (value: number | null) => {
+  if (value === null) return "—";
+  return `${value.toFixed(1)}%`;
 };

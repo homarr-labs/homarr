@@ -74,14 +74,23 @@ export const ClusterHealthMonitoring = ({
   const activeLXCs = healthData.lxcs.reduce(running, 0);
   const activeStorage = healthData.storages.reduce(running, 0);
 
-  const usedMem = healthData.nodes.reduce((sum, item) => (item.isRunning ? item.memory.used + sum : sum), 0);
-  const maxMem = healthData.nodes.reduce((sum, item) => (item.isRunning ? item.memory.total + sum : sum), 0);
-  const maxCpu = healthData.nodes.reduce((sum, item) => (item.isRunning ? item.cpu.cores + sum : sum), 0);
-  const usedCpu = healthData.nodes.reduce(
-    (sum, item) => (item.isRunning ? item.cpu.utilization * item.cpu.cores + sum : sum),
-    0,
-  );
-  const uptime = healthData.nodes.reduce((sum, { uptime: nodeUptime }) => (sum > nodeUptime ? sum : nodeUptime), 0);
+  let usedMem = 0;
+  let maxMem = 0;
+  let usedCpu = 0;
+  let maxCpu = 0;
+  let uptime = 0;
+  for (const node of healthData.nodes) {
+    uptime = Math.max(uptime, node.uptime ?? 0);
+    if (!node.isRunning) continue;
+    if (node.memory.used !== null && node.memory.total !== null) {
+      usedMem += node.memory.used;
+      maxMem += node.memory.total;
+    }
+    if (node.cpu.utilization !== null && node.cpu.cores !== null) {
+      usedCpu += node.cpu.utilization * node.cpu.cores;
+      maxCpu += node.cpu.cores;
+    }
+  }
 
   const cpuPercent = maxCpu ? (usedCpu / maxCpu) * 100 : 0;
   const memPercent = maxMem ? (usedMem / maxMem) * 100 : 0;
