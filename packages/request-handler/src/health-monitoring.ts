@@ -10,6 +10,7 @@ export const systemInfoRequestHandler = createIntegrationRequestHandler<
   Record<string, never>
 >({
   cacheNamespace: "health-monitoring:system-info",
+  cacheVersion: "nullable-metrics-v1",
   async requestAsync(integration, _input) {
     const integrationInstance = await createIntegrationAsync(integration);
     return await integrationInstance.getSystemInfoAsync();
@@ -22,6 +23,7 @@ export const clusterInfoRequestHandler = createIntegrationRequestHandler<
   Record<string, never>
 >({
   cacheNamespace: "health-monitoring:cluster-info",
+  cacheVersion: "nullable-metrics-v1",
   async requestAsync(integration, _input) {
     const integrationInstance = await createIntegrationAsync(integration);
     return await integrationInstance.getClusterInfoAsync();
