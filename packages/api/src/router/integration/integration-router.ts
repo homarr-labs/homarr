@@ -6,11 +6,11 @@ import type { Session } from "@homarr/auth";
 import { filterIntegrationsWithQueryAccessAsync } from "@homarr/auth/server";
 import { constructIntegrationPermissions } from "@homarr/auth/shared";
 import { createId, objectEntries } from "@homarr/common";
-import { decryptSecret, encryptSecret } from "@homarr/common/server";
+import { createKeyedFingerprint, decryptSecret, encryptSecret } from "@homarr/common/server";
 import { createLogger } from "@homarr/core/infrastructure/logs";
 import type { Database, SQL } from "@homarr/db";
 import { and, asc, eq, handleTransactionsAsync, inArray, like } from "@homarr/db";
-import type { IntegrationSecret } from "@homarr/db/schema";
+import type { Integration, IntegrationSecret } from "@homarr/db/schema";
 import {
   apps,
   groupMembers,
@@ -216,6 +216,7 @@ export const integrationRouter = createTRPCRouter({
         kind: integration.kind,
         url: integration.url,
         externalUrl: integration.externalUrl,
+        apiKeyRevision: getLlamaCppKeyRevision(integration),
         secrets: integration.secrets.map((secret) => ({
           kind: secret.kind,
           // Only return the value if the secret is public, so for example the username
@@ -332,13 +333,8 @@ export const integrationRouter = createTRPCRouter({
       });
     }
 
-    if (
-      integration.kind === "llamacpp" &&
-      input.secrets.length === 0 &&
-      !input.removeApiKey &&
-      integration.secrets.some((secret) => secret.kind === "apiKey")
-    ) {
-      throw new TRPCError({ code: "CONFLICT", message: "An API key was added to this integration. Reload and retry." });
+    if (integration.kind === "llamacpp" && input.expectedApiKeyRevision !== getLlamaCppKeyRevision(integration)) {
+      throw new TRPCError({ code: "CONFLICT", message: "The llama.cpp API key changed. Reload and retry." });
     }
 
     const testResult = await testConnectionAsync(
@@ -768,6 +764,15 @@ export const integrationRouter = createTRPCRouter({
       return result;
     }),
 });
+
+const getLlamaCppKeyRevision = (
+  integration: Pick<Integration, "id" | "kind" | "url"> & { secrets: Pick<IntegrationSecret, "kind" | "value">[] },
+) => {
+  if (integration.kind !== "llamacpp") return;
+  const key = integration.secrets.find((secret) => secret.kind === "apiKey");
+  if (!key) return;
+  return createKeyedFingerprint(JSON.stringify(["llamacpp", integration.id, integration.url, key.value]));
+};
 
 const isSameUrl = (storedUrl: string, submittedUrl: string) => {
   try {

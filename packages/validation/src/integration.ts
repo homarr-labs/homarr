@@ -42,7 +42,7 @@ export const integrationUpdateSchema = z.object({
   name: z.string().nonempty().max(127),
   url: z.string().url(),
   externalUrl: externalUrlSchema,
-  removeApiKey: z.boolean().optional(),
+  expectedApiKeyRevision: z.string().length(64).optional(),
   secrets: z.array(
     z.object({
       kind: zodEnumFromArray(integrationSecretKinds),

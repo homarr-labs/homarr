@@ -46,7 +46,7 @@ export interface EditIntegrationFormHandle {
   isDirty: () => boolean;
 }
 
-const formSchema = integrationUpdateSchema.omit({ id: true, appId: true, externalUrl: true, removeApiKey: true }).and(
+const formSchema = integrationUpdateSchema.omit({ id: true, appId: true, externalUrl: true }).and(
   z.object({
     externalUrl: z.string(),
     app: z
@@ -91,6 +91,7 @@ export const EditIntegrationForm = ({
       name: integration.name,
       url: integration.url,
       externalUrl: integration.externalUrl ?? "",
+      expectedApiKeyRevision: integration.apiKeyRevision,
       secrets: initialSecretsKinds.map((kind) => ({
         kind,
         value: integration.secrets.find((secret) => secret.kind === kind)?.value ?? "",
@@ -121,7 +122,6 @@ export const EditIntegrationForm = ({
   const errorRef = useRef<HTMLDivElement>(null);
 
   const secretsMap = new Map(integration.secrets.map((secret) => [secret.kind, secret]));
-  const { getInitialValues } = form;
 
   const handleSubmitAsync = useCallback(
     async ({ app, optionalSecrets, ...values }: FormType) => {
@@ -139,14 +139,9 @@ export const EditIntegrationForm = ({
         return false;
       }
 
-      const removeApiKey =
-        integration.kind === "llamacpp" &&
-        values.secrets.length === 0 &&
-        getInitialValues().secrets.some((secret) => secret.kind === "apiKey");
       const data = await mutateAsync({
         id: integration.id,
         ...values,
-        ...(removeApiKey && { removeApiKey }),
         url,
         secrets: [
           ...values.secrets.map((secret) => ({
@@ -193,11 +188,9 @@ export const EditIntegrationForm = ({
       return true;
     },
     [
-      getInitialValues,
       hasUrlSecret,
       hideButtons,
       integration.id,
-      integration.kind,
       integration.secrets,
       removedOptionalKinds,
       optionalSecretKinds,
