@@ -155,7 +155,7 @@ export function healthSystemTableRow(
     hostname: "",
     osName: "",
     cpuModel: health?.cpuModelName ?? "",
-    cores: health?.cpuCores?.length || null,
+    cores: health?.cpuCoreCount ?? (health?.cpuCores?.length || null),
     beszel: null,
   };
 }

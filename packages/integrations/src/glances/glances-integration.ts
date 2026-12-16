@@ -99,6 +99,12 @@ export class GlancesIntegration extends Integration implements ISystemHealthMoni
     }
     const [cpuTemp, smart] = await Promise.all([sensorsRequest, smartRequest, sessionUpdate]);
 
+    let cpuCoreCount: number | undefined;
+    if (apiVersion === 5) {
+      if (stats.cpu && "cpucore" in stats.cpu) cpuCoreCount = stats.cpu.cpucore;
+      cpuCoreCount ??= stats.percpu.length || undefined;
+    }
+
     let network: SystemHealthMonitoring["network"] = null;
     for (const reading of stats.network) {
       if (reading.bytes_recv_rate_per_sec == null || reading.bytes_sent_rate_per_sec == null) continue;
@@ -108,7 +114,11 @@ export class GlancesIntegration extends Integration implements ISystemHealthMoni
     }
     return {
       cpuUtilization: stats.cpu?.total ?? null,
-      cpuCores: stats.percpu.map((core) => ({ id: core.cpu_number, utilization: core.total })),
+      ...(cpuCoreCount && { cpuCoreCount }),
+      cpuCores: stats.percpu.flatMap((core) => {
+        if (core.total == null) return [];
+        return [{ id: core.cpu_number, utilization: core.total }];
+      }),
       memUsedInBytes: stats.mem?.used ?? null,
       memAvailableInBytes: stats.mem ? stats.mem.total - stats.mem.used : null,
       network,
@@ -217,6 +227,7 @@ const regex = /^(?:(?<days>\d+) days?, )?(?<hours>\d+):(?<minutes>\d+):(?<second
 
 const cpuTotalSchema = z.number().min(0).max(100);
 const cpuCoreSchema = z.object({ cpu_number: z.number().int().min(0), total: cpuTotalSchema });
+const cpuCoreSchemaV5 = cpuCoreSchema.extend({ total: cpuTotalSchema.nullish() });
 
 const allSchema = z.object({
   sensors: z.unknown().optional(),
@@ -304,9 +315,11 @@ const versionSchemaV5 = z.object({ version: z.string().trim().min(1) });
 // Same output as allSchema, so both API versions share the mapping.
 const allSchemaV5 = allSchema.extend({
   percpu: collectionSchemaV5(
-    z.array(cpuCoreSchema.nullable().catch(null)).transform((cores) => cores.filter((core) => core !== null)),
+    z.array(cpuCoreSchemaV5.nullable().catch(null)).transform((cores) => cores.filter((core) => core !== null)),
   ).catch([]),
-  cpu: z.object({ total: cpuTotalSchema.nullish() }).nullish(),
+  cpu: z
+    .object({ total: cpuTotalSchema.nullish(), cpucore: z.number().int().positive().optional().catch(undefined) })
+    .nullish(),
   network: collectionSchemaV5(
     z
       .array(
