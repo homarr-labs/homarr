@@ -13,6 +13,7 @@ export interface CacheEntry<TData> {
   timestamp: Date;
   expiresAt: number;
   staleUntil: number;
+  retryAt?: number;
 }
 
 export interface SharedCacheAdapter<TData> {
@@ -258,15 +259,25 @@ export const createRequestHandler = <TData, TInput extends Record<string, unknow
       expiryTimerAt = undefined;
     },
     handler: (input: TInput) => ({
-      async getDataAsync({ maxAgeMs = Infinity }: { maxAgeMs?: number } = {}): Promise<{
+      async getDataAsync({
+        maxAgeMs = Infinity,
+        retryDelayMs = 0,
+      }: { maxAgeMs?: number; retryDelayMs?: number } = {}): Promise<{
         data: TData;
         timestamp: Date;
       }> {
         const deadlineAt = Date.now() + requestTimeoutMs;
         const ttl = options.cacheTtlMs ?? DEFAULT_TTL_MS;
         // A caller can require fresher data while sharing the same cache and refresh lock.
-        const isFresh = (entry: CacheEntry<TData>) =>
-          Date.now() < Math.min(entry.expiresAt, entry.timestamp.getTime() + maxAgeMs);
+        const canReuse = (entry: CacheEntry<TData>) => {
+          const now = Date.now();
+          if (now >= entry.expiresAt) return false;
+          if (now < entry.timestamp.getTime() + maxAgeMs) return true;
+          if (retryDelayMs > 0 && entry.retryAt && now < entry.retryAt) {
+            throw new Error("Early refresh temporarily unavailable");
+          }
+          return false;
+        };
         const isCacheEnabled = typeof ttl === "function" || ttl > 0;
         const baseKey = options.getCacheKey?.(input) ?? JSON.stringify(input);
         const requestGeneration = generation;
@@ -286,7 +297,7 @@ export const createRequestHandler = <TData, TInput extends Record<string, unknow
           const result = await existing;
           // Upstream refreshes and stale-on-error fallbacks remain shared. Cache hits
           // must satisfy the joining caller's freshness limit before being reused.
-          if (!result.cacheHit || isFresh(result.entry)) return result.entry;
+          if (!result.cacheHit || canReuse(result.entry)) return result.entry;
           throwIfDeadlineExceeded(deadlineAt);
           if (inflight.get(inflightKey) === existing) inflight.delete(inflightKey);
           existing = inflight.get(inflightKey);
@@ -294,7 +305,7 @@ export const createRequestHandler = <TData, TInput extends Record<string, unknow
 
         let cached = getFromMemory(key);
         const now = Date.now();
-        if (cached && isFresh(cached)) return cached;
+        if (cached && canReuse(cached)) return cached;
         if (cached && now >= cached.staleUntil) {
           cache.delete(key);
           scheduleExpiry();
@@ -313,7 +324,7 @@ export const createRequestHandler = <TData, TInput extends Record<string, unknow
 
           if (sharedCache?.isShared) {
             const sharedEntry = await sharedCache.getAsync();
-            if (sharedEntry && isFresh(sharedEntry)) {
+            if (sharedEntry && canReuse(sharedEntry)) {
               storeInMemory(key, sharedEntry, requestGeneration);
               return { entry: sharedEntry, cacheHit: true };
             }
@@ -327,7 +338,7 @@ export const createRequestHandler = <TData, TInput extends Record<string, unknow
               while (lockToken === null && sharedCache.isShared) {
                 await delayAsync(SHARED_REFRESH_POLL_MS, waitDeadlineAt);
                 const refreshedEntry = await sharedCache.getAsync();
-                if (refreshedEntry && isFresh(refreshedEntry)) {
+                if (refreshedEntry && canReuse(refreshedEntry)) {
                   storeInMemory(key, refreshedEntry, requestGeneration);
                   return { entry: refreshedEntry, cacheHit: true };
                 }
@@ -346,6 +357,14 @@ export const createRequestHandler = <TData, TInput extends Record<string, unknow
 
           const refreshLockRenewal =
             lockToken && sharedCache ? startRefreshLockRenewal(sharedCache, lockToken) : undefined;
+          const storeAsync = async (entry: CacheEntry<TData>) => {
+            if (sharedCache?.isShared) {
+              if (!lockToken || refreshLockRenewal?.isOwned() === false) return;
+              const stored = await sharedCache.setAsync(entry, lockToken);
+              if (stored === false && sharedCache.isShared) return;
+            }
+            storeInMemory(key, entry, requestGeneration);
+          };
           let upstreamSettledAsync: Promise<void> | undefined;
           try {
             const request = startRequestWithDeadline(input, deadlineAt, inflightKey);
@@ -362,19 +381,13 @@ export const createRequestHandler = <TData, TInput extends Record<string, unknow
               expiresAt: completedAt + entryTtlMs,
               staleUntil: completedAt + entryTtlMs + staleIfErrorTtlMs,
             };
-            if (entryTtlMs > 0) {
-              let canStoreInMemory = true;
-              if (sharedCache?.isShared) {
-                canStoreInMemory = false;
-                if (lockToken && refreshLockRenewal?.isOwned() !== false) {
-                  const stored = await sharedCache.setAsync(entry, lockToken);
-                  if (stored !== false || !sharedCache.isShared) canStoreInMemory = true;
-                }
-              }
-              if (canStoreInMemory) storeInMemory(key, entry, requestGeneration);
-            }
+            if (entryTtlMs > 0) await storeAsync(entry);
             return { entry, cacheHit: false };
           } catch (error) {
+            if (retryDelayMs > 0 && stale && Date.now() < stale.expiresAt && generation === requestGeneration) {
+              stale = { ...stale, retryAt: Math.min(stale.expiresAt, Date.now() + retryDelayMs) };
+              await storeAsync(stale);
+            }
             if (
               options.fallbackToStaleOnError &&
               stale &&
