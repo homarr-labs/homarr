@@ -28,13 +28,23 @@ export const GpuRing = ({ gpu, isTiny, fahrenheit, ariaLabel }: GpuRingProps) =>
       : null;
 
   const utilization = gpu.processorUtilization;
-  let percentage = 0;
-  let valueNow: number | undefined;
-  let utilizationLabel = "—";
-  if (utilization !== null) {
-    percentage = Math.max(0, Math.min(100, Number(utilization.toFixed(2))));
-    valueNow = percentage;
+  let utilizationLabel: string;
+  let ringProps: RingProgress.Props;
+  if (utilization === null) {
+    utilizationLabel = "—";
+    ringProps = { role: "img", "aria-label": `${ariaLabel}: ${utilizationLabel}`, sections: [] };
+  } else {
+    const percentage = Math.max(0, Math.min(100, Number(utilization.toFixed(2))));
     utilizationLabel = `${utilization.toFixed(0)}%`;
+    ringProps = {
+      role: "meter",
+      "aria-label": ariaLabel,
+      "aria-valuemin": 0,
+      "aria-valuemax": 100,
+      "aria-valuenow": percentage,
+      "aria-valuetext": utilizationLabel,
+      sections: [{ value: percentage, color: progressColor(percentage) }],
+    };
   }
 
   return (
@@ -53,17 +63,10 @@ export const GpuRing = ({ gpu, isTiny, fahrenheit, ariaLabel }: GpuRingProps) =>
     >
       <RingProgress
         className={`health-monitoring-gpu health-monitoring-gpu-${gpu.gpuId}`}
-        aria-label={ariaLabel}
+        {...ringProps}
         roundCaps
         size={isTiny ? 50 : 100}
         thickness={isTiny ? 4 : 8}
-        // oxlint-disable-next-line jsx-a11y/prefer-tag-over-role -- RingProgress renders the custom meter graphic.
-        role="meter"
-        aria-valuemin={0}
-        aria-valuemax={100}
-        aria-valuenow={valueNow}
-        aria-valuetext={utilizationLabel}
-        sections={[{ value: percentage, color: progressColor(percentage) }]}
         label={
           <Center style={{ flexDirection: "column" }}>
             <Text className="health-monitoring-gpu-utilization-value" size={isTiny ? "8px" : "xs"}>
