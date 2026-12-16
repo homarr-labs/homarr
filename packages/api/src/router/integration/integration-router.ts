@@ -332,6 +332,15 @@ export const integrationRouter = createTRPCRouter({
       });
     }
 
+    if (
+      integration.kind === "llamacpp" &&
+      input.secrets.length === 0 &&
+      !input.removeApiKey &&
+      integration.secrets.some((secret) => secret.kind === "apiKey")
+    ) {
+      throw new TRPCError({ code: "CONFLICT", message: "An API key was added to this integration. Reload and retry." });
+    }
+
     const testResult = await testConnectionAsync(
       {
         id: input.id,
