@@ -22,7 +22,9 @@ export const getBeszelTableVisibleMetricKeys = (
 ) => {
   let enabled: readonly string[] = beszelTableMetricOptionKeys;
   if (!isAdvanced && options.columns) {
-    enabled = options.columns.filter((key) => beszelTableMetricOptionKeys.some((allowed) => allowed === key));
+    enabled = [...new Set(options.columns)].filter((key) =>
+      beszelTableMetricOptionKeys.some((allowed) => allowed === key),
+    );
   } else if (!isAdvanced) {
     enabled = beszelTableMetricOptionKeys.filter((key) => options[key] !== false);
   }
@@ -41,7 +43,8 @@ export function loadSortValue(row: SystemTableRow): number | null {
   const value = row.loadAvg?.[0];
   if (value == null) return null;
   if (row.loadUnit === "percent") return value;
-  if (row.loadUnit === "load" && row.cores && row.cores > 0) return (value / row.cores) * 100;
+  const capacity = row.threads ?? row.cores;
+  if (row.loadUnit === "load" && capacity && capacity > 0) return (value / capacity) * 100;
   return null;
 }
 
@@ -49,7 +52,8 @@ export function loadColor(row: SystemTableRow): string {
   const value = row.loadAvg?.[0];
   if (value == null) return "gray";
   if (row.loadUnit === "percent") return thresholdColor(value);
-  if (row.loadUnit === "load" && row.cores && row.cores > 0) return loadAvgColor(value, row.cores);
+  const capacity = row.threads ?? row.cores;
+  if (row.loadUnit === "load" && capacity && capacity > 0) return loadAvgColor(value, capacity);
   return "gray";
 }
 

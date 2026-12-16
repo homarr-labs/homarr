@@ -67,8 +67,8 @@ export function ColumnSettings({ columns, unavailableSources, filter, onOrderCha
   }
 
   function resize(column: Column, direction: -1 | 1) {
-    const width = Math.min(600, Math.max(60, column.width + direction * 20));
-    if (width === column.width) return;
+    if ((direction === -1 && column.width <= 60) || (direction === 1 && column.width >= 600)) return;
+    const width = direction === 1 ? Math.min(600, column.width + 20) : Math.max(60, column.width - 20);
     onWidthChange(column.accessor, width);
     setAnnouncement(t("resized", { column: column.label, width: Math.round(width) }));
   }

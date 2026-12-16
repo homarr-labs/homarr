@@ -10,6 +10,7 @@ export const systemInfoRequestHandler = createIntegrationRequestHandler<
   Record<string, never>
 >({
   cacheNamespace: "health-monitoring:system-info",
+  cacheVersion: "normalized-load-v1",
   async requestAsync(integration, _input) {
     const integrationInstance = await createIntegrationAsync(integration);
     return await integrationInstance.getSystemInfoAsync();

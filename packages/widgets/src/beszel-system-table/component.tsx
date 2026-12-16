@@ -10,6 +10,7 @@ import { useModalAction } from "@homarr/modals";
 import { useCurrentIntlLocale, useI18n } from "@homarr/translation/client";
 
 import { BeszelSystemStatsModal } from "../beszel/_shared/system-stats-modal";
+import { formatLocalizedDateTime } from "../common/locale";
 import { WidgetQueryLoadingState } from "../common/query-state-indicator";
 import { useWidgetNow } from "../common/use-widget-now";
 import type { WidgetComponentProps } from "../definition";
@@ -31,13 +32,14 @@ interface SourceQuery {
   refetch: (options: { cancelRefetch: boolean }) => Promise<unknown>;
 }
 
-function combineTableSources(queries: SourceQuery[]) {
+function combineTableSources(queries: SourceQuery[], integrationIds: readonly string[]) {
   const results: { result: SourceResult; refreshFailed: boolean }[] = [];
+  const unavailableSources: string[] = [];
   let loading = false;
   let paused = false;
   let error: unknown;
 
-  for (const query of queries) {
+  for (const [index, query] of queries.entries()) {
     if (isTrpcForbiddenError(query.error)) {
       error ??= query.error;
       continue;
@@ -45,31 +47,42 @@ function combineTableSources(queries: SourceQuery[]) {
     const isPaused = query.fetchStatus === "paused";
     if (query.data) {
       const refreshFailed = Boolean(query.error) || isPaused;
-      for (const result of query.data) results.push({ result, refreshFailed });
+      for (const result of query.data) {
+        results.push({ result, refreshFailed });
+        if (refreshFailed || "error" in result) unavailableSources.push(result.integrationName);
+      }
       continue;
     }
+    // A query can fail before the router returns a source name.
+    const integrationId = integrationIds[index];
+    if (integrationId && (query.error || isPaused)) unavailableSources.push(integrationId);
     if (query.error) error ??= query.error;
     if (isPaused) paused = true;
     else if (query.isPending) loading = true;
   }
 
-  return { results, loading, paused, error, refetchSources: queries.map(({ refetch }) => refetch) };
+  return { results, unavailableSources, loading, paused, error, refetchSources: queries.map(({ refetch }) => refetch) };
 }
 
 export default function BeszelSystemTableWidget(props: WidgetComponentProps<"beszelSystemTable">) {
   const { openModal } = useModalAction(BeszelSystemStatsModal);
   const tBeszel = useI18n("widget.beszel");
   const tHealth = useI18n("widget.healthMonitoring.rework");
+  const tPopover = useI18n("widget.healthMonitoring.popover");
   const locale = useCurrentIntlLocale();
   const now = useWidgetNow()?.getTime();
   const demoReadOnly = useDemoReadOnly();
   const integrationIds = useMemo(() => [...new Set(props.integrationIds)], [props.integrationIds]);
-  const { results, loading, paused, error, refetchSources } = clientApi.useQueries(
+  const combine = useCallback(
+    (queries: SourceQuery[]) => combineTableSources(queries, integrationIds),
+    [integrationIds],
+  );
+  const { results, unavailableSources, loading, paused, error, refetchSources } = clientApi.useQueries(
     (api) =>
       integrationIds.map((id) =>
         api.widget.beszel.getSystemTable({ integrationIds: [id] }, { refetchInterval: false }),
       ),
-    { combine: combineTableSources },
+    { combine },
   );
   const refreshSources = useEffectEvent(() => {
     if (document.visibilityState === "hidden") return;
@@ -99,8 +112,16 @@ export default function BeszelSystemTableWidget(props: WidgetComponentProps<"bes
       if (systems) {
         return systems.map((system) => {
           const row = beszelSystemTableRow(integrationId, integrationName, system, integrationKind);
+          const statusLabel = tBeszel(`status.${system.status}`);
+          if (system.status !== "up") {
+            if (system.reportedMetrics?.sample === false) return { ...row, statusLabel };
+            const lastSeen = formatLocalizedDateTime(system.statusUpdatedAt ?? "", locale, {}, "");
+            let statusDetail = staleLabel;
+            if (lastSeen) statusDetail += ` · ${tPopover("lastSeen", { lastSeen })}`;
+            return { ...row, statusLabel, statusDetail };
+          }
           if (stale) return { ...row, statusLabel: staleLabel, statusDetail: staleDetail, statusColor: "gray" };
-          return { ...row, statusLabel: tBeszel(`status.${system.status}`) };
+          return { ...row, statusLabel };
         });
       }
 
@@ -117,7 +138,7 @@ export default function BeszelSystemTableWidget(props: WidgetComponentProps<"bes
       return [{ ...row, statusLabel: tHealth("unavailable") }];
     });
     return labelDuplicateSystemTableRows(tableRows);
-  }, [demoReadOnly, locale, now, results, tBeszel, tHealth]);
+  }, [demoReadOnly, locale, now, results, tBeszel, tHealth, tPopover]);
   const onRowClick = useCallback(
     (row: SystemTableRow) => {
       if (!row.beszel) return;
@@ -159,10 +180,7 @@ export default function BeszelSystemTableWidget(props: WidgetComponentProps<"bes
       rows={rows}
       onRowClick={onRowClick}
       isRowInteractive={isBeszelRow}
-      unavailableSources={results.flatMap(({ result }) => {
-        if ("error" in result) return [result.integrationName];
-        return [];
-      })}
+      unavailableSources={unavailableSources}
     />
   );
 }

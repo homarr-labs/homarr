@@ -38,21 +38,31 @@ export class GlancesIntegration extends Integration implements ISystemHealthMoni
     // Fetch in parallel until this peer has supplied the plugin in /all.
     // Only remember the response shape, never the readings themselves.
     const statsRequest = this.getAllStatsAsync();
+    const sensorsController = session.sensorsSplit !== false ? new AbortController() : undefined;
+    const smartController = session.smartSplit !== false ? new AbortController() : undefined;
     let sensorsRequest: Promise<number | undefined> | undefined;
     let smartRequest: Promise<SystemHealthMonitoring["smart"]> | undefined;
-    if (session.sensorsSplit !== false) sensorsRequest = this.getCpuTempAsync();
-    if (session.smartSplit !== false) smartRequest = this.getSmartAsync();
+    if (sensorsController) sensorsRequest = this.getCpuTempAsync(sensorsController.signal);
+    if (smartController) smartRequest = this.getSmartAsync(smartController.signal);
 
-    const stats = await statsRequest;
+    const stats = await statsRequest.catch((error: unknown) => {
+      sensorsController?.abort();
+      smartController?.abort();
+      throw error;
+    });
     const sensors = sensorsSchema.safeParse(stats.sensors);
     const smartDevices = smartSchema.safeParse(stats.smart);
     const sensorsSplit = !sensors.success;
     const smartSplit = !smartDevices.success;
 
-    if (sensors.success) sensorsRequest = Promise.resolve(parseGlancesCpuTempFromSensors(sensors.data));
-    else sensorsRequest ??= this.getCpuTempAsync();
-    if (smartDevices.success) smartRequest = Promise.resolve(smartDevices.data.flatMap(mapGlancesSmartDevice));
-    else smartRequest ??= this.getSmartAsync();
+    if (sensors.success) {
+      sensorsController?.abort();
+      sensorsRequest = Promise.resolve(parseGlancesCpuTempFromSensors(sensors.data));
+    } else sensorsRequest ??= this.getCpuTempAsync();
+    if (smartDevices.success) {
+      smartController?.abort();
+      smartRequest = Promise.resolve(smartDevices.data.flatMap(mapGlancesSmartDevice));
+    } else smartRequest ??= this.getSmartAsync();
 
     let sessionUpdate = Promise.resolve();
     if (session.sensorsSplit !== sensorsSplit || session.smartSplit !== smartSplit) {
@@ -113,11 +123,11 @@ export class GlancesIntegration extends Integration implements ISystemHealthMoni
     return await response.text();
   }
 
-  private async getCpuTempAsync(): Promise<number | undefined> {
+  private async getCpuTempAsync(signal?: AbortSignal): Promise<number | undefined> {
     // CPU temperature is optional data, so a transport error or payload drift on
     // /api/4/sensors must not fail the whole getSystemInfoAsync() call.
     try {
-      const response = await fetchWithTrustedCertificatesAsync(this.url("/api/4/sensors"));
+      const response = await fetchWithTrustedCertificatesAsync(this.url("/api/4/sensors"), { signal });
 
       if (!response.ok) {
         return undefined;
@@ -130,11 +140,11 @@ export class GlancesIntegration extends Integration implements ISystemHealthMoni
     }
   }
 
-  private async getSmartAsync(): Promise<SystemHealthMonitoring["smart"]> {
+  private async getSmartAsync(signal?: AbortSignal): Promise<SystemHealthMonitoring["smart"]> {
     // The SMART plugin is disabled by default (Glances answers 400), so a missing
     // or unexpected /api/4/smart response must not fail getSystemInfoAsync().
     try {
-      const response = await fetchWithTrustedCertificatesAsync(this.url("/api/4/smart"));
+      const response = await fetchWithTrustedCertificatesAsync(this.url("/api/4/smart"), { signal });
 
       if (!response.ok) {
         return [];

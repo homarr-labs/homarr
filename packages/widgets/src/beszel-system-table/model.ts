@@ -63,17 +63,32 @@ export function beszelSystemTableRow(
   integrationKind: IntegrationKind = "beszel",
 ): SystemTableRow {
   const { reportedMetrics, ...readings } = system;
-  return {
+  const row: SystemTableRow = {
     ...readings,
     rowKey: `${integrationId}:${system.id}`,
     integrationId,
     integrationKind,
     integrationName,
+    cores: reportedMetrics?.cores === false ? null : system.cores,
     gpu: beszelReading(system.gpu, reportedMetrics?.gpu),
     netBytes: beszelReading(system.netBytes, reportedMetrics?.netBytes),
     services: beszelReading(system.services, reportedMetrics?.services),
     beszel: system,
     loadUnit: "load",
+  };
+  if (reportedMetrics?.sample !== false) return row;
+  return {
+    ...row,
+    cpu: null,
+    memory: null,
+    disk: null,
+    gpu: null,
+    loadAvg: null,
+    netBytes: null,
+    temp: null,
+    battery: null,
+    services: null,
+    uptime: null,
   };
 }
 
