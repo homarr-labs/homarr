@@ -148,20 +148,28 @@ export class GlancesIntegration extends Integration implements ISystemHealthMoni
     };
   }
 
-  private async probeGlances5Async() {
+  private async probeApiAsync() {
     const response = await fetchGlancesAsync(this.url("/api/5/version"));
+    if (response.ok) {
+      const { version } = versionSchemaV5.parse(await response.json());
+      return { version, apiVersion: 5 } as const;
+    }
     if (response.status === 404) return null;
-    if (!response.ok) throw new ResponseError(response);
-    return versionSchemaV5.parse(await response.json()).version;
+    if (response.status === 401 || response.status === 403) {
+      const fallback = await this.getGlances4VersionAsync().catch(() => null);
+      if (fallback && /^4\.\d[\w.+-]*$/.test(fallback.version)) return fallback;
+    }
+    throw new ResponseError(response);
   }
 
-  private async detectApiAsync(): Promise<{ version: string; apiVersion: GlancesApiVersion }> {
-    const version = await this.probeGlances5Async();
-    if (version !== null) return { version, apiVersion: 5 };
-
+  private async getGlances4VersionAsync() {
     const response = await fetchGlancesAsync(this.url("/api/4/version"));
     if (!response.ok) throw new ResponseError(response);
-    return { version: (await response.text()).trim().replace(/^"(.*)"$/, "$1"), apiVersion: 4 };
+    return { version: (await response.text()).trim().replace(/^"(.*)"$/, "$1"), apiVersion: 4 } as const;
+  }
+
+  private async detectApiAsync() {
+    return (await this.probeApiAsync()) ?? (await this.getGlances4VersionAsync());
   }
 
   private async getCpuTempAsync(apiVersion: GlancesApiVersion, signal?: AbortSignal): Promise<number | undefined> {
@@ -202,7 +210,7 @@ export class GlancesIntegration extends Integration implements ISystemHealthMoni
   }
 
   protected async testingAsync(_: IntegrationTestingInput): Promise<TestingResult> {
-    if ((await this.probeGlances5Async()) !== null) return { success: true };
+    if ((await this.probeApiAsync()) !== null) return { success: true };
 
     const response = await fetchGlancesAsync(this.url("/api/4/status"));
     if (!response.ok) return TestConnectionError.StatusResult(response);
