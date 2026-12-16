@@ -54,19 +54,15 @@ async function getHttpAuthenticationAsync(context: StatsFetchContext) {
     throw new Error("FreshRSS authentication requires an HTTP or HTTPS integration URL");
   }
 
-  try {
-    const body = await context.requestAsync("/api/greader.php/accounts/ClientLogin", {
-      method: "POST",
-      headers: { "Content-Type": "application/x-www-form-urlencoded" },
-      body: new URLSearchParams({
-        Email: context.secret("username"),
-        Passwd: context.secret("password"),
-      }).toString(),
-      signal: context.signal,
-    });
-    const token = parseClientLoginAuth(body);
-    return { headers: { Authorization: `GoogleLogin auth=${token}` }, redactValues: [token] };
-  } catch {
-    throw new Error("FreshRSS authentication failed");
-  }
+  const body = await context.requestAsync("/api/greader.php/accounts/ClientLogin", {
+    method: "POST",
+    headers: { "Content-Type": "application/x-www-form-urlencoded" },
+    body: new URLSearchParams({
+      Email: context.secret("username"),
+      Passwd: context.secret("password"),
+    }).toString(),
+    signal: context.signal,
+  });
+  const token = parseClientLoginAuth(body);
+  return { headers: { Authorization: `GoogleLogin auth=${token}` }, redactValues: [token] };
 }
