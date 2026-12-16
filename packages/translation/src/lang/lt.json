@@ -5989,7 +5989,9 @@
       "deleteNotification": "Ištrinti pranešimą iš Gotify",
       "dismissNotification": "",
       "deleteFailed": "Nepavyko ištrinti pranešimo",
-      "deleteFailedMessage": "Pranešimo ištrinti nepavyko. Bandykite dar kartą."
+      "deleteFailedMessage": "Pranešimo ištrinti nepavyko. Bandykite dar kartą.",
+      "refreshFailed": "",
+      "refreshFailedMessage": ""
     },
     "speedtestTracker": {
       "name": "Speedtest Tracker",

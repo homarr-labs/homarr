@@ -5989,7 +5989,9 @@
       "deleteNotification": "Slet notifikation fra Gotify",
       "dismissNotification": "",
       "deleteFailed": "Kunne ikke slette notifikation",
-      "deleteFailedMessage": "Meddelelsen kunne ikke slettes. Prøv venligst igen."
+      "deleteFailedMessage": "Meddelelsen kunne ikke slettes. Prøv venligst igen.",
+      "refreshFailed": "",
+      "refreshFailedMessage": ""
     },
     "speedtestTracker": {
       "name": "Speedtest Tracker",

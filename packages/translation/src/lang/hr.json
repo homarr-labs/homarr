@@ -5989,7 +5989,9 @@
       "deleteNotification": "Izbriši obavijest iz Gotifyja",
       "dismissNotification": "",
       "deleteFailed": "Obavijest nije moguće izbrisati",
-      "deleteFailedMessage": "Obavijest nije moguće izbrisati. Pokušajte ponovno."
+      "deleteFailedMessage": "Obavijest nije moguće izbrisati. Pokušajte ponovno.",
+      "refreshFailed": "",
+      "refreshFailedMessage": ""
     },
     "speedtestTracker": {
       "name": "Speedtest Tracker",

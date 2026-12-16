@@ -5989,7 +5989,9 @@
       "deleteNotification": "Gotify'dan bildirimi sil",
       "dismissNotification": "",
       "deleteFailed": "Bildirim silinemedi",
-      "deleteFailedMessage": "Bildirim silinemedi. Lütfen yeniden deneyin."
+      "deleteFailedMessage": "Bildirim silinemedi. Lütfen yeniden deneyin.",
+      "refreshFailed": "",
+      "refreshFailedMessage": ""
     },
     "speedtestTracker": {
       "name": "Speedtest Tracker",

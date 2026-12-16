@@ -5989,7 +5989,9 @@
       "deleteNotification": "Odstrániť oznámenie z Gotify",
       "dismissNotification": "",
       "deleteFailed": "Oznámenie sa nepodarilo odstrániť",
-      "deleteFailedMessage": "Oznámenie sa nepodarilo odstrániť. Skúste to znova."
+      "deleteFailedMessage": "Oznámenie sa nepodarilo odstrániť. Skúste to znova.",
+      "refreshFailed": "",
+      "refreshFailedMessage": ""
     },
     "speedtestTracker": {
       "name": "",

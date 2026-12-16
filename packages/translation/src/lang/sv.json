@@ -5989,7 +5989,9 @@
       "deleteNotification": "Ta bort avisering från Gotify",
       "dismissNotification": "",
       "deleteFailed": "Kunde inte ta bort avisering",
-      "deleteFailedMessage": "Meddelandet kunde inte raderas. Försök igen."
+      "deleteFailedMessage": "Meddelandet kunde inte raderas. Försök igen.",
+      "refreshFailed": "",
+      "refreshFailedMessage": ""
     },
     "speedtestTracker": {
       "name": "Speedtest Tracker",

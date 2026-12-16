@@ -5989,7 +5989,9 @@
       "deleteNotification": "Supprimer la notification de Gotify",
       "dismissNotification": "",
       "deleteFailed": "Impossible de supprimer la notification",
-      "deleteFailedMessage": "La notification n'a pas pu être supprimée. Veuillez réessayer."
+      "deleteFailedMessage": "La notification n'a pas pu être supprimée. Veuillez réessayer.",
+      "refreshFailed": "",
+      "refreshFailedMessage": ""
     },
     "speedtestTracker": {
       "name": "Suivi de test de vitesse",

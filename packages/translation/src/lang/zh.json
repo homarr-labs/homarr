@@ -5989,7 +5989,9 @@
       "deleteNotification": "從 Gotify 刪除通知",
       "dismissNotification": "",
       "deleteFailed": "無法刪除通知",
-      "deleteFailedMessage": "無法刪除通知。請再試一次。"
+      "deleteFailedMessage": "無法刪除通知。請再試一次。",
+      "refreshFailed": "",
+      "refreshFailedMessage": ""
     },
     "speedtestTracker": {
       "name": "Speedtest Tracker",

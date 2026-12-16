@@ -5989,7 +5989,9 @@
       "deleteNotification": "Poista ilmoitus Gotifysta",
       "dismissNotification": "",
       "deleteFailed": "Ilmoitusta ei voitu poistaa",
-      "deleteFailedMessage": "Ilmoitusta ei voitu poistaa. Yritä uudelleen."
+      "deleteFailedMessage": "Ilmoitusta ei voitu poistaa. Yritä uudelleen.",
+      "refreshFailed": "",
+      "refreshFailedMessage": ""
     },
     "speedtestTracker": {
       "name": "",

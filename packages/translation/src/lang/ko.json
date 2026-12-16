@@ -5989,7 +5989,9 @@
       "deleteNotification": "Gotify에서 알림 삭제",
       "dismissNotification": "Home Assistant에서 알림 닫기",
       "deleteFailed": "알림을 삭제할 수 없습니다",
-      "deleteFailedMessage": "알림을 삭제할 수 없습니다. 다시 시도하세요."
+      "deleteFailedMessage": "알림을 삭제할 수 없습니다. 다시 시도하세요.",
+      "refreshFailed": "",
+      "refreshFailedMessage": ""
     },
     "speedtestTracker": {
       "name": "Speedtest Tracker",
