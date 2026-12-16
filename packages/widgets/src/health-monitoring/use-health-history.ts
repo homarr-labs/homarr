@@ -32,7 +32,8 @@ export function useHealthHistory(
     if (isRecord(previous)) stored = previous as Histories;
     const next: Histories = {};
     for (const result of results) {
-      const timestamp = new Date(result.updatedAt).getTime();
+      let timestamp = new Date(result.updatedAt).getTime();
+      if (!result.updatedAt && result.healthInfo === null) timestamp = queryUpdatedAt;
       const history = stored[result.integrationId] ?? [];
       if (!Number.isFinite(timestamp) || timestamp <= 0) {
         next[result.integrationId] = history;
