@@ -4316,6 +4316,14 @@
             "node": "Knoten"
           }
         }
+      },
+      "rework": {
+        "unavailable": "",
+        "stale": "",
+        "memoryAvailable": "Verfügbar",
+        "cpuAverage": "",
+        "filterSystems": "",
+        "staleShort": ""
       }
     },
     "dockerContainers": {
@@ -6415,6 +6423,17 @@
     "beszelSystemTable": {
       "name": "Beszel-Systeme (Tabelle)",
       "description": "Tabellenansicht aller von Beszel überwachten Systeme mit sortierbaren Spalten und Statusindikatoren",
+      "columnSettings": {
+        "open": "",
+        "position": "",
+        "width": "",
+        "moveEarlier": "",
+        "moveLater": "",
+        "narrower": "",
+        "wider": "",
+        "moved": "",
+        "resized": ""
+      },
       "option": {
         "fahrenheit": {
           "label": "Temperatur in Fahrenheit"
@@ -6608,6 +6627,12 @@
     "beszel": {
       "error": {
         "internalServerError": "Keine Verbindung zu Beszel möglich. Überprüfe deine Integrations-Einstellungen."
+      },
+      "status": {
+        "up": "Upload gesamt",
+        "down": "Download Geschwindigkeit",
+        "paused": "Pausiert",
+        "pending": "Ausstehend"
       },
       "empty": {
         "noSystems": "Keine Systeme gefunden"

@@ -4316,6 +4316,14 @@
             "node": "צומת"
           }
         }
+      },
+      "rework": {
+        "unavailable": "",
+        "stale": "",
+        "memoryAvailable": "זמין",
+        "cpuAverage": "",
+        "filterSystems": "",
+        "staleShort": ""
       }
     },
     "dockerContainers": {
@@ -6415,6 +6423,17 @@
     "beszelSystemTable": {
       "name": "",
       "description": "",
+      "columnSettings": {
+        "open": "",
+        "position": "",
+        "width": "",
+        "moveEarlier": "",
+        "moveLater": "",
+        "narrower": "",
+        "wider": "",
+        "moved": "",
+        "resized": ""
+      },
       "option": {
         "fahrenheit": {
           "label": "טמפרטורה בפרנהייט"
@@ -6608,6 +6627,12 @@
     "beszel": {
       "error": {
         "internalServerError": "לא ניתן להתחבר ל-Beszel. בדוק את הגדרות האינטגרציה."
+      },
+      "status": {
+        "up": "סך הכל העלאה",
+        "down": "מהירות הורדה",
+        "paused": "מושהה",
+        "pending": "ממתין"
       },
       "empty": {
         "noSystems": "לא נמצאו מערכות"

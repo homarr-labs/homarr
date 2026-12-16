@@ -4316,6 +4316,14 @@
             "node": "Κόμβος"
           }
         }
+      },
+      "rework": {
+        "unavailable": "",
+        "stale": "",
+        "memoryAvailable": "Διαθέσιμο",
+        "cpuAverage": "",
+        "filterSystems": "",
+        "staleShort": ""
       }
     },
     "dockerContainers": {
@@ -6415,6 +6423,17 @@
     "beszelSystemTable": {
       "name": "Beszel Συστήματα (Πίνακας)",
       "description": "Προβολή πίνακα όλων των συστημάτων που παρακολουθούνται από το Beszel με ταξινομήσιμες στήλες και δείκτες κατάστασης",
+      "columnSettings": {
+        "open": "",
+        "position": "",
+        "width": "",
+        "moveEarlier": "",
+        "moveLater": "",
+        "narrower": "",
+        "wider": "",
+        "moved": "",
+        "resized": ""
+      },
       "option": {
         "fahrenheit": {
           "label": ""
@@ -6608,6 +6627,12 @@
     "beszel": {
       "error": {
         "internalServerError": "Δεν είναι δυνατή η σύνδεση στο Beszel. Ελέγξτε τις ρυθμίσεις ενσωμάτωσης."
+      },
+      "status": {
+        "up": "Σύνολο",
+        "down": "Σύνολο λήψεων",
+        "paused": "Σε παύση",
+        "pending": "Εκκρεμεί"
       },
       "empty": {
         "noSystems": "Δεν βρέθηκαν συστήματα"

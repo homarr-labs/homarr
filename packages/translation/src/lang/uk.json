@@ -4316,6 +4316,14 @@
             "node": "Вузол"
           }
         }
+      },
+      "rework": {
+        "unavailable": "Недоступно",
+        "stale": "",
+        "memoryAvailable": "Доступно",
+        "cpuAverage": "",
+        "filterSystems": "",
+        "staleShort": ""
       }
     },
     "dockerContainers": {
@@ -6415,6 +6423,17 @@
     "beszelSystemTable": {
       "name": "Beszel системи (Таблиця)",
       "description": "Вид таблиць всіх систем, що контролюються в Beszel, з сортованими стовпцями і індикатори стану",
+      "columnSettings": {
+        "open": "",
+        "position": "",
+        "width": "",
+        "moveEarlier": "",
+        "moveLater": "",
+        "narrower": "",
+        "wider": "",
+        "moved": "",
+        "resized": ""
+      },
       "option": {
         "fahrenheit": {
           "label": "Температура за Фаренгейтом"
@@ -6608,6 +6627,12 @@
     "beszel": {
       "error": {
         "internalServerError": "Не вдається підключитися до Beszel. Перевірте параметри інтеграції."
+      },
+      "status": {
+        "up": "Швидкість вивантаження",
+        "down": "Швидкість завантаження",
+        "paused": "Призупинено",
+        "pending": "Очікує підтвердження"
       },
       "empty": {
         "noSystems": "Системи не знайдені"

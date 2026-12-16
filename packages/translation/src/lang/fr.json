@@ -4316,6 +4316,14 @@
             "node": "Noeud"
           }
         }
+      },
+      "rework": {
+        "unavailable": "Indisponible",
+        "stale": "",
+        "memoryAvailable": "Disponible",
+        "cpuAverage": "",
+        "filterSystems": "",
+        "staleShort": ""
       }
     },
     "dockerContainers": {
@@ -6415,6 +6423,17 @@
     "beszelSystemTable": {
       "name": "Systèmes Beszel (Tableau)",
       "description": "Vue en tableau de tous les systèmes surveillés par Beszel avec colonnes triables et indicateurs d'état",
+      "columnSettings": {
+        "open": "",
+        "position": "",
+        "width": "",
+        "moveEarlier": "",
+        "moveLater": "",
+        "narrower": "",
+        "wider": "",
+        "moved": "",
+        "resized": ""
+      },
       "option": {
         "fahrenheit": {
           "label": "Température en Fahrenheit"
@@ -6608,6 +6627,12 @@
     "beszel": {
       "error": {
         "internalServerError": "Impossible de se connecter à Beszel. Vérifiez vos paramètres d'intégration."
+      },
+      "status": {
+        "up": "En ligne",
+        "down": "Hors ligne",
+        "paused": "En pause",
+        "pending": "En attente"
       },
       "empty": {
         "noSystems": "Aucun système trouvé"

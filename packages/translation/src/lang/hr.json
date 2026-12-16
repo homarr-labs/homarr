@@ -4316,6 +4316,14 @@
             "node": "Čvor"
           }
         }
+      },
+      "rework": {
+        "unavailable": "",
+        "stale": "",
+        "memoryAvailable": "",
+        "cpuAverage": "",
+        "filterSystems": "",
+        "staleShort": ""
       }
     },
     "dockerContainers": {
@@ -6415,6 +6423,17 @@
     "beszelSystemTable": {
       "name": "Beszel sustavi (tablica)",
       "description": "Tablični prikaz svih Beszel nadziranih sustava s sortabilnim stupcima i indikatorima statusa",
+      "columnSettings": {
+        "open": "",
+        "position": "",
+        "width": "",
+        "moveEarlier": "",
+        "moveLater": "",
+        "narrower": "",
+        "wider": "",
+        "moved": "",
+        "resized": ""
+      },
       "option": {
         "fahrenheit": {
           "label": ""
@@ -6608,6 +6627,12 @@
     "beszel": {
       "error": {
         "internalServerError": "Nije moguće povezati se s Beszelom. Provjerite postavke integracije."
+      },
+      "status": {
+        "up": "Ukupno poslano",
+        "down": "Brzina preuzimanja",
+        "paused": "Pauzirano",
+        "pending": ""
       },
       "empty": {
         "noSystems": "Nisu pronađeni sustavi"

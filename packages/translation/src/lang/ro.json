@@ -4316,6 +4316,14 @@
             "node": "Nod"
           }
         }
+      },
+      "rework": {
+        "unavailable": "",
+        "stale": "",
+        "memoryAvailable": "Disponibil",
+        "cpuAverage": "",
+        "filterSystems": "",
+        "staleShort": ""
       }
     },
     "dockerContainers": {
@@ -6415,6 +6423,17 @@
     "beszelSystemTable": {
       "name": "Sisteme Beszel (Tabel)",
       "description": "Vizualizare tabel a tuturor sistemelor monitorizate Beszel cu coloane sortabile și indicatori de stare",
+      "columnSettings": {
+        "open": "",
+        "position": "",
+        "width": "",
+        "moveEarlier": "",
+        "moveLater": "",
+        "narrower": "",
+        "wider": "",
+        "moved": "",
+        "resized": ""
+      },
       "option": {
         "fahrenheit": {
           "label": "Temperatură în Fahrenheit"
@@ -6608,6 +6627,12 @@
     "beszel": {
       "error": {
         "internalServerError": "Nu s-a putut conecta la Beszel. Verificaţi setările de integrare."
+      },
+      "status": {
+        "up": "Sus",
+        "down": "Jos",
+        "paused": "Pauză",
+        "pending": "In asteptare"
       },
       "empty": {
         "noSystems": "Niciun sistem găsit"

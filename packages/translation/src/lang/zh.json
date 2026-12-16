@@ -4316,6 +4316,14 @@
             "node": "節點"
           }
         }
+      },
+      "rework": {
+        "unavailable": "",
+        "stale": "",
+        "memoryAvailable": "待定",
+        "cpuAverage": "",
+        "filterSystems": "",
+        "staleShort": ""
       }
     },
     "dockerContainers": {
@@ -6415,6 +6423,17 @@
     "beszelSystemTable": {
       "name": "Beszel 系統（表格）",
       "description": "所有 Beszel 監控系統的表格檢視，帶有可排序的欄位和狀態指示器",
+      "columnSettings": {
+        "open": "",
+        "position": "",
+        "width": "",
+        "moveEarlier": "",
+        "moveLater": "",
+        "narrower": "",
+        "wider": "",
+        "moved": "",
+        "resized": ""
+      },
       "option": {
         "fahrenheit": {
           "label": "華氏溫度"
@@ -6608,6 +6627,12 @@
     "beszel": {
       "error": {
         "internalServerError": "無法連線至 Beszel。請檢查整合設定。"
+      },
+      "status": {
+        "up": "總上傳",
+        "down": "下載速度",
+        "paused": "已暫停",
+        "pending": "待處理"
       },
       "empty": {
         "noSystems": "找不到系統"

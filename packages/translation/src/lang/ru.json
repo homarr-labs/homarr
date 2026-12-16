@@ -4316,6 +4316,14 @@
             "node": "Узел"
           }
         }
+      },
+      "rework": {
+        "unavailable": "Недоступно",
+        "stale": "",
+        "memoryAvailable": "Доступно",
+        "cpuAverage": "",
+        "filterSystems": "",
+        "staleShort": ""
       }
     },
     "dockerContainers": {
@@ -6415,6 +6423,17 @@
     "beszelSystemTable": {
       "name": "Системы Beszel (таблица)",
       "description": "Таблица всех систем, отслеживаемых Beszel, с сортировкой по столбцам и индикаторами статуса",
+      "columnSettings": {
+        "open": "",
+        "position": "",
+        "width": "",
+        "moveEarlier": "",
+        "moveLater": "",
+        "narrower": "",
+        "wider": "",
+        "moved": "",
+        "resized": ""
+      },
       "option": {
         "fahrenheit": {
           "label": "Температура в градусах Фаренгейта"
@@ -6608,6 +6627,12 @@
     "beszel": {
       "error": {
         "internalServerError": "Не удается подключиться к Beszel. Проверьте настройки интеграции."
+      },
+      "status": {
+        "up": "Отдано",
+        "down": "Скачано",
+        "paused": "Пауза",
+        "pending": "В ожидании"
       },
       "empty": {
         "noSystems": "Систем не найдено"

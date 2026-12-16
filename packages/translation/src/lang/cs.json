@@ -4316,6 +4316,14 @@
             "node": "Uzel"
           }
         }
+      },
+      "rework": {
+        "unavailable": "",
+        "stale": "",
+        "memoryAvailable": "K dispozici",
+        "cpuAverage": "",
+        "filterSystems": "",
+        "staleShort": ""
       }
     },
     "dockerContainers": {
@@ -6415,6 +6423,17 @@
     "beszelSystemTable": {
       "name": "Systémy Beszel (tabulka)",
       "description": "Tabulkový přehled všech monitorovaných systémů Beszel s řaditelnými sloupci a indikátory stavu",
+      "columnSettings": {
+        "open": "",
+        "position": "",
+        "width": "",
+        "moveEarlier": "",
+        "moveLater": "",
+        "narrower": "",
+        "wider": "",
+        "moved": "",
+        "resized": ""
+      },
       "option": {
         "fahrenheit": {
           "label": "Teplota ve Fahrenheitech"
@@ -6608,6 +6627,12 @@
     "beszel": {
       "error": {
         "internalServerError": "Nelze se připojit k Beszel. Zkontrolujte nastavení integrace."
+      },
+      "status": {
+        "up": "Celkem nahráno",
+        "down": "Rychlost stahování",
+        "paused": "Pozastaveno",
+        "pending": "Nevyřízeno"
       },
       "empty": {
         "noSystems": "Nebyly nalezeny žádné systémy"
