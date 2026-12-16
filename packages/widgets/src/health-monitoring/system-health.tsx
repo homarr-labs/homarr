@@ -74,7 +74,7 @@ export const SystemHealthMonitoring = ({
   const demoReadOnly = useDemoReadOnly();
   const refreshInterval = getWidgetRefreshInterval(options, 10);
   const healthQuery = clientApi.widget.healthMonitoring.getSystemHealthStatus.useQuery(
-    { integrationIds, refreshInterval },
+    { integrationIds, refreshInterval, supportsNullableMetrics: true },
     { refetchInterval: demoReadOnly ? false : refreshInterval * 1000 },
   );
   const healthResults = getUsableWidgetQueryData(healthQuery) ?? [];
