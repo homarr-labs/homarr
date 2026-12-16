@@ -2,29 +2,41 @@
   background-color: transparent;
 }
 
+.fillStack {
+  --controls-min-height: calc(24px * max(1, var(--mantine-scale)));
+  --card-min-height: calc(2.4 * var(--mantine-font-size-sm) + var(--mantine-spacing-xs) + var(--controls-min-height));
+  padding-block: clamp(0px, (100cqh - var(--card-min-height)) / 2, var(--mantine-spacing-sm));
+}
+
+@media (any-pointer: coarse) {
+  .fillStack {
+    --controls-min-height: calc(44px * max(1, var(--mantine-scale)));
+  }
+}
+
 /* Fill mode: the card is a size container, so its label and icons scale with it */
 .fillItem {
   flex: 1;
-  min-height: 4.5rem;
+  min-height: var(--card-min-height);
+  container-type: size;
 }
 
-.fillCard {
+.fillItem .fillCard {
   container-type: size;
+  padding-block: clamp(1px, (100cqh - var(--card-min-height)) / 2, calc(0.5rem * var(--mantine-scale)));
 }
 
 .fillHeader {
   flex: 2 1 0;
-  min-height: 0;
-  justify-content: center;
 }
 
-.fillName {
+.fillHeader .fillName {
   font-size: clamp(var(--mantine-font-size-sm), 10cqmin, var(--mantine-font-size-xl));
   line-height: 1.2;
   min-width: 0;
 }
 
-.fillLogo {
+.fillHeader .fillLogo {
   flex-shrink: 0;
   width: clamp(1rem, 16cqmin, 2.5rem);
   height: clamp(1rem, 16cqmin, 2.5rem);
@@ -32,29 +44,17 @@
 
 /* A card about one grid cell wide has no room for the logo beside the name */
 @container (max-width: 9rem) {
-  .fillLogo {
+  .fillHeader .fillLogo {
     display: none;
   }
 }
 
 .fillControls {
   flex: 3 1 0;
-  min-height: 0;
+  min-height: var(--controls-min-height);
 }
 
 .fillActionIcon {
   width: clamp(var(--mantine-font-size-sm), 22cqmin, 3.5rem);
   height: clamp(var(--mantine-font-size-sm), 22cqmin, 3.5rem);
-}
-
-/* Touch targets stay 44px tall, so the smallest card grows and the name gives way before the buttons do */
-@media (any-pointer: coarse) {
-  .fillItem {
-    min-height: 6.5rem;
-  }
-
-  .fillControls {
-    flex-shrink: 0;
-    min-height: 44px;
-  }
 }

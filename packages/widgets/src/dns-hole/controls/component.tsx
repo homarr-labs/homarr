@@ -167,10 +167,11 @@ export default function DnsHoleControlsWidget({
 
   return (
     <Stack
-      className="dns-hole-controls-stack"
+      className={combineClasses("dns-hole-controls-stack", options.fillAvailableSpace && classes.fillStack)}
       justify="space-between"
       h="100%"
-      p="sm"
+      px="sm"
+      py={options.fillAvailableSpace ? undefined : "sm"}
       gap="sm"
       style={{ pointerEvents: isEditMode ? "none" : undefined }}
       pos="relative"
@@ -314,7 +315,6 @@ const ControlsCard: React.FC<ControlsCardProps> = ({
   // The filling layout always uses the two action buttons, because they can grow with the widget
   const layout = fillAvailableSpace || (!isAdvanced && rootWidth < 256) ? "sm" : "md";
   const fillHeight = fillAvailableSpace ? "100%" : undefined;
-  const actionSize = fillAvailableSpace ? "100%" : undefined;
   const actionIconSize = "var(--mantine-font-size-xs)";
   const actionIconClassName = fillAvailableSpace ? classes.fillActionIcon : undefined;
 
@@ -335,8 +335,8 @@ const ControlsCard: React.FC<ControlsCardProps> = ({
           fillAvailableSpace && classes.fillCard,
         )}
         key={data.integration.id}
-        p="sm"
-        py={8}
+        px="sm"
+        py={fillAvailableSpace ? undefined : 8}
         h={fillHeight}
         radius={board.itemRadius ?? undefined}
       >
@@ -367,6 +367,7 @@ const ControlsCard: React.FC<ControlsCardProps> = ({
               className={fillAvailableSpace ? classes.fillHeader : undefined}
               gap="xs"
               align="center"
+              justify={fillAvailableSpace ? "center" : undefined}
               wrap="nowrap"
             >
               {layout === "sm" && (
@@ -408,7 +409,7 @@ const ControlsCard: React.FC<ControlsCardProps> = ({
                       onClick={() => void toggleDns(data.integration.id).catch(() => undefined)}
                       disabled={!controlEnabled}
                       size="sm"
-                      h={actionSize}
+                      h={fillHeight}
                       color="green"
                       variant="light"
                     >
@@ -421,7 +422,7 @@ const ControlsCard: React.FC<ControlsCardProps> = ({
                       onClick={() => void toggleDns(data.integration.id).catch(() => undefined)}
                       disabled={!controlEnabled}
                       size="sm"
-                      h={actionSize}
+                      h={fillHeight}
                       color="red"
                       variant="light"
                     >
@@ -434,7 +435,7 @@ const ControlsCard: React.FC<ControlsCardProps> = ({
                         className={actionTargetClasses.root}
                         aria-label={`${t("controls.setTimer")}: ${data.integration.name}`}
                         size="sm"
-                        h={actionSize}
+                        h={fillHeight}
                         color="yellow"
                         variant="light"
                         display={isInteractPermitted ? undefined : "none"}
