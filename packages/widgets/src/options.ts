@@ -19,7 +19,7 @@ import type { ReleasesRepository } from "./releases/releases-repository";
 interface CommonInput<TType> {
   defaultValue?: TType;
   withDescription?: boolean;
-  skipContextMenu?: boolean;
+  skipContextMenu?: boolean | ((options: Record<string, unknown>) => boolean);
 }
 
 interface TextInput extends CommonInput<string> {
@@ -101,9 +101,11 @@ interface IntegrationSelectInput extends CommonInput<string> {
   };
 }
 
+export type WidgetInputIntegration = { id: string; kind: IntegrationKind };
+
 interface IntegrationMultiSelectInput extends CommonInput<string[]> {
   withDescription?: boolean;
-  useOptions: (integrationIds: string[]) => {
+  useOptions: (integrations: WidgetInputIntegration[]) => {
     data: { value: string; label: string }[];
     isPending: boolean;
     isError: boolean;

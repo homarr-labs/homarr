@@ -1481,7 +1481,8 @@
             "message": "連携機能が正常に作成されました"
           },
           "error": {
-            "message": "連携機能を保存できません"
+            "message": "連携機能を保存できません",
+            "missingSecret": ""
           }
         },
         "app": {
@@ -1807,6 +1808,7 @@
         "tooltip": "この必要なシークレットはまだ設定されていません"
       },
       "secureNotice": "このシークレットは作成後に取得できません",
+      "fenrusDashboardNotice": "",
       "reset": {
         "title": "シークレットをリセット",
         "message": "このシークレットをリセットしてもよろしいですか？"
@@ -1844,6 +1846,10 @@
         "personalAccessToken": {
           "label": "パーソナルアクセストークン",
           "newLabel": "新しいパーソナルアクセストークン"
+        },
+        "fenrusDashboardToken": {
+          "label": "",
+          "newLabel": ""
         },
         "topic": {
           "label": "トピック",
@@ -2909,6 +2915,10 @@
       "option": {
         "showToggleAllButtons": {
           "label": "すべてのボタンを表示"
+        },
+        "fillAvailableSpace": {
+          "label": "",
+          "description": ""
         }
       },
       "error": {
@@ -3251,12 +3261,26 @@
         },
         "isBedrockServer": {
           "label": "Bedrock サーバー"
+        },
+        "provider": {
+          "label": "",
+          "description": ""
+        },
+        "showDetails": {
+          "label": ""
+        },
+        "showHistory": {
+          "label": "",
+          "description": ""
         }
       },
       "status": {
         "online": "オンライン",
-        "offline": "オフライン"
-      }
+        "offline": "オフライン",
+        "stale": ""
+      },
+      "latencyHint": "",
+      "history": ""
     },
     "timetable": {
       "name": "タイムテーブル",
@@ -4189,6 +4213,67 @@
         "cluster": "クラスター"
       },
       "option": {
+        "visibleStorageVolumes": {
+          "description": ""
+        },
+        "sources": {
+          "selectAll": "",
+          "clear": "選択をクリア",
+          "search": "",
+          "more": "",
+          "collapse": ""
+        },
+        "presentation": {
+          "label": "",
+          "description": "",
+          "adaptive": "自動",
+          "list": "",
+          "table": "",
+          "cards": "",
+          "history": ""
+        },
+        "healthFilter": {
+          "label": ""
+        },
+        "systemSort": {
+          "label": "",
+          "configured": "",
+          "name": "",
+          "attention": "",
+          "cpu": "",
+          "memory": "",
+          "storage": "",
+          "provider": "連携タイプ"
+        },
+        "density": {
+          "label": "",
+          "auto": "自動",
+          "compact": "コンパクト化",
+          "comfortable": "快適さ"
+        },
+        "metricOrder": {
+          "label": "",
+          "add": "",
+          "automatic": "",
+          "customize": "",
+          "reset": "",
+          "reorder": "{name} を再注文",
+          "position": "",
+          "remove": "メトリックを削除",
+          "removeNamed": "{name} を削除"
+        },
+        "historyWindow": {
+          "label": ""
+        },
+        "cpuThreshold": {
+          "label": ""
+        },
+        "memoryThreshold": {
+          "label": ""
+        },
+        "storageThreshold": {
+          "label": ""
+        },
         "fahrenheit": {
           "label": "CPU温度（華氏）"
         },
@@ -4219,7 +4304,9 @@
           "label": "表示するクラスターセクション"
         },
         "sectionIndicatorRequirement": {
-          "label": "セクションインジケーターの要件"
+          "label": "セクションインジケーターの要件",
+          "all": "",
+          "any": ""
         }
       },
       "popover": {
@@ -4292,6 +4379,132 @@
             "node": "Node"
           }
         }
+      },
+      "rework": {
+        "systems": "",
+        "sources": "",
+        "selectSystem": "{name} を選択",
+        "unavailable": "",
+        "unavailableDescription": "",
+        "stale": "",
+        "recentActivity": "",
+        "observedHistory": "",
+        "historyWindow": "",
+        "history5m": "",
+        "history15m": "",
+        "waitingHistory": "",
+        "historyIntervalTooLong": "",
+        "cpu": "CPU",
+        "memory": "メモリ",
+        "memoryUsed": "",
+        "memoryAvailable": "利用可能",
+        "cpuTemperature": "CPU温度",
+        "network": "ネットワーク",
+        "download": "ダウンロード",
+        "upload": "アップロード",
+        "storage": "Storage",
+        "capacity": "容量",
+        "diskHealth": "",
+        "poolHealth": "",
+        "volumeHealth": "",
+        "name": "ジョブ名",
+        "temperature": "温度",
+        "healthy": "正常",
+        "attention": "注意が必要です",
+        "unknown": "報告されていない",
+        "storageSpace": "",
+        "capacityUnknown": "",
+        "graphics": "",
+        "gpuUsage": "",
+        "gpuMemory": "",
+        "gpuTemperature": "",
+        "fanSpeed": "",
+        "uptime": "稼働時間",
+        "uptimeDays": "",
+        "uptimeHours": "",
+        "uptimeMinutes": "",
+        "processor": "",
+        "version": "バージョン",
+        "loadAverage": "",
+        "reboot": "",
+        "updates": "{count, plural, one {# アップデートが} other {# アップデートが}}",
+        "diskIssues": "",
+        "noMetrics": "",
+        "saveFailed": "",
+        "saveFailedMessage": "",
+        "clusterResources": "",
+        "resourceStatus": "ステータス",
+        "clusterUnavailable": "",
+        "clusterRetry": "",
+        "clusterStorage": "",
+        "clusterCores": "",
+        "clusterActive": "",
+        "noClusterResources": "",
+        "resourceNetwork": "",
+        "resourceDiskIO": "",
+        "nodeUptime": "",
+        "inspectResource": "",
+        "received": "受信",
+        "sent": "",
+        "read": "",
+        "written": "",
+        "refreshFailed": "",
+        "cpuAverage": "",
+        "columns": "列数",
+        "moveColumnEarlier": "",
+        "moveColumnLater": "",
+        "narrowColumn": "",
+        "widenColumn": "",
+        "columnWidth": "",
+        "automaticWidth": "",
+        "resetLayout": "",
+        "thisSession": "",
+        "volumeCount": "",
+        "gpuCount": "",
+        "system": "システム",
+        "inspectSystem": "",
+        "attentionCount": "",
+        "allSystems": "",
+        "filterSystems": "",
+        "noAttention": "",
+        "inspectHint": "",
+        "pageRange": "",
+        "previousPage": "",
+        "nextPage": "",
+        "mostUsedVolume": "",
+        "details": "詳細",
+        "highStorage": "",
+        "highCpu": "",
+        "highMemory": "",
+        "freeSpace": "",
+        "closeSystemDetails": "",
+        "staleShort": "",
+        "historyMetric": "",
+        "resourceOverview": "",
+        "resourcePlacement": "",
+        "resourcePage": "",
+        "resourcePrevious": "",
+        "resourceNext": "",
+        "systemInfo": "情報",
+        "systemSections": "",
+        "previousItems": "",
+        "nextItems": "",
+        "unavailableHistory": "",
+        "advancedCompare": "",
+        "advancedHistory": "",
+        "advancedViews": "",
+        "advancedSort": "",
+        "advancedWidgetOrder": "",
+        "advancedInspect": "",
+        "advancedNoHistory": "",
+        "advancedNoStorage": "",
+        "clusterWorkloads": "",
+        "clusterNodeComparison": "",
+        "clusterOfflineNodes": "",
+        "clusterWorkloadCount": "",
+        "clusterAllWorkloads": "",
+        "clusterStorageRisk": "",
+        "clusterInspectNode": ""
       }
     },
     "dockerContainers": {
@@ -5567,7 +5780,7 @@
         },
         "descriptionMaxLength": {
           "label": "説明の最大長さ",
-          "description": "フィードの説明から保持する最大文字数"
+          "description": ""
         },
         "maximumAmountPosts": {
           "label": "投稿数の上限"
@@ -5965,7 +6178,9 @@
       "deleteNotification": "Goティフィスから通知を削除",
       "dismissNotification": "",
       "deleteFailed": "通知を削除できませんでした",
-      "deleteFailedMessage": "通知を削除できませんでした。もう一度やり直してください。"
+      "deleteFailedMessage": "通知を削除できませんでした。もう一度やり直してください。",
+      "refreshFailed": "",
+      "refreshFailedMessage": ""
     },
     "speedtestTracker": {
       "name": "スピードテストトラッカー",
@@ -6001,6 +6216,40 @@
       "ok": "成功",
       "fail": "失敗",
       "noSectionsEnabled": "ウィジェットオプションで少なくとも1つのセクションを有効にします。",
+      "state": {
+        "running": "",
+        "failed": "",
+        "healthy": "正常",
+        "unhealthy": "異常",
+        "unknown": "不明"
+      },
+      "status": {
+        "completed": "完了",
+        "failed": "失敗",
+        "skipped": "",
+        "running": "実行中"
+      },
+      "range": {
+        "day": "",
+        "week": "7 日"
+      },
+      "summary": {
+        "min": "最小",
+        "average": "",
+        "max": "最大"
+      },
+      "jitter": "",
+      "packetLoss": "",
+      "history": "",
+      "lastHours": "",
+      "lastTests": "",
+      "lastTest": "",
+      "testsInRange": "",
+      "noTestsInRange": "",
+      "server": "",
+      "isp": "",
+      "viewResult": "",
+      "time": "時刻",
       "error": {
         "internalServerError": "スピードテストデータの取得に失敗しました"
       }
@@ -6355,6 +6604,17 @@
     "beszelSystemTable": {
       "name": "",
       "description": "",
+      "columnSettings": {
+        "open": "",
+        "position": "",
+        "width": "",
+        "moveEarlier": "",
+        "moveLater": "",
+        "narrower": "",
+        "wider": "",
+        "moved": "",
+        "resized": ""
+      },
       "option": {
         "fahrenheit": {
           "label": "華氏温度"
@@ -6548,6 +6808,12 @@
     "beszel": {
       "error": {
         "internalServerError": "Beszel に接続できません。統合設定を確認してください。"
+      },
+      "status": {
+        "up": "合計アップ",
+        "down": "ダウンロード速度",
+        "paused": "一時停止",
+        "pending": "保留中"
       },
       "empty": {
         "noSystems": "システムが見つかりません"
@@ -7331,6 +7597,10 @@
       },
       "opacity": {
         "label": "透明度"
+      },
+      "containerOpacity": {
+        "label": "",
+        "inherit": ""
       },
       "iconColor": {
         "label": "アイコンの色"
@@ -8650,6 +8920,16 @@
       "totalMemory": ""
     },
     "field": {
+      "health": {
+        "label": "ヘルスチェック",
+        "option": {
+          "none": "",
+          "starting": "開始",
+          "healthy": "正常",
+          "unhealthy": "異常",
+          "unknown": ""
+        }
+      },
       "state": {
         "option": {
           "created": "作成",

@@ -11,6 +11,7 @@ import { IntegrationSecrets } from "@site/src/components/integrations/secrets";
 import { glancesIntegration } from ".";
 import { systemResourcesWidget } from "@site/docs/widgets/system-resources";
 import { healthMonitoringWidget } from "@site/docs/widgets/health-monitoring";
+import { beszelSystemTableWidget } from "@site/docs/widgets/beszel-system-table";
 
 <IntegrationHeader integration={glancesIntegration} categories={["System Monitoring"]} />
 
@@ -20,6 +21,9 @@ import { healthMonitoringWidget } from "@site/docs/widgets/health-monitoring";
   items={[
     {
       widget: systemResourcesWidget,
+    },
+    {
+      widget: beszelSystemTableWidget,
     },
     {
       widget: healthMonitoringWidget,

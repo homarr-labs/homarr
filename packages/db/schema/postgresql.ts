@@ -302,6 +302,7 @@ export const boards = pgTable("board", {
   primaryColor: text(),
   secondaryColor: text(),
   opacity: integer().default(100).notNull(),
+  containerOpacity: integer(),
   customCss: text(),
   iconColor: text(),
   itemRadius: text().$type<MantineSize>(),

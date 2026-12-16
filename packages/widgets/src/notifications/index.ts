@@ -11,7 +11,6 @@ export const { componentLoader, definition } = createWidgetDefinition("notificat
   queryKey: [["widget", "notifications", "getNotifications"]],
   queryMatcher: ({ input }, scope) =>
     widgetQueryInputMatches(input, {
-      hideLogos: scope.options.hideLogos,
       integrationIds: scope.integrationIds,
     }),
   createOptions() {

@@ -1481,7 +1481,8 @@
             "message": "Entegrasyon başarıyla kaydedildi"
           },
           "error": {
-            "message": "Entegrasyon kaydedilemedi"
+            "message": "Entegrasyon kaydedilemedi",
+            "missingSecret": ""
           }
         },
         "app": {
@@ -1807,6 +1808,7 @@
         "tooltip": "Gizli anahtar gereklidir ve henüz ayarlanmadı"
       },
       "secureNotice": "Entegrasyonu oluşturduktan sonra gizli anahtarı tekrar görüntüleyemezsiniz",
+      "fenrusDashboardNotice": "",
       "reset": {
         "title": "Gizli anahtarı sıfırla",
         "message": "Gizli anahtarı sıfırlamak istediğinizden emin misiniz?"
@@ -1844,6 +1846,10 @@
         "personalAccessToken": {
           "label": "Kişisel Erişim Anahtarı",
           "newLabel": "Yeni Kişisel Erişim Anahtarı"
+        },
+        "fenrusDashboardToken": {
+          "label": "",
+          "newLabel": ""
         },
         "topic": {
           "label": "Konu",
@@ -2909,6 +2915,10 @@
       "option": {
         "showToggleAllButtons": {
           "label": "Tüm Geçiş Yap Düğmelerini Göster"
+        },
+        "fillAvailableSpace": {
+          "label": "",
+          "description": ""
         }
       },
       "error": {
@@ -3251,12 +3261,26 @@
         },
         "isBedrockServer": {
           "label": "Bedrock sunucusu"
+        },
+        "provider": {
+          "label": "",
+          "description": ""
+        },
+        "showDetails": {
+          "label": ""
+        },
+        "showHistory": {
+          "label": "",
+          "description": ""
         }
       },
       "status": {
         "online": "Çevrimiçi",
-        "offline": "Çevrimdışı"
-      }
+        "offline": "Çevrimdışı",
+        "stale": ""
+      },
+      "latencyHint": "",
+      "history": ""
     },
     "timetable": {
       "name": "Zaman Çizelgesi",
@@ -4189,6 +4213,67 @@
         "cluster": "Küme"
       },
       "option": {
+        "visibleStorageVolumes": {
+          "description": ""
+        },
+        "sources": {
+          "selectAll": "",
+          "clear": "",
+          "search": "",
+          "more": "",
+          "collapse": ""
+        },
+        "presentation": {
+          "label": "",
+          "description": "",
+          "adaptive": "",
+          "list": "Liste",
+          "table": "Tablo",
+          "cards": "",
+          "history": ""
+        },
+        "healthFilter": {
+          "label": ""
+        },
+        "systemSort": {
+          "label": "",
+          "configured": "",
+          "name": "",
+          "attention": "",
+          "cpu": "",
+          "memory": "",
+          "storage": "",
+          "provider": ""
+        },
+        "density": {
+          "label": "",
+          "auto": "",
+          "compact": "",
+          "comfortable": ""
+        },
+        "metricOrder": {
+          "label": "",
+          "add": "",
+          "automatic": "",
+          "customize": "",
+          "reset": "",
+          "reorder": "",
+          "position": "",
+          "remove": "",
+          "removeNamed": ""
+        },
+        "historyWindow": {
+          "label": ""
+        },
+        "cpuThreshold": {
+          "label": ""
+        },
+        "memoryThreshold": {
+          "label": ""
+        },
+        "storageThreshold": {
+          "label": ""
+        },
         "fahrenheit": {
           "label": "Fahrenheit cinsinden CPU Sıcaklığı"
         },
@@ -4219,7 +4304,9 @@
           "label": "Görünür küme alanları"
         },
         "sectionIndicatorRequirement": {
-          "label": "Bölüm göstergesi gereksinimi"
+          "label": "Bölüm göstergesi gereksinimi",
+          "all": "",
+          "any": ""
         }
       },
       "popover": {
@@ -4292,6 +4379,132 @@
             "node": "Düğüm"
           }
         }
+      },
+      "rework": {
+        "systems": "",
+        "sources": "",
+        "selectSystem": "{name} uygulamasını seç",
+        "unavailable": "",
+        "unavailableDescription": "",
+        "stale": "",
+        "recentActivity": "",
+        "observedHistory": "",
+        "historyWindow": "",
+        "history5m": "",
+        "history15m": "",
+        "waitingHistory": "",
+        "historyIntervalTooLong": "",
+        "cpu": "CPU",
+        "memory": "Bellek",
+        "memoryUsed": "",
+        "memoryAvailable": "Kullanılabilir",
+        "cpuTemperature": "",
+        "network": "Ağ",
+        "download": "İndirme",
+        "upload": "Yükleme",
+        "storage": "Depolama",
+        "capacity": "Kapasite",
+        "diskHealth": "",
+        "poolHealth": "",
+        "volumeHealth": "",
+        "name": "İş adı",
+        "temperature": "",
+        "healthy": "Sağlıklı",
+        "attention": "",
+        "unknown": "",
+        "storageSpace": "",
+        "capacityUnknown": "",
+        "graphics": "",
+        "gpuUsage": "",
+        "gpuMemory": "",
+        "gpuTemperature": "",
+        "fanSpeed": "",
+        "uptime": "Çalışma Süresi",
+        "uptimeDays": "",
+        "uptimeHours": "",
+        "uptimeMinutes": "",
+        "processor": "",
+        "version": "Sürüm",
+        "loadAverage": "",
+        "reboot": "",
+        "updates": "",
+        "diskIssues": "",
+        "noMetrics": "",
+        "saveFailed": "",
+        "saveFailedMessage": "",
+        "clusterResources": "",
+        "resourceStatus": "Durum",
+        "clusterUnavailable": "",
+        "clusterRetry": "",
+        "clusterStorage": "",
+        "clusterCores": "",
+        "clusterActive": "",
+        "noClusterResources": "",
+        "resourceNetwork": "",
+        "resourceDiskIO": "",
+        "nodeUptime": "",
+        "inspectResource": "",
+        "received": "Alınan",
+        "sent": "Gönderilen",
+        "read": "Okuma",
+        "written": "",
+        "refreshFailed": "",
+        "cpuAverage": "",
+        "columns": "Sütunlar",
+        "moveColumnEarlier": "",
+        "moveColumnLater": "",
+        "narrowColumn": "",
+        "widenColumn": "",
+        "columnWidth": "",
+        "automaticWidth": "",
+        "resetLayout": "",
+        "thisSession": "",
+        "volumeCount": "",
+        "gpuCount": "",
+        "system": "Sistem",
+        "inspectSystem": "",
+        "attentionCount": "",
+        "allSystems": "",
+        "filterSystems": "",
+        "noAttention": "",
+        "inspectHint": "",
+        "pageRange": "",
+        "previousPage": "",
+        "nextPage": "",
+        "mostUsedVolume": "",
+        "details": "Ayrıntılar",
+        "highStorage": "",
+        "highCpu": "",
+        "highMemory": "",
+        "freeSpace": "",
+        "closeSystemDetails": "",
+        "staleShort": "",
+        "historyMetric": "",
+        "resourceOverview": "",
+        "resourcePlacement": "",
+        "resourcePage": "",
+        "resourcePrevious": "",
+        "resourceNext": "",
+        "systemInfo": "Bilgi",
+        "systemSections": "",
+        "previousItems": "",
+        "nextItems": "",
+        "unavailableHistory": "",
+        "advancedCompare": "",
+        "advancedHistory": "Geçmiş",
+        "advancedViews": "",
+        "advancedSort": "",
+        "advancedWidgetOrder": "",
+        "advancedInspect": "",
+        "advancedNoHistory": "",
+        "advancedNoStorage": "",
+        "clusterWorkloads": "",
+        "clusterNodeComparison": "",
+        "clusterOfflineNodes": "",
+        "clusterWorkloadCount": "",
+        "clusterAllWorkloads": "",
+        "clusterStorageRisk": "",
+        "clusterInspectNode": ""
       }
     },
     "dockerContainers": {
@@ -5965,7 +6178,9 @@
       "deleteNotification": "Gotify'dan bildirimi sil",
       "dismissNotification": "",
       "deleteFailed": "Bildirim silinemedi",
-      "deleteFailedMessage": "Bildirim silinemedi. Lütfen yeniden deneyin."
+      "deleteFailedMessage": "Bildirim silinemedi. Lütfen yeniden deneyin.",
+      "refreshFailed": "",
+      "refreshFailedMessage": ""
     },
     "speedtestTracker": {
       "name": "Speedtest Tracker",
@@ -6001,6 +6216,40 @@
       "ok": "Tamam",
       "fail": "Başarısız",
       "noSectionsEnabled": "Widget seçeneklerinde en az bir bölümü etkinleştirin.",
+      "state": {
+        "running": "",
+        "failed": "",
+        "healthy": "Sağlıklı",
+        "unhealthy": "Sağlıksız",
+        "unknown": "Bilinmeyen"
+      },
+      "status": {
+        "completed": "Tamamlandı",
+        "failed": "Başarısız",
+        "skipped": "",
+        "running": "Çalışıyor"
+      },
+      "range": {
+        "day": "",
+        "week": "7 gün"
+      },
+      "summary": {
+        "min": "En Düşük",
+        "average": "",
+        "max": "Maksimum"
+      },
+      "jitter": "",
+      "packetLoss": "",
+      "history": "Geçmiş",
+      "lastHours": "",
+      "lastTests": "",
+      "lastTest": "",
+      "testsInRange": "",
+      "noTestsInRange": "",
+      "server": "",
+      "isp": "",
+      "viewResult": "",
+      "time": "",
       "error": {
         "internalServerError": "Hız testi verileri alınamadı"
       }
@@ -6355,6 +6604,17 @@
     "beszelSystemTable": {
       "name": "Beszel Sistemleri (Tablo)",
       "description": "Sıralanabilir sütunlar ve durum göstergeleri ile tüm Beszel tarafından izlenen sistemlerin tablo görünümü",
+      "columnSettings": {
+        "open": "",
+        "position": "",
+        "width": "",
+        "moveEarlier": "",
+        "moveLater": "",
+        "narrower": "",
+        "wider": "",
+        "moved": "",
+        "resized": ""
+      },
       "option": {
         "fahrenheit": {
           "label": "Fahrenheit cinsinden sıcaklık"
@@ -6548,6 +6808,12 @@
     "beszel": {
       "error": {
         "internalServerError": "Beszel'e bağlanılamadı. Entegrasyon ayarlarınızı kontrol edin."
+      },
+      "status": {
+        "up": "Toplam gönderilen",
+        "down": "Toplam İndirme",
+        "paused": "Duraklatıldı",
+        "pending": "Bekleyen"
       },
       "empty": {
         "noSystems": "Sistem bulunamadı"
@@ -7331,6 +7597,10 @@
       },
       "opacity": {
         "label": "Opaklık"
+      },
+      "containerOpacity": {
+        "label": "",
+        "inherit": ""
       },
       "iconColor": {
         "label": "Simge rengi"
@@ -8650,6 +8920,16 @@
       "totalMemory": "Toplam Bellek: {memory}"
     },
     "field": {
+      "health": {
+        "label": "Sağlık kontrolü",
+        "option": {
+          "none": "",
+          "starting": "",
+          "healthy": "Sağlıklı",
+          "unhealthy": "Sağlıksız",
+          "unknown": ""
+        }
+      },
       "state": {
         "option": {
           "created": "Oluşturuldu",

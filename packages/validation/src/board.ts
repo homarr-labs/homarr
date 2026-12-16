@@ -70,6 +70,13 @@ export const boardSavePartialSettingsSchema = z
       .nullable()
       .describe("Board secondary accent override; null inherits the instance theme"),
     opacity: z.number().min(0).max(100),
+    containerOpacity: z
+      .number()
+      .int()
+      .min(0)
+      .max(100)
+      .nullable()
+      .describe("Container background and border opacity in percent; null follows item opacity"),
     customCss: z.string().max(16384),
     iconColor: hexColorNullableSchema,
     itemRadius: z

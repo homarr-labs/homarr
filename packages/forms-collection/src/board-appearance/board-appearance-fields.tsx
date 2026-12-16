@@ -2,7 +2,7 @@
 
 import { useId } from "react";
 import type { ReactNode } from "react";
-import { ActionIcon, Fieldset, Group, Input, SimpleGrid, Slider, Stack, Select, Box } from "@mantine/core";
+import { ActionIcon, Box, Checkbox, Fieldset, Group, Input, Select, SimpleGrid, Slider, Stack } from "@mantine/core";
 import { IconArrowBackUp, IconX } from "@tabler/icons-react";
 
 import { cornerStyleValues } from "@homarr/definitions";
@@ -16,6 +16,7 @@ interface BoardAppearanceValues {
   secondaryColor: string | null;
   iconColor: string | null;
   opacity: number;
+  containerOpacity: number | null;
   itemRadius: CornerStyle | null;
 }
 
@@ -30,8 +31,36 @@ const percentageLabel = (value: number) => `${value}%`;
 export const BoardAppearanceFields = ({ form, palettePreview, stacked = false }: BoardAppearanceFieldsProps) => {
   const t = useI18n("board.field");
   const opacityId = useId();
-  const { error: opacityError, ...opacityInput } = form.getInputProps("opacity");
   const tCommon = useI18n("common");
+  const renderOpacityInput = (field: "opacity" | "containerOpacity") => {
+    const { error, ...input } = form.getInputProps(field);
+    const label = t(`${field}.label`);
+    const value = form.values[field] ?? form.values.opacity;
+    const errorId = `${opacityId}-${field}-error`;
+    return (
+      <Fieldset
+        legend={`${label} (${percentageLabel(value)})`}
+        variant="unstyled"
+        m={0}
+        miw={0}
+        styles={{ legend: { marginBottom: 0, fontWeight: 500 } }}
+        aria-describedby={error ? errorId : undefined}
+      >
+        <Slider
+          my={6}
+          min={0}
+          max={100}
+          step={5}
+          label={percentageLabel}
+          thumbLabel={label}
+          thumbValueText={percentageLabel}
+          {...input}
+          value={value}
+        />
+        {error && <Input.Error id={errorId}>{error}</Input.Error>}
+      </Fieldset>
+    );
+  };
   const renderColorInput = (field: "primaryColor" | "secondaryColor") => (
     <BoardColorInput
       label={t(`${field}.label`)}
@@ -68,62 +97,57 @@ export const BoardAppearanceFields = ({ form, palettePreview, stacked = false }:
         </SimpleGrid>
         {palettePreview}
         <SimpleGrid cols={{ base: 1, sm: 2 }} spacing="sm" verticalSpacing="sm">
-          <Fieldset
-            id={opacityId}
-            legend={t("opacity.label")}
-            variant="unstyled"
-            m={0}
-            miw={0}
-            styles={{ legend: { marginBottom: 0, fontWeight: 500 } }}
-            aria-describedby={opacityError ? `${opacityId}-error` : undefined}
-          >
-            <Slider
-              my={6}
-              min={0}
-              max={100}
-              step={5}
-              label={percentageLabel}
-              thumbLabel={t("opacity.label")}
-              thumbValueText={percentageLabel}
-              {...opacityInput}
+          {renderOpacityInput("opacity")}
+          <Stack gap="xs">
+            {renderOpacityInput("containerOpacity")}
+            <Checkbox
+              label={t("containerOpacity.inherit")}
+              checked={form.values.containerOpacity === null}
+              onChange={(event) =>
+                form.setFieldValue(
+                  "containerOpacity",
+                  event.currentTarget.checked ? null : Math.round(form.values.opacity),
+                )
+              }
             />
-            {opacityError && <Input.Error id={`${opacityId}-error`}>{opacityError}</Input.Error>}
-          </Fieldset>
-          <Group align="end" gap="xs" wrap="nowrap">
-            <BoardColorInput
-              label={t("iconColor.label")}
-              flex={1}
-              style={{ minWidth: 0 }}
-              {...form.getInputProps("iconColor")}
-            />
-            <ActionIcon
-              type="button"
-              variant="subtle"
-              size={36}
-              aria-label={t("clearColor.label")}
-              onClick={() => form.setFieldValue("iconColor", "")}
-              disabled={!form.values.iconColor}
-            >
-              <IconX size={16} />
-            </ActionIcon>
-          </Group>
+          </Stack>
         </SimpleGrid>
       </Stack>
-      <Select
-        label={t("itemRadius.label")}
-        {...form.getInputProps("itemRadius")}
-        value={form.values.itemRadius ?? "instance"}
-        allowDeselect={false}
-        data={[
-          { value: "instance", label: tCommon("customTheme.instanceDefault") },
-          ...cornerStyleValues.map((value) => ({ value, label: tCommon(`cornerStyle.options.${value}`) })),
-        ]}
-        onChange={(value) => {
-          if (value === "instance") form.setFieldValue("itemRadius", null);
-          else if (cornerStyleValues.includes(value as CornerStyle))
-            form.setFieldValue("itemRadius", value as CornerStyle);
-        }}
-      />
+      <Stack gap="xs">
+        <Select
+          label={t("itemRadius.label")}
+          {...form.getInputProps("itemRadius")}
+          value={form.values.itemRadius ?? "instance"}
+          allowDeselect={false}
+          data={[
+            { value: "instance", label: tCommon("customTheme.instanceDefault") },
+            ...cornerStyleValues.map((value) => ({ value, label: tCommon(`cornerStyle.options.${value}`) })),
+          ]}
+          onChange={(value) => {
+            if (value === "instance") form.setFieldValue("itemRadius", null);
+            else if (cornerStyleValues.includes(value as CornerStyle))
+              form.setFieldValue("itemRadius", value as CornerStyle);
+          }}
+        />
+        <Group align="end" gap="xs" wrap="nowrap">
+          <BoardColorInput
+            label={t("iconColor.label")}
+            flex={1}
+            style={{ minWidth: 0 }}
+            {...form.getInputProps("iconColor")}
+          />
+          <ActionIcon
+            type="button"
+            variant="subtle"
+            size={36}
+            aria-label={t("clearColor.label")}
+            onClick={() => form.setFieldValue("iconColor", "")}
+            disabled={!form.values.iconColor}
+          >
+            <IconX size={16} />
+          </ActionIcon>
+        </Group>
+      </Stack>
     </SimpleGrid>
   );
 };

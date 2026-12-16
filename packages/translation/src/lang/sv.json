@@ -1481,7 +1481,8 @@
             "message": "Integrationen sparad"
           },
           "error": {
-            "message": "Integrationen kunde inte sparas"
+            "message": "Integrationen kunde inte sparas",
+            "missingSecret": ""
           }
         },
         "app": {
@@ -1807,6 +1808,7 @@
         "tooltip": "Den här obligatoriska hemligheten har inte angetts ännu"
       },
       "secureNotice": "Den här hemligheten kan inte hämtas efter att den har skapats",
+      "fenrusDashboardNotice": "",
       "reset": {
         "title": "Återställ hemlighet",
         "message": "Är du säker på att du vill återställa denna hemlighet?"
@@ -1844,6 +1846,10 @@
         "personalAccessToken": {
           "label": "Personlig åtkomsttoken",
           "newLabel": "Ny personlig åtkomsttoken"
+        },
+        "fenrusDashboardToken": {
+          "label": "",
+          "newLabel": ""
         },
         "topic": {
           "label": "Ämne",
@@ -2909,6 +2915,10 @@
       "option": {
         "showToggleAllButtons": {
           "label": "Visa knappar för att växla alla"
+        },
+        "fillAvailableSpace": {
+          "label": "",
+          "description": ""
         }
       },
       "error": {
@@ -3251,12 +3261,26 @@
         },
         "isBedrockServer": {
           "label": "Bedrock-server"
+        },
+        "provider": {
+          "label": "",
+          "description": ""
+        },
+        "showDetails": {
+          "label": ""
+        },
+        "showHistory": {
+          "label": "",
+          "description": ""
         }
       },
       "status": {
         "online": "Online",
-        "offline": "Offline"
-      }
+        "offline": "Offline",
+        "stale": ""
+      },
+      "latencyHint": "",
+      "history": ""
     },
     "timetable": {
       "name": "Tidtabell",
@@ -4189,6 +4213,67 @@
         "cluster": "Kluster"
       },
       "option": {
+        "visibleStorageVolumes": {
+          "description": ""
+        },
+        "sources": {
+          "selectAll": "",
+          "clear": "Rensa markering",
+          "search": "",
+          "more": "",
+          "collapse": ""
+        },
+        "presentation": {
+          "label": "",
+          "description": "",
+          "adaptive": "Automatisk",
+          "list": "",
+          "table": "",
+          "cards": "",
+          "history": ""
+        },
+        "healthFilter": {
+          "label": ""
+        },
+        "systemSort": {
+          "label": "",
+          "configured": "",
+          "name": "",
+          "attention": "",
+          "cpu": "",
+          "memory": "",
+          "storage": "",
+          "provider": "Integrationstyp"
+        },
+        "density": {
+          "label": "",
+          "auto": "Automatisk",
+          "compact": "Kompakt",
+          "comfortable": "Bekväm"
+        },
+        "metricOrder": {
+          "label": "",
+          "add": "",
+          "automatic": "",
+          "customize": "",
+          "reset": "",
+          "reorder": "Ordna om {name}",
+          "position": "",
+          "remove": "Ta bort metriska",
+          "removeNamed": "Ta bort {name}"
+        },
+        "historyWindow": {
+          "label": ""
+        },
+        "cpuThreshold": {
+          "label": ""
+        },
+        "memoryThreshold": {
+          "label": ""
+        },
+        "storageThreshold": {
+          "label": ""
+        },
         "fahrenheit": {
           "label": "CPU-temperatur i Fahrenheit"
         },
@@ -4219,7 +4304,9 @@
           "label": "Synliga klustersektioner"
         },
         "sectionIndicatorRequirement": {
-          "label": "Krav på sektionsindikator"
+          "label": "Krav på sektionsindikator",
+          "all": "",
+          "any": ""
         }
       },
       "popover": {
@@ -4292,6 +4379,132 @@
             "node": "Nod"
           }
         }
+      },
+      "rework": {
+        "systems": "",
+        "sources": "",
+        "selectSystem": "Välj {name}",
+        "unavailable": "",
+        "unavailableDescription": "",
+        "stale": "",
+        "recentActivity": "",
+        "observedHistory": "",
+        "historyWindow": "",
+        "history5m": "",
+        "history15m": "",
+        "waitingHistory": "",
+        "historyIntervalTooLong": "",
+        "cpu": "",
+        "memory": "Minne",
+        "memoryUsed": "",
+        "memoryAvailable": "Tillgänglig",
+        "cpuTemperature": "CPU temperatur",
+        "network": "",
+        "download": "Hämta",
+        "upload": "Ladda upp",
+        "storage": "",
+        "capacity": "Kapacitet",
+        "diskHealth": "",
+        "poolHealth": "",
+        "volumeHealth": "",
+        "name": "Jobbnamn",
+        "temperature": "Temperatur",
+        "healthy": "Hälsosam",
+        "attention": "Behöver uppmärksamhet",
+        "unknown": "Ej rapporterad",
+        "storageSpace": "",
+        "capacityUnknown": "",
+        "graphics": "",
+        "gpuUsage": "",
+        "gpuMemory": "",
+        "gpuTemperature": "",
+        "fanSpeed": "",
+        "uptime": "Drifttid",
+        "uptimeDays": "",
+        "uptimeHours": "",
+        "uptimeMinutes": "",
+        "processor": "",
+        "version": "",
+        "loadAverage": "",
+        "reboot": "",
+        "updates": "{count, plural, one {# uppdatering tillgänglig} other {# uppdateringar tillgängliga}}",
+        "diskIssues": "",
+        "noMetrics": "",
+        "saveFailed": "",
+        "saveFailedMessage": "",
+        "clusterResources": "",
+        "resourceStatus": "",
+        "clusterUnavailable": "",
+        "clusterRetry": "",
+        "clusterStorage": "",
+        "clusterCores": "",
+        "clusterActive": "",
+        "noClusterResources": "",
+        "resourceNetwork": "",
+        "resourceDiskIO": "",
+        "nodeUptime": "",
+        "inspectResource": "",
+        "received": "",
+        "sent": "",
+        "read": "",
+        "written": "",
+        "refreshFailed": "",
+        "cpuAverage": "",
+        "columns": "Kolumner",
+        "moveColumnEarlier": "",
+        "moveColumnLater": "",
+        "narrowColumn": "",
+        "widenColumn": "",
+        "columnWidth": "",
+        "automaticWidth": "",
+        "resetLayout": "",
+        "thisSession": "",
+        "volumeCount": "",
+        "gpuCount": "",
+        "system": "",
+        "inspectSystem": "",
+        "attentionCount": "",
+        "allSystems": "",
+        "filterSystems": "",
+        "noAttention": "",
+        "inspectHint": "",
+        "pageRange": "",
+        "previousPage": "",
+        "nextPage": "",
+        "mostUsedVolume": "",
+        "details": "",
+        "highStorage": "",
+        "highCpu": "",
+        "highMemory": "",
+        "freeSpace": "",
+        "closeSystemDetails": "",
+        "staleShort": "",
+        "historyMetric": "",
+        "resourceOverview": "",
+        "resourcePlacement": "",
+        "resourcePage": "",
+        "resourcePrevious": "",
+        "resourceNext": "",
+        "systemInfo": "",
+        "systemSections": "",
+        "previousItems": "",
+        "nextItems": "",
+        "unavailableHistory": "",
+        "advancedCompare": "",
+        "advancedHistory": "",
+        "advancedViews": "",
+        "advancedSort": "",
+        "advancedWidgetOrder": "",
+        "advancedInspect": "",
+        "advancedNoHistory": "",
+        "advancedNoStorage": "",
+        "clusterWorkloads": "",
+        "clusterNodeComparison": "",
+        "clusterOfflineNodes": "",
+        "clusterWorkloadCount": "",
+        "clusterAllWorkloads": "",
+        "clusterStorageRisk": "",
+        "clusterInspectNode": ""
       }
     },
     "dockerContainers": {
@@ -5567,7 +5780,7 @@
         },
         "descriptionMaxLength": {
           "label": "Maximal längd för beskrivning",
-          "description": "Maximalt antal tecken att hålla från flödesbeskrivningen"
+          "description": ""
         },
         "maximumAmountPosts": {
           "label": "Gräns för antal inlägg"
@@ -5965,7 +6178,9 @@
       "deleteNotification": "Ta bort avisering från Gotify",
       "dismissNotification": "",
       "deleteFailed": "Kunde inte ta bort avisering",
-      "deleteFailedMessage": "Meddelandet kunde inte raderas. Försök igen."
+      "deleteFailedMessage": "Meddelandet kunde inte raderas. Försök igen.",
+      "refreshFailed": "",
+      "refreshFailedMessage": ""
     },
     "speedtestTracker": {
       "name": "Speedtest Tracker",
@@ -6001,6 +6216,40 @@
       "ok": "OK",
       "fail": "Misslyckades",
       "noSectionsEnabled": "Aktivera minst en sektion i widgetalternativen.",
+      "state": {
+        "running": "",
+        "failed": "",
+        "healthy": "Hälsosam",
+        "unhealthy": "Ej hälsosam",
+        "unknown": "Okänt"
+      },
+      "status": {
+        "completed": "Slutförd",
+        "failed": "Misslyckades",
+        "skipped": "",
+        "running": "Körs"
+      },
+      "range": {
+        "day": "",
+        "week": ""
+      },
+      "summary": {
+        "min": "",
+        "average": "",
+        "max": ""
+      },
+      "jitter": "",
+      "packetLoss": "",
+      "history": "",
+      "lastHours": "",
+      "lastTests": "",
+      "lastTest": "",
+      "testsInRange": "",
+      "noTestsInRange": "",
+      "server": "",
+      "isp": "",
+      "viewResult": "",
+      "time": "Tid",
       "error": {
         "internalServerError": "Kunde inte hämta Speedtest-data"
       }
@@ -6355,6 +6604,17 @@
     "beszelSystemTable": {
       "name": "Beszel-system (tabell)",
       "description": "Tabellvy över alla Beszel-övervakade system med sorterbara kolumner och statusindikatorer",
+      "columnSettings": {
+        "open": "",
+        "position": "",
+        "width": "",
+        "moveEarlier": "",
+        "moveLater": "",
+        "narrower": "",
+        "wider": "",
+        "moved": "",
+        "resized": ""
+      },
       "option": {
         "fahrenheit": {
           "label": ""
@@ -6548,6 +6808,12 @@
     "beszel": {
       "error": {
         "internalServerError": "Kunde inte ansluta till Beszel. Kontrollera dina integreringsinställningar."
+      },
+      "status": {
+        "up": "Totalt upp",
+        "down": "Nedladdningshastighet ",
+        "paused": "Pausad",
+        "pending": "Väntande"
       },
       "empty": {
         "noSystems": "Inga system hittades"
@@ -7331,6 +7597,10 @@
       },
       "opacity": {
         "label": "Opacitet"
+      },
+      "containerOpacity": {
+        "label": "",
+        "inherit": ""
       },
       "iconColor": {
         "label": "Färg på ikoner"
@@ -8650,6 +8920,16 @@
       "totalMemory": "Totalt minne: {memory}"
     },
     "field": {
+      "health": {
+        "label": "Hälsokontroll",
+        "option": {
+          "none": "",
+          "starting": "Startar",
+          "healthy": "Hälsosam",
+          "unhealthy": "Ej hälsosam",
+          "unknown": ""
+        }
+      },
       "state": {
         "option": {
           "created": "Adderad",

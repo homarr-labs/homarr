@@ -147,6 +147,9 @@ export class StatsIntegration extends Integration {
   }
 
   private createRequestFailure(path: string) {
+    if (this.integration.kind === "freshrss" && path === "/api/greader.php/accounts/ClientLogin") {
+      return new Error("FreshRSS authentication failed");
+    }
     if (this.integration.kind === "frigate") {
       if (path === "/api/login") return new FrigateAuthenticationError(this.publicIntegration, "login");
       if (path === "/api/profile") return new FrigateAuthenticationError(this.publicIntegration, "profile");
