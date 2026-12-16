@@ -15,7 +15,6 @@ import type {
   IDownloadClientIntegration,
 } from "../../interfaces/downloads/download-client-integration";
 import type { DownloadClientItem } from "../../interfaces/downloads/download-client-items";
-import type { DownloadClientStatus } from "../../interfaces/downloads/download-client-status";
 
 @HandleIntegrationErrors([integrationOFetchHttpErrorHandler])
 export class QBitTorrentIntegration extends Integration implements IDownloadClientIntegration {
@@ -34,13 +33,6 @@ export class QBitTorrentIntegration extends Integration implements IDownloadClie
     const type = "torrent";
     const client = await this.getClientAsync();
     const torrents = await this.getSelectedTorrentsAsync(client, input);
-    const rates = torrents.reduce(
-      ({ down, up }, { dlspeed, upspeed }) => ({ down: down + dlspeed, up: up + upspeed }),
-      { down: 0, up: 0 },
-    );
-    const paused =
-      torrents.find(({ state }) => QBitTorrentIntegration.getTorrentState(state) !== "paused") === undefined;
-    const status: DownloadClientStatus = { paused, rates, types: [type] };
     const items = torrents.map((torrent): DownloadClientItem => {
       const state = QBitTorrentIntegration.getTorrentState(torrent.state);
       return {
@@ -64,16 +56,15 @@ export class QBitTorrentIntegration extends Integration implements IDownloadClie
         category: torrent.category,
       };
     });
-    if (!input.selection) return { status, items };
 
     const [transferInfo, runningTorrents, ratioItems] = await Promise.all([
       client.request<{ dl_info_speed: number; up_info_speed: number }>("/transfer/info", "GET"),
       client.listTorrents({ filter: "running", limit: 1 }),
-      this.getRatioItemsAsync(client, input.limit),
+      input.selection ? this.getRatioItemsAsync(client, input.limit) : undefined,
     ]);
     return {
       items,
-      ratioItems,
+      ...(ratioItems && { ratioItems }),
       status: {
         paused: runningTorrents.length === 0,
         rates: { down: transferInfo.dl_info_speed, up: transferInfo.up_info_speed },
