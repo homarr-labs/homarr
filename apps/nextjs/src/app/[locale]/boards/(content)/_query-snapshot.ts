@@ -3,10 +3,11 @@ import { setTimeout as delay } from "node:timers/promises";
 
 import { parse, stringify } from "superjson";
 import { dehydrate, hydrate } from "@tanstack/react-query";
-import type { QueryClient, QueryKey } from "@tanstack/react-query";
+import type { QueryClient } from "@tanstack/react-query";
 import type { PersistedClient } from "@tanstack/react-query-persist-client";
 
 import type { getIntegrationsWithPermissionsAsync } from "@homarr/auth/server";
+import { isRecord } from "@homarr/common";
 import {
   createGetSetChannel,
   createLockChannel,
@@ -21,7 +22,7 @@ const snapshotRestoreBudgetMs = 50;
 const maxQueryBytes = 128 * 1024;
 const maxBeszelStatsBytes = 256 * 1024;
 const maxSnapshotBytes = 512 * 1024;
-const snapshotVersion = "board-widget-queries-v2";
+const snapshotVersion = "board-widget-queries-v3";
 
 type Integrations = Awaited<ReturnType<typeof getIntegrationsWithPermissionsAsync>>;
 type CachedQuery = PersistedClient["clientState"]["queries"][number];
@@ -46,13 +47,26 @@ const sharedWidgetPaths = new Set([
   "widget.calendar.findAllEvents",
 ]);
 
-const getQueryIntegrationIds = (queryKey: QueryKey, board: Board) => {
+const getQueryIntegrationIds = ({ queryKey, state }: Pick<CachedQuery, "queryKey" | "state">, board: Board) => {
   const path = queryKey[0];
   if (!Array.isArray(path)) return null;
   const details = queryKey[1];
   if (!details || typeof details !== "object" || !("input" in details)) return null;
   const input = details.input;
   if (!input || typeof input !== "object") return null;
+  if (path.join(".") === "widget.beszel.getSystemTable") {
+    if (!("integrationIds" in input) || !Array.isArray(input.integrationIds) || input.integrationIds.length !== 1)
+      return null;
+    const id: unknown = input.integrationIds[0];
+    if (typeof id !== "string") return null;
+    if (!board.items.some((item) => item.kind === "beszelSystemTable" && item.integrationIds.includes(id))) return null;
+    if (!Array.isArray(state.data) || state.data.length !== 1) return null;
+    const source: unknown = state.data[0];
+    if (!isRecord(source) || source.integrationId !== id || "error" in source) return null;
+    if (!(source.updatedAt instanceof Date) || !(source.updatedAt.getTime() > 0)) return null;
+    if (!Array.isArray(source.systems) && !isRecord(source.healthInfo)) return null;
+    return [id];
+  }
   if (path.join(".") === "widget.rssFeed.getFeeds") {
     if (!("urls" in input) || !Array.isArray(input.urls)) return null;
     if (!("maximumAmountPosts" in input) || typeof input.maximumAmountPosts !== "number") return null;
@@ -87,7 +101,7 @@ const getShareableQueries = (
   return queries.filter((query) => {
     if (query.meta?.rscWidgetPrefetch !== true || query.state.status !== "success") return false;
     if (query.state.dataUpdatedAt < Date.now() - snapshotMaxAgeMs) return false;
-    const ids = getQueryIntegrationIds(query.queryKey, board);
+    const ids = getQueryIntegrationIds(query, board);
     if (!ids?.every((id) => boardIntegrationIds.has(id) && allowedIds.has(id))) return false;
     const serialized = stringify({ key: query.queryKey, data: query.state.data });
     const queryBytes = Buffer.byteLength(serialized);
@@ -145,7 +159,7 @@ export const createBoardQuerySnapshot = (board: Board, integrations: Integration
     const generations = await initialGenerationsPromise;
     if (!generations) return [];
     return getShareableQueries(snapshot.clientState.queries, board, boardIntegrationIds, allowedIds).filter((query) =>
-      getQueryIntegrationIds(query.queryKey, board)?.every((id) => generations[id] === snapshot.generations[id]),
+      getQueryIntegrationIds(query, board)?.every((id) => generations[id] === snapshot.generations[id]),
     );
   };
 
@@ -172,7 +186,10 @@ export const createBoardQuerySnapshot = (board: Board, integrations: Integration
       if (!canSeedBoardSnapshot) return;
       const current = dehydrate(queryClient, {
         shouldDehydrateMutation: () => false,
-        shouldDehydrateQuery: (query) => query.meta?.rscWidgetPrefetch === true && query.state.status === "success",
+        shouldDehydrateQuery: (query) =>
+          query.meta?.rscWidgetPrefetch === true &&
+          query.state.status === "success" &&
+          getQueryIntegrationIds(query, board) !== null,
       });
       if (current.queries.length === 0) return;
       let token = await lock.acquireAsync(5);

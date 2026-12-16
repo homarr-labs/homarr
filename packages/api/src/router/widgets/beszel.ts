@@ -1,6 +1,7 @@
 import { TRPCError } from "@trpc/server";
 import { z } from "zod/v4";
 
+import { FlattenError } from "@homarr/common";
 import { createLogger } from "@homarr/core/infrastructure/logs";
 import { beszelTimePeriodSchema, defaultBeszelTimePeriod } from "@homarr/definitions/beszel";
 import { createIntegrationAsync } from "@homarr/integrations/factory";
@@ -11,6 +12,8 @@ import {
   beszelSystemsRequestHandler,
 } from "@homarr/request-handler/beszel";
 
+import { systemInfoRequestHandler } from "@homarr/request-handler/health-monitoring";
+
 import { settleIntegrationQueries, toPublicIntegrationError } from "../../settle-integrations";
 import { createManyWidgetIntegrationMiddleware } from "../../middlewares/integration";
 import { createTRPCRouter, publicProcedure } from "../../trpc";
@@ -19,7 +22,63 @@ import { BoundedAsyncQueue } from "./bounded-async-queue";
 const logger = createLogger({ module: "beszelRouter" });
 const MAX_PENDING_LIVE_EVENTS = 4;
 
+class SystemTableSourceError extends FlattenError {}
+
 export const beszelRouter = createTRPCRouter({
+  getSystemTable: publicProcedure
+    .concat(createManyWidgetIntegrationMiddleware("query", "beszelSystemTable"))
+    .query(async ({ ctx }) => {
+      return await settleIntegrationQueries(
+        ctx.integrations,
+        async (integration) => {
+          if (integration.kind === "beszel" || integration.kind === "mock") {
+            const { data, timestamp } = await beszelSystemsRequestHandler
+              .handler({ ...integration, kind: integration.kind }, {})
+              .getDataAsync();
+            return {
+              integrationId: integration.id,
+              integrationKind: integration.kind,
+              integrationName: integration.name,
+              systems: data,
+              healthInfo: null,
+              updatedAt: timestamp,
+            };
+          }
+          const { data, timestamp } = await systemInfoRequestHandler
+            .handler({ ...integration, kind: integration.kind }, {})
+            .getDataAsync();
+          return {
+            integrationId: integration.id,
+            integrationKind: integration.kind,
+            integrationName: integration.name,
+            systems: null,
+            healthInfo: data,
+            updatedAt: timestamp,
+          };
+        },
+        {
+          fallback: (integration, error) => {
+            const unavailable = {
+              integrationId: integration.id,
+              integrationKind: integration.kind,
+              integrationName: integration.name,
+              systems: null,
+              healthInfo: null,
+              updatedAt: new Date(0),
+              error: toPublicIntegrationError(error),
+            };
+            if (ctx.integrations.length === 1) {
+              throw new TRPCError({
+                code: "INTERNAL_SERVER_ERROR",
+                cause: new SystemTableSourceError(unavailable.error, unavailable),
+              });
+            }
+            return unavailable;
+          },
+          throwOnAllFailures: true,
+        },
+      );
+    }),
   getSystems: publicProcedure
     .meta({
       mcp: {

@@ -1,0 +1,128 @@
+.settingsRail.settingsRail {
+  display: contents;
+}
+
+.settingsCorner,
+.compactColumns {
+  --column-settings-corner-size: calc(24px * var(--board-canvas-inverse-scale, 1));
+}
+
+.settingsCorner {
+  position: absolute;
+  inset-block-start: 0;
+  inset-inline-end: 0;
+  z-index: 5;
+  border-radius: var(--mantine-radius-default);
+  background-color: var(--mantine-color-body);
+}
+
+.settingsCornerStart {
+  inset-inline: 0 auto;
+}
+
+.sortButton {
+  align-items: center;
+  justify-content: space-between;
+  gap: 2px;
+  min-height: calc(1.5rem * var(--mantine-scale));
+  outline-offset: -2px;
+}
+
+.columnLabel {
+  min-width: 0;
+}
+
+.shortTable :global(.mantine-datatable-header) {
+  position: static;
+}
+
+.shortTable .sortButton {
+  min-height: 0;
+}
+
+.rowIdentity {
+  overflow: hidden;
+  padding-inline-start: calc(0.25rem * var(--mantine-scale));
+}
+
+.compactColumns .rowIdentity {
+  gap: calc(3px * var(--board-canvas-inverse-scale, 1));
+  padding-inline-start: 0;
+}
+
+.compactColumns .rowNameButton {
+  display: block;
+}
+
+.compactColumns .inlineStatus {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+
+.compactColumns td :global(.mantine-Text-root) {
+  line-height: 1.1;
+  font-variant-numeric: tabular-nums;
+}
+
+.compactColumns .columnHeader {
+  position: relative;
+}
+
+.compactColumns .columnHeader:not([data-accessor="name"]):first-child {
+  --column-grip-inset: var(--column-settings-corner-size);
+  padding-inline-start: var(--column-settings-corner-size);
+}
+
+.compactColumns .columnHeader:not([data-accessor="name"]):last-child {
+  --sort-direction-inset: var(--column-settings-corner-size);
+  padding-inline-end: var(--column-settings-corner-size);
+}
+
+.compactColumns .sortButton {
+  min-height: calc(1.5rem * var(--mantine-scale));
+}
+
+.compactColumns .columnLabel svg[aria-hidden] {
+  display: none;
+}
+
+.compactColumns .columnHeader :global(.mantine-datatable-header-cell-draggable) > [aria-hidden="true"] {
+  position: absolute;
+  inset-block-end: 0;
+  inset-inline-start: var(--column-grip-inset, 0);
+}
+
+.compactColumns .columnHeader :global(.mantine-datatable-header-cell-draggable-action-icon) {
+  min-width: 0;
+  min-height: 0;
+  width: calc(8px * var(--board-canvas-inverse-scale, 1));
+  height: calc(8px * var(--board-canvas-inverse-scale, 1));
+}
+
+.compactColumns .sortDirection {
+  position: absolute;
+  inset-block-end: 0;
+  inset-inline-end: var(--sort-direction-inset, 0);
+  scale: 0.65;
+}
+
+.sortButton:hover:enabled {
+  background-color: var(--mantine-color-default-hover);
+}
+
+.sortDirection {
+  flex-shrink: 0;
+}
+
+th[aria-sort="descending"] .sortDirection {
+  transform: rotate(180deg);
+}
+
+@media (pointer: coarse) and (hover: none) {
+  .columnHeader :global(.mantine-datatable-header-cell-draggable-action-icon) {
+    display: none;
+  }
+}
