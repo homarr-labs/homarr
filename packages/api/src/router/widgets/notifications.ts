@@ -1,6 +1,7 @@
 import { TRPCError } from "@trpc/server";
 import { z } from "zod/v4";
 
+import type { Notification } from "@homarr/integrations";
 import { createIntegrationAsync } from "@homarr/integrations/factory";
 import { notificationsRequestHandler } from "@homarr/request-handler/notifications";
 
@@ -8,18 +9,7 @@ import { createManyWidgetIntegrationMiddleware, createOneIntegrationMiddleware }
 import { settleIntegrationQueries, toPublicIntegrationError } from "../../settle-integrations";
 import { createTRPCRouter, protectedProcedure, publicProcedure } from "../../trpc";
 
-export const FORCED_REFRESH_MIN_INTERVAL_MS = 5_000;
-
-const lastForcedAttemptAtByIntegration = new Map<string, number>();
-
-const isForcedRefreshInCooldown = (integrationId: string, now: number) => {
-  const lastAttemptAt = lastForcedAttemptAtByIntegration.get(integrationId);
-  return lastAttemptAt !== undefined && now - lastAttemptAt < FORCED_REFRESH_MIN_INTERVAL_MS;
-};
-
-const setForcedRefreshAttempt = (integrationId: string, now: number) => {
-  lastForcedAttemptAtByIntegration.set(integrationId, now);
-};
+const FORCED_REFRESH_MIN_INTERVAL_MS = 5_000;
 
 export const notificationsRouter = createTRPCRouter({
   deleteNotification: protectedProcedure
@@ -41,45 +31,21 @@ export const notificationsRouter = createTRPCRouter({
     .concat(createManyWidgetIntegrationMiddleware("query", "notifications"))
     .input(z.object({ forceRefresh: z.boolean().optional() }))
     .query(async ({ ctx, input }) => {
-      const now = Date.now();
-      if (
-        input.forceRefresh &&
-        ctx.integrations.length > 0 &&
-        ctx.integrations.every((integration) => isForcedRefreshInCooldown(integration.id, now))
-      ) {
-        throw new TRPCError({
-          code: "TOO_MANY_REQUESTS",
-          message: "Forced refresh cooldown is active",
-        });
-      }
-
       return await settleIntegrationQueries(
         ctx.integrations,
         async (integration) => {
-          if (input.forceRefresh && isForcedRefreshInCooldown(integration.id, now)) {
-            throw new TRPCError({
-              code: "TOO_MANY_REQUESTS",
-              message: "Forced refresh cooldown is active",
-            });
-          }
-
-          const innerHandler = notificationsRequestHandler.handler(integration, {});
-          if (input.forceRefresh) {
-            setForcedRefreshAttempt(integration.id, Date.now());
-          }
-
-          const result = input.forceRefresh
-            ? await innerHandler.getDataAsync({ maxAgeMs: 0 })
-            : await innerHandler.getDataAsync();
+          const { data, timestamp } = await notificationsRequestHandler
+            .handler(integration, {})
+            .getDataAsync(input.forceRefresh ? { maxAgeMs: FORCED_REFRESH_MIN_INTERVAL_MS } : undefined);
 
           return {
             integration: {
               id: integration.id,
               name: integration.name,
               kind: integration.kind,
-              updatedAt: result.timestamp,
+              updatedAt: timestamp,
             },
-            data: result.data,
+            data,
             error: undefined,
           };
         },
@@ -91,7 +57,7 @@ export const notificationsRouter = createTRPCRouter({
               kind: integration.kind,
               updatedAt: new Date(0),
             },
-            data: [],
+            data: [] as Notification[],
             error: toPublicIntegrationError(error),
           }),
           throwOnAllFailures: true,

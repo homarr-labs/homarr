@@ -4,17 +4,20 @@ import { act } from "react";
 import { createRoot } from "react-dom/client";
 import type { Root } from "react-dom/client";
 import { MantineProvider } from "@mantine/core";
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
 
 import type { WidgetComponentProps } from "../definition";
+import { createTrpcQueryKey } from "../trpc-query-key";
 import NotificationsWidget from "./component";
 
 const mocks = vi.hoisted(() => ({
   refreshNotificationsQuery: vi.fn(),
-  cancelNotifications: vi.fn(),
-  setNotificationsData: vi.fn(),
   showErrorNotification: vi.fn(),
 }));
+
+const queryKey = (input: { integrationIds: string[] }) =>
+  createTrpcQueryKey("widget.notifications.getNotifications", input);
 
 vi.mock("@homarr/api/client", () => ({
   clientApi: {
@@ -29,9 +32,8 @@ vi.mock("@homarr/api/client", () => ({
       widget: {
         notifications: {
           getNotifications: {
-            cancel: mocks.cancelNotifications,
+            queryOptions: (input: { integrationIds: string[] }) => ({ queryKey: queryKey(input) }),
             invalidate: vi.fn(),
-            setData: mocks.setNotificationsData,
           },
         },
       },
@@ -45,7 +47,7 @@ vi.mock("@homarr/translation/client", () => ({ useI18n: () => (key: string) => k
 
 const widgetProps: WidgetComponentProps<"notifications"> = {
   options: { hideLogos: false, messageFormat: "auto" },
-  integrationIds: ["gotify"],
+  integrationIds: ["gotify", "ntfy"],
   itemId: undefined,
   boardId: undefined,
   isEditMode: false,
@@ -92,7 +94,9 @@ describe("NotificationsWidget refresh", () => {
     vi.unstubAllGlobals();
   });
 
-  test("cancels in-flight queries and preserves newer entries per integration", async () => {
+  test("refreshes the selected query and preserves newer entries per integration", async () => {
+    const queryClient = new QueryClient();
+    const key = queryKey({ integrationIds: widgetProps.integrationIds });
     const t0959 = new Date("2026-12-11T09:59:00.000Z");
     const t1000 = new Date("2026-12-11T10:00:00.000Z");
     const t1005 = new Date("2026-12-11T10:05:00.000Z");
@@ -101,15 +105,24 @@ describe("NotificationsWidget refresh", () => {
       { integration: { id: "ntfy", name: "Ntfy", kind: "ntfy", updatedAt: t0959 }, data: [], error: undefined },
     ];
     const incoming = [
-      { integration: { id: "gotify", name: "Gotify", kind: "gotify", updatedAt: t1000 }, data: [], error: undefined },
+      {
+        integration: { id: "gotify", name: "Gotify", kind: "gotify", updatedAt: t1000 },
+        data: [{ id: "deleted" }],
+        error: undefined,
+      },
       { integration: { id: "ntfy", name: "Ntfy", kind: "ntfy", updatedAt: t1005 }, data: [], error: undefined },
     ];
-    mocks.refreshNotificationsQuery.mockResolvedValueOnce(incoming);
+    mocks.refreshNotificationsQuery.mockImplementationOnce(async () => {
+      queryClient.setQueryData(key, previous);
+      return incoming;
+    });
 
     await act(() =>
       root.render(
         <MantineProvider env="test">
-          <NotificationsWidget {...widgetProps} />
+          <QueryClientProvider client={queryClient}>
+            <NotificationsWidget {...widgetProps} />
+          </QueryClientProvider>
         </MantineProvider>,
       ),
     );
@@ -121,13 +134,11 @@ describe("NotificationsWidget refresh", () => {
       await Promise.resolve();
     });
 
-    expect(mocks.refreshNotificationsQuery).toHaveBeenCalledWith({
-      integrationIds: ["gotify"],
-      forceRefresh: true,
-    });
-    expect(mocks.cancelNotifications).toHaveBeenCalledWith({ integrationIds: ["gotify"] });
-    const updater = mocks.setNotificationsData.mock.calls[0]?.[1] as ((prev: unknown) => unknown) | undefined;
-    expect(updater?.(undefined)).toEqual(incoming);
-    expect(updater?.(previous)).toEqual([previous[0], incoming[1]]);
+    expect(mocks.refreshNotificationsQuery).toHaveBeenCalledWith(
+      { integrationIds: widgetProps.integrationIds, forceRefresh: true },
+      { signal: expect.any(AbortSignal) },
+    );
+    expect(queryClient.getQueryData(key)).toEqual([previous[0], incoming[1]]);
+    queryClient.clear();
   });
 });
