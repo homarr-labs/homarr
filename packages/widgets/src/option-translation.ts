@@ -61,7 +61,7 @@ const getSharedOptionNamespace = (kind: WidgetKind, property: string): string | 
   }
 
   if (
-    ["dockerContainers", "downloads", "beszelSystemTable", "wazuh"].includes(kind) &&
+    ["dockerContainers", "downloads", "beszelSystemTable", "healthMonitoring", "wazuh"].includes(kind) &&
     TABLE_OPTION_PROPERTIES.has(property)
   ) {
     return "widget.common.tableOptions";
