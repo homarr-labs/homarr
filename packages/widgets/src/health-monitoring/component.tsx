@@ -25,10 +25,14 @@ type Props = WidgetComponentProps<"healthMonitoring">;
 
 export default function HealthMonitoringWidget(props: Props) {
   const bounds = useHealthBounds(props.displayScale);
+  const advanced = props.displayMode === "advanced";
   let scale = props.displayScale ?? 1;
-  if (props.displayMode === "advanced" || !Number.isFinite(scale) || scale <= 0) scale = 1;
+  if (advanced || !Number.isFinite(scale) || scale <= 0) scale = 1;
+  const height = bounds.height || props.height * scale;
+  const overflow = advanced ? "hidden auto" : "hidden";
+  const closeButtonSpace = advanced && height < 300 ? 36 : undefined;
   return (
-    <Box ref={bounds.ref} h="100%" mih={0} miw={0} className={classes.root} style={{ overflow: "hidden" }}>
+    <Box ref={bounds.ref} h="100%" mih={0} miw={0} pr={closeButtonSpace} className={classes.root} style={{ overflow }}>
       <HealthMonitoringContent
         key={JSON.stringify([
           props.itemId,
@@ -39,7 +43,7 @@ export default function HealthMonitoringWidget(props: Props) {
         ])}
         {...props}
         width={bounds.width || props.width * scale}
-        height={bounds.height || props.height * scale}
+        height={height}
         displayScale={scale}
       />
     </Box>

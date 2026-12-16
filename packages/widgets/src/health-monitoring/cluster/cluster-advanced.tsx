@@ -38,7 +38,7 @@ export function ClusterAdvanced({ data, width, height, widgetProps, refreshMessa
   const contentWidth = body.width || Math.max(100, width - 24);
   const contentHeight = body.height || Math.max(50, height - 90);
   return (
-    <Stack p={12} gap={10} h="100%" miw={0} mih={0} style={{ overflow: "hidden" }}>
+    <Stack p={12} gap={10} h="100%" miw={0} mih={240} style={{ overflow: "hidden auto" }}>
       <Group gap="sm" justify="space-between" wrap="nowrap" pe={30} style={{ flexShrink: 0 }}>
         <Text size="sm" fw={650} truncate>
           {widgetProps.integrationName ?? "Proxmox"}
@@ -70,9 +70,10 @@ export function ClusterAdvanced({ data, width, height, widgetProps, refreshMessa
         transitionDuration={0}
         style={{ flexShrink: 0 }}
       />
-      <Box ref={body.ref} flex={1} miw={0} mih={0} style={{ overflow: "hidden" }}>
+      <Box ref={body.ref} flex={1} miw={0} mih={140} style={{ overflow: "hidden" }}>
         {view === "overview" && (
           <ClusterOverview
+            key={widgetProps.integrationId}
             data={data}
             width={contentWidth}
             height={contentHeight}

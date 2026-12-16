@@ -1,6 +1,6 @@
-.workspace {
+.workspace.workspace {
   container-type: inline-size;
-  overflow: hidden;
+  overflow: hidden auto;
 }
 
 .legendButton {

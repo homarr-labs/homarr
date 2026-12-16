@@ -71,13 +71,14 @@ export function SystemAdvanced(props: SystemAdvancedProps) {
   return (
     <Stack h="100%" mih={0} miw={0} p={12} gap={8} className={classes.workspace}>
       {attention > 0 && (
-        <Badge size="sm" variant="light" color="orange" c="var(--mantine-color-text)" ms="auto" me={28}>
+        <Badge size="sm" variant="light" color="orange" c="var(--mantine-color-text)" ms="auto" me={28} flex="none">
           {t("attentionCount", { count: attention })}
         </Badge>
       )}
       <SegmentedControl
         size="xs"
         fullWidth
+        flex="none"
         me={attention === 0 ? 28 : 0}
         value={view}
         onChange={(value) => {
@@ -92,7 +93,7 @@ export function SystemAdvanced(props: SystemAdvancedProps) {
           { value: "storage", label: t("storage") },
         ]}
       />
-      <Box key={view} ref={ref} flex={1} mih={0} miw={0} style={{ overflowY: "auto" }}>
+      <Box ref={ref} flex={1} mih={120} miw={0}>
         {view === "compare" && (
           <Compare
             snapshots={snapshots}
