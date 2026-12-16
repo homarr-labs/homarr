@@ -4316,6 +4316,14 @@
             "node": "Sõlm"
           }
         }
+      },
+      "rework": {
+        "unavailable": "",
+        "stale": "",
+        "memoryAvailable": "",
+        "cpuAverage": "",
+        "filterSystems": "",
+        "staleShort": ""
       }
     },
     "dockerContainers": {
@@ -6415,6 +6423,17 @@
     "beszelSystemTable": {
       "name": "Beszeli süsteemid (tabel)",
       "description": "Kõigi Beszeli jälgitavate süsteemide tabelivaade sorteeritavate veergude ja olekunäidikutega",
+      "columnSettings": {
+        "open": "",
+        "position": "",
+        "width": "",
+        "moveEarlier": "",
+        "moveLater": "",
+        "narrower": "",
+        "wider": "",
+        "moved": "",
+        "resized": ""
+      },
       "option": {
         "fahrenheit": {
           "label": ""
@@ -6608,6 +6627,12 @@
     "beszel": {
       "error": {
         "internalServerError": "Beszeliga ei õnnestunud ühendust luua. Kontrolli oma integratsiooni seadeid."
+      },
+      "status": {
+        "up": "Kokku üles",
+        "down": "Allalaadimiskiirus",
+        "paused": "",
+        "pending": ""
       },
       "empty": {
         "noSystems": "Süsteeme ei leitud"

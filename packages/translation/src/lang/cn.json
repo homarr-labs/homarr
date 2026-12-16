@@ -4316,6 +4316,14 @@
             "node": "节点"
           }
         }
+      },
+      "rework": {
+        "unavailable": "暂无数据",
+        "stale": "",
+        "memoryAvailable": "可用",
+        "cpuAverage": "",
+        "filterSystems": "",
+        "staleShort": ""
       }
     },
     "dockerContainers": {
@@ -6415,6 +6423,17 @@
     "beszelSystemTable": {
       "name": "Beszel 系统（表格）",
       "description": "所有 Beszel 监控系统的表格视图，包含可排序列和状态指示器",
+      "columnSettings": {
+        "open": "",
+        "position": "",
+        "width": "",
+        "moveEarlier": "",
+        "moveLater": "",
+        "narrower": "",
+        "wider": "",
+        "moved": "",
+        "resized": ""
+      },
       "option": {
         "fahrenheit": {
           "label": "温度以华氏度显示"
@@ -6608,6 +6627,12 @@
     "beszel": {
       "error": {
         "internalServerError": "无法连接到 Beszel。请检查您的集成设置。"
+      },
+      "status": {
+        "up": "在线",
+        "down": "离线",
+        "paused": "已暂停",
+        "pending": "等待中"
       },
       "empty": {
         "noSystems": "未找到系统"

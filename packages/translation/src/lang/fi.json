@@ -4316,6 +4316,14 @@
             "node": ""
           }
         }
+      },
+      "rework": {
+        "unavailable": "",
+        "stale": "",
+        "memoryAvailable": "Saatavilla",
+        "cpuAverage": "",
+        "filterSystems": "",
+        "staleShort": ""
       }
     },
     "dockerContainers": {
@@ -6415,6 +6423,17 @@
     "beszelSystemTable": {
       "name": "Beszel-järjestelmät (taulukko)",
       "description": "Taulukkonäkymä kaikista Beszel-valvotuista järjestelmistä, lajiteltavilla sarakkeilla ja tilaindikaattoreilla",
+      "columnSettings": {
+        "open": "",
+        "position": "",
+        "width": "",
+        "moveEarlier": "",
+        "moveLater": "",
+        "narrower": "",
+        "wider": "",
+        "moved": "",
+        "resized": ""
+      },
       "option": {
         "fahrenheit": {
           "label": "Käytä lämpötilalle Fahrenheit-yksikköä"
@@ -6608,6 +6627,12 @@
     "beszel": {
       "error": {
         "internalServerError": "Beszel-yhteyden muodostaminen epäonnistui. Tarkista integraatioasetuksesi."
+      },
+      "status": {
+        "up": "Lähetty kaikkiaan",
+        "down": "Ladattu kaikkiaan",
+        "paused": "Keskeytetty",
+        "pending": "Odottaa"
       },
       "empty": {
         "noSystems": "Järjestelmiä ei löytynyt"

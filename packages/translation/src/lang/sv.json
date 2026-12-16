@@ -4316,6 +4316,14 @@
             "node": "Nod"
           }
         }
+      },
+      "rework": {
+        "unavailable": "",
+        "stale": "",
+        "memoryAvailable": "Tillgänglig",
+        "cpuAverage": "",
+        "filterSystems": "",
+        "staleShort": ""
       }
     },
     "dockerContainers": {
@@ -6415,6 +6423,17 @@
     "beszelSystemTable": {
       "name": "Beszel-system (tabell)",
       "description": "Tabellvy över alla Beszel-övervakade system med sorterbara kolumner och statusindikatorer",
+      "columnSettings": {
+        "open": "",
+        "position": "",
+        "width": "",
+        "moveEarlier": "",
+        "moveLater": "",
+        "narrower": "",
+        "wider": "",
+        "moved": "",
+        "resized": ""
+      },
       "option": {
         "fahrenheit": {
           "label": ""
@@ -6608,6 +6627,12 @@
     "beszel": {
       "error": {
         "internalServerError": "Kunde inte ansluta till Beszel. Kontrollera dina integreringsinställningar."
+      },
+      "status": {
+        "up": "Totalt upp",
+        "down": "Nedladdningshastighet ",
+        "paused": "Pausad",
+        "pending": "Väntande"
       },
       "empty": {
         "noSystems": "Inga system hittades"

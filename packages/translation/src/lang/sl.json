@@ -4316,6 +4316,14 @@
             "node": "Vozl."
           }
         }
+      },
+      "rework": {
+        "unavailable": "",
+        "stale": "",
+        "memoryAvailable": "",
+        "cpuAverage": "",
+        "filterSystems": "",
+        "staleShort": ""
       }
     },
     "dockerContainers": {
@@ -6415,6 +6423,17 @@
     "beszelSystemTable": {
       "name": "Beszel sistemi (tabela)",
       "description": "Tabelarni pogled vseh sistemov, ki jih spremlja Beszel, z razvrščljivimi stolpci in indikatorji stanja",
+      "columnSettings": {
+        "open": "",
+        "position": "",
+        "width": "",
+        "moveEarlier": "",
+        "moveLater": "",
+        "narrower": "",
+        "wider": "",
+        "moved": "",
+        "resized": ""
+      },
       "option": {
         "fahrenheit": {
           "label": ""
@@ -6608,6 +6627,12 @@
     "beszel": {
       "error": {
         "internalServerError": "Povezava z Beszelom ni mogoča. Preverite nastavitve integracije."
+      },
+      "status": {
+        "up": "Skupaj poslano",
+        "down": "Hitrost prenosa",
+        "paused": "Začasno ustavljeno",
+        "pending": ""
       },
       "empty": {
         "noSystems": "Sistemov ni mogoče najti"

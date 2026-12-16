@@ -4316,6 +4316,14 @@
             "node": "Mezgls"
           }
         }
+      },
+      "rework": {
+        "unavailable": "",
+        "stale": "",
+        "memoryAvailable": "Pieejams",
+        "cpuAverage": "",
+        "filterSystems": "",
+        "staleShort": ""
       }
     },
     "dockerContainers": {
@@ -6415,6 +6423,17 @@
     "beszelSystemTable": {
       "name": "Beszel sistēmas (Tabula)",
       "description": "Tabulas skats visām Beszel uzraudzītajām sistēmām ar kārtojamām kolonnām un statusa indikatoriem",
+      "columnSettings": {
+        "open": "",
+        "position": "",
+        "width": "",
+        "moveEarlier": "",
+        "moveLater": "",
+        "narrower": "",
+        "wider": "",
+        "moved": "",
+        "resized": ""
+      },
       "option": {
         "fahrenheit": {
           "label": ""
@@ -6608,6 +6627,12 @@
     "beszel": {
       "error": {
         "internalServerError": "Neizdevās izveidot savienojumu ar Beszel. Pārbaudiet integrācijas iestatījumus."
+      },
+      "status": {
+        "up": "Augšupielādes ātrums",
+        "down": "Lejupielādes Ātrums",
+        "paused": "Apstādināts",
+        "pending": ""
       },
       "empty": {
         "noSystems": "Sistēmas nav atrastas"

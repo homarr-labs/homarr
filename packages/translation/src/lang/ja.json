@@ -4316,6 +4316,14 @@
             "node": "Node"
           }
         }
+      },
+      "rework": {
+        "unavailable": "",
+        "stale": "",
+        "memoryAvailable": "利用可能",
+        "cpuAverage": "",
+        "filterSystems": "",
+        "staleShort": ""
       }
     },
     "dockerContainers": {
@@ -6415,6 +6423,17 @@
     "beszelSystemTable": {
       "name": "",
       "description": "",
+      "columnSettings": {
+        "open": "",
+        "position": "",
+        "width": "",
+        "moveEarlier": "",
+        "moveLater": "",
+        "narrower": "",
+        "wider": "",
+        "moved": "",
+        "resized": ""
+      },
       "option": {
         "fahrenheit": {
           "label": "華氏温度"
@@ -6608,6 +6627,12 @@
     "beszel": {
       "error": {
         "internalServerError": "Beszel に接続できません。統合設定を確認してください。"
+      },
+      "status": {
+        "up": "合計アップ",
+        "down": "ダウンロード速度",
+        "paused": "一時停止",
+        "pending": "保留中"
       },
       "empty": {
         "noSystems": "システムが見つかりません"

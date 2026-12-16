@@ -4316,6 +4316,14 @@
             "node": "Node"
           }
         }
+      },
+      "rework": {
+        "unavailable": "",
+        "stale": "",
+        "memoryAvailable": "Beschikbaar",
+        "cpuAverage": "",
+        "filterSystems": "",
+        "staleShort": ""
       }
     },
     "dockerContainers": {
@@ -6415,6 +6423,17 @@
     "beszelSystemTable": {
       "name": "Beszel-systemen (tabel)",
       "description": "Tabelweergave van alle door Beszel bewaakte systemen met sorteerbare kolommen en statusindicatoren",
+      "columnSettings": {
+        "open": "",
+        "position": "",
+        "width": "",
+        "moveEarlier": "",
+        "moveLater": "",
+        "narrower": "",
+        "wider": "",
+        "moved": "",
+        "resized": ""
+      },
       "option": {
         "fahrenheit": {
           "label": "Temperatuur in fahrenheit"
@@ -6608,6 +6627,12 @@
     "beszel": {
       "error": {
         "internalServerError": "Kan geen verbinding maken met Beszel. Controleer uw integratie-instellingen."
+      },
+      "status": {
+        "up": "Totaal up",
+        "down": "Totaal down",
+        "paused": "Gepauzeerd",
+        "pending": "In afwachting"
       },
       "empty": {
         "noSystems": "Geen systemen gevonden"

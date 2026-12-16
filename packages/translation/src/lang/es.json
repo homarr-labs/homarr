@@ -4316,6 +4316,14 @@
             "node": "Nodo"
           }
         }
+      },
+      "rework": {
+        "unavailable": "",
+        "stale": "",
+        "memoryAvailable": "Disponible",
+        "cpuAverage": "",
+        "filterSystems": "",
+        "staleShort": ""
       }
     },
     "dockerContainers": {
@@ -6415,6 +6423,17 @@
     "beszelSystemTable": {
       "name": "",
       "description": "",
+      "columnSettings": {
+        "open": "",
+        "position": "",
+        "width": "",
+        "moveEarlier": "",
+        "moveLater": "",
+        "narrower": "",
+        "wider": "",
+        "moved": "",
+        "resized": ""
+      },
       "option": {
         "fahrenheit": {
           "label": "Temperatura en Fahrenheit"
@@ -6608,6 +6627,12 @@
     "beszel": {
       "error": {
         "internalServerError": "No se puede conectar a Beszel. Compruebe su configuración de integración."
+      },
+      "status": {
+        "up": "Subida total",
+        "down": "Velocidad de Descarga",
+        "paused": "En pausa",
+        "pending": "Pendiente"
       },
       "empty": {
         "noSystems": "No se encontraron sistemas"

@@ -4316,6 +4316,14 @@
             "node": "crwdns2678:0crwdne2678:0"
           }
         }
+      },
+      "rework": {
+        "unavailable": "crwdns13835:0crwdne13835:0",
+        "stale": "crwdns13837:0{time}crwdne13837:0",
+        "memoryAvailable": "crwdns13839:0crwdne13839:0",
+        "cpuAverage": "crwdns13841:0crwdne13841:0",
+        "filterSystems": "crwdns13843:0crwdne13843:0",
+        "staleShort": "crwdns13845:0crwdne13845:0"
       }
     },
     "dockerContainers": {
@@ -6413,8 +6421,19 @@
       }
     },
     "beszelSystemTable": {
-      "name": "crwdns4779:0crwdne4779:0",
-      "description": "crwdns4781:0crwdne4781:0",
+      "name": "crwdns13847:0crwdne13847:0",
+      "description": "crwdns13849:0crwdne13849:0",
+      "columnSettings": {
+        "open": "crwdns13851:0crwdne13851:0",
+        "position": "crwdns13853:0{position}crwdnd13853:0{total}crwdne13853:0",
+        "width": "crwdns13855:0{width}crwdne13855:0",
+        "moveEarlier": "crwdns13857:0{column}crwdne13857:0",
+        "moveLater": "crwdns13859:0{column}crwdne13859:0",
+        "narrower": "crwdns13861:0{column}crwdne13861:0",
+        "wider": "crwdns13863:0{column}crwdne13863:0",
+        "moved": "crwdns13865:0{column}crwdnd13865:0{position}crwdnd13865:0{total}crwdne13865:0",
+        "resized": "crwdns13867:0{column}crwdnd13867:0{width}crwdne13867:0"
+      },
       "option": {
         "fahrenheit": {
           "label": "crwdns11999:0crwdne11999:0"
@@ -6608,6 +6627,12 @@
     "beszel": {
       "error": {
         "internalServerError": "crwdns8985:0crwdne8985:0"
+      },
+      "status": {
+        "up": "crwdns13869:0crwdne13869:0",
+        "down": "crwdns13871:0crwdne13871:0",
+        "paused": "crwdns13873:0crwdne13873:0",
+        "pending": "crwdns13875:0crwdne13875:0"
       },
       "empty": {
         "noSystems": "crwdns8987:0crwdne8987:0"

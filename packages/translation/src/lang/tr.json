@@ -4316,6 +4316,14 @@
             "node": "Düğüm"
           }
         }
+      },
+      "rework": {
+        "unavailable": "",
+        "stale": "",
+        "memoryAvailable": "Kullanılabilir",
+        "cpuAverage": "",
+        "filterSystems": "",
+        "staleShort": ""
       }
     },
     "dockerContainers": {
@@ -6415,6 +6423,17 @@
     "beszelSystemTable": {
       "name": "Beszel Sistemleri (Tablo)",
       "description": "Sıralanabilir sütunlar ve durum göstergeleri ile tüm Beszel tarafından izlenen sistemlerin tablo görünümü",
+      "columnSettings": {
+        "open": "",
+        "position": "",
+        "width": "",
+        "moveEarlier": "",
+        "moveLater": "",
+        "narrower": "",
+        "wider": "",
+        "moved": "",
+        "resized": ""
+      },
       "option": {
         "fahrenheit": {
           "label": "Fahrenheit cinsinden sıcaklık"
@@ -6608,6 +6627,12 @@
     "beszel": {
       "error": {
         "internalServerError": "Beszel'e bağlanılamadı. Entegrasyon ayarlarınızı kontrol edin."
+      },
+      "status": {
+        "up": "Toplam gönderilen",
+        "down": "Toplam İndirme",
+        "paused": "Duraklatıldı",
+        "pending": "Bekleyen"
       },
       "empty": {
         "noSystems": "Sistem bulunamadı"

@@ -4316,6 +4316,14 @@
             "node": "Gép"
           }
         }
+      },
+      "rework": {
+        "unavailable": "",
+        "stale": "",
+        "memoryAvailable": "Elérhető",
+        "cpuAverage": "",
+        "filterSystems": "",
+        "staleShort": ""
       }
     },
     "dockerContainers": {
@@ -6415,6 +6423,17 @@
     "beszelSystemTable": {
       "name": "Beszel Rendszerek (Táblázat)",
       "description": "Az összes Beszel által figyelt rendszer táblázatos nézete rendezhető oszlopokkal és állapotjelzőkkel",
+      "columnSettings": {
+        "open": "",
+        "position": "",
+        "width": "",
+        "moveEarlier": "",
+        "moveLater": "",
+        "narrower": "",
+        "wider": "",
+        "moved": "",
+        "resized": ""
+      },
       "option": {
         "fahrenheit": {
           "label": "Hőmérséklet Fahrenheitben"
@@ -6608,6 +6627,12 @@
     "beszel": {
       "error": {
         "internalServerError": "Nem sikerült kapcsolódni a Beszelhez. Ellenőrizd az integráció beállításait."
+      },
+      "status": {
+        "up": "Teljesen fönn",
+        "down": "Letöltési sebesség",
+        "paused": "Szüneteltetve",
+        "pending": "Függőben"
       },
       "empty": {
         "noSystems": "Nem található rendszer"
