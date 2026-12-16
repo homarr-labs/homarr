@@ -107,7 +107,6 @@ export function healthSystemTableRow(
       name,
       kind,
       health,
-      history: [],
     });
   const load = health?.loadAverage;
   let loadAvg: SystemTableRow["loadAvg"] = null;
@@ -155,7 +154,7 @@ export function healthSystemTableRow(
     hostname: "",
     osName: "",
     cpuModel: health?.cpuModelName ?? "",
-    cores: health?.cpuCores?.length ?? null,
+    cores: health?.cpuCores?.length || null,
     beszel: null,
   };
 }

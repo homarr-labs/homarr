@@ -45,6 +45,12 @@ const directionMultiplier: Record<string, number> = { asc: 1, desc: -1 };
 type SystemRowWithKey = SystemTableRow;
 type SortStatus = DataTableSortStatus<SystemRowWithKey>;
 
+function textSortValue(value: string | undefined) {
+  const text = value?.trim();
+  if (!text || text === "-" || text === "–" || text === "—") return null;
+  return text;
+}
+
 interface ColumnTitleProps {
   children: ReactNode;
   direction: SortStatus["direction"] | undefined;
@@ -243,6 +249,7 @@ export function SystemInfoTable({
   );
 
   const { mutate: saveItemOptions } = clientApi.widget.options.saveItemOptions.useMutation({
+    scope: { id: `beszel-table-layout:${boardId ?? "preview"}:${itemId ?? "preview"}` },
     onError: () =>
       showErrorNotification({
         title: t("error.layoutSaveTitle"),
@@ -296,6 +303,14 @@ export function SystemInfoTable({
           aVal = a.loadAvg?.[0] ?? null;
           bVal = b.loadAvg?.[0] ?? null;
         }
+      } else if (
+        accessor === "hostname" ||
+        accessor === "osName" ||
+        accessor === "cpuModel" ||
+        accessor === "agentVersion"
+      ) {
+        aVal = textSortValue(a[accessor]);
+        bVal = textSortValue(b[accessor]);
       }
       if (aVal == null && bVal == null) return 0;
       if (aVal == null) return 1;
