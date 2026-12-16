@@ -46,15 +46,16 @@ const buildUrl = (
   let port = dockerPort;
   let protocol: string | undefined;
   if (kind === "recasaos") {
-    protocol = base.protocol;
+    protocol = getDefaultServiceProtocol(kind);
   } else {
     port ??= kind && getIntegrationDefaultPort(kind);
     port ??= base.port;
   }
   const modeBuilders: Record<UrlTemplateMode, () => string> = {
-    subdomain: () => (base.hostname.startsWith("[") ? "" : `${protocol ?? "https:"}//${slug}.${base.hostname}`),
+    subdomain: () => (base.hostname.startsWith("[") ? "" : `https://${slug}.${base.hostname}`),
     hostPort: () => `${protocol ?? "http:"}//${base.hostname}${port ? `:${port}` : ""}`,
-    path: () => `${base.protocol}//${base.hostname}${base.port ? `:${base.port}` : ""}${base.pathname}/${slug}`,
+    path: () =>
+      `${protocol ?? base.protocol}//${base.hostname}${base.port ? `:${base.port}` : ""}${base.pathname}/${slug}`,
   };
   return modeBuilders[mode]();
 };

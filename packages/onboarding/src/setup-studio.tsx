@@ -263,12 +263,14 @@ export const SetupStudio = ({ environment, assistantConfiguration }: OnboardingS
         if (!selectedIntegrationSourceIds.includes(discovered.sourceId)) continue;
         const id = discovered.sourceId;
         const existingDraft = existing.get(id);
+        const useLabelUrl = discovered.kind === "recasaos" && discovered.source === "label";
         const generatedUrl = resolveIntegrationDraftUrl({
           currentUrl: existingDraft?.url ?? "",
           overridden: existingDraft?.urlOverridden ?? false,
-          serverUrl: serverOrigin
-            ? buildIntegrationUrl(discovered.kind, serverOrigin, urlMode, discovered.publishedPort ?? undefined)
-            : null,
+          serverUrl:
+            serverOrigin && !useLabelUrl
+              ? buildIntegrationUrl(discovered.kind, serverOrigin, urlMode, discovered.publishedPort ?? undefined)
+              : null,
           fallbackUrl:
             discovered.source === "docker"
               ? getDockerIntegrationSuggestion(discovered.suggestedUrl, discovered.kind)
