@@ -289,9 +289,14 @@ export function appendHealthSample(
   refreshInterval = 10,
 ): HealthSample[] {
   const previous = history.at(-1);
-  if (previous && previous.time >= sample.time) return history;
+  const outOfOrder = previous && previous.time >= sample.time;
+  if (outOfOrder) {
+    if (sample.unavailable || !previous.unavailable) return history;
+    const lastReading = history.findLast((point) => !point.unavailable);
+    if (lastReading && lastReading.time >= sample.time) return history;
+  }
   const cutoff = sample.time - historyWindowSeconds * 1000;
-  const retained = history.filter((point) => point.time >= cutoff);
+  const retained = history.filter((point) => point.time >= cutoff && point.time < sample.time);
   // Retain the latest observation per five-second interval at fast refresh rates.
   // Keep an interruption between two real readings even inside one interval.
   if (
@@ -300,6 +305,11 @@ export function appendHealthSample(
     sameAvailableReadings(previous, sample)
   ) {
     retained.pop();
+  }
+  const last = retained.at(-1);
+  if (outOfOrder && last && !last.unavailable) {
+    const gap = Math.min(1, (sample.time - last.time) / 2);
+    retained.push(createHealthSample(sample.time - gap, null));
   }
   // Long gaps remain visible instead of being drawn as a continuous line.
   if (previous && sample.time - previous.time > Math.max(30_000, refreshInterval * 3000))

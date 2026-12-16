@@ -34,7 +34,7 @@ export function useHealthHistory(
     for (const result of results) {
       const timestamp = new Date(result.updatedAt).getTime();
       const history = stored[result.integrationId] ?? [];
-      if (!Number.isFinite(timestamp) || timestamp <= 0 || (history.at(-1)?.time ?? 0) >= timestamp) {
+      if (!Number.isFinite(timestamp) || timestamp <= 0) {
         next[result.integrationId] = history;
         continue;
       }
