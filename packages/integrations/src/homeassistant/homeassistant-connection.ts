@@ -2,7 +2,7 @@ import type { RawData } from "ws";
 import { WebSocket } from "ws";
 
 import { isRecord } from "@homarr/common";
-import { matchErrorCode, RequestError, ResponseError } from "@homarr/common/server";
+import { matchErrorCode, ParseError, RequestError, ResponseError } from "@homarr/common/server";
 import {
   getAllTrustedCertificatesAsync,
   getTrustedCertificateHostnamesAsync,
@@ -63,7 +63,7 @@ const connectionClosedError = () =>
 const describeFailure = (error: unknown) => {
   if (error instanceof HomeAssistantCommandError) return `command:${error.code}`;
   if (error instanceof RequestError || error instanceof ResponseError) return "network";
-  if (error instanceof Error && error.name === "ZodError") return "parse";
+  if (error instanceof ParseError || (error instanceof Error && error.name === "ZodError")) return "parse";
   return "unknown";
 };
 
@@ -566,6 +566,10 @@ export class HomeAssistantConnection {
 
       if (message.success === true) {
         pending.resolve(message.result);
+        continue;
+      }
+      if (message.success !== false) {
+        pending.reject(new ParseError("Home Assistant command result is missing a boolean success flag"));
         continue;
       }
       const error = isRecord(message.error) ? message.error : {};

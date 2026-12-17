@@ -2,11 +2,12 @@ import { TRPCError } from "@trpc/server";
 import { z } from "zod/v4";
 
 import { getCurrentUserPermissionsAsync } from "@homarr/auth/server";
-import { splitToChunksWithNItems } from "@homarr/common";
-import { createKeyedFingerprint } from "@homarr/common/server";
+import { removeTrailingSlash, splitToChunksWithNItems } from "@homarr/common";
+import { createKeyedFingerprint, ResponseError } from "@homarr/common/server";
 import { createCertificateAgentAsync } from "@homarr/core/infrastructure/http";
 import type { Notification } from "@homarr/integrations";
 import { createIntegrationAsync } from "@homarr/integrations/factory";
+import { HomeAssistantCommandError } from "@homarr/integrations/home-assistant/errors";
 import { createLockChannel, prepareIntegrationResponseCacheAsync } from "@homarr/redis";
 import { getIntegrationCacheIdentity } from "@homarr/request-handler/lib/integration-request-handler";
 import { notificationsRequestHandler } from "@homarr/request-handler/notifications";
@@ -35,6 +36,14 @@ const forcedRefreshOptions = {
 
 const getSourceRevision = (integration: Parameters<typeof notificationsRequestHandler.handler>[0]) =>
   createKeyedFingerprint(`notifications:${getIntegrationCacheIdentity({ integration, options: {} })}`);
+
+const getCollectionLockKey = (integration: Parameters<typeof getSourceRevision>[0]) => {
+  const { kind, decryptedSecrets } = integration;
+  const url = new URL(integration.url);
+  const endpoint = url.origin + removeTrailingSlash(url.pathname);
+  const username = kind === "gotify" ? decryptedSecrets.find((secret) => secret.kind === "username")?.value : undefined;
+  return `notifications:delete:${createKeyedFingerprint(JSON.stringify([kind, endpoint, username]))}`;
+};
 
 const checkSourceRevision = (integration: Parameters<typeof getSourceRevision>[0], expected: string) => {
   if (expected !== getSourceRevision(integration)) {
@@ -112,47 +121,59 @@ export const notificationsRouter = createTRPCRouter({
         checkDeadline();
       };
       await prepareIntegrationResponseCacheAsync();
-      const lock = createLockChannel(`notifications:delete:${ctx.integration.id}`, { useBoundedCacheClient: true });
+      const lock = createLockChannel(getCollectionLockKey(ctx.integration), { useBoundedCacheClient: true });
       const token = await lock.acquireAsync(BULK_DELETE_LOCK_SECONDS);
       if (!token) return { busy: true, hasFailures: false };
       let hasFailures = false;
-      let dispatcher: Awaited<ReturnType<typeof createCertificateAgentAsync>> | undefined;
       try {
         if (ctx.integration.kind === "gotify") {
           await recheckAccessAsync();
           const { data, retryAt } = await notificationsRequestHandler
             .handler(ctx.integration, {})
-            .getDataAsync(normalReadOptions);
+            .getDataAsync({ maxAgeMs: 0 });
           const listedIds = new Set(data.map(({ id }) => id));
           if (retryAt !== undefined || notifications.some(({ id }) => !listedIds.has(id))) {
             throw new TRPCError({ code: "CONFLICT", message: "Gotify messages changed. Refresh before deleting." });
           }
-          dispatcher = await createCertificateAgentAsync();
         }
         for (const batch of splitToChunksWithNItems(notifications, 4)) {
-          await recheckAccessAsync();
+          checkDeadline();
           let targets = batch;
           if (ctx.integration.kind === "homeAssistant") {
+            await recheckAccessAsync();
             const current = await integration.getNotificationsAsync();
             const revisions = new Map(current.map(({ id, revision }) => [id, revision]));
             targets = batch.filter(({ id, revision }) => revision !== undefined && revisions.get(id) === revision);
             if (targets.length !== batch.length) hasFailures = true;
-            if (targets.length === 0) continue;
-            await recheckAccessAsync();
+            if (targets.length === 0) {
+              checkDeadline();
+              continue;
+            }
           }
-          const results = await Promise.allSettled(
-            targets.map(({ id }) => integration.deleteNotificationAsync(id, deadline, dispatcher)),
-          );
-          checkDeadline();
-          if (results.some((result) => result.status === "rejected")) hasFailures = true;
+          const dispatcher = ctx.integration.kind === "gotify" ? await createCertificateAgentAsync() : undefined;
+          try {
+            await recheckAccessAsync();
+            const results = await Promise.allSettled(
+              targets.map(({ id }) => integration.deleteNotificationAsync(id, deadline, dispatcher)),
+            );
+            checkDeadline();
+            for (const result of results) {
+              if (result.status === "fulfilled") continue;
+              hasFailures = true;
+              const error: unknown = result.reason;
+              const cause = error instanceof Error ? error.cause : undefined;
+              if (ctx.integration.kind === "homeAssistant" && cause instanceof HomeAssistantCommandError) continue;
+              if (ctx.integration.kind === "gotify" && cause instanceof ResponseError) continue;
+              throw new TRPCError({ code: "BAD_GATEWAY", message: "Notification deletion could not be confirmed." });
+            }
+          } finally {
+            await dispatcher?.destroy();
+          }
         }
       } finally {
-        await Promise.all([
-          dispatcher?.destroy(),
-          notificationsRequestHandler
-            .invalidateCacheAsync([ctx.integration.id])
-            .finally(() => lock.releaseAsync(token)),
-        ]);
+        await notificationsRequestHandler
+          .invalidateCacheAsync([ctx.integration.id])
+          .finally(() => lock.releaseAsync(token));
       }
       return { busy: false, hasFailures };
     }),
