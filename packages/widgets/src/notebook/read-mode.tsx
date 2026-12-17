@@ -1,11 +1,10 @@
 "use client";
 
 import type { MouseEvent as ReactMouseEvent } from "react";
-import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { ActionIcon, Box, ScrollArea, Stack, Typography, useMantineTheme } from "@mantine/core";
 import { IconEdit } from "@tabler/icons-react";
 
-import { clientApi } from "@homarr/api/client";
 import { useI18n } from "@homarr/translation/client";
 
 import actionTargetClasses from "../common/action-target.module.css";
@@ -22,80 +21,53 @@ const applyTaskInteractivity = (container: HTMLDivElement, enabled: boolean) => 
   for (const input of container.querySelectorAll("input")) input.disabled = !enabled;
 };
 
+interface NotebookReadModeProps extends WidgetComponentProps<"notebook"> {
+  onRequestEdit?: () => void;
+  onTaskChange?: (content: string) => Promise<void>;
+  isLoadingEditor?: boolean;
+  isSaving?: boolean;
+  saveFailed?: boolean;
+}
+
 export const NotebookReadMode = ({
   options,
-  setOptions,
-  boardId,
-  itemId,
   width,
   height,
   displayScale = 1,
   displayMode = "compact",
   onRequestEdit,
+  onTaskChange,
   isLoadingEditor = false,
-}: WidgetComponentProps<"notebook"> & { onRequestEdit?: () => void; isLoadingEditor?: boolean }) => {
+  isSaving = false,
+  saveFailed = false,
+}: NotebookReadModeProps) => {
   const { primaryColor } = useMantineTheme();
   const t = useI18n("widget.notebook");
   const tCommon = useI18n("common");
 
   const canChange = onRequestEdit !== undefined;
-  const canCheck = canChange && options.allowReadOnlyCheck && !isLoadingEditor;
+  const editBlocked = isSaving || isLoadingEditor;
+  const canCheck = !!onTaskChange && options.allowReadOnlyCheck && !editBlocked;
 
   const contentRef = useRef<HTMLDivElement>(null);
-  const savingRef = useRef(false);
-  const canCheckRef = useRef(canCheck);
-  const operationTokenRef = useRef(0);
   const renderedCanonicalRef = useRef(options.content);
-  const listenerAttachedRef = useRef(false);
-  const handlerRef = useRef<(event: Event) => void>(() => undefined);
   const [initialHtml] = useState(() => sanitizeNotebookHtml(options.content, true));
   const initialInnerHtml = useMemo(() => ({ __html: initialHtml }), [initialHtml]);
-  const [pendingTaskCommit, setPendingTaskCommit] = useState(false);
-  const [saveError, setSaveError] = useState<string | null>(null);
-
-  const { mutateAsync, isPending: isSaving } = clientApi.widget.notebook.updateContent.useMutation({
-    scope: { id: `notebook-content:${boardId ?? "preview"}:${itemId ?? "preview"}` },
-  });
-
-  useEffect(() => {
-    canCheckRef.current = canCheck && !isSaving;
-  }, [canCheck, isSaving]);
 
   useLayoutEffect(() => {
     const container = contentRef.current;
     if (!container) return;
     if (options.content !== renderedCanonicalRef.current) {
-      operationTokenRef.current += 1;
-      savingRef.current = false;
-      canCheckRef.current = canCheck;
-      setPendingTaskCommit(false);
-      setSaveError(null);
       renderedCanonicalRef.current = options.content;
       container.innerHTML = sanitizeNotebookHtml(options.content, true);
     }
-    if (listenerAttachedRef.current) applyTaskInteractivity(container, canCheck);
-  }, [canCheck, options.content]);
-
-  useEffect(() => {
-    if (!pendingTaskCommit || options.content !== renderedCanonicalRef.current) return;
-    savingRef.current = false;
-    canCheckRef.current = canCheck;
-    setPendingTaskCommit(false);
-  }, [canCheck, options.content, pendingTaskCommit]);
-
-  const notebookText = useMemo(() => getNotebookText(options.content), [options.content]);
-
-  const handleContentChange = useCallback(
-    (event: Event) => {
+    applyTaskInteractivity(container, canCheck);
+    if (!canCheck || !onTaskChange) return;
+    const handleContentChange = (event: Event) => {
       const target = event.target;
       if (!(target instanceof HTMLInputElement) || target.type !== "checkbox") return;
-      const container = contentRef.current;
       const taskItem = target.closest('li[data-type="taskItem"]');
-      if (!container || !(taskItem instanceof HTMLElement)) return;
-      if (savingRef.current || !canCheckRef.current) {
-        target.checked = !target.checked;
-        return;
-      }
+      if (!(taskItem instanceof HTMLElement)) return;
       const taskIndex = Array.from(container.querySelectorAll('li[data-type="taskItem"]')).indexOf(taskItem);
       if (taskIndex < 0) {
         target.checked = !target.checked;
@@ -106,55 +78,20 @@ export const NotebookReadMode = ({
       const nextCanonical = updateNotebookTaskChecked(previousCanonical, taskIndex, checked);
       taskItem.setAttribute("data-checked", String(checked));
       if (nextCanonical === previousCanonical) return;
-      const operationToken = operationTokenRef.current;
       renderedCanonicalRef.current = nextCanonical;
-      savingRef.current = true;
-      canCheckRef.current = false;
-      setPendingTaskCommit(true);
-      setSaveError(null);
-      void (async () => {
-        try {
-          if (boardId && itemId) await mutateAsync({ boardId, itemId, content: nextCanonical });
-          if (operationTokenRef.current !== operationToken) return;
-          setOptions({ newOptions: { content: nextCanonical } });
-        } catch {
-          if (operationTokenRef.current !== operationToken) return;
-          renderedCanonicalRef.current = previousCanonical;
-          taskItem.setAttribute("data-checked", String(!checked));
-          target.checked = !checked;
-          savingRef.current = false;
-          canCheckRef.current = canCheck;
-          setPendingTaskCommit(false);
-          setSaveError(t("saveFailed"));
-        }
-      })();
-    },
-    [boardId, canCheck, itemId, mutateAsync, setOptions, t],
-  );
-
-  useEffect(() => {
-    handlerRef.current = handleContentChange;
-  }, [handleContentChange]);
-
-  useEffect(() => {
-    const container = contentRef.current;
-    if (!container) return;
-    const listener = (event: Event) => handlerRef.current(event);
-    container.addEventListener("change", listener);
-    listenerAttachedRef.current = true;
-    applyTaskInteractivity(container, canCheck);
-    return () => {
-      container.removeEventListener("change", listener);
-      listenerAttachedRef.current = false;
       applyTaskInteractivity(container, false);
+      void onTaskChange(nextCanonical);
     };
-  }, [canCheck]);
+    container.addEventListener("change", handleContentChange);
+    return () => container.removeEventListener("change", handleContentChange);
+  }, [canCheck, onTaskChange, options.content]);
 
-  const editBlocked = pendingTaskCommit || isSaving || isLoadingEditor;
+  const notebookText = useMemo(() => getNotebookText(options.content), [options.content]);
+
   const handleRequestEdit = useCallback(() => {
-    if (savingRef.current || pendingTaskCommit || isSaving || isLoadingEditor) return;
+    if (editBlocked) return;
     onRequestEdit?.();
-  }, [isLoadingEditor, isSaving, onRequestEdit, pendingTaskCommit]);
+  }, [editBlocked, onRequestEdit]);
 
   const handleDoubleClick = useCallback(
     (event: ReactMouseEvent<HTMLDivElement>) => {
@@ -224,7 +161,11 @@ export const NotebookReadMode = ({
           </Typography>
         </ScrollArea>
       </Box>
-      <NotebookFooter saveError={saveError} showDocumentStats={showDocumentStats} text={notebookText} />
+      <NotebookFooter
+        saveError={saveFailed ? t("saveFailed") : null}
+        showDocumentStats={showDocumentStats}
+        text={notebookText}
+      />
       {canChange && (
         <Stack pos="absolute" top={7} right={7} gap={7} style={{ zIndex: 1 }}>
           <ActionIcon

@@ -28,6 +28,8 @@ interface NotebookEdit {
   content?: string;
 }
 
+type NotebookChange = NotebookEdit | { status: "checking"; content: string } | { status: "checkFailed" };
+
 const scopeIds = new WeakMap<object, string>();
 const getScopeId = (source: object) => {
   const existing = scopeIds.get(source);
@@ -39,7 +41,7 @@ const getScopeId = (source: object) => {
 
 class NotebookDraft {
   private readonly listeners = new Set<() => void>();
-  private edit: NotebookEdit | null = null;
+  private edit: NotebookChange | null = null;
 
   constructor(readonly scope: string) {}
 
@@ -50,7 +52,7 @@ class NotebookDraft {
 
   getSnapshot = () => this.edit;
 
-  set(edit: NotebookEdit | null) {
+  set(edit: NotebookChange | null) {
     this.edit = edit;
     for (const listener of this.listeners) listener();
   }
@@ -117,7 +119,7 @@ function NotebookSession({ scope, instanceId, isCurrent, ...props }: NotebookSes
   }, []);
 
   const handleRequestEdit = useCallback(() => {
-    if (pendingRef.current) return;
+    if (pendingRef.current || draft.getSnapshot()?.status === "checking") return;
     pendingRef.current = true;
     setIsLoadingEditor(true);
     void (async () => {
@@ -135,11 +137,7 @@ function NotebookSession({ scope, instanceId, isCurrent, ...props }: NotebookSes
     })();
   }, [draft]);
 
-  if (!edit) {
-    return <NotebookReadMode {...props} isLoadingEditor={isLoadingEditor} onRequestEdit={handleRequestEdit} />;
-  }
-
-  const retain = (next: NotebookEdit) => {
+  const retain = (next: NotebookChange) => {
     if (widgetStateRef && boardId && itemId) {
       widgetStateRef.current ??= {};
       widgetStateRef.current.notebookDraft = draft;
@@ -152,19 +150,17 @@ function NotebookSession({ scope, instanceId, isCurrent, ...props }: NotebookSes
     draft.set(null);
   };
 
-  const change = (content: string) => {
-    const current = draft.getSnapshot();
-    if (!isMountedRef.current || !current || current.status === "saving") return;
-    retain({ ...current, content });
-  };
-
   const save = async (content: string) => {
-    if (!isMountedRef.current || draft.getSnapshot() !== edit || edit.status === "saving") return;
+    if (!isMountedRef.current || pendingRef.current || draft.getSnapshot() !== edit) return;
+    if (edit?.status === "saving" || edit?.status === "checking") return;
+    let failed: NotebookChange = { status: "checkFailed" };
+    if (edit && "Editor" in edit) failed = { ...edit, status: "failed", content };
     if (boardId && !isCurrent()) {
-      retain({ ...edit, status: "failed", content });
+      retain(failed);
       return;
     }
-    retain({ ...edit, status: "saving", content });
+    if (edit && "Editor" in edit) retain({ ...edit, status: "saving", content });
+    else retain({ status: "checking", content });
     try {
       if (boardId && itemId && instanceId !== undefined) {
         await mutateAsync({ boardId, itemId, expectedInstanceId: instanceId, newOptions: { content } });
@@ -173,10 +169,32 @@ function NotebookSession({ scope, instanceId, isCurrent, ...props }: NotebookSes
       }
       close();
     } catch {
-      draft.set({ ...edit, content, status: "failed" });
+      draft.set(failed);
     } finally {
       reset();
     }
+  };
+
+  if (!edit || !("Editor" in edit)) {
+    let options = props.options;
+    if (edit?.status === "checking") options = { ...options, content: edit.content };
+    return (
+      <NotebookReadMode
+        {...props}
+        options={options}
+        isLoadingEditor={isLoadingEditor}
+        isSaving={edit?.status === "checking"}
+        saveFailed={edit?.status === "checkFailed"}
+        onRequestEdit={handleRequestEdit}
+        onTaskChange={save}
+      />
+    );
+  }
+
+  const change = (content: string) => {
+    const current = draft.getSnapshot();
+    if (!isMountedRef.current || !current || !("Editor" in current) || current.status === "saving") return;
+    retain({ ...current, content });
   };
 
   return (

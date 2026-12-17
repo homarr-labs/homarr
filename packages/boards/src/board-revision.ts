@@ -202,7 +202,6 @@ export const useTrackWidgetSaves = ({ id, name }: Board) => {
     const queryKey = getQueryKey(clientApi.board.getBoardByName, { name }, "query");
     const options = getMutationKey(clientApi.widget.options.saveItemOptions);
     const guardedOptions = getMutationKey(clientApi.widget.options.saveGuardedItemOptions);
-    const notebook = getMutationKey(clientApi.widget.notebook.updateContent);
     return client.getMutationCache().subscribe((event) => {
       if (event.type !== "updated") return;
       const { type } = event.action;
@@ -210,16 +209,13 @@ export const useTrackWidgetSaves = ({ id, name }: Board) => {
       const { mutation } = event;
       const input: unknown = mutation.state.variables;
       if (!isRecord(input) || input.boardId !== id || typeof input.itemId !== "string") return;
-      let patch: Record<string, unknown>;
+      const patch = input.newOptions;
+      if (!isRecord(patch)) return;
       if (
-        isRecord(input.newOptions) &&
-        (matchMutation({ mutationKey: options, exact: true }, mutation) ||
-          matchMutation({ mutationKey: guardedOptions, exact: true }, mutation))
-      ) {
-        patch = input.newOptions;
-      } else if (matchMutation({ mutationKey: notebook, exact: true }, mutation) && typeof input.content === "string") {
-        patch = { content: input.content };
-      } else return;
+        !matchMutation({ mutationKey: options, exact: true }, mutation) &&
+        !matchMutation({ mutationKey: guardedOptions, exact: true }, mutation)
+      )
+        return;
 
       const query = client.getQueryCache().find<Board>({ queryKey, exact: true });
       const board = query?.state.data;
@@ -249,7 +245,6 @@ export const useTrackWidgetSaves = ({ id, name }: Board) => {
       const item = revision.saved.board.items.find((candidate) => candidate.id === source.itemId);
       if (!item || item.instanceId !== source.instanceId) return;
       if (source.saved !== revision.saved) {
-        if (!isRecord(input.newOptions)) return;
         if (item.kind === "notebook" && Object.hasOwn(patch, "content")) {
           if (source.confirming !== revision.saved.board) return;
           source.options = item.options;
