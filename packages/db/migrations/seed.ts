@@ -173,7 +173,7 @@ const fitProjectedPosition = (element: GridAlgorithmItem, columns: number, occup
   const { height } = element;
   const fits = (x: number, y: number) =>
     x + width <= columns &&
-    y <= boardGridCoordinateLimit &&
+    y + height <= boardGridCoordinateLimit &&
     !occupied.some(
       (other) =>
         x < other.xOffset + other.width &&
@@ -236,7 +236,16 @@ const getMissingPositionWrites = (
     const layer = group(element);
     const occupants = occupied.get(layer) ?? [];
     const position = fitProjectedPosition(element, columns, occupants);
-    if (!position) continue;
+    if (!position) {
+      console.warn("No space for missing board placement within grid bounds", {
+        boardId: board.id,
+        layoutId: target.id,
+        sectionId: element.sectionId,
+        elementType: element.type,
+        elementId: element.id,
+      });
+      continue;
+    }
     occupants.push(position);
     occupied.set(layer, occupants);
 
