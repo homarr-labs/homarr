@@ -1802,7 +1802,8 @@ async function saveBoardAsync(ctx: { db: Database; session: Session }, input: z.
   await throwIfActionForbiddenAsync(ctx, eq(boards.id, input.id), "modify");
 
   const { board: dbBoard, snapshot } = await getBoardForWriteAsync(ctx.db, input.id, "content");
-  if (!input.expectedRevision && (dbBoard.sections.some(hasDeckCards) || input.sections.some(hasDeckCards))) {
+  const hasDecks = dbBoard.sections.some(hasDeckCards) || input.sections.some(hasDeckCards);
+  if (!input.expectedRevision && hasDecks) {
     throw new TRPCError({
       code: "CONFLICT",
       message: "Reload the board and pass its contentRevision as expectedRevision when saving deck cards.",
@@ -1823,7 +1824,19 @@ async function saveBoardAsync(ctx: { db: Database; session: Session }, input: z.
   let saved: { contentRevision: string } | undefined;
   let createdItems: { id: string; instanceId: string }[] | undefined;
   await serializeBoardItemPlacementAsync(input.id, async () => {
-    throwIfBoardLayoutBoundsInvalid(getBoardLayoutBoundsIssue({ ...input, layouts: dbBoard.layouts }));
+    const effective = hasDecks
+      ? {
+          items: getEffectiveItemPlacements(input.items, dbBoard.items),
+          sections: getEffectiveSectionPlacements(input.sections, dbBoard.sections),
+        }
+      : input;
+    throwIfBoardLayoutBoundsInvalid(
+      getBoardLayoutBoundsIssue({
+        layouts: dbBoard.layouts,
+        items: includeUnappliedPlacements(effective.items, input.items),
+        sections: includeUnappliedPlacements(effective.sections, input.sections),
+      }),
+    );
     throwIfBoardTabsInvalid(input.sections);
     await validateWidgetConfigurationsAsync(ctx, input.items, dbBoard.items);
     throwIfCustomWidgetPlacementChangeForbidden({
@@ -1842,13 +1855,12 @@ async function saveBoardAsync(ctx: { db: Database; session: Session }, input: z.
       await validateTimetableOptionsChangeAsync(item.options, previousOptions);
     }
 
-    const effectiveItems = getEffectiveItemPlacements(input.items, dbBoard.items);
     const repeatedItemIds = getRepeatedIds(input.items);
     const storedSections = new Map(dbBoard.sections.map((section) => [section.id, section]));
     for (const section of input.sections) {
       const smart = section.kind === "container" ? section.options.smart : undefined;
       if (!smart?.enabled || smart.states.length === 0) {
-        if (smart) smart.states = pruneDeckCards(smart.states, getDeckMemberIds(effectiveItems, section.id));
+        if (smart) smart.states = pruneDeckCards(smart.states, getDeckMemberIds(effective.items, section.id));
         const stored = storedSections.get(section.id);
         if (stored?.kind !== "container") continue;
         const deck = stored.options.smart;
@@ -1859,10 +1871,10 @@ async function saveBoardAsync(ctx: { db: Database; session: Session }, input: z.
             message: `Missing deck settings for container "${section.id}". Reload the board before saving.`,
           });
         }
-        throwIfNewDeckCardOverlap(section.id, [], { effectiveItems, input, dbBoard });
+        throwIfNewDeckCardOverlap(section.id, [], effective, dbBoard);
         continue;
       }
-      const memberIds = getDeckMemberIds(effectiveItems, section.id);
+      const memberIds = getDeckMemberIds(effective.items, section.id);
       const repeatedItemId = memberIds.find((itemId) => repeatedItemIds.has(itemId));
       if (repeatedItemId) {
         throw new TRPCError({
@@ -1879,7 +1891,7 @@ async function saveBoardAsync(ctx: { db: Database; session: Session }, input: z.
         });
       }
       smart.states = canonical.data.states;
-      throwIfNewDeckCardOverlap(section.id, smart.states, { effectiveItems, input, dbBoard });
+      throwIfNewDeckCardOverlap(section.id, smart.states, effective, dbBoard);
     }
 
     const submittedItemIds = new Set(input.items.map(({ id }) => id));
@@ -3594,7 +3606,8 @@ type PlacedItem = { id: string; layouts: readonly (PlacementRectangle & { sectio
 
 interface PlacedSection {
   id: string;
-  kind: string;
+  kind: SubmittedSection["kind"];
+  xOffset?: number;
   options?: unknown;
   layouts?: readonly (PlacementRectangle & { parentSectionId: string | null })[];
 }
@@ -3664,34 +3677,21 @@ const getDeckOccupants = (
   }),
 ];
 
-const getSameGroupOverlaps = (occupants: readonly DeckOccupant[]) => {
+function* getSameGroupOverlaps(occupants: readonly DeckOccupant[]) {
   const byGroupAndLayout = new Map<string, { occupant: DeckOccupant; rect: PlacementRectangle }[]>();
   for (const occupant of occupants) {
     for (const rect of occupant.rects) {
       const groupKey = JSON.stringify([occupant.group, rect.layoutId]);
       const entries = byGroupAndLayout.get(groupKey) ?? [];
+      for (const { occupant: other, rect: otherRect } of entries) {
+        if (other.key === occupant.key || !doBoardItemPlacementsOverlap(otherRect, rect)) continue;
+        yield { first: other, second: occupant, layoutId: rect.layoutId };
+      }
       entries.push({ occupant, rect });
       byGroupAndLayout.set(groupKey, entries);
     }
   }
-  const overlaps = new Map<string, { layoutId: string; labels: string[] }>();
-  for (const entries of byGroupAndLayout.values()) {
-    entries.forEach((first, index) => {
-      for (const second of entries.slice(index + 1)) {
-        if (first.occupant.key === second.occupant.key || !doBoardItemPlacementsOverlap(first.rect, second.rect)) {
-          continue;
-        }
-        const pair = [first.occupant, second.occupant];
-        if (second.occupant.key < first.occupant.key) pair.reverse();
-        overlaps.set(JSON.stringify([first.rect.layoutId, ...pair.map(({ key }) => key)]), {
-          layoutId: first.rect.layoutId,
-          labels: pair.map(({ label }) => label),
-        });
-      }
-    });
-  }
-  return overlaps;
-};
+}
 
 const getStoredDeckGroups = (stored: DeckBoardState, sectionId: string) => {
   const section = stored.sections.find(({ id }) => id === sectionId);
@@ -3707,34 +3707,47 @@ const getStoredDeckGroups = (stored: DeckBoardState, sectionId: string) => {
   return { getItemGroup: (itemId: string) => cardOfItem.get(itemId) ?? firstCardId, containerGroup: firstCardId };
 };
 
+const getStoredDeckPlacements = (stored: DeckBoardState, sectionId: string) => {
+  const { getItemGroup, containerGroup } = getStoredDeckGroups(stored, sectionId);
+  const occupants = getDeckOccupants(stored, sectionId, getItemGroup, containerGroup);
+  return new Map(
+    occupants.map(({ key, group, rects }) => [
+      key,
+      { group, byLayout: new Map(rects.map((rect) => [rect.layoutId, rect])) },
+    ]),
+  );
+};
+
 const throwIfNewDeckCardOverlap = (
   sectionId: string,
   states: readonly DeckCardOptions[],
-  {
-    effectiveItems,
-    input,
-    dbBoard,
-  }: { effectiveItems: readonly PlacedItem[]; input: DeckBoardState; dbBoard: DeckBoardState },
+  effective: DeckBoardState,
+  dbBoard: DeckBoardState,
 ) => {
   const cardOfItem = new Map(states.flatMap((card) => card.itemIds.map((itemId) => [itemId, card.id] as const)));
   const firstCardId = states[0]?.id ?? sectionId;
-  const submitted = {
-    items: effectiveItems,
-    sections: getEffectiveSectionPlacements(input.sections, dbBoard.sections),
-  };
-  const next = getSameGroupOverlaps(
-    getDeckOccupants(submitted, sectionId, (itemId) => cardOfItem.get(itemId) ?? firstCardId, firstCardId),
+  const occupants = getDeckOccupants(
+    effective,
+    sectionId,
+    (itemId) => cardOfItem.get(itemId) ?? firstCardId,
+    firstCardId,
   );
-  if (next.size === 0) return;
-  const { getItemGroup, containerGroup } = getStoredDeckGroups(dbBoard, sectionId);
-  const previous = getSameGroupOverlaps(getDeckOccupants(dbBoard, sectionId, getItemGroup, containerGroup));
-  for (const [key, overlap] of next) {
-    if (previous.has(key)) continue;
-    const [first, second] = overlap.labels;
+  let stored: ReturnType<typeof getStoredDeckPlacements> | undefined;
+  for (const { first, second, layoutId } of getSameGroupOverlaps(occupants)) {
+    stored ??= getStoredDeckPlacements(dbBoard, sectionId);
+    const left = stored.get(first.key);
+    const right = stored.get(second.key);
+    if (left && right && left.group === right.group) {
+      const a = left.byLayout.get(layoutId);
+      const b = right.byLayout.get(layoutId);
+      if (a && b && doBoardItemPlacementsOverlap(a, b)) continue;
+    }
+    const [firstLabel, secondLabel] =
+      first.key < second.key ? [first.label, second.label] : [second.label, first.label];
     const location = states.length === 0 ? `in container "${sectionId}"` : `on one card of deck "${sectionId}"`;
     throw new TRPCError({
       code: "BAD_REQUEST",
-      message: `${first} and ${second} would overlap ${location} in layout "${overlap.layoutId}"`,
+      message: `${firstLabel} and ${secondLabel} would overlap ${location} in layout "${layoutId}"`,
     });
   }
 };
@@ -3745,6 +3758,17 @@ const overlaySubmittedLayouts = <TLayout extends { layoutId: string }>(
 ) => {
   const submittedByLayout = new Map(submitted.map((layout) => [layout.layoutId, layout]));
   return stored.map((layout) => submittedByLayout.get(layout.layoutId) ?? layout);
+};
+
+const includeUnappliedPlacements = <T extends { layouts?: readonly PlacementRectangle[] }>(
+  effective: readonly T[],
+  submitted: readonly T[],
+) => {
+  if (effective === submitted) return effective;
+  const unapplied = submitted.filter((entry, index) =>
+    entry.layouts?.some((layout) => !effective[index]?.layouts?.includes(layout)),
+  );
+  return [...effective, ...unapplied];
 };
 
 const getEffectiveItemPlacements = (submitted: readonly PlacedItem[], stored: readonly PlacedItem[]): PlacedItem[] => {
