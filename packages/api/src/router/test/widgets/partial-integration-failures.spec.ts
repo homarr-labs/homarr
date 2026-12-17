@@ -155,8 +155,10 @@ vi.mock("@homarr/request-handler/notifications", async () => {
   return {
     notificationsRequestHandler: createRequestHandler({
       getCacheKey: (integration: { id: string; name: string }) => integration.id,
-      requestAsync: async (integration) =>
-        (await createHandler(integration, [{ id: integration.id }]).getDataAsync()).data,
+      requestAsync: async (integration) => ({
+        readStartedAtMs: Date.now(),
+        notifications: (await createHandler(integration, [{ id: integration.id }]).getDataAsync()).data,
+      }),
     }),
   };
 });
@@ -414,10 +416,16 @@ describe("partial integration failures", () => {
 
       const input = { integrationIds: [setup.onlineId] };
       const original = await caller.getNotifications(input);
+      const sourceReadStartedAtMs = expect.any(Number);
+      const withFreshSourceLookup = (entry: (typeof original)[number]) => ({
+        ...entry,
+        integration: { ...entry.integration, sourceReadStartedAtMs },
+      });
       vi.advanceTimersByTime(5_000);
-      expect(await caller.getNotifications(input)).toEqual(original);
+      expect(await caller.getNotifications(input)).toEqual(original.map(withFreshSourceLookup));
       const refreshed = await caller.getNotifications({ ...input, forceRefresh: true });
       expect(refreshed[0]?.integration.updatedAt).toEqual(new Date());
+      const [expectedOnlineEntry] = refreshed.map(withFreshSourceLookup);
 
       vi.advanceTimersByTime(4_999);
       const mixedResult = await caller.getNotifications({
@@ -427,7 +435,7 @@ describe("partial integration failures", () => {
       expect(mixedResult).toHaveLength(2);
       const onlineEntry = mixedResult.find((entry) => entry.integration.id === setup.onlineId);
       const eligibleEntry = mixedResult.find((entry) => entry.integration.id === eligibleId);
-      expect(onlineEntry).toEqual(refreshed[0]);
+      expect(onlineEntry).toEqual(expectedOnlineEntry);
       expect(onlineEntry?.data).toEqual([{ id: setup.onlineId }]);
       expect(eligibleEntry?.integration.updatedAt).toEqual(new Date());
       expect(eligibleEntry?.error).toBeUndefined();
@@ -440,7 +448,7 @@ describe("partial integration failures", () => {
         forceRefresh: true,
       });
       expect(mixedWithOffline.find((entry) => entry.integration.id === setup.offlineId)?.error).toBeDefined();
-      expect(mixedWithOffline).toContainEqual(onlineEntry);
+      expect(mixedWithOffline).toContainEqual(expectedOnlineEntry);
     } finally {
       vi.useRealTimers();
     }

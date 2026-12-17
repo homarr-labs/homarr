@@ -3,7 +3,14 @@ import type { Notification } from "@homarr/integrations";
 export const maximumTrackedNotificationIds = 5_000;
 
 interface NotificationSnapshot {
-  integration: { id: string; kind: string; updatedAt: Date };
+  integration: {
+    id: string;
+    kind: string;
+    updatedAt: Date;
+    readStartedAtMs?: number;
+    sourceReadStartedAtMs?: number;
+    sourceRevision?: string;
+  };
   data: Pick<Notification, "id" | "time" | "revision">[];
   error?: string;
 }
@@ -13,9 +20,10 @@ interface SeenNotificationIds {
   overflowCounts?: Uint32Array;
 }
 
-type NotificationHistory =
-  | { kind: "gotify"; updatedAt: number; highestId: number; newestTime: number }
-  | { kind: "ids"; updatedAt: number; seen: SeenNotificationIds };
+type NotificationHistory = { readStartedAtMs: number; sourceReadStartedAtMs: number; sourceRevision?: string } & (
+  | { kind: "gotify"; highestId: number; newestTime: number }
+  | { kind: "ids"; seen: SeenNotificationIds }
+);
 
 const getOverflowBucket = (id: string) => {
   let hash = 2_166_136_261;
@@ -92,9 +100,22 @@ export const updateNotificationSound = (snapshots: NotificationSnapshot[]) => {
   for (const { integration, data, error } of snapshots) {
     const subscription = subscriptions.get(integration.id);
     if (error || !subscription?.count) continue;
-    const previous = subscription.history;
-    const updatedAt = integration.updatedAt.getTime();
-    if (previous && updatedAt <= previous.updatedAt) continue;
+    const {
+      readStartedAtMs = integration.updatedAt.getTime(),
+      sourceReadStartedAtMs = readStartedAtMs,
+      sourceRevision,
+    } = integration;
+    const history = subscription.history;
+    const previous = history?.sourceRevision === sourceRevision ? history : undefined;
+    if (previous) {
+      previous.sourceReadStartedAtMs = Math.max(sourceReadStartedAtMs, previous.sourceReadStartedAtMs);
+      if (readStartedAtMs <= previous.readStartedAtMs) continue;
+    } else if (history && sourceReadStartedAtMs <= history.sourceReadStartedAtMs) continue;
+    const snapshot = {
+      readStartedAtMs,
+      sourceReadStartedAtMs: previous?.sourceReadStartedAtMs ?? sourceReadStartedAtMs,
+      sourceRevision,
+    };
 
     if (integration.kind === "gotify") {
       let highestId = 0;
@@ -107,13 +128,13 @@ export const updateNotificationSound = (snapshots: NotificationSnapshot[]) => {
         const restarted = highestId < previous.highestId && newestTime > previous.newestTime;
         if (highestId > previous.highestId || restarted) shouldPlay = true;
       }
-      subscription.history = { kind: "gotify", updatedAt, highestId, newestTime };
+      subscription.history = { ...snapshot, kind: "gotify", highestId, newestTime };
       continue;
     }
 
     const { seen, firstNewId } = updateSeenNotificationIds(data, previous?.kind === "ids" ? previous.seen : undefined);
     if (firstNewId !== undefined) shouldPlay = true;
-    subscription.history = { kind: "ids", updatedAt, seen };
+    subscription.history = { ...snapshot, kind: "ids", seen };
   }
   if (shouldPlay && audioContext?.state === "running") playChime(audioContext);
 };

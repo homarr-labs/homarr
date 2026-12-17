@@ -7,7 +7,7 @@ import { constructIntegrationPermissions } from "@homarr/auth/shared";
 import { decryptSecret } from "@homarr/common/server";
 import type { AtLeastOneOf } from "@homarr/common/types";
 import type { Database } from "@homarr/db";
-import { and, eq, inArray } from "@homarr/db";
+import { and, eq, inArray, sql } from "@homarr/db";
 import { groupMembers, integrationGroupPermissions, integrations, integrationUserPermissions } from "@homarr/db/schema";
 import type { IntegrationKind, WidgetIntegrationKind, WidgetKindWithIntegration } from "@homarr/definitions";
 import { getWidgetIntegrationConfig } from "@homarr/definitions";
@@ -148,6 +148,7 @@ export const createOneIntegrationMiddleware = <TKind extends IntegrationKind>(
 const createManyIntegrationMiddlewareForKinds = <TKind extends IntegrationKind>(
   action: IntegrationAction,
   kinds: readonly TKind[],
+  includeReadTime = false,
 ) => {
   return publicProcedure.input(z.object({ integrationIds: z.array(z.string()) })).use(async ({ ctx, input, next }) => {
     const accessMetadata: IntegrationAccessMetadata = {
@@ -162,7 +163,7 @@ const createManyIntegrationMiddlewareForKinds = <TKind extends IntegrationKind>(
     const findIntegrations = async () => {
       if (input.integrationIds.length === 0) return [];
 
-      return await ctx.db.query.integrations.findMany({
+      const query = {
         where: and(inArray(integrations.id, input.integrationIds), inArray(integrations.kind, kinds)),
         with: {
           app: true,
@@ -176,6 +177,15 @@ const createManyIntegrationMiddlewareForKinds = <TKind extends IntegrationKind>(
           },
           ...(await getCallerPermissionRelationsAsync(ctx.db, ctx.session)),
         },
+      } as const;
+      if (!includeReadTime) return await ctx.db.query.integrations.findMany(query);
+      const readTime =
+        "execute" in ctx.db
+          ? sql<number>`extract(epoch from statement_timestamp())::double precision * 1000`
+          : sql<number>`unixepoch('subsec') * 1000`;
+      return await ctx.db.query.integrations.findMany({
+        ...query,
+        extras: { sourceReadStartedAtMs: readTime.as("sourceReadStartedAtMs") },
       });
     };
     const dbIntegrations = await findIntegrations();
@@ -254,10 +264,12 @@ export const createOneWidgetIntegrationMiddleware = <TWidgetKind extends WidgetK
 export const createManyWidgetIntegrationMiddleware = <TWidgetKind extends WidgetKindWithIntegration>(
   action: IntegrationAction,
   widgetKind: TWidgetKind,
+  { includeReadTime = false } = {},
 ): ReturnType<typeof createManyIntegrationMiddlewareForKinds<WidgetIntegrationKind<TWidgetKind>>> =>
   createManyIntegrationMiddlewareForKinds<WidgetIntegrationKind<TWidgetKind>>(
     action,
     getWidgetIntegrationConfig(widgetKind).supportedIntegrations,
+    includeReadTime,
   );
 
 /**
