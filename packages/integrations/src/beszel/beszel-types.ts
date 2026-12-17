@@ -20,11 +20,11 @@ export interface BeszelSystemInfo {
   h?: string;
   /** CPU usage (%) */
   cpu: number;
-  /** temperature (°C), overall */
+  /** CPU thread count */
   t?: number;
   /** CPU core count */
   c?: number;
-  /** CPU thread count */
+  /** Connection type */
   ct?: number;
   /** CPU model string */
   m?: string;
@@ -376,6 +376,7 @@ export interface BeszelSystemRow {
   id: string;
   name: string;
   status: BeszelSystemStatus;
+  statusUpdatedAt?: string;
   /** CPU usage (%) */
   cpu: number;
   /** memory usage (%) */
@@ -402,7 +403,16 @@ export interface BeszelSystemRow {
   hostname: string;
   cpuModel: string;
   cores: number;
+  threads?: number;
   /** total memory (bytes) */
   memoryTotal: number;
   osName: string;
+  /** Distinguishes measurements from default zeros in older Beszel summaries. */
+  reportedMetrics?: {
+    sample?: boolean;
+    cores?: boolean;
+    gpu: boolean;
+    netBytes: boolean;
+    services: boolean;
+  };
 }

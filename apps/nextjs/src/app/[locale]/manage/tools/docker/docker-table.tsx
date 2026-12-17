@@ -180,7 +180,7 @@ const createColumns = (
       const bytesUsage = safeValue(row.original.memoryUsage);
 
       return (
-        <Text size="sm" c={memoryUsageColor(bytesUsage, row.original.state)}>
+        <Text size="sm" c={memoryUsageColor(bytesUsage, safeValue(row.original.memoryLimit), row.original.state)}>
           {formatBytes(bytesUsage)}
         </Text>
       );

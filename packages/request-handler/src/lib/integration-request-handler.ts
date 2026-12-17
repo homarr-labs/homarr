@@ -7,7 +7,7 @@ import { invalidateIntegrationResponseCacheAsync } from "@homarr/redis";
 
 import { createIntegrationSharedCacheAsync, hashSharedCacheInput } from "./shared-cache";
 import { createRequestHandler } from "./request-handler";
-import type { SharedCacheAdapter } from "./request-handler";
+import type { CacheEntry, SharedCacheAdapter } from "./request-handler";
 
 type IntegrationOfKind<TKind extends IntegrationKind> = Omit<Integration, "kind"> & {
   kind: TKind;
@@ -22,6 +22,7 @@ interface Options<TData, TKind extends IntegrationKind, TInput extends Record<st
   requestAsync: (integration: IntegrationOfKind<TKind>, input: TInput, signal: AbortSignal) => Promise<TData>;
   cacheTtlMs?: number;
   fallbackToStaleOnError?: boolean;
+  mergeWithStale?: (data: TData, stale: Readonly<CacheEntry<TData>>) => TData;
   staleIfErrorTtlMs?: number;
   requestTimeoutMs?: number;
   cacheNamespace?: string;
@@ -89,6 +90,7 @@ export const createIntegrationRequestHandler = <
     getCacheKey: getIntegrationCacheIdentity,
     cacheTtlMs: options.cacheTtlMs,
     fallbackToStaleOnError: options.fallbackToStaleOnError,
+    mergeWithStale: options.mergeWithStale,
     staleIfErrorTtlMs: options.staleIfErrorTtlMs,
     requestTimeoutMs: options.requestTimeoutMs,
     getSharedCacheAsync,

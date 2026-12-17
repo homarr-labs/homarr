@@ -2,7 +2,6 @@ import { Fragment } from "react";
 import { notFound, redirect } from "next/navigation";
 import { ActionIcon, ActionIconGroup, Anchor, Avatar, Text } from "@mantine/core";
 import { IconBox, IconPencil } from "@tabler/icons-react";
-import { z } from "zod/v4";
 
 import type { RouterOutputs } from "@homarr/api";
 import { api } from "@homarr/api/server";
@@ -17,25 +16,10 @@ import { MobileAffixButton } from "~/components/manage/mobile-affix-button";
 
 import { getAppsSectionAccess } from "../_access";
 import { AppDeleteButton } from "./_app-delete-button";
-
-const searchParamsSchema = z.object({
-  search: z.string().optional(),
-  pageSize: z
-    .string()
-    .regex(/^[1-9]\d*$/u)
-    .transform(Number)
-    .pipe(z.number().int().positive().max(100))
-    .catch(10),
-  page: z
-    .string()
-    .regex(/^[1-9]\d*$/u)
-    .transform(Number)
-    .pipe(z.number().int().positive())
-    .catch(1),
-});
+import { appsSearchParamsSchema, createAppsSearchQuery } from "./_apps-search-params";
 
 interface AppsPageProps {
-  searchParams: Promise<inferSearchParamsFromSchema<typeof searchParamsSchema>>;
+  searchParams: Promise<inferSearchParamsFromSchema<typeof appsSearchParamsSchema>>;
 }
 
 export default async function AppsPage(props: AppsPageProps) {
@@ -45,22 +29,23 @@ export default async function AppsPage(props: AppsPageProps) {
   if (!canAccess) notFound();
   const canDelete = session.user.permissions.includes("app-full-all");
 
-  const searchParams = searchParamsSchema.parse(await props.searchParams);
+  const searchParams = appsSearchParamsSchema.parse(await props.searchParams);
+  const { page: currentPage = 1, pageSize = 10, search } = searchParams;
   // Without app-modify-all the user may add apps but not browse the ones they cannot manage,
   // so the list stays empty instead of leaking every app name and URL.
   const { items: apps, totalCount } = canManageAll
     ? await api.app.getPaginated(searchParams)
     : { items: [], totalCount: 0 };
-  const totalPages = Math.ceil(totalCount / searchParams.pageSize);
+  const totalPages = Math.ceil(totalCount / pageSize);
 
-  if (totalPages > 0 && searchParams.page > totalPages) {
-    const params = createPaginationSearchParams(searchParams.search, searchParams.pageSize, totalPages);
-    redirect(`/manage/apps?${params.toString()}`);
+  if (totalPages > 0 && currentPage > totalPages) {
+    redirect(`/manage/apps${createAppsSearchQuery({ ...searchParams, page: totalPages })}`);
   }
 
   const t = await getI18n("app");
   const tCommon = await getI18n("common");
-  const hasSearch = canManageAll && Boolean(searchParams.search?.trim());
+  const hasSearch = canManageAll && Boolean(search?.trim());
+  const editQuery = createAppsSearchQuery(searchParams);
 
   const emptyState = !canManageAll ? (
     <NoResults
@@ -73,7 +58,7 @@ export default async function AppsPage(props: AppsPageProps) {
     <NoResults
       icon={IconBox}
       title={t("page.list.noResults.filteredTitle")}
-      description={t("page.list.noResults.filteredDescription", { search: searchParams.search ?? "" })}
+      description={t("page.list.noResults.filteredDescription", { search: search ?? "" })}
       action={{ label: tCommon("action.clearSearch"), href: "/manage/apps" }}
     />
   ) : (
@@ -102,12 +87,7 @@ export default async function AppsPage(props: AppsPageProps) {
       }
       toolbar={
         canManageAll ? (
-          <SearchInput
-            placeholder={`${t("search")}...`}
-            ariaLabel={t("search")}
-            defaultValue={searchParams.search}
-            flexExpand
-          />
+          <SearchInput placeholder={`${t("search")}...`} ariaLabel={t("search")} defaultValue={search} flexExpand />
         ) : undefined
       }
       footer={totalPages > 1 ? <TablePagination total={totalPages} /> : undefined}
@@ -118,6 +98,7 @@ export default async function AppsPage(props: AppsPageProps) {
           key={app.id}
           app={app}
           canDelete={canDelete}
+          editHref={`/manage/apps/edit/${app.id}${editQuery}`}
           editLabel={tCommon("action.editNamed", { name: app.name })}
         />
       ))}
@@ -130,10 +111,11 @@ export default async function AppsPage(props: AppsPageProps) {
 interface AppItemProps {
   app: RouterOutputs["app"]["getPaginated"]["items"][number];
   canDelete: boolean;
+  editHref: string;
   editLabel: string;
 }
 
-const AppItem = ({ app, canDelete, editLabel }: AppItemProps) => {
+const AppItem = ({ app, canDelete, editHref, editLabel }: AppItemProps) => {
   const descriptionLines = app.description?.split("\n");
 
   return (
@@ -172,14 +154,7 @@ const AppItem = ({ app, canDelete, editLabel }: AppItemProps) => {
       }
       actions={
         <ActionIconGroup>
-          <ActionIcon
-            component={Link}
-            href={`/manage/apps/edit/${app.id}`}
-            variant="subtle"
-            color="gray"
-            size={44}
-            aria-label={editLabel}
-          >
+          <ActionIcon component={Link} href={editHref} variant="subtle" color="gray" size={44} aria-label={editLabel}>
             <IconPencil size={18} stroke={1.5} />
           </ActionIcon>
           {canDelete && <AppDeleteButton app={app} />}
@@ -187,13 +162,4 @@ const AppItem = ({ app, canDelete, editLabel }: AppItemProps) => {
       }
     />
   );
-};
-
-const createPaginationSearchParams = (search: string | undefined, pageSize: number, page: number) => {
-  const params = new URLSearchParams({ page: page.toString() });
-
-  if (search) params.set("search", search);
-  if (pageSize !== 10) params.set("pageSize", pageSize.toString());
-
-  return params;
 };

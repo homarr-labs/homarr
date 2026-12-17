@@ -1477,11 +1477,14 @@
       "edit": {
         "title": "Rediger {name} integrasjon",
         "notification": {
+          "cacheRefreshFailed": "",
           "success": {
             "message": "Integrasjonen ble lagret"
           },
           "error": {
-            "message": "Integrasjonen kunne ikke lagres"
+            "message": "Integrasjonen kunne ikke lagres",
+            "conflict": "",
+            "missingSecret": ""
           }
         },
         "app": {
@@ -1619,6 +1622,10 @@
         "authorization": {
           "title": "Autorisasjonsfeil",
           "description": "Forespørselen var ikke autorisert. Kontroller at legitimasjonen er riktig og har tilstrekkelige rettigheter."
+        },
+        "credentialVerificationUnavailable": {
+          "title": "",
+          "description": ""
         },
         "statusCode": {
           "title": "Responsfeil",
@@ -1807,6 +1814,7 @@
         "tooltip": "Denne nødvendige hemmeligheten er ikke satt enda"
       },
       "secureNotice": "Denne hemmeligheten kan ikke hentes etter opprettelse",
+      "fenrusDashboardNotice": "",
       "reset": {
         "title": "Tilbakestill hemmelighet",
         "message": "Er du sikker på at du vil tilbakestille denne hemmeligheten?"
@@ -1816,6 +1824,7 @@
         "title": "",
         "message": ""
       },
+      "apiKeyOverHttp": "",
       "noSecretsRequired": {
         "segmentTitle": "Ingen hemmeligheter",
         "text": "Ingen hemmeligheter kreves for denne integrasjonen"
@@ -1844,6 +1853,10 @@
         "personalAccessToken": {
           "label": "Personlig tilgangstoken",
           "newLabel": "Nytt personlig tilgangstoken"
+        },
+        "fenrusDashboardToken": {
+          "label": "",
+          "newLabel": ""
         },
         "topic": {
           "label": "Emne",
@@ -2516,6 +2529,7 @@
       "moveTo": "Flytt valgte elementer",
       "clear": "Tøm valg",
       "clearShortcut": "Nullstill valg (landskap)",
+      "keyboardToggle": "",
       "saveErrorTitle": "Kan ikke oppdatere elementer",
       "saveErrorMessage": "Endringene kunne ikke lagres. Tavlen ble oppdatert.",
       "moveUnavailableTitle": "Kan ikke flytte valgte elementer",
@@ -2909,6 +2923,10 @@
       "option": {
         "showToggleAllButtons": {
           "label": "Vis av/på alle knapper"
+        },
+        "fillAvailableSpace": {
+          "label": "",
+          "description": ""
         }
       },
       "error": {
@@ -3251,12 +3269,26 @@
         },
         "isBedrockServer": {
           "label": "Bedrock server"
+        },
+        "provider": {
+          "label": "",
+          "description": ""
+        },
+        "showDetails": {
+          "label": ""
+        },
+        "showHistory": {
+          "label": "",
+          "description": ""
         }
       },
       "status": {
         "online": "Online",
-        "offline": "Offline"
-      }
+        "offline": "Offline",
+        "stale": ""
+      },
+      "latencyHint": "",
+      "history": ""
     },
     "timetable": {
       "name": "Timeplan",
@@ -4189,6 +4221,67 @@
         "cluster": "Cluster"
       },
       "option": {
+        "visibleStorageVolumes": {
+          "description": ""
+        },
+        "sources": {
+          "selectAll": "",
+          "clear": "Tøm valg",
+          "search": "",
+          "more": "",
+          "collapse": ""
+        },
+        "presentation": {
+          "label": "",
+          "description": "",
+          "adaptive": "Automatisk",
+          "list": "",
+          "table": "",
+          "cards": "",
+          "history": ""
+        },
+        "healthFilter": {
+          "label": ""
+        },
+        "systemSort": {
+          "label": "",
+          "configured": "",
+          "name": "",
+          "attention": "",
+          "cpu": "",
+          "memory": "",
+          "storage": "",
+          "provider": "Integrasjon type"
+        },
+        "density": {
+          "label": "",
+          "auto": "Automatisk",
+          "compact": "Kompakt",
+          "comfortable": "Komfortabel"
+        },
+        "metricOrder": {
+          "label": "",
+          "add": "",
+          "automatic": "",
+          "customize": "",
+          "reset": "",
+          "reorder": "Omorganiser {name}",
+          "position": "",
+          "remove": "Fjern måltall",
+          "removeNamed": "Fjern {name}"
+        },
+        "historyWindow": {
+          "label": ""
+        },
+        "cpuThreshold": {
+          "label": ""
+        },
+        "memoryThreshold": {
+          "label": ""
+        },
+        "storageThreshold": {
+          "label": ""
+        },
         "fahrenheit": {
           "label": "CPU-temp i Fahrenheit"
         },
@@ -4219,7 +4312,9 @@
           "label": "Synlige klyngeseksjoner"
         },
         "sectionIndicatorRequirement": {
-          "label": "Krav til seksjonsindikator"
+          "label": "Krav til seksjonsindikator",
+          "all": "",
+          "any": ""
         }
       },
       "popover": {
@@ -4292,6 +4387,132 @@
             "node": "Node"
           }
         }
+      },
+      "rework": {
+        "systems": "",
+        "sources": "",
+        "selectSystem": "Velg {name}",
+        "unavailable": "",
+        "unavailableDescription": "",
+        "stale": "",
+        "recentActivity": "",
+        "observedHistory": "",
+        "historyWindow": "",
+        "history5m": "",
+        "history15m": "",
+        "waitingHistory": "",
+        "historyIntervalTooLong": "",
+        "cpu": "CPU",
+        "memory": "Minne",
+        "memoryUsed": "",
+        "memoryAvailable": "Tilgjengelig",
+        "cpuTemperature": "Prosessor temperatur",
+        "network": "Nettverk",
+        "download": "Nedlasting",
+        "upload": "Opplastning",
+        "storage": "Lagring",
+        "capacity": "Kapasitet",
+        "diskHealth": "",
+        "poolHealth": "",
+        "volumeHealth": "",
+        "name": "Jobb navn",
+        "temperature": "Temperatur",
+        "healthy": "Frisk",
+        "attention": "Trenger oppmerksomhet",
+        "unknown": "Ikke rapportert",
+        "storageSpace": "",
+        "capacityUnknown": "",
+        "graphics": "",
+        "gpuUsage": "",
+        "gpuMemory": "",
+        "gpuTemperature": "",
+        "fanSpeed": "",
+        "uptime": "Oppetid",
+        "uptimeDays": "",
+        "uptimeHours": "",
+        "uptimeMinutes": "",
+        "processor": "",
+        "version": "Versjon",
+        "loadAverage": "",
+        "reboot": "",
+        "updates": "{count, plural, one {# oppdatering tilgjengelig} other {# oppdateringer tilgjengelig}}",
+        "diskIssues": "",
+        "noMetrics": "",
+        "saveFailed": "",
+        "saveFailedMessage": "",
+        "clusterResources": "",
+        "resourceStatus": "Status",
+        "clusterUnavailable": "",
+        "clusterRetry": "",
+        "clusterStorage": "",
+        "clusterCores": "",
+        "clusterActive": "",
+        "noClusterResources": "",
+        "resourceNetwork": "",
+        "resourceDiskIO": "",
+        "nodeUptime": "",
+        "inspectResource": "",
+        "received": "Mottatt",
+        "sent": "Sendt",
+        "read": "Les",
+        "written": "",
+        "refreshFailed": "",
+        "cpuAverage": "",
+        "columns": "Kolonner",
+        "moveColumnEarlier": "",
+        "moveColumnLater": "",
+        "narrowColumn": "",
+        "widenColumn": "",
+        "columnWidth": "",
+        "automaticWidth": "",
+        "resetLayout": "",
+        "thisSession": "",
+        "volumeCount": "",
+        "gpuCount": "",
+        "system": "Systemadministrasjon",
+        "inspectSystem": "",
+        "attentionCount": "",
+        "allSystems": "",
+        "filterSystems": "",
+        "noAttention": "",
+        "inspectHint": "",
+        "pageRange": "",
+        "previousPage": "",
+        "nextPage": "",
+        "mostUsedVolume": "",
+        "details": "Detaljer",
+        "highStorage": "",
+        "highCpu": "",
+        "highMemory": "",
+        "freeSpace": "",
+        "closeSystemDetails": "",
+        "staleShort": "",
+        "historyMetric": "",
+        "resourceOverview": "",
+        "resourcePlacement": "",
+        "resourcePage": "",
+        "resourcePrevious": "",
+        "resourceNext": "",
+        "systemInfo": "Info",
+        "systemSections": "",
+        "previousItems": "",
+        "nextItems": "",
+        "unavailableHistory": "",
+        "advancedCompare": "",
+        "advancedHistory": "Historikk",
+        "advancedViews": "",
+        "advancedSort": "",
+        "advancedWidgetOrder": "",
+        "advancedInspect": "",
+        "advancedNoHistory": "",
+        "advancedNoStorage": "",
+        "clusterWorkloads": "",
+        "clusterNodeComparison": "",
+        "clusterOfflineNodes": "",
+        "clusterWorkloadCount": "",
+        "clusterAllWorkloads": "",
+        "clusterStorageRisk": "",
+        "clusterInspectNode": ""
       }
     },
     "dockerContainers": {
@@ -5567,7 +5788,7 @@
         },
         "descriptionMaxLength": {
           "label": "Beskrivelse maks lengde",
-          "description": "Maksimalt antall tegn for å beholde fra beskrivelsen"
+          "description": ""
         },
         "maximumAmountPosts": {
           "label": "Antall poster grense"
@@ -5965,7 +6186,9 @@
       "deleteNotification": "Slett varsel fra Gotify",
       "dismissNotification": "",
       "deleteFailed": "Kan ikke slette varsel",
-      "deleteFailedMessage": "Varselet kunne ikke slettes. Vennligst prøv igjen."
+      "deleteFailedMessage": "Varselet kunne ikke slettes. Vennligst prøv igjen.",
+      "refreshFailed": "",
+      "refreshFailedMessage": ""
     },
     "speedtestTracker": {
       "name": "Speedtest tracker",
@@ -6001,6 +6224,40 @@
       "ok": "OK",
       "fail": "Feil",
       "noSectionsEnabled": "Aktiver minst ett avsnitt i widgetalternativer.",
+      "state": {
+        "running": "",
+        "failed": "",
+        "healthy": "Frisk",
+        "unhealthy": "Usunn",
+        "unknown": "Ukjent"
+      },
+      "status": {
+        "completed": "Fullført",
+        "failed": "Feilet",
+        "skipped": "",
+        "running": "Kjører"
+      },
+      "range": {
+        "day": "",
+        "week": "7 dager"
+      },
+      "summary": {
+        "min": "Min",
+        "average": "",
+        "max": "Maks"
+      },
+      "jitter": "",
+      "packetLoss": "",
+      "history": "Historikk",
+      "lastHours": "",
+      "lastTests": "",
+      "lastTest": "",
+      "testsInRange": "",
+      "noTestsInRange": "",
+      "server": "",
+      "isp": "",
+      "viewResult": "",
+      "time": "Tid",
       "error": {
         "internalServerError": "Kunne ikke hente hastighetsteste data"
       }
@@ -6355,6 +6612,17 @@
     "beszelSystemTable": {
       "name": "Beszel systemer (tabell)",
       "description": "Tabellvisning for alle Beszel-overvåkede systemer med sorterbare kolonner og statusindikatorer",
+      "columnSettings": {
+        "open": "",
+        "position": "",
+        "width": "",
+        "moveEarlier": "",
+        "moveLater": "",
+        "narrower": "",
+        "wider": "",
+        "moved": "",
+        "resized": ""
+      },
       "option": {
         "fahrenheit": {
           "label": "Temperatur i Fahrenheit"
@@ -6548,6 +6816,12 @@
     "beszel": {
       "error": {
         "internalServerError": "Kan ikke koble til Beszel. Sjekk dine integrasjonsinnstillinger."
+      },
+      "status": {
+        "up": "Opplastnings hastighet",
+        "down": "Nedlastings- hastighet",
+        "paused": "Pauset",
+        "pending": "Venter"
       },
       "empty": {
         "noSystems": "Ingen systemer funnet"
@@ -7331,6 +7605,10 @@
       },
       "opacity": {
         "label": "Gjennomsiktighet"
+      },
+      "containerOpacity": {
+        "label": "",
+        "inherit": ""
       },
       "iconColor": {
         "label": "Ikonfarge"
@@ -8650,6 +8928,16 @@
       "totalMemory": ""
     },
     "field": {
+      "health": {
+        "label": "Helsesjekk",
+        "option": {
+          "none": "",
+          "starting": "Starter",
+          "healthy": "Frisk",
+          "unhealthy": "Usunn",
+          "unknown": ""
+        }
+      },
       "state": {
         "option": {
           "created": "Opprettet",

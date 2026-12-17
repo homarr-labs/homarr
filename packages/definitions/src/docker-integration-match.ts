@@ -11,7 +11,10 @@ const extractIconSlug = (iconUrl: string): string => {
 };
 
 export const integrationIconSlugs: Record<IntegrationKind, string> = Object.fromEntries(
-  objectKeys(integrationDefs).map((kind) => [kind, extractIconSlug(integrationDefs[kind].iconUrl)]),
+  objectKeys(integrationDefs).map((kind) => [
+    kind,
+    kind === "recasaos" ? kind : extractIconSlug(integrationDefs[kind].iconUrl),
+  ]),
 ) as Record<IntegrationKind, string>;
 
 export const matchIntegrationKind = (search: string): IntegrationKind | null => {

@@ -26,6 +26,7 @@ export class BoardMockBuilder {
       faviconImageUrl: null,
       name: "board",
       opacity: 100,
+      containerOpacity: null,
       isPublic: true,
       disableStatus: false,
       customCss: "",

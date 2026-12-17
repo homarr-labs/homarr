@@ -16,6 +16,7 @@ import { openMediaVaultIntegration } from "@site/docs/integrations/open-media-va
 import { truenasIntegration } from "@site/docs/integrations/truenas";
 import { unraidIntegration } from "@site/docs/integrations/unraid";
 import { synologyIntegration } from "@site/docs/integrations/synology";
+import { recasaosIntegration } from "@site/docs/integrations/recasaos";
 
 <WidgetHeader widget={systemDisksWidget} categories={["Storage", "Disks"]} />
 
@@ -40,6 +41,9 @@ This widget displays filesystem and SMART disk usage for supported server and NA
     {
       integration: synologyIntegration,
       note: "Supports storage volume filtering when only Synology integrations are selected",
+    },
+    {
+      integration: recasaosIntegration,
     },
   ]}
 />
