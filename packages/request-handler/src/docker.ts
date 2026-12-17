@@ -207,6 +207,8 @@ const mockContainers: {
   },
 ];
 
+const demoHostMemoryBytes = 16 * 1024 * 1024 * 1024;
+
 const demoDockerEndpoint = {
   id: "demo",
   name: "Demo Docker",
@@ -233,6 +235,7 @@ export const dockerContainersRequestHandler = createWidgetRequestHandler({
           endpointId: "demo",
           endpointName: "Demo Docker",
           resourceId: `demo:${container.id}`,
+          memoryLimit: demoHostMemoryBytes,
         })),
         endpoints: [demoDockerEndpoint],
       };
@@ -535,6 +538,7 @@ export async function getContainersWithStatsAsync(
     }
 
     const memoryUsage = calculateMemoryUsage(stats);
+    const memoryLimit = calculateMemoryLimit(stats);
 
     return {
       id: container.Id,
@@ -552,6 +556,7 @@ export async function getContainersWithStatsAsync(
         null,
       cpuUsage,
       memoryUsage,
+      memoryLimit,
       image: container.Image,
       ports: container.Ports as Dockerode.Port[] | undefined,
     };
@@ -594,6 +599,20 @@ export function calculateCpuUsage(stats: ContainerStats, previousCounters?: CpuU
   }
 
   return (cpuDelta / systemDelta) * 100;
+}
+
+/**
+ * Returns the container's memory limit in bytes, or 0 when the runtime reports none.
+ * Docker reports the host's total memory when the container has no limit.
+ */
+export function calculateMemoryLimit(stats: ContainerStats): number {
+  // eslint-disable-next-line @typescript-eslint/no-unnecessary-condition
+  const limit = stats.memory_stats?.limit;
+  if (typeof limit !== "number" || !Number.isFinite(limit) || limit <= 0) {
+    return 0;
+  }
+
+  return limit;
 }
 
 export function calculateMemoryUsage(stats: ContainerStats): number {
