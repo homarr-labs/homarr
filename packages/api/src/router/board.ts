@@ -1746,12 +1746,12 @@ export const boardRouter = createTRPCRouter({
         protect: true,
         summary: "Save dashboard content",
         description:
-          "Save the editor's complete sections and items arrays, including widget options and placements. Omitted items and sections are removed. Preserve options.smart on existing decks or explicitly set enabled to false to turn them off. Placements must fit their parent section's columns in each layout. A container with options.smart.enabled and at least one card in options.smart.states is a deck (with no cards it behaves as a plain container): each item belongs to the card in options.smart.states[].itemIds, items on different cards may share cells, card item IDs that are not placed in that container are dropped, and placed items missing from every card join the first card with room, trying cards without the legacy enabled: false flag before those with it; a save that leaves more than 128 items on one card is rejected. Requires modify access; Custom Widget placement changes require admin access.",
+          "Save the editor's complete sections and items arrays, including widget options and placements. Omitted items and sections are removed. Supply the pre-edit item and section IDs in expectedIds to reject a save if either set has changed. Preserve options.smart on existing decks or explicitly set enabled to false to turn them off. Placements must fit their parent section's columns in each layout. A container with options.smart.enabled and at least one card in options.smart.states is a deck (with no cards it behaves as a plain container): each item belongs to the card in options.smart.states[].itemIds, items on different cards may share cells, card item IDs that are not placed in that container are dropped, and placed items missing from every card join the first card with room, trying cards without the legacy enabled: false flag before those with it; a save that leaves more than 128 items on one card is rejected. Requires modify access; Custom Widget placement changes require admin access.",
       },
       mcp: {
         enabled: true,
         description:
-          "Save complete dashboard sections and items, including widget options and placements. Omitted entries are removed. Preserve options.smart on existing decks or explicitly set enabled to false to turn them off. Placements must fit their parent section's columns in each layout. A container with options.smart.enabled and at least one card in options.smart.states is a deck (with no cards it behaves as a plain container): each item belongs to exactly one card listed in options.smart.states[].itemIds (at most 32 cards, 128 items per card), items on different cards may share cells, nested containers belong to the first card, card item IDs not placed in that container are dropped, and placed items missing from every card join the first card with room, trying cards without the legacy enabled: false flag before those with it; a save that leaves more than 128 items on one card is rejected. Read current content with board_getBoardByName first. Up to five empty main canvas roots (xOffset 0) represent tabs, ordered by yOffset, with optional name. Preserve all tabs and their items. Requires modify access; Custom Widget placement changes require admin access.",
+          "Save complete dashboard sections and items, including widget options and placements. Omitted entries are removed. Read board_getBoardByName first and pass its original item and section IDs in expectedIds to reject a save if either set has changed. Preserve options.smart on existing decks or explicitly set enabled to false to turn them off. Placements must fit their parent section's columns in each layout. A container with options.smart.enabled and at least one card in options.smart.states is a deck (with no cards it behaves as a plain container): each item belongs to exactly one card listed in options.smart.states[].itemIds (at most 32 cards, 128 items per card), items on different cards may share cells, nested containers belong to the first card, card item IDs not placed in that container are dropped, and placed items missing from every card join the first card with room, trying cards without the legacy enabled: false flag before those with it; a save that leaves more than 128 items on one card is rejected. Up to five empty main canvas roots (xOffset 0) represent tabs, ordered by yOffset, with optional name. Preserve all tabs and their items. Requires modify access; Custom Widget placement changes require admin access.",
       },
     })
     .input(boardSaveSchema)
@@ -1759,8 +1759,16 @@ export const boardRouter = createTRPCRouter({
     .mutation(async ({ input, ctx }) => {
       await throwIfActionForbiddenAsync(ctx, eq(boards.id, input.id), "modify");
 
+      const { board: dbBoard, snapshot } = await getBoardForWriteAsync(ctx.db, input.id, "content");
+      if (
+        input.expectedIds &&
+        (!hasExpectedIds(dbBoard.items, input.expectedIds.items) ||
+          !hasExpectedIds(dbBoard.sections, input.expectedIds.sections))
+      ) {
+        throw boardSaveConflict();
+      }
+
       await serializeBoardItemPlacementAsync(input.id, async () => {
-        const { board: dbBoard, snapshot } = await getBoardForWriteAsync(ctx.db, input.id, "content");
         throwIfBoardLayoutBoundsInvalid(getBoardLayoutBoundsIssue({ ...input, layouts: dbBoard.layouts }));
         throwIfBoardTabsInvalid(input.sections);
         await validateWidgetConfigurationsAsync(ctx, input.items, dbBoard.items);
@@ -3206,6 +3214,15 @@ const haveSameSnapshotRows = <T extends { id: string }>(
   });
 };
 
+const hasExpectedIds = (rows: { id: string }[], expected: string[]) => {
+  if (rows.length !== expected.length) return false;
+  const ids = new Set(expected);
+  return rows.every(({ id }) => ids.has(id));
+};
+
+const boardSaveConflict = () =>
+  new TRPCError({ code: "CONFLICT", message: "Board changed since it was loaded. Reload the board before saving." });
+
 const assertBoardCurrent = (snapshot: BoardWriteSnapshot, current: BoardSnapshot | undefined) => {
   if (
     current &&
@@ -3217,7 +3234,7 @@ const assertBoardCurrent = (snapshot: BoardWriteSnapshot, current: BoardSnapshot
     })
   )
     return;
-  throw new TRPCError({ code: "CONFLICT", message: "Board changed during the save. Reload the board before saving." });
+  throw boardSaveConflict();
 };
 
 const writeBoardSnapshotAsync = async (
