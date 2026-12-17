@@ -165,6 +165,10 @@ export class PlexIntegration extends Integration implements IMediaServerIntegrat
         "X-Plex-Token": token,
       },
     });
+    if (!response.ok) {
+      await response.body?.cancel().catch(() => undefined);
+      throw new ResponseError(response);
+    }
     const body = await response.text();
     // convert xml response to objects, as there is no JSON api
     const data = await PlexIntegration.parseXmlAsync<PlexResponse>(body);
@@ -355,6 +359,21 @@ export class PlexIntegration extends Integration implements IMediaServerIntegrat
               ? (item.parentTitle ?? item.title)
               : item.title;
 
+        // External and linked app URLs may already point to Plex Web.
+        const href = new URL(this.integration.externalUrl ?? this.integration.url);
+        const basePath = href.pathname.replace(/\/+$/, "");
+        if (href.hostname === "app.plex.tv") {
+          // Plex-hosted web client: the path already targets the web app (e.g. /desktop)
+          href.pathname = basePath === "" ? "/desktop" : basePath;
+        } else {
+          // Self-hosted Plex serves its web client under /web, avoid duplicating it
+          const webBasePath = this.integration.externalUrl
+            ? basePath.replace(/\/web(?:\/index\.html)?$/, "")
+            : basePath;
+          href.pathname = `${webBasePath}/web/index.html`;
+        }
+        href.hash = `!/server/${machineIdentifier}/details?key=${encodeURIComponent(item.key.replace("/children", ""))}`;
+
         return {
           id: item.Media?.at(0)?.id.toString() ?? item.key,
           type: mapType(item.type),
@@ -370,11 +389,7 @@ export class PlexIntegration extends Integration implements IMediaServerIntegrat
           producer: item.studio,
           rating: item.rating?.toFixed(1),
           tags: item.Genre?.map((genre) => genre.tag) ?? [],
-          href: super
-            .externalUrl(
-              `/web/index.html#!/server/${machineIdentifier}/details?key=${encodeURIComponent(item.key.replace("/children", ""))}`,
-            )
-            .toString(),
+          href: href.toString(),
           length: item.duration ? Math.round(item.duration / 1000) : undefined,
         };
       });

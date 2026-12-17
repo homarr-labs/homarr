@@ -51,7 +51,9 @@ const createHandler = <T>(integration: { name: string }, data: T) => ({
         "GET http://admin:password@internal.example/private/path?token=secret returned\nprivate response body",
       );
     }
-    return { data, timestamp: new Date() };
+    let expiresAt = Date.now() + 60_000;
+    if (integration.name === "Stale") expiresAt = Date.now() - 1;
+    return { data, timestamp: new Date(), expiresAt };
   },
 });
 
@@ -148,9 +150,18 @@ vi.mock("@homarr/request-handler/indexer-manager", () => ({
   indexerManagerRequestHandler: { handler: (integration: { name: string }) => createHandler(integration, []) },
 }));
 
-vi.mock("@homarr/request-handler/notifications", () => ({
-  notificationsRequestHandler: { handler: (integration: { name: string }) => createHandler(integration, []) },
-}));
+vi.mock("@homarr/request-handler/notifications", async () => {
+  const { createRequestHandler } = await import("@homarr/request-handler/lib/request-handler");
+  return {
+    notificationsRequestHandler: createRequestHandler({
+      getCacheKey: (integration: { id: string; name: string }) => integration.id,
+      requestAsync: async (integration) => ({
+        readStartedAtMs: Date.now(),
+        notifications: (await createHandler(integration, [{ id: integration.id }]).getDataAsync()).data,
+      }),
+    }),
+  };
+});
 
 vi.mock("@homarr/request-handler/vpn", () => ({
   vpnSummaryHandler: { handler: (integration: { name: string }) => createHandler(integration, { connected: true }) },
@@ -172,6 +183,7 @@ vi.mock("@homarr/request-handler/tracearr", () => ({
 }));
 
 vi.mock("@homarr/request-handler/speedtest-tracker", () => ({
+  speedtestTrackerCacheTtlMs: 2 * 60_000,
   speedtestTrackerRequestHandler: {
     handler: (integration: { name: string }) =>
       createHandler(integration, {
@@ -290,14 +302,19 @@ const createSession = (userId: string): Session => ({
   expires: new Date().toISOString(),
 });
 
-const setupAsync = async (kind: IntegrationKind, options: { allOffline?: boolean } = {}) => {
+const setupAsync = async (kind: IntegrationKind, options: { allOffline?: boolean; onlineName?: string } = {}) => {
   const db = createDb();
   const userId = createId();
   const onlineId = createId();
   const offlineId = createId();
   await db.insert(users).values({ id: userId });
   await db.insert(integrations).values([
-    { id: onlineId, kind, name: options.allOffline ? "Offline" : "Online", url: "https://online.example.com" },
+    {
+      id: onlineId,
+      kind,
+      name: options.allOffline ? "Offline" : (options.onlineName ?? "Online"),
+      url: "https://online.example.com",
+    },
     { id: offlineId, kind, name: "Offline", url: "https://offline.example.com" },
   ]);
   await db.insert(integrationUserPermissions).values([
@@ -375,6 +392,68 @@ const dashboardPartialFailureCases = [
 beforeEach(() => vi.clearAllMocks());
 
 describe("partial integration failures", () => {
+  test("enforces forced-refresh cooldown per integration while preserving normal-read caching", async () => {
+    vi.useFakeTimers();
+    try {
+      const setup = await setupAsync("ntfy");
+      const eligibleId = createId();
+      await setup.db.insert(integrations).values({
+        id: eligibleId,
+        kind: "ntfy",
+        name: "Eligible",
+        url: "https://eligible.example.com",
+      });
+      await setup.db.insert(integrationUserPermissions).values({
+        integrationId: eligibleId,
+        userId: setup.session.user.id,
+        permission: "use",
+      });
+      const caller = notificationsRouter.createCaller({
+        db: setup.db,
+        deviceType: undefined,
+        session: setup.session,
+      });
+
+      const input = { integrationIds: [setup.onlineId] };
+      const original = await caller.getNotifications(input);
+      const sourceReadStartedAtMs = expect.any(Number);
+      const withFreshSourceLookup = (entry: (typeof original)[number]) => ({
+        ...entry,
+        integration: { ...entry.integration, sourceReadStartedAtMs },
+      });
+      vi.advanceTimersByTime(5_000);
+      expect(await caller.getNotifications(input)).toEqual(original.map(withFreshSourceLookup));
+      const refreshed = await caller.getNotifications({ ...input, forceRefresh: true });
+      expect(refreshed[0]?.integration.updatedAt).toEqual(new Date());
+      const [expectedOnlineEntry] = refreshed.map(withFreshSourceLookup);
+
+      vi.advanceTimersByTime(4_999);
+      const mixedResult = await caller.getNotifications({
+        integrationIds: [setup.onlineId, eligibleId],
+        forceRefresh: true,
+      });
+      expect(mixedResult).toHaveLength(2);
+      const onlineEntry = mixedResult.find((entry) => entry.integration.id === setup.onlineId);
+      const eligibleEntry = mixedResult.find((entry) => entry.integration.id === eligibleId);
+      expect(onlineEntry).toEqual(expectedOnlineEntry);
+      expect(onlineEntry?.data).toEqual([{ id: setup.onlineId }]);
+      expect(eligibleEntry?.integration.updatedAt).toEqual(new Date());
+      expect(eligibleEntry?.error).toBeUndefined();
+
+      await expect(
+        caller.getNotifications({ integrationIds: [setup.offlineId], forceRefresh: true }),
+      ).rejects.toMatchObject({ code: "INTERNAL_SERVER_ERROR" });
+      const mixedWithOffline = await caller.getNotifications({
+        integrationIds: setup.integrationIds,
+        forceRefresh: true,
+      });
+      expect(mixedWithOffline.find((entry) => entry.integration.id === setup.offlineId)?.error).toBeDefined();
+      expect(mixedWithOffline).toContainEqual(expectedOnlineEntry);
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
   test("calendar and media server retain a failed integration record", async () => {
     const calendar = await setupAsync("sonarr");
     const calendarResults = await calendarRouter
@@ -574,6 +653,26 @@ describe("partial integration failures", () => {
         displayName: "Healthy user",
         integration: expect.objectContaining({ id: mediaRequests.onlineId }),
       }),
+    ]);
+  });
+
+  test("media request lists keep stale requests and mark their integration as failed", async () => {
+    const mediaRequests = await setupAsync("overseerr", { onlineName: "Stale" });
+    const caller = mediaRequestsRouter.createCaller({
+      db: mediaRequests.db,
+      deviceType: undefined,
+      session: mediaRequests.session,
+    });
+
+    const latest = await caller.getLatestRequests({
+      integrationIds: [mediaRequests.onlineId],
+      statuses: ["pending"],
+      recentDays: 0,
+    });
+
+    expect(latest.requests).toEqual([expect.objectContaining({ id: 42, integrationId: mediaRequests.onlineId })]);
+    expect(latest.failedIntegrations).toEqual([
+      expect.objectContaining({ integrationId: mediaRequests.onlineId, error: "INTEGRATION_REQUEST_FAILED" }),
     ]);
   });
 

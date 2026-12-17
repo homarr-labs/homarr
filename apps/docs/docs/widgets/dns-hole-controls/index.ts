@@ -15,6 +15,13 @@ export const dnsHoleControlsWidget: WidgetDefinition = {
         values: { type: "boolean" },
         defaultValue: "yes",
       },
+      {
+        name: "Fill available space",
+        description:
+          "Stretch the controls to fill the widget, with larger buttons. Useful when the widget is larger than its controls, for example with a single DNS Hole.",
+        values: { type: "boolean" },
+        defaultValue: "no",
+      },
     ],
   },
 };

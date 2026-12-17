@@ -287,6 +287,7 @@ export const boards = sqliteTable("board", {
   primaryColor: text(),
   secondaryColor: text(),
   opacity: int().default(100).notNull(),
+  containerOpacity: int(),
   customCss: text(),
   iconColor: text(),
   itemRadius: text().$type<MantineSize>(),
@@ -455,6 +456,7 @@ export const apps = sqliteTable("app", {
   iconUrl: text().notNull(),
   href: text(),
   pingUrl: text(),
+  dockerContainer: text(),
 });
 
 export const integrationItems = sqliteTable(

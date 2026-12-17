@@ -1,3 +1,4 @@
+import { inflateRawSync } from "node:zlib";
 import { z } from "zod/v4";
 import { TRPCError } from "@trpc/server";
 
@@ -9,7 +10,13 @@ import {
   SmartHomeEntityNotFoundError,
 } from "@homarr/integrations/home-assistant/errors";
 import { SmartHomeSelectionLimitError } from "@homarr/integrations/types";
-import type { SmartHomeAction, SmartHomeEntity, SmartHomeEntityPatch } from "@homarr/integrations/types";
+import type {
+  SmartHomeAction,
+  SmartHomeCameraStream,
+  SmartHomeEntity,
+  SmartHomeEntityPatch,
+  SmartHomeWebRtcMessage,
+} from "@homarr/integrations/types";
 import {
   smartHomeCatalogRequestHandler,
   smartHomeForecastRequestHandler,
@@ -31,6 +38,7 @@ const entityIdSchema = z
 const selectionSchema = z.object({
   entityIds: z.array(entityIdSchema).max(200).default([]),
   areaIds: z.array(z.string().max(255)).max(50).default([]),
+  deviceIds: z.array(z.string().max(255)).max(100).default([]),
   domains: z.array(z.string().max(64)).max(400).default([]),
   excludedEntityIds: z.array(entityIdSchema).max(400).default([]),
 });
@@ -169,7 +177,7 @@ const toActionError = (error: unknown) => {
   if (notFound) return new TRPCError({ code: "NOT_FOUND", message: notFound.message });
   const rejected = causes.find((cause) => cause instanceof HomeAssistantCommandError);
   if (rejected) return new TRPCError({ code: "BAD_REQUEST", message: rejected.message, cause: error });
-  return new TRPCError({ code: "BAD_GATEWAY", message: "Home Assistant did not run the action", cause: error });
+  return new TRPCError({ code: "BAD_GATEWAY", message: "The smart home server did not run the action", cause: error });
 };
 
 const MAX_PENDING_PATCHES = 1;
@@ -247,7 +255,112 @@ const executeActionAsync = async (integration: SmartHomeIntegrationContext, inpu
   return { entityId: input.entityId, action: action.type, contextId: receipt?.contextId };
 };
 
+const supportsCameraStream = (
+  instance: object,
+): instance is { getCameraStreamAsync(entityId: string, prefer?: "hls"): Promise<SmartHomeCameraStream | null> } =>
+  "getCameraStreamAsync" in instance && typeof instance.getCameraStreamAsync === "function";
+
+const MAX_OFFER_BYTES = 64_000;
+
+/** The browser's SDP offer, sent deflated and base64url-encoded; anything else is a bad request. */
+const inflateOffer = (encoded: string) => {
+  try {
+    const sdp = inflateRawSync(Buffer.from(encoded, "base64url"), { maxOutputLength: MAX_OFFER_BYTES }).toString();
+    if (!sdp.startsWith("v=0")) throw new Error("Not an SDP offer");
+    return sdp;
+  } catch {
+    throw new TRPCError({ code: "BAD_REQUEST", message: "Invalid WebRTC offer" });
+  }
+};
+
+type WebRtcSessionIntegration = {
+  openCameraWebRtcSessionAsync(
+    entityId: string,
+    offerSdp: string,
+    onMessage: (message: SmartHomeWebRtcMessage) => void,
+    signal: AbortSignal,
+  ): Promise<void>;
+};
+
+const WEBRTC_KEEPALIVE_MS = 20_000;
+
+const supportsCameraWebRtc = (instance: object): instance is WebRtcSessionIntegration =>
+  "openCameraWebRtcSessionAsync" in instance && typeof instance.openCameraWebRtcSessionAsync === "function";
+
 export const smartHomeRouter = createTRPCRouter({
+  /**
+   * A camera's WebRTC session: the browser's offer goes in, the answer and any extra ICE candidates come out. The
+   * session lasts as long as the subscription, so the stream ends when the browser stops watching.
+   */
+  cameraWebRtc: publicProcedure
+    .concat(createOneWidgetIntegrationMiddleware("query", "smartHome-controls"))
+    // The offer travels in the URL (server-sent events), deflated so it stays well below proxies' URL limits.
+    .input(z.object({ entityId: entityIdSchema, offer: z.string().min(1).max(24_000) }))
+    .subscription(async function* ({ ctx: { integration }, input, signal }) {
+      // Listening from the start, so a browser that leaves during setup still ends the session it would open.
+      const controller = new AbortController();
+      if (signal?.aborted) controller.abort();
+      signal?.addEventListener("abort", () => controller.abort(), { once: true });
+      const offer = inflateOffer(input.offer);
+      const instance = await createIntegrationAsync(integration);
+      if (!supportsCameraWebRtc(instance)) {
+        throw new TRPCError({ code: "BAD_REQUEST", message: "This integration cannot stream cameras over WebRTC" });
+      }
+      if (controller.signal.aborted) return;
+      const messages: (SmartHomeWebRtcMessage | { type: "keepalive" })[] = [];
+      let wake: (() => void) | null = null;
+      const notify = () => {
+        wake?.();
+        wake = null;
+      };
+      const session = instance
+        .openCameraWebRtcSessionAsync(
+          input.entityId,
+          offer,
+          (message) => {
+            messages.push(message);
+            notify();
+          },
+          controller.signal,
+        )
+        .catch((error: unknown) => {
+          messages.push({ type: "error", message: error instanceof Error ? error.message : "WebRTC session failed" });
+        })
+        .finally(() => {
+          controller.abort();
+          notify();
+        });
+      try {
+        while (!controller.signal.aborted || messages.length > 0) {
+          const message = messages.shift();
+          if (message) {
+            yield message;
+            continue;
+          }
+          // A quiet connection would be closed by proxies (the bundled one after a minute): it gets a keepalive.
+          const timer = setTimeout(() => {
+            messages.push({ type: "keepalive" });
+            notify();
+          }, WEBRTC_KEEPALIVE_MS);
+          await new Promise<void>((resolve) => {
+            wake = resolve;
+          });
+          clearTimeout(timer);
+        }
+      } finally {
+        controller.abort();
+        await session;
+      }
+    }),
+  /** A live stream for one camera entity, or null when the integration or camera cannot stream. */
+  cameraStream: publicProcedure
+    .concat(createOneWidgetIntegrationMiddleware("query", "smartHome-controls"))
+    .input(z.object({ entityId: entityIdSchema, prefer: z.literal("hls").optional() }))
+    .query(async ({ ctx: { integration }, input }) => {
+      const instance = await createIntegrationAsync(integration);
+      if (!supportsCameraStream(instance)) return null;
+      return await instance.getCameraStreamAsync(input.entityId, input.prefer);
+    }),
   snapshot: publicProcedure
     .meta({
       mcp: {
@@ -274,7 +387,7 @@ export const smartHomeRouter = createTRPCRouter({
       mcp: {
         enabled: true,
         description:
-          "List every Home Assistant entity (ID, name, domain, area, icon, device class, hidden flag), area and floor. Use it to find entity IDs and area IDs for smartHome_snapshot and smartHome_executeAction. REQUIRED: integrationId (Home Assistant integration ID from integration_all)",
+          "List the complete Home Assistant entity catalog, areas and floors. This can be large; prefer smartHome_searchCatalog for filtered, paginated discovery. REQUIRED: integrationId (Home Assistant integration ID from integration_all)",
       },
     })
     .concat(createOneWidgetIntegrationMiddleware("query", "smartHome-entityState"))
@@ -282,6 +395,48 @@ export const smartHomeRouter = createTRPCRouter({
       const handler = smartHomeCatalogRequestHandler.handler(integration, {});
       const { data } = await handler.getDataAsync();
       return data;
+    }),
+  searchCatalog: publicProcedure
+    .meta({
+      mcp: {
+        enabled: true,
+        description:
+          "Search Home Assistant entities by name or ID with optional domains and areaIds filters (all supplied filters apply). Returns entities, live areas/floors, total matching entities and nextOffset. REQUIRED: integrationId from integration_all. Default limit 25, maximum 100; follow nextOffset until null. Use returned IDs for smartHome_snapshot, actions and widget blocks; never invent area IDs.",
+      },
+    })
+    .concat(createOneWidgetIntegrationMiddleware("query", "smartHome-entityState"))
+    .input(
+      z.object({
+        query: z.string().trim().max(255).default(""),
+        domains: z.array(z.string().min(1).max(64)).max(100).default([]),
+        areaIds: z.array(z.string().min(1).max(255)).max(50).default([]),
+        offset: z.number().int().min(0).max(1_000_000).default(0),
+        limit: z.number().int().min(1).max(100).default(25),
+      }),
+    )
+    .query(async ({ ctx: { integration }, input }) => {
+      const handler = smartHomeCatalogRequestHandler.handler(integration, {});
+      const { data } = await handler.getDataAsync();
+      const query = input.query.toLocaleLowerCase("en");
+      const matching = data.entities
+        .filter((entity) => {
+          if (input.domains.length > 0 && !input.domains.includes(entity.domain)) return false;
+          if (input.areaIds.length > 0 && (entity.areaId === null || !input.areaIds.includes(entity.areaId))) {
+            return false;
+          }
+          return (
+            entity.id.toLocaleLowerCase("en").includes(query) || entity.name.toLocaleLowerCase("en").includes(query)
+          );
+        })
+        .toSorted((left, right) => left.id.localeCompare(right.id, "en"));
+      let nextOffset: number | null = null;
+      if (input.offset + input.limit < matching.length) nextOffset = input.offset + input.limit;
+      return {
+        ...data,
+        entities: matching.slice(input.offset, input.offset + input.limit),
+        total: matching.length,
+        nextOffset,
+      };
     }),
   history: publicProcedure
     .meta({
@@ -375,9 +530,7 @@ export const smartHomeRouter = createTRPCRouter({
           (error: unknown) => {
             if (controller.signal.aborted) return;
             logger.warn("Smart home live subscription failed", { integrationId: integration.id, error });
-            queue.fail(
-              new TRPCError({ code: "BAD_GATEWAY", message: "Live Home Assistant updates failed", cause: error }),
-            );
+            queue.fail(new TRPCError({ code: "BAD_GATEWAY", message: "Live smart home updates failed", cause: error }));
           },
         );
 

@@ -31,6 +31,7 @@ vi.mock("pocketbase", () => {
         this.authStore.token = "";
         this.authStore.record = null;
       },
+      onChange: () => () => undefined,
     };
 
     public collection() {

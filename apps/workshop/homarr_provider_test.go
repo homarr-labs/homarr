@@ -123,8 +123,8 @@ func TestSanitizeProviderPayload(t *testing.T) {
 
 func TestSanitizeProviderPayloadPinsDefaultModelQuality(t *testing.T) {
 	payload := map[string]any{
-		"reasoning_effort":  "high",
-		"reasoning":         map[string]any{"effort": "xhigh", "enabled": false, "exclude": true},
+		"reasoning_effort":  "xhigh",
+		"reasoning":         map[string]any{"effort": "low", "enabled": false, "exclude": true},
 		"include_reasoning": false,
 		"temperature":       0.3,
 		"top_p":             0.5,
@@ -136,12 +136,12 @@ func TestSanitizeProviderPayloadPinsDefaultModelQuality(t *testing.T) {
 		t.Fatal(err)
 	}
 
-	if payload["model"] != "openai/gpt-6.1-sol" {
-		t.Fatalf("unexpected default model: %#v", payload["model"])
-	}
 	reasoning := payload["reasoning"].(map[string]any)
-	if len(reasoning) != 2 || reasoning["effort"] != "low" || reasoning["exclude"] != false {
-		t.Fatalf("default model did not use visible low reasoning: %#v", reasoning)
+	if len(reasoning) != 2 || reasoning["effort"] != "high" || reasoning["exclude"] != false {
+		t.Fatalf("default model did not use visible high reasoning: %#v", reasoning)
+	}
+	if payload["model"] != "openai/gpt-6.1-terra" {
+		t.Fatalf("unexpected default model: %#v", payload["model"])
 	}
 	for _, field := range []string{"reasoning_effort", "include_reasoning", "temperature", "top_p"} {
 		if _, exists := payload[field]; exists {
@@ -152,8 +152,8 @@ func TestSanitizeProviderPayloadPinsDefaultModelQuality(t *testing.T) {
 		t.Fatal("streamed token usage must be included")
 	}
 	preferences := payload["provider"].(map[string]any)
-	if _, exists := preferences["only"]; exists {
-		t.Fatalf("provider allowlists must not restrict eligible endpoints: %#v", preferences)
+	if only, ok := preferences["only"].([]string); !ok || len(only) != 1 || only[0] != "openai" {
+		t.Fatalf("OpenAI models must only route to OpenAI so BYOK billing applies: %#v", preferences)
 	}
 	if preferences["allow_fallbacks"] != false {
 		t.Fatalf("default model must not fall back to another provider: %#v", preferences)

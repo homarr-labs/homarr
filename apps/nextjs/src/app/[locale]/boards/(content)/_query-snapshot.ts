@@ -1,15 +1,16 @@
 import { createHash } from "node:crypto";
+import { setTimeout as delay } from "node:timers/promises";
 
-import superjson from "superjson";
-import { createAsyncStoragePersister } from "@tanstack/query-async-storage-persister";
-import { dehydrate, hydrate, QueryClient } from "@tanstack/react-query";
-import type { QueryKey } from "@tanstack/react-query";
+import { parse, stringify } from "superjson";
+import { dehydrate, hydrate } from "@tanstack/react-query";
+import type { QueryClient } from "@tanstack/react-query";
 import type { PersistedClient } from "@tanstack/react-query-persist-client";
-import { persistQueryClientRestore, persistQueryClientSave } from "@tanstack/react-query-persist-client";
 
 import type { getIntegrationsWithPermissionsAsync } from "@homarr/auth/server";
+import { isRecord } from "@homarr/common";
 import {
   createGetSetChannel,
+  createLockChannel,
   getIntegrationCacheGenerationAsync,
   prepareIntegrationResponseCacheAsync,
 } from "@homarr/redis";
@@ -21,7 +22,7 @@ const snapshotRestoreBudgetMs = 50;
 const maxQueryBytes = 128 * 1024;
 const maxBeszelStatsBytes = 256 * 1024;
 const maxSnapshotBytes = 512 * 1024;
-const snapshotVersion = "board-widget-queries-v2";
+const snapshotVersion = "board-widget-queries-v3";
 
 type Integrations = Awaited<ReturnType<typeof getIntegrationsWithPermissionsAsync>>;
 type CachedQuery = PersistedClient["clientState"]["queries"][number];
@@ -46,13 +47,26 @@ const sharedWidgetPaths = new Set([
   "widget.calendar.findAllEvents",
 ]);
 
-const getQueryIntegrationIds = (queryKey: QueryKey, board: Board) => {
+const getQueryIntegrationIds = ({ queryKey, state }: Pick<CachedQuery, "queryKey" | "state">, board: Board) => {
   const path = queryKey[0];
   if (!Array.isArray(path)) return null;
   const details = queryKey[1];
   if (!details || typeof details !== "object" || !("input" in details)) return null;
   const input = details.input;
   if (!input || typeof input !== "object") return null;
+  if (path.join(".") === "widget.beszel.getSystemTable") {
+    if (!("integrationIds" in input) || !Array.isArray(input.integrationIds) || input.integrationIds.length !== 1)
+      return null;
+    const id: unknown = input.integrationIds[0];
+    if (typeof id !== "string") return null;
+    if (!board.items.some((item) => item.kind === "beszelSystemTable" && item.integrationIds.includes(id))) return null;
+    if (!Array.isArray(state.data) || state.data.length !== 1) return null;
+    const source: unknown = state.data[0];
+    if (!isRecord(source) || source.integrationId !== id || "error" in source) return null;
+    if (!(source.updatedAt instanceof Date) || !(source.updatedAt.getTime() > 0)) return null;
+    if (!Array.isArray(source.systems) && !isRecord(source.healthInfo)) return null;
+    return [id];
+  }
   if (path.join(".") === "widget.rssFeed.getFeeds") {
     if (!("urls" in input) || !Array.isArray(input.urls)) return null;
     if (!("maximumAmountPosts" in input) || typeof input.maximumAmountPosts !== "number") return null;
@@ -87,9 +101,9 @@ const getShareableQueries = (
   return queries.filter((query) => {
     if (query.meta?.rscWidgetPrefetch !== true || query.state.status !== "success") return false;
     if (query.state.dataUpdatedAt < Date.now() - snapshotMaxAgeMs) return false;
-    const ids = getQueryIntegrationIds(query.queryKey, board);
+    const ids = getQueryIntegrationIds(query, board);
     if (!ids?.every((id) => boardIntegrationIds.has(id) && allowedIds.has(id))) return false;
-    const serialized = superjson.stringify({ key: query.queryKey, data: query.state.data });
+    const serialized = stringify({ key: query.queryKey, data: query.state.data });
     const queryBytes = Buffer.byteLength(serialized);
     const path = query.queryKey[0];
     let limit = maxQueryBytes;
@@ -101,9 +115,9 @@ const getShareableQueries = (
   });
 };
 
-const getGenerationsAsync = async (ids: Set<string>) => {
+const getGenerationsAsync = async (ids: Set<string>, options?: { fresh: boolean }) => {
   const entries = await Promise.all(
-    [...ids].map(async (id) => [id, await getIntegrationCacheGenerationAsync(id)] as const),
+    [...ids].map(async (id) => [id, await getIntegrationCacheGenerationAsync(id, options)] as const),
   );
   if (entries.some(([, generation]) => !generation.isShared)) return null;
   return Object.fromEntries(entries.map(([id, generation]) => [id, generation.value]));
@@ -128,104 +142,95 @@ export const createBoardQuerySnapshot = (board: Board, integrations: Integration
   const initialGenerationsPromise = prepareIntegrationResponseCacheAsync()
     .then(async () => await getGenerationsAsync(boardIntegrationIds))
     .catch(() => null);
-  const channel = createGetSetChannel<string>(`${snapshotVersion}:${board.id}:${boardContentFingerprint}`, {
-    useBoundedCacheClient: true,
-  });
-  const redisPersister = createAsyncStoragePersister({
-    key: board.id,
-    throttleTime: 0,
-    serialize: superjson.stringify,
-    deserialize: superjson.parse,
-    storage: {
-      getItem: async () => await channel.getAsync(),
-      setItem: async (_key, value) => {
-        if (Buffer.byteLength(value) > maxSnapshotBytes) return;
-        await channel.setAsync(value, { ttlMs: snapshotMaxAgeMs });
-      },
-      removeItem: async () => await channel.removeAsync(),
-    },
-  });
-  const persister = {
-    ...redisPersister,
-    restoreClient: async () => {
-      const snapshot = (await redisPersister.restoreClient()) as BoardSnapshot | undefined;
-      if (!snapshot || !snapshot.generations) return undefined;
-      const generations = await initialGenerationsPromise;
-      if (!generations) return undefined;
-      const queries = getShareableQueries(snapshot.clientState.queries, board, boardIntegrationIds, allowedIds).filter(
-        (query) =>
-          getQueryIntegrationIds(query.queryKey, board)?.every((id) => generations[id] === snapshot.generations[id]),
-      );
-      return {
-        ...snapshot,
-        clientState: {
-          mutations: [],
-          queries: queries.map((query) => ({ ...query, state: { ...query.state, fetchStatus: "idle" as const } })),
-        },
-      };
-    },
-    persistClient: async (client: PersistedClient) => {
-      if (!canSeedBoardSnapshot) return;
-      const queries = getShareableQueries(client.clientState.queries, board, boardIntegrationIds, allowedIds);
-      if (queries.length === 0) return;
-      const ids = new Set(queries.flatMap((query) => getQueryIntegrationIds(query.queryKey, board) ?? []));
-      const [initialGenerations, generations] = await Promise.all([
-        initialGenerationsPromise,
-        getGenerationsAsync(ids),
-      ]);
-      if (!initialGenerations || !generations) return;
-      if ([...ids].some((id) => initialGenerations[id] !== generations[id])) return;
-      await redisPersister.persistClient({
-        ...client,
-        generations,
-        clientState: { mutations: [], queries },
-      } as BoardSnapshot);
-    },
+  const snapshotKey = `${snapshotVersion}:${board.id}:${boardContentFingerprint}`;
+  const cacheOptions = { useBoundedCacheClient: true };
+  const channel = createGetSetChannel<string>(snapshotKey, cacheOptions);
+  const lock = createLockChannel(`${snapshotKey}:lock`, cacheOptions);
+  const readQueriesAsync = async () => {
+    const serialized = await channel.getAsync();
+    if (!serialized) return [];
+    const snapshot = parse<BoardSnapshot>(serialized);
+    if (
+      snapshot.buster !== snapshotVersion ||
+      Date.now() - snapshot.timestamp > snapshotMaxAgeMs ||
+      !snapshot.generations
+    )
+      return [];
+    const generations = await initialGenerationsPromise;
+    if (!generations) return [];
+    return getShareableQueries(snapshot.clientState.queries, board, boardIntegrationIds, allowedIds).filter((query) =>
+      getQueryIntegrationIds(query, board)?.every((id) => generations[id] === snapshot.generations[id]),
+    );
   };
-
-  let restoreInFlight: Promise<void> = Promise.resolve();
 
   return {
     restoreAsync: async (queryClient: QueryClient) => {
-      // A slow Redis read must not hold back the first uncached widget requests.
-      // Restore into an isolated client so a late result cannot overwrite them.
-      const restoredClient = new QueryClient();
-      const restore = persistQueryClientRestore({
-        queryClient: restoredClient,
-        persister,
-        maxAge: snapshotMaxAgeMs,
-        buster: snapshotVersion,
-      }).then(() => dehydrate(restoredClient));
-      restoreInFlight = restore.then(
-        () => undefined,
-        () => undefined,
-      );
-
       let timeout: ReturnType<typeof setTimeout> | undefined;
       try {
-        const state = await Promise.race([
-          restore,
+        const queries = await Promise.race([
+          readQueriesAsync(),
           new Promise<null>((resolve) => {
             timeout = setTimeout(() => resolve(null), snapshotRestoreBudgetMs);
           }),
         ]);
-        if (state) hydrate(queryClient, state);
+        if (queries)
+          hydrate(queryClient, {
+            mutations: [],
+            queries: queries.map((query) => ({ ...query, state: { ...query.state, fetchStatus: "idle" } })),
+          });
       } finally {
         clearTimeout(timeout);
       }
     },
     saveAsync: async (queryClient: QueryClient) => {
-      // A late invalid/expired restore may remove its key; let it finish before saving.
-      await restoreInFlight;
-      await persistQueryClientSave({
-        queryClient,
-        persister,
-        buster: snapshotVersion,
-        dehydrateOptions: {
-          shouldDehydrateMutation: () => false,
-          shouldDehydrateQuery: (query) => query.meta?.rscWidgetPrefetch === true && query.state.status === "success",
-        },
+      if (!canSeedBoardSnapshot) return;
+      const current = dehydrate(queryClient, {
+        shouldDehydrateMutation: () => false,
+        shouldDehydrateQuery: (query) =>
+          query.meta?.rscWidgetPrefetch === true &&
+          query.state.status === "success" &&
+          getQueryIntegrationIds(query, board) !== null,
       });
+      if (current.queries.length === 0) return;
+      let token = await lock.acquireAsync(5);
+      for (const wait of [25, 50, 100]) {
+        if (token) break;
+        await delay(wait);
+        token = await lock.acquireAsync(5);
+      }
+      if (!token) return;
+      try {
+        const latest = await readQueriesAsync();
+        const queries = new Map(current.queries.map((query) => [query.queryHash, query]));
+        for (const query of latest) {
+          const currentQuery = queries.get(query.queryHash);
+          if (!currentQuery || currentQuery.state.dataUpdatedAt < query.state.dataUpdatedAt) {
+            queries.set(query.queryHash, query);
+          }
+        }
+        const shareable = getShareableQueries([...queries.values()], board, boardIntegrationIds, allowedIds);
+        const [initialGenerations, generations] = await Promise.all([
+          initialGenerationsPromise,
+          getGenerationsAsync(boardIntegrationIds, { fresh: true }),
+        ]);
+        if (
+          !initialGenerations ||
+          !generations ||
+          [...boardIntegrationIds].some((id) => initialGenerations[id] !== generations[id])
+        )
+          return;
+        const serialized = stringify({
+          timestamp: Date.now(),
+          buster: snapshotVersion,
+          generations,
+          clientState: { mutations: [], queries: shareable },
+        } satisfies BoardSnapshot);
+        if (shareable.length > 0 && Buffer.byteLength(serialized) <= maxSnapshotBytes) {
+          await lock.setIfOwnedAsync(token, snapshotKey, serialized, snapshotMaxAgeMs);
+        }
+      } finally {
+        await lock.releaseAsync(token);
+      }
     },
   };
 };

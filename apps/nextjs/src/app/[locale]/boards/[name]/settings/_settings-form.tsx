@@ -6,8 +6,9 @@ import type { z } from "zod/v4";
 
 import type { RouterOutputs } from "@homarr/api";
 import { useUpdateBoard } from "@homarr/boards/updater";
+import { objectEntries } from "@homarr/common";
 import { revalidatePathActionAsync } from "@homarr/common/client";
-import { env } from "@homarr/common/env";
+import { env } from "@homarr/common/env-client";
 import { useZodForm } from "@homarr/form";
 import { showErrorNotification, showSuccessNotification } from "@homarr/notifications";
 import { useSettings } from "@homarr/settings";
@@ -44,24 +45,6 @@ const normalizeMobileLayoutGutters = (layouts: readonly FormValues["layouts"][nu
     layout.role === "mobile" ? { ...layout, leftGutterColumnCount: 0, rightGutterColumnCount: 0 } : layout,
   );
 
-const PARTIAL_FORM_KEYS = [
-  "pageTitle",
-  "metaTitle",
-  "logoImageUrl",
-  "faviconImageUrl",
-  "backgroundImageUrl",
-  "backgroundImageAttachment",
-  "backgroundImageRepeat",
-  "backgroundImageSize",
-  "primaryColor",
-  "secondaryColor",
-  "opacity",
-  "iconColor",
-  "itemRadius",
-  "customCss",
-  "disableStatus",
-] as const;
-
 const buildInitialValues = (board: Board): FormValues => ({
   pageTitle: board.pageTitle ?? "",
   metaTitle: board.metaTitle ?? "",
@@ -74,6 +57,7 @@ const buildInitialValues = (board: Board): FormValues => ({
   primaryColor: board.primaryColor,
   secondaryColor: board.secondaryColor,
   opacity: board.opacity,
+  containerOpacity: board.containerOpacity,
   iconColor: board.iconColor ?? "",
   itemRadius: board.itemRadius,
   customCss: board.customCss ?? "",
@@ -85,10 +69,15 @@ interface BoardSettingsFormProps {
   board: Board;
   permissions: RouterOutputs["board"]["getBoardPermissions"];
   hasFullAccess: boolean;
-  hideVisibility: boolean;
+  isInstanceHomeBoard: boolean;
 }
 
-export const BoardSettingsForm = ({ board, permissions, hasFullAccess, hideVisibility }: BoardSettingsFormProps) => {
+export const BoardSettingsForm = ({
+  board,
+  permissions,
+  hasFullAccess,
+  isInstanceHomeBoard,
+}: BoardSettingsFormProps) => {
   const t = useI18n("common");
   const tSection = useI18n("board.setting.section");
   const { branding } = useSettings();
@@ -123,19 +112,16 @@ export const BoardSettingsForm = ({ board, permissions, hasFullAccess, hideVisib
 
   const saveSettingsAsync = async (values: FormValues): Promise<FormValues | null> => {
     const defaults = initialValuesRef.current;
-    const changed = <TKey extends keyof FormValues>(...fields: TKey[]) =>
-      fields.some((field) => values[field] !== defaults[field]);
-
     const { layouts: submittedLayouts, ...partialSettings } = values;
     const layouts = normalizeMobileLayoutGutters(submittedLayouts);
-    const partialSettingsChanged = changed(...PARTIAL_FORM_KEYS);
-    const layoutsChanged = changed("layouts");
-    if (!partialSettingsChanged && !layoutsChanged) return values;
+    const changedSettings = objectEntries(partialSettings).filter(([field, value]) => value !== defaults[field]);
+    const layoutsChanged = submittedLayouts !== defaults.layouts;
+    if (changedSettings.length === 0 && !layoutsChanged) return values;
 
     try {
       const [, canonicalLayouts] = await Promise.all([
-        partialSettingsChanged
-          ? savePartialSettings.mutateAsync({ id: board.id, ...partialSettings }).then(() => {
+        changedSettings.length > 0
+          ? savePartialSettings.mutateAsync({ id: board.id, ...Object.fromEntries(changedSettings) }).then(() => {
               updateFavicon(
                 values.faviconImageUrl ?? branding.faviconImageUrl ?? branding.logoImageUrl ?? homarrLogoPath,
               );
@@ -214,7 +200,7 @@ export const BoardSettingsForm = ({ board, permissions, hasFullAccess, hideVisib
         </SectionCard>
       )}
 
-      {hasFullAccess && <DangerZoneSettingsContent hideVisibility={hideVisibility} />}
+      {hasFullAccess && <DangerZoneSettingsContent isInstanceHomeBoard={isInstanceHomeBoard} />}
     </Stack>
   );
 };

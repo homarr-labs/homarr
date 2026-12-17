@@ -37,16 +37,18 @@ import { useSession } from "@homarr/auth/client";
 import { constructBoardPermissions } from "@homarr/auth/shared";
 import { useOptionalBoard } from "@homarr/boards/context";
 import { useTimeAgo } from "@homarr/common";
-import type { ContainerState, DockerEndpointCapability } from "@homarr/docker";
+import type { ContainerHealth, ContainerState, DockerEndpointCapability } from "@homarr/docker";
 import { containerStateColorMap, cpuUsageColor, memoryUsageColor, safeValue } from "@homarr/docker/shared";
 import { useModalAction } from "@homarr/modals";
-import { AddDockerAppToHomarr, useDockerContainerRemovalConfirmation } from "@homarr/modals-collection";
+import { AddDockerAppToHomarr, useDockerContainerRemovalConfirmation } from "@homarr/modals-collection/docker";
 import { showErrorNotification, showSuccessNotification } from "@homarr/notifications";
 import { useByteFormatter } from "@homarr/settings";
 import { useI18n } from "@homarr/translation/client";
 import { iconSizes, zoomCompensatedSize } from "@homarr/ui";
 
 import type { WidgetComponentProps } from "../definition";
+import { useDemoReadOnly } from "../demo-read-only";
+import { getWidgetRefreshInterval } from "../refresh-interval";
 import { getUsableWidgetQueryData } from "../common/query-state";
 import actionTargetClasses from "../common/action-target.module.css";
 import { HomarrDataTable } from "../common/homarr-data-table";
@@ -71,7 +73,14 @@ interface ContainerActionHandlers {
   onOpenLogs: (container: DockerContainer) => void;
 }
 
-const columnAccessors = ["name", "state", "host", "cpuUsage", "memoryUsage", "actions"] as const;
+const columnAccessors = ["name", "state", "health", "host", "cpuUsage", "memoryUsage", "actions"] as const;
+const healthOrder: Record<ContainerHealth, number> = { unhealthy: 0, starting: 1, healthy: 2, none: 3 };
+const healthColor: Record<ContainerHealth, string> = {
+  unhealthy: "red",
+  starting: "orange",
+  healthy: "green",
+  none: "gray",
+};
 const containerMenuWidth = 240;
 
 // The *button* sizes stay small and fixed - row height is set by the tallest cell, and the
@@ -91,10 +100,10 @@ const createContainerLogsPath = (container: Pick<DockerContainer, "endpointId" |
 
 const getContainerTarget = ({ endpointId, id }: DockerContainer) => ({ endpointId, id });
 
-const getContainersQueryInput = (endpointIds: string[]) => {
-  if (endpointIds.length === 0) return undefined;
-  return { endpointIds };
-};
+const getContainersQueryInput = (endpointIds: string[], refreshInterval: number) => ({
+  ...(endpointIds.length > 0 && { endpointIds }),
+  refreshInterval,
+});
 
 const ContainerStateBadge = ({ state }: { state: ContainerState }) => {
   const t = useI18n("docker.field.state.option");
@@ -151,6 +160,26 @@ const createColumns = (
     render: (container) => <ContainerStateBadge state={container.state} />,
   },
   {
+    accessor: "health",
+    title: t("field.health.label"),
+    width: 134,
+    sortable: sortingEnabled,
+    render: ({ state, health }) => {
+      if (state !== "running") return "—";
+      if (!health)
+        return (
+          <Text size="xs" c="dimmed">
+            {t("field.health.option.unknown")}
+          </Text>
+        );
+      return (
+        <Badge size="xs" radius="sm" variant="light" color={healthColor[health]}>
+          {t(`field.health.option.${health}`)}
+        </Badge>
+      );
+    },
+  },
+  {
     accessor: "host",
     title: t("field.host.label"),
     width: 100,
@@ -184,7 +213,7 @@ const createColumns = (
     render: (container) => {
       const memoryUsage = safeValue(container.memoryUsage);
       return (
-        <Text size="xs" c={memoryUsageColor(memoryUsage, container.state)}>
+        <Text size="xs" c={memoryUsageColor(memoryUsage, safeValue(container.memoryLimit), container.state)}>
           {formatBytes(memoryUsage)}
         </Text>
       );
@@ -210,6 +239,11 @@ const compareContainers = (
 ) => {
   if (accessor === "cpuUsage") return safeValue(first.cpuUsage) - safeValue(second.cpuUsage);
   if (accessor === "memoryUsage") return safeValue(first.memoryUsage) - safeValue(second.memoryUsage);
+  if (accessor === "health") {
+    const firstRank = first.health ? healthOrder[first.health] : 4;
+    const secondRank = second.health ? healthOrder[second.health] : 4;
+    return firstRank - secondRank;
+  }
 
   const firstValue = first[accessor as "name" | "state" | "host"];
   const secondValue = second[accessor as "name" | "state" | "host"];
@@ -263,7 +297,12 @@ export default function DockerWidget({
   const responsiveWidth = width * displayScale;
 
   const utils = clientApi.useUtils();
-  const containersQuery = clientApi.docker.getContainers.useQuery(getContainersQueryInput(options.endpointIds));
+  const demoReadOnly = useDemoReadOnly();
+  const refreshInterval = getWidgetRefreshInterval(options, 30);
+  const containersQuery = clientApi.docker.getContainers.useQuery(
+    getContainersQueryInput(options.endpointIds, refreshInterval),
+    { refetchInterval: demoReadOnly ? false : refreshInterval * 1000 },
+  );
   const data = getUsableWidgetQueryData(containersQuery);
   const { isFetching } = containersQuery;
   const refreshInventory = clientApi.docker.refreshInventory.useMutation({

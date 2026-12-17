@@ -15,6 +15,7 @@ export const integrationSecretKindObject = {
   tokenId: { isPublic: true, multiline: false },
   realm: { isPublic: true, multiline: false },
   personalAccessToken: { isPublic: false, multiline: false },
+  fenrusDashboardToken: { isPublic: false, multiline: false },
   topic: { isPublic: true, multiline: false },
   opnsenseApiKey: { isPublic: false, multiline: false },
   opnsenseApiSecret: { isPublic: false, multiline: false },
@@ -115,6 +116,16 @@ export const integrationDefs = {
     category: ["miscellaneous"],
     documentationSlug: "tubearchivist",
     defaultPort: 8000,
+  },
+  youtarr: {
+    httpAuth: { type: "apiKeyHeader", name: "x-api-key" },
+    name: "Youtarr",
+    secretKinds: [["apiKey"]],
+    iconUrl: "https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons@master/png/youtarr.png",
+    category: ["miscellaneous"],
+    documentationSlug: "youtarr",
+    defaultPort: 3087,
+    apiKeySettingsPath: "/settings/api-keys",
   },
   frigate: {
     httpAuth: { type: "adapter" },
@@ -275,9 +286,18 @@ export const integrationDefs = {
   },
 
   fileflows: {
-    httpAuth: { type: "adapter" },
+    httpAuth: {
+      type: "modes",
+      modes: [
+        {
+          when: ["fenrusDashboardToken"],
+          auth: { type: "apiKeyHeader", name: "X-Webhook-Token", secretKind: "fenrusDashboardToken" },
+        },
+        { when: [], auth: { type: "none" } },
+      ],
+    },
     name: "FileFlows",
-    secretKinds: [[]],
+    secretKinds: [["fenrusDashboardToken"], []],
     iconUrl: "https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons@master/svg/fileflows.svg",
     category: ["miscellaneous"],
     documentationSlug: "fileflows",
@@ -312,6 +332,16 @@ export const integrationDefs = {
     category: ["miscellaneous"],
     documentationSlug: "spoolman",
     defaultPort: 7912,
+  },
+
+  freshrss: {
+    httpAuth: { type: "adapter" },
+    name: "FreshRSS",
+    secretKinds: [["username", "password"]],
+    iconUrl: "https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons@master/svg/freshrss.svg",
+    category: ["miscellaneous"],
+    documentationSlug: "freshrss",
+    defaultPort: 80,
   },
 
   miniflux: {
@@ -648,11 +678,19 @@ export const integrationDefs = {
     name: "Home Assistant",
     secretKinds: [["apiKey"]],
     iconUrl: "https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons@master/svg/home-assistant.svg",
-    category: ["smartHomeServer", "calendar"],
+    category: ["smartHomeServer", "calendar", "notifications"],
     documentationSlug: "home-assistant",
     defaultPort: 8123,
     apiKeySettingsPath: "/profile/security",
     features: { docker: { aliases: ["homeassistant", "home-assistant", "hass"] } },
+  },
+  homey: {
+    httpAuth: { type: "adapter" },
+    name: "Homey",
+    secretKinds: [["apiKey"]],
+    iconUrl: "https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons@master/svg/homey.svg",
+    category: ["smartHomeServer"],
+    documentationSlug: "homey",
   },
   openmediavault: {
     httpAuth: { type: "adapter" },
@@ -737,6 +775,16 @@ export const integrationDefs = {
     defaultPort: 443,
     apiKeySettingsPath: "/system_usermanager.php",
   },
+  pfsense: {
+    httpAuth: { type: "apiKeyHeader", name: "x-api-key" },
+    name: "pfSense",
+    secretKinds: [["apiKey"]],
+    iconUrl: "https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons@master/svg/pfsense.svg",
+    category: ["firewall"],
+    documentationSlug: "pfsense",
+    defaultPort: 443,
+    apiKeySettingsPath: "/system_restapi_key.php",
+  },
   ntfy: {
     httpAuth: {
       type: "modes",
@@ -790,6 +838,15 @@ export const integrationDefs = {
     documentationSlug: "truenas",
     defaultPort: 80,
     features: { docker: { aliases: ["truenas"] } },
+  },
+  recasaos: {
+    httpAuth: { type: "bearer" },
+    name: "ReCasaOS",
+    secretKinds: [["apiKey"]],
+    iconUrl: "https://cdn.jsdelivr.net/gh/ReCasaOS/recasaos.org@adc3110ee9f789f64fd1df5acf7604eb6e6e65c4/favicon.svg",
+    category: ["healthMonitoring"],
+    documentationSlug: "recasaos",
+    defaultPort: 80,
   },
   synology: {
     httpAuth: { type: "adapter" },
@@ -898,7 +955,7 @@ export const integrationDefs = {
     name: "Uptime Kuma",
     secretKinds: [[], ["slug"], ["slug", "apiKey"], ["apiKey"]],
     iconUrl: "https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons@master/svg/uptime-kuma.svg",
-    category: ["uptimeMonitoring"],
+    category: ["uptimeMonitoring", "notifications"],
     documentationSlug: "uptime-kuma",
     defaultPort: 3001,
     apiKeySettingsPath: "/settings/api-keys",
@@ -955,7 +1012,7 @@ export const integrationDefs = {
     name: "Beszel",
     secretKinds: [["username", "password"]],
     iconUrl: "https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons@master/svg/beszel.svg",
-    category: ["beszel"],
+    category: ["beszel", "notifications"],
     documentationSlug: "beszel",
     defaultPort: 8090,
   },
@@ -1040,10 +1097,32 @@ export const integrationDefs = {
     defaultPort: 3000,
     apiKeySettingsPath: "/profile",
   },
+  dockhand: {
+    httpAuth: {
+      type: "modes",
+      modes: [
+        { when: ["apiKey"], auth: { type: "bearer", secretKind: "apiKey" } },
+        { when: [], auth: { type: "none" } },
+      ],
+    },
+    name: "Dockhand",
+    secretKinds: [["apiKey"], []],
+    iconUrl: "https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons@master/png/dockhand.png",
+    category: ["miscellaneous", "notifications"],
+    documentationSlug: "dockhand",
+    defaultPort: 3000,
+    apiKeySettingsPath: "/profile",
+  },
   llamacpp: {
-    httpAuth: { type: "none" },
+    httpAuth: {
+      type: "modes",
+      modes: [
+        { when: [], auth: { type: "none" } },
+        { when: ["apiKey"], auth: { type: "bearer" } },
+      ],
+    },
     name: "llama.cpp",
-    secretKinds: [[]],
+    secretKinds: [[], ["apiKey"]],
     iconUrl: "https://cdn.jsdelivr.net/gh/selfhst/icons/svg/llama-cpp.svg",
     category: ["systemMonitoring"],
     documentationSlug: "llama-cpp",
@@ -1142,6 +1221,16 @@ export const getIntegrationOnboardingMetadata = (kind: IntegrationKind) => {
     featuredOrder: definition.features?.onboarding?.featuredOrder ?? null,
     hidden: definition.features?.onboarding?.hidden ?? false,
   };
+};
+
+export const isLlamaCppKeyOverHttp = (
+  kind: IntegrationKind,
+  url: string,
+  secrets: readonly { kind: IntegrationSecretKind }[],
+) => {
+  if (kind !== "llamacpp" || !secrets.some((secret) => secret.kind === "apiKey")) return false;
+  const address = url.trim();
+  return address.length > 0 && !/^https:\/\//iu.test(address);
 };
 
 export const getIntegrationApiKeyUrl = (integrationUrl: string, kind: IntegrationKind): string | null => {

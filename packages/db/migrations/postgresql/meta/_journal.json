@@ -169,6 +169,20 @@
       "when": 1794297781646,
       "tag": "0023_board_theme_inheritance",
       "breakpoints": true
+    },
+    {
+      "idx": 24,
+      "version": "7",
+      "when": 1794931982732,
+      "tag": "0024_add_app_docker_container",
+      "breakpoints": true
+    },
+    {
+      "idx": 25,
+      "version": "7",
+      "when": 1797351069353,
+      "tag": "0025_add_container_opacity",
+      "breakpoints": true
     }
   ]
 }

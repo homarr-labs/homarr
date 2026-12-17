@@ -5,7 +5,10 @@ import { fetchWithTrustedCertificatesAsync } from "@homarr/core/infrastructure/h
 
 import { OverseerrIntegration } from "./overseerr-integration";
 
-vi.mock("@homarr/core/infrastructure/http", () => ({ fetchWithTrustedCertificatesAsync: vi.fn() }));
+vi.mock("@homarr/core/infrastructure/http", () => ({
+  fetchWithTrustedCertificatesAsync: vi.fn(),
+  createCertificateAgentAsync: vi.fn(() => Promise.resolve({ close: vi.fn(() => Promise.resolve()) })),
+}));
 
 const mockFetch = vi.mocked(fetchWithTrustedCertificatesAsync);
 const integration = new OverseerrIntegration({
@@ -35,5 +38,18 @@ describe("Overseerr media request actions", () => {
       },
     });
     expect(mockFetch).toHaveBeenCalledOnce();
+  });
+});
+
+describe("Overseerr media request list", () => {
+  beforeEach(() => vi.clearAllMocks());
+
+  it("rejects when Overseerr refuses the request list instead of returning no requests", async () => {
+    mockFetch.mockImplementation(() => Promise.resolve(Response.json({ message: "Unauthorized" }, { status: 403 })));
+
+    await expect(integration.getRequestsAsync()).rejects.toMatchObject({
+      name: "IntegrationResponseError",
+      cause: { name: "ResponseError", statusCode: 403 },
+    });
   });
 });

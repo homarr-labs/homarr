@@ -6,6 +6,7 @@ import { DockerSingleton } from "@homarr/docker";
 
 import {
   calculateCpuUsage,
+  calculateMemoryLimit,
   calculateMemoryUsage,
   clearCpuUsageCountersCacheForTesting,
   dockerContainersRequestHandler,
@@ -155,9 +156,68 @@ describe("calculateMemoryUsage", () => {
   });
 });
 
+describe("calculateMemoryLimit", () => {
+  test("should return the reported limit", () => {
+    const stats = createStats({ memory_stats: { usage: 1000, limit: 64_000 } });
+    expect(calculateMemoryLimit(stats)).toBe(64_000);
+  });
+
+  test("should return 0 when memory_stats is undefined (Podman)", () => {
+    const stats = createStats({ memory_stats: undefined });
+    expect(calculateMemoryLimit(stats)).toBe(0);
+  });
+
+  test("should return 0 when limit is undefined", () => {
+    const stats = createStats({ memory_stats: { usage: 1000 } });
+    expect(calculateMemoryLimit(stats)).toBe(0);
+  });
+
+  test("should return 0 when limit is 0", () => {
+    const stats = createStats({ memory_stats: { usage: 1000, limit: 0 } });
+    expect(calculateMemoryLimit(stats)).toBe(0);
+  });
+});
+
 describe("getContainersWithStatsAsync", () => {
   beforeEach(() => {
     clearCpuUsageCountersCacheForTesting();
+  });
+
+  test.each([
+    { status: "Up 2 hours", expected: "none" },
+    { status: "Up About a minute", expected: "none" },
+    { status: "Up Less than a second", expected: "none" },
+    { status: "Up 10 seconds (health: starting)", expected: "starting" },
+    { status: "Up 2 hours (unhealthy)", expected: "unhealthy" },
+    { status: "Up 2 hours (health: unknown)", expected: null },
+    { status: "Up unknown", expected: null },
+    { status: undefined, expected: null },
+    { status: "Up 2 hours", health: { Status: "unknown" }, expected: null },
+    { status: "Up 2 hours", health: { Status: "healthy" }, expected: "healthy" },
+    { status: "Exited (0) 2 hours ago", health: { Status: "healthy" }, state: "exited", expected: null },
+  ])("reports $expected for Docker status $status and health $health", async ({ status, health, state, expected }) => {
+    const dockerInstance = createDockerInstance("local", async () => [
+      {
+        Id: "container-1",
+        Image: "sonarr:latest",
+        Labels: {},
+        Names: ["/sonarr"],
+        State: state ?? "running",
+        Status: status,
+        Health: health,
+        Ports: [],
+      },
+    ]);
+    dockerInstance.instance.getContainer = (() => ({ stats: async () => createStats() })) as never;
+    vi.spyOn(DockerSingleton, "getInstances").mockReturnValue([dockerInstance] as never);
+    vi.spyOn(DockerSingleton, "findInstance").mockReturnValue(dockerInstance as never);
+
+    try {
+      const result = await getContainersWithStatsAsync(50);
+      expect(result.containers).toEqual([expect.objectContaining({ id: "container-1", health: expected })]);
+    } finally {
+      vi.restoreAllMocks();
+    }
   });
 
   test("computes current CPU usage from successive one-shot polls", async () => {
@@ -273,7 +333,9 @@ describe("getContainersWithStatsAsync", () => {
       const result = await resultPromise;
 
       expect(observedSignal?.aborted).toBe(true);
-      expect(result.containers).toEqual([expect.objectContaining({ id: "container-1", cpuUsage: 0, memoryUsage: 0 })]);
+      expect(result.containers).toEqual([
+        expect.objectContaining({ id: "container-1", cpuUsage: 0, memoryUsage: 0, memoryLimit: 0 }),
+      ]);
       expect(result.endpoints).toEqual([expect.objectContaining({ id: "healthy", status: "degraded" })]);
     } finally {
       vi.useRealTimers();
@@ -304,6 +366,156 @@ describe("getContainersWithStatsAsync", () => {
       expect.objectContaining({ id: "broken-tls", status: "unavailable", transport: "tls" }),
     ]);
     vi.restoreAllMocks();
+  });
+
+  test("skips per-container stats calls when includeStats is false", async () => {
+    const listContainers = vi.fn(async () => [
+      {
+        Id: "container-1",
+        Image: "sonarr:latest",
+        Labels: {},
+        Names: ["/sonarr"],
+        State: "running",
+        Ports: [],
+      },
+    ]);
+    const statsMock = vi.fn(async () => ({
+      cpu_stats: { online_cpus: 4, cpu_usage: { total_usage: 1_000_000 }, system_cpu_usage: 10_000_000 },
+      memory_stats: { usage: 2048 },
+    }));
+    const dockerInstance = createDockerInstance("local", listContainers);
+    dockerInstance.instance.getContainer = (() => ({ stats: statsMock })) as never;
+    vi.spyOn(DockerSingleton, "getInstances").mockReturnValue([dockerInstance] as never);
+    vi.spyOn(DockerSingleton, "getInitializationFailures").mockReturnValue([]);
+    vi.spyOn(DockerSingleton, "findInstance").mockReturnValue(dockerInstance as never);
+
+    try {
+      const result = await getContainersWithStatsAsync(50, ["local"], false);
+
+      expect(listContainers).toHaveBeenCalledOnce();
+      expect(statsMock).not.toHaveBeenCalled();
+      expect(result.endpoints).toEqual([expect.objectContaining({ id: "local", status: "available" })]);
+      expect(result.containers).toEqual([
+        expect.objectContaining({
+          id: "container-1",
+          endpointId: "local",
+          name: "sonarr",
+          state: "running",
+          cpuUsage: 0,
+          memoryUsage: 0,
+        }),
+      ]);
+    } finally {
+      vi.restoreAllMocks();
+    }
+  });
+
+  test("preserves CPU delta baseline across an interleaved includeStats=false poll", async () => {
+    const statsMock = vi
+      .fn()
+      .mockResolvedValueOnce({
+        cpu_stats: { online_cpus: 4, cpu_usage: { total_usage: 1_000_000 }, system_cpu_usage: 10_000_000 },
+        memory_stats: { usage: 1024 },
+      })
+      .mockResolvedValueOnce({
+        cpu_stats: { online_cpus: 4, cpu_usage: { total_usage: 3_000_000 }, system_cpu_usage: 14_000_000 },
+        memory_stats: { usage: 2048 },
+      })
+      .mockResolvedValueOnce({
+        cpu_stats: { online_cpus: 4, cpu_usage: { total_usage: 3_500_000 }, system_cpu_usage: 24_000_000 },
+        memory_stats: { usage: 2048 },
+      });
+    const dockerInstance = createDockerInstance("local", async () => [
+      {
+        Id: "busy",
+        Image: "immich:latest",
+        Labels: {},
+        Names: ["/immich"],
+        State: "running",
+        Ports: [],
+      },
+    ]);
+    dockerInstance.instance.getContainer = (() => ({ stats: statsMock })) as never;
+    vi.spyOn(DockerSingleton, "getInstances").mockReturnValue([dockerInstance] as never);
+    vi.spyOn(DockerSingleton, "getInitializationFailures").mockReturnValue([]);
+    vi.spyOn(DockerSingleton, "findInstance").mockReturnValue(dockerInstance as never);
+
+    try {
+      const first = await getContainersWithStatsAsync(50, ["local"], true);
+      expect(first.containers).toEqual([expect.objectContaining({ id: "busy", cpuUsage: 10 })]);
+
+      const skipped = await getContainersWithStatsAsync(50, ["local"], false);
+      expect(skipped.containers).toEqual([expect.objectContaining({ id: "busy", cpuUsage: 0, memoryUsage: 0 })]);
+
+      const second = await getContainersWithStatsAsync(50, ["local"], true);
+      expect(statsMock).toHaveBeenCalledTimes(2);
+      expect(second.containers).toEqual([expect.objectContaining({ id: "busy", cpuUsage: 50, memoryUsage: 2048 })]);
+    } finally {
+      vi.restoreAllMocks();
+    }
+  });
+});
+
+describe("dockerContainersRequestHandler cache isolation", () => {
+  beforeEach(() => {
+    clearCpuUsageCountersCacheForTesting();
+    dockerContainersRequestHandler.invalidateCache();
+  });
+
+  test("isolates includeStats=false cache from default stats queries and invalidates both together", async () => {
+    const listContainers = vi.fn(async () => [
+      {
+        Id: "container-1",
+        Image: "sonarr:latest",
+        Labels: {},
+        Names: ["/sonarr"],
+        State: "running",
+        Ports: [],
+      },
+    ]);
+    const statsMock = vi.fn(async () => ({
+      cpu_stats: { online_cpus: 4, cpu_usage: { total_usage: 1_000_000 }, system_cpu_usage: 10_000_000 },
+      memory_stats: { usage: 2048 },
+    }));
+    const dockerInstance = createDockerInstance("local", listContainers);
+    dockerInstance.instance.getContainer = (() => ({ stats: statsMock })) as never;
+    vi.spyOn(DockerSingleton, "getInstances").mockReturnValue([dockerInstance] as never);
+    vi.spyOn(DockerSingleton, "getInitializationFailures").mockReturnValue([]);
+    vi.spyOn(DockerSingleton, "findInstance").mockReturnValue(dockerInstance as never);
+
+    try {
+      const lightFirst = await dockerContainersRequestHandler
+        .handler({ endpointIds: ["local"], includeStats: false })
+        .getDataAsync();
+      expect(lightFirst.data.containers).toEqual([
+        expect.objectContaining({ id: "container-1", cpuUsage: 0, memoryUsage: 0 }),
+      ]);
+      expect(statsMock).not.toHaveBeenCalled();
+
+      const fullFirst = await dockerContainersRequestHandler.handler({ endpointIds: ["local"] }).getDataAsync();
+      expect(fullFirst.data.containers).toEqual([
+        expect.objectContaining({ id: "container-1", cpuUsage: 10, memoryUsage: 2048 }),
+      ]);
+      expect(statsMock).toHaveBeenCalledOnce();
+      expect(listContainers).toHaveBeenCalledTimes(2);
+
+      // Both cache entries are independently warm.
+      await dockerContainersRequestHandler.handler({ endpointIds: ["local"], includeStats: false }).getDataAsync();
+      await dockerContainersRequestHandler.handler({ endpointIds: ["local"] }).getDataAsync();
+      expect(listContainers).toHaveBeenCalledTimes(2);
+      expect(statsMock).toHaveBeenCalledOnce();
+
+      // Invalidation clears both entries in the shared namespace.
+      dockerContainersRequestHandler.invalidateCache();
+
+      await dockerContainersRequestHandler.handler({ endpointIds: ["local"], includeStats: false }).getDataAsync();
+      await dockerContainersRequestHandler.handler({ endpointIds: ["local"] }).getDataAsync();
+      expect(listContainers).toHaveBeenCalledTimes(4);
+      expect(statsMock).toHaveBeenCalledTimes(2);
+    } finally {
+      dockerContainersRequestHandler.invalidateCache();
+      vi.restoreAllMocks();
+    }
   });
 });
 

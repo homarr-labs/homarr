@@ -2,7 +2,7 @@ import type { RawData } from "ws";
 import { WebSocket } from "ws";
 
 import { isRecord } from "@homarr/common";
-import { matchErrorCode, RequestError, ResponseError } from "@homarr/common/server";
+import { matchErrorCode, ParseError, RequestError, ResponseError } from "@homarr/common/server";
 import {
   getAllTrustedCertificatesAsync,
   getTrustedCertificateHostnamesAsync,
@@ -34,6 +34,7 @@ const CONFIGURATION_CHECK_MS = 2_000;
 const UNSUPPORTED_REGISTRY_CODES = new Set(["unknown_command", "unauthorized"]);
 
 type CertificateOptions = IntegrationTestingInput["options"];
+type Command = { type: string } & Record<string, unknown>;
 
 export interface HomeAssistantConnectionOptions {
   key: string;
@@ -63,7 +64,7 @@ const connectionClosedError = () =>
 const describeFailure = (error: unknown) => {
   if (error instanceof HomeAssistantCommandError) return `command:${error.code}`;
   if (error instanceof RequestError || error instanceof ResponseError) return "network";
-  if (error instanceof Error && error.name === "ZodError") return "parse";
+  if (error instanceof ParseError || (error instanceof Error && error.name === "ZodError")) return "parse";
   return "unknown";
 };
 
@@ -109,6 +110,8 @@ export class HomeAssistantConnection {
   private registryPollTimer: NodeJS.Timeout | undefined;
   private registryChangeTimer: NodeJS.Timeout | undefined;
   private idleTimer: NodeJS.Timeout | undefined;
+  // Camera sessions in progress; like entity listeners, they keep the connection from closing while idle.
+  private openSessions = 0;
   private configurationTimer: NodeJS.Timeout | undefined;
   private configurationGeneration: string | undefined;
   private configurationCheck: Promise<void> | undefined;
@@ -116,10 +119,22 @@ export class HomeAssistantConnection {
 
   private constructor(private readonly options: HomeAssistantConnectionOptions) {}
 
-  public async sendAsync<T = unknown>(message: { type: string } & Record<string, unknown>): Promise<T> {
+  public async sendAsync<T = unknown>(message: Command, signal?: AbortSignal): Promise<T> {
+    signal?.throwIfAborted();
     this.touch();
     const socket = await this.getSocketAsync();
-    if (this.closed) throw connectionClosedError();
+    return await this.sendOnSocketAsync<T>(socket, message, signal);
+  }
+
+  public async prepareBatchAsync(signal: AbortSignal) {
+    this.touch();
+    const socket = await this.getSocketAsync();
+    return (message: Command) => this.sendOnSocketAsync(socket, message, signal);
+  }
+
+  private async sendOnSocketAsync<T>(socket: WebSocket, message: Command, signal?: AbortSignal): Promise<T> {
+    signal?.throwIfAborted();
+    if (this.closed || socket.readyState !== WebSocket.OPEN) throw connectionClosedError();
     const id = this.nextId++;
     return await new Promise<T>((resolve, reject) => {
       const timeout = setTimeout(() => {
@@ -345,6 +360,33 @@ export class HomeAssistantConnection {
     return ready;
   }
 
+  /**
+   * Opens a subscription and keeps it until the returned stop is called. Home Assistant ends some sessions (camera
+   * WebRTC) together with their subscription, so the subscription must live as long as the session.
+   */
+  public async openSubscriptionAsync(
+    message: { type: string } & Record<string, unknown>,
+    onEvent: (event: unknown) => void,
+  ): Promise<() => void> {
+    this.touch();
+    this.openSessions += 1;
+    let id: number;
+    try {
+      id = await this.subscribeAsync(message, onEvent);
+    } catch (error) {
+      this.openSessions -= 1;
+      throw error;
+    }
+    let stopped = false;
+    return () => {
+      if (stopped) return;
+      stopped = true;
+      this.openSessions -= 1;
+      this.dropSubscription(id);
+      this.touch();
+    };
+  }
+
   private dropSubscription(id: number) {
     const socket = this.subscriptionSockets.get(id);
     this.subscriptionSockets.delete(id);
@@ -534,6 +576,10 @@ export class HomeAssistantConnection {
         pending.resolve(message.result);
         continue;
       }
+      if (message.success !== false) {
+        pending.reject(new ParseError("Home Assistant command result is missing a boolean success flag"));
+        continue;
+      }
       const error = isRecord(message.error) ? message.error : {};
       pending.reject(
         new HomeAssistantCommandError(
@@ -576,7 +622,7 @@ export class HomeAssistantConnection {
     if (this.closed) return;
     clearTimeout(this.idleTimer);
     this.idleTimer = setTimeout(() => {
-      if (this.stateListeners.size > 0) {
+      if (this.stateListeners.size > 0 || this.openSessions > 0) {
         this.touch();
         return;
       }

@@ -4,7 +4,7 @@ import { z } from "zod/v4";
 
 import { createKeyedFingerprint } from "@homarr/common/server";
 import { getReleaseSourceFromDockerImage } from "@homarr/definitions";
-import type { ContainerState, DockerContainerTarget, Port } from "@homarr/docker";
+import type { ContainerHealth, ContainerState, DockerContainerTarget, Port } from "@homarr/docker";
 import { DockerSingleton } from "@homarr/docker";
 import {
   dockerContainersRequestHandler,
@@ -14,6 +14,7 @@ import {
   hasDockerEndpointCapability,
   streamContainerLogsAsync,
 } from "@homarr/request-handler/docker";
+import { widgetRefreshIntervalSchema } from "@homarr/validation/widget-refresh-interval";
 
 import { dockerMiddleware } from "../../middlewares/docker";
 import { createTRPCRouter, permissionRequiredProcedure } from "../../trpc";
@@ -25,9 +26,15 @@ const dockerContainerTargetSchema = z.object({
 });
 const dockerContainerTargetsSchema = z.array(dockerContainerTargetSchema).min(1).max(100);
 
-const normalizeGetContainersInput = (input: { endpointIds?: string[] } | undefined) => {
-  if (!input?.endpointIds || input.endpointIds.length === 0) return {};
-  return input;
+const normalizeGetContainersInput = (input: { endpointIds?: string[]; includeStats?: boolean } | undefined) => {
+  const normalized: { endpointIds?: string[]; includeStats?: boolean } = {};
+  if (input?.endpointIds && input.endpointIds.length > 0) {
+    normalized.endpointIds = input.endpointIds;
+  }
+  if (input?.includeStats === false) {
+    normalized.includeStats = false;
+  }
+  return normalized;
 };
 
 export const dockerRouter = createTRPCRouter({
@@ -74,14 +81,25 @@ export const dockerRouter = createTRPCRouter({
       mcp: {
         enabled: true,
         description:
-          "List Docker containers with their state, image, CPU/memory usage, and ports. Optionally filter by endpoint IDs; omitted or empty means all endpoints.",
+          "List Docker containers with their state, health, image, CPU/memory usage, memory limit, and ports. Omitted or empty endpoint IDs select all endpoints. Set includeStats to false to skip sampling and return zero for CPU usage, memory usage, and memory limit. Requires admin permission.",
       },
     })
     .concat(dockerMiddleware())
-    .input(z.object({ endpointIds: z.array(z.string().min(1)).max(100).optional() }).optional())
+    .input(
+      z
+        .object({
+          endpointIds: z.array(z.string().min(1)).max(100).optional(),
+          includeStats: z.boolean().optional(),
+          refreshInterval: widgetRefreshIntervalSchema.optional(),
+        })
+        .optional(),
+    )
     .query(async ({ input }) => {
       const innerHandler = dockerContainersRequestHandler.handler(normalizeGetContainersInput(input));
-      const result = await innerHandler.getDataAsync();
+      const refreshInterval = input?.refreshInterval;
+      const result = await innerHandler.getDataAsync({
+        maxAgeMs: refreshInterval === undefined ? undefined : refreshInterval * 1000,
+      });
 
       const { data, timestamp } = result;
 
@@ -311,9 +329,11 @@ interface DockerContainer {
   id: string;
   host: string;
   state: ContainerState;
+  health?: ContainerHealth | null;
   image: string;
   ports: Port[] | undefined;
   iconUrl: string | null;
   cpuUsage: number;
   memoryUsage: number;
+  memoryLimit: number;
 }

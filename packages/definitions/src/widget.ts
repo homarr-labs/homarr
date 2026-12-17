@@ -1,5 +1,6 @@
 export const widgetKinds = [
   "stats",
+  "metricGraph",
   "clock",
   "weather",
   "airQuality",
@@ -78,6 +79,8 @@ export const widgetDefaultSizes: Partial<Record<WidgetKind, { width: number; hei
   countdown: { width: 2, height: 1 },
   customApi: { width: 3, height: 2 },
   downloads: { width: 4, height: 2 },
+  healthMonitoring: { width: 3, height: 2 },
+  beszelSystemTable: { width: 4, height: 3 },
   indexerManager: { width: 2, height: 3 },
   timer: { width: 2, height: 1 },
   bookmarks: { width: 2, height: 2 },
@@ -97,4 +100,5 @@ export const widgetDefaultSizes: Partial<Record<WidgetKind, { width: number; hei
   bazarr: { width: 2, height: 2 },
   assistant: { width: 10, height: 4 },
   wazuh: { width: 4, height: 3 },
+  metricGraph: { width: 2, height: 2 },
 };

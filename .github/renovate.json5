@@ -15,10 +15,28 @@
       matchPackageNames: ["^@homarr/"],
       enabled: false,
     },
+    // The Custom Widget catalog uses the TypeScript 6 compiler API. Revisit when 7.1 ships and the generator is migrated.
+    // https://github.com/microsoft/TypeScript/issues/63703
+    {
+      matchDepNames: ["typescript-compiler-api"],
+      allowedVersions: "<7",
+    },
     // Reenable once bug with undici v8 is fixed (https://github.com/homarr-labs/homarr/issues/5467)
     {
       matchPackageNames: ["undici"],
       matchNewValue: "8.*",
+      enabled: false,
+    },
+    // Keep runtime images and tooling on their respective Node majors.
+    {
+      matchPackageNames: ["node", "actions/node-versions"],
+      matchUpdateTypes: ["major"],
+      enabled: false,
+    },
+    // Raise the minimum supported Node version only as a deliberate runtime change.
+    {
+      matchDepTypes: ["engines"],
+      matchPackageNames: ["node"],
       enabled: false,
     },
     {
@@ -34,14 +52,7 @@
     },
     {
       // disallow automerge for trustedDependencies (native builds need manual verification)
-      matchPackageNames: [
-        "bcrypt",
-        "better-sqlite3",
-        "cpu-features",
-        "esbuild",
-        "sharp",
-        "ssh2",
-      ],
+      matchPackageNames: ["bcrypt", "better-sqlite3", "cpu-features", "esbuild", "sharp", "ssh2"],
       automerge: false,
     },
   ],
@@ -49,7 +60,7 @@
   rangeStrategy: "bump",
   automerge: false,
   baseBranchPatterns: ["dev"],
-  dependencyDashboard: true,
+  dependencyDashboard: { enabled: true },
   // prevent special characters in branch names (otherwise git errors occur on windows)
   branchNameStrict: true,
 }

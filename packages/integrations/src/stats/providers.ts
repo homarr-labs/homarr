@@ -12,6 +12,7 @@ import { komgaStatsProvider } from "./providers/komga";
 import { linkwardenStatsProvider } from "./providers/linkwarden";
 import { maintainerrStatsProvider } from "./providers/maintainerr";
 import { mealieStatsProvider } from "./providers/mealie";
+import { freshRssStatsProvider } from "./providers/freshrss";
 import { minifluxStatsProvider } from "./providers/miniflux";
 import { netdataStatsProvider } from "./providers/netdata";
 import { netalertxStatsProvider } from "./providers/netalertx";
@@ -29,6 +30,7 @@ import { tubearchivistStatsProvider } from "./providers/tubearchivist";
 import { unmanicStatsProvider } from "./providers/unmanic";
 import { xteveStatsProvider } from "./providers/xteve";
 import { yourSpotifyStatsProvider } from "./providers/your-spotify";
+import { youtarrStatsProvider } from "./providers/youtarr";
 import { yuvomiStatsProvider } from "./providers/yuvomi";
 
 export const statsProviders = {
@@ -45,6 +47,7 @@ export const statsProviders = {
   linkwarden: linkwardenStatsProvider,
   maintainerr: maintainerrStatsProvider,
   mealie: mealieStatsProvider,
+  freshrss: freshRssStatsProvider,
   miniflux: minifluxStatsProvider,
   netdata: netdataStatsProvider,
   netalertx: netalertxStatsProvider,
@@ -62,5 +65,6 @@ export const statsProviders = {
   unmanic: unmanicStatsProvider,
   xteve: xteveStatsProvider,
   yourSpotify: yourSpotifyStatsProvider,
+  youtarr: youtarrStatsProvider,
   yuvomi: yuvomiStatsProvider,
 } satisfies Record<string, StatsProvider>;

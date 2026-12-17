@@ -1,3 +1,4 @@
+import { isDeepStrictEqual } from "node:util";
 import { TRPCError } from "@trpc/server";
 import { z } from "zod/v4";
 
@@ -5,10 +6,11 @@ import type { Session } from "@homarr/auth";
 import { filterIntegrationsWithQueryAccessAsync } from "@homarr/auth/server";
 import { constructIntegrationPermissions } from "@homarr/auth/shared";
 import { createId, objectEntries } from "@homarr/common";
-import { decryptSecret, encryptSecret } from "@homarr/common/server";
+import { createKeyedFingerprint, decryptSecret, encryptSecret } from "@homarr/common/server";
 import { createLogger } from "@homarr/core/infrastructure/logs";
 import type { Database, SQL } from "@homarr/db";
-import { and, asc, eq, handleTransactionsAsync, inArray, like, or } from "@homarr/db";
+import { and, asc, eq, executeWritePlanAsync, handleTransactionsAsync, inArray, like } from "@homarr/db";
+import type { Integration, IntegrationSecret } from "@homarr/db/schema";
 import {
   apps,
   groupMembers,
@@ -18,12 +20,7 @@ import {
   integrationSecrets,
   integrationUserPermissions,
 } from "@homarr/db/schema";
-import type {
-  GroupPermissionKey,
-  IntegrationKindByCategory,
-  IntegrationPermission,
-  IntegrationSecretKind,
-} from "@homarr/definitions";
+import type { GroupPermissionKey, IntegrationKindByCategory, IntegrationPermission } from "@homarr/definitions";
 import {
   getIntegrationKindsByCategory,
   getPermissionsWithParents,
@@ -33,6 +30,7 @@ import {
   integrationSecretKindObject,
 } from "@homarr/definitions";
 import { createIntegrationAsync } from "@homarr/integrations/factory";
+import { validateAppDockerContainerAsync } from "../app/docker-container-link";
 import type { IntegrationInstanceOfKind } from "@homarr/integrations/factory";
 import { invalidateIntegrationCacheAsync } from "@homarr/redis";
 import { mediaRequestListRequestHandler } from "@homarr/request-handler/media-request-list";
@@ -218,6 +216,7 @@ export const integrationRouter = createTRPCRouter({
         kind: integration.kind,
         url: integration.url,
         externalUrl: integration.externalUrl,
+        apiKeyRevision: getLlamaCppKeyRevision(integration),
         secrets: integration.secrets.map((secret) => ({
           kind: secret.kind,
           // Only return the value if the secret is public, so for example the username
@@ -264,6 +263,7 @@ export const integrationRouter = createTRPCRouter({
         throw new TRPCError({
           code: "BAD_REQUEST",
           message: error.message,
+          cause: error,
         });
       });
 
@@ -274,44 +274,36 @@ export const integrationRouter = createTRPCRouter({
         };
       }
 
-      const appId = await createAppIfNecessaryAsync(ctx.db, input.app);
+      const { appId, newApp } = await prepareLinkedAppAsync(input.app, ctx.session.user);
+      const writes: SQL[] = [];
+      if (newApp) writes.push(ctx.db.insert(apps).values(newApp).getSQL());
 
-      const integrationId = createId();
-      await ctx.db.insert(integrations).values({
-        id: integrationId,
-        name: input.name,
-        url: input.url,
-        externalUrl: input.externalUrl,
-        kind: input.kind,
-        appId,
-      });
-
-      if (input.secrets.length >= 1) {
-        await ctx.db.insert(integrationSecrets).values(
-          input.secrets.map((secret) => ({
-            kind: secret.kind,
-            value: encryptSecret(secret.value),
-            integrationId,
-          })),
-        );
-      }
-
-      logger.info("Created integration", {
-        id: integrationId,
+      const integration = {
+        id: createId(),
         name: input.name,
         kind: input.kind,
         url: input.url,
-      });
-
-      return {
-        integration: {
-          id: integrationId,
-          name: input.name,
-          kind: input.kind,
-          url: input.url,
-        },
-        appId,
       };
+      writes.push(
+        ctx.db
+          .insert(integrations)
+          .values({ ...integration, externalUrl: input.externalUrl, appId })
+          .getSQL(),
+      );
+
+      const secrets = input.secrets.map(({ kind, value }) => ({
+        kind,
+        value: encryptSecret(value),
+        integrationId: integration.id,
+      }));
+      if (secrets.length > 0) writes.push(ctx.db.insert(integrationSecrets).values(secrets).getSQL());
+
+      await executeWritePlanAsync(ctx.db, writes);
+
+      if (newApp) logger.info("Created app", { id: appId, name: newApp.name, url: newApp.href });
+      logger.info("Created integration", integration);
+
+      return { integration, appId };
     }),
   update: protectedProcedure.input(integrationUpdateSchema).mutation(async ({ ctx, input }) => {
     await throwIfActionForbiddenAsync(ctx, eq(integrations.id, input.id), "full");
@@ -320,18 +312,21 @@ export const integrationRouter = createTRPCRouter({
       id: input.id,
     });
 
-    const integration = await ctx.db.query.integrations.findFirst({
+    const snapshotQuery = {
       where: eq(integrations.id, input.id),
-      with: {
-        secrets: true,
-      },
-    });
+      with: { secrets: { orderBy: asc(integrationSecrets.kind) } },
+    };
+    const integration = await ctx.db.query.integrations.findFirst(snapshotQuery);
 
     if (!integration) {
       throw new TRPCError({
         code: "NOT_FOUND",
         message: "Integration not found",
       });
+    }
+
+    if (integration.kind === "llamacpp" && input.expectedApiKeyRevision !== getLlamaCppKeyRevision(integration)) {
+      throw new TRPCError({ code: "CONFLICT", message: "The llama.cpp API key changed. Reload and retry." });
     }
 
     const testResult = await testConnectionAsync(
@@ -351,6 +346,7 @@ export const integrationRouter = createTRPCRouter({
       throw new TRPCError({
         code: "BAD_REQUEST",
         message: error.message,
+        cause: error,
       });
     });
 
@@ -361,55 +357,73 @@ export const integrationRouter = createTRPCRouter({
       };
     }
 
-    await ctx.db
-      .update(integrations)
-      .set({
-        name: input.name,
-        url: input.url,
-        externalUrl: input.externalUrl,
-        appId: input.appId,
-      })
-      .where(eq(integrations.id, input.id));
-
-    const changedSecrets = input.secrets.filter(
-      (secret): secret is { kind: IntegrationSecretKind; value: string } =>
-        secret.value !== null && // only update secrets that have a value
-        !integration.secrets.find(
-          // Checked above
-          // eslint-disable-next-line @typescript-eslint/no-non-null-assertion
-          (dbSecret) => dbSecret.kind === secret.kind && dbSecret.value === encryptSecret(secret.value!),
-        ),
-    );
-
-    if (changedSecrets.length > 0) {
-      for (const changedSecret of changedSecrets) {
-        const secretInput = {
-          integrationId: input.id,
-          value: changedSecret.value,
-          kind: changedSecret.kind,
-        };
-        if (!integration.secrets.some((secret) => secret.kind === changedSecret.kind)) {
-          await addSecretAsync(ctx.db, secretInput);
-        } else {
-          await updateSecretAsync(ctx.db, secretInput);
-        }
+    const writes = [
+      ctx.db
+        .update(integrations)
+        .set({ name: input.name, url: input.url, externalUrl: input.externalUrl, appId: input.appId })
+        .where(snapshotQuery.where)
+        .getSQL(),
+    ];
+    const savedSecrets: Pick<IntegrationSecret, "kind" | "value">[] = [];
+    for (const { kind, value } of input.secrets) {
+      const stored = integration.secrets.find((secret) => secret.kind === kind);
+      if (value === null || (stored && isSameSecret(stored, value))) {
+        if (stored) savedSecrets.push(stored);
+        continue;
       }
+
+      const encrypted = encryptSecret(value);
+      savedSecrets.push({ kind, value: encrypted });
+      writes.push(
+        ctx.db
+          .insert(integrationSecrets)
+          .values({ integrationId: input.id, kind, value: encrypted })
+          .onConflictDoUpdate({
+            target: [integrationSecrets.integrationId, integrationSecrets.kind],
+            set: { value: encrypted },
+          })
+          .getSQL(),
+      );
     }
 
-    const removedSecrets = integration.secrets.filter(
-      (dbSecret) => !input.secrets.some((secret) => dbSecret.kind === secret.kind),
-    );
-    if (removedSecrets.length >= 1) {
-      await ctx.db
-        .delete(integrationSecrets)
-        .where(
-          or(
-            ...removedSecrets.map((secret) =>
-              and(eq(integrationSecrets.integrationId, input.id), eq(integrationSecrets.kind, secret.kind)),
-            ),
-          ),
-        );
+    const removedKinds = integration.secrets
+      .filter(({ kind }) => !input.secrets.some((secret) => secret.kind === kind))
+      .map(({ kind }) => kind);
+    if (removedKinds.length > 0) {
+      writes.push(
+        ctx.db
+          .delete(integrationSecrets)
+          .where(and(eq(integrationSecrets.integrationId, input.id), inArray(integrationSecrets.kind, removedKinds)))
+          .getSQL(),
+      );
     }
+
+    const assertCurrent = (current: typeof integration | undefined) => {
+      if (isDeepStrictEqual(current, integration)) return;
+      throw new TRPCError({ code: "CONFLICT", message: "Integration changed during verification. Reload and retry." });
+    };
+    await handleTransactionsAsync(ctx.db, {
+      async handleAsync(database, schema) {
+        await database.transaction(async (transaction) => {
+          await transaction
+            .select({ id: schema.integrations.id })
+            .from(schema.integrations)
+            .where(snapshotQuery.where)
+            .for("update");
+          assertCurrent(await transaction.query.integrations.findFirst(snapshotQuery));
+          for (const write of writes) await transaction.execute(write);
+        });
+      },
+      handleSync(database) {
+        database.transaction(
+          (transaction) => {
+            assertCurrent(transaction.query.integrations.findFirst(snapshotQuery).sync());
+            for (const write of writes) transaction.run(write);
+          },
+          { behavior: "immediate" },
+        );
+      },
+    });
 
     logger.info("Updated integration", {
       id: input.id,
@@ -420,7 +434,23 @@ export const integrationRouter = createTRPCRouter({
 
     // Invalidate all cached data for this integration so that widgets pick up the
     // new configuration immediately instead of serving stale (or errored) data.
-    await invalidateIntegrationCacheAsync(input.id);
+    let cacheRefreshFailed = false;
+    try {
+      await invalidateIntegrationCacheAsync(input.id);
+    } catch (error) {
+      if (integration.kind !== "llamacpp") throw error;
+      cacheRefreshFailed = true;
+      logger.warn("Failed to refresh the cache after saving the integration", {
+        integrationId: input.id,
+        error: String(error),
+      });
+    }
+    if (integration.kind === "llamacpp") {
+      return {
+        apiKeyRevision: getLlamaCppKeyRevision({ ...integration, url: input.url, secrets: savedSecrets }),
+        cacheRefreshFailed,
+      };
+    }
   }),
   delete: protectedProcedure
     .meta({
@@ -747,6 +777,15 @@ export const integrationRouter = createTRPCRouter({
     }),
 });
 
+const getLlamaCppKeyRevision = (
+  integration: Pick<Integration, "id" | "kind" | "url"> & { secrets: Pick<IntegrationSecret, "kind" | "value">[] },
+) => {
+  if (integration.kind !== "llamacpp") return;
+  const key = integration.secrets.find((secret) => secret.kind === "apiKey");
+  if (!key) return;
+  return createKeyedFingerprint(JSON.stringify(["llamacpp", integration.id, integration.url, key.value]));
+};
+
 const isSameUrl = (storedUrl: string, submittedUrl: string) => {
   try {
     return new URL(storedUrl).href === new URL(submittedUrl).href;
@@ -860,57 +899,25 @@ const getAccessibleMediaRequestSearchIntegrationsAsync = async (
   return integrationsWithAccess;
 };
 
-interface UpdateSecretInput {
-  integrationId: string;
-  value: string;
-  kind: IntegrationSecretKind;
-}
-const updateSecretAsync = async (db: Database, input: UpdateSecretInput) => {
-  await db
-    .update(integrationSecrets)
-    .set({
-      value: encryptSecret(input.value),
-    })
-    .where(and(eq(integrationSecrets.integrationId, input.integrationId), eq(integrationSecrets.kind, input.kind)));
+const isSameSecret = (stored: IntegrationSecret, value: string) => {
+  try {
+    return decryptSecret(stored.value) === value;
+  } catch {
+    return false;
+  }
 };
 
-interface AddSecretInput {
-  integrationId: string;
-  value: string;
-  kind: IntegrationSecretKind;
-}
-
-const addSecretAsync = async (db: Database, input: AddSecretInput) => {
-  await db.insert(integrationSecrets).values({
-    kind: input.kind,
-    value: encryptSecret(input.value),
-    integrationId: input.integrationId,
-  });
-};
-
-const createAppIfNecessaryAsync = async (db: Database, app: z.infer<typeof integrationCreateSchema>["app"]) => {
-  if (!app) return null;
-  if ("id" in app) return app.id;
+const prepareLinkedAppAsync = async (app: z.infer<typeof integrationCreateSchema>["app"], user: Session["user"]) => {
+  if (!app || "id" in app) return { appId: app?.id ?? null, newApp: null };
+  if (app.dockerContainer) await validateAppDockerContainerAsync(app.dockerContainer, user);
 
   logger.info("Creating app", {
     name: app.name,
     url: app.href,
   });
   const appId = createId();
-  await db.insert(apps).values({
-    id: appId,
-    name: app.name,
-    description: app.description,
-    iconUrl: app.iconUrl,
-    href: app.href,
-    pingUrl: app.pingUrl,
-  });
-
-  logger.info("Created app", {
-    id: appId,
-    name: app.name,
-    url: app.href,
-  });
-
-  return appId;
+  return {
+    appId,
+    newApp: { ...app, id: appId, dockerContainer: app.dockerContainer ?? null },
+  };
 };

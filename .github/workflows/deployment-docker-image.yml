@@ -53,7 +53,7 @@ jobs:
       - name: Obtain token
         if: env.SKIP_RELEASE == 'false'
         id: obtainToken
-        uses: actions/create-github-app-token@64ab729a6294000f5aa4a4bc0b73d1f32bc45510 # v3.3.0
+        uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc # v3.4.0
         with:
           private-key: ${{ secrets.RENOVATE_MERGE_PRIVATE_KEY }}
           client-id: ${{ vars.RENOVATE_MERGE_CLIENT_ID }}
@@ -68,7 +68,7 @@ jobs:
       - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
         if: env.SKIP_RELEASE == 'false'
         with:
-          bun-version: 1.4.4
+          bun-version: 1.4.5
       - name: Verify major release intent
         if: env.SKIP_RELEASE == 'false'
         run: |
@@ -303,7 +303,7 @@ jobs:
       DEPLOY_LATEST: ${{ github.ref_name == 'main' }}
       DEPLOY_BETA: ${{ github.ref_name == 'beta' }}
     steps:
-      - name: Check out release announcement code
+      - name: Check out release publishing code
         if: needs.release.outputs.skipped == 'false'
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -313,7 +313,7 @@ jobs:
       - name: Obtain token
         if: needs.release.outputs.skipped == 'false'
         id: obtainToken
-        uses: actions/create-github-app-token@64ab729a6294000f5aa4a4bc0b73d1f32bc45510 # v3.3.0
+        uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc # v3.4.0
         with:
           private-key: ${{ secrets.RENOVATE_MERGE_PRIVATE_KEY }}
           client-id: ${{ vars.RENOVATE_MERGE_CLIENT_ID }}
@@ -347,20 +347,12 @@ jobs:
             "${GHCR_REPO}@${ARM64_DIGEST}"
 
       - name: Publish release
+        id: publish-release
         if: needs.release.outputs.skipped == 'false'
         env:
           GITHUB_TOKEN: ${{ steps.obtainToken.outputs.token }}
           DISCORD_RELEASES_WEBHOOK: ${{ secrets.DISCORD_RELEASES_WEBHOOK }}
         run: node scripts/release-notes/announcement.mjs publish
-
-      - name: Announce release on Discord
-        if: needs.release.outputs.skipped == 'false' && github.ref_name == 'main'
-        continue-on-error: true
-        env:
-          GITHUB_TOKEN: ${{ steps.obtainToken.outputs.token }}
-          DISCORD_RELEASES_WEBHOOK: ${{ secrets.DISCORD_RELEASES_WEBHOOK }}
-          DISCORD_RELEASE: ${{ needs.release.outputs.discord_release }}
-        run: node scripts/release-notes/announcement.mjs announce
 
       - name: Publish major and minor version aliases
         if: env.DEPLOY_LATEST == 'true'
@@ -420,6 +412,24 @@ jobs:
         uses: Ilshidur/action-discord@d2594079a10f1d6739ee50a2471f0ca57418b554 # 0.4.0
         with:
           args: "Successfully deployed images for branch **${{ github.ref_name }}**. Tagged as **${{env.NEXT_VERSION}}**."
+
+      - name: Prepare Discord announcement metadata
+        id: announcement-metadata
+        if: steps.publish-release.outcome == 'success' && github.ref_name == 'main'
+        continue-on-error: true
+        env:
+          DISCORD_RELEASE: ${{ needs.release.outputs.discord_release }}
+        run: |
+          jq --null-input --arg tag "$NEXT_VERSION" --argjson announcement "${DISCORD_RELEASE:-null}" \
+            '{tag: $tag, announcement: $announcement}' > "$RUNNER_TEMP/discord-release.json"
+
+      - name: Upload Discord announcement metadata
+        if: steps.announcement-metadata.outcome == 'success'
+        continue-on-error: true
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: discord-release-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/discord-release.json
 
   notify-failure:
     name: Notify deployment failure

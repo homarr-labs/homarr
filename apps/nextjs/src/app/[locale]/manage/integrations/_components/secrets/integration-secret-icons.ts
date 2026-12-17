@@ -23,6 +23,7 @@ export const integrationSecretIcons = {
   realm: IconServer,
   tokenId: IconGrid3x3,
   personalAccessToken: IconPasswordUser,
+  fenrusDashboardToken: IconKey,
   topic: IconMessage,
   url: IconLink,
   opnsenseApiKey: IconKey,

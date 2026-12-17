@@ -349,7 +349,7 @@ describe("SynologyIntegration.getSystemInfoAsync", () => {
     expect(result.uptime).toBe(48 * 3600 + 30 * 60 + 15);
     expect(result.cpuTemp).toBe(42);
     expect(result.network).toEqual({ up: 8192, down: 4096 });
-    expect(result.loadAverage).toEqual({ "1min": 10, "5min": 14, "15min": 9 });
+    expect(result.loadAverage).toEqual({ "1min": 0.1, "5min": 0.14, "15min": 0.09 });
     expect(result.rebootRequired).toBe(true);
     expect(result.availablePkgUpdates).toBe(2);
     expect(result.gpu).toEqual([]);
@@ -494,8 +494,8 @@ describe("SynologyIntegration.getSystemInfoAsync", () => {
     const result = await integration.getSystemInfoAsync();
 
     expect(result.cpuUtilization).toBe(20);
-    expect(result.rebootRequired).toBe(false);
-    expect(result.availablePkgUpdates).toBe(0);
+    expect(result.rebootRequired).toBeNull();
+    expect(result.availablePkgUpdates).toBeNull();
     expect(result.smart.every((entry) => entry.temperature === null)).toBe(true);
   });
 

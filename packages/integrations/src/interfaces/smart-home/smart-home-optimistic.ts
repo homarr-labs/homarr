@@ -33,6 +33,7 @@ export const applySmartHomeAction = (entity: SmartHomeEntity, action: SmartHomeA
       return toggleEntity(entity, next);
     case "turnOn":
       if (entity.state !== "off") return entity;
+      if (entity.domain === "media_player") return next({ state: "idle" });
       return toggleEntity(entity, next);
     case "turnOff":
       if (entity.state === "off") return entity;
@@ -71,8 +72,10 @@ export const applySmartHomeAction = (entity: SmartHomeEntity, action: SmartHomeA
       return next({ state: value > 0 ? "open" : "closed", attributes: { position: value } });
     }
     case "open":
+      if (attributes.coverPositionUnknown) return entity;
       return next({ state: "open", attributes: { position: 100 } });
     case "close":
+      if (attributes.coverPositionUnknown) return entity;
       return next({ state: "closed", attributes: { position: 0 } });
     case "lock":
       return next({ state: "locked" });
@@ -91,6 +94,8 @@ export const applySmartHomeAction = (entity: SmartHomeEntity, action: SmartHomeA
       return next({ attributes: { volume: clamp(action.value, 0, 1) } });
     case "setMuted":
       return next({ attributes: { isMuted: action.value } });
+    case "selectSource":
+      return next({ attributes: { mediaSource: action.value } });
     case "trigger":
       if (entity.domain === "automation" || entity.domain === "script")
         return next({ attributes: { lastTriggered: now } });

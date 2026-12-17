@@ -38,7 +38,7 @@ export async function GET(req: NextRequest, props: { params: Promise<{ path: str
       {
         resource,
         authorization_servers: [baseUrl],
-        scopes_supported: ["mcp:tools:read"],
+        scopes_supported: ["mcp:tools:read", "mcp:tools"],
       },
       { headers: corsHeaders },
     );

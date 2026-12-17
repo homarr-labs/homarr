@@ -103,7 +103,7 @@ export const InPlaceEditorPanel = (props: InPlaceEditorPanelProps) => {
       theme={{
         components: {
           Portal: Portal.extend({ defaultProps: { target: portalTarget ?? undefined } }),
-          Modal: Modal.extend({ styles: { inner: { insetInline: 0 } } }),
+          Modal: Modal.extend({ classNames: { inner: classes.childModalInner } }),
         },
       }}
     >

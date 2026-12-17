@@ -1,5 +1,5 @@
-import PocketBase, { ClientResponseError } from "pocketbase";
-import type { RecordService } from "pocketbase";
+import PocketBase, { ClientResponseError, isTokenExpired } from "pocketbase";
+import type { RecordAuthResponse, RecordService } from "pocketbase";
 import {
   keepPreviousData,
   mutationOptions,
@@ -50,7 +50,7 @@ export interface WorkshopListOptions {
   sort?: "top" | "newest" | "recent" | "discussed";
   search?: string;
   author?: string;
-  type?: WorkshopSubmissionType | "all";
+  type?: WorkshopSubmissionType | "all" | "appearance";
   includeOutdated?: boolean;
   signal?: AbortSignal;
 }
@@ -91,6 +91,7 @@ export interface WorkshopSubmissionRecord extends WorkshopBaseRecord {
   description: string;
   widgetSchema: string;
   content: string;
+  integrationKinds?: unknown;
   revision: number;
   changelog: string;
   outdated: boolean;
@@ -180,7 +181,9 @@ function filterListings(items: WorkshopSubmissionSummary[], options: WorkshopLis
   const search = options.search?.trim().toLocaleLowerCase();
   return sortListings(
     items.filter((item) => {
-      if (options.type && options.type !== "all" && item.type !== options.type) return false;
+      if (options.type === "appearance") {
+        if (item.type !== "customTheme" && item.type !== "customCss") return false;
+      } else if (options.type && options.type !== "all" && item.type !== options.type) return false;
       if (options.author && item.author !== options.author) return false;
       if (options.includeOutdated === false && item.outdated) return false;
       if (search && !`${item.title}\n${item.description}\n${item.authorName}`.toLocaleLowerCase().includes(search))
@@ -200,7 +203,11 @@ const listingSort = (sort: WorkshopListOptions["sort"]) => {
 
 function listingFilter(pocketBase: TypedWorkshopPocketBase, options: WorkshopListOptions) {
   const filters: string[] = [];
-  if (options.type && options.type !== "all") filters.push(pocketBase.filter("type = {:type}", { type: options.type }));
+  if (options.type === "appearance") {
+    filters.push('(type = "customTheme" || type = "customCss")');
+  } else if (options.type && options.type !== "all") {
+    filters.push(pocketBase.filter("type = {:type}", { type: options.type }));
+  }
   if (options.search?.trim()) {
     filters.push(
       pocketBase.filter("(title ~ {:search} || description ~ {:search} || authorName ~ {:search})", {
@@ -268,13 +275,23 @@ function workshopError(error: unknown, fallback: string) {
   return error instanceof Error ? error : new Error(fallback);
 }
 
+const authRefreshWindowSeconds = 5 * 60;
+
 export class WorkshopBackend {
   public readonly pocketBase: TypedWorkshopPocketBase;
   private readonly pendingAuthRefreshes = new Map<string, Promise<WorkshopUser | null>>();
+  private sessionGeneration = 0;
+  private sessionUserId: string | undefined;
 
   public constructor(public readonly baseUrl = WORKSHOP_API_URL) {
     this.pocketBase = new PocketBase(baseUrl.replace(/\/$/u, "")) as TypedWorkshopPocketBase;
     this.pocketBase.autoCancellation(false);
+    this.pocketBase.authStore.onChange((token, record) => {
+      const userId = token ? record?.id : undefined;
+      if (userId === this.sessionUserId) return;
+      this.sessionUserId = userId;
+      this.sessionGeneration++;
+    }, true);
   }
 
   public get currentUser(): WorkshopUser | null {
@@ -306,20 +323,50 @@ export class WorkshopBackend {
     const pendingRefresh = this.pendingAuthRefreshes.get(token);
     if (pendingRefresh) return pendingRefresh;
 
+    const isCurrentSession = () => this.pocketBase.authStore.token === token;
     const refresh = (async () => {
       try {
-        await this.pocketBase.collection("users").authRefresh();
-        return this.currentUser;
+        const auth = await this.pocketBase.send<RecordAuthResponse>("/api/collections/users/auth-refresh", {
+          method: "POST",
+          headers: { Authorization: token },
+          signal: requestSignal(),
+          requestKey: null,
+        });
+        if (isCurrentSession()) this.pocketBase.authStore.save(auth.token, auth.record);
       } catch (error) {
-        if (error instanceof ClientResponseError && (error.status === 401 || error.status === 403)) {
+        if (
+          isCurrentSession() &&
+          error instanceof ClientResponseError &&
+          (error.status === 401 || error.status === 403)
+        ) {
           this.pocketBase.authStore.clear();
           return null;
         }
-        return this.currentUser;
       }
+      if (isCurrentSession() && !this.pocketBase.authStore.isValid) this.pocketBase.authStore.clear();
+      return this.currentUser;
     })().finally(() => this.pendingAuthRefreshes.delete(token));
     this.pendingAuthRefreshes.set(token, refresh);
     return refresh;
+  }
+
+  public async getFreshAuthToken(signal?: AbortSignal) {
+    const generation = this.sessionGeneration;
+    if (isTokenExpired(this.pocketBase.authStore.token, authRefreshWindowSeconds)) {
+      const refresh = this.refreshAuth();
+      if (!signal) await refresh;
+      else {
+        signal.throwIfAborted();
+        await Promise.race([
+          refresh,
+          new Promise<never>((_, reject) =>
+            signal.addEventListener("abort", () => reject(signal.reason as Error), { once: true }),
+          ),
+        ]);
+      }
+    }
+    if (this.sessionGeneration !== generation) return null;
+    return this.authToken;
   }
 
   public async signInWithGitHub() {
@@ -502,7 +549,7 @@ export class WorkshopBackend {
     data.set("widgetSchema", WORKSHOP_SCHEMA_BY_TYPE[parsed.type]);
     screenshots.forEach((file) => data.append("screenshots", file));
     try {
-      const result = await this.pocketBase.collection("submissions").create(data);
+      const result = await this.pocketBase.collection("submissions").create(data, { signal: requestSignal() });
       return this.get(result.id);
     } catch (error) {
       throw workshopError(error, "Failed to publish submission");

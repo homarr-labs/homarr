@@ -62,7 +62,7 @@ import {
   IconX,
 } from "@tabler/icons-react";
 
-import { clientApi } from "@homarr/api/client";
+import { clientApi, fetchApi } from "@homarr/api/client";
 import type { RouterOutputs } from "@homarr/api";
 import { revalidatePathActionAsync } from "@homarr/common/client";
 import type {
@@ -78,12 +78,14 @@ import {
   buildIntegrationUrl,
   getAllSecretKindOptions,
   getDefaultWidgetConfig,
+  getDockerIntegrationSuggestion,
   getIntegrationApiKeyUrl,
   getIntegrationDefaultUrl,
   getIntegrationDocumentationUrl,
   getIntegrationName,
   getWidgetKindsForIntegration,
   generalWidgets,
+  isLlamaCppKeyOverHttp,
   isThemeId,
   themeNames,
 } from "@homarr/definitions";
@@ -149,9 +151,16 @@ const sectionDefinitions = [
 const emptyDiscoveredIntegrations: DockerDiscoveryData["integrations"] = [];
 const emptyDiscoveredApps: DockerDiscoveryData["apps"] = [];
 
+const recoverFinish = (outcome: "alreadyComplete" | "unconfirmed" | number) => {
+  const url = new URL(window.location.href);
+  url.searchParams.set("setupRecovery", String(outcome));
+  window.location.replace(url);
+};
+
 export const SetupStudio = ({ environment, assistantConfiguration }: OnboardingStudioProps) => {
   const t = useI18n("init.studio");
   const tCommon = useI18n("common.action");
+  const tConnectionError = useI18n("integration.testConnection.error");
   const currentLocale = useCurrentLocale();
   const { colorScheme, setColorScheme } = useMantineColorScheme();
   const sounds = useOnboardingSounds();
@@ -184,8 +193,9 @@ export const SetupStudio = ({ environment, assistantConfiguration }: OnboardingS
   const [leftSidebar, setLeftSidebar] = useState(false);
   const [rightSidebar, setRightSidebar] = useState(false);
   const [boardValidationAttempted, setBoardValidationAttempted] = useState(false);
-  const [isApplying, setIsApplying] = useState(false);
+  const applyLock = useRef(false);
   const [applyProgress, setApplyProgress] = useState(0);
+  const isApplying = applyProgress > 0;
   const [applyMessage, setApplyMessage] = useState("");
   const sectionHeadingRef = useRef<HTMLHeadingElement>(null);
   const sectionButtonRefs = useRef<(HTMLButtonElement | null)[]>([]);
@@ -204,7 +214,38 @@ export const SetupStudio = ({ environment, assistantConfiguration }: OnboardingS
     refetchOnWindowFocus: false,
   });
   const complete = clientApi.onboard.completeSetup.useMutation({
-    onError(error) {
+    async onError(error) {
+      const busy = error.data?.code === "TOO_MANY_REQUESTS";
+      if (busy || !error.data || error.data.code === "FORBIDDEN" || error.data.code === "CONFLICT") {
+        const step = await fetchApi.onboard.currentStep
+          .query(undefined, { signal: AbortSignal.timeout(5000) })
+          .catch(() => null);
+        if (step?.current === "finish") {
+          recoverFinish(error.data ? "alreadyComplete" : "unconfirmed");
+          return;
+        }
+      }
+
+      applyLock.current = false;
+      setApplyProgress(0);
+      if (busy) {
+        sounds.warning();
+        showWarningNotification({ message: t("review.inProgress") });
+        return;
+      }
+
+      sounds.error();
+      const failure = error.data?.error;
+      const draft = drafts.find((candidate) => candidate.id === failure?.failedIntegrationSourceId);
+      if (draft) {
+        setActiveSection((current) => (current === "review" ? "connect" : current));
+        let message = t("connect.testErrorDescription");
+        if (failure?.type === "authorization" || failure?.type === "credentialVerificationUnavailable") {
+          message = tConnectionError(`${failure.type}.description`);
+        }
+        showErrorNotification({ title: `${draft.name}: ${t("connect.testError")}`, message });
+        return;
+      }
       showErrorNotification({ title: t("review.errorTitle"), message: error.message });
     },
   });
@@ -262,13 +303,18 @@ export const SetupStudio = ({ environment, assistantConfiguration }: OnboardingS
         if (!selectedIntegrationSourceIds.includes(discovered.sourceId)) continue;
         const id = discovered.sourceId;
         const existingDraft = existing.get(id);
+        const useLabelUrl = discovered.kind === "recasaos" && discovered.source === "label";
         const generatedUrl = resolveIntegrationDraftUrl({
           currentUrl: existingDraft?.url ?? "",
           overridden: existingDraft?.urlOverridden ?? false,
-          serverUrl: serverOrigin
-            ? buildIntegrationUrl(discovered.kind, serverOrigin, urlMode, discovered.publishedPort ?? undefined)
-            : null,
-          fallbackUrl: discovered.suggestedUrl,
+          serverUrl:
+            serverOrigin && !useLabelUrl
+              ? buildIntegrationUrl(discovered.kind, serverOrigin, urlMode, discovered.publishedPort ?? undefined)
+              : null,
+          fallbackUrl:
+            discovered.source === "docker"
+              ? getDockerIntegrationSuggestion(discovered.suggestedUrl, discovered.kind)
+              : discovered.suggestedUrl,
         });
         next.push(
           existingDraft
@@ -380,31 +426,29 @@ export const SetupStudio = ({ environment, assistantConfiguration }: OnboardingS
   };
 
   const applySetupAsync = async () => {
-    if (isApplying) return;
+    if (applyLock.current) return;
     if ((hasSelectedServices && !serverAddressReviewed) || hasIncompleteConnections) {
       selectSection("review");
       return;
     }
-    setIsApplying(true);
-    setApplyProgress(5);
     setBoardValidationAttempted(true);
-    try {
-      if (!selectedBoardId && environment.availableBoards.length > 0) {
-        setActiveSection("board");
-        throw new Error(t("board.targetRequired"));
-      }
-      if (!boardName.trim()) {
-        setActiveSection("board");
-        throw new Error(t("board.nameDescription"));
-      }
-      const draftsToApply = drafts.filter(isIntegrationDraftComplete);
-      const appsToCreate = discoveredApps.filter((app) => selectedAppIds.includes(app.sourceId));
+    if ((!selectedBoardId && environment.availableBoards.length > 0) || !boardName.trim()) {
+      setActiveSection("board");
+      sounds.error();
+      return;
+    }
 
-      setApplyMessage(t("review.progress.applying"));
-      setApplyProgress(20);
-      await new Promise((resolve) => setTimeout(resolve, 300));
-      const selectedSourceIds = new Set(draftsToApply.flatMap((draft) => (draft.sourceId ? [draft.sourceId] : [])));
-      const completion = await complete.mutateAsync({
+    applyLock.current = true;
+    const draftsToApply = drafts.filter(isIntegrationDraftComplete);
+    const appsToCreate = discoveredApps.filter((app) => selectedAppIds.includes(app.sourceId));
+
+    setApplyMessage(t("review.progress.applying"));
+    setApplyProgress(20);
+    await new Promise((resolve) => setTimeout(resolve, 300));
+    const selectedSourceIds = new Set(draftsToApply.flatMap((draft) => (draft.sourceId ? [draft.sourceId] : [])));
+    let completion: RouterOutputs["onboard"]["completeSetup"];
+    try {
+      completion = await complete.mutateAsync({
         server: {
           defaultLocale: selectedLocale,
           defaultColorScheme: colorScheme as ColorScheme,
@@ -426,7 +470,7 @@ export const SetupStudio = ({ environment, assistantConfiguration }: OnboardingS
           return {
             sourceId: draft.sourceId ?? draft.id,
             name: draft.name,
-            url: normalizeServiceUrl(draft.url) ?? draft.url,
+            url: normalizeServiceUrl(draft.url, draft.kind) ?? draft.url,
             kind: draft.kind,
             secrets: draft.secrets,
             iconUrl: discovered?.iconUrl ?? null,
@@ -476,25 +520,27 @@ export const SetupStudio = ({ environment, assistantConfiguration }: OnboardingS
           ),
         ],
       });
-      const dockerWarningCount =
-        completion.docker.missingSourceIds.length +
-        completion.docker.ignoredSourceIds.length +
-        completion.docker.skippedWidgets.length;
-      if (dockerWarningCount > 0) {
-        sounds.warning();
-        showWarningNotification({
-          title: t("review.dockerWarningTitle"),
-          message: t("review.dockerWarningDescription", { count: dockerWarningCount }),
-        });
-      } else sounds.success();
-      setApplyMessage(t("review.progress.done"));
-      setApplyProgress(100);
-      await revalidatePathActionAsync("/init");
     } catch {
-      sounds.error();
-      setApplyProgress(0);
-      setIsApplying(false);
+      return;
     }
+
+    const dockerWarningCount =
+      completion.docker.missingSourceIds.length +
+      completion.docker.ignoredSourceIds.length +
+      completion.docker.skippedWidgets.length;
+    if (dockerWarningCount > 0) {
+      sounds.warning();
+      showWarningNotification({
+        title: t("review.dockerWarningTitle"),
+        message: t("review.dockerWarningDescription", { count: dockerWarningCount }),
+      });
+    } else sounds.success();
+    setApplyMessage(t("review.progress.done"));
+    setApplyProgress(100);
+    await revalidatePathActionAsync("/init").catch(() => {
+      if (dockerWarningCount > 0) recoverFinish(dockerWarningCount);
+      else window.location.reload();
+    });
   };
 
   const sectionProps: StudioSectionProps = {
@@ -645,6 +691,7 @@ export const SetupStudio = ({ environment, assistantConfiguration }: OnboardingS
                           }}
                           className={classes.timelineButton}
                           data-active={active}
+                          disabled={isApplying}
                           onClick={() => selectSection(section.id)}
                           onKeyDown={(event) => handleSectionKeyDown(event, index)}
                           aria-label={`${t(`navigation.${section.id}`)} (${index + 1}/${sectionDefinitions.length})`}
@@ -1232,6 +1279,7 @@ const IntegrationEditor = ({
 }) => {
   const t = useI18n("init.studio.connect");
   const tCommon = useI18n("common.field");
+  const tIntegration = useI18n("integration");
   const sounds = useOnboardingSounds();
   const options = getAllSecretKindOptions(draft.kind);
   const apiKeyUrl = getIntegrationApiKeyUrl(draft.url, draft.kind);
@@ -1302,6 +1350,9 @@ const IntegrationEditor = ({
             />
             <TextInput
               label={t("url")}
+              description={
+                isLlamaCppKeyOverHttp(draft.kind, draft.url, draft.secrets) && tIntegration("secrets.apiKeyOverHttp")
+              }
               value={draft.url}
               onChange={(event) => updateAndResetTest({ url: event.currentTarget.value, urlOverridden: true })}
             />
@@ -1379,7 +1430,7 @@ const IntegrationEditor = ({
                 testConnection.mutate({
                   sourceId: draft.sourceId ?? draft.id,
                   name: draft.name,
-                  url: normalizeServiceUrl(draft.url) ?? draft.url,
+                  url: normalizeServiceUrl(draft.url, draft.kind) ?? draft.url,
                   kind: draft.kind,
                   secrets: draft.secrets,
                 });

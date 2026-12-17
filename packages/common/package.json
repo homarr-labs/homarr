@@ -15,9 +15,11 @@
     ".": "./index.ts",
     "./types": "./src/types.ts",
     "./server": "./src/server.ts",
+    "./storage": "./src/storage.ts",
     "./encryption": "./src/encryption.ts",
     "./client": "./src/client.ts",
-    "./env": "./env.ts"
+    "./env": "./env.ts",
+    "./env-client": "./env-client.ts"
   },
   "scripts": {
     "clean": "rm -rf .turbo node_modules",

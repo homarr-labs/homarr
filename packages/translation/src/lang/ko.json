@@ -59,7 +59,7 @@
       },
       "essentials": {
         "title": "익숙한 기본값으로 시작하기",
-        "description": "모두가 처음 보게 될 언어와 화면 모양을 설정한 다음, 서비스에서 사용하는 주소 패턴을 Homarr에 알려주세요.",
+        "description": "모두가 처음 보게 될 언어와 화면 모양을 설정하세요.",
         "language": "기본 언어",
         "theme": "기본 테마",
         "themeAuto": "시스템",
@@ -101,8 +101,8 @@
       "connect": {
         "title": "보드를 유용하게 만들어 줄 항목 연결",
         "description": "여러 서비스를 한 번에 선택하세요. Docker 레이블이 우선 적용되고, 이미지 매칭으로 누락된 항목을 채우며, 모든 URL과 자격 증명을 검토할 수 있습니다.",
-        "confirmServerAddress": "",
-        "serverAddressReviewed": "",
+        "confirmServerAddress": "맞습니다",
+        "serverAddressReviewed": "서버 주소를 확인했습니다. 아래에서 각 서비스 URL을 계속 편집할 수 있습니다.",
         "discoveredIntegrations": "감지된 통합 인스턴스({count})",
         "detectedIntegrationLabel": "{name} 가져오기, 유형 {kind}로 감지됨",
         "detectedAppLabel": "감지된 앱 {name} 가져오기",
@@ -127,8 +127,8 @@
         "needsConfiguration": "설정 필요",
         "tested": "연결 테스트 완료",
         "testFailed": "연결 테스트 실패",
-        "incompleteConfirmation": "완료되지 않은 통합 기능은 건너뜁니다. 해당 기능 없이 계속하시겠습니까?",
-        "skipIncomplete": ""
+        "incompleteConfirmation": "URL이 없는 앱과 URL 또는 자격 증명이 없는 통합은 선택 해제되고 건너뜁니다. 이 항목 없이 계속하시겠습니까?",
+        "skipIncomplete": "완료되지 않은 연결 건너뛰기"
       },
       "board": {
         "title": "생성 전에 보드 구성",
@@ -215,8 +215,9 @@
         "automaticTitle": "Homarr가 생성하는 항목",
         "automaticDescription": "호환되는 위젯, 아이콘, 앱 링크, 통합 관계 및 반응형 배치는 공유 Homarr 카탈로그에서 제공됩니다. 모든 결과는 나중에 편집할 수 있습니다.",
         "dockerWarningTitle": "설정 중 일부 Docker 레이블이 변경됨",
-        "dockerWarningDescription": "{count, plural, other {선택한 Docker 결과 #개를 적용할 수 없습니다. 서비스가 변경되었거나 다른 보드를 대상으로 지정되었거나 위젯이 호환되지 않습니다.}}.",
+        "dockerWarningDescription": "{count, plural, other {선택한 Docker 결과 #개를 적용할 수 없습니다. 서비스가 변경되었거나, 다른 보드를 대상으로 지정되었거나, 위젯이 호환되지 않습니다}}.",
         "errorTitle": "보드를 만들 수 없음",
+        "inProgress": "",
         "progress": {
           "applying": "연결을 테스트하고 보드를 만드는 중",
           "done": "보드가 준비되었습니다"
@@ -225,6 +226,11 @@
       "finish": {
         "title": "첫 번째 보드가 준비되었습니다.",
         "description": "Homarr는 선택한 항목을 연결하고 나머지는 편집 가능한 상태로 유지했습니다. 지금 보드를 열면 간단한 제품 내 둘러보기를 통해 편집 모드, 위젯, 레이아웃 및 검색 기능을 확인할 수 있습니다.",
+        "recoveredTitle": "",
+        "alreadyComplete": "",
+        "unconfirmed": "",
+        "checkBoard": "",
+        "openSavedBoard": "",
         "openBoard": "내 보드 열기",
         "manageTitle": "관리",
         "manageDescription": "앱, 통합, 보드, 사용자 및 서버 설정을 세부 조정하세요.",
@@ -243,85 +249,85 @@
         "subtitle": "돌아오신 것을 환영합니다! 계정 정보를 입력해주세요"
       },
       "mcpConsent": {
-        "title": "",
-        "description": "",
-        "viewingHint": "",
-        "identityTitle": "",
-        "loading": "",
-        "allow": "",
-        "deny": "",
-        "decisionHint": "",
-        "requestExpires": "",
-        "details": "",
-        "returnHome": "",
-        "reload": "",
+        "title": "클라이언트 액세스 검토",
+        "description": "연결하기 전에 이 클라이언트의 액세스 권한을 검토하세요.",
+        "viewingHint": "이 페이지를 보는 것만으로는 액세스 권한이 부여되지 않습니다.",
+        "identityTitle": "계정 및 클라이언트",
+        "loading": "액세스 요청을 불러오는 중",
+        "allow": "액세스 허용",
+        "deny": "액세스 거부",
+        "decisionHint": "이 클라이언트와 콜백을 신뢰하는 경우에만 액세스를 허용하세요.",
+        "requestExpires": "요청 만료(UTC):",
+        "details": "기술 세부 정보",
+        "returnHome": "Homarr로 돌아가기",
+        "reload": "동의 페이지 새로 고침",
         "account": {
-          "name": "",
-          "id": "",
-          "nameNotRecorded": ""
+          "name": "로그인 계정",
+          "id": "사용자 ID",
+          "nameNotRecorded": "사용자 이름이 기록되지 않음"
         },
         "client": {
-          "name": "",
-          "nameNotSupplied": "",
-          "id": "",
-          "callbackHost": "",
-          "callbackUrl": "",
-          "hostUnavailable": "",
-          "unverifiedHint": "",
-          "destinationHint": ""
+          "name": "클라이언트",
+          "nameNotSupplied": "클라이언트 이름이 제공되지 않음",
+          "id": "클라이언트 ID",
+          "callbackHost": "콜백 호스트",
+          "callbackUrl": "전체 콜백 URL",
+          "hostUnavailable": "콜백 호스트를 사용할 수 없음",
+          "unverifiedHint": "클라이언트 이름은 클라이언트가 스스로 보고한 것이며 Homarr가 확인하지 않습니다.",
+          "destinationHint": "결정 결과는 이 콜백으로 전달됩니다. 액세스를 허용하면 클라이언트가 인증 코드를 API 자격 증명으로 교환할 수 있습니다."
         },
         "access": {
-          "title": "",
-          "description": "",
-          "details": "",
-          "noGlobalPermissions": ""
+          "title": "계정 권한 상한",
+          "description": "공유 리소스를 포함한 내 계정의 최대 권한입니다. 읽기 전용 자격 증명을 선택하면 권한이 더 제한됩니다.",
+          "details": "권한 보기({count})",
+          "noGlobalPermissions": "전역 권한 없이 내 계정과 공유 리소스 액세스 권한을 사용합니다."
         },
         "admin": {
-          "title": "",
-          "description": ""
+          "title": "관리자 계정",
+          "description": "읽기 전용 액세스는 관리 정보 조회만 허용하며 변경은 허용하지 않습니다. 읽기/쓰기를 선택하면 파괴적 작업을 포함해 Homarr와 연결된 서비스를 관리할 수 있습니다."
         },
         "mode": {
-          "label": "",
-          "readOnly": "",
-          "readWrite": "",
-          "readOnlyDescription": "",
-          "readWriteDescription": ""
+          "label": "자격 증명 액세스",
+          "readOnly": "읽기 전용(권장)",
+          "readWrite": "읽기/쓰기",
+          "readOnlyDescription": "읽기 전용은 변경, 서비스 작업, 임의의 통합 요청 및 사용자 지정 위젯 API 실행을 차단합니다. 기존 리소스 권한은 계속 적용됩니다.",
+          "readWriteDescription": "이 클라이언트가 변경을 하거나 연결된 서비스를 제어해야 하는 경우에만 읽기/쓰기를 선택하세요."
         },
         "credential": {
-          "title": "",
-          "breadth": "",
-          "lifetime": "",
-          "manageConnections": ""
+          "title": "자격 증명 범위 및 유효 기간",
+          "breadth": "이 클라이언트 밖에서도 Homarr의 HTTP API 및 MCP에서 사용할 수 있습니다.",
+          "lifetime": "자동으로 만료되지 않습니다. 로그아웃해도 액세스가 철회되지 않습니다.",
+          "manageConnections": "일반 설정에서 철회"
         },
         "error": {
-          "freshStart": "",
+          "freshStart": "클라이언트에서 새 인증 요청을 시작하세요. Homarr가 다시 액세스 검토를 요청합니다.",
           "unavailable": {
-            "title": "",
-            "description": ""
+            "title": "액세스 요청을 사용할 수 없음",
+            "description": "이 요청은 만료되었거나, 이미 처리되었거나, 더 이상 사용할 수 없습니다. 이 페이지에서 승인할 수 없습니다."
           },
           "invalid_browser": {
-            "title": "",
-            "description": ""
+            "title": "다른 브라우저의 액세스 요청입니다",
+            "description": "이 브라우저에서는 원래 요청을 확인할 수 없습니다. 인증을 시작한 브라우저를 사용하거나 클라이언트에서 새 요청을 시작하세요."
           },
           "session_changed": {
-            "title": "",
-            "description": ""
+            "title": "로그인 세션이 변경되었습니다",
+            "description": "이 요청은 다른 사용자 또는 로그인 세션에 연결되어 있습니다. 현재 세션으로는 승인할 수 없습니다."
           },
           "invalid_request": {
-            "title": "",
-            "description": ""
+            "title": "액세스 요청을 확인할 수 없음",
+            "description": "요청이 잘못되었거나, 만료되었거나, 더 이상 확인할 수 없습니다. 이 시도로 부여된 액세스는 없습니다."
           },
           "access_denied": {
-            "title": "",
-            "description": ""
+            "title": "액세스가 부여되지 않았습니다",
+            "description": "인증 시도가 거부되었습니다. 이 시도로 부여된 액세스는 없습니다."
           },
           "server_error": {
-            "title": "",
-            "description": ""
+            "title": "액세스 요청을 완료할 수 없음",
+            "description": "Homarr가 이 인증 시도를 완료하지 못했습니다. 다시 시작하기 전에 OAuth 연결을 확인하세요."
           },
           "unknown": {
-            "title": "",
-            "description": ""
+            "title": "액세스 요청을 사용할 수 없음",
+            "description": "이 페이지에서 인증 결과를 확인할 수 없습니다. 다시 시작하기 전에 OAuth 연결을 확인하세요."
           }
         }
       },
@@ -330,7 +336,7 @@
         "titleWithAppName": "{appName} 참여",
         "subtitle": "Homarr에 오신 것을 환영합니다! 계정을 생성해주세요",
         "subtitleWithAppName": "{appName}에 오신 것을 환영합니다! 계정을 생성하세요",
-        "description": "{username}가 초대했습니다"
+        "description": "{username}님이 초대했습니다"
       }
     },
     "field": {
@@ -343,12 +349,12 @@
       },
       "password": {
         "label": "비밀번호",
-        "suggestionsTitle": "패스워드 제안",
+        "suggestionsTitle": "비밀번호 제안",
         "suggestion": {
           "length": "8자 이상",
           "lowercase": "소문자 포함",
           "uppercase": "대문자 포함",
-          "number": "번호 포함",
+          "number": "숫자 포함",
           "special": "특수문자 포함"
         }
       },
@@ -356,7 +362,7 @@
         "label": "비밀번호 확인"
       },
       "previousPassword": {
-        "label": "이전 패스워드"
+        "label": "이전 비밀번호"
       },
       "pingIconsEnabled": {
         "label": "핑에 아이콘 사용"
@@ -393,11 +399,11 @@
         "notification": {
           "success": {
             "title": "로그인 성공",
-            "message": "현재 로그인되어 있음"
+            "message": "로그인되었습니다"
           },
           "error": {
             "title": "로그인 실패",
-            "message": "당신의 로그인이 실패했습니다"
+            "message": "로그인하지 못했습니다"
           }
         },
         "forgotPassword": {
@@ -410,22 +416,22 @@
         "notification": {
           "success": {
             "title": "계정 생성",
-            "message": "계속하려면 로그인하십시오"
+            "message": "계속하려면 로그인하세요"
           },
           "error": {
             "title": "계정 생성 실패",
-            "message": "당신의 계정을 생성하지 못했습니다"
+            "message": "계정을 생성하지 못했습니다"
           }
         }
       },
       "changePassword": {
-        "label": "패스워드 변경",
+        "label": "비밀번호 변경",
         "notification": {
           "success": {
-            "message": "패스워드 변경 완료"
+            "message": "비밀번호 변경 완료"
           },
           "error": {
-            "message": "패스워드를 변경할 수 없습니다"
+            "message": "비밀번호를 변경할 수 없습니다"
           }
         }
       },
@@ -459,8 +465,8 @@
         }
       },
       "delete": {
-        "label": "사용자 영원히 삭제",
-        "description": "이 사용자와 설정을 삭제합니다. 보드는 삭제되지 않습니다. 사용자에게 알려지지 않습니다.",
+        "label": "사용자 영구 삭제",
+        "description": "이 사용자와 사용자의 설정을 삭제합니다. 보드는 삭제되지 않습니다. 사용자에게 알림이 전송되지 않습니다.",
         "confirm": "사용자 {username}와(과) 설정을 삭제하시겠습니까?"
       },
       "select": {
@@ -515,7 +521,7 @@
           },
           "use-all": {
             "label": "모든 앱 사용",
-            "description": "멤버가 보드에 앱을 추가할 수 있도록 허용"
+            "description": "멤버가 보드에 모든 앱을 추가할 수 있도록 허용"
           },
           "modify-all": {
             "label": "모든 앱 수정",
@@ -540,11 +546,11 @@
           },
           "modify-all": {
             "label": "모든 보드 수정",
-            "description": "멤버가 모든 보드를 수정할 수 있도록 허용 (접근 제어 및 위험 항목은 포함되지 않음)"
+            "description": "멤버가 모든 보드를 수정할 수 있도록 허용 (접근 제어 및 위험 구역은 포함되지 않음)"
           },
           "full-all": {
             "label": "전체 보드 접근",
-            "description": "멤버가 모든 보드를 열람, 수정 및 삭제할 수 있도록 허용 (접근 제어 및 위험 항목 포함)"
+            "description": "멤버가 모든 보드를 열람, 수정 및 삭제할 수 있도록 허용 (접근 제어 및 위험 구역 포함)"
           }
         }
       },
@@ -553,11 +559,11 @@
         "item": {
           "create": {
             "label": "통합 생성",
-            "description": "통합 생성을 허용할 멤버"
+            "description": "멤버가 통합을 생성할 수 있도록 허용합니다"
           },
           "use-all": {
             "label": "모든 통합 사용",
-            "description": "멤버의 보드에 통합을 추가하는 것을 허용합니다"
+            "description": "멤버가 보드에 모든 통합을 추가할 수 있도록 허용합니다"
           },
           "interact-all": {
             "label": "모든 통합과 상호작용",
@@ -623,7 +629,7 @@
           "editor": "편집자",
           "editorDescription": "일상적인 관리: 보드, 앱, 통합 및 검색 엔진을 생성하고 편집할 수 있습니다.",
           "admin": "관리자",
-          "adminDescription": "사용자 관리자를 포함하여 모든 기능과 설정에 제한 없이 액세스할 수 있습니다.",
+          "adminDescription": "사용자 관리를 포함하여 모든 기능과 설정에 제한 없이 액세스할 수 있습니다.",
           "custom": "사용자 지정"
         },
         "effective": {
@@ -643,8 +649,8 @@
       }
     },
     "memberNotice": {
-      "mixed": "일부 멤버는 외부 제공자에서 유래하여 여기서 관리할 수 없습니다",
-      "external": "모든 멤버가 외부 제공자에서 유래하여 여기서 관리할 수 없습니다"
+      "mixed": "일부 멤버는 외부 공급자의 계정이므로 여기서 관리할 수 없습니다",
+      "external": "모든 멤버가 외부 공급자의 계정이므로 여기서 관리할 수 없습니다"
     },
     "reservedNotice": {
       "message": "이 그룹은 시스템 사용을 위해 예약되어 일부 작업을 제한합니다. <checkoutDocs></checkoutDocs>"
@@ -683,7 +689,7 @@
       },
       "delete": {
         "label": "그룹 삭제",
-        "description": "그룹을 삭제하면 되돌릴 수 없습니다. 다시 한 번 확인해 주십시오.",
+        "description": "그룹을 삭제하면 되돌릴 수 없습니다. 다시 한 번 확인해 주세요.",
         "confirm": "{name} 그룹을 삭제하시겠습니까?",
         "notification": {
           "success": {
@@ -812,6 +818,12 @@
           "label": "다른 URL을 ping에 사용",
           "description": "ISP 대역폭 사용을 피하기 위해 Homarr가 내부 호스트네임 또는 네트워크를 사용하여 직접 접근할 수 있는 경우에 유용합니다"
         }
+      },
+      "dockerContainer": {
+        "label": "Docker 컨테이너",
+        "description": "상태 표시와 시작/중지 제어를 위해 이 앱을 컨테이너에 연결합니다. 연결은 이 앱의 앱 위젯에 적용되며, 위젯별로 다른 컨테이너를 선택할 수 있습니다. Docker 액세스는 계속 관리자 전용입니다.",
+        "placeholder": "연결된 컨테이너 없음",
+        "unavailable": "Docker 목록을 사용할 수 없습니다. 저장된 연결은 유지됩니다."
       }
     },
     "action": {
@@ -833,7 +845,7 @@
         "application": "애플리케이션",
         "backToApps": "앱으로 돌아가기",
         "createAndAdd": "생성 및 추가",
-        "createAnother": ""
+        "createAnother": "생성 후 계속"
       },
       "create": {
         "title": "새 앱 생성",
@@ -888,8 +900,9 @@
       "pasteImportHint": "Ctrl+V 또는 Command+V를 사용하여 전체 사용자 지정 위젯 JSON 붙여넣기",
       "delete": "사용자 지정 위젯 삭제",
       "deleteConfirm": "\"{name}\"을(를) 삭제하시겠습니까? 이 작업은 되돌릴 수 없습니다.",
-      "duplicate": "복사",
+      "duplicate": "복제",
       "aiPrompt": "AI로 디자인",
+      "createAssisted": "AI로 만들기",
       "copyAiPrompt": "AI 프롬프트 복사",
       "enable": "활성화",
       "disable": "비활성화",
@@ -941,8 +954,8 @@
         "title": "템플릿 진단",
         "line": "{line, number}행",
         "ast": "{value}",
-        "bindingTypeConflict": "입력 \"{value}\"을 공유하는 컨트롤의 값 유형이 호환되지 않습니다.",
-        "runtimeBindingTypeConflict": "입력 \"{value}\"이 {firstType} 및 {secondType}으로 모두 바인딩되어 있습니다.",
+        "bindingTypeConflict": "입력 \"{value}\"을(를) 공유하는 컨트롤의 값 유형이 호환되지 않습니다.",
+        "runtimeBindingTypeConflict": "입력 \"{value}\"이(가) {firstType} 및 {secondType}(으)로 모두 바인딩되어 있습니다.",
         "dynamicRequestId": "리터럴 requestId가 필요합니다. 동적 요청 ID는 허용되지 않습니다.",
         "dynamicInputBinding": "bind에 리터럴 입력 이름이 필요합니다.",
         "inlineRequestProps": "네트워크 구성 요소는 requestId와 params를 허용합니다. 인라인 URL, method, header 및 body 속성은 차단됩니다.",
@@ -955,6 +968,20 @@
     },
     "workbench": {
       "configure": "구성",
+      "assisted": {
+        "modeLabel": "작성 모드",
+        "mode": "지원",
+        "advancedMode": "고급",
+        "description": "API를 연결하고 요청을 테스트한 다음, 실제 데이터를 바탕으로 AI가 위젯을 디자인하게 하세요.",
+        "test": "API 요청 테스트",
+        "testDescription": "로드 쿼리만 자동으로 실행됩니다. 데이터를 확인한 다음 아래의 실제 데이터 기반 프롬프트를 복사하세요. API 문서와 응답 구조가 있으면 AI가 올바른 필드를 사용하는 데 도움이 됩니다.",
+        "importRequired": "API 테스트만으로는 위젯이 완성되지 않습니다. 생성된 위젯을 붙여넣고 미리 본 다음 만드세요.",
+        "previewRequired": "만들기 전에 현재 생성된 위젯과 미리보기 옵션으로 '테스트 및 미리보기'를 실행하세요. 수정할 때마다 최종 미리보기를 다시 해야 합니다.",
+        "finalPreview": "생성된 위젯을 검토하고 '테스트 및 미리보기'를 실행한 다음 만드세요. 수동 쿼리는 위젯의 컨트롤로, 작업은 작업 탭에서 테스트하세요. 실제 실행을 켜지 않으면 작업은 시뮬레이션됩니다. 정적 위젯도 최종 미리보기가 필요합니다.",
+        "evidenceHelp": "수정한 뒤에는 미리보기를 다시 실행하세요. 위젯에서 각 수동 쿼리를, 작업 탭에서 각 작업을 실행해 본 다음 다시 만들기를 시도하세요. 실제 서비스를 변경할 의도가 아니면 실제 작업 실행은 끈 상태로 두세요.",
+        "invalidSources": "응답을 가져오기 전에 현재 API 소스 JSON을 수정하세요. 그래야 Homarr가 자격 증명이 같은 대상과 인증 방식에 연결된 상태인지 확인할 수 있습니다.",
+        "incompatibleSources": "응답이 다음 소스의 대상, 인증 또는 통합 연결을 변경합니다: {sources}. AI 응답에서 원래 소스 ID와 구성을 유지하거나, Homarr에서 이 소스를 직접 다시 구성한 후 다시 테스트하세요. 기존 자격 증명은 변경된 대상으로 전송되지 않았습니다."
+      },
       "sectionNavigation": "사용자 지정 위젯 섹션",
       "widgetPreview": "위젯 미리보기",
       "generalInformation": "일반 정보",
@@ -1097,9 +1124,11 @@
       "ai": {
         "title": "모든 AI로 생성 또는 수정",
         "description": "API 문서 URL이 있다면 먼저 추가하세요. 수정하려면 가능하면 미리보기를 실행하세요. 프롬프트를 원하는 AI에 복사하면 누락된 세부 정보를 요청할 수 있습니다. 최종 JSON을 여기에 붙여넣으세요.",
+        "assistedDescription": "위젯을 설명하고, 가능하면 API 문서를 추가하세요. 프롬프트를 AI에 복사한 다음 전체 JSON 응답을 여기에 붙여넣으세요. 테스트한 응답 구조가 있으면 생성 품질이 좋아지며, 자격 증명은 Homarr에 남아 있습니다. 외부 AI와 공유하기 전에 프롬프트와 응답 데이터를 검토하세요.",
         "request": "이 위젯은 무엇을 해야 하나요?",
         "documentationUrl": "API 문서 URL(선택 사항)",
         "paste": "붙여넣기",
+        "pasteResponse": "AI 응답 붙여넣기",
         "response": "AI 응답",
         "manualCopyDescription": "클립보드에 액세스할 수 없습니다. 아래 프롬프트를 선택하고 수동으로 복사하세요.",
         "manualPasteDescription": "클립보드에 액세스할 수 없거나 복사한 응답을 수정해야 합니다. AI의 JSON 응답을 여기에 붙여넣으세요.",
@@ -1126,7 +1155,7 @@
           },
           "success": {
             "title": "미리보기 준비 완료",
-            "description": ""
+            "description": "{succeeded, plural, =0 {이 위젯에는 로드 요청이 없습니다.} other {로드 요청 #개가 성공했습니다.}} 데이터를 열어 응답을 확인하세요."
           },
           "error": {
             "title": "요청 오류와 함께 미리보기가 완료되었습니다",
@@ -1135,7 +1164,7 @@
         },
         "instanceOptions": "인스턴스 옵션",
         "liveActions": "구성된 API에 대해 작업 실행",
-        "liveActionsDescription": "끔은 안전한 시뮬레이션입니다. 켜면 실제 서비스에 영향을 줍니다.",
+        "liveActionsDescription": "끄면 안전하게 시뮬레이션만 합니다. 켜면 실제 서비스에 영향을 줍니다.",
         "noActions": "정의된 작업이 없습니다.",
         "containedFailures": "런타임 오류는 이 위젯 내부에서 처리됩니다. 요청 기록에는 보안 값이 포함되지 않습니다.",
         "validation": {
@@ -1197,21 +1226,21 @@
       "migrationError": "레거시 위젯을 마이그레이션하지 못했습니다. 파일에서 homarr-custom-widget-v2 스키마를 사용하는지 확인하세요.",
       "legacyDefinitionCopied": "원본 위젯 콘텐츠가 복사되었습니다. 저장된 자격 증명 값은 포함되지 않습니다.",
       "legacyDefinitionCopyError": "원본 위젯 콘텐츠를 복사하지 못했습니다.",
-      "migrationPromptCopied": "민감 정보가 삭제된 마이그레이션 프롬프트가 복사되었습니다. LLM에 붙여넣고 단일 JSON 응답을 복사한 다음 '여기에 마이그레이션된 위젯 붙여넣기'를 선택하세요.",
+      "migrationPromptCopied": "민감 정보가 삭제된 마이그레이션 프롬프트가 복사되었습니다. LLM에 붙여넣고 단일 JSON 응답을 복사한 다음, 여기에서 '마이그레이션된 위젯 붙여넣기'를 선택하세요.",
       "migrationPromptCopyError": "마이그레이션 프롬프트를 복사하지 못했습니다.",
       "sourcesConfigured": "위젯 소스와 자격 증명이 저장되었습니다.",
       "sourceConfigurationError": "위젯 소스를 구성하지 못했습니다.",
       "aiPromptCopiedWithCount": "AI 프롬프트가 클립보드에 복사되었습니다({count, number}자).",
       "aiPromptCopyError": "프롬프트 클립보드 복사 실패. 브라우저에서 이 기능을 지원하지 않을 수도 있습니다.",
       "aiPromptSent": "프롬프트가 전송되었습니다. 어시스턴트가 백그라운드에서 작업하는 동안 계속 편집할 수 있습니다.",
-      "updateError": "위젯 업데이트 실패. 변경 사항이 저장되지 않습니다.",
-      "importError": "위젯 가져오기 실패. 파일이 올바른 사용자 지정 위젯 JSON 내보내기 형식인지 확인해 주십시오.",
+      "updateError": "위젯 업데이트 실패. 변경 사항이 저장되지 않았습니다.",
+      "importError": "위젯 가져오기 실패. 파일이 올바른 사용자 지정 위젯 JSON 내보내기 형식인지 확인해 주세요.",
       "exportError": "위젯 내보내기 실패.",
-      "duplicated": "\"{name}\" 위젯 복사됨.",
-      "duplicateError": "위젯 복사 실패.",
+      "duplicated": "\"{name}\" 위젯 복제됨",
+      "duplicateError": "위젯 복제 실패",
       "toggleError": "위젯 상태 전환 실패.",
       "deleteError": "위젯 삭제 실패.",
-      "previewError": "미리보기 가져오기 실패. URL을 확인한 후 다시 시도해 주십시오."
+      "previewError": "미리보기 가져오기 실패. URL을 확인한 후 다시 시도해 주세요."
     },
     "importReview": {
       "title": "사용자 지정 위젯 가져오기 검토",
@@ -1244,21 +1273,21 @@
       "apiKey": "API 키 또는 토큰",
       "username": "사용자명",
       "password": "비밀번호",
-      "savedPlaceholder": "••••••• (저장됨, 유지하려면 공백)"
+      "savedPlaceholder": "••••••• (저장됨, 유지하려면 비워 두기)"
     },
     "workshopUpdate": {
-      "title": "",
-      "apply": "",
-      "available": "",
-      "check": "",
-      "description": "",
-      "approvePermissions": "",
-      "pendingDescription": "",
-      "overwriteLocalChanges": "",
-      "installSeparate": "",
-      "communityWarning": "",
-      "updated": "",
-      "changedBeforeInstall": ""
+      "title": "워크숍 위젯 업데이트",
+      "apply": "업데이트 적용",
+      "available": "업데이트 사용 가능",
+      "check": "업데이트 확인",
+      "description": "리비전 {installed}을(를) {latest}(으)로 업데이트합니다. 이름, 보드 배치 및 호환되는 구성은 유지됩니다.",
+      "approvePermissions": "위에 표시된 변경된 요청과 소스 권한을 승인합니다",
+      "pendingDescription": "이 업데이트를 적용할 때까지 설치된 리비전이 계속 실행됩니다.",
+      "overwriteLocalChanges": "로컬에서 수정한 위젯 내용을 이 워크숍 리비전으로 교체",
+      "installSeparate": "코드 보기 또는 별도 사본 설치",
+      "communityWarning": "이 리비전은 오래됨으로 표시되었거나 커뮤니티 신고가 있습니다. 업데이트하기 전에 워크숍 페이지를 검토하세요.",
+      "updated": "워크숍 위젯이 업데이트되었습니다. 기존 보드 배치에서 새 리비전을 사용합니다.",
+      "changedBeforeInstall": "워크숍 리비전이 변경되었습니다. 설치하기 전에 새로 고침하고 검토하세요."
     }
   },
   "workshop": {
@@ -1304,6 +1333,38 @@
     "useCss": "CSS 가져오기",
     "importCss": "워크숍에서 CSS 가져오기",
     "importCssConfirm": "현재 사용자 지정 CSS를 \"{title}\"로 바꾸시겠습니까? 보드 설정을 저장하기 전에는 아무것도 저장되지 않습니다.",
+    "theme": {
+      "label": "테마",
+      "browse": "워크숍 테마 찾아보기",
+      "browseHint": "커뮤니티 테마를 찾아보고 저장하기 전에 변경 사항을 미리 보세요.",
+      "search": "테마 검색",
+      "listLabel": "워크숍 테마",
+      "empty": "워크숍 테마를 찾을 수 없음",
+      "review": "테마 검토",
+      "reviewCss": "CSS 검토",
+      "cssContent": "사용자 지정 CSS",
+      "importConfirm": "이 JSON에 포함된 설정만 변경됩니다. 교체를 선택하지 않으면 프리셋과 CSS는 그대로 유지됩니다. 테마를 저장하기 전에는 적용되지 않습니다.",
+      "cssWarning": "신뢰할 수 있는 CSS만 포함하세요. CSS는 외부 리소스를 불러올 수 있습니다.",
+      "useCss": "내 사용자 지정 CSS 교체",
+      "usePreset": "기본 프리셋을 {name}(으)로 전환",
+      "defaultPreset": "기본값",
+      "noCss": "이 테마에는 사용자 지정 CSS가 없습니다.",
+      "noChanges": "변경되는 설정이 없습니다. 교체하려면 위에서 프리셋이나 CSS를 선택하세요.",
+      "json": "테마 JSON",
+      "copyJson": "테마 JSON 복사",
+      "pasteJson": "테마 JSON 붙여넣기",
+      "copied": "테마 JSON이 복사되었습니다.",
+      "clipboardEmpty": "클립보드가 비어 있습니다. 아래에 테마 JSON을 붙여넣으세요.",
+      "manualPaste": "클립보드에 액세스할 수 없습니다. 아래 필드에 테마 JSON을 붙여넣으세요.",
+      "manualCopy": "클립보드에 액세스할 수 없습니다. 선택한 JSON을 직접 복사하세요.",
+      "backToThemes": "테마로 돌아가기",
+      "loadDraft": "초안으로 불러오기",
+      "share": "테마 공유",
+      "shareHint": "현재 테마 초안의 사본을 게시합니다. 기본 프리셋, 테마 설정 및 사용자 지정 CSS가 포함됩니다. 게시하기 전에 비공개 URL이 없는지 검토하세요.",
+      "title": "목록 제목",
+      "description": "설명",
+      "published": "테마가 워크숍에 게시되었습니다."
+    },
     "screenshotAlt": "{title} 스크린샷 {count, number}",
     "screenshotViewer": "{title} 스크린샷 뷰어",
     "screenshotsLabel": "{title} 스크린샷",
@@ -1314,6 +1375,7 @@
     "hideScreenshotThumbnails": "스크린샷 썸네일 숨기기",
     "closeScreenshotViewer": "스크린샷 뷰어 닫기",
     "technicalDetails": "기술 세부 정보",
+    "integrations": "통합",
     "sourceCode": "워크숍 항목",
     "report": "신고",
     "reportTitle": "제출 항목 신고",
@@ -1323,7 +1385,7 @@
     "reportSent": "신고 전송됨",
     "reportSentDescription": "이제 워크숍 중재자가 이 제출 항목을 검토할 수 있습니다.",
     "reportCount": "{count, plural, other {신고 #건}}",
-    "reportWarning": "{count, plural, other {이 제출 항목에는 공개 커뮤니티 신고가 #건 있습니다.}} 설치할 수는 있지만 먼저 콘텐츠를 검토해야 합니다.",
+    "reportWarning": "{count, plural, other {이 제출 항목에는 처리되지 않은 커뮤니티 신고가 #건 있습니다.}} 설치할 수는 있지만 먼저 콘텐츠를 검토하는 것이 좋습니다.",
     "reportVisibility": "신고 세부 정보는 이 제출 항목의 작성자와 워크숍 관리자에게만 표시됩니다.",
     "reportCategory": {
       "outdated": "오래되었거나 더 이상 작동하지 않음",
@@ -1332,6 +1394,12 @@
       "copyright": "저작권",
       "inappropriate": "부적절함",
       "other": "기타"
+    },
+    "share": {
+      "title": "위젯이 준비되었습니다",
+      "description": "공유하시겠습니까? 자격 증명이 없는 사본을 검토하고 준비되면 워크숍에 게시하세요. 공유는 선택 사항입니다.",
+      "action": "워크숍에 공유",
+      "dismiss": "나중에"
     },
     "publish": {
       "title": "워크숍에 게시",
@@ -1365,7 +1433,7 @@
       "description": "연결 테스트를 통과했습니다. 다음으로 이 보드에 표시할 항목을 선택하세요.",
       "connectionReady": "서비스 연결 준비 완료",
       "appReady": "앱 바로 가기 준비 완료",
-      "compatibleWidgets": "{count, plural, =0 {호환 위젯 없음} one {호환 위젯 #개} other {호환 위젯 #개}} 사용 가능",
+      "compatibleWidgets": "{count, plural, =0 {사용 가능한 호환 위젯 없음} other {사용 가능한 호환 위젯 #개}}",
       "chooseWidget": "위젯 선택",
       "recipes": {
         "title": "이 보드에 권장",
@@ -1415,11 +1483,14 @@
       "edit": {
         "title": "{name} 통합 편집",
         "notification": {
+          "cacheRefreshFailed": "",
           "success": {
             "message": "통합 저장 완료"
           },
           "error": {
-            "message": "통합을 저장할 수 없었습니다"
+            "message": "통합을 저장할 수 없었습니다",
+            "conflict": "",
+            "missingSecret": ""
           }
         },
         "app": {
@@ -1446,22 +1517,22 @@
     "field": {
       "attemptSearchEngineCreation": {
         "label": "검색 엔진 생성",
-        "description": "\"{kind}\" 통합은 검색 엔진과 함께 사용할 수 있습니다. 검색 엔진을 자동 설정하려면 이 항목을 선택하십시오."
+        "description": "\"{kind}\" 통합은 검색 엔진과 함께 사용할 수 있습니다. 검색 엔진을 자동 설정하려면 이 항목을 선택하세요."
       },
       "app": {
         "sectionTitle": "연결된 앱"
       },
       "createApp": {
         "label": "앱 생성",
-        "description": "통합과 동일한 아이콘 및 이름을 가진 앱을 생성합니다. 아래 입력 필드를 비워두면 통합 URL이 있는 앱을 만들 수 있습니다."
+        "description": "통합과 동일한 이름과 아이콘으로 앱을 생성합니다."
       },
       "linkApp": {
         "label": "기존 앱 연결",
         "description": "이 통합을 이미 사용할 수 있는 앱에 연결하세요."
       },
       "externalUrl": {
-        "label": "",
-        "description": ""
+        "label": "외부 URL",
+        "description": "위젯 링크를 클릭했을 때 브라우저가 여는 주소입니다. 비워 두면 연결된 앱의 URL 또는 통합 URL을 사용합니다."
       },
       "apiKeySettings": {
         "label": "API 키 획득"
@@ -1482,9 +1553,9 @@
     "category": {
       "dnsHole": "DNS",
       "mediaService": "미디어",
-      "calendar": "달력",
+      "calendar": "캘린더",
       "mediaSearch": "검색",
-      "mediaRelease": "릴리즈",
+      "mediaRelease": "릴리스",
       "mediaRequest": "요청",
       "downloadClient": "다운로드",
       "usenet": "유즈넷",
@@ -1492,11 +1563,11 @@
       "miscellaneous": "기타",
       "smartHomeServer": "스마트 홈",
       "indexerManager": "인덱서",
-      "healthMonitoring": "건강",
+      "healthMonitoring": "상태 모니터링",
       "search": "검색",
       "mediaTranscoding": "트랜스코딩",
       "networkController": "네트워크",
-      "releasesProvider": "릴리즈",
+      "releasesProvider": "릴리스",
       "notifications": "알림",
       "firewall": "방화벽",
       "timetable": "시간표",
@@ -1530,24 +1601,24 @@
           "description": "알 수 없는 오류가 발생했습니다. 자세한 내용을 보려면 아래 원인을 펼치세요"
         },
         "frigate": {
-          "title": "",
-          "status": "",
+          "title": "Frigate 인증",
+          "status": " (HTTP {statusCode})",
           "description": {
-            "cookie": "",
-            "profileMismatch": "",
-            "redirect": "",
-            "login": "",
-            "profile": "",
-            "stats": ""
+            "cookie": "Frigate 로그인에서 유효한 frigate_token 세션 쿠키가 반환되지 않았습니다. Frigate 인증 및 리버스 프록시 구성을 확인하세요.",
+            "profileMismatch": "Frigate가 관리자가 아니거나 사용자 이름이 구성된 사용자 이름과 다른 프로필을 반환했습니다.",
+            "redirect": "Frigate가 리디렉션을 반환했습니다. 자격 증명을 보호하기 위해 Homarr는 리디렉션을 따르지 않았습니다. 인증된 Frigate URL을 직접 사용하세요.",
+            "login": "Frigate 로그인 요청에 실패했습니다. 자격 증명, 통합 URL 및 연결 상태를 확인하세요.",
+            "profile": "Frigate 프로필 요청에 실패했습니다. 인증된 엔드포인트와 리버스 프록시 구성을 확인하세요.",
+            "stats": "인증 후 Frigate 통계 요청에 실패했습니다. 통계 엔드포인트와 연결 상태를 확인하세요."
           }
         },
         "openmediavault": {
-          "title": "",
+          "title": "OpenMediaVault 인증",
           "description": {
-            "totpSecretRequired": "",
-            "totpSecretInvalid": "",
-            "totpVerificationFailed": "",
-            "unsupportedChallenge": ""
+            "totpSecretRequired": "OpenMediaVault의 Base32 TOTP 시크릿을 추가하거나, TOTP를 사용하지 않는 별도의 관리자 계정을 사용하세요.",
+            "totpSecretInvalid": "6자리 코드가 아니라 OpenMediaVault 2단계 인증 등록 시 받은 Base32 공유 시크릿을 사용하세요.",
+            "totpVerificationFailed": "OpenMediaVault가 TOTP 코드를 거부했습니다. 시크릿을 확인하고 두 서버의 시계를 동기화하세요.",
+            "unsupportedChallenge": "Homarr는 OpenMediaVault TOTP 인증만 지원합니다."
           }
         },
         "parse": {
@@ -1557,6 +1628,10 @@
         "authorization": {
           "title": "인증 오류",
           "description": "요청이 승인되지 않았습니다. 자격 증명이 올바르고 충분한 권한으로 구성되어 있는지 확인하세요."
+        },
+        "credentialVerificationUnavailable": {
+          "title": "",
+          "description": ""
         },
         "statusCode": {
           "title": "응답 오류",
@@ -1576,22 +1651,22 @@
           "description": {
             "expired": "인증서가 만료되었습니다.",
             "notYetValid": "인증서가 아직 유효하지 않습니다.",
-            "untrusted": "신뢰하는 인증서가 아닙니다.",
+            "untrusted": "신뢰할 수 없는 인증서입니다.",
             "hostnameMismatch": "인증서 호스트네임이 URL과 일치하지 않습니다."
           },
           "secondaryUrl": "이 인증서는 이 통합에 추가로 구성된 엔드포인트인 {url}에서 제공되었습니다.",
           "alert": {
             "permission": {
               "title": "권한 부족",
-              "message": "인증서를 신뢰 또는 업로드할 권한이 없습니다. 관리자에게 연락해 필요한 루트 인증서를 업로드하십시오."
+              "message": "인증서를 신뢰 또는 업로드할 권한이 없습니다. 관리자에게 연락해 필요한 루트 인증서를 업로드하세요."
             },
             "hostnameMismatch": {
-              "title": "호스트 이름이 불일치함",
+              "title": "호스트네임 불일치",
               "message": "인증서의 호스트네임이 연결하는 호스트네임과 일치하지 않습니다. 이는 보안 위험을 나타낼 수 있지만 이 인증서를 신뢰할 수도 있습니다."
             },
             "extract": {
               "title": "CA 인증서 추출 실패",
-              "message": "체인 없는 자체 서명 인증서만 자동으로 불러올 수 있습니다. 자체 서명 인증서를 사용하고 있다면 CA 인증서를 수동 업로드하십시오. <docsLink></docsLink>에서 그에 대한 지침을 확인할 수 있습니다."
+              "message": "체인 없는 자체 서명 인증서만 자동으로 불러올 수 있습니다. 자체 서명 인증서를 사용하고 있다면 CA 인증서를 수동 업로드하세요. <docsLink></docsLink>에서 그에 대한 지침을 확인할 수 있습니다."
             }
           },
           "action": {
@@ -1612,8 +1687,8 @@
             },
             "notification": {
               "success": {
-                "title": "신뢰하는 인증서",
-                "message": "호스트네임을 신뢰하는 인증서 목록에 추가"
+                "title": "인증서 신뢰됨",
+                "message": "신뢰할 수 있는 인증서 목록에 호스트네임을 추가했습니다"
               },
               "error": {
                 "title": "인증서 신뢰 실패",
@@ -1628,7 +1703,7 @@
             },
             "notification": {
               "success": {
-                "message": "인증서를 신뢰하는 인증서 목록에 추가"
+                "message": "신뢰할 수 있는 인증서 목록에 인증서를 추가했습니다"
               },
               "error": {
                 "message": "인증서 신뢰 목록 추가 실패"
@@ -1637,9 +1712,9 @@
           },
           "details": {
             "title": "세부 사항",
-            "description": "결정하기 전에 인증서 정보를 확인하십시오.",
+            "description": "결정하기 전에 인증서 정보를 확인하세요.",
             "content": {
-              "action": "항목 보기",
+              "action": "내용 보기",
               "title": "PEM 인증서"
             }
           }
@@ -1649,18 +1724,18 @@
           "description": {
             "connection": {
               "hostUnreachable": "서버에 도달할 수 없습니다. 보통 호스트가 오프라인이거나 현재 네트워크에서 도달할 수 없다는 것을 의미합니다.",
-              "networkUnreachable": "네트워크에 접속할 수 없습니다. 인터넷 연결 또는 네트워크 설정을 확인하여 주십시오.",
+              "networkUnreachable": "네트워크에 접속할 수 없습니다. 인터넷 연결 또는 네트워크 설정을 확인하여 주세요.",
               "refused": "서버가 연결을 거부했습니다. 지정된 포트에서 실행되고 있지 않거나 요청을 거부하고 있을 수 있습니다.",
               "reset": "서버에서 연결을 예기치 못하게 종료했습니다. 서버가 불안정하거나 재시작된 경우 발생할 수 있습니다."
             },
             "dns": {
-              "notFound": "서버 주소를 찾을 수 없습니다. URL에 오타 또는 잘못된 도메인 이름을 지정했는지 확인해 주십시오.",
-              "timeout": "DNS 조회 시간이 초과되었습니다. 일시적인 문제일 수 있으므로 잠시 후 다시 시도해 주십시오.",
+              "notFound": "서버 주소를 찾을 수 없습니다. URL에 오타 또는 잘못된 도메인 이름을 지정했는지 확인해 주세요.",
+              "timeout": "DNS 조회 시간이 초과되었습니다. 일시적인 문제일 수 있으므로 잠시 후 다시 시도해 주세요.",
               "noAnswer": "DNS 서버가 유효한 응답을 반환하지 않았습니다. 도메인이 존재할 수도 있지만 유효한 레코드가 없습니다."
             },
             "timeout": {
               "aborted": "요청이 완료 전에 중단되었습니다. 사용자 작업 또는 시스템 시간 초과 때문일 수 있습니다.",
-              "timeout": "요청 완료에 너무 오래 걸려 시간이 초과되었습니다. 네트워크를 확인하거나 나중에 다시 시도하십시오."
+              "timeout": "요청 완료에 너무 오래 걸려 시간이 초과되었습니다. 네트워크를 확인하거나 나중에 다시 시도하세요."
             }
           }
         }
@@ -1738,22 +1813,24 @@
       }
     },
     "secrets": {
-      "title": "비밀 구문",
+      "title": "시크릿",
       "lastUpdated": "{date}에 마지막으로 업데이트됨",
       "notSet": {
         "label": "설정된 값 없음",
         "tooltip": "이 필수 시크릿 값이 아직 설정되지 않았습니다"
       },
       "secureNotice": "이 시크릿 값은 생성 후 열람할 수 없습니다",
+      "fenrusDashboardNotice": "",
       "reset": {
         "title": "시크릿 값 초기화",
         "message": "이 시크릿 값을 초기화하시겠습니까?"
       },
-      "totpNotice": "",
+      "totpNotice": "암호화되어 저장됩니다. TOTP 시크릿과 비밀번호를 함께 보관하면 Homarr 안에서는 인증 요소가 분리되지 않습니다.",
       "remove": {
-        "title": "",
-        "message": ""
+        "title": "시크릿 삭제",
+        "message": "이 시크릿 값을 제거하시겠습니까?"
       },
+      "apiKeyOverHttp": "",
       "noSecretsRequired": {
         "segmentTitle": "시크릿 값 없음",
         "text": "이 통합에는 시크릿이 필요하지 않습니다"
@@ -1769,7 +1846,7 @@
         },
         "password": {
           "label": "비밀번호",
-          "newLabel": "새 패스워드"
+          "newLabel": "새 비밀번호"
         },
         "tokenId": {
           "label": "토큰 ID",
@@ -1782,6 +1859,10 @@
         "personalAccessToken": {
           "label": "개인 액세스 토큰",
           "newLabel": "새 개인 액세스 토큰(PAT)"
+        },
+        "fenrusDashboardToken": {
+          "label": "",
+          "newLabel": ""
         },
         "topic": {
           "label": "주제",
@@ -1808,7 +1889,7 @@
           "newLabel": "새 API 시크릿"
         },
         "githubAppId": {
-          "label": "APP ID",
+          "label": "앱 ID",
           "newLabel": "새 앱 ID"
         },
         "githubInstallationId": {
@@ -1836,8 +1917,8 @@
           "newLabel": "새 인덱서 비밀번호"
         },
         "totpSecret": {
-          "label": "",
-          "newLabel": ""
+          "label": "TOTP 시크릿(선택)",
+          "newLabel": "새 TOTP 시크릿"
         }
       }
     },
@@ -1897,9 +1978,19 @@
     }
   },
   "common": {
+    "tablerIconPicker": {
+      "auto": "자동",
+      "chosen": "아이콘: {name}",
+      "search": "아이콘 검색",
+      "category": "카테고리",
+      "allCategories": "모든 카테고리",
+      "count": "{count, plural, other {아이콘 #개}}",
+      "none": "아이콘을 찾을 수 없음"
+    },
     "success": "성공",
     "beta": "베타",
     "error": "오류",
+    "loadError": "이 콘텐츠를 불러올 수 없습니다. 문제가 계속되면 페이지를 새로 고침하세요.",
     "action": {
       "add": "추가",
       "apply": "적용",
@@ -1918,6 +2009,7 @@
       "discard": "버리기",
       "close": "닫기",
       "confirm": "확인",
+      "confirmAgain": "확인하려면 다시 클릭",
       "continue": "계속",
       "previous": "이전",
       "next": "다음",
@@ -1936,7 +2028,7 @@
       "copied": "복사됨",
       "refresh": "새로고침",
       "export": "내보내기",
-      "advanced": ""
+      "advanced": "고급"
     },
     "hidden": "숨김",
     "pagination": {
@@ -1948,8 +2040,8 @@
     "here": "여기",
     "serviceUrlTemplate": {
       "serverTitle": "일반적인 서버 주소",
-      "description": "",
-      "example": "",
+      "description": "평소 사용하는 주소와 URL 패턴으로 아래 서비스를 미리 채웁니다. 개별적으로 수정한 URL은 유지됩니다.",
+      "example": "예: {url}",
       "urlModeLabel": "서비스 주소 패턴",
       "hostPort": "동일한 호스트, 다른 포트",
       "subdomain": "서비스마다 하나의 하위 도메인",
@@ -1969,7 +2061,7 @@
       "otherImages": "기타 이미지",
       "urlLoading": "이미지 확인 중…",
       "urlReady": "이미지 사용 준비 완료",
-      "urlError": "이 이미지는 불러올 수 없습니다. URL을 확인하고 다시 시도하십시오.",
+      "urlError": "이 이미지는 불러올 수 없습니다. URL을 확인하고 다시 시도하세요.",
       "noResults": "\"{search}\"에 일치하는 아이콘이 없습니다.",
       "error": "아이콘을 불러올 수 없습니다."
     },
@@ -2000,8 +2092,8 @@
         "error": "변경 사항 적용 실패"
       },
       "transfer": {
-        "success": "전송 완료",
-        "error": "전송 실패"
+        "success": "이전 완료",
+        "error": "이전 실패"
       }
     },
     "multiSelect": {
@@ -2024,23 +2116,23 @@
         "preferences": "기본 설정",
         "logout": "로그아웃",
         "login": "로그인",
-        "homeBoard": "당신의 홈 보드",
-        "updateAvailable": "{countUpdates} 업데이트 가능: {tag}",
+        "homeBoard": "내 홈 보드",
+        "updateAvailable": "업데이트 {countUpdates}개 사용 가능: {tag}",
         "assistant": "어시스턴트",
         "assistantThinking": "생각 중",
-        "modifier": "수정자"
+        "modifier": "Mod"
       }
     },
     "markdown": {
       "alert": {
-        "note": "",
-        "tip": "",
-        "important": "",
-        "warning": "",
-        "caution": ""
+        "note": "참고",
+        "tip": "팁",
+        "important": "중요",
+        "warning": "경고",
+        "caution": "주의"
       }
     },
-    "dangerZone": "위험한 설정",
+    "dangerZone": "위험 구역",
     "noResults": "결과를 찾을 수 없습니다.",
     "unsavedChanges": "저장하지 않은 변경 사항이 있습니다!",
     "servers": "서버",
@@ -2055,24 +2147,24 @@
         "default": "이 필드는 유효하지 않습니다.",
         "required": "이 필드는 필수 입력 사항입니다.",
         "string": {
-          "startsWith": "이 필드는 {startsWith}로 시작해야 합니다.",
-          "endsWith": "이 필드는 {endsWith}으로 끝나야 합니다.",
-          "includes": "이 필드에는 {includes}",
+          "startsWith": "이 필드는 {startsWith}(으)로 시작해야 합니다.",
+          "endsWith": "이 필드는 {endsWith}(으)로 끝나야 합니다.",
+          "includes": "이 필드에는 {includes}이(가) 포함되어야 합니다.",
           "invalidEmail": "이 입력란은 유효한 이메일이어야 합니다"
         },
         "tooSmall": {
-          "string": "이 필드는 {minimum} 자 이상이어야 합니다.",
-          "number": "이 필드는 {minimum}이상이어야 합니다."
+          "string": "이 필드는 {minimum}자 이상이어야 합니다.",
+          "number": "이 필드는 {minimum} 이상이어야 합니다."
         },
         "tooBig": {
-          "string": "이 필드는 최대 {maximum} 자까지만 입력할 수 있습니다.",
+          "string": "이 필드는 최대 {maximum}자까지만 입력할 수 있습니다.",
           "number": "이 필드는 {maximum}보다 작거나 같아야 합니다."
         },
         "custom": {
-          "passwordsDoNotMatch": "패스워드가 일치하지 않습니다",
-          "passwordRequirements": "패스워드가 요구사항을 충족하지 않습니다",
+          "passwordsDoNotMatch": "비밀번호가 일치하지 않습니다",
+          "passwordRequirements": "비밀번호가 요구 사항을 충족하지 않습니다",
           "boardAlreadyExists": "이 이름을 가진 보드가 이미 존재합니다",
-          "invalidFileType": "잘못된 파일 유형, {expected}(으)로 예상",
+          "invalidFileType": "잘못된 파일 유형입니다. {expected} 형식이어야 합니다",
           "invalidFileName": "잘못된 파일명",
           "fileTooLarge": "파일이 너무 큽니다. 최대 크기는 {maxSize}입니다",
           "invalidConfiguration": "잘못된 설정",
@@ -2132,156 +2224,157 @@
       }
     },
     "customTheme": {
-      "label": "",
-      "nothingFound": "",
-      "custom": "",
-      "customize": "",
+      "label": "테마",
+      "nothingFound": "테마를 찾을 수 없음",
+      "custom": "사용자 지정",
+      "customize": "테마 편집",
       "editor": {
-        "title": "",
-        "basedOn": "",
-        "preview": "",
-        "previewColorScheme": "",
+        "title": "테마 사용자 지정",
+        "basedOn": "시작 프리셋: {preset}",
+        "preview": "실시간 미리보기",
+        "previewColorScheme": "미리보기 색 구성표",
         "layout": "레이아웃",
-        "typography": "",
-        "colors": "",
-        "json": "",
-        "defaultRadius": "",
-        "radiusHint": "",
-        "scale": "",
-        "spacing": "",
-        "radius": "",
-        "fontFamily": "",
-        "headingFont": "",
-        "monoFont": "",
-        "fontSizes": "",
+        "typography": "타이포그래피",
+        "colors": "색상",
+        "json": "테마 JSON",
+        "defaultRadius": "기본 둥글기",
+        "radiusHint": "md 같은 크기 토큰이나 8px 같은 값을 입력하세요.",
+        "scale": "UI 배율",
+        "spacing": "간격",
+        "radius": "모서리 반경 크기",
+        "fontFamily": "본문 글꼴",
+        "headingFont": "제목 글꼴",
+        "monoFont": "고정폭 글꼴",
+        "fontSizes": "글꼴 크기",
         "palette": {
-          "body": "",
-          "surface": "",
-          "hover": "",
-          "border": "",
-          "text": "",
-          "dimmed": "",
-          "primary": "",
-          "secondary": ""
+          "body": "페이지 배경",
+          "surface": "표면",
+          "hover": "호버",
+          "border": "테두리",
+          "text": "텍스트",
+          "dimmed": "흐린 텍스트",
+          "primary": "기본 강조 색상",
+          "secondary": "보조 강조 색상"
         },
-        "lockedPrimary": "",
-        "pickColor": "",
-        "autoContrast": "",
-        "luminanceThreshold": "",
-        "jsonHint": "",
-        "invalidJson": "",
-        "tooLong": "",
-        "copyJson": "",
-        "copied": "",
-        "discardJson": "",
-        "reset": "",
-        "apply": "",
+        "lockedPrimary": "서버에서 기본 강조 색상을 잠갔습니다.",
+        "pickColor": "{color} 색상 선택",
+        "autoContrast": "채워진 컨트롤의 텍스트 대비 자동 조정",
+        "luminanceThreshold": "대비 임계값",
+        "jsonHint": "Mantine 테마 객체를 편집하거나 붙여넣으세요. 생략한 설정은 시작 프리셋을 따릅니다. JavaScript와 외부 리소스는 지원되지 않습니다.",
+        "invalidJson": "유효한 JSON을 입력하세요.",
+        "tooLong": "테마 JSON이 너무 큽니다",
+        "copyJson": "JSON 복사",
+        "copied": "복사됨",
+        "discardJson": "JSON 편집 내용 버리기",
+        "reset": "편집 내용 초기화",
+        "apply": "사용자 지정 테마 사용",
         "sampleTitle": "대시보드",
         "sampleBadge": "미리보기",
-        "sampleText": "",
+        "sampleText": "선택한 색상, 글꼴, 간격, 둥글기가 적용된 모습입니다.",
         "sampleInput": "검색",
         "sampleValue": "앱 찾기",
-        "sampleButton": ""
+        "sampleButton": "열기"
       },
       "studio": {
-        "title": "",
-        "saveTheme": "",
-        "searchControls": "",
-        "component": "",
-        "inheritedValue": "",
-        "resetControl": "",
-        "decreaseControl": "",
-        "increaseControl": "",
-        "chooseControl": "",
+        "title": "테마 편집기",
+        "saveTheme": "테마 저장",
+        "searchControls": "설정 검색",
+        "component": "구성 요소",
+        "inheritedValue": "상속됨",
+        "resetControl": "{control} 초기화",
+        "decreaseControl": "{control} 줄이기",
+        "increaseControl": "{control} 늘리기",
+        "chooseControl": "{control} 선택",
         "layout": {
-          "spacing": "",
-          "radius": "",
-          "compact": "",
-          "normal": "",
-          "roomy": "",
-          "preset": "",
+          "spacing": "간격",
+          "radius": "둥글기",
+          "compact": "좁게",
+          "normal": "보통",
+          "roomy": "넓게",
+          "preset": "프리셋",
           "none": "없음",
-          "rounded": "",
-          "full": "",
-          "custom": "",
-          "advanced": ""
+          "rounded": "둥글게",
+          "full": "완전히 둥글게",
+          "custom": "사용자 지정",
+          "advanced": "고급 레이아웃 설정"
         },
         "previewSurface": "미리보기",
-        "previewFrame": "",
-        "loadingPreview": "",
-        "previewFailed": "",
-        "sampleBoard": "",
-        "components": "",
-        "overlays": "",
-        "typography": "",
-        "liveBoard": "",
-        "viewport": "",
-        "responsive": "",
-        "tablet": "",
+        "previewFrame": "실시간 테마 미리보기",
+        "loadingPreview": "미리보기 불러오는 중…",
+        "previewFailed": "미리보기를 불러올 수 없습니다. 페이지를 새로 고침하거나 다른 보드를 선택하세요.",
+        "sampleBoard": "샘플 보드",
+        "components": "구성 요소",
+        "overlays": "모달 및 드로어",
+        "typography": "타이포그래피",
+        "liveBoard": "내 보드",
+        "viewport": "뷰포트",
+        "responsive": "반응형",
+        "tablet": "태블릿",
         "mobile": "모바일",
-        "includeCustomCss": "",
+        "includeCustomCss": "테마 CSS",
+        "customCssHint": "실시간 미리보기를 보면서 CSS를 편집하세요. 변경 사항은 저장한 후에만 인스턴스에 적용됩니다.",
         "groups": {
-          "layout": "",
-          "typography": "",
-          "colors": "",
-          "surfaces": "",
-          "overlays": "",
-          "accessibility": "",
-          "css": ""
+          "layout": "레이아웃 및 간격",
+          "typography": "타이포그래피",
+          "colors": "색상 및 대비",
+          "surfaces": "표면 및 구성 요소",
+          "overlays": "모달 및 드로어",
+          "accessibility": "모션 및 접근성",
+          "css": "사용자 지정 CSS"
         },
         "controls": {
-          "defaultRadius": "",
-          "scale": "",
-          "spacing": "",
-          "radius": "",
-          "breakpoint": "중단점",
-          "fontSizes": "",
-          "lineHeight": "",
-          "shadow": "",
-          "fontFamily": "",
-          "headingFont": "",
-          "monoFont": "",
-          "headingWeight": "",
-          "headingSize": "",
-          "fontSmoothing": "",
-          "body": "",
-          "surface": "",
-          "hover": "",
-          "border": "",
-          "text": "",
-          "dimmed": "",
-          "primary": "",
-          "secondary": "",
-          "autoContrast": "",
-          "luminanceThreshold": "",
-          "primaryShade": "",
-          "componentRadius": "",
-          "borderWidth": "",
+          "defaultRadius": "기본 둥글기",
+          "scale": "UI 배율",
+          "spacing": "간격",
+          "radius": "모서리 반경",
+          "breakpoint": "브레이크포인트",
+          "fontSizes": "글꼴 크기",
+          "lineHeight": "줄 높이",
+          "shadow": "그림자",
+          "fontFamily": "본문 글꼴",
+          "headingFont": "제목 글꼴",
+          "monoFont": "고정폭 글꼴",
+          "headingWeight": "제목 굵기",
+          "headingSize": "제목 크기",
+          "fontSmoothing": "글꼴 다듬기",
+          "body": "페이지 배경",
+          "surface": "표면",
+          "hover": "호버",
+          "border": "테두리",
+          "text": "텍스트",
+          "dimmed": "흐린 텍스트",
+          "primary": "기본 강조 색상",
+          "secondary": "보조 강조 색상",
+          "autoContrast": "자동 대비",
+          "luminanceThreshold": "대비 임계값",
+          "primaryShade": "기본 색상 음영",
+          "componentRadius": "둥글기",
+          "borderWidth": "테두리 두께",
           "surfaceBackground": "배경",
-          "surfaceText": "",
+          "surfaceText": "텍스트 색상",
           "surfaceBorder": "테두리 색상",
-          "hoverBackground": "",
-          "hoverText": "",
-          "componentShadow": "",
+          "hoverBackground": "호버 배경",
+          "hoverText": "호버 텍스트 색상",
+          "componentShadow": "그림자",
           "componentBorder": "테두리 표시",
-          "componentPadding": "",
-          "componentSize": "파일 크기",
-          "componentVariant": "",
-          "overlayBlur": "",
-          "overlayOpacity": "",
-          "overlayColor": "",
-          "transitionDuration": "",
-          "headerBackground": "",
-          "respectReducedMotion": "",
-          "focusRing": "",
-          "cursorType": "",
-          "customCss": ""
+          "componentPadding": "안쪽 여백",
+          "componentSize": "크기",
+          "componentVariant": "변형",
+          "overlayBlur": "배경 흐림",
+          "overlayOpacity": "배경 불투명도",
+          "overlayColor": "배경 색상",
+          "transitionDuration": "전환 시간(ms)",
+          "headerBackground": "헤더 배경",
+          "respectReducedMotion": "동작 줄이기 설정 따르기",
+          "focusRing": "포커스 링",
+          "cursorType": "커서",
+          "customCss": "사용자 지정 CSS"
         },
-        "expandPreview": "",
-        "showControls": ""
+        "expandPreview": "미리보기 확장",
+        "showControls": "컨트롤 표시"
       },
-      "instanceDefault": "",
-      "useInstanceDefault": ""
+      "instanceDefault": "인스턴스 기본값",
+      "useInstanceDefault": "{control}에 인스턴스 기본값 사용"
     }
   },
   "section": {
@@ -2301,6 +2394,10 @@
       "scrollable": {
         "label": "스크롤 가능",
         "description": "이 컨테이너를 설정된 크기로 유지하고, 콘텐츠에 맞게 확장하는 대신 콘텐츠를 스크롤합니다."
+      },
+      "autoExpand": {
+        "label": "활성화되면 자동 펼치기",
+        "description": "안에 있는 위젯이 활성화되면 이 컨테이너를 자동으로 표시하고, 비활성화되면 다시 숨깁니다."
       }
     },
     "action": {
@@ -2325,10 +2422,27 @@
         },
         "borderColor": {
           "label": "테두리 색상"
+        },
+        "autoExpand": {
+          "item": {
+            "label": "감시할 위젯",
+            "placeholder": "위젯 선택"
+          },
+          "inactiveDisplay": {
+            "collapsed": "접힘",
+            "hidden": "숨김"
+          },
+          "fitToContent": {
+            "label": "콘텐츠에 맞게 줄이기",
+            "description": "활성화된 동안 감시하는 위젯에 필요한 높이만큼만 차지합니다. 저장된 크기가 최대 크기이며, 아래 위젯이 빈 공간으로 올라옵니다."
+          }
         }
       },
       "remove": {
         "message": "이 컨테이너를 제거하시겠습니까? 콘텐츠가 주변 영역으로 이동합니다."
+      },
+      "editBar": {
+        "edit": "편집"
       }
     }
   },
@@ -2336,7 +2450,7 @@
     "action": {
       "edit": "항목 편집",
       "moveResize": "항목 이동 / 크기변경",
-      "duplicate": "항목 복사",
+      "duplicate": "항목 복제",
       "remove": "항목 제거"
     },
     "menu": {
@@ -2346,7 +2460,7 @@
         "options": "옵션"
       },
       "status": {
-        "success": "확인",
+        "success": "정상",
         "error": "오류",
         "loading": "불러오는 중",
         "idle": "대기"
@@ -2360,7 +2474,7 @@
     },
     "create": {
       "title": "추가할 항목을 선택",
-      "search": "아이템 필터",
+      "search": "항목 필터",
       "addToBoard": "보드에 추가",
       "addAtPosition": "여기에 항목 추가",
       "destination": {
@@ -2377,17 +2491,17 @@
       },
       "customWidget": "사용자 지정 위젯",
       "standalone": "독립 실행형",
-      "integrationFilter": "",
-      "integrationNotConnected": "",
+      "integrationFilter": "통합으로 필터링",
+      "integrationNotConnected": "{name}(연결되지 않음)",
       "workshop": {
-        "title": "",
-        "back": "",
-        "empty": "",
-        "noMatches": "",
-        "loading": "",
-        "integrationError": "",
-        "searchMore": "",
-        "installAndAdd": ""
+        "title": "워크숍 위젯",
+        "back": "위젯으로 돌아가기",
+        "empty": "표시할 워크숍 위젯이 없습니다. 워크숍에서 더 찾아보세요.",
+        "noMatches": "추천 워크숍 위젯 중 일치하는 항목이 없습니다.",
+        "loading": "워크숍 추천 불러오는 중",
+        "integrationError": "통합을 불러올 수 없습니다. 워크숍 위젯은 계속 검색할 수 있습니다.",
+        "searchMore": "워크숍 검색",
+        "installAndAdd": "설치하고 보드에 추가"
       },
       "missingIntegration": {
         "title": "먼저 서비스 연결",
@@ -2421,16 +2535,17 @@
       "moveTo": "선택한 항목 이동",
       "clear": "선택 해제",
       "clearShortcut": "선택 해제(Escape)",
+      "keyboardToggle": "",
       "saveErrorTitle": "항목을 업데이트할 수 없음",
       "saveErrorMessage": "변경 사항을 저장할 수 없습니다. 보드가 새로 고쳐졌습니다.",
       "moveUnavailableTitle": "선택한 항목을 이동할 수 없음",
       "moveUnavailableMessage": "대상에 선택한 항목 전체를 배치할 공간이 부족합니다.",
-      "moveToTab": "",
-      "movedToTab": ""
+      "moveToTab": "탭으로 이동",
+      "movedToTab": "{count, plural, other {항목 #개 이동됨}}"
     },
     "moveResize": {
       "title": "항목 이동 / 크기변경",
-      "sizeOverlap": "",
+      "sizeOverlap": "이 크기는 다른 컨테이너와 겹칩니다. 크기를 줄이거나 위치를 바꿔 공간을 확보하세요.",
       "entryLabel": "{name}, 열 {column}, 행 {row}",
       "target": {
         "numbered": "{name}, 대상 {index}",
@@ -2470,7 +2585,12 @@
         "integration": "통합 편집"
       },
       "app": {
-        "propagationNotice": "이 앱의 변경 사항은 전체 대시보드에 적용됩니다."
+        "propagationNotice": "이 앱의 변경 사항은 전체 대시보드에 적용됩니다.",
+        "confirmDiscard": {
+          "title": "다른 앱의 변경 사항을 버리시겠습니까?",
+          "message": "선택한 앱만 저장됩니다. 다른 앱의 저장되지 않은 변경 사항은 버려집니다.",
+          "confirm": "저장하고 버리기"
+        }
       },
       "integration": {
         "action": "연결 편집",
@@ -2515,44 +2635,44 @@
       "label": "{widget} 고급 보기"
     },
     "inPlace": {
-      "widgetLoadError": "",
-      "search": "",
-      "bestFit": "",
-      "moreWidgets": "",
+      "widgetLoadError": "이 위젯을 불러올 수 없습니다.",
+      "search": "위젯 및 앱 검색",
+      "bestFit": "최적 · 기본 크기 일치",
+      "moreWidgets": "위젯 더 보기",
       "widgets": "위젯",
-      "yourApps": "",
-      "createApp": "",
-      "addAppLink": "",
-      "createWidget": "",
-      "createWidgetDescription": "",
-      "createAppDescription": "",
-      "defaultFit": "",
-      "defaultFitDescription": "",
-      "defaultSize": "",
-      "defaultSizeDescription": "",
-      "emptyCells": "",
+      "yourApps": "내 앱",
+      "createApp": "“{name}” 앱 만들기",
+      "addAppLink": "앱 링크 추가",
+      "createWidget": "“{name}” 위젯 만들기",
+      "createWidgetDescription": "새 탭에서 사용자 지정 위젯 편집기 열기",
+      "createAppDescription": "내 앱에 저장되고 여기에 배치됩니다",
+      "defaultFit": "기본 크기 맞춤",
+      "defaultFitDescription": "위젯 기본 크기가 선택한 영역과 일치합니다",
+      "defaultSize": "기본 {width}×{height}",
+      "defaultSizeDescription": "기본 크기이며, 위젯 크기는 조정할 수 있습니다",
+      "emptyCells": "빈 보드 칸입니다. 화살표 키로 칸을 선택한 다음 Enter 또는 Space를 눌러 위젯을 추가하세요.",
       "preview": {
-        "error": "",
-        "loading": ""
+        "error": "미리보기를 불러올 수 없음",
+        "loading": "미리보기 불러오는 중"
       },
       "keyboard": {
-        "move": "",
-        "resize": "",
-        "pick": "",
-        "browse": "",
-        "moveDescription": "",
-        "resizeDescription": ""
+        "move": "이동",
+        "resize": "크기 조정",
+        "pick": "선택",
+        "browse": "화살표 키로 탐색",
+        "moveDescription": "Alt/Option + 화살표 키로 이동",
+        "resizeDescription": "Alt/Option + Shift + 화살표 키로 크기 조정"
       }
     }
   },
   "widget": {
     "integrationSelect": {
-      "configureIntegrationFirst": "먼저 통합에 연결하십시오",
+      "configureIntegrationFirst": "먼저 통합에 연결하세요",
       "placeholder": "옵션 선택"
     },
     "app": {
       "name": "앱",
-      "description": "모드에 앱을 내장합니다.",
+      "description": "보드에 앱을 삽입합니다.",
       "option": {
         "appId": {
           "label": "앱 선택"
@@ -2588,27 +2708,28 @@
           }
         },
         "dockerContainer": {
-          "label": "",
-          "description": "",
-          "placeholder": "",
-          "disabled": "",
-          "unavailable": ""
+          "label": "Docker 컨테이너",
+          "description": "앱 설정에 연결된 컨테이너를 이 위젯에서만 바꿉니다. 비워 두면 앱에 저장된 연결을 사용합니다. 마우스를 올리거나 포커스하면 컨트롤이 나타나며, 터치스크린에서는 한 번 탭하면 나타납니다. Docker 제어는 관리자 전용입니다.",
+          "placeholder": "컨테이너 선택",
+          "disabled": "컨테이너를 선택하려면 ENABLE_DOCKER를 설정하세요.",
+          "unavailable": "Docker 컨테이너를 불러올 수 없습니다."
         }
       },
       "docker": {
         "action": {
-          "start": "",
-          "stop": ""
+          "start": "{name} 시작",
+          "stop": "{name} 중지"
         },
         "notification": {
-          "startFailed": "",
-          "stopFailed": ""
+          "startFailed": "{name}을(를) 시작할 수 없습니다",
+          "stopFailed": "{name}을(를) 중지할 수 없습니다"
         },
         "switch": {
-          "start": "",
-          "stop": ""
+          "start": "컨테이너를 시작하는 중…",
+          "stop": "컨테이너를 중지하는 중…"
         },
-        "stopped": ""
+        "stopped": "컨테이너가 중지되었습니다",
+        "notFound": "연결된 컨테이너를 찾을 수 없습니다."
       },
       "error": {
         "notFound": {
@@ -2634,7 +2755,7 @@
               "label": "반응형"
             },
             "gridHorizontal": {
-              "label": "가로 그리드"
+              "label": "컴팩트 그리드"
             },
             "icons": {
               "label": "아이콘"
@@ -2679,7 +2800,7 @@
           }
         },
         "hideTitle": {
-          "label": "제목 숨기기"
+          "label": "북마크 이름 숨기기"
         },
         "hideIcon": {
           "label": "아이콘 숨기기"
@@ -2688,8 +2809,8 @@
           "label": "호스트네임 숨기기"
         },
         "showFullUrls": {
-          "label": "",
-          "description": ""
+          "label": "전체 URL 표시",
+          "description": "호스트네임을 숨긴 경우에도 북마크의 전체 주소를 표시하고 복사합니다. 매우 촘촘한 행에서는 제목 대신 주소를 표시하며, 아이콘만 표시하는 레이아웃에서는 주소를 생략합니다."
         },
         "withBorder": {
           "label": "테두리 표시"
@@ -2713,9 +2834,9 @@
         }
       },
       "empty": "위젯 설정에서 URL 또는 앱을 추가하세요",
-      "copyUrl": "",
-      "copied": "",
-      "copyFailed": "",
+      "copyUrl": "URL 복사",
+      "copied": "복사됨",
+      "copyFailed": "복사할 수 없습니다. HTTPS를 사용하거나 브라우저의 '링크 주소 복사' 기능을 사용하세요.",
       "groups": {
         "label": "카테고리",
         "placeholder": "새 카테고리",
@@ -2761,7 +2882,7 @@
       }
     },
     "wud": {
-      "name": "왓츠업 도커",
+      "name": "What's Up Docker",
       "description": "모니터링 중인 컨테이너에서 사용 가능한 업데이트 수를 표시합니다.",
       "title": "What's Up Docker",
       "monitored": "모니터링 중",
@@ -2808,6 +2929,10 @@
       "option": {
         "showToggleAllButtons": {
           "label": "모두 토글 버튼 표시"
+        },
+        "fillAvailableSpace": {
+          "label": "",
+          "description": ""
         }
       },
       "error": {
@@ -2820,7 +2945,7 @@
         "setTimer": "타이머 설정",
         "set": "설정",
         "enabled": "활성화됨",
-        "disabled": "장애인",
+        "disabled": "비활성화",
         "processing": "처리 중",
         "disconnected": "연결 해제됨",
         "unlimited": "무제한으로 하려면 비워 두세요"
@@ -2831,8 +2956,8 @@
       "description": "현재 날짜와 시간을 표시합니다.",
       "option": {
         "customTitleToggle": {
-          "label": "커스텀 제목/도시 표시",
-          "description": "시계 위에 커스텀 제목 또는 도시/국가 이름 표시."
+          "label": "사용자 지정 제목/도시 표시",
+          "description": "시계 위에 사용자 지정 제목 또는 도시/국가 이름을 표시합니다."
         },
         "is24HourFormat": {
           "label": "24시간 형식",
@@ -2850,11 +2975,11 @@
         },
         "dateFormat": {
           "label": "날짜 형식",
-          "description": "날짜를 표시하는 형식"
+          "description": "Day.js 프리셋을 선택하세요. 각 옵션에 실시간 예시와 형식 토큰이 표시됩니다."
         },
         "customTimeFormat": {
-          "label": "커스텀 시간 형식",
-          "description": "ISO 8601을 사용하여 시간 형식 지정 (다른 옵션 무시)"
+          "label": "시간 형식",
+          "description": "Day.js 프리셋을 선택하세요. 선택한 형식에 따라 12/24시간 표시와 매초 업데이트 여부가 결정됩니다."
         },
         "showWeather": {
           "label": "날씨 표시",
@@ -2985,7 +3110,7 @@
       "strongestPollen": "최고 꽃가루",
       "unit": {
         "concentration": "{value} µg/m³",
-        "pollen": "{value} grains/m³"
+        "pollen": "{value} 입자/m³"
       },
       "pollutant": {
         "pm2_5": "PM2.5",
@@ -3013,7 +3138,7 @@
         "pollen": "꽃가루 농도",
         "sevenDayForecast": "7일 최대 예보",
         "aqiValue": "AQI {value}",
-        "uvValue": "UV {value}",
+        "uvValue": "자외선 {value}",
         "uvShort": "UV {value}",
         "noForecast": "사용 가능한 예보 데이터 없음"
       }
@@ -3055,7 +3180,7 @@
       },
       "empty": {
         "title": "아직 카운트다운 없음",
-        "description": "카운트다운을 시작하려면 위젯 옵션에서 이벤트를 추가하십시오."
+        "description": "카운트다운을 시작하려면 위젯 옵션에서 이벤트를 추가하세요."
       },
       "completed": "완료",
       "yearly": "매년",
@@ -3133,7 +3258,7 @@
         "sequence": "뽀모도로 시퀀스",
         "focusSession": "집중 {session}",
         "settings": "영구 설정",
-        "settingsHint": "위젯 컨텍스트 메뉴를 사용하여 이 보드 설정을 편집하십시오.",
+        "settingsHint": "위젯 컨텍스트 메뉴를 사용하여 이 보드 설정을 편집하세요.",
         "localAlerts": "로컬 알림",
         "notifications": "브라우저 알림",
         "sound": "타이머 소리",
@@ -3150,12 +3275,26 @@
         },
         "isBedrockServer": {
           "label": "Bedrock 서버"
+        },
+        "provider": {
+          "label": "상태 제공 서비스",
+          "description": "서버를 확인하는 공개 API"
+        },
+        "showDetails": {
+          "label": "버전, 지연 시간 및 MOTD 표시"
+        },
+        "showHistory": {
+          "label": "플레이어 기록 표시",
+          "description": "지난 24시간 동안의 평균 플레이어 수"
         }
       },
       "status": {
         "online": "온라인",
-        "offline": "오프라인"
-      }
+        "offline": "오프라인",
+        "stale": "새로 고칠 수 없습니다. 마지막으로 확인된 상태를 표시합니다."
+      },
+      "latencyHint": "지연 시간은 사용자의 네트워크가 아니라 상태 제공 서비스에서 측정됩니다",
+      "history": "지난 24시간 동안의 평균 플레이어 수"
     },
     "timetable": {
       "name": "시간표",
@@ -3173,8 +3312,8 @@
         }
       },
       "error": {
-        "customSourceUnavailable": "시간표 소스를 사용할 수 없습니다. URL이 공용 IP 주소로 확인되는지 확인하십시오.",
-        "stationSearch": "역을 검색할 수 없습니다. 사용자 지정 URL과 보드 액세스를 확인하십시오."
+        "customSourceUnavailable": "시간표 소스를 사용할 수 없습니다. URL이 공용 IP 주소로 확인되는지 확인하세요.",
+        "stationSearch": "역을 검색할 수 없습니다. 사용자 지정 URL과 보드 액세스를 확인하세요."
       },
       "warning": {
         "stale": "시간표를 새로 고칠 수 없습니다. {time}에 마지막으로 업데이트된 출발 정보를 표시합니다.",
@@ -3189,7 +3328,7 @@
           "label": "마크다운 작성에 도움이 되는 도구 모음 표시"
         },
         "allowReadOnlyCheck": {
-          "label": "읽기 전용 모드에서 체크인 허용"
+          "label": "읽기 전용 모드에서 체크 허용"
         },
         "content": {
           "label": "노트북의 콘텐츠"
@@ -3230,8 +3369,8 @@
         "addColumnLeft": "앞에 열 추가",
         "addColumnRight": "뒤에 열 추가",
         "deleteColumn": "열 삭제",
-        "addRowTop": "앞 행 추가",
-        "addRowBelow": "뒤 행 추가",
+        "addRowTop": "앞에 행 추가",
+        "addRowBelow": "뒤에 행 추가",
         "deleteRow": "행 삭제",
         "toggleHeaderRow": "머리글 행 전환",
         "toggleHeaderColumn": "머리글 열 전환"
@@ -3293,7 +3432,7 @@
     },
     "iframe": {
       "name": "iFrame",
-      "description": "인터넷에서 콘텐츠를 퍼옵니다. 일부 웹사이트는 액세스를 제한할 수 있습니다.",
+      "description": "인터넷의 콘텐츠를 임베드합니다. 일부 웹사이트는 액세스를 제한할 수 있습니다.",
       "option": {
         "embedUrl": {
           "label": "임베드 URL"
@@ -3302,7 +3441,7 @@
           "label": "전체 화면 허용"
         },
         "allowTransparency": {
-          "label": "투명성 허용"
+          "label": "투명도 허용"
         },
         "allowScrolling": {
           "label": "스크롤 허용"
@@ -3335,6 +3474,7 @@
     "smartHome-entityState": {
       "name": "엔티티 상태",
       "description": "엔티티의 상태를 표시하고 선택적으로 토글합니다",
+      "selectEntity": "위젯 설정에서 엔티티를 선택하세요",
       "option": {
         "entityId": {
           "label": "엔티티 ID"
@@ -3356,7 +3496,7 @@
         "unknown": "알 수 없음"
       },
       "advanced": {
-        "entityId": "엔터티 ID: {id}",
+        "entityId": "엔티티 ID: {id}",
         "lastChanged": "{date}에 변경됨",
         "attribute": {
           "unit": "단위",
@@ -3365,143 +3505,426 @@
         }
       },
       "error": {
-        "loadFailed": "엔터티를 불러올 수 없습니다",
-        "toggleFailed": "엔터티를 업데이트할 수 없습니다"
+        "loadFailed": "엔티티를 불러올 수 없습니다",
+        "toggleFailed": "엔티티를 업데이트할 수 없습니다"
       }
     },
     "smartHome-controls": {
-      "name": "",
-      "description": "",
+      "name": "스마트 홈 제어",
+      "description": "스마트 홈의 방과 엔티티를 모니터링하고 제어합니다",
       "option": {
-        "presentation": {
-          "label": "",
+        "layoutMode": {
+          "label": "레이아웃",
           "option": {
-            "entities": "",
-            "controlPanel": ""
+            "automatic": "자동",
+            "custom": "사용자 지정 레이아웃"
+          }
+        },
+        "customLayout": {
+          "label": "사용자 지정 레이아웃"
+        },
+        "presentation": {
+          "label": "스타일",
+          "option": {
+            "entities": "기술 목록",
+            "controlPanel": "제어 센터"
           }
         },
         "title": {
           "label": "제목",
-          "description": ""
+          "description": "위젯 제목을 숨기려면 비워 두세요"
         },
         "blocks": {
-          "label": "",
-          "remove": ""
+          "label": "블록",
+          "remove": "블록 제거"
         },
         "roomDomains": {
-          "label": "",
-          "description": ""
+          "label": "방 블록의 엔티티 유형",
+          "description": "모든 유형을 포함하려면 비워 두세요"
         },
         "excludedEntityIds": {
-          "label": "",
-          "description": "",
-          "placeholder": ""
+          "label": "숨긴 엔티티",
+          "description": "방 또는 기기 블록에 표시되지 않습니다",
+          "placeholder": "엔티티 검색"
+        },
+        "groupByDevice": {
+          "label": "기기별로 그룹화",
+          "description": "기기마다 측정값이 포함된 카드 또는 행을 하나씩 표시합니다"
+        },
+        "readingOrder": {
+          "label": "기기 값 순서",
+          "description": "기기 타일에 먼저 표시하고, 공간이 부족할 때 남겨 둘 값",
+          "option": {
+            "automatic": "자동(제어 및 주요 값 우선)",
+            "manual": "수동(선택한 엔티티 순서)"
+          }
+        },
+        "showDeviceKeyValue": {
+          "label": "헤더에 주요 값 표시",
+          "description": "기기의 주요 측정값(예: 플러그의 전력)을 상태 옆에 다시 표시합니다"
+        },
+        "showDeviceGraph": {
+          "label": "추세 그래프 표시",
+          "description": "기기 주요 측정값의 지난 24시간 그래프를 값 뒤에 표시합니다"
         },
         "showSummary": {
-          "label": ""
+          "label": "요약 표시"
         },
         "readOnly": {
-          "label": "",
-          "description": ""
+          "label": "읽기 전용",
+          "description": "상태만 표시하고 이 위젯에서 아무도 기기를 제어하지 못하게 합니다"
         },
         "controlSize": {
-          "label": "",
+          "label": "컨트롤 크기",
           "option": {
-            "auto": "",
-            "compact": "",
+            "auto": "자동",
+            "compact": "컴팩트",
             "large": "크게"
           }
         },
         "palette": {
-          "label": "",
+          "label": "색상",
           "option": {
-            "boring": "",
-            "colorful": ""
+            "boring": "차분하게",
+            "colorful": "다채롭게"
           }
         }
       },
       "domain": {
-        "light": "",
-        "switch": "",
-        "fan": "",
-        "climate": "",
-        "humidifier": "",
-        "cover": "",
-        "valve": "",
-        "lock": "",
-        "alarm_control_panel": "",
-        "media_player": "",
-        "camera": "",
-        "vacuum": "",
-        "scene": "",
-        "script": "",
-        "automation": "",
-        "button": "",
-        "input_boolean": "",
-        "input_select": "",
-        "person": "",
-        "binary_sensor": "",
-        "sensor": "",
+        "light": "조명",
+        "switch": "스위치",
+        "fan": "선풍기",
+        "climate": "냉난방",
+        "humidifier": "가습기",
+        "cover": "커버",
+        "valve": "밸브",
+        "lock": "잠금장치",
+        "alarm_control_panel": "경보 패널",
+        "media_player": "미디어 플레이어",
+        "camera": "카메라",
+        "vacuum": "로봇 청소기",
+        "scene": "장면",
+        "script": "스크립트",
+        "automation": "자동화",
+        "button": "버튼",
+        "input_boolean": "토글 도우미",
+        "input_select": "드롭다운 도우미",
+        "number": "숫자",
+        "person": "사람",
+        "binary_sensor": "이진 센서",
+        "sensor": "센서",
         "weather": "날씨",
-        "sun": "",
-        "update": ""
+        "sun": "태양",
+        "update": "업데이트"
       },
       "block": {
         "add": {
-          "rooms": "",
+          "rooms": "방",
           "entity": "엔티티",
-          "roomsLabel": "",
-          "roomsPlaceholder": "",
-          "entityLabel": "",
-          "entityPlaceholder": "",
-          "merge": "",
+          "device": "기기",
+          "deviceLabel": "추가할 기기",
+          "devicePlaceholder": "기기 검색",
+          "noDevices": "기기를 찾을 수 없음",
+          "duplicateDevice": "이 기기는 이미 블록으로 추가되어 있습니다",
+          "deviceName": "카드에 표시할 이름",
+          "deviceEntities": "표시",
+          "roomsLabel": "추가할 방",
+          "roomsPlaceholder": "방 또는 층 검색",
+          "entityLabel": "추가할 엔티티",
+          "entityPlaceholder": "이름, 엔티티 ID, 유형 또는 방으로 검색",
+          "merge": "선택한 방을 하나의 블록으로 병합",
           "submit": "추가",
-          "duplicate": "",
-          "covered": ""
+          "duplicate": "이 엔티티는 이미 블록으로 추가되어 있습니다",
+          "covered": "해당 방은 이미 다른 블록에 표시되어 있습니다"
         },
         "kind": {
           "entity": "엔티티",
-          "room": "",
-          "mergedRooms": "",
-          "unknown": ""
+          "room": "방",
+          "device": "기기",
+          "mergedRooms": "병합된 방",
+          "unknown": "알 수 없는 블록"
         },
-        "entityCount": "",
-        "noArea": "",
+        "entityCount": "엔티티 {count}개",
+        "noArea": "방 없음",
         "issue": {
           "missing": "찾을 수 없음",
-          "otherSource": "",
-          "empty": ""
+          "otherSource": "다른 통합",
+          "empty": "이미 위에 표시됨"
         }
       },
       "preview": {
-        "empty": "",
-        "noMatches": "",
+        "empty": "이 위젯에 방이나 엔티티를 추가하세요",
+        "noMatches": "이 필터와 일치하는 항목이 없습니다",
         "summary": {
-          "lights": "",
-          "on": "",
-          "off": "",
-          "sensors": "",
-          "offline": ""
+          "lights": "켜진 조명",
+          "on": "on",
+          "off": "꺼짐",
+          "sensors": "센서",
+          "offline": "오프라인"
         },
-        "otherSource": ""
+        "otherSource": "이 블록은 다른 통합에 속해 있습니다. 선택한 통합에서 방을 선택하세요."
+      },
+      "number": {
+        "decrease": "{name} 줄이기",
+        "increase": "{name} 늘리기"
+      },
+      "camera": {
+        "live": "실시간",
+        "connecting": "연결 중…",
+        "reconnecting": "다시 연결 중…"
+      },
+      "layout": {
+        "missing": "사용할 수 없음",
+        "emptyCard": "아직 요소가 없습니다",
+        "empty": "이 레이아웃에는 아직 카드가 없습니다",
+        "emptyEditing": "레이아웃 편집기를 열어 카드를 추가하세요",
+        "summary": "카드 {cards}개 · 요소 {elements}개",
+        "edit": "레이아웃 편집",
+        "needsIntegration": "먼저 통합을 선택하세요",
+        "editor": {
+          "title": "레이아웃 편집",
+          "addCard": "카드 추가",
+          "templateDevice": "템플릿에 사용할 기기",
+          "addTemplate": "템플릿에서 추가",
+          "clear": "레이아웃 비우기",
+          "preset": {
+            "plug": "스마트 플러그",
+            "fan": "선풍기",
+            "climate": "실내 기후",
+            "printer": "3D 프린터",
+            "overview": "기기 개요"
+          },
+          "canvasEmpty": "카드를 추가하거나, 기기를 선택해 템플릿에서 추가하세요",
+          "previewHint": "위젯 크기({width} × {height} px)로 표시됩니다. 레이아웃은 항상 위젯을 가득 채웁니다.",
+          "noSelection": "카드를 선택하면 이름과 요소를 변경할 수 있습니다. 카드는 위쪽 손잡이로 옮기고, 요소는 카드 안이나 카드 사이로 끌어 옮기며, 둘 다 모서리에서 크기를 조정할 수 있습니다.",
+          "untitledCard": "제목 없는 카드",
+          "resize": "카드 {name} 크기 조정",
+          "moveElement": "{name} 이동",
+          "numberedCard": "카드 {number}",
+          "moveToCard": "카드로 이동",
+          "insert": "레이아웃에 추가",
+          "insertElement": "{view} 추가",
+          "selectCardFirst": "먼저 카드를 선택하거나 요소를 카드 위로 끌어다 놓으세요.",
+          "card": "카드",
+          "cardActions": "카드 작업",
+          "elementOfCard": "{view} · {card}",
+          "elementStyle": "스타일",
+          "styleLikeCard": "카드와 동일",
+          "addEntity": "엔티티 추가…",
+          "advancedOptions": "고급 옵션",
+          "chooseEntity": "엔티티 선택",
+          "moveCard": "카드 {name} 이동",
+          "resizeElement": "{name} 크기 조정",
+          "cardTitle": "카드 이름",
+          "elements": "요소",
+          "addElement": "요소 추가",
+          "onCard": "이 카드에 있음",
+          "elementLabel": "레이블",
+          "view": "표시 방식",
+          "showLabel": "레이블 표시",
+          "showIcon": "아이콘 표시",
+          "icon": "아이콘",
+          "iconReset": "엔티티 아이콘 사용",
+          "viewGroups": {
+            "controls": "제어",
+            "readings": "측정값"
+          },
+          "views": {
+            "control": "레이블이 있는 슬라이더",
+            "tile": "큰 컨트롤",
+            "slider": "슬라이더",
+            "pill": "세로 슬라이더",
+            "button": "버튼",
+            "camera": "카메라",
+            "value": "값",
+            "group": "결합된 값",
+            "chip": "칩",
+            "row": "행",
+            "graph": "그래프",
+            "status": "상태",
+            "battery": "배터리",
+            "progress": "진행률 막대",
+            "heading": "제목",
+            "divider": "구분선",
+            "spacer": "여백"
+          },
+          "removeElement": "요소 제거",
+          "removeCard": "카드 제거",
+          "missingEntity": "엔티티를 찾을 수 없음",
+          "sectionParts": "표시",
+          "parts": {
+            "icon": "아이콘",
+            "cover": "커버 이미지",
+            "artist": "아티스트",
+            "progress": "재생 시간 막대",
+            "skip": "이전 및 다음",
+            "volume": "볼륨",
+            "power": "전원 버튼",
+            "currentTemperature": "현재 온도",
+            "stepper": "더하기 및 빼기 버튼",
+            "modes": "모드 버튼",
+            "status": "실시간 상태"
+          },
+          "missingEntityHint": "더 이상 존재하지 않거나 이름이 변경되었습니다. 이 요소에 표시할 엔티티를 선택하세요.",
+          "elementEntity": "엔티티",
+          "cardColors": "색상",
+          "colorsNeutral": "중립",
+          "colorsState": "기기 상태별",
+          "accent": "카드 색상",
+          "readOnly": "읽기 전용",
+          "readOnlyHint": "엔티티를 표시만 하고 여기서 아무도 제어하지 못하게 합니다",
+          "readOnlyCardHint": "이 카드의 어떤 항목도 제어할 수 없습니다",
+          "duplicate": "복제",
+          "duplicateCard": "카드 복제",
+          "saveTemplate": "템플릿으로 저장",
+          "templateName": "템플릿 이름",
+          "save": "저장",
+          "cancel": "취소",
+          "myTemplates": "내 템플릿",
+          "deleteTemplate": "템플릿 {name} 삭제",
+          "undo": "실행 취소",
+          "redo": "다시 실행",
+          "share": "공유",
+          "shareHint": "저장된 템플릿을 포함한 이 레이아웃을 복사하거나 다운로드하여 다른 위젯에서 사용하세요.",
+          "copied": "복사됨",
+          "copyLayout": "레이아웃 복사",
+          "download": "다운로드",
+          "importLayout": "레이아웃 가져오기",
+          "importPlaceholder": "복사한 레이아웃 붙여넣기",
+          "notApplied": "적용되지 않음",
+          "noRoom": "위젯에 이 카드와 요소를 배치할 빈 공간이 없습니다.",
+          "cardTooSmall": "이 크기에서는 카드에 요소가 들어가지 않습니다.",
+          "invalidPlacement": "레이아웃에 겹치는 항목, 중복된 ID 또는 그리드를 벗어난 항목이 있는지 확인하세요.",
+          "importInvalid": "스마트 홈 레이아웃이 아닙니다.",
+          "importApply": "가져와서 교체",
+          "color": "색상",
+          "noColor": "색상 없음",
+          "colorSaturation": "채도",
+          "colorHue": "색조",
+          "colorAlpha": "투명도",
+          "colorFormat": "색상 형식",
+          "customColor": "사용자 지정",
+          "colors": {
+            "primary": "기본",
+            "secondary": "보조",
+            "red": "빨간색",
+            "orange": "주황색",
+            "yellow": "노란색",
+            "green": "녹색",
+            "teal": "청록색",
+            "blue": "파란색",
+            "violet": "보라색",
+            "pink": "분홍색",
+            "gray": "회색"
+          },
+          "rulesHint": "처음으로 일치하는 규칙의 색상이 값에 적용됩니다. 숫자는 숫자로 비교하고, 텍스트는 = 및 ≠로만 비교합니다.",
+          "ruleOperator": "비교",
+          "ruleValue": "값",
+          "removeRule": "규칙 제거",
+          "addRule": "규칙 추가",
+          "groupEntities": "엔티티",
+          "groupEntitiesHint": "하나의 값으로 결합됨",
+          "aggregate": "결합 방식",
+          "aggregates": {
+            "sum": "합계",
+            "avg": "평균",
+            "min": "최솟값",
+            "max": "최댓값",
+            "on": "켜진 개수"
+          },
+          "sectionGraph": "그래프",
+          "graphRange": "기간",
+          "ranges": {
+            "1": "1 h",
+            "6": "6 h",
+            "24": "24 h",
+            "168": "7일"
+          },
+          "graphLines": "선",
+          "showMinMax": "최솟값, 평균 및 최댓값 표시",
+          "graphScale": "눈금",
+          "graphScaleHint": "비워 두면 값에 맞춰집니다",
+          "graphScaleMin": "시작",
+          "graphScaleMax": "To",
+          "cameraLive": "실시간 보기",
+          "cameraLiveHint": "통합이 지원하는 경우(Home Assistant, Homey) 카메라가 화면에 보이는 동안 스트리밍하며, 그렇지 않으면 스냅샷을 표시합니다",
+          "sectionFormat": "숫자 형식",
+          "decimals": "소수 자릿수",
+          "auto": "자동",
+          "factor": "곱하기",
+          "unit": "단위",
+          "sectionRules": "색상 규칙",
+          "sectionVisibility": "표시 및 제어",
+          "condition": "다음 조건에서만 표시",
+          "conditionEntity": "엔티티",
+          "conditionOwnEntity": "이 요소의 엔티티",
+          "conditionValue": "값(예: on 또는 25)",
+          "conditionCollapse": "숨겨진 동안 공간 비우기",
+          "conditionCollapseHint": "숨겨진 요소만 있는 행은 줄어들고, 카드의 다른 행이 그 공간을 채웁니다",
+          "headingText": "텍스트",
+          "align": "정렬",
+          "alignAuto": "자동",
+          "alignStart": "왼쪽",
+          "alignCenter": "가운데",
+          "alignEnd": "오른쪽"
+        }
+      },
+      "device": {
+        "device": "기기",
+        "onThisDevice": "이 기기에 있음",
+        "showDetails": "{name}, {state}, 세부 정보 표시",
+        "run": "{name} 실행",
+        "step": "{name}: {steps}단계 중 {level}단계",
+        "turnOff": "{name} 끄기",
+        "online": "온라인",
+        "offline": "{time}부터 오프라인",
+        "battery": "배터리 {level}%",
+        "batteryLow": "배터리 부족({level}%)",
+        "batteryWarning": "배터리 부족",
+        "slider": {
+          "brightness": "밝기",
+          "speed": "속도",
+          "position": "위치"
+        },
+        "toggle": "{name} 전환",
+        "media": {
+          "previous": "{name}에서 이전 트랙",
+          "next": "{name}에서 다음 트랙",
+          "play": "{name} 재생",
+          "pause": "{name} 일시 중지",
+          "volume": "{name} 볼륨"
+        },
+        "decrease": "{name} 줄이기",
+        "increase": "{name} 늘리기",
+        "more": "{count}개 더",
+        "moreDetails": "{count}개 더 있음, 기기 세부 정보 표시"
       },
       "live": {
-        "loading": "",
-        "error": "",
-        "retry": "",
-        "actionFailed": "",
-        "actionUnconfirmed": "",
-        "unconfirmed": "",
-        "selectionLimit": "",
-        "unknownError": ""
+        "loading": "스마트 홈 상태 불러오는 중",
+        "error": "스마트 홈 상태를 불러올 수 없습니다",
+        "retry": "다시 시도",
+        "actionFailed": "{name}을(를) 제어할 수 없습니다",
+        "actionUnconfirmed": "{name}에서 변경을 확인하지 않았습니다",
+        "unconfirmed": "확인되지 않음. 최신 스마트 홈 상태를 표시합니다",
+        "selectionLimit": "선택 항목이 너무 많습니다. 위젯당 개별 엔티티는 최대 200개, 방은 50개, 제외 항목은 400개까지 선택할 수 있습니다.",
+        "unknownError": "스마트 홈 서버가 작업을 수락하지 않았습니다"
       },
       "inline": {
-        "open": "",
-        "title": "",
-        "handle": "",
-        "empty": "",
-        "add": "",
-        "close": ""
+        "open": "블록({count})",
+        "title": "블록 편집",
+        "handle": "끌어서 순서 변경",
+        "empty": "아직 블록이 없습니다",
+        "add": "블록 추가",
+        "close": "블록 편집기 닫기"
+      },
+      "media": {
+        "controls": "{name} 컨트롤",
+        "turnOn": "{name} 켜기",
+        "turnOff": "{name} 끄기",
+        "mute": "{name} 음소거",
+        "unmute": "{name} 음소거 해제",
+        "input": "{name} 입력",
+        "inputPlaceholder": "입력"
       }
     },
     "smartHome-executeAutomation": {
@@ -3615,19 +4038,19 @@
         },
         "showDetails": {
           "label": "세부 정보 표시",
-          "description": "간략 보기에서 이름, 변동 및 시간 범위를 표시합니다. 기호와 가격만 표시하려면 끄십시오."
+          "description": "간략 보기에서 이름, 변동 및 시간 범위를 표시합니다. 기호와 가격만 표시하려면 끄세요."
         }
       }
     },
     "calendar": {
       "name": "캘린더",
-      "description": "일정 기간 내에 캘린더 보기에 통합된 이벤트를 표시합니다",
+      "description": "통합의 이벤트를 지정한 상대 기간 안에서 캘린더 보기로 표시합니다",
       "duration": {
         "allDay": "하루 종일"
       },
       "option": {
         "releaseType": {
-          "label": "Radarr 릴리즈 유형",
+          "label": "릴리스 유형",
           "options": {
             "inCinemas": "극장 상영",
             "digitalRelease": "디지털 출시",
@@ -3635,10 +4058,10 @@
           }
         },
         "filterPastMonths": {
-          "label": "과거 이벤트 표시 개월수"
+          "label": "시작"
         },
         "filterFutureMonths": {
-          "label": "미래 이벤트 표시 개월수"
+          "label": "종료"
         },
         "showUnmonitored": {
           "label": "모니터링되지 않음 표시"
@@ -3647,8 +4070,8 @@
           "label": "보기 방식"
         },
         "hideHeader": {
-          "label": "",
-          "description": ""
+          "label": "헤더 숨기기",
+          "description": "날짜 탐색 막대를 숨깁니다. 높이가 너무 낮은 위젯에서는 항상 숨겨집니다."
         }
       },
       "advanced": {
@@ -3754,15 +4177,15 @@
         "currentWind": "현재 풍속 / 돌풍",
         "windValue": "{speed} / {gusts} {unit}",
         "windDetail": "최대 풍속 / 돌풍: {speed} / {gusts} {unit}",
-        "nextHourPrecipitation": "다음 시간 강수량",
+        "nextHourPrecipitation": "향후 1시간 강수량",
         "precipitationChance": "강수 확률",
         "precipitationValue": "{probability}% · {amount} mm",
-        "precipitationDetail": "강수량: {probability}% · {amount} mm",
+        "precipitationDetail": "강수: {probability}% · {amount} mm",
         "todayUv": "오늘의 최대 UV 지수",
         "uvIndex": "최대 UV 지수: {value}",
         "daylight": "일조 시간: {duration}",
-        "hourlyTooltip": "체감 {feelsLike}{temperatureUnit} · {amount} mm · 습도 {humidity}% · {speed} {speedUnit} 풍속",
-        "hourlyTooltipWithoutHumidity": "체감 {feelsLike}{temperatureUnit} · {amount} mm · {speed} {speedUnit} 풍속",
+        "hourlyTooltip": "체감 {feelsLike}{temperatureUnit} · {amount} mm · 습도 {humidity}% · 풍속 {speed} {speedUnit}",
+        "hourlyTooltipWithoutHumidity": "체감 {feelsLike}{temperatureUnit} · {amount} mm · 풍속 {speed} {speedUnit}",
         "detailLabel": {
           "feelsLike": "체감",
           "precipitation": "강수량",
@@ -3793,7 +4216,7 @@
       },
       "error": {
         "internalServerError": "인덱서 상태를 가져오지 못했습니다",
-        "testAll": "인덱서 테스트에 실패했습니다. 다시 시도하십시오."
+        "testAll": "인덱서 테스트에 실패했습니다. 다시 시도하세요."
       }
     },
     "healthMonitoring": {
@@ -3804,6 +4227,67 @@
         "cluster": "클러스터"
       },
       "option": {
+        "visibleStorageVolumes": {
+          "description": ""
+        },
+        "sources": {
+          "selectAll": "",
+          "clear": "",
+          "search": "",
+          "more": "",
+          "collapse": ""
+        },
+        "presentation": {
+          "label": "",
+          "description": "",
+          "adaptive": "자동",
+          "list": "리스트",
+          "table": "테이블",
+          "cards": "",
+          "history": ""
+        },
+        "healthFilter": {
+          "label": ""
+        },
+        "systemSort": {
+          "label": "",
+          "configured": "",
+          "name": "",
+          "attention": "",
+          "cpu": "",
+          "memory": "",
+          "storage": "",
+          "provider": ""
+        },
+        "density": {
+          "label": "",
+          "auto": "자동",
+          "compact": "컴팩트",
+          "comfortable": "여유 있게"
+        },
+        "metricOrder": {
+          "label": "",
+          "add": "",
+          "automatic": "",
+          "customize": "",
+          "reset": "",
+          "reorder": "",
+          "position": "",
+          "remove": "",
+          "removeNamed": ""
+        },
+        "historyWindow": {
+          "label": ""
+        },
+        "cpuThreshold": {
+          "label": ""
+        },
+        "memoryThreshold": {
+          "label": ""
+        },
+        "storageThreshold": {
+          "label": ""
+        },
         "fahrenheit": {
           "label": "CPU 온도 화씨 표시"
         },
@@ -3826,15 +4310,17 @@
           "label": "기본 탭"
         },
         "tabOrder": {
-          "label": "",
-          "systemFirst": "",
-          "clusterFirst": ""
+          "label": "탭 순서",
+          "systemFirst": "시스템 다음 클러스터",
+          "clusterFirst": "클러스터 다음 시스템"
         },
         "visibleClusterSections": {
-          "label": "클러스터 섹션 시각화"
+          "label": "표시할 클러스터 섹션"
         },
         "sectionIndicatorRequirement": {
-          "label": "섹션 표시기 요구사항"
+          "label": "섹션 표시기 요구사항",
+          "all": "",
+          "any": ""
         }
       },
       "popover": {
@@ -3847,7 +4333,7 @@
         "loadAverage": "평균 부하량:",
         "minute": "1분",
         "minutes": "{count}분",
-        "used": "사용중",
+        "used": "사용 중",
         "available": "사용 가능",
         "lastSeen": "마지막 상태 업데이트: {lastSeen}",
         "updatesAvailable": "{count, plural, other {업데이트 가능 #개}}",
@@ -3907,26 +4393,152 @@
             "node": "노드"
           }
         }
+      },
+      "rework": {
+        "systems": "",
+        "sources": "",
+        "selectSystem": "{name} 선택",
+        "unavailable": "사용할 수 없음",
+        "unavailableDescription": "",
+        "stale": "",
+        "recentActivity": "",
+        "observedHistory": "",
+        "historyWindow": "",
+        "history5m": "",
+        "history15m": "",
+        "waitingHistory": "",
+        "historyIntervalTooLong": "",
+        "cpu": "CPU",
+        "memory": "메모리",
+        "memoryUsed": "",
+        "memoryAvailable": "사용 가능",
+        "cpuTemperature": "",
+        "network": "네트워크",
+        "download": "다운로드",
+        "upload": "",
+        "storage": "저장 공간",
+        "capacity": "",
+        "diskHealth": "",
+        "poolHealth": "",
+        "volumeHealth": "",
+        "name": "작업 이름",
+        "temperature": "",
+        "healthy": "정상",
+        "attention": "주의 필요",
+        "unknown": "",
+        "storageSpace": "",
+        "capacityUnknown": "",
+        "graphics": "",
+        "gpuUsage": "",
+        "gpuMemory": "",
+        "gpuTemperature": "",
+        "fanSpeed": "",
+        "uptime": "작동 시간",
+        "uptimeDays": "",
+        "uptimeHours": "",
+        "uptimeMinutes": "",
+        "processor": "",
+        "version": "버전",
+        "loadAverage": "",
+        "reboot": "",
+        "updates": "",
+        "diskIssues": "",
+        "noMetrics": "",
+        "saveFailed": "",
+        "saveFailedMessage": "",
+        "clusterResources": "",
+        "resourceStatus": "상태",
+        "clusterUnavailable": "",
+        "clusterRetry": "다시 시도",
+        "clusterStorage": "",
+        "clusterCores": "",
+        "clusterActive": "",
+        "noClusterResources": "",
+        "resourceNetwork": "",
+        "resourceDiskIO": "",
+        "nodeUptime": "",
+        "inspectResource": "",
+        "received": "",
+        "sent": "",
+        "read": "",
+        "written": "",
+        "refreshFailed": "",
+        "cpuAverage": "",
+        "columns": "열",
+        "moveColumnEarlier": "",
+        "moveColumnLater": "",
+        "narrowColumn": "",
+        "widenColumn": "",
+        "columnWidth": "",
+        "automaticWidth": "",
+        "resetLayout": "",
+        "thisSession": "",
+        "volumeCount": "",
+        "gpuCount": "",
+        "system": "시스템",
+        "inspectSystem": "",
+        "attentionCount": "",
+        "allSystems": "",
+        "filterSystems": "",
+        "noAttention": "",
+        "inspectHint": "",
+        "pageRange": "",
+        "previousPage": "",
+        "nextPage": "",
+        "mostUsedVolume": "",
+        "details": "세부 사항",
+        "highStorage": "",
+        "highCpu": "",
+        "highMemory": "",
+        "freeSpace": "",
+        "closeSystemDetails": "",
+        "staleShort": "",
+        "historyMetric": "",
+        "resourceOverview": "개요",
+        "resourcePlacement": "",
+        "resourcePage": "",
+        "resourcePrevious": "",
+        "resourceNext": "",
+        "systemInfo": "정보",
+        "systemSections": "",
+        "previousItems": "",
+        "nextItems": "",
+        "unavailableHistory": "",
+        "advancedCompare": "",
+        "advancedHistory": "기록",
+        "advancedViews": "",
+        "advancedSort": "",
+        "advancedWidgetOrder": "",
+        "advancedInspect": "",
+        "advancedNoHistory": "",
+        "advancedNoStorage": "",
+        "clusterWorkloads": "",
+        "clusterNodeComparison": "",
+        "clusterOfflineNodes": "",
+        "clusterWorkloadCount": "",
+        "clusterAllWorkloads": "",
+        "clusterStorageRisk": "",
+        "clusterInspectNode": ""
       }
     },
     "dockerContainers": {
-      "name": "Docker 상태",
+      "name": "Docker 통계",
       "description": "컨테이너 통계 (이 위젯은 관리자 권한으로만 추가할 수 있습니다)",
       "option": {
         "endpointIds": {
           "label": "Docker 환경",
-          "description": "모든 Docker 환경의 컨테이너를 표시하려면 비워 두십시오",
+          "description": "모든 Docker 환경의 컨테이너를 표시하려면 비워 두세요",
           "placeholder": "모든 Docker 환경"
         },
         "containerFilter": {
           "label": "필터링할 컨테이너"
         },
         "filterCaseSensitive": {
-          "label": ""
+          "label": "대소문자 구분"
         },
         "filterAllowWildcards": {
-          "label": "",
-          "description": ""
+          "label": "와일드카드 허용",
+          "description": "*는 0개 이상의 문자를 나타냅니다."
         },
         "filterIsWhitelist": {
           "label": "화이트리스트로 필터링"
@@ -3939,7 +4551,7 @@
         }
       },
       "error": {
-        "internalServerError": "컨테이너 상태 불러오기 실패",
+        "internalServerError": "컨테이너 통계를 가져오지 못했습니다",
         "endpointsUnavailable": "Docker 엔드포인트를 사용할 수 없습니다",
         "layoutSaveTitle": "테이블 레이아웃이 저장되지 않았습니다",
         "layoutSaveMessage": "Docker 테이블 레이아웃을 저장할 수 없습니다. 열을 다시 이동하거나 크기를 조정해 보세요."
@@ -3949,34 +4561,34 @@
       }
     },
     "coolify": {
-      "description": "서버와 애플리케이션을 포함한 Coolify 인스턴스 개요",
+      "description": "Coolify 프로젝트, 리소스 및 서버를 한눈에 보고 고급 보기에서 세부 정보를 확인합니다",
       "summary": {
-        "needsAttention": "",
-        "inProgress": "",
-        "unknown": "",
-        "healthy": "",
-        "empty": "",
-        "healthyDetail": "",
-        "more": "",
-        "moreInstances": ""
+        "needsAttention": "주의 필요 {count}개",
+        "inProgress": "진행 중 {count}개",
+        "unknown": "알 수 없음 {count}개",
+        "healthy": "문제 없음",
+        "empty": "리소스 없음",
+        "healthyDetail": "주의가 필요한 리소스가 없습니다",
+        "more": "리소스 {count}개 더 있음",
+        "moreInstances": "고급 보기에 인스턴스 {count}개 더 있음"
       },
       "details": {
-        "tabs": "",
-        "overview": "",
-        "search": "",
-        "serviceApplications": ""
+        "tabs": "Coolify 세부 정보",
+        "overview": "개요",
+        "search": "리소스 필터",
+        "serviceApplications": "{name}의 애플리케이션"
       },
       "overview": {
-        "projects": "",
-        "resources": "",
-        "attention": "",
-        "ready": "",
-        "noProjects": "",
-        "projectsUnavailable": "",
-        "moreProjects": "",
+        "projects": "프로젝트",
+        "resources": "실행 중인 리소스",
+        "attention": "주의 필요",
+        "ready": "준비됨",
+        "noProjects": "프로젝트를 찾을 수 없음",
+        "projectsUnavailable": "프로젝트를 사용할 수 없음",
+        "moreProjects": "+{count, plural, other {프로젝트 #개 더 있음}}",
         "running": "실행 중",
-        "resourceCount": "",
-        "environmentCount": ""
+        "resourceCount": "{count, plural, other {리소스 #개}}",
+        "environmentCount": "{count, plural, other {환경 #개}}"
       },
       "option": {
         "showServers": {
@@ -4010,12 +4622,12 @@
       "source": {
         "url": "소스: {url}",
         "unavailable": "{source}: 사용할 수 없음",
-        "unavailableCount": ""
+        "unavailableCount": "{count, plural, other {사용할 수 없는 소스 #개}}"
       },
       "kind": {
-        "server": "",
-        "application": "",
-        "service": ""
+        "server": "서버",
+        "application": "애플리케이션",
+        "service": "서비스"
       },
       "instances": {
         "title": "인스턴스"
@@ -4045,7 +4657,7 @@
     "vpn": {
       "name": "VPN",
       "description": "VPN 연결 개요",
-      "serviceUnavailable": "VPN 연결되지 않음",
+      "serviceUnavailable": "VPN을 사용할 수 없음",
       "status": {
         "running": "실행 중",
         "notRunning": "실행 중이 아님",
@@ -4218,7 +4830,7 @@
         "events": {
           "loading": "이벤트 불러오는 중...",
           "noEvents": "이벤트를 찾을 수 없음",
-          "configureWebsiteFirst": "이벤트를 불러오려면 먼저 웹사이트를 선택하십시오"
+          "configureWebsiteFirst": "이벤트를 불러오려면 먼저 웹사이트를 선택하세요"
         }
       },
       "event": {
@@ -4238,11 +4850,14 @@
       }
     },
     "common": {
+      "refreshInterval": {
+        "label": "새로 고침 간격(초)"
+      },
       "location": {
         "query": "도시 / 우편번호",
         "latitude": "위도",
         "longitude": "경도",
-        "disabledTooltip": "도시 또는 우편번호를 입력하십시오",
+        "disabledTooltip": "도시 또는 우편번호를 입력하세요",
         "unknownLocation": "알 수 없는 위치",
         "search": "검색",
         "table": {
@@ -4307,7 +4922,7 @@
       },
       "visibleStorageVolumes": {
         "label": "저장소 볼륨 표시",
-        "description": "선택한 모든 통합이 OpenMediaVault 또는 Synology인 경우에만 사용할 수 있습니다. 감지된 모든 저장소 볼륨을 표시하려면 비워 두십시오.",
+        "description": "선택한 모든 통합이 OpenMediaVault 또는 Synology인 경우에만 사용할 수 있습니다. 감지된 모든 저장소 볼륨을 표시하려면 비워 두세요.",
         "placeholder": "저장소 볼륨 선택"
       },
       "tableOptions": {
@@ -4360,7 +4975,7 @@
       "option": {
         "showOnlyPlaying": {
           "label": "현재 재생 중 항목만 표시",
-          "description": "비활성화 옵션은 plex에서는 지원되지 않음"
+          "description": "일부 미디어 서버에서는 이 옵션이 지원되지 않습니다"
         },
         "showBitrate": {
           "label": "비트레이트 표시",
@@ -4369,16 +4984,20 @@
         "showLocation": {
           "label": "위치 표시",
           "description": "스트림이 LAN 또는 WAN에 있는지 표시합니다"
+        },
+        "detailedSessionLimit": {
+          "label": "상세 통계 표시 기준",
+          "description": "활성 스트림이 이 개수 이하일 때 각 스트림 아래에 추가 통계 행을 표시합니다. 항상 간결하게 표시하려면 0으로 설정하세요"
         }
       },
       "footer": {
-        "streams": "{count, plural, other {# 활성 스트림}}",
+        "streams": "{count, plural, other {활성 스트림 #개}}",
         "totalBitrate": "총: {bitrate}"
       },
       "items": {
         "currentlyPlaying": "현재 재생 중",
         "user": "사용자",
-        "id": "아이디",
+        "id": "ID",
         "directPlay": "직접 재생",
         "directStream": "직접 스트림",
         "transcodeVideo": "비디오 트랜스코딩",
@@ -4388,27 +5007,31 @@
         "remaining": "남은 시간 {minutes}분",
         "seasonEpisode": "시즌 {season} 에피소드 {episode}",
         "state": {
-          "playing": "",
-          "buffering": ""
+          "playing": "재생 중",
+          "buffering": "버퍼링 중"
         },
         "details": {
-          "device": "",
-          "location": "",
-          "sessionId": "",
-          "bitrate": "",
-          "audioHandling": "",
-          "direct": "",
-          "transcode": "",
-          "containerChanged": "",
-          "position": "",
-          "unknown": ""
+          "device": "기기",
+          "location": "위치",
+          "sessionId": "세션 ID",
+          "bitrate": "비트레이트",
+          "audioHandling": "오디오 처리",
+          "direct": "직접",
+          "transcode": "{target}(으)로 트랜스코딩 중",
+          "containerChanged": "{container}(리먹스)",
+          "position": "{position} / {duration}",
+          "progress": "진행률",
+          "endsAt": "종료 시각",
+          "episode": "에피소드",
+          "album": "앨범",
+          "unknown": "알 수 없는 형식"
         },
         "metadata": {
-          "title": "너드 통계",
+          "title": "전문가용 통계",
           "video": {
             "title": "동영상",
             "resolution": "해상도",
-            "frameRate": ""
+            "frameRate": "프레임 속도"
           },
           "audio": {
             "title": "오디오",
@@ -4431,107 +5054,107 @@
       }
     },
     "thingport-libraryStats": {
-      "name": "",
-      "description": "",
-      "title": "",
+      "name": "Thingport 라이브러리 통계",
+      "description": "Thingport 3D 모델 라이브러리의 합계",
+      "title": "라이브러리",
       "option": {
         "showModels": {
-          "label": ""
+          "label": "모델 표시"
         },
         "showCollections": {
-          "label": ""
+          "label": "컬렉션 표시"
         },
         "showCategories": {
-          "label": ""
+          "label": "카테고리 표시"
         },
         "showAuthors": {
-          "label": ""
+          "label": "제작자 표시"
         }
       },
-      "models": "",
-      "collections": "",
-      "categories": "",
-      "authors": ""
+      "models": "모델",
+      "collections": "컬렉션",
+      "categories": "카테고리",
+      "authors": "제작자"
     },
     "thingport-featuredModel": {
-      "name": "",
-      "description": "",
+      "name": "Thingport 추천 모델",
+      "description": "Thingport 라이브러리에서 매일 하나의 모델을 3D로 회전하며 보여 줍니다",
       "option": {
         "autoRotate": {
-          "label": ""
+          "label": "모델 회전"
         },
         "showDetails": {
-          "label": ""
+          "label": "모델 세부 정보 표시"
         }
       },
-      "title": "",
-      "empty": "",
-      "hint": "",
-      "noPreview": "",
-      "views": "",
-      "prints": ""
+      "title": "추천 모델",
+      "empty": "아직 추천할 3D 모델이 없습니다",
+      "hint": "끌어서 회전, 클릭해서 열기",
+      "noPreview": "이 모델에는 아직 3D 미리보기가 없습니다",
+      "views": "{count, plural, other {조회 #회}}",
+      "prints": "{count, plural, other {출력 #회}}"
     },
     "thingport-activityHeatmap": {
-      "name": "",
-      "description": "",
-      "title": "",
+      "name": "Thingport 활동 히트맵",
+      "description": "Thingport 프로필의 1년간 가져오기, 다운로드 및 슬라이서 열기 기록",
+      "title": "활동",
       "option": {
         "weekStart": {
           "label": "주 시작 요일",
           "option": {
-            "sunday": "",
-            "monday": ""
+            "sunday": "일요일",
+            "monday": "월요일"
           }
         },
         "showTotal": {
-          "label": ""
+          "label": "합계 표시"
         },
         "showLegend": {
-          "label": ""
+          "label": "범례 표시"
         }
       },
-      "lastYear": "",
-      "totalLastYear": "",
-      "totalInYear": "",
-      "dayTotal": "",
-      "dayEmpty": "",
+      "lastYear": "지난 12개월",
+      "totalLastYear": "{count, plural, other {지난 1년간 활동 #건}}",
+      "totalInYear": "{count, plural, other {{year}년 활동 #건}}",
+      "dayTotal": "{count, plural, other {{date} 활동 #건}}",
+      "dayEmpty": "{date} 활동 없음",
       "kinds": {
-        "import": "",
+        "import": "가져옴",
         "upload": "전체 업로드 용량",
         "download": "전체 다운로드 용량",
-        "slicer": "",
-        "delete": ""
+        "slicer": "슬라이서에서 열림",
+        "delete": "삭제됨"
       },
-      "less": "",
-      "more": ""
+      "less": "적음",
+      "more": "많음"
     },
     "thingport-models": {
-      "name": "",
-      "description": "",
-      "title": "",
+      "name": "Thingport 모델",
+      "description": "Thingport에서 최근 추가된 모델, 조회수 상위 모델, 출력 상위 모델",
+      "title": "모델",
       "option": {
         "defaultTab": {
           "label": "기본 탭"
         },
         "itemCount": {
-          "label": ""
+          "label": "모델 수"
         },
         "showThumbnails": {
-          "label": ""
+          "label": "썸네일 표시"
         }
       },
       "tab": {
-        "recentlyAdded": "",
-        "topViewed": "",
-        "topPrinted": ""
+        "recentlyAdded": "최근",
+        "topViewed": "조회수 상위",
+        "topPrinted": "출력 상위"
       },
       "empty": {
-        "recentlyAdded": "",
-        "topViewed": "",
-        "topPrinted": ""
+        "recentlyAdded": "아직 라이브러리에 모델이 없습니다",
+        "topViewed": "아직 조회한 모델이 없습니다",
+        "topPrinted": "아직 출력한 모델이 없습니다"
       },
-      "views": "",
-      "prints": ""
+      "views": "{count, plural, other {조회 #회}}",
+      "prints": "{count, plural, other {출력 #회}}"
     },
     "paperlessNgx": {
       "description": "Paperless-ngx 문서 아카이브 개요",
@@ -4693,7 +5316,7 @@
         },
         "showOsDistribution": {
           "label": "OS 배포판 표시",
-          "description": "운영 체제별로 모니터링되는 호스트 분석 표시"
+          "description": "모니터링되는 호스트의 운영 체제별 분포 표시"
         },
         "osDistributionLimit": {
           "label": "OS 배포판 제한",
@@ -4723,10 +5346,10 @@
         },
         "threshold": {
           "warningAt": {
-            "description": "값이 이 임계값에 도달하면 노란색으로 입력"
+            "description": "값이 이 임계값에 도달하면 노란색으로 표시"
           },
           "criticalAt": {
-            "description": "값이 이 임계값에 도달하면 빨간색으로 입력"
+            "description": "값이 이 임계값에 도달하면 빨간색으로 표시"
           }
         }
       },
@@ -4787,7 +5410,7 @@
       "users": "사용자",
       "photos": "사진",
       "videos": "동영상",
-      "storage": "용량 사용",
+      "storage": "사용된 저장 공간",
       "albumLimit": "가장 큰 앨범({count}개까지 표시)"
     },
     "immich-albumCarousel": {
@@ -4799,8 +5422,8 @@
           "description": "Immich 앨범 또는 모든 사진을 선택하세요. 선택하지 않으면 전체 라이브러리에서 무작위 사진이 표시됩니다."
         },
         "rotationIntervalSeconds": {
-          "label": "표시 간격 초",
-          "description": "앨범 사진이 매 X초마다 전환됩니다. 1 이상 3600 이하여야 합니다."
+          "label": "전환 간격(초)",
+          "description": "앨범의 사진을 X초마다 전환합니다. 1 이상 3600 미만이어야 합니다."
         },
         "showPhotoInfo": {
           "label": "사진 정보 표시",
@@ -4837,12 +5460,12 @@
           "label": "완료된 기타 항목 표시"
         },
         "includeArchivedHistory": {
-          "label": "",
-          "description": ""
+          "label": "보관된 SABnzbd 기록 포함",
+          "description": "보관함으로 이동된 작업을 표시합니다."
         },
         "historyWindowDays": {
-          "label": "",
-          "description": ""
+          "label": "보관된 기록 기간(일)",
+          "description": "완료된 SABnzbd 기록을 이 일수로 제한합니다. 더 많은 결과를 보려면 항목 수 제한을 늘리세요."
         },
         "activeTorrentThreshold": {
           "label": "이 임계값 이하의 완료된 토렌트 숨기기"
@@ -4858,7 +5481,7 @@
         },
         "limitPerIntegration": {
           "label": "통합당 항목 수 제한",
-          "description": "통합당 표시되는 항목 수를 제한하여 전체 항목이 표시되지 않습니다"
+          "description": "전체가 아닌 통합별로 표시되는 항목 수를 제한합니다"
         }
       },
       "errors": {
@@ -4870,13 +5493,13 @@
       },
       "items": {
         "actions": {
-          "columnTitle": "제어"
+          "columnTitle": "작업"
         },
         "added": {
           "columnTitle": "추가됨"
         },
         "category": {
-          "columnTitle": "기타"
+          "columnTitle": "카테고리"
         },
         "downSpeed": {
           "columnTitle": "다운로드"
@@ -4886,7 +5509,7 @@
           "detailsTitle": "클라이언트 내 현재 인덱스"
         },
         "id": {
-          "columnTitle": "아이디"
+          "columnTitle": "ID"
         },
         "integration": {},
         "name": {},
@@ -4924,29 +5547,29 @@
         "completed": "완료됨",
         "failed": "실패",
         "processing": "처리 중",
-        "leeching": "미완료",
-        "stalled": "정지됨",
+        "leeching": "리칭 중",
+        "stalled": "멈춤",
         "unknown": "알 수 없음",
-        "seeding": "전송 중"
+        "seeding": "시딩 중"
       },
       "actions": {
         "clients": {
           "modalTitle": "다운로드 클라이언트 목록",
-          "pause": "모든 클라이언트/항목 정지",
-          "resume": "모든 클라이언트/항목 재시작"
+          "pause": "모든 클라이언트/항목 일시 중지",
+          "resume": "모든 클라이언트/항목 재개"
         },
         "client": {
-          "pause": "클라이언트 정지",
-          "resume": "클라이언트 재시작"
+          "pause": "클라이언트 일시 중지",
+          "resume": "클라이언트 재개"
         },
         "item": {
-          "pause": "항목 정지",
-          "resume": "항목 재시작",
+          "pause": "항목 일시 중지",
+          "resume": "항목 재개",
           "delete": {
             "title": "항목 삭제",
             "modalTitle": "이 작업을 삭제하시겠습니까?",
-            "entry": "엔트리 삭제",
-            "entryAndFiles": "엔트리 및 파일 삭제"
+            "entry": "항목 삭제",
+            "entryAndFiles": "항목 및 파일 삭제"
           }
         }
       },
@@ -4954,7 +5577,18 @@
       "contextMenu": {
         "copyName": "이름 복사",
         "copyId": "ID 복사",
+        "setCategory": "카테고리 설정",
+        "setLabels": "라벨 설정",
         "clearFilters": "필터 지우기"
+      },
+      "setCategory": {
+        "none": "카테고리 없음",
+        "loadFailed": "카테고리를 불러올 수 없습니다. 다시 시도하세요.",
+        "labels": "라벨",
+        "labelsDescription": "라벨을 선택하거나 새 라벨을 입력하고 Enter 키를 누르세요.",
+        "labelsLoadFailed": "라벨을 불러올 수 없습니다. 다시 시도하세요.",
+        "delugePluginRequired": "카테고리를 변경하려면 Deluge의 환경 설정 → 플러그인에서 Label 플러그인을 활성화하세요.",
+        "transmissionUnsupported": "라벨을 변경하려면 Transmission 3.0 이상이 필요합니다."
       },
       "footer": {
         "filter": "다운로드 필터"
@@ -4964,7 +5598,7 @@
         "hide": "전체 통계 숨기기",
         "overallProgress": "전체 대기열 진행률",
         "totalSize": "전체 대기열 크기",
-        "clients": "{count, plural, other {# 클라이언트}}"
+        "clients": "{count, plural, other {클라이언트 #개}}"
       },
       "disconnected": "(연결 끊김)"
     },
@@ -4984,7 +5618,7 @@
           }
         },
         "showDescriptionTooltip": {
-          "label": "설명 도구 설명 표시"
+          "label": "설명 툴팁 표시"
         },
         "showType": {
           "label": "미디어 유형 배지 표시"
@@ -4999,10 +5633,10 @@
     },
     "mediaRequests-requestList": {
       "name": "미디어 요청 목록",
-      "description": "오버서 또는 젤리서 인스턴스의 모든 미디어 요청 목록 보기",
+      "description": "Seerr, Overseerr 또는 Jellyseerr 인스턴스의 모든 미디어 요청 목록 보기",
       "empty": {
         "title": "아직 미디어 요청 없음",
-        "description": "요청을 시작하려면 영화 또는 프로그램을 검색하십시오."
+        "description": "요청을 시작하려면 영화 또는 프로그램을 검색하세요."
       },
       "option": {
         "linksTargetNewTab": {
@@ -5117,7 +5751,7 @@
     },
     "mediaMissing": {
       "name": "누락 및 대기 중인 미디어",
-      "description": "Radarr 및 Sonarr의 누락 및 대기 중인 영화와 에피소드 표시",
+      "description": "{radarr}, {sonarr}, {sportarr}, {bindery}의 누락 및 대기 중인 영화, 에피소드, 이벤트, 도서 표시",
       "option": {
         "showMissing": {
           "label": "누락된 항목 표시"
@@ -5159,8 +5793,8 @@
           "label": "설명 줄 제한"
         },
         "descriptionMaxLength": {
-          "label": "",
-          "description": ""
+          "label": "설명 최대 길이",
+          "description": "각 게시물 설명에서 유지할 최대 문자 수"
         },
         "maximumAmountPosts": {
           "label": "게시물 수 제한"
@@ -5168,12 +5802,24 @@
         "hideDescription": {
           "label": "설명 숨기기"
         },
+        "hideFeedTitle": {
+          "label": "피드 제목 숨기기"
+        },
+        "hideBackgroundImage": {
+          "label": "배경 이미지 숨기기"
+        },
         "showPosterImage": {
           "label": "포스터 이미지 표시"
+        },
+        "thumbnailWidth": {
+          "label": "포스터 너비"
+        },
+        "thumbnailHeight": {
+          "label": "포스터 높이"
         }
       },
       "error": {
-        "allFeedsFailed": "RSS 피드를 불러올 수 없습니다. 피드 URL을 확인하고 다시 시도하십시오."
+        "allFeedsFailed": "RSS 피드를 불러올 수 없습니다. 피드 URL을 확인하고 다시 시도하세요."
       },
       "warning": {
         "partial": "{count, plural, other {RSS 피드 #개를 불러올 수 없음}}",
@@ -5181,62 +5827,62 @@
       }
     },
     "releases": {
-      "name": "릴리즈",
-      "description": "지정된 버전 정규식으로 주어진 저장소의 현재 버전 목록을 표시합니다.",
+      "name": "릴리스",
+      "description": "저장소와 컨테이너 이미지의 최신 릴리스를 추적하고 변경 로그를 표시합니다.",
       "option": {
         "layout": {
           "label": "레이아웃",
-          "description": "",
+          "description": "컴팩트는 모든 저장소를 한 줄에 표시합니다.",
           "option": {
-            "comfortable": "",
-            "compact": ""
+            "comfortable": "여유 있게",
+            "compact": "컴팩트"
           }
         },
         "summary": {
-          "label": "",
-          "description": "",
+          "label": "요약",
+          "description": "목록 위에 표시할 내용입니다. 상태 막대에는 저장소마다 구간이 하나씩 추가되며, 클릭하면 해당 저장소로 이동합니다.",
           "option": {
-            "detailed": "",
-            "count": "",
+            "detailed": "개수 및 상태 막대",
+            "count": "개수만",
             "hidden": "숨김"
           }
         },
         "groupReleases": {
-          "label": "",
-          "description": ""
+          "label": "상태별로 릴리스 그룹화",
+          "description": "끄면 섹션 제목 없이 하나의 목록으로 표시합니다. 접힌 섹션은 무시됩니다."
         },
         "sections": {
-          "label": "",
-          "description": ""
+          "label": "섹션",
+          "description": "표시할 저장소 그룹입니다. 숨긴 그룹은 전혀 표시되지 않습니다."
         },
         "newReleaseWithin": {
-          "label": "새 릴리스 내",
-          "description": "사용 예: 1w (1주), 10M (10개월). 허용되는 단위 유형 h (시간), d (일), w (주), M (월), y (년). 새 릴리스 강조 표시를 하지 않으려면 비워 두십시오.",
+          "label": "새 릴리스 강조 기간",
+          "description": "이 기간 내에 게시된 릴리스는 확인됨으로 표시할 때까지 '신규'에 표시됩니다.",
           "option": {
-            "never": "",
-            "1d": "",
-            "3d": "",
-            "1w": "",
-            "2w": "",
-            "1M": "",
-            "3M": ""
+            "never": "사용 안 함",
+            "1d": "1일",
+            "3d": "3일",
+            "1w": "1주",
+            "2w": "2주",
+            "1M": "1개월",
+            "3M": "3개월"
           }
         },
         "staleReleaseWithin": {
-          "label": "오래된 릴리스 내",
-          "description": "사용 예: 1w (1주), 10M (10개월). 허용되는 단위 유형 h (시간), d (일), w (주), M (월), y (년). 오래된 릴리스 강조 표시를 하지 않으려면 비워 두십시오.",
+          "label": "휴면으로 이동 기준",
+          "description": "이 기간 동안 릴리스가 없는 저장소는 '휴면'에 표시됩니다.",
           "option": {
-            "never": "",
-            "1M": "",
-            "3M": "",
-            "6M": "",
-            "1y": "",
-            "2y": ""
+            "never": "사용 안 함",
+            "1M": "1개월",
+            "3M": "3개월",
+            "6M": "6개월",
+            "1y": "1년",
+            "2y": "2년"
           }
         },
         "showChangelogPreview": {
-          "label": "",
-          "description": ""
+          "label": "변경 로그 미리보기 표시",
+          "description": "각 릴리스 아래에 릴리스 노트를 미리 표시합니다."
         },
         "repositories": {
           "label": "저장소",
@@ -5261,17 +5907,17 @@
             "label": "공급자 URL"
           },
           "integrations": {
-            "label": ""
+            "label": "연결된 통합"
           },
           "identifier": {
             "label": "식별자",
-            "containerPlaceholder": "",
+            "containerPlaceholder": "이름 또는 소유자/이름:트랙",
             "placeholder": "이름 또는 소유자/이름"
           },
           "name": {},
           "excludePrereleases": {
-            "label": "",
-            "description": ""
+            "label": "프리릴리스 제외",
+            "description": "제공자가 프리릴리스로 표시하지 않은 최신 릴리스를 표시합니다."
           },
           "versionFilter": {
             "label": "버전 필터",
@@ -5300,7 +5946,7 @@
           "example": {
             "label": "예시"
           },
-          "invalid": "잘못된 저장소 정의, 값을 확인하십시오",
+          "invalid": "잘못된 저장소 정의, 값을 확인하세요",
           "noProvider": {
             "label": "제공자 없음",
             "tooltip": "제공자를 파싱할 수 없습니다. 이미지를 가져온 후 수동으로 설정하세요"
@@ -5314,108 +5960,108 @@
         }
       },
       "summary": {
-        "newReleases": "",
+        "newReleases": "{count, plural, other {새 릴리스}}",
         "newShort": "신규",
-        "tracked": "",
-        "caughtUp": "",
-        "outdated": "",
-        "outdatedShort": "",
-        "failing": "",
-        "failingShort": "",
-        "latest": "",
-        "issues": ""
+        "tracked": "/ 추적 중 {count}개",
+        "caughtUp": "모두 확인함",
+        "outdated": "{count, plural, other {이전 버전 실행 중}}",
+        "outdatedShort": "오래됨",
+        "failing": "확인할 수 없음",
+        "failingShort": "실패",
+        "latest": "최신: {name} {version}, {time}",
+        "issues": "{count, plural, other {저장소 #개를 확인할 수 없음}}"
       },
       "section": {
         "new": {
           "label": "신규",
-          "description": ""
+          "description": "아직 확인하지 않은 새 릴리스"
         },
         "attention": {
-          "label": "",
-          "description": ""
+          "label": "주의 필요",
+          "description": "이전 버전을 실행 중인 통합과 확인할 수 없는 저장소"
         },
         "upToDate": {
           "label": "최신",
-          "description": ""
+          "description": "새로 확인할 항목 없음"
         },
         "quiet": {
-          "label": "",
-          "description": ""
+          "label": "휴면",
+          "description": "오랫동안 릴리스 없음"
         }
       },
       "status": {
-        "new": "",
-        "outdated": "",
-        "error": "",
+        "new": "신규, 확인 안 함",
+        "outdated": "이전 버전 실행 중",
+        "error": "확인할 수 없음",
         "upToDate": "최신",
-        "quiet": ""
+        "quiet": "휴면"
       },
       "tag": {
         "new": "신규",
-        "preRelease": "",
-        "resolvedFrom": "",
-        "quiet": "",
-        "archived": "",
-        "fork": ""
+        "preRelease": "프리릴리스",
+        "resolvedFrom": ":{tag}에서",
+        "quiet": "휴면",
+        "archived": "보관됨",
+        "fork": "포크"
       },
       "issue": {
-        "affected": "",
+        "affected": "{count, plural, other {영향받는 저장소 #개}}",
         "rateLimited": {
-          "title": "",
-          "hint": ""
+          "title": "{provider}의 요청 한도 초과",
+          "hint": "위젯 설정에서 액세스 토큰을 추가해 한도를 늘리거나, 한도가 초기화될 때까지 기다리세요."
         },
         "notFound": {
-          "title": "",
-          "hint": ""
+          "title": "저장소 또는 이미지를 찾을 수 없음",
+          "hint": "위젯 설정에서 식별자와 제공자를 확인하세요. 비공개 프로젝트에는 액세스 토큰이 필요합니다."
         },
         "noMatchingVersion": {
-          "title": "",
-          "hint": ""
+          "title": "필터와 일치하는 버전 없음",
+          "hint": "이 저장소의 버전 필터에서 접두사, 접미사 또는 정밀도 조건을 완화하세요."
         },
         "noReleasesFound": {
-          "title": "",
-          "hint": ""
+          "title": "아직 게시된 릴리스 없음",
+          "hint": "제공자에 이 프로젝트의 릴리스나 태그가 아직 없습니다."
         },
         "invalidIdentifier": {
-          "title": "",
-          "hint": ""
+          "title": "잘못된 식별자",
+          "hint": "제공자의 형식을 사용하세요. 예: GitHub는 owner/name, 레지스트리는 전체 이미지 경로."
         },
         "noProviderSelected": {
-          "title": "",
-          "hint": ""
+          "title": "선택된 제공자 없음",
+          "hint": "위젯 설정에서 이 저장소의 제공자를 선택하세요."
         },
         "noProviderResponse": {
-          "title": "",
-          "hint": ""
+          "title": "{provider}에서 응답 없음",
+          "hint": "제공자가 이 저장소에 대해 아무것도 반환하지 않았습니다. 다음 새로 고침 때 다시 확인합니다."
         },
         "unexpected": {
-          "title": "",
-          "hint": ""
+          "title": "예기치 않은 {provider} 오류",
+          "hint": "확인하는 중 문제가 발생했습니다. 나중에 다시 시도하거나 서버 로그를 확인하세요."
         }
       },
       "markViewed": "본 것으로 표시",
-      "markAllViewed": "",
-      "markEntryViewed": "",
-      "viewed": "",
-      "copyVersion": "",
-      "copied": "",
-      "published": "",
-      "whatChanged": "",
-      "noNotes": "",
-      "changes": "",
-      "starsCount": "별",
+      "markAllViewed": "모두 확인됨으로 표시",
+      "markEntryViewed": "{name} {version}을(를) 확인됨으로 표시",
+      "viewed": "확인됨",
+      "copyVersion": "버전 복사",
+      "copied": "복사됨",
+      "published": "{time}에 게시됨",
+      "whatChanged": "변경 사항",
+      "noNotes": "{provider}은(는) 이 소스의 릴리스 노트를 게시하지 않습니다.",
+      "changes": "{count, plural, other {변경 #건}}",
+      "starsCount": "스타",
       "forksCount": "포크",
-      "openIssues": "",
-      "created": "생성됨",
-      "releasePage": "",
-      "projectPage": "",
-      "runningVersions": "",
+      "openIssues": "{count, plural, other {열린 이슈 #개}}",
+      "created": "{time}에 생성됨",
+      "releasePage": "릴리스",
+      "projectPage": "프로젝트",
+      "runningVersions": "실행 중인 버전",
       "upToDate": "최신",
-      "updateAvailable": "",
+      "updateAvailable": "업데이트 사용 가능",
       "unknownStatus": "알 수 없음",
       "error": {
-        "collapsedSaveTitle": "",
-        "collapsedSaveMessage": ""
+        "collapsedSaveTitle": "접힌 섹션이 저장되지 않았습니다",
+        "collapsedSaveMessage": "섹션을 업데이트할 수 없습니다. 다시 시도하세요."
       }
     },
     "networkControllerSummary": {
@@ -5532,6 +6178,9 @@
         "hideLogos": {
           "label": "로고 숨기기"
         },
+        "playSound": {
+          "label": ""
+        },
         "messageFormat": {
           "label": "메시지 형식",
           "option": {
@@ -5542,10 +6191,24 @@
           }
         }
       },
+      "enableAndTestSound": "",
       "openService": "알림 서비스 열기",
       "deleteNotification": "Gotify에서 알림 삭제",
+      "dismissNotification": "Home Assistant에서 알림 닫기",
+      "deleteAllButton": "",
+      "deleteFirstButton": "",
+      "deleteAllConfirmationMessage": "",
+      "deleteAllBusyMessage": "",
+      "deleteAllFailed": "",
+      "deleteAllUnconfirmedMessage": "",
+      "deleteAllFailedMessage": "",
+      "deleteAndRefreshFailedMessage": "",
+      "refreshNotificationsFailed": "",
+      "refreshNotificationsFailedMessage": "",
       "deleteFailed": "알림을 삭제할 수 없습니다",
-      "deleteFailedMessage": "알림을 삭제할 수 없습니다. 다시 시도하십시오."
+      "deleteFailedMessage": "알림을 삭제할 수 없습니다. 다시 시도하세요.",
+      "refreshFailed": "",
+      "refreshFailedMessage": ""
     },
     "speedtestTracker": {
       "name": "Speedtest Tracker",
@@ -5581,123 +6244,157 @@
       "ok": "정상",
       "fail": "실패",
       "noSectionsEnabled": "위젯 옵션에서 하나 이상의 섹션을 활성화하세요.",
+      "state": {
+        "running": "테스트 실행 중",
+        "failed": "마지막 테스트 실패",
+        "healthy": "정상",
+        "unhealthy": "비정상",
+        "unknown": "알 수 없음"
+      },
+      "status": {
+        "completed": "완료",
+        "failed": "실패",
+        "skipped": "건너뜀",
+        "running": "실행 중"
+      },
+      "range": {
+        "day": "24시간",
+        "week": "7일"
+      },
+      "summary": {
+        "min": "최소",
+        "average": "평균",
+        "max": "최대"
+      },
+      "jitter": "지터",
+      "packetLoss": "패킷 손실",
+      "history": "기록",
+      "lastHours": "지난 {count}시간",
+      "lastTests": "최근 테스트 {count}회",
+      "lastTest": "마지막 테스트 {time}",
+      "testsInRange": "테스트 {count}회, 실패 {failed}회",
+      "noTestsInRange": "이 기간에 테스트 없음",
+      "server": "서버",
+      "isp": "ISP",
+      "viewResult": "결과 보기",
+      "time": "시간",
       "error": {
         "internalServerError": "속도 테스트 데이터를 가져오지 못했습니다"
       }
     },
     "uptimeKuma": {
-      "description": "Uptime Kuma 상태 페이지에서 업타임 통계를 모니터링합니다",
+      "description": "Uptime Kuma 상태 페이지에 있는 모니터의 실시간 상태, 하트비트 및 가동 시간",
       "option": {
         "statusPageSlug": {
-          "label": "",
-          "description": ""
+          "label": "상태 페이지 슬러그",
+          "description": "페이지 URL에서 /status/ 뒤의 부분입니다(예: homelab). 비워 두면 각 통합에 구성된 페이지를 사용합니다."
         },
         "summaryOnly": {
-          "label": "",
-          "description": ""
+          "label": "전체 상태만",
+          "description": "모니터 행과 칩을 숨깁니다. '요약 표시'보다 우선하며, 전체 세부 정보는 고급 보기에서 계속 볼 수 있습니다."
         },
         "showSummary": {
-          "label": "",
-          "description": ""
+          "label": "요약 표시",
+          "description": "전체 상태, 개수 및 평균"
         },
         "showIncidents": {
-          "label": "",
-          "description": ""
+          "label": "인시던트 표시",
+          "description": "인시던트 및 진행 중인 유지 관리"
         },
         "groupByStatusPageGroup": {
-          "label": "",
-          "description": ""
+          "label": "모니터 그룹화",
+          "description": "상태 페이지에 정의된 그룹을 사용합니다"
         },
         "showOnlyProblems": {
-          "label": "",
-          "description": ""
+          "label": "문제만 표시",
+          "description": "고급 보기를 제외하고 정상인 모니터를 숨깁니다"
         },
         "sortBy": {
-          "label": "",
+          "label": "모니터 정렬 기준",
           "option": {
-            "status": "",
-            "statusPage": "",
-            "name": "작업 이름",
-            "uptime": ""
+            "status": "상태(문제 우선)",
+            "statusPage": "상태 페이지 순서",
+            "name": "이름",
+            "uptime": "가동률(낮은 순)"
           }
         },
         "showHeartbeatBar": {
-          "label": "",
-          "description": ""
+          "label": "하트비트 막대 표시",
+          "description": "최근 확인 결과를 색상 막대로 표시하며, 최신 결과가 오른쪽에 있습니다"
         },
         "showUptime": {
-          "label": ""
+          "label": "24시간 가동률 표시"
         },
         "showResponseTime": {
-          "label": ""
+          "label": "응답 시간 표시"
         },
         "showCertificateExpiry": {
-          "label": "",
-          "description": ""
+          "label": "인증서 경고",
+          "description": "14일 이내에 만료되는 인증서 표시"
         }
       },
       "status": {
         "up": "총 업로드",
         "down": "다운로드 속도",
-        "pending": "",
-        "maintenance": "",
-        "stale": "",
-        "unknown": ""
+        "pending": "대기 중",
+        "maintenance": "유지 관리",
+        "stale": "최근 데이터 없음",
+        "unknown": "데이터 없음"
       },
       "overall": {
-        "operational": "",
-        "degraded": "",
-        "outage": "",
-        "maintenance": "",
-        "unknown": ""
+        "operational": "모든 시스템 정상 작동",
+        "degraded": "일부 서비스 저하",
+        "outage": "주요 장애",
+        "maintenance": "유지 관리 중",
+        "unknown": "첫 확인 대기 중"
       },
       "short": {
-        "operational": "",
-        "down": "",
+        "operational": "모두 정상",
+        "down": "{count}개 중단",
         "pending": "{count}개 대기 중",
-        "maintenance": "",
-        "unknown": ""
+        "maintenance": "유지 관리",
+        "unknown": "데이터 없음"
       },
       "summary": {
-        "upRatio": "",
-        "upRatioShort": "",
-        "averageUptime": "",
-        "uptimeShort": "",
-        "statusCount": ""
+        "upRatio": "모니터 {total}개 중 {up}개 정상",
+        "upRatioShort": "{up}/{total} 정상",
+        "averageUptime": "24시간 가동률",
+        "uptimeShort": "가동률 {value}",
+        "statusCount": "{status} {count}개"
       },
       "unit": {
-        "milliseconds": ""
+        "milliseconds": "{value} ms"
       },
       "heartbeatBar": {
-        "label": ""
+        "label": "{count, plural, other {최근 확인 #회}}, 중단 {down}회"
       },
       "detail": {
-        "checked": "",
-        "certificate": ""
+        "checked": "{time}에 확인함",
+        "certificate": "{count, plural, other {인증서가 #일 후 만료됨}}"
       },
       "notice": {
-        "label": "",
-        "untitled": ""
+        "label": "{count, plural, other {인시던트 또는 유지 관리 #건}}",
+        "untitled": "제목 없음"
       },
       "empty": {
-        "title": "",
-        "description": ""
+        "title": "모니터 없음",
+        "description": "여기에 표시하려면 상태 페이지에 모니터를 추가하세요"
       },
-      "allClear": "",
+      "allClear": "{count, plural, =1 {모니터가 정상입니다} other {모니터 #개가 모두 정상입니다}}",
       "error": {
-        "internalServerError": "가동 시간 데이터를 가져오지 못함"
+        "internalServerError": "Uptime Kuma 상태 페이지를 가져오지 못했습니다"
       },
       "monitorType": {
-        "http": "",
-        "keyword": "",
-        "jsonQuery": "",
-        "port": "",
-        "ping": "",
+        "http": "HTTP",
+        "keyword": "HTTP 키워드",
+        "jsonQuery": "HTTP JSON 쿼리",
+        "port": "TCP 포트",
+        "ping": "Ping",
         "dns": "DNS",
-        "docker": "",
-        "push": "",
+        "docker": "Docker 컨테이너",
+        "push": "푸시",
         "group": "그룹",
-        "realBrowser": ""
+        "realBrowser": "브라우저"
       }
     },
     "traefik": {
@@ -5746,8 +6443,8 @@
       "failedEndpoint": "실패: {endpoint}"
     },
     "audioStats": {
-      "name": "오디오 정보",
-      "description": "Navidrome 또는 Audiobookshelf의 라이브러리 및 재생 정보",
+      "name": "오디오 통계",
+      "description": "Navidrome 또는 Audiobookshelf의 라이브러리 및 재생 통계",
       "option": {
         "showArtists": {
           "label": "아티스트 표시",
@@ -5795,7 +6492,7 @@
       "listeningTime": "청취 시간",
       "activeSessions": "활성 세션",
       "error": {
-        "internalServerError": "오디오 정보 가져오기 실패"
+        "internalServerError": "오디오 통계 데이터를 가져오지 못했습니다"
       }
     },
     "systemResources": {
@@ -5803,30 +6500,30 @@
       "description": "시스템의 CPU, 메모리, 디스크 및 기타 하드웨어 사용량",
       "option": {
         "diskDisplayMode": {
-          "label": "",
+          "label": "디스크 용량 표시",
           "option": {
             "percentage": "퍼센트 (예: 76%)",
-            "free": "",
-            "absolute": "",
-            "combined": ""
+            "free": "여유 공간 퍼센트(예: 24%)",
+            "absolute": "절대값(예: 1.5 TB / 2.0 TB)",
+            "combined": "결합(예: 1.5 TB / 2.0 TB (76%))"
           }
         },
         "resourceLayout": {
-          "label": "",
-          "description": ""
+          "label": "리소스 레이아웃",
+          "description": "컴팩트 보기에서 CPU, 메모리, 디스크 및 네트워크 그룹의 배치를 정합니다. 확장 보기는 적응형 그리드를 사용합니다."
         },
         "subresourceLayout": {
-          "label": "",
-          "description": ""
+          "label": "하위 리소스 레이아웃",
+          "description": "각 그룹 안에서 개별 CPU 코어, 디스크 및 네트워크 방향의 배치를 정합니다. 그리드는 공간에 맞게 줄바꿈되고, 가로는 스크롤 가능한 한 줄로 유지됩니다. 컴팩트 보기와 확장 보기 모두에 적용됩니다."
         },
         "hasShadow": {
           "label": "차트 음영 사용"
         },
         "visibleCharts": {
           "label": "표시할 차트",
-          "description": "표시할 차트를 선택합니다.",
+          "description": "표시할 차트를 선택하세요. CPU 코어 차트는 가능한 경우 논리 CPU별로, 그렇지 않으면 전체 CPU 사용량을 표시합니다.",
           "option": {
-            "cpuCores": "",
+            "cpuCores": "CPU 코어",
             "memory": "메모리",
             "network": "네트워크"
           }
@@ -5844,8 +6541,6 @@
       "card": {
         "memory": "메모리",
         "network": "네트워크",
-        "up": "업로드",
-        "down": "다운로드",
         "memoryTooltip": "{used} / {available} ({percent}%)"
       }
     },
@@ -5857,7 +6552,7 @@
           "label": "가능한 경우 온도 표시"
         },
         "displayMode": {
-          "label": "디스플레이 모드",
+          "label": "표시 모드",
           "option": {
             "percentage": {
               "label": "퍼센트 (예: 76%)"
@@ -5871,7 +6566,7 @@
           }
         },
         "showBackgroundBar": {
-          "label": "백그라운드 사용량 바 표시"
+          "label": "배경 사용량 막대 표시"
         }
       },
       "status": {
@@ -5887,7 +6582,7 @@
         "noTemplate": "구성된 JSX 템플릿이 없습니다.",
         "templateWarnings": "템플릿 경고 {count}개:",
         "requestIdRequired": "이 네트워크 제어에는 이름이 지정된 requestId가 필요합니다.",
-        "unsavedPreview": "이름이 지정된 요청을 테스트하기 전에 편집기에서 초기 요청 테스트를 실행하십시오.",
+        "unsavedPreview": "이름이 지정된 요청을 테스트하기 전에 편집기에서 초기 요청 테스트를 실행하세요.",
         "invalidParams": "요청 매개변수가 올바르지 않습니다.",
         "loading": "요청 불러오는 중...",
         "loadRequest": "요청 불러오기",
@@ -5898,7 +6593,7 @@
         "actionsDisabledEditMode": "보드가 편집 모드인 동안 작업이 비활성화됩니다.",
         "widgetItemUnavailable": "이 위젯 항목은 사용할 수 없습니다.",
         "toggle": "전환",
-        "confirmDelete": "이 파괴적인 작업을 확인하십시오."
+        "confirmDelete": "이 파괴적인 작업을 확인하세요."
       },
       "option": {
         "definitionId": {
@@ -5913,10 +6608,10 @@
       "definitionNotFound": "사용자 지정 위젯을 사용할 수 없음",
       "migrationRequired": "이 레거시 사용자 지정 위젯은 보존되지만 실행하려면 사용자 지정 위젯 관리에서 Custom JSX v2로 마이그레이션해야 합니다.",
       "manageMigration": "사용자 지정 위젯 관리 열기",
-      "contactAdmin": "관리자에게 문의하십시오.",
-      "configurationNeedsRepair": "이 위젯의 옵션이 변경되었습니다. 위젯을 편집하여 구성을 복구하십시오.",
+      "contactAdmin": "관리자에게 문의하세요.",
+      "configurationNeedsRepair": "이 위젯의 옵션이 변경되었습니다. 위젯을 편집하여 구성을 복구하세요.",
       "removeFromBoard": "보드에서 제거",
-      "editModePending": "이 위젯을 불러오려면 보드를 저장하십시오.",
+      "editModePending": "이 위젯을 불러오려면 보드를 저장하세요.",
       "picker": {
         "group": "사용자 지정 JSX 위젯",
         "empty": "사용자 지정 위젯을 찾을 수 없음",
@@ -5924,9 +6619,9 @@
         "sources": "{count, plural, other {소스 #개}}",
         "requests": "{count, plural, other {요청 #개}}",
         "migrationRequired": "마이그레이션 필요",
-        "migrationDescription": "배치된 v1 위젯은 아직 실행할 수 없습니다. 삭제된 프롬프트를 LLM에 복사한 다음 단일 JSON 응답을 Homarr에 붙여 넣으십시오.",
+        "migrationDescription": "배치된 v1 위젯은 아직 실행할 수 없습니다. 민감 정보가 삭제된 프롬프트를 LLM에 복사한 다음 단일 JSON 응답을 Homarr에 붙여넣으세요.",
         "manageMigration": "사용자 지정 위젯 관리 열기",
-        "contactAdmin": "관리자에게 문의하십시오."
+        "contactAdmin": "관리자에게 문의하세요."
       },
       "configuration": {
         "needsAttention": "구성에 주의가 필요합니다: {message}",
@@ -5937,6 +6632,17 @@
     "beszelSystemTable": {
       "name": "Beszel 시스템 (표)",
       "description": "정렬 가능한 열과 상태 표시기가 있는 모든 Beszel 모니터링 시스템의 표 보기",
+      "columnSettings": {
+        "open": "",
+        "position": "",
+        "width": "",
+        "moveEarlier": "",
+        "moveLater": "",
+        "narrower": "",
+        "wider": "",
+        "moved": "",
+        "resized": ""
+      },
       "option": {
         "fahrenheit": {
           "label": "화씨 온도"
@@ -5987,7 +6693,7 @@
     },
     "beszelSystemStats": {
       "name": "Beszel 시스템 통계",
-      "description": "CPU, 메모리, 디스크, 네트워크 및 Docker 컨테이너 메트릭에 대한 시계열 차트",
+      "description": "CPU, 메모리, 디스크, 네트워크, GPU 및 Docker 컨테이너 메트릭에 대한 시계열 차트",
       "option": {
         "systemId": {
           "label": "시스템",
@@ -6012,13 +6718,13 @@
           "label": "네트워크 차트 표시"
         },
         "showGpuUsage": {
-          "label": ""
+          "label": "GPU 사용량 차트 표시"
         },
         "showGpuMemory": {
-          "label": ""
+          "label": "GPU 메모리 차트 표시"
         },
         "showGpuPower": {
-          "label": ""
+          "label": "GPU 전력 차트 표시"
         },
         "showDockerCpu": {
           "label": "Docker CPU 차트 표시"
@@ -6037,9 +6743,9 @@
       "error": {
         "liveConnectionFailed": "실시간 연결에 실패했습니다. Beszel 인스턴스가 실시간 스트리밍을 지원하지 않을 수 있습니다.",
         "switchToHistorical": "기록 보기로 전환",
-        "systemNotFound": "선택한 시스템을 찾을 수 없습니다. 다른 시스템을 선택하십시오.",
+        "systemNotFound": "선택한 시스템을 찾을 수 없습니다. 다른 시스템을 선택하세요.",
         "selectionSaveTitle": "선택 항목을 저장할 수 없습니다",
-        "selectionSaveMessage": "시스템 또는 기간 선택을 저장할 수 없습니다. 다시 시도하십시오."
+        "selectionSaveMessage": "시스템 또는 기간 선택을 저장할 수 없습니다. 다시 시도하세요."
       },
       "chart": {
         "cpu": {
@@ -6059,14 +6765,14 @@
         },
         "diskIO": {
           "title": "디스크 I/O",
-          "subtitle": "루트 파일 시스템 처리량",
+          "subtitle": "파일 시스템별 처리량",
           "read": "읽기",
           "write": "쓰기"
         },
         "storage": {
           "title": "저장소",
           "subtitle": "파일 시스템별 디스크 사용량",
-          "series": "사용중"
+          "series": "사용 중"
         },
         "network": {
           "title": "대역폭",
@@ -6075,16 +6781,16 @@
           "recv": "수신"
         },
         "gpuUsage": {
-          "title": "",
-          "subtitle": ""
+          "title": "GPU 사용량",
+          "subtitle": "GPU별 사용률"
         },
         "gpuMemory": {
-          "title": "",
-          "subtitle": ""
+          "title": "GPU 메모리",
+          "subtitle": "GPU별 VRAM 사용량"
         },
         "gpuPower": {
-          "title": "",
-          "subtitle": ""
+          "title": "GPU 전력",
+          "subtitle": "GPU별 소비 전력"
         },
         "dockerCpu": {
           "title": "Docker CPU 사용량",
@@ -6113,15 +6819,15 @@
       "description": "보드에서 바로 완전한 어시스턴트 대화를 진행합니다.",
       "unavailable": {
         "title": "어시스턴트를 사용할 수 없음",
-        "description": "로그인한 후 관리자에게 관리 패널에서 어시스턴트를 구성하도록 요청하십시오."
+        "description": "로그인한 후 관리자에게 관리 패널에서 어시스턴트를 구성하도록 요청하세요."
       },
       "compact": {
         "title": "어시스턴트",
-        "description": "여기서 채팅하려면 이 위젯의 크기를 조정하거나 전체 대화를 여십시오.",
+        "description": "여기서 채팅하려면 이 위젯의 크기를 조정하거나 전체 대화를 여세요.",
         "open": "어시스턴트 열기",
         "openTitle": "사이드 패널에서 어시스턴트 열림",
         "openDescription": "대화는 하나의 활성 화면에 유지됩니다.",
-        "returnToWidget": "대화를 이 위젯으로 돌아오기",
+        "returnToWidget": "대화를 이 위젯으로 되돌리기",
         "otherWidgetTitle": "다른 위젯에서 어시스턴트 활성화됨",
         "otherWidgetDescription": "한 번에 하나의 대화 화면만 활성 상태로 유지됩니다.",
         "useHere": "이 위젯에서 어시스턴트 사용"
@@ -6129,7 +6835,13 @@
     },
     "beszel": {
       "error": {
-        "internalServerError": "Beszel에 연결할 수 없습니다. 통합 설정을 확인하십시오."
+        "internalServerError": "Beszel에 연결할 수 없습니다. 통합 설정을 확인하세요."
+      },
+      "status": {
+        "up": "총 업로드",
+        "down": "다운로드 속도",
+        "paused": "일시 중지됨",
+        "pending": "대기 중"
       },
       "empty": {
         "noSystems": "시스템을 찾을 수 없음"
@@ -6268,7 +6980,7 @@
       "description": "통합의 통계를 하나의 구성 가능한 위젯으로 결합합니다.",
       "configure": "메트릭 구성",
       "refresh": "통계 새로 고침",
-      "empty": "위젯 설정을 열고 통합을 선택한 다음 메트릭을 추가하십시오.",
+      "empty": "위젯 설정을 열고 통합을 선택한 다음 메트릭을 추가하세요.",
       "editorHelp": "이 위젯에 선택한 통합에서 메트릭을 추가합니다. 변경 사항은 대시보드와 함께 저장됩니다.",
       "source": "통합",
       "metric": "메트릭",
@@ -6325,11 +7037,66 @@
       "localHelp": "레이아웃, 서식 및 표시 여부는 이 보기에만 적용됩니다. 공유 보드 설정은 변경되지 않습니다.",
       "plain": "카드 배경 제거",
       "resetView": "보기 초기화",
-      "allHidden": "이 보기에서는 모든 메트릭이 숨겨져 있습니다. 메트릭을 복원하려면 이 보기를 사용자 지정하십시오."
+      "allHidden": "이 보기에서는 모든 메트릭이 숨겨져 있습니다. 메트릭을 복원하려면 이 보기를 사용자 지정하세요."
+    },
+    "metricGraph": {
+      "name": "메트릭 그래프",
+      "description": "센서나 통계 같은 통합의 값을 최대 4개까지 시간에 따라 그래프로 표시합니다.",
+      "empty": "위젯 설정을 열고 통합을 선택한 다음 값을 최대 4개까지 추가하세요.",
+      "editorHelp": "이 위젯에 선택한 통합에서 값을 최대 4개까지 추가하세요.",
+      "source": "통합",
+      "type": {
+        "label": "값 유형",
+        "stats": "통계",
+        "smartHome": "센서"
+      },
+      "metric": "값",
+      "noMetrics": "이 통합에서 사용할 수 있는 숫자 값이 없습니다",
+      "add": "값 추가",
+      "label": "사용자 지정 레이블",
+      "color": "색상",
+      "moveUp": "위로 이동",
+      "moveDown": "아래로 이동",
+      "remove": "값 제거",
+      "unavailable": "사용할 수 없음",
+      "median": "Ø {value}",
+      "fetchFailed": "값을 가져올 수 없습니다",
+      "collecting": "기록 수집 중…",
+      "option": {
+        "entries": {
+          "label": "값"
+        },
+        "layout": {
+          "label": "레이아웃",
+          "option": {
+            "cards": "값마다 카드 하나",
+            "combined": "하나의 공유 그래프"
+          }
+        },
+        "cardLayout": {
+          "label": "카드 레이아웃",
+          "description": "값마다 그래프가 따로 있을 때 카드를 배치하는 방식입니다."
+        },
+        "timeRange": {
+          "label": "기간",
+          "option": {
+            "15m": "15분",
+            "1h": "1시간",
+            "6h": "6시간",
+            "24h": "24시간"
+          }
+        },
+        "hasShadow": {
+          "label": "차트 음영 사용"
+        },
+        "labelDisplayMode": {
+          "label": "라벨 표시 모드"
+        }
+      }
     },
     "wazuh": {
-      "name": "",
-      "description": "",
+      "name": "Wazuh",
+      "description": "경보 심각도, 경보, 타임라인, 상위 목록, 에이전트, 취약점, 파일 무결성, 인증 실패 탭이 있는 Wazuh 보안 개요",
       "target": {
         "api": "Wazuh 서버 API",
         "indexer": "Wazuh 인덱서",
@@ -6344,23 +7111,23 @@
       "error": {
         "unauthorized": {
           "title": "{target}에서 자격 증명을 거부했습니다",
-          "description": "Wazuh 통합에 저장된 사용자 이름과 비밀번호를 확인하십시오. 서버 API(포트 55000)와 인덱서(포트 9200)는 별도의 사용자를 사용합니다."
+          "description": "Wazuh 통합에 저장된 사용자 이름과 비밀번호를 확인하세요. 서버 API(포트 55000)와 인덱서(포트 9200)는 별도의 사용자를 사용합니다."
         },
         "certificate": {
           "title": "{target} 인증서를 신뢰할 수 없습니다",
-          "description": "Wazuh는 기본적으로 자체 서명 인증서를 사용합니다. 통합에서 \"연결 테스트\"를 실행하여 인증서를 신뢰하거나 설정 → 인증서에서 CA를 추가하십시오."
+          "description": "Wazuh는 기본적으로 자체 서명 인증서를 사용하며, 서버 API와 인덱서는 서로 다른 인증서를 사용합니다. 통합에서 \"연결 테스트\"를 실행하여 각 인증서를 신뢰하거나, 관리 → 도구 → 인증서에서 Wazuh 루트 CA를 추가하세요."
         },
         "certificateHostname": {
-          "title": "",
-          "description": ""
+          "title": "{target} 인증서가 URL과 일치하지 않습니다",
+          "description": "인증서가 통합 URL의 호스트에 발급되지 않았습니다. 인증서에 포함된 호스트네임이나 IP 주소를 사용하거나, 해당 이름으로 인증서를 다시 발급하거나, \"연결 테스트\"로 호스트네임을 신뢰하세요."
         },
         "certificateExpired": {
-          "title": "",
-          "description": ""
+          "title": "{target} 인증서가 만료되었거나 아직 유효하지 않습니다",
+          "description": "Wazuh 인증서를 갱신하고 Homarr와 Wazuh 호스트의 시계가 정확한지 확인하세요."
         },
         "unreachable": {
           "title": "{target}에 연결할 수 없음",
-          "description": "호스트가 연결을 거부했거나 끊었습니다. URL, 포트 및 방화벽을 확인하십시오. 기본 올인원 설치에서는 인덱서가 localhost에서만 수신합니다."
+          "description": "호스트가 연결을 거부했거나 끊었습니다. URL, 포트 및 방화벽을 확인하세요. 기본 올인원 설치에서는 인덱서가 localhost에서만 수신합니다."
         },
         "timeout": {
           "title": "{target} 시간 초과",
@@ -6372,18 +7139,18 @@
         },
         "invalidResponse": {
           "title": "{target}의 예기치 않은 응답",
-          "description": "URL이 대시보드가 아닌 Wazuh 서버 API 또는 인덱서를 가리키는지 확인하십시오."
+          "description": "URL이 대시보드가 아닌 Wazuh 서버 API 또는 인덱서를 가리키는지 확인하세요."
         },
         "indexerRequired": {
           "title": "Wazuh 인덱서 자격 증명 필요",
-          "description": "알림, 취약점 및 파일 무결성 이벤트는 Wazuh 인덱서에서 읽습니다. 통합에 인덱서 URL, 사용자 이름 및 비밀번호를 추가하십시오."
+          "description": "알림, 취약점 및 파일 무결성 이벤트는 Wazuh 인덱서에서 읽습니다. 통합에 인덱서 URL, 사용자 이름 및 비밀번호를 추가하세요."
         },
         "unknown": {
           "title": "{target}에서 데이터를 불러올 수 없음",
-          "description": "자세한 내용은 Homarr 로그를 확인하십시오."
+          "description": "자세한 내용은 Homarr 로그를 확인하세요."
         },
-        "viewSaveTitle": "",
-        "viewSaveMessage": ""
+        "viewSaveTitle": "선택한 탭을 저장할 수 없습니다",
+        "viewSaveMessage": "지금은 탭이 표시되지만 보드를 다시 불러오면 초기화됩니다."
       },
       "range": {
         "1h": "1시간",
@@ -6393,230 +7160,230 @@
       },
       "levelTooltip": "규칙 수준 {level}({severity})",
       "summary": {
-        "title": "",
-        "alerts": "",
-        "none": "",
+        "title": "경보 심각도 · {range}",
+        "alerts": "경보",
+        "none": "경보 없음",
         "trend": {
           "new": "신규",
-          "tooltip": ""
+          "tooltip": "이전 기간: {previous}"
         },
-        "previous": "",
-        "maxLevel": "",
-        "health": "",
-        "manager": ""
+        "previous": "이전 {range}: {count}",
+        "maxLevel": "최고 수준 {level}",
+        "health": "인덱서 상태: {status}",
+        "manager": "매니저 {version}"
       },
       "alerts": {
-        "title": "",
-        "empty": "",
-        "rule": "",
-        "openInDashboard": ""
+        "title": "경보 · 수준 {level}+ · {hours}시간",
+        "empty": "이 수준의 경보가 없습니다. 모두 조용합니다.",
+        "rule": "규칙 {id}",
+        "openInDashboard": "Wazuh 대시보드에서 이 경보 열기"
       },
       "timeline": {
-        "title": "",
-        "total": "",
-        "interval": ""
+        "title": "경보 타임라인 · {range}",
+        "total": "경보 {count}개",
+        "interval": "{interval}당"
       },
       "top": {
         "title": {
-          "rules": "",
-          "agents": "",
-          "sourceIps": "",
-          "mitreTactics": "",
-          "mitreTechniques": ""
+          "rules": "상위 규칙 · {range}",
+          "agents": "상위 에이전트 · {range}",
+          "sourceIps": "상위 출발지 IP · {range}",
+          "mitreTactics": "MITRE 전술 · {range}",
+          "mitreTechniques": "MITRE 기법 · {range}"
         },
         "empty": {
-          "rules": "",
-          "agents": "",
-          "sourceIps": "",
-          "mitreTactics": "",
-          "mitreTechniques": ""
+          "rules": "이 기간에 경보 없음",
+          "agents": "이 기간에 경보 없음",
+          "sourceIps": "이 기간에 출발지 IP가 있는 경보 없음",
+          "mitreTactics": "이 기간에 MITRE ATT&CK에 매핑된 경보 없음",
+          "mitreTechniques": "이 기간에 MITRE ATT&CK에 매핑된 경보 없음"
         },
-        "totalTooltip": "",
-        "private": "",
+        "totalTooltip": "일치하는 경보 {count}개",
+        "private": "LAN",
         "public": "공개",
-        "agents": "",
-        "others": ""
+        "agents": "에이전트 {count}개에서 발생",
+        "others": "다른 항목에 경보 {count}개 더 있음"
       },
       "agents": {
-        "title": "",
-        "total": "",
+        "title": "에이전트",
+        "total": "에이전트 {count}개",
         "status": {
-          "active": "",
-          "disconnected": "",
-          "neverConnected": "",
-          "pending": ""
+          "active": "활성",
+          "disconnected": "연결 끊김",
+          "neverConnected": "연결된 적 없음",
+          "pending": "대기 중"
         },
         "statusLabel": {
-          "active": "",
-          "disconnected": "",
-          "never_connected": "",
-          "pending": "",
+          "active": "활성",
+          "disconnected": "연결 끊김",
+          "never_connected": "연결된 적 없음",
+          "pending": "대기 중",
           "unknown": "알 수 없음"
         },
-        "live": "",
-        "snapshot": "",
-        "snapshotHint": "",
-        "staleSnapshot": "",
-        "noDisconnected": "",
-        "empty": "",
+        "live": "실시간",
+        "snapshot": "{age} 전 스냅샷",
+        "snapshotHint": "{time}에 생성된 Wazuh 대시보드 에이전트 스냅샷(wazuh-monitoring)에서 읽었습니다. 실시간 데이터를 보려면 서버 API 자격 증명을 추가하세요.",
+        "staleSnapshot": "{time}의 에이전트 스냅샷이 오래되었습니다. Wazuh 대시보드 모니터링 작업이 실행 중인지 확인하거나 서버 API 자격 증명을 추가하세요.",
+        "noDisconnected": "모든 에이전트가 연결되어 있습니다",
+        "empty": "이 필터와 일치하는 에이전트가 없습니다",
         "column": {
-          "status": "",
-          "name": "작업 이름",
-          "ip": "",
-          "os": "",
-          "version": "",
-          "lastKeepAlive": "",
+          "status": "상태",
+          "name": "이름",
+          "ip": "IP",
+          "os": "OS",
+          "version": "버전",
+          "lastKeepAlive": "Keepalive",
           "groups": "그룹"
         },
-        "outdated": ""
+        "outdated": "최신 에이전트 버전({version})보다 오래됨"
       },
       "vulnerabilities": {
-        "title": "",
-        "topCves": "",
-        "score": "",
-        "agentsShort": "",
-        "topAgents": "",
-        "criticalHigh": "",
-        "totalTooltip": "",
-        "affected": "",
-        "empty": "",
-        "distribution": "",
-        "worst": ""
+        "title": "취약점",
+        "topCves": "상위 CVE",
+        "score": "점수",
+        "agentsShort": "에이전트",
+        "topAgents": "가장 취약한 에이전트",
+        "criticalHigh": "심각 / 높음",
+        "totalTooltip": "에이전트 {agents}개에서 발견 {count}건",
+        "affected": "에이전트 {count}개",
+        "empty": "탐지된 취약점 없음",
+        "distribution": "심각도 분포입니다. 점수가 없는 발견 {unscored}건은 표시되지 않습니다.",
+        "worst": "최악: {id}({score}), 에이전트 {agents}개"
       },
       "fim": {
-        "title": "",
+        "title": "파일 무결성 · {range}",
         "event": {
-          "added": "추가된 날짜",
-          "modified": "",
-          "deleted": "",
-          "unknown": ""
+          "added": "추가됨",
+          "modified": "수정됨",
+          "deleted": "삭제됨",
+          "unknown": "변경됨"
         },
-        "empty": "",
-        "user": "",
-        "registry": ""
+        "empty": "이 기간에 파일 무결성 이벤트 없음",
+        "user": "{user} 사용자",
+        "registry": "레지스트리"
       },
       "authFailures": {
-        "title": "",
-        "seriesTooltip": "",
-        "peak": "",
-        "empty": "",
-        "failed": "",
-        "failedHint": "",
-        "bruteForce": "",
-        "bruteForceHint": "",
-        "sourceIps": "",
-        "ipTooltip": "",
-        "bruteForceCount": ""
+        "title": "인증 실패 · {hours}시간",
+        "seriesTooltip": "지난 {hours}시간 동안의 모든 에이전트",
+        "peak": "최고 {count}/구간",
+        "empty": "이 기간에 실패한 로그인 없음",
+        "failed": "실패한 로그인",
+        "failedHint": "단일 인증 실패(sshd, PAM, Windows 로그온, 잘못된 사용자)",
+        "bruteForce": "무차별 대입",
+        "bruteForceHint": "상관 분석된 무차별 대입 규칙(짧은 시간 내 여러 번 실패, MITRE T1110)",
+        "sourceIps": "출발지 IP",
+        "ipTooltip": "{ip}: 실패 {count}회",
+        "bruteForceCount": "무차별 대입 {count}건"
       },
       "view": {
-        "overview": "",
-        "alerts": "",
-        "timeline": "",
-        "top": "",
-        "agents": "",
-        "vulnerabilities": "",
-        "fim": "",
-        "authFailures": ""
+        "overview": "심각도",
+        "alerts": "경보",
+        "timeline": "타임라인",
+        "top": "상위 목록",
+        "agents": "에이전트",
+        "vulnerabilities": "취약점",
+        "fim": "파일 무결성",
+        "authFailures": "인증 실패"
       },
       "option": {
         "visibleViews": {
-          "label": "",
-          "description": ""
+          "label": "표시할 탭",
+          "description": "탭 전환기에는 이 탭만 표시됩니다. 탭이 하나뿐이면 전환기가 숨겨집니다."
         },
         "range": {
-          "label": ""
+          "label": "기간"
         },
         "showTrend": {
-          "label": ""
+          "label": "이전 기간 대비 추세 표시"
         },
         "showFooter": {
-          "label": ""
+          "label": "바닥글 표시"
         },
         "interval": {
-          "label": ""
+          "label": "간격"
         },
         "chartType": {
-          "label": ""
+          "label": "차트 유형"
         },
         "yScale": {
-          "label": "",
-          "description": ""
+          "label": "Y축 눈금",
+          "description": "제곱근 눈금을 사용하면 수천 건의 낮은 경보 옆에서도 높음 및 심각 경보가 잘 보입니다"
         },
         "minLevel": {
-          "label": ""
+          "label": "최소 규칙 수준(타임라인 및 상위 목록)"
         },
         "showLegend": {
-          "label": ""
+          "label": "합계가 포함된 범례 표시"
         },
         "topKind": {
-          "label": ""
+          "label": "순위 기준"
         },
         "topLimit": {
-          "label": ""
+          "label": "상위 목록 항목 수"
         },
         "showBars": {
-          "label": ""
+          "label": "막대 표시"
         },
         "agentStatusFilter": {
-          "label": ""
+          "label": "표시할 에이전트"
         },
         "agentSortBy": {
-          "label": ""
+          "label": "정렬 기준"
         },
         "showVersion": {
-          "label": ""
+          "label": "에이전트: Wazuh 버전 열 표시"
         },
         "showGroups": {
-          "label": ""
+          "label": "에이전트: 그룹 열 표시"
         },
         "cveOrder": {
-          "label": ""
+          "label": "CVE 순위 기준"
         },
         "minSeverity": {
-          "label": ""
+          "label": "CVE 심각도"
         },
         "cveLimit": {
-          "label": ""
+          "label": "CVE 수"
         },
         "agentLimit": {
-          "label": ""
+          "label": "에이전트 수"
         },
         "showAgents": {
-          "label": ""
+          "label": "가장 취약한 에이전트 표시"
         },
         "fimEvent": {
-          "label": ""
+          "label": "이벤트"
         },
         "fimLimit": {
-          "label": ""
+          "label": "파일 무결성 이벤트 수"
         },
         "includeRegistry": {
-          "label": ""
+          "label": "Windows 레지스트리 이벤트 포함"
         },
         "authLimit": {
-          "label": ""
+          "label": "인증 실패 에이전트 수"
         },
         "showSourceIps": {
-          "label": ""
+          "label": "상위 출발지 IP 표시"
         },
         "alertsMinLevel": {
-          "label": "",
-          "description": ""
+          "label": "경보: 최소 규칙 수준",
+          "description": "Wazuh 수준: 0-6 낮음, 7-11 보통, 12-14 높음, 15 이상 심각"
         },
         "alertsLimit": {
-          "label": ""
+          "label": "경보: 경보 수"
         },
         "showMitre": {
-          "label": ""
+          "label": "MITRE ATT&CK 기법 표시"
         },
         "showAgent": {
-          "label": ""
+          "label": "에이전트 표시"
         },
         "showSourceIp": {
-          "label": ""
+          "label": "출발지 IP 표시"
         },
         "showRuleId": {
-          "label": ""
+          "label": "규칙 ID 표시"
         }
       }
     }
@@ -6627,26 +7394,26 @@
       "disabled": "편집 모드 비활성화됨"
     },
     "dimensions": {
-      "title": "차원 변경"
+      "title": "크기 변경"
     }
   },
   "board": {
     "emptyState": {
       "title": "첫 화면 만들기",
-      "description": "위젯이나 앱을 추가하거나 서비스를 연결하여 이 보드에서 해당 데이터를 사용하십시오.",
+      "description": "위젯이나 앱을 추가하거나 서비스를 연결하여 이 보드에서 해당 데이터를 사용하세요.",
       "addWidget": "위젯 추가",
       "addApp": "앱 추가",
       "connectService": "서비스 연결"
     },
     "urlDrop": {
-      "hint": "",
-      "resolving": "",
+      "hint": "놓으면 앱으로 추가됩니다",
+      "resolving": "앱 추가 중…",
       "notification": {
         "success": {
-          "message": ""
+          "message": "{name}이(가) 보드에 추가되었습니다"
         },
         "full": {
-          "message": ""
+          "message": "보드가 가득 찼습니다"
         }
       }
     },
@@ -6654,13 +7421,13 @@
       "title": "이 보드를 유용하게 만들기",
       "description": "중단한 지점부터 계속합니다. 진행률은 이 보드에 이미 있는 콘텐츠를 따릅니다.",
       "collapse": "설정 체크리스트 접기",
-      "dismiss": "",
+      "dismiss": "설정 체크리스트 닫기",
       "resume": "설정 계속({completed}/{total})",
       "progress": "보드 설정 진행률",
       "step": {
         "content": {
           "label": "유용한 콘텐츠 추가",
-          "description": "위젯을 선택하고 배치하기 전에 구성하십시오."
+          "description": "위젯을 선택하고 배치하기 전에 구성하세요."
         },
         "app": {
           "label": "앱 고정",
@@ -6689,7 +7456,7 @@
         "keyboard": {
           "navigate": "탐색",
           "open": "열기",
-          "instructions": "입력하여 보드를 필터링하십시오. 화살표 키로 결과를 이동하고 Enter 키로 보드를 여십시오."
+          "instructions": "입력하여 보드를 필터링하세요. 화살표 키로 결과를 이동하고 Enter 키로 보드를 여세요."
         },
         "empty": {
           "title": "다른 보드 없음",
@@ -6714,16 +7481,16 @@
         }
       },
       "duplicate": {
-        "title": "보드 복사",
-        "message": "{name} 보드 및 모든 컨텐츠를 복사합니다. 사용할 수 없는 통합을 참조하는 위젯일 경우 제거됩니다.",
+        "title": "보드 복제",
+        "message": "{name} 보드와 모든 콘텐츠를 복제합니다. 사용 권한이 없는 통합을 참조하는 위젯은 제거됩니다.",
         "notification": {
           "success": {
-            "title": "보드 복사됨",
-            "message": "보드 복사 완료"
+            "title": "보드 복제됨",
+            "message": "보드 복제 완료"
           },
           "error": {
-            "title": "보드를 복사할 수 없습니다",
-            "message": "보드를 복사할 수 없었습니다"
+            "title": "보드를 복제할 수 없습니다",
+            "message": "보드를 복제할 수 없었습니다"
           }
         }
       },
@@ -6756,24 +7523,24 @@
       }
     },
     "tabs": {
-      "label": "",
-      "indicator": "",
+      "label": "보드 탭",
+      "indicator": "탭 {count}개 중 {index}번째: {name}",
       "home": "홈",
-      "untitled": "",
-      "add": "",
-      "actions": "",
-      "rename": "",
-      "namePlaceholder": "",
-      "moveLeft": "",
-      "moveRight": "",
+      "untitled": "탭 {index}",
+      "add": "탭 추가",
+      "actions": "탭 작업",
+      "rename": "탭 이름 변경",
+      "namePlaceholder": "탭 이름",
+      "moveLeft": "왼쪽으로 이동",
+      "moveRight": "오른쪽으로 이동",
       "remove": {
-        "action": "",
-        "confirm": ""
+        "action": "탭 삭제",
+        "confirm": "삭제하시겠습니까?"
       },
-      "limitReached": "",
-      "hotkeyHint": "",
-      "destination": "",
-      "containerDestination": ""
+      "limitReached": "보드에는 탭을 최대 {max}개까지 만들 수 있습니다",
+      "hotkeyHint": "{key}를 눌러 이 탭 열기",
+      "destination": "탭: {name}",
+      "containerDestination": "{tab} / {container}"
     },
     "landmark": {
       "canvas": "대시보드 캔버스",
@@ -6795,11 +7562,11 @@
         "label": "파비콘 이미지 URL"
       },
       "backgroundImageUrl": {
-        "label": "배경 이미지 URL",
-        "placeholder": "로컬 이미지 검색을 위한 타이핑 시작",
+        "label": "배경 이미지 또는 동영상 URL",
+        "placeholder": "로컬 이미지와 동영상을 검색하려면 입력하세요",
         "group": {
-          "your": "내 이미지",
-          "other": "기타 이미지"
+          "your": "내 미디어",
+          "other": "기타 미디어"
         }
       },
       "backgroundImageAttachment": {
@@ -6859,6 +7626,10 @@
       "opacity": {
         "label": "불투명도"
       },
+      "containerOpacity": {
+        "label": "",
+        "inherit": ""
+      },
       "iconColor": {
         "label": "아이콘 색상"
       },
@@ -6887,7 +7658,7 @@
       },
       "isPublic": {
         "label": "공개",
-        "description": "공개 게시판은 계정이 없어도 누구나 접근할 수 있습니다."
+        "description": "공개 보드는 계정이 없어도 누구나 액세스할 수 있습니다."
       }
     },
     "content": {
@@ -6904,7 +7675,7 @@
           "title": "레이아웃",
           "responsive": {
             "title": "반응형 레이아웃",
-            "description": "각 레이아웃은 자체 위젯 위치와 크기를 유지합니다. 모바일 및 기본 레이아웃은 항상 사용할 수 있으며, 추가 중단점에서 사용자 지정 레이아웃을 추가할 수 있습니다.",
+            "description": "각 레이아웃은 자체 위젯 위치와 크기를 유지합니다. 모바일 및 기본 레이아웃은 항상 사용할 수 있으며, 추가 브레이크포인트에 사용자 지정 레이아웃을 추가할 수 있습니다.",
             "action": {
               "add": "레이아웃 추가"
             }
@@ -6918,7 +7689,7 @@
             "defaultName": "사용자 지정 레이아웃"
           },
           "mobile": {
-            "breakpointDescription": "모바일은 0px부터 다음 레이아웃 중단점까지 항상 사용됩니다."
+            "breakpointDescription": "모바일 레이아웃은 0px부터 다음 레이아웃 브레이크포인트까지 항상 사용됩니다."
           },
           "preview": {
             "columns": "열",
@@ -6948,7 +7719,7 @@
           "title": "배경"
         },
         "appearance": {
-          "title": "모양"
+          "title": "보드 색상"
         },
         "customCss": {
           "title": "사용자 지정 css"
@@ -6961,7 +7732,7 @@
           "permission": {
             "item": {
               "view": {
-                "label": "게시판 보기"
+                "label": "보드 보기"
               },
               "modify": {
                 "label": "보드 수정"
@@ -6973,7 +7744,7 @@
           }
         },
         "dangerZone": {
-          "title": "위험한 설정",
+          "title": "위험 구역",
           "action": {
             "rename": {
               "label": "보드 이름 변경",
@@ -6981,7 +7752,7 @@
               "button": "이름 변경"
             },
             "visibility": {
-              "label": "보드 표시 변경",
+              "label": "보드 공개 범위 변경",
               "description": {
                 "public": "현재 이 보드는 공개되어 있습니다.",
                 "private": "현재 이 보드는 비공개입니다."
@@ -6993,7 +7764,7 @@
               "confirm": {
                 "public": {
                   "title": "보드 비공개",
-                  "description": "이 보드를 비공개하시겠습니까? 보드가 공개되지 않으며 게스트 사용자용 링크가 끊어집니다."
+                  "description": "이 보드를 비공개로 전환하시겠습니까? 보드가 공개되지 않으며 게스트 사용자용 링크가 작동하지 않게 됩니다."
                 },
                 "private": {
                   "title": "보드 공개",
@@ -7002,10 +7773,10 @@
               }
             },
             "delete": {
-              "description": "보드를 삭제하면 되돌릴 수 없습니다. 다시 한 번 확인해 주십시오.",
+              "description": "보드를 삭제하면 되돌릴 수 없습니다. 다시 한 번 확인해 주세요.",
               "confirm": {
-                "title": "게시판 삭제",
-                "description": "이 보드를 삭제하시겠습니까? 보드 및 모든 컨텐츠가 영구적으로 삭제됩니다."
+                "title": "보드 삭제",
+                "description": "이 보드를 삭제하시겠습니까? 보드와 모든 콘텐츠가 영구적으로 삭제됩니다."
               }
             }
           }
@@ -7017,35 +7788,35 @@
         "title": "Homarr에 오신 것을 환영합니다",
         "description": "모든 앱과 서비스를 손끝에서 바로 이용할 수 있는, 세련되고 현대적인 대시보드.",
         "link": "첫 번째 보드 만들기",
-        "notice": "이 페이지를 사라지게 하려면 보드를 만들어 홈 보드로 설정하십시오"
+        "notice": "이 페이지를 사라지게 하려면 보드를 만들어 홈 보드로 설정하세요"
       },
       "notFound": {
         "title": "보드 없음",
         "description": "지정된 보드를 찾을 수 없거나 액세스할 수 없습니다.",
         "link": "모든 보드 보기",
-        "notice": "링크를 확인하거나, 접근 가능하다고 생각되면 관리자에게 문의하십시오"
+        "notice": "링크를 확인하거나, 접근 가능하다고 생각되면 관리자에게 문의하세요"
       },
       "homeBoard": {
         "title": "홈 보드 없음",
         "admin": {
           "description": "서버의 홈 보드를 아직 설정하지 않았습니다.",
           "link": "서버 전체 홈 보드 구성",
-          "notice": "모든 사용자에게 이 페이지를 사라지게 하려면 서버 홈 보드를 설정하십시오"
+          "notice": "모든 사용자에게 이 페이지를 사라지게 하려면 서버 홈 보드를 설정하세요"
         },
         "user": {
           "description": "아직 홈 보드를 설정하지 않았습니다.",
           "link": "홈 보드 구성하기",
-          "notice": "이 페이지를 사라지게 하려면 설정에서 홈 보드를 지정하십시오"
+          "notice": "이 페이지를 사라지게 하려면 설정에서 홈 보드를 지정하세요"
         },
         "anonymous": {
           "description": "서버 관리자가 홈 보드를 아직 설정하지 않았습니다.",
           "link": "공개 보드 보기",
-          "notice": "이 페이지를 사라지게 하려면 관리자에게 서버 홈 보드를 설정을 문의하십시오"
+          "notice": "이 페이지를 사라지게 하려면 서버 관리자에게 서버 홈 보드를 설정해 달라고 요청하세요"
         },
         "noAccess": {
-          "title": "",
-          "description": "",
-          "notice": ""
+          "title": "사용 가능한 보드 없음",
+          "description": "아직 액세스할 수 있는 보드가 없습니다. 관리자에게 본인이나 그룹에 보드를 공유해 달라고 요청하세요.",
+          "notice": "보드가 공유되면 보드 페이지에서 홈 보드로 선택하세요."
         }
       }
     }
@@ -7056,8 +7827,8 @@
         "label": "열 개수"
       },
       "breakpoint": {
-        "label": "중단점",
-        "description": "레이아웃은 이 중단점보다 크고 다음 중단점보다 작은 경우 사용됩니다."
+        "label": "브레이크포인트",
+        "description": "이 브레이크포인트 이상, 다음 브레이크포인트 미만의 화면에서 이 레이아웃이 사용됩니다."
       },
       "gutters": {
         "label": "고정 사이드바",
@@ -7073,7 +7844,7 @@
           "thumbLabel": "오른쪽 사이드바 너비"
         },
         "width": {
-          "label": "열 너비"
+          "label": "너비(열 수)"
         },
         "preview": {
           "label": "대시보드 레이아웃 미리보기"
@@ -7090,7 +7861,7 @@
     },
     "error": {
       "title": "이 페이지를 로드할 수 없습니다",
-      "text": "이 페이지를 로드하는 동안 예기치 않은 오류가 발생했습니다. 탐색은 여전히 가능합니다. 페이지를 새로고침하거나 사이드바에서 다른 섹션을 사용해 보십시오.",
+      "text": "이 페이지를 로드하는 동안 예기치 않은 오류가 발생했습니다. 탐색은 여전히 가능합니다. 페이지를 새로고침하거나 사이드바에서 다른 섹션을 사용해 보세요.",
       "digest": "오류 참조: {digest}"
     },
     "navbar": {
@@ -7116,13 +7887,13 @@
           "items": {
             "documentation": "문서",
             "submitIssue": "이슈 제출",
-            "discord": "커뮤니티 불화",
+            "discord": "커뮤니티 Discord",
             "sourceCode": "소스 코드",
-            "changelog": ""
+            "changelog": "변경 로그"
           }
         },
         "about": "정보",
-        "updateAvailable": "",
+        "updateAvailable": "업데이트 사용 가능",
         "assistant": "어시스턴트"
       }
     },
@@ -7135,26 +7906,26 @@
           "authorization": "권한"
         },
         "hero": {
-          "greeting": "",
-          "greetingWithoutName": "",
-          "description": ""
+          "greeting": "다시 오신 것을 환영합니다,",
+          "greetingWithoutName": "다시 오신 것을 환영합니다",
+          "description": "{app}에서 관리하는 모든 것을 한곳에서."
         },
         "lobster": {
-          "label": "",
-          "prompt": "",
-          "pokeCount": "",
+          "label": "바닷가재 찌르기",
+          "prompt": "찔러 보세요!",
+          "pokeCount": "{count, plural, other {#번 찌름}}",
           "reaction": {
-            "hey": "",
-            "ow": "",
-            "snip": "",
-            "careful": "",
-            "stillHere": "",
-            "okay": ""
+            "hey": "어이!",
+            "ow": "Ow!",
+            "snip": "싹둑싹둑!",
+            "careful": "조심해요, 집게발 있어요!",
+            "stillHere": "아직 여기 있어요.",
+            "okay": "알았어요, 알았어!"
           }
         }
       },
       "board": {
-        "title": "보드",
+        "title": "내 보드",
         "action": {
           "new": {
             "label": "새 보드"
@@ -7169,14 +7940,14 @@
             "label": "홈 보드로 설정",
             "badge": {
               "label": "홈",
-              "tooltip": "이 보드를 홈 보드로 표시합니다"
+              "tooltip": "이 보드가 홈 보드로 표시됩니다"
             }
           },
           "setMobileHomeBoard": {
             "label": "모바일 보드로 설정",
             "badge": {
               "label": "모바일",
-              "tooltip": "이 보드를 모바일 보드로 표시합니다"
+              "tooltip": "이 보드가 모바일 보드로 표시됩니다"
             }
           },
           "delete": {
@@ -7187,7 +7958,7 @@
         },
         "visibility": {
           "public": "이 보드는 공개 보드입니다",
-          "private": "이 보드는 개인 보드입니다"
+          "private": "이 보드는 비공개 보드입니다"
         },
         "preview": {
           "label": "{name}의 레이아웃 미리보기, 항목 {count}개",
@@ -7196,8 +7967,8 @@
         "noResults": {
           "title": "아직 보드가 없습니다",
           "description": "앱과 위젯을 한곳에 배치할 보드를 만들어 보세요.",
-          "noAccessTitle": "",
-          "noAccessDescription": ""
+          "noAccessTitle": "사용 가능한 보드 없음",
+          "noAccessDescription": "관리자에게 본인이나 그룹에 보드를 공유해 달라고 요청하세요. 공유되면 여기에 표시됩니다."
         }
       },
       "media": {
@@ -7211,7 +7982,7 @@
             "header": {
               "title": "헤더 스튜디오",
               "badge": "개인",
-              "description": "행의 어디든 컨트롤을 끌어 놓으세요. 왼쪽, 가운데, 오른쪽은 고정된 상태로 컨트롤이 주변에서 이동합니다.",
+              "description": "버튼으로 컨트롤을 구성하세요. 드래그 핸들을 사용해 왼쪽, 가운데, 오른쪽 영역 안에서 순서를 바꿀 수 있습니다.",
               "device": {
                 "desktop": "데스크톱",
                 "mobile": "모바일"
@@ -7224,7 +7995,7 @@
               "action": {
                 "hide": "헤더 숨기기",
                 "show": "헤더 표시",
-                "configure": "{item} 이동 또는 구성",
+                "configure": "{item} 구성",
                 "remove": "{item} 제거",
                 "dropIntoZone": "{zone} 섹션으로 이동"
               },
@@ -7234,14 +8005,18 @@
               },
               "available": {
                 "title": "사용 가능한 컨트롤",
-                "description": "컨트롤을 추가한 다음 위의 전체 버튼을 원하는 위치로 끌어 놓으세요.",
+                "description": "컨트롤을 추가한 다음 드래그 핸들로 위쪽에 배치하세요.",
                 "requiredAlways": "이 컨트롤은 필수이지만 헤더의 어디든 이동할 수 있습니다.",
                 "allAdded": "모든 기본 제공 컨트롤이 이미 헤더에 있습니다.",
                 "add": "{item} 추가",
                 "boardShortcut": "보드 바로 가기",
+                "widget": "위젯",
                 "chooseBoard": "보드 선택"
               },
               "configuration": {
+                "widgetKind": "위젯",
+                "widgetOptions": "옵션",
+                "boardOnly": "보드에 배치해야 합니다",
                 "description": "이 컨트롤은 실제 헤더에서와 동일한 크기로 유지됩니다.",
                 "searchDisplay": {
                   "input": "검색창",
@@ -7252,9 +8027,9 @@
                   "logoAndText": "로고 + 텍스트"
                 },
                 "tabsDisplay": {
-                  "wide": "",
-                  "compact": "",
-                  "indicator": ""
+                  "wide": "넓게",
+                  "compact": "컴팩트",
+                  "indicator": "표시기만"
                 }
               },
               "items": {
@@ -7262,7 +8037,7 @@
                 "search": "검색",
                 "home": "홈 보드",
                 "boardSwitcher": "보드",
-                "boardTabs": "",
+                "boardTabs": "보드 탭",
                 "assistant": "어시스턴트",
                 "docker": "Docker",
                 "boardEdit": "보드 편집",
@@ -7270,11 +8045,13 @@
                 "settings": "내 설정",
                 "themeToggle": "테마 전환",
                 "user": "계정",
-                "boardUnavailable": "보드를 사용할 수 없음"
+                "boardUnavailable": "보드를 사용할 수 없음",
+                "notifications": "알림",
+                "widget": "위젯"
               }
             },
             "item": {
-              "language": "언어 & 지역",
+              "language": "언어 및 지역",
               "board": {
                 "title": "홈 보드",
                 "type": {
@@ -7283,36 +8060,47 @@
                 }
               },
               "search": "검색",
-              "firstDayOfWeek": "요일별 요일",
+              "firstDayOfWeek": "주 시작 요일",
               "accessibility": "접근성",
+              "signInInformation": {
+                "title": "로그인 정보",
+                "provider": "공급자",
+                "subject": "주체",
+                "email": "이메일",
+                "homarrGroups": "Homarr 그룹",
+                "empty": "사용할 수 없음",
+                "noGroups": "없음",
+                "copy": "복사",
+                "copied": "복사됨"
+              },
               "oauthConnections": {
-                "title": "",
-                "description": "",
-                "revocationHint": "",
-                "loading": "",
-                "retry": "",
-                "revoke": "",
-                "confirmRevoke": "",
+                "title": "OAuth 연결",
+                "description": "이 클라이언트들은 OAuth를 통해 내 계정의 API 자격 증명을 받았습니다. 이 자격 증명은 Homarr HTTP API와 MCP에서 사용되며, 자동으로 만료되지 않고 로그아웃 후에도 유효합니다.",
+                "revocationHint": "연결을 철회하면 해당 API 자격 증명이 제거됩니다. 다시 연결하려면 클라이언트에서 인증을 다시 시작하세요.",
+                "loading": "OAuth 연결 불러오는 중",
+                "retry": "연결 다시 불러오기",
+                "revoke": "연결 철회",
+                "confirmRevoke": "철회 확인",
                 "empty": {
-                  "title": "",
-                  "description": ""
+                  "title": "기록된 OAuth 연결 없음",
+                  "description": "새 OAuth 연결이 여기에 표시됩니다. 클라이언트 정보가 기록되지 않은 이전 자격 증명은 관리자가 API 키에서 철회해야 할 수 있습니다."
                 },
                 "loadError": {
-                  "title": "",
-                  "description": ""
+                  "title": "OAuth 연결을 불러올 수 없습니다",
+                  "description": "목록을 다시 불러오세요. 이 작업으로 자격 증명이 철회되지는 않습니다."
                 },
                 "success": {
-                  "title": "",
-                  "description": ""
+                  "title": "연결이 철회되었습니다",
+                  "description": "저장된 API 자격 증명이 제거되었습니다. 다시 액세스를 허용하려면 클라이언트에서 다시 연결하세요."
                 },
                 "error": {
-                  "title": "",
-                  "description": ""
+                  "title": "연결을 철회할 수 없습니다",
+                  "description": "자격 증명이 아직 활성 상태일 수 있습니다. 다시 철회해 보세요."
                 }
               },
               "onboardingTours": {
                 "title": "온보딩 투어",
-                "description": "관리 에리어 또는 대시보드를 다음에 방문할 때 다시 볼 수 있도록 온보딩 투어를 재설정합니다.",
+                "description": "관리 영역 또는 대시보드를 다음에 방문할 때 다시 볼 수 있도록 온보딩 투어를 재설정합니다.",
                 "reset": "온보딩 투어 재설정",
                 "resetSuccess": {
                   "title": "투어 재설정",
@@ -7351,11 +8139,11 @@
             },
             "groups": {
               "label": "그룹",
-              "title": "기본 그룹 선택",
+              "title": "사용자가 속할 그룹을 모두 선택",
               "description": "{everyoneGroup} 그룹은 모든 사용자에게 할당되며 제거할 수 없습니다."
             },
             "review": {
-              "label": "리뷰"
+              "label": "검토"
             },
             "completed": {
               "title": "사용자 생성됨"
@@ -7496,8 +8284,8 @@
               "label": "기본 색상 구성표"
             },
             "whatsNew": {
-              "label": "",
-              "description": ""
+              "label": "업데이트 후 새로운 기능 표시",
+              "description": "업데이트 후 관리자가 처음 Homarr를 열 때 릴리스 노트를 대화 상자로 표시합니다"
             }
           },
           "branding": {
@@ -7543,8 +8331,8 @@
               "label": "배경 오버레이"
             },
             "signInMarquee": {
-              "label": "",
-              "description": ""
+              "label": "배경 아이콘 애니메이션 표시",
+              "description": "인증 페이지에 떠다니는 애플리케이션 아이콘을 표시합니다."
             },
             "defaultRadius": {
               "label": "모서리 스타일",
@@ -7704,7 +8492,7 @@
             "model": {
               "title": "모델",
               "description": "검색된 모델을 선택하거나 정확한 엔드포인트 모델 ID를 입력하세요.",
-              "save": "",
+              "save": "모델 설정 저장",
               "placeholder": "모델 ID",
               "refresh": "모델 새로 고침",
               "chooseModel": "새 대화에 사용할 모델을 선택하세요.",
@@ -7717,7 +8505,7 @@
               "discovered": "{count, plural, other {#개의 모델을 발견했습니다. 선택한 엔드포인트와 모델에 따라 도구 지원 여부가 달라집니다.}}",
               "discoveryFailed": "모델 검색이 완료되지 않았습니다",
               "context": "컨텍스트 창 {count}",
-              "toolsConfirmed": "광고된 도구",
+              "toolsConfirmed": "도구 지원 명시됨",
               "toolsUnknown": "도구 지원 확인"
             },
             "serverTools": {
@@ -7731,7 +8519,7 @@
             },
             "enabled": {
               "label": "어시스턴트 활성화",
-              "description": "로그인한 모든 사용자에게 어시스턴트를 표시합니다. 기존 Homarr 권한은 모든 내부 도구 호출에 계속 적용됩니다."
+              "description": "끄면 모든 사용자에게 어시스턴트가 숨겨집니다. 저장된 공급자 설정은 나중을 위해 유지됩니다."
             },
             "save": "어시스턴트 저장",
             "notification": {
@@ -7742,7 +8530,7 @@
               },
               "saved": {
                 "title": "어시스턴트 설정 저장됨",
-                "message": "새 모델 및 사용 가능성 설정이 활성화되었습니다."
+                "message": "새 모델과 사용 여부 설정이 적용되었습니다."
               },
               "error": {
                 "title": "어시스턴트 설정을 저장할 수 없습니다"
@@ -7776,9 +8564,9 @@
             "disable": "{name} 비활성화"
           },
           "interval": {
-            "seconds": "매 {interval, plural, =1 {초} other {# 초}}",
-            "minutes": "매 {interval, plural, =1 {분} other {# 분}}",
-            "hours": "매 {interval, plural, =1 {시간} other {# 시간}}",
+            "seconds": "{interval, plural, =1 {매초} other {#초마다}}",
+            "minutes": "{interval, plural, =1 {매분} other {#분마다}}",
+            "hours": "{interval, plural, =1 {매시간} other {#시간마다}}",
             "midnight": "매일 자정",
             "weeklyMonday": "매주 월요일",
             "update": {
@@ -7825,7 +8613,7 @@
           },
           "disable": {
             "success": {
-              "message": "작업 활성화 실패"
+              "message": "작업 비활성화 완료"
             }
           },
           "toggle": {
@@ -7850,14 +8638,14 @@
               "label": "인증",
               "title": "API 키",
               "access": {
-                "label": "",
-                "readOnly": "",
-                "readWrite": "",
-                "description": ""
+                "label": "액세스",
+                "readOnly": "읽기 전용",
+                "readWrite": "읽기/쓰기",
+                "description": "변경, 서비스 작업 및 임의의 업스트림 요청을 차단합니다."
               },
               "button": {
                 "createApiToken": "API 토큰 생성",
-                "confirmDeletion": ""
+                "confirmDeletion": "삭제 확인"
               },
               "modal": {
                 "delete": {
@@ -7871,38 +8659,38 @@
                 }
               },
               "provenance": {
-                "oauth": "",
-                "unattributed": "",
-                "unnamedClient": "",
-                "clientNameHint": "",
-                "details": "",
-                "credentialId": "",
-                "clientId": "",
-                "callbackHost": "",
-                "callbackUrl": "",
-                "issuedAt": "",
-                "unknown": ""
+                "oauth": "OAuth",
+                "unattributed": "수동 또는 레거시 API 키",
+                "unnamedClient": "클라이언트 이름이 기록되지 않음",
+                "clientNameHint": "클라이언트 이름은 클라이언트가 스스로 보고한 것이며 확인되지 않았습니다.",
+                "details": "연결 세부 정보",
+                "credentialId": "자격 증명 ID",
+                "clientId": "클라이언트 ID",
+                "callbackHost": "콜백 호스트",
+                "callbackUrl": "전체 콜백 URL",
+                "issuedAt": "발급 시각(UTC)",
+                "unknown": "기록되지 않음"
               },
               "empty": {
-                "title": "",
-                "description": ""
+                "title": "표시할 API 키 없음",
+                "description": "API 토큰을 생성하거나 표 필터를 조정해 기존 키를 찾으세요."
               },
               "feedback": {
                 "createError": {
-                  "title": "",
-                  "description": ""
+                  "title": "API 키를 생성할 수 없습니다",
+                  "description": "새 자격 증명을 받지 못했습니다. 다시 시도하기 전에 키 목록을 확인하세요."
                 },
                 "deleteError": {
-                  "title": "",
-                  "description": ""
+                  "title": "API 키를 삭제할 수 없습니다",
+                  "description": "자격 증명이 아직 활성 상태일 수 있습니다. 다시 삭제해 보세요."
                 },
                 "deleteSuccess": {
-                  "title": "",
-                  "description": ""
+                  "title": "API 키가 삭제되었습니다",
+                  "description": "저장된 API 자격 증명이 제거되었습니다."
                 },
                 "refreshError": {
-                  "title": "",
-                  "description": ""
+                  "title": "API 키는 삭제되었지만 목록을 새로 고칠 수 없습니다",
+                  "description": "현재 API 키를 보려면 이 페이지를 새로 고침하세요."
                 }
               }
             },
@@ -7910,7 +8698,7 @@
               "label": "AI / MCP",
               "title": "AI 통합",
               "subtitle": "모델 컨텍스트 프로토콜(MCP) 서버",
-              "description": "AI 어시스턴스를 Homarr 인스턴스에 연결하여 자연어로 홈랩 전체를 제어합니다. AI 어시스턴트를 통해 Overseerr 미디어 검색 및 요청, Docker 컨테이너 관리, Pi-hole 전환, 서버 상태 확인, Home Assistant 기기 제어 등의 기능을 수행할 수 있습니다.",
+              "description": "AI 어시스턴트를 Homarr 인스턴스에 연결하여 자연어로 홈랩 전체를 제어합니다. AI 어시스턴트에서 Overseerr 미디어 검색 및 요청, Docker 컨테이너 관리, Pi-hole 전환, 서버 상태 확인, Home Assistant 기기 제어 등을 할 수 있습니다.",
               "noApiKey": "MCP 서버에서 인증하려면 API 키가 필요합니다.",
               "createApiKeyButton": "API 키 생성",
               "endpoint": {
@@ -7918,17 +8706,17 @@
               },
               "authentication": {
                 "title": "인증",
-                "intro": "MCP 서버는 API 키 또는 OAuth를 사용해 인증할 수 있습니다. 두 방법 모두 동일한 수준의 접근 권한을 부여합니다.",
+                "intro": "API 키 또는 OAuth로 인증하세요. 두 방식 모두 읽기 전용 또는 읽기/쓰기 자격 증명을 지원합니다.",
                 "apiKey": {
                   "title": "API 키(수동)",
                   "description": "MCP 클라이언트 설정에서 전체 API 키와 함께 APIKey 헤더를 전달합니다."
                 },
                 "oauth": {
-                  "title": "OAuth(브라우저 로그인)",
-                  "description": "OAuth를 지원하는 클라이언트(Claude Code, opencode, Cursor 등)는 브라우저 창을 열어 인증할 수 있습니다. 클라이언트에서 인증 명령을 실행하고 브라우저에서 Homarr에 로그인하면 연결됩니다. API 키가 자동으로 생성됩니다.",
-                  "hint": "OAuth 토큰은 인증 탭에 일반 API 키로 표시됩니다. 언제든지 철회할 수 있습니다."
+                  "title": "OAuth(브라우저 로그인 및 동의)",
+                  "description": "OAuth 클라이언트에서 인증을 시작하고 필요하면 Homarr에 로그인하세요. 클라이언트, 콜백 대상, 계정 액세스를 검토한 뒤 클라이언트를 신뢰하는 경우에만 '액세스 허용'을 선택하세요. API 자격 증명은 승인 후 코드 교환에 성공해야만 생성됩니다.",
+                  "hint": "기록된 OAuth 연결은 내 일반 설정에서 철회할 수 있으며, 관리자는 인증 탭에서도 철회할 수 있습니다. 이 자격 증명은 Homarr HTTP API와 MCP에서 사용되며, 자동으로 만료되지 않고 로그아웃 후에도 유효합니다."
                 },
-                "permissions": "API 키는 AI가 사용할 수 있는 권한을 결정하며, 키 소유자와 동일한 접근 수준에서 작동합니다."
+                "permissions": "자격 증명은 소유자의 현재 권한을 넘을 수 없습니다. 읽기 전용 자격 증명은 변경, 서비스 작업, 임의의 업스트림 요청도 차단합니다."
               },
               "clientConfig": {
                 "title": "클라이언트 설정",
@@ -7941,7 +8729,7 @@
                   "claudeDesktop": "{name}: {file}",
                   "claudeCode": "{name}: {file} 또는 {command} 사용",
                   "vsCodeCopilot": "{name}: 작업 영역 설정의 {file}",
-                  "replaceHint": "자리 표시자를 생성할 때 받은 API 키로 바꾸십시오."
+                  "replaceHint": "자리 표시자를 생성할 때 받은 API 키로 바꾸세요."
                 },
                 "stdio": {
                   "title": "stdio (mcp-remote 브리지를 통한 레거시 클라이언트)",
@@ -7950,12 +8738,12 @@
               },
               "testConnection": {
                 "title": "연결 테스트",
-                "description": "엔드포인트에 연결할 수 있고 API 키가 작동하는지 확인하려면 터미널에서 이 명령을 실행하십시오:",
-                "hint": "성공적인 응답은 MCP 서버 기능을 반환합니다. 오류가 표시되면 JSON 응답에서 힌트를 확인하십시오."
+                "description": "엔드포인트에 연결할 수 있고 API 키가 작동하는지 확인하려면 터미널에서 이 명령을 실행하세요:",
+                "hint": "성공적인 응답은 MCP 서버 기능을 반환합니다. 오류가 표시되면 JSON 응답에서 힌트를 확인하세요."
               },
               "availableTools": {
                 "title": "사용 가능한 도구",
-                "description": "{count}개의 도구를 사용할 수 있습니다. 카테고리를 확장하여 개별 도구와 설명을 확인하십시오.",
+                "description": "{count}개의 도구를 사용할 수 있습니다. 카테고리를 확장하여 개별 도구와 설명을 확인하세요.",
                 "filteredDescription": "확장된 카테고리 전체에서 일치하는 도구 {count}개입니다.",
                 "search": "도구 검색",
                 "noResults": {
@@ -7977,7 +8765,7 @@
             "confirm": {
               "title": "민감한 데이터 내보내기",
               "warningTitle": "이 내보내기에는 전체 데이터베이스가 포함됩니다.",
-              "warningBody": "백업에는 모든 사용자, 통합 시크릿(암호화됨), API 키, 보드 구성 및 앱 데이터가 포함됩니다. 내보낸 파일을 안전하게 보관하고 공유하지 마십시오.",
+              "warningBody": "백업에는 모든 사용자, 통합 시크릿(암호화됨), API 키, 보드 구성 및 앱 데이터가 포함됩니다. 내보낸 파일을 안전하게 보관하고 공유하지 마세요.",
               "submit": "데이터베이스 내보내기"
             }
           },
@@ -7988,14 +8776,14 @@
           "restore": {
             "dropzone": {
               "title": "여기에 백업 ZIP 놓기",
-              "description": "Homarr SQLite 백업에서는 .zip 파일을 허용합니다(최대 {maxSize})"
+              "description": "Homarr SQLite 백업 .zip 파일을 허용합니다(최대 {maxSize})"
             },
             "analyzing": "백업 분석 중...",
             "changeFile": "파일 변경",
             "continueToRestore": "복원하려면 계속",
             "analysisError": "분석 오류",
             "preview": {
-              "title": "컨텐츠 백업",
+              "title": "백업 내용",
               "exported": "{date}에 내보냄",
               "entity": "엔티티",
               "count": "수량",
@@ -8004,8 +8792,8 @@
               },
               "migrationsApplied": "{count}개 마이그레이션 적용",
               "migrationsAppliedPlural": "{count}개 마이그레이션 적용",
-              "migrationsOlderVersion": "이 백업은 이전 Homarr 버전에서 가져온 것입니다. {count}개의 스키마 마이그레이션이 최신 상태로 적용되었습니다.",
-              "migrationsOlderVersionPlural": "이 백업은 이전 Homarr 버전에서 가져온 것입니다. {count}개의 스키마 마이그레이션이 최신 상태로 적용되었습니다.",
+              "migrationsOlderVersion": "이 백업은 이전 Homarr 버전에서 만들어졌습니다. 최신 상태로 만들기 위해 스키마 마이그레이션 {count}개가 적용되었습니다.",
+              "migrationsOlderVersionPlural": "이 백업은 이전 Homarr 버전에서 만들어졌습니다. 최신 상태로 만들기 위해 스키마 마이그레이션 {count}개가 적용되었습니다.",
               "migrationsUpToDate": "데이터베이스 스키마가 최신 상태입니다({count}개 마이그레이션 적용)",
               "migrationsPending": "{count}개 대기 중"
             },
@@ -8026,7 +8814,7 @@
             },
             "complete": {
               "title": "복원 완료",
-              "message": "데이터베이스가 성공적으로 복원되었습니다. 서버가 다시 시작 중입니다 — 잠시 후 페이지를 새로고침하십시오.",
+              "message": "데이터베이스가 복원되었습니다. 이전 세션이 무효화되었으니 다시 로그인하여 복원된 보드를 확인하세요.",
               "button": "지금 로그인"
             },
             "timeout": {
@@ -8070,7 +8858,7 @@
             "subtitle": "워크플로우 개선을 위한 키보드 단축키",
             "field": {
               "shortcut": "단축키",
-              "action": "행동"
+              "action": "작업"
             },
             "action": {
               "toggleBoardEdit": "보드 편집 모드 전환",
@@ -8081,7 +8869,7 @@
               "openSpotlightAssistant": "어시스턴트 모드 열기",
               "openSpotlightPreferences": "환경 설정 모드 열기",
               "openAssistant": "어시스턴트 열기",
-              "switchBoardTab": ""
+              "switchBoardTab": "보드 탭 전환(탭이 있는 보드만)"
             },
             "note": "팁: Mod는 Ctrl 키와 macOS의 ⌘ 키를 모두 의미합니다"
           }
@@ -8093,7 +8881,7 @@
     "title": "컨테이너",
     "reconciliation": {
       "title": "Docker 설정 어시스턴트",
-      "suggestions": "",
+      "suggestions": "{count, plural, =0 {제안 없음} other {제안 #개}}",
       "attention": "주의가 필요한 항목 {count}개",
       "endpointUnavailable": "다음 엔드포인트를 사용할 수 없어 일부 서비스를 확인할 수 없습니다: {names}",
       "empty": "표시할 수 있는 Docker 서비스를 찾지 못했습니다.",
@@ -8107,7 +8895,7 @@
       "state": {
         "newRecognized": "연결 준비 완료",
         "newApp": "새 서비스",
-        "represented": "이미 표시됨",
+        "represented": "이미 등록됨",
         "linked": "연결됨",
         "moved": "주소 변경됨"
       },
@@ -8137,8 +8925,8 @@
       },
       "action": {
         "review": "리뷰",
-        "dismiss": "해제",
-        "restoreDismissed": "해제된 항목 복원({count})",
+        "dismiss": "무시",
+        "restoreDismissed": "무시한 항목 복원({count})",
         "setupIntegration": "통합 설정",
         "reviewIntegration": "통합 검토",
         "viewRepresentation": "설정 보기"
@@ -8160,15 +8948,25 @@
       "totalMemory": "총 메모리: {memory}"
     },
     "field": {
+      "health": {
+        "label": "상태 확인",
+        "option": {
+          "none": "상태 확인 없음",
+          "starting": "시작 중",
+          "healthy": "정상",
+          "unhealthy": "비정상",
+          "unknown": "사용할 수 없음"
+        }
+      },
       "state": {
         "option": {
           "created": "생성됨",
           "running": "실행 중",
           "paused": "일시 중지됨",
-          "restarting": "다시 시작",
+          "restarting": "다시 시작 중",
           "exited": "종료됨",
-          "removing": "제거",
-          "dead": "죽음"
+          "removing": "제거 중",
+          "dead": "중단됨"
         }
       },
       "stats": {
@@ -8287,7 +9085,7 @@
     "error": {
       "internalServerError": "Docker 컨테이너를 가져오지 못했습니다",
       "endpointUnavailable": "{count, plural, other {#개의 Docker 엔드포인트를 사용할 수 없습니다: {names}}}",
-      "noColumns": "위젯 설정에서 열을 하나 이상 선택하십시오"
+      "noColumns": "위젯 설정에서 열을 하나 이상 선택하세요"
     }
   },
   "kubernetes": {
@@ -8444,7 +9242,7 @@
     "tab": {
       "user": "사용자",
       "group": "그룹",
-      "inherited": "하위 그룹"
+      "inherited": "상속된 그룹"
     },
     "field": {
       "user": {
@@ -8617,16 +9415,16 @@
         }
       },
       "command": {
-        "help": "커맨드 모드 활성화",
+        "help": "명령 모드 활성화",
         "group": {
           "localCommand": {
-            "title": "로컬 커맨드"
+            "title": "로컬 명령"
           },
           "globalCommand": {
-            "title": "글로벌 커맨드",
+            "title": "전역 명령",
             "option": {
               "colorScheme": {
-                "auto": "외형 모드 전환",
+                "auto": "테마 모드 전환",
                 "light": "라이트 모드로 전환",
                 "dark": "다크 모드로 전환"
               },
@@ -8634,7 +9432,7 @@
                 "label": "언어 변경",
                 "children": {
                   "detail": {
-                    "title": "선호하는 언어를 선택하십시오"
+                    "title": "선호하는 언어를 선택하세요"
                   }
                 }
               },
@@ -8734,7 +9532,7 @@
                 "label": "주 시작 요일",
                 "children": {
                   "detail": {
-                    "title": "한 주의 시작 요일을 선택하십시오"
+                    "title": "한 주의 시작 요일을 선택하세요"
                   }
                 }
               },
@@ -8749,7 +9547,7 @@
                 "label": "홈 보드",
                 "children": {
                   "detail": {
-                    "title": "홈 보드를 선택하십시오"
+                    "title": "홈 보드를 선택하세요"
                   }
                 }
               },
@@ -8757,7 +9555,7 @@
                 "label": "모바일 홈 보드",
                 "children": {
                   "detail": {
-                    "title": "모바일 홈 보드를 선택하십시오"
+                    "title": "모바일 홈 보드를 선택하세요"
                   }
                 }
               },
@@ -8815,7 +9613,7 @@
           "searchEngine": {
             "tipDdgBangs": "팁: 여기에서 DuckDuckGo 뱅을 사용할 수도 있습니다 (예: !something)",
             "bang": {
-              "searchWithQuery": "\"{query}\" 검색: {label}",
+              "searchWithQuery": "{label}에서 \"{query}\" 검색",
               "pressEnterToOpen": "Enter 키로 열기",
               "engineSelected": "{label} 선택됨 (!{bang})",
               "typeQueryToContinue": "계속하려면 검색어를 입력하세요",
@@ -8824,14 +9622,14 @@
             "children": {
               "action": {
                 "search": {
-                  "label": "{name}으로 검색"
+                  "label": "{name}(으)로 검색"
                 }
               },
               "detail": {
                 "title": "검색 엔진 동작 선택"
               },
               "searchResults": {
-                "title": "동작을 위해 검색 결과 선택"
+                "title": "작업을 수행할 검색 결과 선택"
               }
             },
             "option": {
@@ -8880,7 +9678,7 @@
                 "descriptionUnavailable": "관리자에게 검색 엔진 구성을 요청하세요"
               },
               "search": {
-                "label": "\"{query}\"을 {name}으로 검색"
+                "label": "{name}(으)로 \"{query}\" 검색"
               },
               "from-integration": {
                 "description": "검색을 시작하려면 입력하세요"
@@ -8993,7 +9791,7 @@
       "search": "검색 엔진 찾기",
       "field": {
         "short": {
-          "label": "짧음"
+          "label": "단축어"
         },
         "urlTemplate": {
           "label": "URL 검색 템플릿"
@@ -9006,7 +9804,7 @@
           "noResults": {
             "title": "아직 검색 엔진이 없습니다",
             "description": "검색 엔진을 사용하면 Spotlight에서 사이트 또는 연결된 서비스로 쿼리를 보낼 수 있습니다.",
-            "action": "첫 검색 엔진을 생성",
+            "action": "첫 번째 검색 엔진 만들기",
             "filteredTitle": "검색과 일치하는 검색 엔진이 없습니다",
             "filteredDescription": "\"{search}\"와 일치하는 검색 엔진이 없습니다. 다른 이름이나 URL을 사용해 보세요."
           },
@@ -9050,7 +9848,7 @@
           "message": "{name} 검색 엔진을 삭제하시겠습니까?",
           "notification": {
             "success": {
-              "title": "검색 엔지 삭제됨",
+              "title": "검색 엔진 삭제됨",
               "message": "검색 엔진 삭제 완료"
             },
             "error": {
@@ -9214,7 +10012,7 @@
       },
       "integrationsList": {
         "title": "통합",
-        "description": "Homarr에 연결된 서비스는 Sonarr, Radarr, Plex, Jellyfin 등 50개 이상입니다. 모든 자격증명은 정지 상태에서 암호화됩니다."
+        "description": "Homarr에 연결된 서비스입니다. 모든 자격 증명은 저장 시 암호화됩니다."
       },
       "integrationsCreate": {
         "title": "통합 추가",
@@ -9226,17 +10024,17 @@
       },
       "usersCreate": {
         "title": "사용자 생성",
-        "description": "여기에서 새 사용자를 생성합니다. 초대 링크를 사용해 쉽게 온보딩할 수도 있습니다. 이것이 바로 그 투어이며 모든 것이 준비되었습니다!"
+        "description": "여기에서 새 사용자 계정을 추가합니다. 초대 링크로 간편하게 온보딩할 수도 있습니다. 투어가 끝났습니다. 이제 준비가 완료되었습니다!"
       }
     },
     "board": {
       "welcome": {
-        "title": "이것이 당신의 보드입니다",
+        "title": "내 보드입니다",
         "description": "앱과 위젯을 배열할 수 있는 드래그 앤 드롭 대시보드입니다. 언제든지 Ctrl+K 키로 앱, 보드 및 작업을 검색할 수 있습니다."
       },
       "editMode": {
         "title": "편집 모드",
-        "description": "편집 모드로 들어가려면 여기를 클릭하십시오. 그 후 위젯, 앱, 섹션을 추가할 수 있습니다. 드래그하여 재배치하고 모서리 손잡이로 크기를 조절할 수 있습니다. 변경 사항을 저장하려면 다시 클릭하십시오."
+        "description": "편집 모드로 들어가려면 여기를 클릭하세요. 그 후 위젯, 앱, 섹션을 추가할 수 있습니다. 드래그하여 재배치하고 모서리 손잡이로 크기를 조절할 수 있습니다. 변경 사항을 저장하려면 다시 클릭하세요."
       },
       "settings": {
         "title": "보드 설정",
@@ -9247,19 +10045,19 @@
         "description": "보드를 이동합니다. 미디어, 네트워킹, 사용자별 또는 원하는 용도로 별도의 대시보드를 생성할 수 있습니다."
       },
       "userMenu": {
-        "title": "당신의 프로필",
+        "title": "내 프로필",
         "description": "색상 구성표, 언어, 홈 보드, 설정을 변경할 수 있습니다. 여기에서 관리 영역으로 이동할 수도 있습니다."
       }
     }
   },
   "whatsNew": {
-    "title": "",
-    "empty": "",
-    "allReleases": "",
-    "dismiss": ""
+    "title": "새로운 기능",
+    "empty": "지금은 릴리스 노트를 사용할 수 없습니다.",
+    "allReleases": "GitHub에서 모든 릴리스 보기",
+    "dismiss": "확인"
   },
   "metadata": {
-    "description": "*arr 스택과 전체 홈랩을 위한 자체 호스팅 대시보드입니다. 50개 이상의 서비스, 실시간 위젯 및 구성 파일 없이 통합할 수 있습니다.",
+    "description": "*arr 스택과 전체 홈랩을 위한 셀프 호스팅 대시보드입니다. 50개 이상의 서비스와 통합되고, 실시간 위젯을 제공하며, 구성 파일이 필요 없습니다.",
     "dashboardTitle": "{appName} 대시보드"
   },
   "assistant": {
@@ -9287,12 +10085,12 @@
     "searchConversations": "대화 검색",
     "noMatchingConversations": "일치하는 대화 없음",
     "historyError": {
-      "title": "",
-      "load": "",
-      "loadMessages": "",
-      "saveMessages": "",
-      "switch": "",
-      "retry": ""
+      "title": "대화 기록",
+      "load": "대화를 불러올 수 없습니다.",
+      "loadMessages": "이 대화의 메시지를 불러올 수 없습니다. 보내기 전에 다시 시도해 메시지를 복원하세요.",
+      "saveMessages": "최근 메시지를 저장할 수 없어 새로 고침 후 누락될 수 있습니다.",
+      "switch": "이 대화를 열 수 없습니다.",
+      "retry": "다시 시도"
     },
     "moreActions": "추가 응답 작업",
     "renameConversation": {
@@ -9315,7 +10113,7 @@
     "suggestions": {
       "health": {
         "label": "서비스 상태 확인",
-        "prompt": "내 통합을 확인하고 주의가 필요한 항목을 요약해 주세요."
+        "prompt": "내가 액세스할 수 있는 서비스와 통합의 상태를 확인해 주세요. 문제가 있으면 요약하고 다음 단계를 제안해 주세요."
       },
       "explore": {
         "label": "내 Homarr 탐색",
@@ -9331,7 +10129,7 @@
       },
       "designWidget": {
         "label": "위젯 디자인",
-        "prompt": "다음 대상에 사용할 사용자 지정 위젯을 생성하고 설치합니다: "
+        "prompt": "사용자 지정 위젯을 디자인하도록 도와주세요. 무엇을 표시하고 어디에 추가할지 물어본 다음, 사용 가능한 통합을 활용해 주세요."
       }
     },
     "composerPlaceholder": "어시스턴트에게 질문…",
@@ -9343,7 +10141,7 @@
       "imageInput": "이미지 입력 지원",
       "thinking": "사고 모드",
       "reasoning": {
-        "default": "",
+        "default": "기본값",
         "auto": "자동",
         "none": "끔",
         "minimal": "최소",
@@ -9414,9 +10212,9 @@
     },
     "mentions": {
       "menu": "Homarr 컨텍스트 추가",
-      "back": "",
-      "loading": "",
-      "empty": "",
+      "back": "모든 카테고리",
+      "loading": "사용 가능한 컨텍스트 불러오는 중…",
+      "empty": "일치하는 컨텍스트가 없습니다.",
       "context": "컨텍스트",
       "app": "앱",
       "integration": "통합",
@@ -9431,20 +10229,20 @@
     },
     "commands": {
       "menu": "어시스턴트 명령",
-      "hint": "",
-      "empty": "",
-      "health": "서비스 상태 확인 준비",
-      "explore": "이 Homarr 인스턴스 개요 준비",
-      "media": "미디어 검색 준비",
-      "style": "보드 모양 또는 사용자 지정 CSS 변경 준비",
-      "designWidget": "한 번의 프롬프트로 사용자 지정 위젯 빌드 준비"
+      "hint": "시작점을 선택하거나, /를 입력해 명령을, @를 입력해 컨텍스트를 추가하세요. 보내기 전에 프롬프트를 편집할 수 있습니다.",
+      "empty": "일치하는 명령이 없습니다. /health, /explore, /media, /style 또는 /design-widget을 시도해 보세요.",
+      "health": "비정상 서비스와 해결 방법 찾기",
+      "explore": "앱, 보드 및 사용 가능한 작업 보기",
+      "media": "요청할 영화나 시리즈 찾기",
+      "style": "보드 레이아웃, 모양 또는 CSS 개선",
+      "designWidget": "통합을 활용해 사용자 지정 위젯 만들기"
     },
     "usage": {
       "tokens": "토큰",
       "contextWindow": "컨텍스트 창",
       "requestDetails": "요청 세부 정보",
       "used": "최신 단계",
-      "remaining": "남은 항목",
+      "remaining": "남음",
       "capacity": "용량",
       "input": "입력",
       "output": "출력",
@@ -9474,7 +10272,7 @@
       "cost": "비용",
       "reported": "공급자 보고",
       "estimated": "모델 가격으로 추정",
-      "upstreamCost": "상위 추론",
+      "upstreamCost": "업스트림 추론",
       "webSearches": "웹 검색",
       "finishReason": "종료 이유",
       "notReported": "보고되지 않음",
@@ -9495,8 +10293,8 @@
     "webSearch": {
       "title": "웹 검색",
       "completed": "OpenRouter가 이 응답을 위해 실시간 웹을 검색했습니다.",
-      "searches": "{count, plural, other {#개의 검색}}",
-      "sources": "{count, plural, other {#개의 소스}}"
+      "searches": "{count, plural, other {검색 #회}}",
+      "sources": "{count, plural, other {소스 #개}}"
     },
     "responseError": {
       "title": "어시스턴트가 완료하지 못했습니다",
@@ -9524,7 +10322,7 @@
       "ready": "응답 준비 완료",
       "completed": "응답 열기",
       "approval": "승인 필요",
-      "failed": "어시스턴트의 주의가 필요합니다",
+      "failed": "어시스턴트 확인 필요",
       "expand": "어시스턴트 응답 열기",
       "dismiss": "어시스턴트 활동 닫기"
     },
@@ -9535,7 +10333,7 @@
       "completeTitle": "보기 새로 고침 완료",
       "completeDescription": "표시된 Homarr 데이터를 다시 로드했습니다.",
       "failedTitle": "보기를 새로 고칠 수 없습니다",
-      "failedDescription": "변경 사항은 아직 저장되었을 수 있습니다. 새로 고침 작업을 다시 시도하세요."
+      "failedDescription": "변경 사항은 저장되었을 수 있습니다. 새로 고침을 다시 시도하세요."
     },
     "askUser": {
       "preparing": "질문 준비 중",
@@ -9614,7 +10412,7 @@
     "approvalDescription": "실행하기 전에 이 변경 사항을 검토하세요.",
     "approveAndRun": "승인하고 실행",
     "deny": "거부",
-    "approvalError": "",
+    "approvalError": "응답을 기록할 수 없습니다. 다시 시도하세요.",
     "autoApproval": {
       "label": "자동 승인",
       "composerLabel": "나를 대신해 승인",

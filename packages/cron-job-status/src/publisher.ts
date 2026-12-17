@@ -1,38 +1,45 @@
-import { createCronJobStatusChannel } from ".";
+import type { createLockChannel } from "@homarr/redis";
 
-export const beforeCallbackAsync = async (name: string) => {
-  const channel = createCronJobStatusChannel(name);
+import type { TaskStatus } from ".";
+import { createCronJobStatusChannel, getCronJobStatusChannelName } from ".";
 
-  const previous = await channel.getLastDataAsync();
+type Publication = "running" | "success" | "error";
 
-  await channel.publishAsync({
+function createStatus(name: string, publication: Publication, previous: TaskStatus | null): TaskStatus {
+  if (publication === "running") {
+    return {
+      name,
+      lastExecutionStatus: previous?.lastExecutionStatus ?? null,
+      lastExecutionTimestamp: new Date().toISOString(),
+      status: "running",
+    };
+  }
+
+  return {
     name,
-    lastExecutionStatus: previous?.lastExecutionStatus ?? null,
-    lastExecutionTimestamp: new Date().toISOString(),
-    status: "running",
-  });
-};
-
-export const onCallbackSuccessAsync = async (name: string) => {
-  const channel = createCronJobStatusChannel(name);
-
-  const previous = await channel.getLastDataAsync();
-  await channel.publishAsync({
-    name,
-    lastExecutionStatus: "success",
+    lastExecutionStatus: publication,
     lastExecutionTimestamp: previous?.lastExecutionTimestamp ?? new Date().toISOString(),
     status: "idle",
-  });
-};
+  };
+}
 
-export const onCallbackErrorAsync = async (name: string, _error: unknown) => {
+export async function publishLockOwnedStatusAsync(
+  name: string,
+  lock: Pick<ReturnType<typeof createLockChannel>, "publishPersistentIfOwnedAsync">,
+  token: string,
+  publication: Publication,
+) {
+  return await lock.publishPersistentIfOwnedAsync<TaskStatus>(token, getCronJobStatusChannelName(name), (previous) =>
+    createStatus(name, publication, previous),
+  );
+}
+
+async function publishStatusAsync(name: string, publication: Publication) {
   const channel = createCronJobStatusChannel(name);
-
   const previous = await channel.getLastDataAsync();
-  await channel.publishAsync({
-    name,
-    lastExecutionStatus: "error",
-    lastExecutionTimestamp: previous?.lastExecutionTimestamp ?? new Date().toISOString(),
-    status: "idle",
-  });
-};
+  await channel.publishAsync(createStatus(name, publication, previous));
+}
+
+export const beforeCallbackAsync = (name: string) => publishStatusAsync(name, "running");
+export const onCallbackSuccessAsync = (name: string) => publishStatusAsync(name, "success");
+export const onCallbackErrorAsync = (name: string, _error: unknown) => publishStatusAsync(name, "error");

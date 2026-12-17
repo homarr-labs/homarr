@@ -123,6 +123,8 @@ A successful discovery or initialization response alone does not verify that too
 ## Troubleshooting
 
 - **`invalid_token`**: copy the complete API key in `<id>.<token>` format.
+- **Consent only offers read-only**: the client requested `mcp:tools:read`. Older Homarr versions only advertised that
+  scope; after updating, remove and re-add the connection in your client.
 - **Missing tools**: check the credential's read-only mode and the user's permissions. Invalid tool schemas and duplicate names are omitted; check server
   logs for `MCP tool omitted from catalog` and report the diagnostic with your Homarr version. Exclude API keys.
 - **`Date cannot be represented in JSON Schema`**: update Homarr. Older versions could fail to list all tools because

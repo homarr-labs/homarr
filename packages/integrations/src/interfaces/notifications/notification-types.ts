@@ -1,5 +1,6 @@
 export interface Notification {
   id: string;
+  revision?: string;
   time: Date;
   title: string;
   body: string;

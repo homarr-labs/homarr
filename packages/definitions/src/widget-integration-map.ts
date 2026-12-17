@@ -20,6 +20,7 @@ const healthMonitoringGeneralIntegrationKinds = [
   "unraid",
   "glances",
   "synology",
+  "recasaos",
 ] as const satisfies readonly IntegrationKind[];
 
 export const healthMonitoringSystemIntegrationKinds = [
@@ -37,6 +38,7 @@ export const statsIntegrationKinds = [
   "jellystat",
   "scrutiny",
   "tubearchivist",
+  "youtarr",
   "frigate",
   "komga",
   "netalertx",
@@ -57,6 +59,7 @@ export const statsIntegrationKinds = [
   "trilium",
   "tandoor",
   "spoolman",
+  "freshrss",
   "miniflux",
   "maintainerr",
   "linkwarden",
@@ -88,6 +91,7 @@ export const statsIntegrationKinds = [
   "adGuardHome",
   "technitiumDns",
   "homeAssistant",
+  "homey",
   "openmediavault",
   "dashDot",
   "glances",
@@ -96,6 +100,7 @@ export const statsIntegrationKinds = [
   "nextcloud",
   "unifiController",
   "opnsense",
+  "pfsense",
   "ntfy",
   "gotify",
   "anchor",
@@ -119,6 +124,7 @@ export const statsIntegrationKinds = [
   "traefik",
   "archiveTeamWarrior",
   "wud",
+  "dockhand",
   "llamacpp",
   "wazuh",
   "mock",
@@ -126,6 +132,7 @@ export const statsIntegrationKinds = [
 
 export const widgetIntegrationConfigs = {
   stats: { supportedIntegrations: [...statsIntegrationKinds] },
+  metricGraph: { supportedIntegrations: [...statsIntegrationKinds] },
   dnsHoleSummary: { supportedIntegrations: getIntegrationKindsByCategory("dnsHole") },
   dnsHoleControls: { supportedIntegrations: getIntegrationKindsByCategory("dnsHole") },
   "smartHome-entityState": {
@@ -163,11 +170,13 @@ export const widgetIntegrationConfigs = {
   systemResources: {
     supportedIntegrations: [...healthMonitoringSystemIntegrationKinds],
   },
-  systemDisks: { supportedIntegrations: ["dashDot", "openmediavault", "truenas", "unraid", "synology", "mock"] },
+  systemDisks: {
+    supportedIntegrations: ["dashDot", "openmediavault", "truenas", "unraid", "synology", "recasaos", "mock"],
+  },
   beszelAlerts: { supportedIntegrations: ["beszel", "mock"] },
   beszelSystemGrid: { supportedIntegrations: ["beszel", "mock"] },
   beszelSystemStats: { supportedIntegrations: ["beszel", "mock"] },
-  beszelSystemTable: { supportedIntegrations: ["beszel", "mock"] },
+  beszelSystemTable: { supportedIntegrations: ["beszel", ...healthMonitoringSystemIntegrationKinds] },
   coolify: { supportedIntegrations: ["coolify", "mock"] },
   "immich-serverStats": { supportedIntegrations: ["immich", "mock"], maxIntegrations: 1 },
   "immich-albumCarousel": { supportedIntegrations: ["immich", "mock"], maxIntegrations: 1 },
