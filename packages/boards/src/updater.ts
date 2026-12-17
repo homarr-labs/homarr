@@ -126,6 +126,7 @@ export const usePersistBoard = ({ id, name }: BoardIdentity) => {
 
   const updateAndPersistBoard = useCallback(
     (updater: UpdateCallback, options?: PersistBoardOptions) => {
+      const previous = query?.state.data;
       const persistedBoard = updateBoard(updater);
       if (!persistedBoard) return undefined;
       // Equivalent newer writes can keep the same object, so also track its revision.
@@ -147,6 +148,7 @@ export const usePersistBoard = ({ id, name }: BoardIdentity) => {
             query?.state.data === persistedBoard &&
             query.state.dataUpdateCount === dataUpdateCount
           ) {
+            utils.board.getBoardByName.setData({ name }, previous);
             void utils.board.getBoardByName.invalidate({ name });
           }
           options?.onError?.(error);
