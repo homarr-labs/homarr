@@ -222,7 +222,7 @@ const demoDockerEndpoint = {
 
 export const dockerContainersRequestHandler = createWidgetRequestHandler({
   cacheNamespace: "docker-containers",
-  async requestAsync({ endpointIds }: { endpointIds?: string[] }) {
+  async requestAsync({ endpointIds, includeStats = true }: { endpointIds?: string[]; includeStats?: boolean }) {
     if (isDemoMode()) {
       const includesDemoEndpoint =
         endpointIds === undefined || endpointIds.length === 0 || endpointIds.includes("demo");
@@ -232,15 +232,17 @@ export const dockerContainersRequestHandler = createWidgetRequestHandler({
         containers: mockContainers.map((container) => ({
           ...container,
           health: null,
+          cpuUsage: includeStats ? container.cpuUsage : 0,
+          memoryUsage: includeStats ? container.memoryUsage : 0,
           endpointId: "demo",
           endpointName: "Demo Docker",
           resourceId: `demo:${container.id}`,
-          memoryLimit: demoHostMemoryBytes,
+          memoryLimit: includeStats ? demoHostMemoryBytes : 0,
         })),
         endpoints: [demoDockerEndpoint],
       };
     }
-    return await getContainersWithStatsAsync(dockerWidgetEndpointTimeoutMs, endpointIds);
+    return await getContainersWithStatsAsync(dockerWidgetEndpointTimeoutMs, endpointIds, includeStats);
   },
 });
 
@@ -398,11 +400,14 @@ export function clearCpuUsageCountersCacheForTesting(): void {
 export async function getContainersWithStatsAsync(
   timeoutMs = dockerWidgetEndpointTimeoutMs,
   endpointIds: string[] = [],
+  includeStats = true,
 ) {
-  const cacheEvictedBefore = Date.now() - cpuUsageCountersCacheTtlMs;
-  for (const [key, counters] of cachedCpuUsageCounters) {
-    if (counters.cachedAt < cacheEvictedBefore) {
-      cachedCpuUsageCounters.delete(key);
+  if (includeStats) {
+    const cacheEvictedBefore = Date.now() - cpuUsageCountersCacheTtlMs;
+    for (const [key, counters] of cachedCpuUsageCounters) {
+      if (counters.cachedAt < cacheEvictedBefore) {
+        cachedCpuUsageCounters.delete(key);
+      }
     }
   }
 
@@ -499,46 +504,51 @@ export async function getContainersWithStatsAsync(
     const instance = DockerSingleton.findInstance(container.endpointId)?.instance;
     if (!instance) return null;
 
-    let stats: ContainerStats;
-    try {
-      stats = await withDockerTimeoutAsync(
-        async (signal) => {
-          const options = { stream: false as const, "one-shot": true, abortSignal: signal };
-          return await instance.getContainer(container.Id).stats(options);
-        },
-        `Timed out reading Docker container stats for ${container.Id}`,
-        timeoutMs,
-      );
-    } catch (error) {
-      degradedEndpointIds.add(container.endpointId);
-      logger.warn(
-        new ErrorWithMetadata(
-          "Failed to read Docker container stats",
-          { endpointId: container.endpointId, containerId: container.Id, host: container.instance },
-          { cause: error },
-        ),
-      );
-      stats = {
-        cpu_stats: { online_cpus: 0, cpu_usage: { total_usage: 0 }, system_cpu_usage: 0 },
-        memory_stats: { usage: 0 },
-      } as ContainerStats;
+    let cpuUsage = 0;
+    let memoryUsage = 0;
+    let memoryLimit = 0;
+    if (includeStats) {
+      let stats: ContainerStats;
+      try {
+        stats = await withDockerTimeoutAsync(
+          async (signal) => {
+            const options = { stream: false as const, "one-shot": true, abortSignal: signal };
+            return await instance.getContainer(container.Id).stats(options);
+          },
+          `Timed out reading Docker container stats for ${container.Id}`,
+          timeoutMs,
+        );
+      } catch (error) {
+        degradedEndpointIds.add(container.endpointId);
+        logger.warn(
+          new ErrorWithMetadata(
+            "Failed to read Docker container stats",
+            { endpointId: container.endpointId, containerId: container.Id, host: container.instance },
+            { cause: error },
+          ),
+        );
+        stats = {
+          cpu_stats: { online_cpus: 0, cpu_usage: { total_usage: 0 }, system_cpu_usage: 0 },
+          memory_stats: { usage: 0 },
+        } as ContainerStats;
+      }
+
+      const cpuUsageCacheKey = `${container.endpointId}:${container.Id}`;
+      cpuUsage = calculateCpuUsage(stats, cachedCpuUsageCounters.get(cpuUsageCacheKey));
+
+      // Remember this poll's counters so the next one-shot response has a delta
+      // baseline even though the daemon does not provide precpu_stats.
+      // eslint-disable-next-line @typescript-eslint/no-unnecessary-condition
+      const totalUsage = stats.cpu_stats?.cpu_usage?.total_usage;
+      // eslint-disable-next-line @typescript-eslint/no-unnecessary-condition
+      const systemUsage = stats.cpu_stats?.system_cpu_usage;
+      if (typeof totalUsage === "number" && totalUsage > 0 && typeof systemUsage === "number" && systemUsage > 0) {
+        cachedCpuUsageCounters.set(cpuUsageCacheKey, { totalUsage, systemUsage, cachedAt: Date.now() });
+      }
+
+      memoryUsage = calculateMemoryUsage(stats);
+      memoryLimit = calculateMemoryLimit(stats);
     }
-
-    const cpuUsageCacheKey = `${container.endpointId}:${container.Id}`;
-    const cpuUsage = calculateCpuUsage(stats, cachedCpuUsageCounters.get(cpuUsageCacheKey));
-
-    // Remember this poll's counters so the next one-shot response has a delta
-    // baseline even though the daemon does not provide precpu_stats.
-    // eslint-disable-next-line @typescript-eslint/no-unnecessary-condition
-    const totalUsage = stats.cpu_stats?.cpu_usage?.total_usage;
-    // eslint-disable-next-line @typescript-eslint/no-unnecessary-condition
-    const systemUsage = stats.cpu_stats?.system_cpu_usage;
-    if (typeof totalUsage === "number" && totalUsage > 0 && typeof systemUsage === "number" && systemUsage > 0) {
-      cachedCpuUsageCounters.set(cpuUsageCacheKey, { totalUsage, systemUsage, cachedAt: Date.now() });
-    }
-
-    const memoryUsage = calculateMemoryUsage(stats);
-    const memoryLimit = calculateMemoryLimit(stats);
 
     return {
       id: container.Id,
