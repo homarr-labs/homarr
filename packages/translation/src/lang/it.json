@@ -7130,7 +7130,7 @@
           "description": "Controlla i log di Homarr per i dettagli."
         },
         "viewSaveTitle": "Impossibile salvare la scheda selezionata",
-        "viewSaveMessage": "La scheda è mostrata per ora ma verrà reimpostata al ricaricamento della board."
+        "viewSaveMessage": "La scheda precedente è ancora selezionata. Riprova."
       },
       "range": {
         "1h": "1h",

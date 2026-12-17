@@ -7130,7 +7130,7 @@
           "description": "详情请查看 Homarr 日志。"
         },
         "viewSaveTitle": "无法保存所选标签页",
-        "viewSaveMessage": "该标签页目前仍会显示，但面板重新加载后将恢复原状。"
+        "viewSaveMessage": "仍选中之前的标签页。请重试。"
       },
       "range": {
         "1h": "1 小时",

@@ -7130,7 +7130,7 @@
           "description": "자세한 내용은 Homarr 로그를 확인하세요."
         },
         "viewSaveTitle": "선택한 탭을 저장할 수 없습니다",
-        "viewSaveMessage": "지금은 탭이 표시되지만 보드를 다시 불러오면 초기화됩니다."
+        "viewSaveMessage": "이전 탭이 계속 선택되어 있습니다. 다시 시도하세요."
       },
       "range": {
         "1h": "1시간",
