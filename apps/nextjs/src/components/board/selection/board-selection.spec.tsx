@@ -1,10 +1,13 @@
 // @vitest-environment jsdom
 
 import { act } from "react";
+import type { PropsWithChildren } from "react";
 import { createRoot } from "react-dom/client";
 import type { Root } from "react-dom/client";
 import { MantineProvider } from "@mantine/core";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+
+import { ModalProvider } from "@homarr/modals";
 
 import type { Board } from "~/app/[locale]/boards/_types";
 import { BoardMockBuilder } from "~/components/board/items/actions/test/mocks/board-mock";
@@ -12,6 +15,7 @@ import { ContainerSectionMockBuilder } from "~/components/board/items/actions/te
 import { EmptySectionMockBuilder } from "~/components/board/items/actions/test/mocks/empty-section-mock";
 import { ItemMockBuilder } from "~/components/board/items/actions/test/mocks/item-mock";
 import { LayoutMockBuilder } from "~/components/board/items/actions/test/mocks/layout-mock";
+import { GridEditorRegistryProvider } from "~/components/board/sections/grid/grid-editor-registry";
 import { BoardSelectionProvider, useBoardSelection } from "./board-selection-context";
 
 vi.mock("@homarr/translation/client", () => ({
@@ -71,6 +75,16 @@ afterEach(() => {
   host.remove();
 });
 
+const SelectionProviders = ({ children }: PropsWithChildren) => (
+  <MantineProvider>
+    <ModalProvider>
+      <GridEditorRegistryProvider>
+        <BoardSelectionProvider>{children}</BoardSelectionProvider>
+      </GridEditorRegistryProvider>
+    </ModalProvider>
+  </MantineProvider>
+);
+
 const SelectionConsumer = ({ onReady }: { onReady: (ctx: ReturnType<typeof useBoardSelection>) => void }) => {
   const selection = useBoardSelection();
   onReady(selection);
@@ -88,15 +102,13 @@ describe("BoardSelectionContext", () => {
 
     await act(async () => {
       root.render(
-        <MantineProvider>
-          <BoardSelectionProvider>
-            <SelectionConsumer
-              onReady={(ctx) => {
-                selectionContext = ctx;
-              }}
-            />
-          </BoardSelectionProvider>
-        </MantineProvider>,
+        <SelectionProviders>
+          <SelectionConsumer
+            onReady={(ctx) => {
+              selectionContext = ctx;
+            }}
+          />
+        </SelectionProviders>,
       );
     });
 
@@ -152,15 +164,13 @@ describe("BoardSelectionContext", () => {
 
     await act(async () => {
       root.render(
-        <MantineProvider>
-          <BoardSelectionProvider>
-            <SelectionConsumer
-              onReady={(ctx) => {
-                selectionContext = ctx;
-              }}
-            />
-          </BoardSelectionProvider>
-        </MantineProvider>,
+        <SelectionProviders>
+          <SelectionConsumer
+            onReady={(ctx) => {
+              selectionContext = ctx;
+            }}
+          />
+        </SelectionProviders>,
       );
     });
 
@@ -223,15 +233,13 @@ describe("BoardSelectionContext", () => {
     let selectionContext!: ReturnType<typeof useBoardSelection>;
     await act(async () => {
       root.render(
-        <MantineProvider>
-          <BoardSelectionProvider>
-            <SelectionConsumer
-              onReady={(ctx) => {
-                selectionContext = ctx;
-              }}
-            />
-          </BoardSelectionProvider>
-        </MantineProvider>,
+        <SelectionProviders>
+          <SelectionConsumer
+            onReady={(ctx) => {
+              selectionContext = ctx;
+            }}
+          />
+        </SelectionProviders>,
       );
     });
 

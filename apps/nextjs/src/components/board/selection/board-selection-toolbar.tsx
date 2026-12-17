@@ -22,6 +22,7 @@ import type { ItemDestination } from "@homarr/boards/deck";
 import { getDestinationOptions } from "@homarr/boards/deck";
 import { getBoardTabForSection, useBoardTabs } from "@homarr/boards/tabs";
 import { getBoardLaneColumnCount, getRootSectionLane, getWidgetName } from "@homarr/definitions";
+import { useIsModalOpen } from "@homarr/modals";
 import { useI18n } from "@homarr/translation/client";
 import { widgetCatalogIcons } from "@homarr/ui/widget-icons";
 
@@ -34,6 +35,7 @@ const MAX_AVATARS_DISPLAYED = 5;
 
 export const BoardSelectionToolbar = () => {
   const [isEditMode] = useEditMode();
+  const isModalOpen = useIsModalOpen();
   const {
     selectedItemIds,
     clearSelection,
@@ -59,7 +61,7 @@ export const BoardSelectionToolbar = () => {
     enabled: hasAppWidgets,
   });
 
-  if (!isEditMode || selectedItemIds.size === 0) return null;
+  if (!isEditMode || isModalOpen || selectedItemIds.size === 0) return null;
 
   const appMap = new Map((selectableApps ?? []).map((app) => [app.id, app]));
 
@@ -149,7 +151,6 @@ export const BoardSelectionToolbar = () => {
     <ActionBar
       opened
       onClose={clearSelection}
-      closeOnEscape
       withBorder
       shadow="xl"
       radius="xl"

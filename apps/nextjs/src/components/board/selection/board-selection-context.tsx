@@ -1,19 +1,22 @@
 "use client";
 
-import type { PropsWithChildren } from "react";
+import type { ComponentPropsWithoutRef, PropsWithChildren } from "react";
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from "react";
+import type { DataAttributes } from "@mantine/core";
 import { Button, Group, Text } from "@mantine/core";
 import { useCallbackRef, useIsomorphicEffect } from "@mantine/hooks";
 import { notifications } from "@mantine/notifications";
 
 import { useCurrentLayout, useRequiredBoard } from "@homarr/boards/context";
-import type { ItemDestination } from "@homarr/boards/deck";
-import { getContainerDeck, resolveDeckPlacement, updateContainerDeck } from "@homarr/boards/deck";
+import type { ItemDestination, PlacedEntry } from "@homarr/boards/deck";
+import { getContainerDeck, getDeckCardOfEntry, resolveDeckPlacement, updateContainerDeck } from "@homarr/boards/deck";
 import { useEditMode } from "@homarr/boards/edit-mode";
+import { getBoardLayoutData } from "@homarr/boards/layout-data";
 import { getBoardTabs, useActiveBoardTabId } from "@homarr/boards/tabs";
 import { usePersistBoard } from "@homarr/boards/updater";
 import { createId } from "@homarr/common";
 import { getBoardLaneColumnCount, getRootSectionLane } from "@homarr/definitions";
+import { useConfirmModal } from "@homarr/modals";
 import { showErrorNotification, showSuccessNotification } from "@homarr/notifications";
 import { useI18n } from "@homarr/translation/client";
 import { LazyLoadFeedback } from "@homarr/ui/lazy-content";
@@ -24,6 +27,8 @@ import { createItemCallback } from "~/components/board/items/actions/create-item
 import { getFirstEmptyPosition } from "~/components/board/items/actions/empty-position";
 import { getCrossTabMoveSnapshots } from "~/components/board/items/actions/move-entry-across-tabs";
 import { selectDeckCard } from "~/components/board/sections/deck/deck-card-selection";
+import { useDeckCardTitle } from "~/components/board/sections/deck/use-deck-card-title";
+import { useGridEditorRegistry } from "~/components/board/sections/grid/grid-editor-registry";
 import { commitSectionGridsCallback } from "~/components/board/sections/grid/use-grid-layout-actions";
 import { moveItemsToTabCallback } from "~/components/board/tabs/tab-actions";
 import { playPopSound, playTrashSound } from "../audio/board-sounds";
@@ -97,10 +102,15 @@ export const BoardSelectionProvider = ({ children }: PropsWithChildren) => {
   const currentLayoutId = useCurrentLayout();
   const activeTabId = useActiveBoardTabId();
   const { updateAndPersistBoard } = usePersistBoard(board);
+  const editorRegistry = useGridEditorRegistry();
+  const { openConfirmModal } = useConfirmModal();
+  const getCardTitle = useDeckCardTitle();
+  const tContainer = useI18n("section.container");
   const tCommon = useI18n("common");
   const tSelection = useI18n("item.selection");
   const tDeckError = useI18n("section.container.deck.error");
   const pasteSession = useRef<AbortSignal | null>(null);
+  const pendingRemoval = useRef<Board["items"] | null>(null);
   const [pasteFeedback, setPasteFeedback] = useState<{ onRetry?: () => void } | null>(null);
 
   useIsomorphicEffect(() => {
@@ -128,6 +138,12 @@ export const BoardSelectionProvider = ({ children }: PropsWithChildren) => {
     [tSelection, updateAndPersistBoard],
   );
 
+  useIsomorphicEffect(() => {
+    return () => {
+      pendingRemoval.current = null;
+    };
+  }, [activeTabId, board, currentLayoutId, isEditMode, selectedItemIds]);
+
   useEffect(() => {
     setSelectedItemIds((previous) => {
       if (previous.size === 0) return previous;
@@ -140,9 +156,9 @@ export const BoardSelectionProvider = ({ children }: PropsWithChildren) => {
     if (selectedItemIds.size === 0) return;
 
     const handleKeyDown = (event: KeyboardEvent) => {
-      if (event.key === "Escape") {
-        setSelectedItemIds(new Set());
-      }
+      if (event.key !== "Escape" || pendingRemoval.current) return;
+      if (event.target instanceof Element && event.target.closest('[role="dialog"]')) return;
+      setSelectedItemIds(new Set());
     };
 
     window.addEventListener("keydown", handleKeyDown);
@@ -285,11 +301,8 @@ export const BoardSelectionProvider = ({ children }: PropsWithChildren) => {
     return () => window.removeEventListener("paste", handlePaste);
   }, [activeTabId, isEditMode, pasteItemsFromText]);
 
-  const removeSelectedItems = useCallback(() => {
-    if (selectedItemIds.size === 0) return;
-
-    const count = selectedItemIds.size;
-    const removedItems = board.items.filter((item) => selectedItemIds.has(item.id));
+  const commitRemoval = (removedItems: Board["items"]) => {
+    const count = removedItems.length;
     const removedMemberships = board.sections.flatMap((section) =>
       (getContainerDeck(board, section.id)?.cards ?? []).map((card) => ({
         sectionId: section.id,
@@ -336,7 +349,90 @@ export const BoardSelectionProvider = ({ children }: PropsWithChildren) => {
       ),
       autoClose: 10_000,
     });
-  }, [board, clearSelection, persistBoard, selectedItemIds, tCommon, tDeckError, tSelection]);
+  };
+
+  const getItemLocation = (sectionId: string, itemId: string) => {
+    const { sectionsById } = getBoardLayoutData(board, currentLayoutId);
+    const path: string[] = [];
+    let section = sectionsById.get(sectionId);
+    let entry: PlacedEntry = { type: "item", id: itemId };
+    while (section?.kind === "container" && path.length < sectionsById.size) {
+      const container = section.options.title.trim() || tContainer("untitled");
+      const card = getDeckCardOfEntry(board, section.id, entry);
+      if (card) {
+        const index = getContainerDeck(board, section.id)?.cards.indexOf(card) ?? 0;
+        path.unshift(tContainer("deck.target", { container, card: getCardTitle(card, index) }));
+      } else {
+        path.unshift(container);
+      }
+      entry = { type: "section", id: section.id };
+      const parentId = section.layouts.find((candidate) => candidate.layoutId === currentLayoutId)?.parentSectionId;
+      if (!parentId) break;
+      section = sectionsById.get(parentId);
+    }
+    return path.join(" / ") || tContainer("untitled");
+  };
+
+  const requestRemoval = useCallbackRef((cut?: { clipboardData: DataTransfer; value: string }) => {
+    if (!isEditMode || !selectedItemIds.size || pendingRemoval.current) return;
+    const items = board.items.filter((item) => selectedItemIds.has(item.id));
+    if (items.length !== selectedItemIds.size) return;
+
+    const { editors } = editorRegistry.getSnapshot();
+    const hiddenLocations: string[] = [];
+    for (const item of items) {
+      const layout = item.layouts.find((candidate) => candidate.layoutId === currentLayoutId);
+      if (!layout) return;
+      const editor = editors.get(layout.sectionId);
+      const element = editor?.entryElementStore.getSnapshot().elements.get(item.id);
+      if (!editor?.disabled && element?.isConnected && !element.closest("[inert]")) continue;
+
+      hiddenLocations.push(getItemLocation(layout.sectionId, item.id));
+    }
+
+    if (hiddenLocations.length === 0) {
+      cut?.clipboardData.setData("text/plain", cut.value);
+      commitRemoval(items);
+      return;
+    }
+
+    pendingRemoval.current = items;
+    openConfirmModal(
+      {
+        title: tSelection(cut ? "confirmCut" : "confirmDelete", { count: items.length }),
+        children: (
+          <>
+            <Text>{tSelection("hiddenLocations", { count: hiddenLocations.length })}</Text>
+            {[...new Set(hiddenLocations)].map((location) => (
+              <Text key={location} fw={600} style={{ overflowWrap: "anywhere" }}>
+                {location}
+              </Text>
+            ))}
+          </>
+        ),
+        labels: { confirm: cut ? tSelection("cut") : tCommon("action.delete") },
+        cancelProps: { "data-autofocus": true } as ComponentPropsWithoutRef<"button"> & DataAttributes,
+        confirmProps: { "data-autofocus": undefined } as ComponentPropsWithoutRef<"button"> & DataAttributes,
+        onConfirm: async () => {
+          if (pendingRemoval.current !== items) return;
+          if (cut) {
+            try {
+              await navigator.clipboard.writeText(cut.value);
+            } catch {
+              showErrorNotification({ title: tCommon("error"), message: tSelection("copyError") });
+              return;
+            }
+          }
+          if (pendingRemoval.current === items) commitRemoval(items);
+        },
+      },
+      {
+        onClose: () => {
+          pendingRemoval.current = null;
+        },
+      },
+    );
+  });
 
   const moveSelectedItemsToSection = useCallback(
     (destination: ItemDestination, maxRowCount?: number | null) => {
@@ -534,13 +630,13 @@ export const BoardSelectionProvider = ({ children }: PropsWithChildren) => {
         return;
       }
 
-      event.clipboardData.setData("text/plain", value);
       event.preventDefault();
       if (event.type === "cut") {
-        removeSelectedItems();
+        requestRemoval({ clipboardData: event.clipboardData, value });
         return;
       }
 
+      event.clipboardData.setData("text/plain", value);
       showSuccessNotification({
         title: tCommon("success"),
         message: tSelection("copied", { count: selectedItems.length }),
@@ -553,7 +649,7 @@ export const BoardSelectionProvider = ({ children }: PropsWithChildren) => {
       window.removeEventListener("copy", handleClipboard);
       window.removeEventListener("cut", handleClipboard);
     };
-  }, [board.items, currentLayoutId, isEditMode, removeSelectedItems, selectedItemIds, tCommon, tSelection]);
+  }, [board.items, currentLayoutId, isEditMode, requestRemoval, selectedItemIds, tCommon, tSelection]);
 
   const value = useMemo(
     () => ({
@@ -563,7 +659,7 @@ export const BoardSelectionProvider = ({ children }: PropsWithChildren) => {
       isSelected,
       copySelectedItems,
       pasteItems,
-      removeSelectedItems,
+      removeSelectedItems: () => requestRemoval(),
       moveSelectedItemsToSection,
       moveSelectedItemsToTab,
     }),
@@ -574,7 +670,7 @@ export const BoardSelectionProvider = ({ children }: PropsWithChildren) => {
       moveSelectedItemsToSection,
       moveSelectedItemsToTab,
       pasteItems,
-      removeSelectedItems,
+      requestRemoval,
       selectedItemIds,
       toggleSelectItem,
     ],

@@ -368,7 +368,7 @@ export const SectionGrid = ({
       : getReadonlyCanvasAttributes({ label });
   const editorClassName = combineClasses("board-grid-editor", classes.editorGrid);
   const expandCollapsedSectionsForPointerEdit = (event: PointerEvent<HTMLDivElement>) => {
-    if (!isEditMode || directCollapsedIds.size === 0 || event.button !== 0) return;
+    if (!isEditMode || directCollapsedIds.size === 0 || event.button !== 0 || event.ctrlKey || event.metaKey) return;
     const target = event.target;
     if (!(target instanceof Element)) return;
     const entry = target.closest('[data-editor-grid-entry="true"]');
@@ -378,6 +378,7 @@ export const SectionGrid = ({
   };
   const expandCollapsedSectionsForKeyboardEdit = (event: KeyboardEvent<HTMLDivElement>) => {
     if (!isEditMode || directCollapsedIds.size === 0 || !EDIT_ACTIVATION_KEYS.has(event.key)) return;
+    if (event.ctrlKey || event.metaKey || event.altKey) return;
     const target = event.target;
     if (!(target instanceof Element) || !target.matches('[data-editor-grid-entry="true"]')) return;
     expandSectionsForEditing(directCollapsedIds);
