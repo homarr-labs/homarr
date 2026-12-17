@@ -25,6 +25,12 @@ const getOverflowBucket = (id: string) => {
   return (hash >>> 0) % maximumTrackedNotificationIds;
 };
 
+const getOverflowBuckets = (id: string, revision?: string) => {
+  const buckets = [getOverflowBucket(id)];
+  if (revision !== undefined) buckets.push(getOverflowBucket(JSON.stringify([id, revision])));
+  return buckets;
+};
+
 export const updateSeenNotificationIds = (
   data: Pick<Notification, "id" | "revision">[],
   previous?: SeenNotificationIds,
@@ -37,9 +43,10 @@ export const updateSeenNotificationIds = (
       if (previous.ids.has(id)) {
         if (revision !== undefined && previous.ids.get(id) !== revision) firstNewId = id;
       } else {
-        const bucket = getOverflowBucket(id);
-        if (remaining?.[bucket]) remaining[bucket]--;
-        else firstNewId = id;
+        for (const bucket of getOverflowBuckets(id, revision)) {
+          if (remaining?.[bucket]) remaining[bucket]--;
+          else firstNewId = id;
+        }
       }
     }
 
@@ -47,8 +54,9 @@ export const updateSeenNotificationIds = (
       seen.ids.set(id, revision);
     } else {
       seen.overflowCounts ??= new Uint32Array(maximumTrackedNotificationIds);
-      const bucket = getOverflowBucket(id);
-      seen.overflowCounts[bucket] = (seen.overflowCounts[bucket] ?? 0) + 1;
+      for (const bucket of getOverflowBuckets(id, revision)) {
+        seen.overflowCounts[bucket] = (seen.overflowCounts[bucket] ?? 0) + 1;
+      }
     }
   }
   return { seen, firstNewId };

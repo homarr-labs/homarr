@@ -42,12 +42,14 @@ available service icons.
 
 ### Sound alerts
 
-Sound is off by default. Turn on **Play sound for new notifications** in the widget settings, then select
-**Enable and test sound** in the widget to allow audio in this browser tab. Repeat this step after reloading the page.
+Sound is off by default. Turn on **Play sound for new notifications** and save the widget. The editor preview stays
+silent. Select **Enable and test sound** in the widget to allow audio in this browser tab. Repeat this step after
+reloading the page.
 
 The first load is silent. Widgets in the same tab share one chime for a new notification from the same integration.
 Separate tabs can each chime. With sound turned on, the widget keeps checking for messages in the background,
-but your browser may delay those checks.
+but your browser may delay those checks. If an integration returns more than 5,000 notifications at once,
+Homarr tracks the rest approximately and may miss a replacement or update.
 
 ### Message formatting and deletion
 

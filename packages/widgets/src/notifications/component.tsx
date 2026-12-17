@@ -33,28 +33,30 @@ export default function NotificationsWidget({
   integrationIds,
   width,
   height,
+  isPreview,
   displayMode,
   displayScale = 1,
   widgetRuntimeRef,
 }: WidgetComponentProps<"notifications">) {
+  const soundEnabled = options.playSound && !isPreview;
   const notificationsQueryInput = { integrationIds };
   const notificationsQuery = clientApi.widget.notifications.getNotifications.useQuery(notificationsQueryInput, {
-    refetchIntervalInBackground: options.playSound,
+    refetchIntervalInBackground: soundEnabled,
   });
   const notificationData = getUsableWidgetQueryData(notificationsQuery);
   const notificationIntegrations = useMemo(() => notificationData ?? [], [notificationData]);
   const { isPending } = notificationsQuery;
 
-  const soundIntegrationIds = options.playSound ? integrationIds.toSorted() : [];
+  const soundIntegrationIds = soundEnabled ? integrationIds.toSorted() : [];
   useShallowEffect(() => {
     if (soundIntegrationIds.length === 0) return;
     return subscribeToNotificationSound(soundIntegrationIds);
   }, [soundIntegrationIds]);
 
   useEffect(() => {
-    if (!options.playSound || notificationsQuery.isError) return;
+    if (!soundEnabled || notificationsQuery.isError) return;
     updateNotificationSound(notificationIntegrations);
-  }, [options.playSound, notificationsQuery.isError, notificationIntegrations]);
+  }, [soundEnabled, notificationsQuery.isError, notificationIntegrations]);
 
   const t = useI18n("widget.notifications");
   const tCommon = useI18n("common");
@@ -273,6 +275,7 @@ export default function NotificationsWidget({
           variant="subtle"
           aria-label={t("enableAndTestSound")}
           title={t("enableAndTestSound")}
+          disabled={isPreview}
           onClick={() => void enableAndTestNotificationSound().catch((error: unknown) => console.error(error))}
         >
           <IconVolume style={iconSizes.md} />
