@@ -7229,7 +7229,7 @@
           "description": "Check the Homarr logs for details."
         },
         "viewSaveTitle": "Could not save the selected tab",
-        "viewSaveMessage": "The tab is shown for now but will reset when the board reloads."
+        "viewSaveMessage": "The previous tab is still selected. Try again."
       },
       "range": {
         "1h": "1h",

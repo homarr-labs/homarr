@@ -65,33 +65,29 @@ export default function WazuhWidget(props: WidgetComponentProps<"wazuh">) {
   const { data: session } = useSession();
   const hasChangeAccess = board ? constructBoardPermissions(board, session).hasChangeAccess : false;
   const savePendingRef = useRef(false);
-  const { mutate: saveItemOptions } = clientApi.widget.options.saveItemOptions.useMutation({
-    onError: () => showErrorNotification({ title: t("error.viewSaveTitle"), message: t("error.viewSaveMessage") }),
-  });
+  const { mutateAsync: saveItemOptions, isPending, variables } = clientApi.widget.options.saveItemOptions.useMutation();
 
   const visibleViews = getVisibleWazuhViews(options.visibleViews);
-  const view = resolveWazuhView(options.view, visibleViews);
+  const view = resolveWazuhView(isPending ? variables.newOptions.view : options.view, visibleViews);
 
-  // Same flow as the Beszel system switcher: update locally first, then persist the invisible option.
   const handleViewChange = useCallback(
-    (value: string | null) => {
+    async (value: string | null) => {
       if (!value || value === options.view || savePendingRef.current) return;
-      const previousValue = options.view;
-      const newView = value as WazuhView;
-      setOptions({ newOptions: { view: newView } });
-      if (!hasChangeAccess || !boardId || !itemId) return;
-      savePendingRef.current = true;
-      saveItemOptions(
-        { boardId, itemId, newOptions: { view: newView } },
-        {
-          onError: () => setOptions({ newOptions: { view: previousValue } }),
-          onSettled: () => {
-            savePendingRef.current = false;
-          },
-        },
-      );
+      const newOptions = { view: value as WazuhView };
+      if (hasChangeAccess && boardId && itemId) {
+        savePendingRef.current = true;
+        try {
+          await saveItemOptions({ boardId, itemId, newOptions });
+        } catch {
+          showErrorNotification({ title: t("error.viewSaveTitle"), message: t("error.viewSaveMessage") });
+          return;
+        } finally {
+          savePendingRef.current = false;
+        }
+      }
+      setOptions({ newOptions });
     },
-    [boardId, hasChangeAccess, itemId, options.view, saveItemOptions, setOptions],
+    [boardId, hasChangeAccess, itemId, options.view, saveItemOptions, setOptions, t],
   );
 
   if (visibleViews.length <= 1) {
