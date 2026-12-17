@@ -165,12 +165,14 @@ export default function NotificationsWidget({
       try {
         await utils.widget.notifications.getNotifications.cancel();
         await utils.widget.notifications.getNotifications.invalidate(undefined, undefined, { throwOnError: true });
-      } catch {
-        showErrorNotification({
-          title: t("refreshNotificationsFailed"),
-          message: hasDeleteFailures ? t("deleteAndRefreshFailedMessage") : t("refreshNotificationsFailedMessage"),
-        });
-        return;
+      } catch (error) {
+        if (!isCancelledError(error)) {
+          showErrorNotification({
+            title: t("refreshNotificationsFailed"),
+            message: hasDeleteFailures ? t("deleteAndRefreshFailedMessage") : t("refreshNotificationsFailedMessage"),
+          });
+          return;
+        }
       }
       if (hasDeleteFailures) {
         let message = t("deleteAllFailedMessage");
