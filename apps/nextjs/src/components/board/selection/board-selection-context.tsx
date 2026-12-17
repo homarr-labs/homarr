@@ -22,7 +22,12 @@ import { useI18n } from "@homarr/translation/client";
 import { LazyLoadFeedback } from "@homarr/ui/lazy-content";
 
 import type { Board, ContainerSection, ItemLayout } from "~/app/[locale]/boards/_types";
-import { assignDeckCard, getDeckRowLimit, getPlacementKey } from "~/components/board/items/actions/assign-deck-card";
+import {
+  assignDeckCard,
+  getDeckRowLimit,
+  getPlacementKey,
+  packContainerItems,
+} from "~/components/board/items/actions/assign-deck-card";
 import { createItemCallback } from "~/components/board/items/actions/create-item";
 import { getFirstEmptyPosition } from "~/components/board/items/actions/empty-position";
 import { getCrossTabMoveSnapshots } from "~/components/board/items/actions/move-entry-across-tabs";
@@ -52,15 +57,20 @@ const restoreRemovedItems = (
 ): Board | null => {
   let next: Board = { ...previous, items: [...previous.items, ...removedItems] };
   for (const sectionId of new Set(removedMemberships.map((membership) => membership.sectionId))) {
-    if (!getContainerDeck(next, sectionId)) continue;
     const cards = removedMemberships
       .filter((membership) => membership.sectionId === sectionId && membership.itemIds.length > 0)
       .map(({ cardId, itemIds }) => ({ cardId, itemIds }));
     if (cards.length === 0) continue;
+    const restoredIds = new Set(cards.flatMap(({ itemIds }) => itemIds));
+    if (!getContainerDeck(next, sectionId)) {
+      const packed = packContainerItems(next, sectionId, [...restoredIds], { boundByContent: true });
+      if (!packed) return null;
+      next = packed;
+      continue;
+    }
     const restored = updateContainerDeck(next, sectionId, { type: "restore", cards });
     if (restored === next) return null;
     next = restored;
-    const restoredIds = new Set(cards.flatMap(({ itemIds }) => itemIds));
     for (const card of getContainerDeck(next, sectionId)?.cards ?? []) {
       const itemIds = card.itemIds.filter((id) => restoredIds.has(id));
       if (itemIds.length === 0) continue;

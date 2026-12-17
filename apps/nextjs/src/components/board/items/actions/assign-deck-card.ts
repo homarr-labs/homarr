@@ -3,6 +3,7 @@ import { boardGridCoordinateLimit } from "@homarr/validation/shared";
 
 import type { Board, ContainerSection } from "~/app/[locale]/boards/_types";
 import { getFirstEmptyPosition } from "./empty-position";
+import type { DeckCardScope } from "./section-elements";
 import { getSectionElements } from "./section-elements";
 
 interface Rect {
@@ -78,8 +79,23 @@ export const assignDeckCard = (
   const assigned = updateContainerDeck(board, sectionId, { type: "assign", cardId, itemIds });
   if (assigned === board) return null;
   const card = getContainerDeck(assigned, sectionId)?.cards.find(({ id }) => id === cardId);
+  if (!card) return null;
+  return packContainerItems(assigned, sectionId, itemIds, { card, placed, boundByContent });
+};
+
+interface PackContainerItemsOptions extends AssignDeckCardOptions {
+  card?: DeckCardScope;
+  placed?: ReadonlySet<string>;
+}
+
+export const packContainerItems = (
+  assigned: Board,
+  sectionId: string,
+  itemIds: readonly string[],
+  { card, placed, boundByContent = false }: PackContainerItemsOptions,
+): Board | null => {
   const container = assigned.sections.find((section) => section.id === sectionId);
-  if (!card || container?.kind !== "container") return null;
+  if (container?.kind !== "container") return null;
 
   const positions = new Map<string, Rect>();
   for (const containerLayout of container.layouts) {
@@ -89,16 +105,14 @@ export const assignDeckCard = (
       const layout = assigned.items
         .find(({ id }) => id === itemId)
         ?.layouts.find((entry) => entry.layoutId === layoutId);
-      if (!layout || layout.sectionId !== sectionId || placed.has(getPlacementKey(layoutId, itemId))) continue;
+      if (!layout || layout.sectionId !== sectionId || placed?.has(getPlacementKey(layoutId, itemId))) continue;
       movers.push({ id: itemId, rect: layout });
     }
     if (movers.length === 0) continue;
     const moverIds = new Set(movers.map(({ id }) => id));
-    const fixed = getSectionElements(assigned, {
-      sectionId,
-      layoutId,
-      card: { itemIds: card.itemIds.filter((id) => !moverIds.has(id)), holdsContainers: card.holdsContainers },
-    });
+    const fixed = getSectionElements(assigned, { sectionId, layoutId, card }).filter(
+      (entry) => entry.kind === "container" || !moverIds.has(entry.id),
+    );
     let height = getDeckRowLimit(container, containerLayout);
     if (boundByContent) {
       const contentHeight = Math.max(height, ...fixed.map(getBottom), ...movers.map(({ rect }) => getBottom(rect)));
