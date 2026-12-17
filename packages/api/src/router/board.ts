@@ -2627,7 +2627,7 @@ export const boardRouter = createTRPCRouter({
       mcp: {
         enabled: true,
         description:
-          "Patch the top-level options of one existing widget without changing its ID, integration bindings, advanced options or placements. Requires modify access; configuring Custom Widgets requires admin. Get boardId and itemId from board_getItems. Supply only changed option keys; arrays and nested objects replace that option's entire value. For smartHome-controls use presentation: 'controlPanel' for controls or 'entities' for the entity list. Returns { itemId }.",
+          "Patch the top-level options of one existing widget without changing its ID, integration bindings, advanced options or placements. Requires modify access; configuring Custom Widgets requires admin. Get boardId and itemId from board_getItems. Supply only changed option keys; arrays and nested objects replace that option's entire value. Concurrent changes to any option can cause CONFLICT. Re-read board_getItems with boardId and itemId before retrying. Retry only if instanceId, kind and the values of all keys you intend to change still match your previous read. For smartHome-controls use presentation: 'controlPanel' for controls or 'entities' for the entity list. Returns { itemId }.",
       },
     })
     .input(
