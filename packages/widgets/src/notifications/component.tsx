@@ -125,10 +125,13 @@ export default function NotificationsWidget({
       revision,
     ]),
   );
+  const includesHomeAssistant = deletableNotifications.some(
+    ({ integrationKind }) => integrationKind === "homeAssistant",
+  );
   const bulkDeleteConfirmationMessage = t("deleteAllConfirmationMessage", {
     count: deletableNotifications.length,
     integrations: [...new Set(deletableNotifications.map(({ integrationName }) => integrationName))].join(", "),
-    homeAssistant: String(deletableNotifications.some(({ integrationKind }) => integrationKind === "homeAssistant")),
+    homeAssistant: String(includesHomeAssistant),
   });
   const deleteAllNotifications = async () => {
     setIsDeletingAll(true);
@@ -198,12 +201,14 @@ export default function NotificationsWidget({
   const columns = isAdvanced && width >= 720 ? 2 : 1;
   const spacing = !isAdvanced || isRoomy ? "sm" : "xs";
   const isShort = responsiveHeight < 120;
+  const shortConfirmationHeight = includesHomeAssistant ? "5.5em" : "3.5em";
   const bulkDeleteButton = deletableNotifications.length > 0 && (
     <Group justify="flex-end">
       <InlineConfirmButton
         key={bulkDeleteKey}
         size="compact-xs"
-        mih={isShort ? "3.5em" : undefined}
+        mih={isShort ? shortConfirmationHeight : undefined}
+        timeout={includesHomeAssistant ? 8_000 : undefined}
         variant="subtle"
         color="red"
         leftSection={<IconTrash style={iconSizes.md} />}
