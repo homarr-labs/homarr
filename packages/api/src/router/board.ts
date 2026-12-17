@@ -1824,10 +1824,21 @@ async function saveBoardAsync(ctx: { db: Database; session: Session }, input: z.
   let saved: { contentRevision: string } | undefined;
   let createdItems: { id: string; instanceId: string }[] | undefined;
   await serializeBoardItemPlacementAsync(input.id, async () => {
+    const submittedSectionIds = getSubmittedIds(input.sections, "Section");
+    const submittedItemIds = getSubmittedIds(input.items, "Item");
+    const storedSections = new Map(dbBoard.sections.map((section) => [section.id, section]));
+    const storedItems = new Map(dbBoard.items.map((item) => [item.id, item]));
+    for (const section of input.sections) {
+      const stored = storedSections.get(section.id);
+      if (stored && stored.kind !== section.kind) {
+        throw new TRPCError({ code: "BAD_REQUEST", message: `Section "${section.id}" cannot change kind` });
+      }
+    }
+
     const effective = hasDecks
       ? {
-          items: getEffectiveItemPlacements(input.items, dbBoard.items),
-          sections: getEffectiveSectionPlacements(input.sections, dbBoard.sections),
+          items: getEffectiveItemPlacements(input.items, storedItems),
+          sections: getEffectiveSectionPlacements(input.sections, storedSections),
         }
       : input;
     throwIfBoardLayoutBoundsInvalid(
@@ -1845,7 +1856,6 @@ async function saveBoardAsync(ctx: { db: Database; session: Session }, input: z.
       storedItems: dbBoard.items,
     });
 
-    const storedItems = new Map(dbBoard.items.map((item) => [item.id, item]));
     for (const item of input.items) {
       if (item.kind === "app") item.options = normalizeAppWidgetOptions(item.options);
       if (item.kind !== "timetable") continue;
@@ -1855,8 +1865,6 @@ async function saveBoardAsync(ctx: { db: Database; session: Session }, input: z.
       await validateTimetableOptionsChangeAsync(item.options, previousOptions);
     }
 
-    const repeatedItemIds = getRepeatedIds(input.items);
-    const storedSections = new Map(dbBoard.sections.map((section) => [section.id, section]));
     for (const section of input.sections) {
       const smart = section.kind === "container" ? section.options.smart : undefined;
       if (!smart?.enabled || smart.states.length === 0) {
@@ -1875,13 +1883,6 @@ async function saveBoardAsync(ctx: { db: Database; session: Session }, input: z.
         continue;
       }
       const memberIds = getDeckMemberIds(effective.items, section.id);
-      const repeatedItemId = memberIds.find((itemId) => repeatedItemIds.has(itemId));
-      if (repeatedItemId) {
-        throw new TRPCError({
-          code: "BAD_REQUEST",
-          message: `Item "${repeatedItemId}" is submitted more than once and placed in deck "${section.id}"`,
-        });
-      }
       const states = canonicalizeDeckCards(smart.states, memberIds);
       const canonical = containerDeckOptionsSchema.safeParse({ ...smart, states });
       if (!canonical.success) {
@@ -1894,8 +1895,6 @@ async function saveBoardAsync(ctx: { db: Database; session: Session }, input: z.
       throwIfNewDeckCardOverlap(section.id, smart.states, effective, dbBoard);
     }
 
-    const submittedItemIds = new Set(input.items.map(({ id }) => id));
-    const submittedSectionIds = new Set(input.sections.map(({ id }) => id));
     const addedItems = input.items.filter(({ id }) => !storedItems.has(id));
     const itemRows = addedItems.map((item) => ({
       id: item.id,
@@ -3624,14 +3623,18 @@ interface DeckOccupant {
   rects: readonly PlacementRectangle[];
 }
 
-const getRepeatedIds = (entries: readonly { id: string }[]) => {
-  const seen = new Set<string>();
-  const repeated = new Set<string>();
-  for (const { id } of entries) {
-    if (seen.has(id)) repeated.add(id);
-    seen.add(id);
+const getSubmittedIds = (entries: readonly (PlacedItem | PlacedSection)[], type: "Item" | "Section") => {
+  const ids = new Set<string>();
+  for (const { id, layouts: placements } of entries) {
+    if (ids.has(id)) {
+      throw new TRPCError({ code: "BAD_REQUEST", message: `${type} "${id}" is submitted more than once` });
+    }
+    ids.add(id);
+    if (placements && new Set(placements.map(({ layoutId }) => layoutId)).size !== placements.length) {
+      throw new TRPCError({ code: "BAD_REQUEST", message: `${type} "${id}" has multiple placements in one layout` });
+    }
   }
-  return repeated;
+  return ids;
 };
 
 const getDeckSaveError = (sectionId: string, states: readonly DeckCardOptions[], error: z.ZodError) => {
@@ -3771,32 +3774,25 @@ const includeUnappliedPlacements = <T extends { layouts?: readonly PlacementRect
   return [...effective, ...unapplied];
 };
 
-const getEffectiveItemPlacements = (submitted: readonly PlacedItem[], stored: readonly PlacedItem[]): PlacedItem[] => {
-  const storedById = new Map(stored.map((item) => [item.id, item]));
-  return submitted.map((item) => {
+const getEffectiveItemPlacements = (
+  submitted: readonly PlacedItem[],
+  storedById: ReadonlyMap<string, PlacedItem>,
+): PlacedItem[] =>
+  submitted.map((item) => {
     const storedItem = storedById.get(item.id);
     if (!storedItem) return item;
     return { id: item.id, layouts: overlaySubmittedLayouts(item.layouts, storedItem.layouts) };
   });
-};
 
 const getEffectiveSectionPlacements = (
-  submitted: readonly PlacedSection[],
-  stored: readonly PlacedSection[],
-): PlacedSection[] => {
-  const storedById = new Map(stored.map((section) => [section.id, section]));
-  return submitted.map((section) => {
+  submitted: readonly SubmittedSection[],
+  storedById: ReadonlyMap<string, SubmittedSection>,
+): PlacedSection[] =>
+  submitted.map((section) => {
     const storedSection = storedById.get(section.id);
-    if (!storedSection) return section;
-    const storedLayouts = storedSection.layouts ?? [];
-    if (section.kind !== "container") return { ...section, kind: storedSection.kind, layouts: storedLayouts };
-    return {
-      ...section,
-      kind: storedSection.kind,
-      layouts: overlaySubmittedLayouts(section.layouts ?? [], storedLayouts),
-    };
+    if (section.kind !== "container" || storedSection?.kind !== "container") return section;
+    return { ...section, layouts: overlaySubmittedLayouts(section.layouts, storedSection.layouts) };
   });
-};
 
 const getDeckMemberIds = (
   boardItems: readonly { id: string; layouts: readonly { sectionId: string }[] }[],
