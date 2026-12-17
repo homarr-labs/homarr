@@ -96,6 +96,7 @@ import {
 
 import { createTRPCRouter, permissionRequiredProcedure, protectedProcedure, publicProcedure } from "../trpc";
 import { throwIfActionForbiddenAsync } from "./board/board-access";
+import { updateStoredItemOptionsAsync } from "./board/item-options";
 import { throwIfIntegrationActionsForbiddenAsync } from "./integration/integration-access";
 import {
   throwIfCustomWidgetBoardDuplicationForbidden,
@@ -1751,6 +1752,9 @@ export const boardRouter = createTRPCRouter({
         tags: ["boards"],
         protect: true,
         summary: "Save dashboard content",
+        successDescription:
+          "Returns the new contentRevision when expectedRevision is supplied. Otherwise the response body is empty.",
+        errorResponses: [400, 401, 403, 404, 409, 500],
         description:
           "Save the editor's complete sections and items arrays, including widget options and placements. Omitted items and sections are removed. Pass the original contentRevision as expectedRevision to reject stale edits and receive the new contentRevision. Preserve options.smart on existing decks or explicitly set enabled to false to turn them off. Placements must fit their parent section's columns in each layout. A container with options.smart.enabled and at least one card in options.smart.states is a deck (with no cards it behaves as a plain container): each item belongs to the card in options.smart.states[].itemIds, items on different cards may share cells, card item IDs that are not placed in that container are dropped, and placed items missing from every card join the first card with room, trying cards without the legacy enabled: false flag before those with it; a save that leaves more than 128 items on one card is rejected. Requires modify access; Custom Widget placement changes require admin access.",
       },
@@ -2583,14 +2587,7 @@ export const boardRouter = createTRPCRouter({
           storedItems: [{ id: item.id, kind: item.kind, options: previousOptions }],
         });
         if (item.kind === "timetable") await validateTimetableOptionsChangeAsync(options, previousOptions);
-        const updatedItems = await ctx.db
-          .update(items)
-          .set({ options: superjson.stringify(options) })
-          .where(and(itemWhere, eq(items.kind, item.kind), eq(items.options, item.options)))
-          .returning({ id: items.id });
-        if (updatedItems.length === 0) {
-          throw new TRPCError({ code: "CONFLICT", message: "Item changed while updating options; read it again" });
-        }
+        await updateStoredItemOptionsAsync(ctx.db, item, options);
         return { itemId: item.id };
       });
     }),
@@ -3274,6 +3271,19 @@ const writeBoardSnapshotAsync = async (
 ) => {
   await db.transaction(async (transaction) => {
     await lockBoardAsync(transaction, snapshot.id);
+    if (snapshot.scope === "content") {
+      await transaction.execute(
+        sql`select ${items.id} from ${items} where ${eq(items.boardId, snapshot.id)} for update`,
+      );
+      const integrationIds = new Set(
+        snapshot.items.flatMap((item) => item.integrations.map(({ integrationId }) => integrationId)),
+      );
+      if (integrationIds.size > 0) {
+        await transaction.execute(
+          sql`select ${integrations.id} from ${integrations} where ${inArray(integrations.id, [...integrationIds])} for key share`,
+        );
+      }
+    }
     assertBoardCurrent(snapshot, await transaction.query.boards.findFirst(getBoardSnapshotQuery(snapshot.id)));
     await write(transaction);
   });

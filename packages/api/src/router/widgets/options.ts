@@ -1,5 +1,5 @@
 import { TRPCError } from "@trpc/server";
-import SuperJSON from "superjson";
+import { parse } from "superjson";
 import { z } from "zod/v4";
 
 import { eq } from "@homarr/db";
@@ -9,6 +9,7 @@ import { boards, items } from "@homarr/db/schema";
 import type { WidgetOptionsSettings } from "../../../../widgets/src";
 import { createTRPCRouter, protectedProcedure, publicProcedure } from "../../trpc";
 import { throwIfActionForbiddenAsync } from "../board/board-access";
+import { updateStoredItemOptionsAsync } from "../board/item-options";
 import { validateTimetableOptionsChangeAsync } from "./timetable";
 import { throwIfCustomWidgetPlacementChangeForbidden } from "../board/custom-widget-placement-access";
 
@@ -47,7 +48,7 @@ export const optionsRouter = createTRPCRouter({
         });
       }
 
-      const previousOptions = SuperJSON.parse<Record<string, unknown>>(item.options);
+      const previousOptions = parse<Record<string, unknown>>(item.options);
       const updatedOptions = { ...previousOptions, ...input.newOptions };
       if (item.kind === "timetable") {
         await validateTimetableOptionsChangeAsync(updatedOptions, previousOptions);
@@ -57,9 +58,6 @@ export const optionsRouter = createTRPCRouter({
         submittedItems: [{ id: item.id, kind: item.kind, options: updatedOptions }],
         storedItems: [{ id: item.id, kind: item.kind, options: previousOptions }],
       });
-      await ctx.db
-        .update(items)
-        .set({ options: SuperJSON.stringify(updatedOptions) })
-        .where(eq(items.id, input.itemId));
+      await updateStoredItemOptionsAsync(ctx.db, item, updatedOptions);
     }),
 });
