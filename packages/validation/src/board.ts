@@ -154,7 +154,7 @@ export const boardSaveSchema = z.object({
   id: z.string(),
   sections: z.array(sectionSchema),
   items: z.array(commonItemSchema),
-  expectedIds: z.object({ items: z.array(z.string()), sections: z.array(z.string()) }).optional(),
+  expectedRevision: z.string().length(64).optional(),
 });
 
 export const boardCreateSchema = z.object({

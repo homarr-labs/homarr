@@ -12,9 +12,9 @@ The in-app reference loads its schema from `/api/openapi?format=scalar` on your 
 
 REST exposes selected existing Homarr controls. Use tRPC for advanced operations; both accept the `ApiKey` header.
 `PUT /api/boards/{id}/content` uses the dashboard editor's complete `sections` and `items` arrays. Omitted entries are
-removed, so read the current content through tRPC `board.getBoardByName` before editing it. To avoid removing
-someone else's additions, pass the original item and section IDs in `expectedIds.items` and `expectedIds.sections`.
-If either set has changed, reload the board and reapply your edits before retrying. To move or resize one widget,
+removed, so read the current content through tRPC `board.getBoardByName` before editing it. To avoid overwriting
+someone else's edits, pass the board's `contentRevision` as `expectedRevision`. A successful guarded save returns
+the new `contentRevision`. On a conflict, reload the board and reapply your edits before retrying. To move or resize one widget,
 use the item-layout endpoint instead.
 
 Use `GET /api/users/preferences` and `PATCH /api/users/preferences` to read or change preferences. Send only changed

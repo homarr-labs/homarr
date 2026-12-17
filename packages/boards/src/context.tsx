@@ -76,6 +76,7 @@ export const BoardProvider = ({
     { name: initialBoard.name },
     {
       initialData: initialBoard,
+      structuralSharing: false,
       // The route already fetched this board, so keep it fresh long enough to
       // avoid an immediate duplicate request while still surfacing remote edits
       // when a user later returns to the board.

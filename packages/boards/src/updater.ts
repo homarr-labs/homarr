@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useMemo } from "react";
-import { MutationObserver, useQueryClient } from "@tanstack/react-query";
+import { MutationObserver, replaceEqualDeep, useQueryClient } from "@tanstack/react-query";
 import { getMutationKey, getQueryKey } from "@trpc/react-query";
 
 import type { RouterOutputs } from "@homarr/api";
@@ -14,18 +14,13 @@ type Board = RouterOutputs["board"]["getHomeBoard"];
 type BoardIdentity = Pick<Board, "id" | "name">;
 type UpdateCallback = (previous: Board) => Board;
 
-const getBoardIds = (board: Board) => ({
-  items: board.items.map(({ id }) => id),
-  sections: board.sections.map(({ id }) => id),
-});
+const revisionByDraft = new WeakMap<Board, { current: string }>();
 
-const savedIdsByDraft = new WeakMap<Board, { current: ReturnType<typeof getBoardIds> }>();
-
-const getSavedIds = (board: Board) => {
-  const saved = savedIdsByDraft.get(board);
+const getSavedRevision = (board: Board) => {
+  const saved = revisionByDraft.get(board);
   if (saved) return saved;
-  const initial = { current: getBoardIds(board) };
-  savedIdsByDraft.set(board, initial);
+  const initial = { current: board.contentRevision };
+  revisionByDraft.set(board, initial);
   return initial;
 };
 
@@ -36,14 +31,14 @@ export const useBoardSaveOptions = (id: string) => {
       mutationKey: getMutationKey(clientApi.board.saveBoard),
       scope: { id: `board-save:${id}` },
       mutationFn: async (board: Board) => {
-        const savedIds = getSavedIds(board);
-        await utils.client.board.saveBoard.mutate({
+        const revision = getSavedRevision(board);
+        const saved = await utils.client.board.saveBoard.mutate({
           id: board.id,
           items: board.items,
           sections: board.sections,
-          expectedIds: savedIds.current,
+          expectedRevision: revision.current,
         });
-        savedIds.current = getBoardIds(board);
+        if (saved) revision.current = saved.contentRevision;
       },
     }),
     [id, utils],
@@ -76,20 +71,16 @@ const useBoardUpdater = ({ id, name }: BoardIdentity) => {
       if (query && query.state.fetchStatus !== "idle") {
         void queryClient.cancelQueries({ queryKey: query.queryKey, exact: true });
       }
-      let original: Board | undefined;
+      let draft: Board | undefined;
       utils.board.getBoardByName.setData({ name }, (previous) => {
         if (!previous || previous.id !== id || previous.name !== name) return undefined;
         const updatedBoard = pruneContainerDecks(updater(previous));
         if (updatedBoard.id !== id || updatedBoard.name !== name) return undefined;
-        original = previous;
-        return updatedBoard;
+        draft = replaceEqualDeep(previous, updatedBoard);
+        revisionByDraft.set(draft, getSavedRevision(previous));
+        return draft;
       });
-
-      // Read the stored snapshot: structural sharing can replace the updater's object.
-      if (!original) return undefined;
-      const stored = utils.board.getBoardByName.getData({ name });
-      if (stored) savedIdsByDraft.set(stored, getSavedIds(original));
-      return stored;
+      return draft;
     },
     [id, isTargetAvailable, name, query, queryClient, utils],
   );

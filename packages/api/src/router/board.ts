@@ -1,3 +1,4 @@
+import { createHash } from "node:crypto";
 import { isDeepStrictEqual } from "node:util";
 
 import { TRPCError } from "@trpc/server";
@@ -86,7 +87,12 @@ import {
   remapDeckCards,
   resolveDeckCards,
 } from "@homarr/validation/container-deck";
-import { containerSectionOptionsSchema, sectionSchema, sharedItemSchema } from "@homarr/validation/shared";
+import {
+  containerSectionOptionsSchema,
+  itemAdvancedOptionsSchema,
+  sectionSchema,
+  sharedItemSchema,
+} from "@homarr/validation/shared";
 
 import { createTRPCRouter, permissionRequiredProcedure, protectedProcedure, publicProcedure } from "../trpc";
 import { throwIfActionForbiddenAsync } from "./board/board-access";
@@ -1746,28 +1752,25 @@ export const boardRouter = createTRPCRouter({
         protect: true,
         summary: "Save dashboard content",
         description:
-          "Save the editor's complete sections and items arrays, including widget options and placements. Omitted items and sections are removed. Supply the pre-edit item and section IDs in expectedIds to reject a save if either set has changed. Preserve options.smart on existing decks or explicitly set enabled to false to turn them off. Placements must fit their parent section's columns in each layout. A container with options.smart.enabled and at least one card in options.smart.states is a deck (with no cards it behaves as a plain container): each item belongs to the card in options.smart.states[].itemIds, items on different cards may share cells, card item IDs that are not placed in that container are dropped, and placed items missing from every card join the first card with room, trying cards without the legacy enabled: false flag before those with it; a save that leaves more than 128 items on one card is rejected. Requires modify access; Custom Widget placement changes require admin access.",
+          "Save the editor's complete sections and items arrays, including widget options and placements. Omitted items and sections are removed. Pass the original contentRevision as expectedRevision to reject stale edits and receive the new contentRevision. Preserve options.smart on existing decks or explicitly set enabled to false to turn them off. Placements must fit their parent section's columns in each layout. A container with options.smart.enabled and at least one card in options.smart.states is a deck (with no cards it behaves as a plain container): each item belongs to the card in options.smart.states[].itemIds, items on different cards may share cells, card item IDs that are not placed in that container are dropped, and placed items missing from every card join the first card with room, trying cards without the legacy enabled: false flag before those with it; a save that leaves more than 128 items on one card is rejected. Requires modify access; Custom Widget placement changes require admin access.",
       },
       mcp: {
         enabled: true,
         description:
-          "Save complete dashboard sections and items, including widget options and placements. Omitted entries are removed. Read board_getBoardByName first and pass its original item and section IDs in expectedIds to reject a save if either set has changed. Preserve options.smart on existing decks or explicitly set enabled to false to turn them off. Placements must fit their parent section's columns in each layout. A container with options.smart.enabled and at least one card in options.smart.states is a deck (with no cards it behaves as a plain container): each item belongs to exactly one card listed in options.smart.states[].itemIds (at most 32 cards, 128 items per card), items on different cards may share cells, nested containers belong to the first card, card item IDs not placed in that container are dropped, and placed items missing from every card join the first card with room, trying cards without the legacy enabled: false flag before those with it; a save that leaves more than 128 items on one card is rejected. Up to five empty main canvas roots (xOffset 0) represent tabs, ordered by yOffset, with optional name. Preserve all tabs and their items. Requires modify access; Custom Widget placement changes require admin access.",
+          "Save complete dashboard sections and items, including widget options and placements. Omitted entries are removed. Read board_getBoardByName first and pass its contentRevision as expectedRevision to reject stale edits and receive the new contentRevision. Preserve options.smart on existing decks or explicitly set enabled to false to turn them off. Placements must fit their parent section's columns in each layout. A container with options.smart.enabled and at least one card in options.smart.states is a deck (with no cards it behaves as a plain container): each item belongs to exactly one card listed in options.smart.states[].itemIds (at most 32 cards, 128 items per card), items on different cards may share cells, nested containers belong to the first card, card item IDs not placed in that container are dropped, and placed items missing from every card join the first card with room, trying cards without the legacy enabled: false flag before those with it; a save that leaves more than 128 items on one card is rejected. Up to five empty main canvas roots (xOffset 0) represent tabs, ordered by yOffset, with optional name. Preserve all tabs and their items. Requires modify access; Custom Widget placement changes require admin access.",
       },
     })
     .input(boardSaveSchema)
-    .output(z.void())
+    .output(z.object({ contentRevision: z.string() }).optional())
     .mutation(async ({ input, ctx }) => {
       await throwIfActionForbiddenAsync(ctx, eq(boards.id, input.id), "modify");
 
       const { board: dbBoard, snapshot } = await getBoardForWriteAsync(ctx.db, input.id, "content");
-      if (
-        input.expectedIds &&
-        (!hasExpectedIds(dbBoard.items, input.expectedIds.items) ||
-          !hasExpectedIds(dbBoard.sections, input.expectedIds.sections))
-      ) {
+      if (input.expectedRevision && input.expectedRevision !== getBoardContentRevision(snapshot)) {
         throw boardSaveConflict();
       }
 
+      let saved: { contentRevision: string } | undefined;
       await serializeBoardItemPlacementAsync(input.id, async () => {
         throwIfBoardLayoutBoundsInvalid(getBoardLayoutBoundsIssue({ ...input, layouts: dbBoard.layouts }));
         throwIfBoardTabsInvalid(input.sections);
@@ -2023,6 +2026,10 @@ export const boardRouter = createTRPCRouter({
               if (sectionIds.length > 0) {
                 await transaction.delete(schema.sections).where(inArray(schema.sections.id, sectionIds));
               }
+              if (input.expectedRevision) {
+                const current = await transaction.query.boards.findFirst(getBoardSnapshotQuery(input.id));
+                saved = { contentRevision: getBoardContentRevision(current) };
+              }
             });
           },
           handleSync(db) {
@@ -2222,10 +2229,15 @@ export const boardRouter = createTRPCRouter({
               if (sectionIds.length > 0) {
                 transaction.delete(sections).where(inArray(sections.id, sectionIds)).run();
               }
+              if (input.expectedRevision) {
+                const current = transaction.query.boards.findFirst(getBoardSnapshotQuery(input.id)).sync();
+                saved = { contentRevision: getBoardContentRevision(current) };
+              }
             });
           },
         });
       });
+      return saved;
     }),
   getBoardPermissions: protectedProcedure.input(byIdSchema).query(async ({ input, ctx }) => {
     await throwIfActionForbiddenAsync(ctx, eq(boards.id, input.id), "full");
@@ -3214,10 +3226,28 @@ const haveSameSnapshotRows = <T extends { id: string }>(
   });
 };
 
-const hasExpectedIds = (rows: { id: string }[], expected: string[]) => {
-  if (rows.length !== expected.length) return false;
-  const ids = new Set(expected);
-  return rows.every(({ id }) => ids.has(id));
+const defaultAdvancedOptions = superjson.stringify(itemAdvancedOptionsSchema.parse({}));
+
+const getBoardContentRevision = (board: BoardSnapshot | undefined) => {
+  if (!board) throw boardSaveConflict();
+  const hash = createHash("sha256").update(JSON.stringify(board.id));
+  const addRows = (rows: unknown[]) => {
+    for (const row of rows.map((value) => JSON.stringify(value)).toSorted()) hash.update(row);
+  };
+  addRows(board.layouts);
+  addRows(
+    board.sections.map(({ collapseStates: _states, layouts: _layouts, ...section }: StoredBoardSection) => section),
+  );
+  addRows(board.sections.flatMap((section) => section.layouts));
+  addRows(
+    board.items.map(({ integrations: _integrations, layouts: _layouts, ...item }) => {
+      if (item.advancedOptions === emptySuperJSON) item.advancedOptions = defaultAdvancedOptions;
+      return item;
+    }),
+  );
+  addRows(board.items.flatMap((item) => item.layouts));
+  addRows(board.items.flatMap((item) => item.integrations.map(({ integrationId }) => [item.id, integrationId])));
+  return hash.digest("hex");
 };
 
 const boardSaveConflict = () =>
@@ -3252,7 +3282,7 @@ const writeBoardSnapshotAsync = async (
 const writeBoardSnapshot = (
   db: Pick<Database, "transaction">,
   snapshot: BoardWriteSnapshot,
-  write: (transaction: Pick<Database, "insert" | "update" | "delete">) => void,
+  write: (transaction: Pick<Database, "insert" | "update" | "delete" | "query">) => void,
 ) => {
   db.transaction(
     (transaction) => {
@@ -3339,7 +3369,7 @@ const getFullBoardWithWhereAsync = async (
     return getFullBoardWithWhereAsync(db, where, userId, false);
   }
 
-  return { ...board, ...parseBoardContent(board) };
+  return { ...board, ...parseBoardContent(board), contentRevision: getBoardContentRevision(board) };
 };
 
 type StoredBoardSection = BoardSnapshot["sections"][number] & { collapseStates?: { collapsed: boolean }[] };
