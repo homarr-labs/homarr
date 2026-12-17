@@ -59,26 +59,26 @@ interface SaveItemOptions {
 
 const tableKinds: WidgetKind[] = ["beszelSystemTable", "dockerContainers", "downloads", "healthMonitoring", "wazuh"];
 
-async function saveItemOptionsAsync(args: SaveItemOptions, retryLayout = false) {
+async function saveItemOptionsAsync(args: SaveItemOptions, guarded = false) {
   const { ctx, input } = args;
   const initial = await prepareItemOptionsAsync(args);
   try {
     await updateStoredItemOptionsAsync(ctx.db, initial.item, initial.updatedOptions);
   } catch (error) {
-    if (!(error instanceof TRPCError) || error.code !== "CONFLICT") throw error;
-    if (!retryLayout || !input.expectedLayout || !tableKinds.includes(initial.item.kind)) throw error;
-    const keys = Object.keys(input.newOptions);
-    const [key] = keys;
-    if (
-      keys.length !== 1 ||
-      (key !== "columnWidths" && key !== "columnOrder") ||
-      typeof input.newOptions[key] !== "string"
-    ) {
-      throw error;
-    }
+    if (!guarded || !(error instanceof TRPCError) || error.code !== "CONFLICT") throw error;
+    const [key, other] = Object.keys(input.newOptions);
+    if (!key || other !== undefined || typeof input.newOptions[key] !== "string") throw error;
+    const isLayout =
+      input.expectedLayout &&
+      tableKinds.includes(initial.item.kind) &&
+      (key === "columnWidths" || key === "columnOrder");
+    const isView = initial.item.kind === "wazuh" && key === "view" && input.expectedInstanceId !== undefined;
+    if (!isLayout && !isView) throw error;
 
     const latest = await prepareItemOptionsAsync(args, initial.item.kind);
     if (!isDeepStrictEqual(initial.previousOptions[key], latest.previousOptions[key])) throw error;
+    if (isView && !isDeepStrictEqual(initial.previousOptions.visibleViews, latest.previousOptions.visibleViews))
+      throw error;
     await updateStoredItemOptionsAsync(ctx.db, latest.item, latest.updatedOptions);
   }
 }
@@ -97,7 +97,10 @@ async function prepareItemOptionsAsync({ ctx, input }: SaveItemOptions, expected
     });
   }
 
-  if (input.expectedInstanceId !== undefined && input.expectedInstanceId !== item.instanceId) {
+  if (
+    (expectedKind && item.kind !== expectedKind) ||
+    (input.expectedInstanceId !== undefined && input.expectedInstanceId !== item.instanceId)
+  ) {
     throw new TRPCError({ code: "CONFLICT", message: "Widget was replaced; read it again" });
   }
   const previousOptions = parse<Record<string, unknown>>(item.options);
@@ -108,7 +111,7 @@ async function prepareItemOptionsAsync({ ctx, input }: SaveItemOptions, expected
     }
   }
   if (input.expectedLayout) {
-    if (input.expectedLayout.instanceId !== item.instanceId || (expectedKind && item.kind !== expectedKind)) {
+    if (input.expectedLayout.instanceId !== item.instanceId) {
       throw new TRPCError({ code: "CONFLICT", message: "Table was replaced; read it again" });
     }
     for (const key of ["columnOrder", "columnWidths"] as const) {
