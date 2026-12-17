@@ -3517,7 +3517,12 @@
                       }
                     }
                   },
-                  "additionalProperties": false
+                  "additionalProperties": false,
+                  "dependentRequired": {
+                    "createdItems": [
+                      "contentRevision"
+                    ]
+                  }
                 }
               }
             }

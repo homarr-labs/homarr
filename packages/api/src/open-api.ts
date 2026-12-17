@@ -57,7 +57,10 @@ export const openApiDocument = (base: string) => {
   const boardSave = document.paths?.["/api/boards/{id}/content"]?.put?.responses?.[200];
   if (boardSave && "content" in boardSave) {
     const schema = boardSave.content?.["application/json"]?.schema;
-    if (schema && "required" in schema) delete schema.required;
+    if (schema && "required" in schema) {
+      delete schema.required;
+      Object.assign(schema, { dependentRequired: { createdItems: ["contentRevision"] } });
+    }
   }
   // Exactly one selector is valid; generated samples otherwise fill all three.
   const integrationBody = document.paths?.["/api/integrations/request"]?.post?.requestBody;
