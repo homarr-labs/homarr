@@ -108,15 +108,18 @@ export default function NotificationsWidget({
         .sort((entryA, entryB) => entryB.time.getTime() - entryA.time.getTime()),
     [notificationIntegrations, interactIntegrations],
   );
-  const deletableNotifications = sortedNotifications.filter(
-    (notification) => notification.canDelete && notification.sourceRevision,
-  );
+  const deletableNotifications = sortedNotifications.flatMap((notification) => {
+    const { sourceRevision, integrationKind, revision } = notification;
+    if (!notification.canDelete || !sourceRevision || (integrationKind === "homeAssistant" && !revision)) return [];
+    return [{ ...notification, sourceRevision }];
+  });
   const bulkDeleteKey = JSON.stringify(
-    deletableNotifications.map(({ integrationId, id, sourceRevision, time }) => [
+    deletableNotifications.map(({ integrationId, id, sourceRevision, time, revision }) => [
       integrationId,
       id,
       sourceRevision,
       time,
+      revision,
     ]),
   );
   const bulkDeleteConfirmationMessage = t("deleteAllConfirmationMessage", {
@@ -126,21 +129,23 @@ export default function NotificationsWidget({
   const deleteAllNotifications = async () => {
     setIsDeletingAll(true);
     try {
-      let hasDeleteFailures = false;
-      for (const batch of splitToChunksWithNItems(deletableNotifications, 4)) {
-        const results = await Promise.allSettled(
-          batch.map(({ integrationId, id: notificationId, sourceRevision }) =>
-            utils.client.widget.notifications.deleteNotification.mutate({
+      const affectedIds = new Set(deletableNotifications.map(({ integrationId }) => integrationId));
+      const results = await Promise.allSettled(
+        [...affectedIds].flatMap((integrationId) => {
+          const targets = deletableNotifications.filter((notification) => notification.integrationId === integrationId);
+          const sourceRevision = targets[0]?.sourceRevision;
+          if (!sourceRevision) return [];
+          return splitToChunksWithNItems(targets, 100).map((batch) =>
+            utils.client.widget.notifications.deleteNotifications.mutate({
               integrationId,
-              notificationId,
               sourceRevision,
+              notifications: batch.map(({ id, revision }) => ({ id, revision })),
             }),
-          ),
-        );
-        if (results.some((result) => result.status === "rejected")) hasDeleteFailures = true;
-      }
+          );
+        }),
+      );
+      const hasDeleteFailures = results.some((result) => result.status === "rejected" || result.value.hasFailures);
       try {
-        const affectedIds = new Set(deletableNotifications.map(({ integrationId }) => integrationId));
         await utils.widget.notifications.getNotifications.invalidate(
           {},
           {

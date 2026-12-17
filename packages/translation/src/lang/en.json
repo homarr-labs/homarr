@@ -6182,7 +6182,7 @@
       "deleteAllButton": "Delete all",
       "deleteAllConfirmationMessage": "Click again to delete {count, plural, one {# notification} other {# notifications}} across {integrations}",
       "deleteAllFailed": "Could not delete notifications",
-      "deleteAllFailedMessage": "Some notifications could not be deleted. Please try again.",
+      "deleteAllFailedMessage": "Some notifications changed or could not be deleted. Review the list before trying again.",
       "deleteAndRefreshFailedMessage": "Some deletions failed and the list may still show deleted notifications. Refresh the list before trying again.",
       "refreshNotificationsFailed": "Could not refresh notifications",
       "refreshNotificationsFailedMessage": "The notifications may have been deleted, but the list could not be refreshed. Refresh the list to see the latest state.",

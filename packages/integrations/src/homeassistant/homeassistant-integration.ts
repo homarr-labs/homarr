@@ -151,7 +151,8 @@ export class HomeAssistantIntegration
     const result = await this.getConnection().sendAsync({ type: "persistent_notification/get" });
     return persistentNotificationsSchema.parse(result).map((notification) => ({
       id: notification.notification_id,
-      time: notification.created_at,
+      revision: createKeyedFingerprint(JSON.stringify(notification)),
+      time: new Date(notification.created_at),
       title: notification.title?.trim() || "Home Assistant",
       body: notification.message,
       contentType: "text/markdown",

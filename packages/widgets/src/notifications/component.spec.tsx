@@ -15,7 +15,7 @@ const mocks = vi.hoisted(() => ({
   refreshNotificationsQuery: vi.fn(),
   showErrorNotification: vi.fn(),
   invalidateNotifications: vi.fn(),
-  deleteNotification: vi.fn(),
+  deleteNotifications: vi.fn(),
 }));
 
 const queryKey = (input: { integrationIds: string[] }) =>
@@ -35,7 +35,16 @@ const createNotificationData = (gotifyIds = ["gotify-message"]) => [
       updatedAt: notificationTime,
       sourceRevision: "rev2",
     },
-    data: [{ id: "ha-message", title: "HA message", body: "HA message", time: notificationTime, href: null }],
+    data: [
+      {
+        id: "ha-message",
+        revision: "ha-revision",
+        title: "HA message",
+        body: "HA message",
+        time: notificationTime,
+        href: null,
+      },
+    ],
   },
   {
     integration: {
@@ -74,7 +83,7 @@ vi.mock("@homarr/api/client", () => ({
         widget: {
           notifications: {
             getNotifications: { query: mocks.refreshNotificationsQuery },
-            deleteNotification: { mutate: mocks.deleteNotification },
+            deleteNotifications: { mutate: mocks.deleteNotifications },
           },
         },
       },
@@ -173,10 +182,10 @@ describe("NotificationsWidget bulk deletion", () => {
     const pendingDelete = new Promise<void>((resolve) => {
       resolvePendingDelete = resolve;
     });
-    mocks.deleteNotification.mockImplementation(({ notificationId }: { notificationId: string }) => {
-      if (notificationId === "ha-message") return Promise.reject(new Error("failed"));
-      if (notificationId === "gotify-message") return pendingDelete;
-      return Promise.resolve();
+    mocks.deleteNotifications.mockImplementation(async ({ integrationId }: { integrationId: string }) => {
+      if (integrationId === "home-assistant") throw new Error("failed");
+      await pendingDelete;
+      return { hasFailures: false };
     });
 
     await renderWidget();
@@ -186,7 +195,7 @@ describe("NotificationsWidget bulk deletion", () => {
     if (!bulkButton) throw new Error("Bulk delete button was not rendered");
 
     await act(() => bulkButton.click());
-    expect(mocks.deleteNotification).not.toHaveBeenCalled();
+    expect(mocks.deleteNotifications).not.toHaveBeenCalled();
 
     const confirmationLabel = "Click again to delete 2 notifications across Gotify, Home Assistant";
     const confirmButton = host.querySelector<HTMLButtonElement>(`button[aria-label="${confirmationLabel}"]`);
@@ -200,25 +209,23 @@ describe("NotificationsWidget bulk deletion", () => {
       await new Promise((resolve) => setTimeout(resolve, 0));
     });
 
-    expect(mocks.deleteNotification).toHaveBeenCalledTimes(2);
-    expect(mocks.deleteNotification).toHaveBeenCalledWith({
+    expect(mocks.deleteNotifications).toHaveBeenCalledTimes(2);
+    expect(mocks.deleteNotifications).toHaveBeenCalledWith({
       integrationId: "gotify",
-      notificationId: "gotify-message",
+      notifications: [{ id: "gotify-message" }],
       sourceRevision: "rev1",
     });
-    expect(mocks.deleteNotification).toHaveBeenCalledWith({
+    expect(mocks.deleteNotifications).toHaveBeenCalledWith({
       integrationId: "home-assistant",
-      notificationId: "ha-message",
+      notifications: [{ id: "ha-message", revision: "ha-revision" }],
       sourceRevision: "rev2",
     });
-    expect(mocks.deleteNotification).not.toHaveBeenCalledWith({
-      integrationId: "restricted-gotify",
-      notificationId: "restricted-message",
-    });
-    expect(mocks.deleteNotification).not.toHaveBeenCalledWith({
-      integrationId: "unsupported",
-      notificationId: "unsupported-message",
-    });
+    expect(mocks.deleteNotifications).not.toHaveBeenCalledWith(
+      expect.objectContaining({ integrationId: "restricted-gotify" }),
+    );
+    expect(mocks.deleteNotifications).not.toHaveBeenCalledWith(
+      expect.objectContaining({ integrationId: "unsupported" }),
+    );
     expect(mocks.invalidateNotifications).not.toHaveBeenCalled();
 
     await act(async () => {
@@ -240,7 +247,7 @@ describe("NotificationsWidget bulk deletion", () => {
   });
 
   test("reports a refresh failure separately when all deletions succeed", async () => {
-    mocks.deleteNotification.mockResolvedValue(undefined);
+    mocks.deleteNotifications.mockResolvedValue({ hasFailures: false });
     mocks.invalidateNotifications.mockRejectedValue(new Error("refresh failed"));
 
     await renderWidget();
@@ -260,7 +267,7 @@ describe("NotificationsWidget bulk deletion", () => {
       await new Promise((resolve) => setTimeout(resolve, 0));
     });
 
-    expect(mocks.deleteNotification).toHaveBeenCalledTimes(2);
+    expect(mocks.deleteNotifications).toHaveBeenCalledTimes(2);
     expect(mocks.invalidateNotifications).toHaveBeenCalledWith(
       {},
       { predicate: expect.any(Function) },
@@ -294,7 +301,7 @@ describe("NotificationsWidget bulk deletion", () => {
     if (!freshBulkButton) throw new Error("Bulk delete button was not reset after the scope changed");
     await act(() => freshBulkButton.click());
 
-    expect(mocks.deleteNotification).not.toHaveBeenCalled();
+    expect(mocks.deleteNotifications).not.toHaveBeenCalled();
     expect(
       host.querySelector('button[aria-label="Click again to delete 2 notifications across Gotify, Home Assistant"]'),
     ).not.toBeNull();

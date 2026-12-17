@@ -1,6 +1,7 @@
 import { TRPCError } from "@trpc/server";
 import { z } from "zod/v4";
 
+import { splitToChunksWithNItems } from "@homarr/common";
 import { createKeyedFingerprint } from "@homarr/common/server";
 import type { Notification } from "@homarr/integrations";
 import { createIntegrationAsync } from "@homarr/integrations/factory";
@@ -25,17 +26,22 @@ const forcedRefreshOptions = {
 const getSourceRevision = (integration: Parameters<typeof notificationsRequestHandler.handler>[0]) =>
   createKeyedFingerprint(`notifications:${getIntegrationCacheIdentity({ integration, options: {} })}`);
 
+const notificationId = z.string().min(1).max(512);
+const isGotifyId = (id: string) => /^[1-9]\d{0,19}$/.test(id);
+const deleteProcedure = protectedProcedure.concat(
+  createOneIntegrationMiddleware("interact", "gotify", "homeAssistant"),
+);
+
 export const notificationsRouter = createTRPCRouter({
-  deleteNotification: protectedProcedure
-    .concat(createOneIntegrationMiddleware("interact", "gotify", "homeAssistant"))
+  deleteNotification: deleteProcedure
     .input(
       z.object({
-        notificationId: z.string().min(1).max(512),
+        notificationId,
         sourceRevision: z.string().length(64).optional(),
       }),
     )
     .mutation(async ({ ctx, input }) => {
-      if (ctx.integration.kind === "gotify" && !/^[1-9]\d{0,19}$/.test(input.notificationId)) {
+      if (ctx.integration.kind === "gotify" && !isGotifyId(input.notificationId)) {
         throw new TRPCError({ code: "BAD_REQUEST", message: "Invalid Gotify notification ID" });
       }
       if (input.sourceRevision !== undefined && input.sourceRevision !== getSourceRevision(ctx.integration)) {
@@ -44,6 +50,46 @@ export const notificationsRouter = createTRPCRouter({
       const integration = await createIntegrationAsync(ctx.integration);
       await integration.deleteNotificationAsync(input.notificationId);
       await notificationsRequestHandler.invalidateCacheAsync([ctx.integration.id]);
+    }),
+  deleteNotifications: deleteProcedure
+    .input(
+      z.object({
+        sourceRevision: z.string().length(64),
+        notifications: z
+          .array(z.object({ id: notificationId, revision: z.string().length(64).optional() }))
+          .min(1)
+          .max(100),
+      }),
+    )
+    .mutation(async ({ ctx, input }) => {
+      if (input.sourceRevision !== getSourceRevision(ctx.integration)) {
+        throw new TRPCError({ code: "CONFLICT", message: "Notification source changed. Refresh before deleting." });
+      }
+      const { notifications } = input;
+      if (new Set(notifications.map(({ id }) => id)).size !== notifications.length) {
+        throw new TRPCError({ code: "BAD_REQUEST", message: "Duplicate notification ID" });
+      }
+      if (ctx.integration.kind === "gotify" && !notifications.every(({ id }) => isGotifyId(id))) {
+        throw new TRPCError({ code: "BAD_REQUEST", message: "Invalid Gotify notification ID" });
+      }
+      const integration = await createIntegrationAsync(ctx.integration);
+      let hasFailures = false;
+      try {
+        for (const batch of splitToChunksWithNItems(notifications, 4)) {
+          let targets = batch;
+          if (ctx.integration.kind === "homeAssistant") {
+            const current = await integration.getNotificationsAsync();
+            const revisions = new Map(current.map(({ id, revision }) => [id, revision]));
+            targets = batch.filter(({ id, revision }) => revision !== undefined && revisions.get(id) === revision);
+            if (targets.length !== batch.length) hasFailures = true;
+          }
+          const results = await Promise.allSettled(targets.map(({ id }) => integration.deleteNotificationAsync(id)));
+          if (results.some((result) => result.status === "rejected")) hasFailures = true;
+        }
+      } finally {
+        await notificationsRequestHandler.invalidateCacheAsync([ctx.integration.id]);
+      }
+      return { hasFailures };
     }),
   getNotifications: publicProcedure
     .concat(createManyWidgetIntegrationMiddleware("query", "notifications"))
