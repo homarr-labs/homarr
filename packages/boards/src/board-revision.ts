@@ -173,11 +173,25 @@ export const useVerifyNotebookSave = () => {
 
     const baseline = saved.board;
     source.confirming = baseline;
-    const current = await utils.client.board.getBoardByName.query({ name: board.name }).catch(() => undefined);
+    const readBoard = () => utils.client.board.getBoardByName.query({ name: board.name });
+    const current = await readBoard().catch((error: unknown) => {
+      if (isRecord(error) && isRecord(error.data) && error.data.code !== "INTERNAL_SERVER_ERROR") return;
+      if (
+        client.getQueryCache().get(query.queryHash) !== query ||
+        query.state.data !== board ||
+        saved.board !== baseline
+      )
+        return;
+      return readBoard().catch(() => undefined);
+    });
     if (!current) {
       delete source.confirming;
-      if ((item.options.content ?? null) === input.expectedContent && typeof input.newOptions.content === "string") {
-        return { options: item.options, content: input.newOptions.content };
+      if (
+        source.saved.lastEditorRevision === saved.lastEditorRevision &&
+        (item.options.content ?? null) === input.expectedContent &&
+        typeof input.newOptions.content === "string"
+      ) {
+        return { baseline, previous: input.expectedContent, content: input.newOptions.content };
       }
       return;
     }

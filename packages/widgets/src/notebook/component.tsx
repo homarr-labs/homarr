@@ -9,6 +9,7 @@ import { clientApi } from "@homarr/api/client";
 import { useSession } from "@homarr/auth/client";
 import { constructBoardPermissions } from "@homarr/auth/shared";
 import { useRequiredBoard, useVerifyNotebookSave } from "@homarr/boards/context";
+import { getBoardSaveBaseline } from "@homarr/boards/updater";
 import { createId } from "@homarr/common";
 import { showErrorNotification } from "@homarr/notifications";
 
@@ -43,7 +44,7 @@ const getScopeId = (source: object) => {
 class NotebookDraft {
   private readonly listeners = new Set<() => void>();
   private edit: NotebookChange | null = null;
-  unrefreshed?: { options: object; content: string };
+  unrefreshed?: { baselineId: string; previous: string | null; content: string };
 
   constructor(readonly scope: string) {}
 
@@ -92,7 +93,8 @@ export default function NotebookWidget(props: NotebookProps) {
       key={scope}
       scope={scope}
       instanceId={instanceId}
-      storedOptions={item?.options}
+      baselineId={getScopeId(getBoardSaveBaseline(board))}
+      storedContent={typeof item?.options.content === "string" ? item.options.content : null}
       isCurrent={isCurrent}
     />
   );
@@ -101,11 +103,12 @@ export default function NotebookWidget(props: NotebookProps) {
 interface NotebookSessionProps extends NotebookProps {
   scope: string;
   instanceId: string | null | undefined;
-  storedOptions: Record<string, unknown> | undefined;
+  baselineId: string;
+  storedContent: string | null;
   isCurrent: () => boolean;
 }
 
-function NotebookSession({ scope, instanceId, storedOptions, isCurrent, ...props }: NotebookSessionProps) {
+function NotebookSession({ scope, instanceId, baselineId, storedContent, isCurrent, ...props }: NotebookSessionProps) {
   const { widgetStateRef, boardId, itemId, setOptions } = props;
   const [draft] = useState(() => {
     const stored = widgetStateRef?.current?.notebookDraft;
@@ -113,9 +116,9 @@ function NotebookSession({ scope, instanceId, storedOptions, isCurrent, ...props
     return new NotebookDraft(scope);
   });
   const edit = useSyncExternalStore(draft.subscribe, draft.getSnapshot, draft.getSnapshot);
-  const saved = draft.unrefreshed?.options === storedOptions ? draft.unrefreshed : undefined;
-  const storedContent = saved?.content ?? storedOptions?.content;
-  const expectedContent = typeof storedContent === "string" ? storedContent : null;
+  let saved = draft.unrefreshed;
+  if (saved?.baselineId !== baselineId || saved.previous !== storedContent) saved = undefined;
+  const expectedContent = saved?.content ?? storedContent;
   const displayedContent = saved?.content ?? props.options.content;
   const verifyNotebookSave = useVerifyNotebookSave();
   const { mutateAsync, reset } = clientApi.widget.options.saveGuardedItemOptions.useMutation({
@@ -123,7 +126,12 @@ function NotebookSession({ scope, instanceId, storedOptions, isCurrent, ...props
     gcTime: 0,
     networkMode: "always",
     onSuccess: async (_, input) => {
-      draft.unrefreshed = await verifyNotebookSave(input);
+      const fallback = await verifyNotebookSave(input);
+      draft.unrefreshed = fallback && {
+        baselineId: getScopeId(fallback.baseline),
+        previous: fallback.previous ?? null,
+        content: fallback.content,
+      };
     },
   });
   const [isLoadingEditor, setIsLoadingEditor] = useState(false);
