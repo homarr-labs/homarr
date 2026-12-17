@@ -92,15 +92,18 @@ export const ContainerDeckView = ({ section, deck, label, collapsed, renderCard 
     count === 1;
   const compact = centerWidth < 78;
   const pendingCardId = usePendingDeckCard(deck.sectionId);
-  const { goTo } = rotation;
+  const { goTo, selectedCardId } = rotation;
 
   useEffect(() => {
     if (!pendingCardId) return;
     const index = deck.cards.findIndex(({ id }) => id === pendingCardId);
     if (index < 0) return;
-    resolveDeckCardSelection(deck.sectionId, pendingCardId);
+    if (selectedCardId === pendingCardId) {
+      resolveDeckCardSelection(deck.sectionId, pendingCardId);
+      return;
+    }
     goTo(index);
-  }, [deck.cards, deck.sectionId, goTo, pendingCardId]);
+  }, [deck.cards, deck.sectionId, goTo, pendingCardId, selectedCardId]);
 
   const card = deck.cards[rotation.index];
   const transition = rotation.transition;

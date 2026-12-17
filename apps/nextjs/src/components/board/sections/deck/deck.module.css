@@ -46,8 +46,13 @@
   border-end-end-radius: calc(var(--paper-radius, var(--mantine-radius-md)) - var(--deck-inset));
 }
 
+.deck:has(> .footer[data-editing]) {
+  --resize-width: 6.25rem;
+  padding-bottom: clamp(0px, (var(--resize-width) + var(--deck-control-size) - 100%) * 10, 1.625rem);
+}
+
 .footer[data-editing] {
-  --resize-space: clamp(0px, 100% - var(--deck-control-size), 6.25rem);
+  --resize-space: clamp(0px, 100% - var(--deck-control-size), var(--resize-width));
   margin-left: calc(var(--resize-space) * 0.7);
   margin-right: calc(var(--resize-space) * 0.3);
   padding-inline: 0;

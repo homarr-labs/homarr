@@ -17,6 +17,7 @@ import combineClasses from "clsx";
 
 import { useCurrentLayout, useRequiredBoard } from "@homarr/boards/context";
 import { useEditMode } from "@homarr/boards/edit-mode";
+import { isContainerDeck } from "@homarr/boards/deck";
 import type { DeckCard } from "@homarr/boards/deck";
 import { getContainerMinimumSizes } from "@homarr/boards/layout-data";
 import { useI18n } from "@homarr/translation/client";
@@ -189,6 +190,7 @@ export const SectionGrid = ({
           (inner) =>
             inner.options.autoExpand.enabled &&
             inner.options.autoExpand.fitToContent &&
+            !isContainerDeck(inner) &&
             autoExpandedSectionIds.has(inner.id),
         )
         .map((inner) => inner.id),

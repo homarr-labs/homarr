@@ -71,11 +71,12 @@ export const useDeckRotation = (cards: readonly DeckCard[], options: DeckRotatio
 
   const show = useCallback(
     (target: number, direction: 1 | -1, manual: boolean) => {
-      if (count < 2) return;
+      if (count === 0) return;
       const to = wrap(target, count);
-      if (to === index) return;
       const card = cards[to];
       if (!card) return;
+      setSelectedCardId(card.id);
+      if (to === index) return;
       if (manual) onManualChange(card, to);
       if (manual && resumeAfterSeconds > 0) {
         setHeld(true);
@@ -83,7 +84,6 @@ export const useDeckRotation = (cards: readonly DeckCard[], options: DeckRotatio
         holdTimer.current = setTimeout(() => setHeld(false), resumeAfterSeconds * 1000);
       }
       setTransition(animates ? { from: index, to, direction, effect } : null);
-      setSelectedCardId(card.id);
     },
     [animates, cards, count, effect, index, onManualChange, resumeAfterSeconds],
   );
@@ -147,6 +147,7 @@ export const useDeckRotation = (cards: readonly DeckCard[], options: DeckRotatio
 
   return {
     index,
+    selectedCardId,
     userPaused,
     toggleRotation: () => {
       clearTimeout(holdTimer.current);
