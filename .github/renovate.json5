@@ -52,14 +52,7 @@
     },
     {
       // disallow automerge for trustedDependencies (native builds need manual verification)
-      matchPackageNames: [
-        "bcrypt",
-        "better-sqlite3",
-        "cpu-features",
-        "esbuild",
-        "sharp",
-        "ssh2",
-      ],
+      matchPackageNames: ["bcrypt", "better-sqlite3", "cpu-features", "esbuild", "sharp", "ssh2"],
       automerge: false,
     },
   ],
