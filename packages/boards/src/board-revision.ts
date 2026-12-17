@@ -9,8 +9,14 @@ import { isRecord } from "@homarr/common";
 
 import type { Board } from "./layout-data";
 
+interface PendingWidgetSave {
+  itemId: string;
+  options: Record<string, unknown>;
+  undoItems?: Board["items"];
+}
+
 interface BoardRevision {
-  saved: { current: string; board: Board };
+  saved: { current: string; board: Board; pending: WeakMap<object, PendingWidgetSave> };
   updates?: Map<string, Record<string, unknown>>;
 }
 
@@ -22,7 +28,7 @@ export const getReconciledDraft = (board: Board) => reconciledDrafts.get(board) 
 export const getBoardRevision = (board: Board): BoardRevision => {
   const revision = revisionByDraft.get(board);
   if (revision) return revision;
-  const initial = { saved: { current: board.contentRevision, board } };
+  const initial: BoardRevision = { saved: { current: board.contentRevision, board, pending: new WeakMap() } };
   revisionByDraft.set(board, initial);
   return initial;
 };
@@ -35,12 +41,21 @@ export const useTrackWidgetSaves = ({ id, name }: Board) => {
   const utils = clientApi.useUtils();
   const client = useQueryClient();
   useLayoutEffect(() => {
+    const save = getMutationKey(clientApi.board.saveBoard);
     const options = getMutationKey(clientApi.widget.options.saveItemOptions);
     const notebook = getMutationKey(clientApi.widget.notebook.updateContent);
-    const started = new WeakMap<object, { saved: BoardRevision["saved"]; options?: Record<string, unknown> }>();
     return client.getMutationCache().subscribe((event) => {
-      if (event.type !== "updated" || (event.action.type !== "pending" && event.action.type !== "success")) return;
+      if (event.type !== "updated") return;
+      const { type } = event.action;
+      if (type !== "pending" && type !== "success" && type !== "error") return;
       const { mutation } = event;
+      if (type === "success" && matchMutation({ mutationKey: save, exact: true }, mutation)) {
+        const current = utils.board.getBoardByName.getData({ name });
+        if (current?.id !== id || current !== mutation.state.variables) return;
+        const next = getReconciledDraft(current);
+        if (next !== current) utils.board.getBoardByName.setData({ name }, next);
+        return;
+      }
       const input: unknown = mutation.state.variables;
       if (!isRecord(input) || input.boardId !== id || typeof input.itemId !== "string") return;
       let patch: Record<string, unknown>;
@@ -54,28 +69,46 @@ export const useTrackWidgetSaves = ({ id, name }: Board) => {
       if (board?.id !== id) return;
       const revision = getBoardRevision(board);
       const draft = getReconciledDraft(board);
-      const index = draft.items.findIndex((item) => item.id === input.itemId);
-      const item = draft.items[index];
-      if (event.action.type === "pending") {
-        started.set(mutation, { saved: revision.saved, options: item?.options });
+      const { pending } = revision.saved;
+      if (type === "pending") {
+        const item = draft.items.find((candidate) => candidate.id === input.itemId);
+        if (item) pending.set(mutation, { itemId: item.id, options: item.options });
         return;
       }
-      const source = started.get(mutation);
-      if (source?.saved !== revision.saved) return;
+      const source = pending.get(mutation);
+      pending.delete(mutation);
+      if (!source || type === "error") return;
       const updates = new Map(revision.updates);
       updates.set(input.itemId, { ...updates.get(input.itemId), ...patch });
       revisionByDraft.set(board, { saved: revision.saved, updates });
 
+      const index = draft.items.findIndex((item) => item.id === source.itemId);
+      const removedIndex = source.undoItems?.findIndex((item) => item.id === source.itemId) ?? -1;
+      const item = draft.items[index] ?? source.undoItems?.[removedIndex];
+      if (!item) return;
       const before = source.options;
       const local = board.items[index]?.options;
-      if (!before || !local || !item) return;
       const missing = Object.entries(patch).filter(([key, value]) => {
         if (item.options[key] === value) return false;
-        return before[key] === local[key] || before[key] === item.options[key];
+        return before[key] === item.options[key] || (local && before[key] === local[key]);
       });
       if (!missing.length) return;
       const updated = { ...item, options: { ...item.options, ...Object.fromEntries(missing) } };
-      reconciledDrafts.set(board, { ...board, items: draft.items.with(index, updated) });
+      if (index < 0 && source.undoItems) {
+        source.undoItems[removedIndex] = updated;
+        return;
+      }
+      const next = { ...board, items: draft.items.with(index, updated) };
+      reconciledDrafts.set(board, next);
+      inheritBoardRevision(board, next);
+      void utils.board.getBoardByName.cancel({ name });
+      const savingDraft = client.isMutating({
+        mutationKey: save,
+        exact: true,
+        predicate: (active) => active.state.variables === board,
+      });
+      if (savingDraft) return;
+      utils.board.getBoardByName.setData({ name }, next);
     });
   }, [client, id, name, utils]);
 };

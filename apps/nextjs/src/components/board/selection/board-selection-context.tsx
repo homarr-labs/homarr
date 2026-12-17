@@ -112,7 +112,7 @@ export const BoardSelectionProvider = ({ children }: PropsWithChildren) => {
   const board = useRequiredBoard();
   const currentLayoutId = useCurrentLayout();
   const activeTabId = useActiveBoardTabId();
-  const { updateAndPersistBoard } = usePersistBoard(board);
+  const { updateAndPersistBoard, captureItemsForUndo } = usePersistBoard(board);
   const editorRegistry = useGridEditorRegistry();
   const { openConfirmModal } = useConfirmModal();
   const getCardTitle = useDeckCardTitle();
@@ -320,7 +320,9 @@ export const BoardSelectionProvider = ({ children }: PropsWithChildren) => {
     return () => window.removeEventListener("paste", handlePaste);
   }, [activeTabId, isEditMode, pasteItemsFromText]);
 
-  const commitRemoval = (removedItems: Board["items"]) => {
+  const commitRemoval = () => {
+    const removedItems = captureItemsForUndo(selectedItemIds);
+    if (removedItems.length !== selectedItemIds.size) return;
     const count = removedItems.length;
     const removedMemberships = board.sections.flatMap((section) =>
       (getContainerDeck(board, section.id)?.cards ?? []).map((card) => ({
@@ -411,7 +413,7 @@ export const BoardSelectionProvider = ({ children }: PropsWithChildren) => {
 
     if (hiddenLocations.length === 0) {
       cut?.clipboardData.setData("text/plain", cut.value);
-      commitRemoval(items);
+      commitRemoval();
       return;
     }
 
@@ -442,7 +444,7 @@ export const BoardSelectionProvider = ({ children }: PropsWithChildren) => {
               return;
             }
           }
-          if (pendingRemoval.current === items) commitRemoval(items);
+          if (pendingRemoval.current === items) commitRemoval();
         },
       },
       {

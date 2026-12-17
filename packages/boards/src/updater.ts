@@ -168,5 +168,17 @@ export const usePersistBoard = ({ id, name }: BoardIdentity) => {
     [isTargetAvailable, name, query, queryClient, saveOptions, updateBoard, utils],
   );
 
-  return { updateAndPersistBoard };
+  const captureItemsForUndo = (ids: ReadonlySet<string>) => {
+    const board = query?.state.data;
+    if (!board || !isTargetAvailable()) return [];
+    const items = getReconciledDraft(board).items.filter((item) => ids.has(item.id));
+    const { pending } = getBoardRevision(board).saved;
+    for (const mutation of queryClient.getMutationCache().findAll({ status: "pending" })) {
+      const save = pending.get(mutation);
+      if (save && ids.has(save.itemId)) save.undoItems = items;
+    }
+    return items;
+  };
+
+  return { updateAndPersistBoard, captureItemsForUndo };
 };
