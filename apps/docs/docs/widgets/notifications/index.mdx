@@ -48,7 +48,9 @@ reloading the page.
 
 The first load is silent. Widgets in the same tab share one chime for a new notification from the same integration.
 Separate tabs can each chime. With sound turned on, the widget keeps checking for messages in the background,
-but your browser may delay those checks. If an integration returns more than 5,000 notifications at once,
+but your browser may delay those checks. If Homarr can’t tell which of two overlapping refreshes is newer,
+it waits for the next fresh check. A notification dismissed before that check may stay silent.
+If an integration returns more than 5,000 notifications at once,
 Homarr tracks the rest approximately and may miss a replacement or update.
 
 ### Message formatting and deletion

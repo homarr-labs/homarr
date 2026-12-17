@@ -264,6 +264,7 @@ export const notificationsRouter = createTRPCRouter({
               kind: integration.kind,
               updatedAt: timestamp,
               readStartedAtMs: data.readStartedAtMs,
+              readStartUpperBoundMs: data.readStartUpperBoundMs,
               sourceReadStartedAtMs:
                 "sourceReadStartedAtMs" in integration ? Number(integration.sourceReadStartedAtMs) : undefined,
               sourceRevision: retryAt === undefined ? getSourceRevision(integration) : undefined,
@@ -280,6 +281,7 @@ export const notificationsRouter = createTRPCRouter({
               kind: integration.kind,
               updatedAt: new Date(0),
               readStartedAtMs: undefined,
+              readStartUpperBoundMs: undefined,
               sourceReadStartedAtMs: undefined,
               sourceRevision: undefined,
             },

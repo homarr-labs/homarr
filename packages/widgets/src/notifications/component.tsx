@@ -99,7 +99,22 @@ export default function NotificationsWidget({
                 error: entry.error,
               };
             }
-            if (previousEntry.integration.updatedAt > entry.integration.updatedAt) return previousEntry;
+            const prior = previousEntry.integration;
+            const next = entry.integration;
+            if (prior.sourceRevision !== next.sourceRevision) {
+              if (
+                prior.sourceReadStartedAtMs !== undefined &&
+                next.sourceReadStartedAtMs !== undefined &&
+                prior.sourceReadStartedAtMs > next.sourceReadStartedAtMs
+              )
+                return previousEntry;
+              return entry;
+            }
+            if (prior.readStartedAtMs !== undefined && next.readStartUpperBoundMs !== undefined) {
+              if (prior.readStartedAtMs > next.readStartUpperBoundMs) return previousEntry;
+              return entry;
+            }
+            if (prior.updatedAt > next.updatedAt) return previousEntry;
             return entry;
           });
         },

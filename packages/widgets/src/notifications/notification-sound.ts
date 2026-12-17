@@ -7,6 +7,7 @@ interface NotificationSnapshot {
     id: string;
     kind: string;
     readStartedAtMs?: number;
+    readStartUpperBoundMs?: number;
     sourceReadStartedAtMs?: number;
     sourceRevision?: string;
   };
@@ -19,7 +20,7 @@ interface SeenNotificationIds {
   overflowCounts?: Uint32Array;
 }
 
-type NotificationHistory = { readStartedAtMs: number; sourceReadStartedAtMs: number; sourceRevision?: string } & (
+type NotificationHistory = { readStartUpperBoundMs: number; sourceReadStartedAtMs: number; sourceRevision?: string } & (
   | { kind: "gotify"; highestId: number; newestTime: number }
   | { kind: "ids"; seen: SeenNotificationIds }
 );
@@ -101,15 +102,16 @@ export const updateNotificationSound = (snapshots: NotificationSnapshot[]) => {
     if (error || !subscription?.count) continue;
     const { readStartedAtMs, sourceReadStartedAtMs, sourceRevision } = integration;
     if (readStartedAtMs === undefined || sourceReadStartedAtMs === undefined) continue;
-    if (!Number.isFinite(readStartedAtMs) || !Number.isFinite(sourceReadStartedAtMs)) continue;
+    const readStartUpperBoundMs = integration.readStartUpperBoundMs ?? readStartedAtMs;
+    if (![readStartedAtMs, readStartUpperBoundMs, sourceReadStartedAtMs].every(Number.isFinite)) continue;
     const history = subscription.history;
     const previous = history?.sourceRevision === sourceRevision ? history : undefined;
     if (previous) {
       previous.sourceReadStartedAtMs = Math.max(sourceReadStartedAtMs, previous.sourceReadStartedAtMs);
-      if (readStartedAtMs <= previous.readStartedAtMs) continue;
+      if (readStartedAtMs <= previous.readStartUpperBoundMs) continue;
     } else if (history && sourceReadStartedAtMs <= history.sourceReadStartedAtMs) continue;
     const snapshot = {
-      readStartedAtMs,
+      readStartUpperBoundMs,
       sourceReadStartedAtMs: previous?.sourceReadStartedAtMs ?? sourceReadStartedAtMs,
       sourceRevision,
     };
