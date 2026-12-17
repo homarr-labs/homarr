@@ -66,13 +66,16 @@ export const subscribeToNotificationSound = (integrationIds: string[]) => {
   return () => {
     for (const id of integrationIds) {
       const subscription = subscriptions.get(id);
-      if (!subscription) continue;
-      subscription.count--;
-      if (subscription.count === 0) subscriptions.delete(id);
+      if (subscription) subscription.count--;
     }
-    if (subscriptions.size || !audioContext) return;
-    if (audioContext.state !== "closed") void audioContext.close();
-    audioContext = undefined;
+    queueMicrotask(() => {
+      for (const id of integrationIds) {
+        if (subscriptions.get(id)?.count === 0) subscriptions.delete(id);
+      }
+      if (subscriptions.size || !audioContext) return;
+      if (audioContext.state !== "closed") void audioContext.close();
+      audioContext = undefined;
+    });
   };
 };
 
@@ -80,7 +83,7 @@ export const updateNotificationSound = (snapshots: NotificationSnapshot[]) => {
   let shouldPlay = false;
   for (const { integration, data, error } of snapshots) {
     const subscription = subscriptions.get(integration.id);
-    if (error || !subscription) continue;
+    if (error || !subscription?.count) continue;
     const previous = subscription.history;
     const updatedAt = integration.updatedAt.getTime();
     if (previous && updatedAt <= previous.updatedAt) continue;
