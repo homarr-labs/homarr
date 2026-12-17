@@ -6172,6 +6172,9 @@
         "hideLogos": {
           "label": "Piilota logot"
         },
+        "playSound": {
+          "label": ""
+        },
         "messageFormat": {
           "label": "Viestin muoto",
           "option": {
@@ -6182,6 +6185,7 @@
           }
         }
       },
+      "enableAndTestSound": "",
       "openService": "Avaa ilmoituspalvelu",
       "deleteNotification": "Poista ilmoitus Gotifysta",
       "dismissNotification": "",

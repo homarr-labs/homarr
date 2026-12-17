@@ -6172,6 +6172,9 @@
         "hideLogos": {
           "label": "Slėpti logotipus"
         },
+        "playSound": {
+          "label": ""
+        },
         "messageFormat": {
           "label": "Pranešimo formatas",
           "option": {
@@ -6182,6 +6185,7 @@
           }
         }
       },
+      "enableAndTestSound": "",
       "openService": "Atidaryti pranešimų paslaugą",
       "deleteNotification": "Ištrinti pranešimą iš Gotify",
       "dismissNotification": "",

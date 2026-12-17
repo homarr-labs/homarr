@@ -6172,6 +6172,9 @@
         "hideLogos": {
           "label": "Sakrij logotipe"
         },
+        "playSound": {
+          "label": ""
+        },
         "messageFormat": {
           "label": "Format poruke",
           "option": {
@@ -6182,6 +6185,7 @@
           }
         }
       },
+      "enableAndTestSound": "",
       "openService": "Otvori uslugu obavijesti",
       "deleteNotification": "Izbriši obavijest iz Gotifyja",
       "dismissNotification": "",

@@ -6172,6 +6172,9 @@
         "hideLogos": {
           "label": ""
         },
+        "playSound": {
+          "label": ""
+        },
         "messageFormat": {
           "label": "תבנית הודעה",
           "option": {
@@ -6182,6 +6185,7 @@
           }
         }
       },
+      "enableAndTestSound": "",
       "openService": "פתח שירות התראות",
       "deleteNotification": "מחק התראה מ-Gotify",
       "dismissNotification": "",

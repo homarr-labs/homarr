@@ -6172,6 +6172,9 @@
         "hideLogos": {
           "label": ""
         },
+        "playSound": {
+          "label": ""
+        },
         "messageFormat": {
           "label": "Formaat bericht",
           "option": {
@@ -6182,6 +6185,7 @@
           }
         }
       },
+      "enableAndTestSound": "",
       "openService": "Melding service openen",
       "deleteNotification": "Melding bij Gotify verwijderen",
       "dismissNotification": "",

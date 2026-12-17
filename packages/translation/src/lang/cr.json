@@ -6172,6 +6172,9 @@
         "hideLogos": {
           "label": "crwdns5757:0crwdne5757:0"
         },
+        "playSound": {
+          "label": "crwdns14229:0crwdne14229:0"
+        },
         "messageFormat": {
           "label": "crwdns8811:0crwdne8811:0",
           "option": {
@@ -6182,6 +6185,7 @@
           }
         }
       },
+      "enableAndTestSound": "crwdns14231:0crwdne14231:0",
       "openService": "crwdns8821:0crwdne8821:0",
       "deleteNotification": "crwdns8823:0crwdne8823:0",
       "dismissNotification": "crwdns12963:0crwdne12963:0",

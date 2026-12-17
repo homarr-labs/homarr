@@ -6172,6 +6172,9 @@
         "hideLogos": {
           "label": "Сховати логотипи"
         },
+        "playSound": {
+          "label": ""
+        },
         "messageFormat": {
           "label": "Формат повідомлення",
           "option": {
@@ -6182,6 +6185,7 @@
           }
         }
       },
+      "enableAndTestSound": "",
       "openService": "Відкрити службу сповіщень",
       "deleteNotification": "Видалити сповіщення з Gotify",
       "dismissNotification": "",

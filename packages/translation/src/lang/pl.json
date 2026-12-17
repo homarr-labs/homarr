@@ -6172,6 +6172,9 @@
         "hideLogos": {
           "label": "Ukryj logo"
         },
+        "playSound": {
+          "label": ""
+        },
         "messageFormat": {
           "label": "Format wiadomości",
           "option": {
@@ -6182,6 +6185,7 @@
           }
         }
       },
+      "enableAndTestSound": "",
       "openService": "Otwórz usługę powiadomień",
       "deleteNotification": "Usuń powiadomienie z Gotify",
       "dismissNotification": "",

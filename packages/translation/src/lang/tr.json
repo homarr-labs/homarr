@@ -6172,6 +6172,9 @@
         "hideLogos": {
           "label": "Logoları gizle"
         },
+        "playSound": {
+          "label": ""
+        },
         "messageFormat": {
           "label": "İleti biçimi",
           "option": {
@@ -6182,6 +6185,7 @@
           }
         }
       },
+      "enableAndTestSound": "",
       "openService": "Bildirim hizmetini aç",
       "deleteNotification": "Gotify'dan bildirimi sil",
       "dismissNotification": "",

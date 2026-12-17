@@ -6172,6 +6172,9 @@
         "hideLogos": {
           "label": "Amaga els logotips"
         },
+        "playSound": {
+          "label": ""
+        },
         "messageFormat": {
           "label": "Format del missatge",
           "option": {
@@ -6182,6 +6185,7 @@
           }
         }
       },
+      "enableAndTestSound": "",
       "openService": "Obre el servei de notificacions",
       "deleteNotification": "Elimina la notificació de Gotify",
       "dismissNotification": "",

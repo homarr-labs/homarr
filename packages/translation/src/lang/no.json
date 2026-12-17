@@ -6172,6 +6172,9 @@
         "hideLogos": {
           "label": "Skjul logoer"
         },
+        "playSound": {
+          "label": ""
+        },
         "messageFormat": {
           "label": "Format for melding",
           "option": {
@@ -6182,6 +6185,7 @@
           }
         }
       },
+      "enableAndTestSound": "",
       "openService": "Åpen varslingstjeneste",
       "deleteNotification": "Slett varsel fra Gotify",
       "dismissNotification": "",
