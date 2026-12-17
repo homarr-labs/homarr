@@ -947,7 +947,7 @@ export const boardRouter = createTRPCRouter({
       );
 
       const itemsToInsert: InferInsertModel<typeof items>[] = boardItems.map(
-        ({ integrations: _, layouts: _layouts, ...item }) => ({
+        ({ integrations: _, layouts: _layouts, instanceId: _instanceId, ...item }) => ({
           ...item,
           // eslint-disable-next-line @typescript-eslint/no-non-null-assertion
           id: itemMap.get(item.id)!,
@@ -1753,7 +1753,7 @@ export const boardRouter = createTRPCRouter({
         protect: true,
         summary: "Save dashboard content",
         successDescription:
-          "With expectedRevision, the JSON response must include the new contentRevision. Otherwise the response body is empty (zero bytes), which some clients represent as {}.",
+          "With expectedRevision, the JSON response must include the new contentRevision. Set includeCreatedItems to also receive createdItems when widgets are inserted. Without expectedRevision, the response body is empty (zero bytes), which some clients represent as {}.",
         errorResponses: [400, 401, 403, 404, 409, 500],
         description:
           "Save the editor's complete sections and items arrays, including widget options and placements. Omitted items and sections are removed. Pass the original contentRevision as expectedRevision to reject stale edits and receive the new contentRevision. This is required if the stored or submitted board contains any deck cards, even in disabled decks. Preserve options.smart on existing decks or explicitly set enabled to false to turn them off. Placements must fit their parent section's columns in each layout. A container with options.smart.enabled and at least one card in options.smart.states is a deck (with no cards it behaves as a plain container): each item belongs to the card in options.smart.states[].itemIds, items on different cards may share cells, card item IDs that are not placed in that container are dropped, and placed items missing from every card join the first card with room, trying cards without the legacy enabled: false flag before those with it; a save that leaves more than 128 items on one card is rejected. Requires modify access; Custom Widget placement changes require admin access.",
@@ -1765,7 +1765,14 @@ export const boardRouter = createTRPCRouter({
       },
     })
     .input(boardSaveSchema)
-    .output(z.object({ contentRevision: z.string() }).optional())
+    .output(
+      z
+        .object({
+          contentRevision: z.string(),
+          createdItems: z.array(z.object({ id: z.string(), instanceId: z.string() })).optional(),
+        })
+        .optional(),
+    )
     .mutation(async ({ input, ctx }) => {
       await throwIfActionForbiddenAsync(ctx, eq(boards.id, input.id), "modify");
 
@@ -1781,6 +1788,7 @@ export const boardRouter = createTRPCRouter({
       }
 
       let saved: { contentRevision: string } | undefined;
+      let createdItems: { id: string; instanceId: string }[] | undefined;
       await serializeBoardItemPlacementAsync(input.id, async () => {
         throwIfBoardLayoutBoundsInvalid(getBoardLayoutBoundsIssue({ ...input, layouts: dbBoard.layouts }));
         throwIfBoardTabsInvalid(input.sections);
@@ -1844,6 +1852,17 @@ export const boardRouter = createTRPCRouter({
         const submittedItemIds = new Set(input.items.map(({ id }) => id));
         const submittedSectionIds = new Set(input.sections.map(({ id }) => id));
         const addedItems = input.items.filter(({ id }) => !storedItemIds.has(id));
+        const itemRows = addedItems.map((item) => ({
+          id: item.id,
+          instanceId: createId(),
+          kind: item.kind,
+          options: superjson.stringify(item.options),
+          advancedOptions: superjson.stringify(item.advancedOptions),
+          boardId: dbBoard.id,
+        }));
+        if (input.includeCreatedItems && itemRows.length > 0) {
+          createdItems = itemRows.map(({ id, instanceId }) => ({ id, instanceId }));
+        }
         const addedSections = input.sections.filter(({ id }) => !storedSections.has(id));
         const updatedItems = input.items.filter(({ id }) => storedItemIds.has(id));
         const updatedSections = input.sections.filter(({ id }) => storedSections.has(id));
@@ -1888,15 +1907,7 @@ export const boardRouter = createTRPCRouter({
               }
 
               if (addedItems.length > 0) {
-                await transaction.insert(schema.items).values(
-                  addedItems.map((item) => ({
-                    id: item.id,
-                    kind: item.kind,
-                    options: superjson.stringify(item.options),
-                    advancedOptions: superjson.stringify(item.advancedOptions),
-                    boardId: dbBoard.id,
-                  })),
-                );
+                await transaction.insert(schema.items).values(itemRows);
                 await transaction.insert(schema.itemLayouts).values(
                   addedItems.flatMap((item) =>
                     item.layouts.map(
@@ -2082,18 +2093,7 @@ export const boardRouter = createTRPCRouter({
               }
 
               if (addedItems.length > 0) {
-                transaction
-                  .insert(items)
-                  .values(
-                    addedItems.map((item) => ({
-                      id: item.id,
-                      kind: item.kind,
-                      options: superjson.stringify(item.options),
-                      advancedOptions: superjson.stringify(item.advancedOptions),
-                      boardId: dbBoard.id,
-                    })),
-                  )
-                  .run();
+                transaction.insert(items).values(itemRows).run();
                 transaction
                   .insert(itemLayouts)
                   .values(
@@ -2247,6 +2247,7 @@ export const boardRouter = createTRPCRouter({
           },
         });
       });
+      if (saved && createdItems) return { ...saved, createdItems };
       return saved;
     }),
   getBoardPermissions: protectedProcedure.input(byIdSchema).query(async ({ input, ctx }) => {
@@ -3461,7 +3462,9 @@ const forKind = <T extends WidgetKind>(kind: T) =>
     options: z.record(z.string(), z.unknown()),
   });
 
-const outputItemSchema = zodUnionFromArray(widgetKinds.map((kind) => forKind(kind))).and(sharedItemSchema);
+const outputItemSchema = zodUnionFromArray(widgetKinds.map((kind) => forKind(kind))).and(
+  sharedItemSchema.extend({ instanceId: z.string().nullish() }),
+);
 
 const boardLogger = createLogger({ module: "board" });
 

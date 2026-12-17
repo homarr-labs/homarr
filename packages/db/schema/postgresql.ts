@@ -40,7 +40,7 @@ import type {
   SupportedAuthProvider,
   WidgetKind,
 } from "@homarr/definitions";
-import { defaultByteUnitSystem } from "@homarr/common";
+import { createId, defaultByteUnitSystem } from "@homarr/common";
 import type { ByteUnitSystem } from "@homarr/common";
 import type { CustomWidgetSecretKind } from "@homarr/custom-widgets/core";
 import { defaultHeaderPreferencesSerialized } from "@homarr/validation/header-preferences";
@@ -439,6 +439,7 @@ export const sectionCollapseStates = pgTable(
 
 export const items = pgTable("item", {
   id: varchar({ length: 64 }).notNull().primaryKey(),
+  instanceId: text().$defaultFn(createId),
   boardId: varchar({ length: 64 })
     .notNull()
     .references(() => boards.id, { onDelete: "cascade" }),

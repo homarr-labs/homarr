@@ -32,6 +32,9 @@ export const optionsRouter = createTRPCRouter({
         itemId: z.string(),
         boardId: z.string(),
         newOptions: z.record(z.string(), z.unknown()),
+        expectedLayout: z
+          .object({ instanceId: z.string().nullable(), columnOrder: z.string(), columnWidths: z.string() })
+          .optional(),
       }),
     )
     .mutation(async ({ ctx, input }) => {
@@ -49,6 +52,16 @@ export const optionsRouter = createTRPCRouter({
       }
 
       const previousOptions = parse<Record<string, unknown>>(item.options);
+      if (input.expectedLayout) {
+        if (input.expectedLayout.instanceId !== item.instanceId) {
+          throw new TRPCError({ code: "CONFLICT", message: "Table was replaced; read it again" });
+        }
+        for (const key of ["columnOrder", "columnWidths"] as const) {
+          if (Object.hasOwn(input.newOptions, key) && (previousOptions[key] ?? "") !== input.expectedLayout[key]) {
+            throw new TRPCError({ code: "CONFLICT", message: "Table layout changed; read it again" });
+          }
+        }
+      }
       const updatedOptions = { ...previousOptions, ...input.newOptions };
       if (item.kind === "timetable") {
         await validateTimetableOptionsChangeAsync(updatedOptions, previousOptions);

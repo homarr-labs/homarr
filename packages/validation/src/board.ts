@@ -155,6 +155,10 @@ export const boardSaveSchema = z.object({
   sections: z.array(sectionSchema),
   items: z.array(commonItemSchema),
   expectedRevision: z.string().length(64).optional(),
+  includeCreatedItems: z
+    .boolean()
+    .optional()
+    .describe("With expectedRevision, return IDs and instance IDs for newly inserted widgets."),
 });
 
 export const boardCreateSchema = z.object({

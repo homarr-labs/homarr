@@ -2,7 +2,7 @@ import { TRPCError } from "@trpc/server";
 import { stringify } from "superjson";
 
 import type { Database } from "@homarr/db";
-import { and, eq } from "@homarr/db";
+import { and, eq, isNull } from "@homarr/db";
 import { items } from "@homarr/db/schema";
 
 export const updateStoredItemOptionsAsync = async (
@@ -17,6 +17,7 @@ export const updateStoredItemOptionsAsync = async (
       and(
         eq(items.boardId, item.boardId),
         eq(items.id, item.id),
+        item.instanceId === null ? isNull(items.instanceId) : eq(items.instanceId, item.instanceId),
         eq(items.kind, item.kind),
         eq(items.options, item.options),
       ),

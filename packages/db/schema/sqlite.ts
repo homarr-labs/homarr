@@ -28,7 +28,7 @@ import type {
   SupportedAuthProvider,
   WidgetKind,
 } from "@homarr/definitions";
-import { defaultByteUnitSystem } from "@homarr/common";
+import { createId, defaultByteUnitSystem } from "@homarr/common";
 import type { ByteUnitSystem } from "@homarr/common";
 import type { CustomWidgetSecretKind } from "@homarr/custom-widgets/core";
 import { defaultHeaderPreferencesSerialized } from "@homarr/validation/header-preferences";
@@ -424,6 +424,7 @@ export const sectionCollapseStates = sqliteTable(
 
 export const items = sqliteTable("item", {
   id: text().notNull().primaryKey(),
+  instanceId: text().$defaultFn(createId),
   boardId: text()
     .notNull()
     .references(() => boards.id, { onDelete: "cascade" }),

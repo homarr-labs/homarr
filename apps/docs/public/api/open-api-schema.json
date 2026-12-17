@@ -3472,6 +3472,10 @@
                     "type": "string",
                     "minLength": 64,
                     "maxLength": 64
+                  },
+                  "includeCreatedItems": {
+                    "description": "With expectedRevision, return IDs and instance IDs for newly inserted widgets.",
+                    "type": "boolean"
                   }
                 },
                 "required": [
@@ -3484,7 +3488,7 @@
         },
         "responses": {
           "200": {
-            "description": "With expectedRevision, the JSON response must include the new contentRevision. Otherwise the response body is empty (zero bytes), which some clients represent as {}.",
+            "description": "With expectedRevision, the JSON response must include the new contentRevision. Set includeCreatedItems to also receive createdItems when widgets are inserted. Without expectedRevision, the response body is empty (zero bytes), which some clients represent as {}.",
             "content": {
               "application/json": {
                 "schema": {
@@ -3492,6 +3496,25 @@
                   "properties": {
                     "contentRevision": {
                       "type": "string"
+                    },
+                    "createdItems": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "type": "string"
+                          },
+                          "instanceId": {
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "id",
+                          "instanceId"
+                        ],
+                        "additionalProperties": false
+                      }
                     }
                   },
                   "additionalProperties": false
