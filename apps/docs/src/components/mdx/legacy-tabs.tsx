@@ -1,6 +1,6 @@
 "use client";
 
-import { Tab, Tabs as FumadocsTabs, TabsList, TabsTrigger } from "fumadocs-ui/components/tabs";
+import { Tabs as FumadocsTabs, TabsContent, TabsList, TabsTrigger } from "fumadocs-ui/components/tabs";
 import { Children, isValidElement, type ReactElement, type ReactNode } from "react";
 
 interface TabItemProps {
@@ -29,9 +29,9 @@ export function Tabs({ children, className }: { children: ReactNode; className?:
         ))}
       </TabsList>
       {tabs.map((tab) => (
-        <Tab key={tab.props.value} value={tab.props.value} className={tab.props.className}>
+        <TabsContent key={tab.props.value} value={tab.props.value} className={tab.props.className}>
           {tab.props.children}
-        </Tab>
+        </TabsContent>
       ))}
     </FumadocsTabs>
   );
