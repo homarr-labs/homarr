@@ -156,9 +156,10 @@ export const useVerifyNotebookSave = () => {
       predicate: (candidate) => candidate.state.variables === input,
     });
     const source = mutation && pendingWidgetSaves.get(mutation);
-    const board = source?.query.state.data;
-    if (!source || board?.id !== input.boardId || client.getQueryCache().get(source.query.queryHash) !== source.query)
-      return;
+    if (!source) return;
+    const { query } = source;
+    const board = query.state.data;
+    if (board?.id !== input.boardId || client.getQueryCache().get(query.queryHash) !== query) return;
     const { saved } = getBoardRevision(board);
     if (source.saved === saved) return;
     const item = saved.board.items.find((candidate) => candidate.id === source.itemId);
@@ -169,7 +170,8 @@ export const useVerifyNotebookSave = () => {
     )
       return;
 
-    source.confirming = saved.board;
+    const baseline = saved.board;
+    source.confirming = baseline;
     const current = await utils.client.board.getBoardByName.query({ name: board.name });
     const note = current.items.find((candidate) => candidate.id === source.itemId);
     if (
@@ -179,6 +181,16 @@ export const useVerifyNotebookSave = () => {
       note.options.content !== input.newOptions.content
     ) {
       delete source.confirming;
+      if (
+        current.id === board.id &&
+        current.name === board.name &&
+        client.getQueryCache().get(query.queryHash) === query &&
+        query.state.data === baseline &&
+        saved.board === baseline &&
+        !getBoardRevision(baseline).updates
+      ) {
+        utils.board.getBoardByName.setData({ name: board.name }, current);
+      }
     }
   };
 };
