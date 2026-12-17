@@ -10,7 +10,13 @@ import { TRPCClientError } from "@trpc/client";
 
 import { useCurrentLayout, useRequiredBoard } from "@homarr/boards/context";
 import type { ItemDestination, PlacedEntry } from "@homarr/boards/deck";
-import { getContainerDeck, getDeckCardOfEntry, resolveDeckPlacement, updateContainerDeck } from "@homarr/boards/deck";
+import {
+  getContainerDeck,
+  getDeckCardOfEntry,
+  getDeckCardsForEdit,
+  resolveDeckPlacement,
+  updateContainerDeck,
+} from "@homarr/boards/deck";
 import { useEditMode } from "@homarr/boards/edit-mode";
 import { getBoardLayoutData } from "@homarr/boards/layout-data";
 import { getBoardTabs, useActiveBoardTabId } from "@homarr/boards/tabs";
@@ -63,15 +69,17 @@ const restoreRemovedItems = (
       .map(({ cardId, itemIds }) => ({ cardId, itemIds }));
     if (cards.length === 0) continue;
     const restoredIds = new Set(cards.flatMap(({ itemIds }) => itemIds));
+    if (getDeckCardsForEdit(next, sectionId).length) {
+      const restored = updateContainerDeck(next, sectionId, { type: "restore", cards });
+      if (restored === next) return null;
+      next = restored;
+    }
     if (!getContainerDeck(next, sectionId)) {
       const packed = packContainerItems(next, sectionId, [...restoredIds], { boundByContent: true });
       if (!packed) return null;
       next = packed;
       continue;
     }
-    const restored = updateContainerDeck(next, sectionId, { type: "restore", cards });
-    if (restored === next) return null;
-    next = restored;
     for (const card of getContainerDeck(next, sectionId)?.cards ?? []) {
       const itemIds = card.itemIds.filter((id) => restoredIds.has(id));
       if (itemIds.length === 0) continue;
@@ -112,7 +120,7 @@ export const BoardSelectionProvider = ({ children }: PropsWithChildren) => {
   const board = useRequiredBoard();
   const currentLayoutId = useCurrentLayout();
   const activeTabId = useActiveBoardTabId();
-  const { updateAndPersistBoard, captureItemsForUndo } = usePersistBoard(board);
+  const { updateAndPersistBoard, getCurrentDraft, captureItemsForUndo } = usePersistBoard(board);
   const editorRegistry = useGridEditorRegistry();
   const { openConfirmModal } = useConfirmModal();
   const getCardTitle = useDeckCardTitle();
@@ -161,7 +169,7 @@ export const BoardSelectionProvider = ({ children }: PropsWithChildren) => {
     return () => {
       pendingRemoval.current = null;
     };
-  }, [activeTabId, board, currentLayoutId, isEditMode, selectedItemIds]);
+  }, [activeTabId, board.id, board.name, currentLayoutId, isEditMode, selectedItemIds]);
 
   useEffect(() => {
     setSelectedItemIds((previous) => {
@@ -320,12 +328,12 @@ export const BoardSelectionProvider = ({ children }: PropsWithChildren) => {
     return () => window.removeEventListener("paste", handlePaste);
   }, [activeTabId, isEditMode, pasteItemsFromText]);
 
-  const commitRemoval = () => {
-    const removedItems = captureItemsForUndo(selectedItemIds);
+  const commitRemoval = (current: Board) => {
+    const removedItems = captureItemsForUndo(current, selectedItemIds);
     if (removedItems.length !== selectedItemIds.size) return;
     const count = removedItems.length;
-    const removedMemberships = board.sections.flatMap((section) =>
-      (getContainerDeck(board, section.id)?.cards ?? []).map((card) => ({
+    const removedMemberships = current.sections.flatMap((section) =>
+      getDeckCardsForEdit(current, section.id).map((card) => ({
         sectionId: section.id,
         cardId: card.id,
         itemIds: card.itemIds.filter((itemId) => selectedItemIds.has(itemId)),
@@ -394,9 +402,11 @@ export const BoardSelectionProvider = ({ children }: PropsWithChildren) => {
     return path.join(" / ") || tContainer("untitled");
   };
 
-  const requestRemoval = useCallbackRef((cut?: { clipboardData: DataTransfer; value: string }) => {
+  const requestRemoval = useCallbackRef((cut?: DataTransfer) => {
     if (!isEditMode || !selectedItemIds.size || pendingRemoval.current) return;
-    const items = board.items.filter((item) => selectedItemIds.has(item.id));
+    const current = getCurrentDraft(board);
+    if (!current) return;
+    const items = current.items.filter((item) => selectedItemIds.has(item.id));
     if (items.length !== selectedItemIds.size) return;
 
     const { editors } = editorRegistry.getSnapshot();
@@ -412,8 +422,8 @@ export const BoardSelectionProvider = ({ children }: PropsWithChildren) => {
     }
 
     if (hiddenLocations.length === 0) {
-      cut?.clipboardData.setData("text/plain", cut.value);
-      commitRemoval();
+      cut?.setData("text/plain", serializeBoardItemsForClipboard(items, currentLayoutId));
+      commitRemoval(current);
       return;
     }
 
@@ -436,15 +446,19 @@ export const BoardSelectionProvider = ({ children }: PropsWithChildren) => {
         confirmProps: { "data-autofocus": undefined } as ComponentPropsWithoutRef<"button"> & DataAttributes,
         onConfirm: async () => {
           if (pendingRemoval.current !== items) return;
+          const confirmed = getCurrentDraft(board);
+          if (!confirmed) return;
           if (cut) {
             try {
-              await navigator.clipboard.writeText(cut.value);
+              const selected = confirmed.items.filter((item) => selectedItemIds.has(item.id));
+              await navigator.clipboard.writeText(serializeBoardItemsForClipboard(selected, currentLayoutId));
             } catch {
               showErrorNotification({ title: tCommon("error"), message: tSelection("copyError") });
               return;
             }
+            if (getCurrentDraft(board) !== confirmed) return;
           }
-          if (pendingRemoval.current === items) commitRemoval();
+          if (pendingRemoval.current === items) commitRemoval(confirmed);
         },
       },
       {
@@ -642,6 +656,11 @@ export const BoardSelectionProvider = ({ children }: PropsWithChildren) => {
 
     const handleClipboard = (event: ClipboardEvent) => {
       if (!event.clipboardData || isEditableTarget(event.target) || hasTextSelection()) return;
+      if (event.type === "cut") {
+        event.preventDefault();
+        requestRemoval(event.clipboardData);
+        return;
+      }
 
       const selectedItems = board.items.filter((item) => selectedItemIds.has(item.id));
       let value: string;
@@ -652,11 +671,6 @@ export const BoardSelectionProvider = ({ children }: PropsWithChildren) => {
       }
 
       event.preventDefault();
-      if (event.type === "cut") {
-        requestRemoval({ clipboardData: event.clipboardData, value });
-        return;
-      }
-
       event.clipboardData.setData("text/plain", value);
       showSuccessNotification({
         title: tCommon("success"),
