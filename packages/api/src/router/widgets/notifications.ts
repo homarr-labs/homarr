@@ -1,14 +1,22 @@
 import { TRPCError } from "@trpc/server";
 import { z } from "zod/v4";
 
+import { getCurrentUserPermissionsAsync } from "@homarr/auth/server";
 import { splitToChunksWithNItems } from "@homarr/common";
 import { createKeyedFingerprint } from "@homarr/common/server";
+import { withHttpRequestSignalAsync } from "@homarr/core/infrastructure/http";
 import type { Notification } from "@homarr/integrations";
 import { createIntegrationAsync } from "@homarr/integrations/factory";
+import { createLockChannel } from "@homarr/redis";
 import { getIntegrationCacheIdentity } from "@homarr/request-handler/lib/integration-request-handler";
 import { notificationsRequestHandler } from "@homarr/request-handler/notifications";
+import { MAX_BULK_NOTIFICATIONS } from "@homarr/validation/widgets/notifications";
 
-import { createManyWidgetIntegrationMiddleware, createOneIntegrationMiddleware } from "../../middlewares/integration";
+import {
+  createManyWidgetIntegrationMiddleware,
+  createOneIntegrationMiddleware,
+  getIntegrationForActionAsync,
+} from "../../middlewares/integration";
 import {
   PUBLIC_INTEGRATION_ERROR,
   settleIntegrationQueries,
@@ -16,6 +24,8 @@ import {
 } from "../../settle-integrations";
 import { createTRPCRouter, protectedProcedure, publicProcedure } from "../../trpc";
 
+const BULK_DELETE_TIMEOUT_MS = 30_000;
+const BULK_DELETE_LOCK_SECONDS = 90;
 const FORCED_REFRESH_MIN_INTERVAL_MS = 5_000;
 const normalReadOptions = { maxLocalAgeMs: FORCED_REFRESH_MIN_INTERVAL_MS };
 const forcedRefreshOptions = {
@@ -25,6 +35,12 @@ const forcedRefreshOptions = {
 
 const getSourceRevision = (integration: Parameters<typeof notificationsRequestHandler.handler>[0]) =>
   createKeyedFingerprint(`notifications:${getIntegrationCacheIdentity({ integration, options: {} })}`);
+
+const checkSourceRevision = (integration: Parameters<typeof getSourceRevision>[0], expected: string) => {
+  if (expected !== getSourceRevision(integration)) {
+    throw new TRPCError({ code: "CONFLICT", message: "Notification source changed. Refresh before deleting." });
+  }
+};
 
 const notificationId = z.string().min(1).max(512);
 const isGotifyId = (id: string) => /^[1-9]\d{0,19}$/.test(id);
@@ -44,9 +60,7 @@ export const notificationsRouter = createTRPCRouter({
       if (ctx.integration.kind === "gotify" && !isGotifyId(input.notificationId)) {
         throw new TRPCError({ code: "BAD_REQUEST", message: "Invalid Gotify notification ID" });
       }
-      if (input.sourceRevision !== undefined && input.sourceRevision !== getSourceRevision(ctx.integration)) {
-        throw new TRPCError({ code: "CONFLICT", message: "Notification source changed. Refresh before deleting." });
-      }
+      if (input.sourceRevision !== undefined) checkSourceRevision(ctx.integration, input.sourceRevision);
       const integration = await createIntegrationAsync(ctx.integration);
       await integration.deleteNotificationAsync(input.notificationId);
       await notificationsRequestHandler.invalidateCacheAsync([ctx.integration.id]);
@@ -58,13 +72,11 @@ export const notificationsRouter = createTRPCRouter({
         notifications: z
           .array(z.object({ id: notificationId, revision: z.string().length(64).optional() }))
           .min(1)
-          .max(100),
+          .max(MAX_BULK_NOTIFICATIONS),
       }),
     )
     .mutation(async ({ ctx, input }) => {
-      if (input.sourceRevision !== getSourceRevision(ctx.integration)) {
-        throw new TRPCError({ code: "CONFLICT", message: "Notification source changed. Refresh before deleting." });
-      }
+      checkSourceRevision(ctx.integration, input.sourceRevision);
       const { notifications } = input;
       if (new Set(notifications.map(({ id }) => id)).size !== notifications.length) {
         throw new TRPCError({ code: "BAD_REQUEST", message: "Duplicate notification ID" });
@@ -73,9 +85,27 @@ export const notificationsRouter = createTRPCRouter({
         throw new TRPCError({ code: "BAD_REQUEST", message: "Invalid Gotify notification ID" });
       }
       const integration = await createIntegrationAsync(ctx.integration);
+      const lock = createLockChannel(`notifications:delete:${ctx.integration.id}`, { useBoundedCacheClient: true });
+      const token = await lock.acquireAsync(BULK_DELETE_LOCK_SECONDS);
+      if (!token) return { busy: true, hasFailures: false };
+      const deadline = AbortSignal.timeout(BULK_DELETE_TIMEOUT_MS);
       let hasFailures = false;
       try {
-        for (const batch of splitToChunksWithNItems(notifications, 4)) {
+        for (const [index, batch] of splitToChunksWithNItems(notifications, 4).entries()) {
+          deadline.throwIfAborted();
+          if (index > 0) {
+            const { user } = ctx.session;
+            const permissions = await getCurrentUserPermissionsAsync(ctx.db, user.id);
+            const session = { ...ctx.session, user: { ...user, permissions } };
+            const current = await getIntegrationForActionAsync(
+              { db: ctx.db, session },
+              ctx.integration.id,
+              "interact",
+              [ctx.integration.kind],
+            );
+            checkSourceRevision(current, input.sourceRevision);
+            deadline.throwIfAborted();
+          }
           let targets = batch;
           if (ctx.integration.kind === "homeAssistant") {
             const current = await integration.getNotificationsAsync();
@@ -83,13 +113,17 @@ export const notificationsRouter = createTRPCRouter({
             targets = batch.filter(({ id, revision }) => revision !== undefined && revisions.get(id) === revision);
             if (targets.length !== batch.length) hasFailures = true;
           }
-          const results = await Promise.allSettled(targets.map(({ id }) => integration.deleteNotificationAsync(id)));
+          const results = await withHttpRequestSignalAsync(deadline, () =>
+            Promise.allSettled(targets.map(({ id }) => integration.deleteNotificationAsync(id))),
+          );
           if (results.some((result) => result.status === "rejected")) hasFailures = true;
         }
       } finally {
-        await notificationsRequestHandler.invalidateCacheAsync([ctx.integration.id]);
+        await notificationsRequestHandler
+          .invalidateCacheAsync([ctx.integration.id])
+          .finally(() => lock.releaseAsync(token));
       }
-      return { hasFailures };
+      return { busy: false, hasFailures };
     }),
   getNotifications: publicProcedure
     .concat(createManyWidgetIntegrationMiddleware("query", "notifications"))

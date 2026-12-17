@@ -56,70 +56,76 @@ const getCallerPermissionRelationsAsync = async (db: Database, session: Session 
   };
 };
 
+export const getIntegrationForActionAsync = async <TKind extends IntegrationKind>(
+  ctx: { db: Database; session: Session | null },
+  integrationId: string,
+  action: IntegrationAction,
+  kinds: readonly TKind[],
+) => {
+  const accessMetadata: IntegrationAccessMetadata = {
+    action,
+    cardinality: "one",
+    userId: ctx.session?.user.id,
+    requestedIntegrationIds: [integrationId],
+    allowedIntegrationKinds: kinds,
+  };
+  logger.debug("Resolving integration access", accessMetadata);
+
+  const integration = await ctx.db.query.integrations.findFirst({
+    where: and(eq(integrations.id, integrationId), inArray(integrations.kind, kinds)),
+    with: {
+      app: true,
+      secrets: true,
+      ...(await getCallerPermissionRelationsAsync(ctx.db, ctx.session)),
+      items: {
+        with: {
+          item: {
+            columns: { boardId: true },
+          },
+        },
+      },
+    },
+  });
+
+  if (!integration) {
+    logger.warn("Integration access target was not found", accessMetadata);
+    throw new TRPCError({
+      code: "NOT_FOUND",
+      message: `Integration with id ${integrationId} not found or not of kinds ${kinds.join(",")}`,
+    });
+  }
+
+  await throwIfActionIsNotAllowedAsync(action, ctx.db, [integration], ctx.session);
+  logger.debug("Integration access granted", {
+    ...accessMetadata,
+    resolvedIntegrationKinds: [integration.kind],
+  });
+
+  const narrowedKind = kinds.find((kind) => kind === integration.kind);
+  if (!narrowedKind) {
+    return throwUnexpectedIntegrationKind(integration.kind, kinds);
+  }
+
+  const { secrets, items: _ignore1, groupPermissions: _ignore2, userPermissions: _ignore3, ...rest } = integration;
+
+  return {
+    ...rest,
+    externalUrl: rest.externalUrl ?? rest.app?.href ?? null,
+    kind: narrowedKind,
+    decryptedSecrets: secrets.map((secret) => ({
+      ...secret,
+      value: decryptSecret(secret.value),
+    })),
+  };
+};
+
 const createOneIntegrationMiddlewareForKinds = <TKind extends IntegrationKind>(
   action: IntegrationAction,
   kinds: readonly TKind[],
 ) => {
   return publicProcedure.input(z.object({ integrationId: z.string() })).use(async ({ input, ctx, next }) => {
-    const accessMetadata: IntegrationAccessMetadata = {
-      action,
-      cardinality: "one",
-      userId: ctx.session?.user.id,
-      requestedIntegrationIds: [input.integrationId],
-      allowedIntegrationKinds: kinds,
-    };
-    logger.debug("Resolving integration access", accessMetadata);
-
-    const integration = await ctx.db.query.integrations.findFirst({
-      where: and(eq(integrations.id, input.integrationId), inArray(integrations.kind, kinds)),
-      with: {
-        app: true,
-        secrets: true,
-        ...(await getCallerPermissionRelationsAsync(ctx.db, ctx.session)),
-        items: {
-          with: {
-            item: {
-              columns: { boardId: true },
-            },
-          },
-        },
-      },
-    });
-
-    if (!integration) {
-      logger.warn("Integration access target was not found", accessMetadata);
-      throw new TRPCError({
-        code: "NOT_FOUND",
-        message: `Integration with id ${input.integrationId} not found or not of kinds ${kinds.join(",")}`,
-      });
-    }
-
-    await throwIfActionIsNotAllowedAsync(action, ctx.db, [integration], ctx.session);
-    logger.debug("Integration access granted", {
-      ...accessMetadata,
-      resolvedIntegrationKinds: [integration.kind],
-    });
-
-    const narrowedKind = kinds.find((kind) => kind === integration.kind);
-    if (!narrowedKind) {
-      return throwUnexpectedIntegrationKind(integration.kind, kinds);
-    }
-
-    const { secrets, items: _ignore1, groupPermissions: _ignore2, userPermissions: _ignore3, ...rest } = integration;
-
-    return next({
-      ctx: {
-        integration: {
-          ...rest,
-          externalUrl: rest.externalUrl ?? rest.app?.href ?? null,
-          kind: narrowedKind,
-          decryptedSecrets: secrets.map((secret) => ({
-            ...secret,
-            value: decryptSecret(secret.value),
-          })),
-        },
-      },
-    });
+    const integration = await getIntegrationForActionAsync(ctx, input.integrationId, action, kinds);
+    return next({ ctx: { integration } });
   });
 };
 

@@ -9,9 +9,10 @@ import { clientApi } from "@homarr/api/client";
 import { useIntegrationsWithInteractAccess } from "@homarr/auth/client";
 import { showErrorNotification } from "@homarr/notifications";
 import { useOptionalBoard } from "@homarr/boards/context";
-import { splitToChunksWithNItems, useTimeAgo } from "@homarr/common";
+import { useTimeAgo } from "@homarr/common";
 import { useI18n } from "@homarr/translation/client";
 import { iconSizes, InlineConfirmButton } from "@homarr/ui";
+import { MAX_BULK_NOTIFICATIONS } from "@homarr/validation/widgets/notifications";
 
 import { getSafeApplicationUrl, SAFE_NEW_TAB_REL } from "../common/application-url";
 import { getUsableWidgetQueryData } from "../common/query-state";
@@ -108,11 +109,13 @@ export default function NotificationsWidget({
         .sort((entryA, entryB) => entryB.time.getTime() - entryA.time.getTime()),
     [notificationIntegrations, interactIntegrations],
   );
-  const deletableNotifications = sortedNotifications.flatMap((notification) => {
+  const eligibleNotifications = sortedNotifications.flatMap((notification) => {
     const { sourceRevision, integrationKind, revision } = notification;
     if (!notification.canDelete || !sourceRevision || (integrationKind === "homeAssistant" && !revision)) return [];
-    return [{ ...notification, sourceRevision }];
+    const { id, integrationId, integrationName, time } = notification;
+    return [{ id, integrationId, integrationKind, integrationName, sourceRevision, time, revision }];
   });
+  const deletableNotifications = eligibleNotifications.slice(0, MAX_BULK_NOTIFICATIONS);
   const bulkDeleteKey = JSON.stringify(
     deletableNotifications.map(({ integrationId, id, sourceRevision, time, revision }) => [
       integrationId,
@@ -125,32 +128,34 @@ export default function NotificationsWidget({
   const bulkDeleteConfirmationMessage = t("deleteAllConfirmationMessage", {
     count: deletableNotifications.length,
     integrations: [...new Set(deletableNotifications.map(({ integrationName }) => integrationName))].join(", "),
+    homeAssistant: String(deletableNotifications.some(({ integrationKind }) => integrationKind === "homeAssistant")),
   });
   const deleteAllNotifications = async () => {
     setIsDeletingAll(true);
     try {
-      const affectedIds = new Set(deletableNotifications.map(({ integrationId }) => integrationId));
-      const results = await Promise.allSettled(
-        [...affectedIds].flatMap((integrationId) => {
-          const targets = deletableNotifications.filter((notification) => notification.integrationId === integrationId);
-          const sourceRevision = targets[0]?.sourceRevision;
-          if (!sourceRevision) return [];
-          return splitToChunksWithNItems(targets, 100).map((batch) =>
-            utils.client.widget.notifications.deleteNotifications.mutate({
-              integrationId,
-              sourceRevision,
-              notifications: batch.map(({ id, revision }) => ({ id, revision })),
-            }),
-          );
-        }),
+      const affectedSources = new Map(
+        deletableNotifications.map(({ integrationId, sourceRevision }) => [integrationId, sourceRevision]),
       );
-      const hasDeleteFailures = results.some((result) => result.status === "rejected" || result.value.hasFailures);
+      const results = await Promise.allSettled(
+        [...affectedSources].map(([integrationId, sourceRevision]) =>
+          utils.client.widget.notifications.deleteNotifications.mutate({
+            integrationId,
+            sourceRevision,
+            notifications: deletableNotifications
+              .filter((notification) => notification.integrationId === integrationId)
+              .map(({ id, revision }) => ({ id, revision })),
+          }),
+        ),
+      );
+      const busy = results.some((result) => result.status === "fulfilled" && result.value.busy);
+      const hasDeleteFailures =
+        busy || results.some((result) => result.status === "rejected" || result.value.hasFailures);
       try {
         await utils.widget.notifications.getNotifications.invalidate(
           {},
           {
             predicate: ({ queryKey }) =>
-              queryKey[1]?.input?.integrationIds?.some((id) => id !== undefined && affectedIds.has(id)) ?? false,
+              queryKey[1]?.input?.integrationIds?.some((id) => id !== undefined && affectedSources.has(id)) ?? false,
           },
           { throwOnError: true },
         );
@@ -164,7 +169,7 @@ export default function NotificationsWidget({
       if (hasDeleteFailures) {
         showErrorNotification({
           title: t("deleteAllFailed"),
-          message: t("deleteAllFailedMessage"),
+          message: busy ? t("deleteAllBusyMessage") : t("deleteAllFailedMessage"),
         });
       }
     } finally {
@@ -212,7 +217,9 @@ export default function NotificationsWidget({
         confirmLabel={bulkDeleteConfirmationMessage}
         onConfirm={deleteAllNotifications}
       >
-        {t("deleteAllButton")}
+        {eligibleNotifications.length > MAX_BULK_NOTIFICATIONS
+          ? t("deleteFirstButton", { count: MAX_BULK_NOTIFICATIONS })
+          : t("deleteAllButton")}
       </InlineConfirmButton>
     </Group>
   );
