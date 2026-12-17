@@ -79,6 +79,7 @@ const normalizeFormValues = (
     primaryColor: values.primaryColor,
     secondaryColor: values.secondaryColor,
     opacity: values.opacity,
+    containerOpacity: values.containerOpacity,
     customCss: values.customCss,
     iconColor: values.iconColor ?? "",
     itemRadius: values.itemRadius,

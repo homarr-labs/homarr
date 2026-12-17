@@ -1271,6 +1271,7 @@ export const boardRouter = createTRPCRouter({
           primaryColor: true,
           secondaryColor: true,
           opacity: true,
+          containerOpacity: true,
           customCss: true,
           iconColor: true,
           itemRadius: true,
@@ -1680,7 +1681,7 @@ export const boardRouter = createTRPCRouter({
       mcp: {
         enabled: true,
         description:
-          "Update visual and behavior settings for a board. Requires modify permission. REQUIRED: id (board ID). Optional fields include pageTitle, metaTitle, logoImageUrl, faviconImageUrl, backgroundImageUrl, colors, opacity, customCss, itemRadius, and disableStatus. Set primaryColor, secondaryColor, or itemRadius to null to inherit the instance theme.",
+          "Update visual and behavior settings for a board. Requires modify permission. REQUIRED: id (board ID). Optional fields include pageTitle, metaTitle, logoImageUrl, faviconImageUrl, backgroundImageUrl, colors, opacity, containerOpacity, customCss, itemRadius, and disableStatus. Set containerOpacity to null to follow opacity. Set primaryColor, secondaryColor, or itemRadius to null to inherit the instance theme.",
       },
     })
     .input(boardSavePartialSettingsSchema.extend({ id: z.string() }))
@@ -1707,6 +1708,7 @@ export const boardRouter = createTRPCRouter({
           primaryColor: input.primaryColor,
           secondaryColor: input.secondaryColor,
           opacity: input.opacity,
+          containerOpacity: input.containerOpacity,
           iconColor: input.iconColor,
           itemRadius: input.itemRadius,
 

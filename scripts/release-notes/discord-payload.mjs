@@ -78,7 +78,8 @@ const parseReleaseBody = (body) => {
         if (url !== notes.art) notes.images.add(url);
       }
     } else if (section === "new integrations and widgets") {
-      for (const [, name] of content.matchAll(/^\|[ \t]*(?:<img\b[^>]*>)?[ \t]*\|([^|]+)\|/gim)) {
+      const rows = content.replace(/^\|.*\n\|[ \t:|-]+\|[ \t]*$/gm, "");
+      for (const [, name] of rows.matchAll(/^\|[ \t]*(?:<img\b[^>]*>)?[ \t]*\|([^|]+)\|/gim)) {
         notes.integrations.push(plainText(name));
       }
     } else if (section === "thanks" || section === "new contributors") {

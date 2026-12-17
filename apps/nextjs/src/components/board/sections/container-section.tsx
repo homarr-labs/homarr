@@ -159,7 +159,7 @@ export const BoardContainerSection = ({ section }: Props) => {
         styles={{
           root: {
             overflow: "visible",
-            "--opacity": board.opacity / 100,
+            "--opacity": (board.containerOpacity ?? board.opacity) / 100,
             "--container-border-color": options.borderColor || undefined,
             "--container-header-height": `calc(${CONTAINER_HEADER_HEIGHT}px * var(--board-canvas-ui-scale, 1))`,
           },
@@ -252,7 +252,10 @@ export const BoardContainerSection = ({ section }: Props) => {
         <Box
           ref={bodyRef}
           id={contentId}
-          className={classes.containerBody}
+          className={combineClasses(
+            classes.containerBody,
+            board.containerOpacity != null && classes.independentOpacity,
+          )}
           h="100%"
           data-board-container-body
           data-collapsed={effectivelyCollapsed ? "true" : "false"}

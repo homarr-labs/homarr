@@ -13,7 +13,13 @@ import { getResolvedLocalTimeZone, isTimeZoneSupported } from "./world-clock";
 
 dayjs.extend(advancedFormat);
 
-export default function ClockWidget({ options, width, height, displayMode }: WidgetComponentProps<"clock">) {
+export default function ClockWidget({
+  options,
+  width,
+  height,
+  displayMode,
+  displayScale = 1,
+}: WidgetComponentProps<"clock">) {
   const isAdvanced = displayMode === "advanced";
   const showSeconds = clockTimeFormatShowsSeconds(options.customTimeFormat);
   const time = useCurrentTime({ showSeconds });
@@ -38,11 +44,13 @@ export default function ClockWidget({ options, width, height, displayMode }: Wid
   }
 
   const resolvedTimeFormat = resolveClockTimeFormat(options.customTimeFormat, options.is24HourFormat);
-  const minimumAxis = Math.min(width, height * 1.5);
+  const minimumAxis = Math.min(width, height * 1.5) * displayScale;
   let sizing: "xs" | "sm" | "md" = "md";
   if (minimumAxis < 128) sizing = "xs";
   else if (minimumAxis < 196) sizing = "sm";
   const showWeatherCorner = options.showWeather && sizing !== "xs";
+  // The xs stack needs about 68px. Tighten it on shorter tiles so a wrapped title leaves room for the time.
+  const tightSpacing = options.customTitleToggle && height * displayScale < 68;
 
   return (
     <Box className="clock-widget-container" h="100%" pos="relative">
@@ -61,9 +69,9 @@ export default function ClockWidget({ options, width, height, displayMode }: Wid
           />
         </Box>
       )}
-      <Stack className="clock-text-stack" h="100%" align="center" justify="center" gap={sizing}>
+      <Stack className="clock-text-stack" h="100%" align="center" justify="safe center" gap={tightSpacing ? 2 : sizing}>
         {options.customTitleToggle && (
-          <Text className="clock-customTitle-text" size={sizing} ta="center">
+          <Text className="clock-customTitle-text" size={sizing} ta="center" inline={tightSpacing}>
             {options.customTitle}
           </Text>
         )}

@@ -31,7 +31,7 @@ export function AveragesSection({
           icon={IconArrowDown}
           color="blue"
           value={formatStatsSpeed(stats.download)}
-          label={t("avgDownload")}
+          label={t("download")}
           compact
           legacySurface={compactSurface}
         />
@@ -39,7 +39,7 @@ export function AveragesSection({
           icon={IconArrowUp}
           color="teal"
           value={formatStatsSpeed(stats.upload)}
-          label={t("avgUpload")}
+          label={t("upload")}
           compact
           legacySurface={compactSurface}
         />
@@ -47,7 +47,7 @@ export function AveragesSection({
           icon={IconWaveSine}
           color="orange"
           value={`${stats.ping.avg.toFixed(1)} ms`}
-          label={t("avgPing")}
+          label={t("ping")}
           compact
           legacySurface={compactSurface}
         />

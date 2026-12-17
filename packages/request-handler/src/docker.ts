@@ -8,7 +8,13 @@ import { ErrorWithMetadata } from "@homarr/core/infrastructure/logs/error";
 import { db, like, or } from "@homarr/db";
 import { icons } from "@homarr/db/schema";
 import { extractContainerImageName } from "@homarr/definitions";
-import type { ContainerState, DockerContainerTarget, DockerEndpointStatus, Port } from "@homarr/docker";
+import type {
+  ContainerHealth,
+  ContainerState,
+  DockerContainerTarget,
+  DockerEndpointStatus,
+  Port,
+} from "@homarr/docker";
 import {
   dockerLabels,
   DockerSingleton,
@@ -201,6 +207,8 @@ const mockContainers: {
   },
 ];
 
+const demoHostMemoryBytes = 16 * 1024 * 1024 * 1024;
+
 const demoDockerEndpoint = {
   id: "demo",
   name: "Demo Docker",
@@ -223,9 +231,11 @@ export const dockerContainersRequestHandler = createWidgetRequestHandler({
       return {
         containers: mockContainers.map((container) => ({
           ...container,
+          health: null,
           endpointId: "demo",
           endpointName: "Demo Docker",
           resourceId: `demo:${container.id}`,
+          memoryLimit: demoHostMemoryBytes,
         })),
         endpoints: [demoDockerEndpoint],
       };
@@ -235,6 +245,24 @@ export const dockerContainersRequestHandler = createWidgetRequestHandler({
 });
 
 const extractImage = (container: ContainerInfo) => extractContainerImageName(container.Image);
+
+const readContainerHealth = (container: ContainerInfo & { Health?: { Status?: unknown } }): ContainerHealth | null => {
+  if (container.State !== "running") return null;
+
+  const status = container.Health?.Status;
+  if (status === "none" || status === "starting" || status === "healthy" || status === "unhealthy") return status;
+
+  // Docker Engine before API v1.52 reports health as a suffix, when available.
+  const legacyStatus = /\((?:health: )?(starting|healthy|unhealthy)\)$/.exec(container.Status)?.[1];
+  if (legacyStatus === "starting" || legacyStatus === "healthy" || legacyStatus === "unhealthy") return legacyStatus;
+
+  // Docker formats running containers without a health check as "Up <duration>".
+  const plainUptime =
+    /^Up (?:\d+ (?:seconds?|minutes|hours|days|weeks|months|years)|Less than a second|About a minute|About an hour)$/;
+  if (container.Health === undefined && plainUptime.test(container.Status)) return "none";
+
+  return null;
+};
 
 export const hasDockerEndpointCapability = (
   endpointId: string,
@@ -510,6 +538,7 @@ export async function getContainersWithStatsAsync(
     }
 
     const memoryUsage = calculateMemoryUsage(stats);
+    const memoryLimit = calculateMemoryLimit(stats);
 
     return {
       id: container.Id,
@@ -519,6 +548,7 @@ export async function getContainersWithStatsAsync(
       name: container.Names[0]?.split("/")[1] ?? "Unknown",
       host: container.instance,
       state: container.State as ContainerState,
+      health: readContainerHealth(container),
       iconUrl:
         resolveContainerIcon(container.Labels) ??
         bestMatch(extractImage(container), dbIcons, (icon) => icon.name)?.url ??
@@ -526,6 +556,7 @@ export async function getContainersWithStatsAsync(
         null,
       cpuUsage,
       memoryUsage,
+      memoryLimit,
       image: container.Image,
       ports: container.Ports as Dockerode.Port[] | undefined,
     };
@@ -568,6 +599,20 @@ export function calculateCpuUsage(stats: ContainerStats, previousCounters?: CpuU
   }
 
   return (cpuDelta / systemDelta) * 100;
+}
+
+/**
+ * Returns the container's memory limit in bytes, or 0 when the runtime reports none.
+ * Docker reports the host's total memory when the container has no limit.
+ */
+export function calculateMemoryLimit(stats: ContainerStats): number {
+  // eslint-disable-next-line @typescript-eslint/no-unnecessary-condition
+  const limit = stats.memory_stats?.limit;
+  if (typeof limit !== "number" || !Number.isFinite(limit) || limit <= 0) {
+    return 0;
+  }
+
+  return limit;
 }
 
 export function calculateMemoryUsage(stats: ContainerStats): number {

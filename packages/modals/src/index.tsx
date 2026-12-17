@@ -141,6 +141,7 @@ const ActiveModal = ({ modal, state, handleCloseModal }: ActiveModalProps) => {
         };
       }}
       classNames={presentationClassNames}
+      attributes={{ header: { role: "presentation" } }}
       closeButtonProps={{ "aria-label": t("common.action.close") }}
       {...otherModalProps}
       trapFocus={active && (otherModalProps.trapFocus ?? true)}

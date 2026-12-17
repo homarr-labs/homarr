@@ -15,6 +15,7 @@ export const integrationSecretKindObject = {
   tokenId: { isPublic: true, multiline: false },
   realm: { isPublic: true, multiline: false },
   personalAccessToken: { isPublic: false, multiline: false },
+  fenrusDashboardToken: { isPublic: false, multiline: false },
   topic: { isPublic: true, multiline: false },
   opnsenseApiKey: { isPublic: false, multiline: false },
   opnsenseApiSecret: { isPublic: false, multiline: false },
@@ -285,9 +286,18 @@ export const integrationDefs = {
   },
 
   fileflows: {
-    httpAuth: { type: "adapter" },
+    httpAuth: {
+      type: "modes",
+      modes: [
+        {
+          when: ["fenrusDashboardToken"],
+          auth: { type: "apiKeyHeader", name: "X-Webhook-Token", secretKind: "fenrusDashboardToken" },
+        },
+        { when: [], auth: { type: "none" } },
+      ],
+    },
     name: "FileFlows",
-    secretKinds: [[]],
+    secretKinds: [["fenrusDashboardToken"], []],
     iconUrl: "https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons@master/svg/fileflows.svg",
     category: ["miscellaneous"],
     documentationSlug: "fileflows",
@@ -322,6 +332,16 @@ export const integrationDefs = {
     category: ["miscellaneous"],
     documentationSlug: "spoolman",
     defaultPort: 7912,
+  },
+
+  freshrss: {
+    httpAuth: { type: "adapter" },
+    name: "FreshRSS",
+    secretKinds: [["username", "password"]],
+    iconUrl: "https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons@master/svg/freshrss.svg",
+    category: ["miscellaneous"],
+    documentationSlug: "freshrss",
+    defaultPort: 80,
   },
 
   miniflux: {
@@ -819,6 +839,15 @@ export const integrationDefs = {
     defaultPort: 80,
     features: { docker: { aliases: ["truenas"] } },
   },
+  recasaos: {
+    httpAuth: { type: "bearer" },
+    name: "ReCasaOS",
+    secretKinds: [["apiKey"]],
+    iconUrl: "https://cdn.jsdelivr.net/gh/ReCasaOS/recasaos.org@adc3110ee9f789f64fd1df5acf7604eb6e6e65c4/favicon.svg",
+    category: ["healthMonitoring"],
+    documentationSlug: "recasaos",
+    defaultPort: 80,
+  },
   synology: {
     httpAuth: { type: "adapter" },
     name: "Synology DiskStation",
@@ -1085,9 +1114,15 @@ export const integrationDefs = {
     apiKeySettingsPath: "/profile",
   },
   llamacpp: {
-    httpAuth: { type: "none" },
+    httpAuth: {
+      type: "modes",
+      modes: [
+        { when: [], auth: { type: "none" } },
+        { when: ["apiKey"], auth: { type: "bearer" } },
+      ],
+    },
     name: "llama.cpp",
-    secretKinds: [[]],
+    secretKinds: [[], ["apiKey"]],
     iconUrl: "https://cdn.jsdelivr.net/gh/selfhst/icons/svg/llama-cpp.svg",
     category: ["systemMonitoring"],
     documentationSlug: "llama-cpp",
@@ -1186,6 +1221,16 @@ export const getIntegrationOnboardingMetadata = (kind: IntegrationKind) => {
     featuredOrder: definition.features?.onboarding?.featuredOrder ?? null,
     hidden: definition.features?.onboarding?.hidden ?? false,
   };
+};
+
+export const isLlamaCppKeyOverHttp = (
+  kind: IntegrationKind,
+  url: string,
+  secrets: readonly { kind: IntegrationSecretKind }[],
+) => {
+  if (kind !== "llamacpp" || !secrets.some((secret) => secret.kind === "apiKey")) return false;
+  const address = url.trim();
+  return address.length > 0 && !/^https:\/\//iu.test(address);
 };
 
 export const getIntegrationApiKeyUrl = (integrationUrl: string, kind: IntegrationKind): string | null => {

@@ -1477,11 +1477,14 @@
       "edit": {
         "title": "編輯 {name} 集成",
         "notification": {
+          "cacheRefreshFailed": "",
           "success": {
             "message": "集成已儲存成功"
           },
           "error": {
-            "message": "集成無法被儲存"
+            "message": "集成無法被儲存",
+            "conflict": "",
+            "missingSecret": ""
           }
         },
         "app": {
@@ -1619,6 +1622,10 @@
         "authorization": {
           "title": "授權錯誤",
           "description": "要求未獲授權。請確認認證資料是否正確，且已具備足夠的權限。"
+        },
+        "credentialVerificationUnavailable": {
+          "title": "",
+          "description": ""
         },
         "statusCode": {
           "title": "回應錯誤",
@@ -1807,6 +1814,7 @@
         "tooltip": "尚未設定此必填的密鑰"
       },
       "secureNotice": "創建後無法再次取得此密鑰",
+      "fenrusDashboardNotice": "",
       "reset": {
         "title": "重設密鑰",
         "message": "確認重設密鑰嗎？"
@@ -1816,6 +1824,7 @@
         "title": "",
         "message": ""
       },
+      "apiKeyOverHttp": "",
       "noSecretsRequired": {
         "segmentTitle": "無密鑰",
         "text": "此集成無需密鑰"
@@ -1844,6 +1853,10 @@
         "personalAccessToken": {
           "label": "個人存取權杖",
           "newLabel": "新增個人存取權杖"
+        },
+        "fenrusDashboardToken": {
+          "label": "",
+          "newLabel": ""
         },
         "topic": {
           "label": "主題",
@@ -2516,6 +2529,7 @@
       "moveTo": "移動所選項目",
       "clear": "清除選取項目",
       "clearShortcut": "清除選取項目（Escape）",
+      "keyboardToggle": "",
       "saveErrorTitle": "無法更新項目",
       "saveErrorMessage": "無法儲存變更。面板已重新整理。",
       "moveUnavailableTitle": "無法移動所選項目",
@@ -2909,6 +2923,10 @@
       "option": {
         "showToggleAllButtons": {
           "label": "顯示全部按鈕"
+        },
+        "fillAvailableSpace": {
+          "label": "",
+          "description": ""
         }
       },
       "error": {
@@ -3251,12 +3269,26 @@
         },
         "isBedrockServer": {
           "label": "Bedrock 伺服器"
+        },
+        "provider": {
+          "label": "",
+          "description": ""
+        },
+        "showDetails": {
+          "label": ""
+        },
+        "showHistory": {
+          "label": "",
+          "description": ""
         }
       },
       "status": {
         "online": "在線",
-        "offline": "離線"
-      }
+        "offline": "離線",
+        "stale": ""
+      },
+      "latencyHint": "",
+      "history": ""
     },
     "timetable": {
       "name": "時刻表",
@@ -4189,6 +4221,67 @@
         "cluster": "叢集"
       },
       "option": {
+        "visibleStorageVolumes": {
+          "description": ""
+        },
+        "sources": {
+          "selectAll": "",
+          "clear": "",
+          "search": "",
+          "more": "",
+          "collapse": ""
+        },
+        "presentation": {
+          "label": "",
+          "description": "",
+          "adaptive": "",
+          "list": "",
+          "table": "",
+          "cards": "",
+          "history": ""
+        },
+        "healthFilter": {
+          "label": ""
+        },
+        "systemSort": {
+          "label": "",
+          "configured": "",
+          "name": "",
+          "attention": "",
+          "cpu": "",
+          "memory": "",
+          "storage": "",
+          "provider": ""
+        },
+        "density": {
+          "label": "",
+          "auto": "",
+          "compact": "",
+          "comfortable": ""
+        },
+        "metricOrder": {
+          "label": "",
+          "add": "",
+          "automatic": "",
+          "customize": "",
+          "reset": "",
+          "reorder": "",
+          "position": "",
+          "remove": "",
+          "removeNamed": ""
+        },
+        "historyWindow": {
+          "label": ""
+        },
+        "cpuThreshold": {
+          "label": ""
+        },
+        "memoryThreshold": {
+          "label": ""
+        },
+        "storageThreshold": {
+          "label": ""
+        },
         "fahrenheit": {
           "label": "處理器溫度"
         },
@@ -4219,7 +4312,9 @@
           "label": "顯示的叢集區段"
         },
         "sectionIndicatorRequirement": {
-          "label": "部分指示需求"
+          "label": "部分指示需求",
+          "all": "",
+          "any": ""
         }
       },
       "popover": {
@@ -4292,6 +4387,132 @@
             "node": "節點"
           }
         }
+      },
+      "rework": {
+        "systems": "",
+        "sources": "",
+        "selectSystem": "選擇 {name}",
+        "unavailable": "",
+        "unavailableDescription": "",
+        "stale": "",
+        "recentActivity": "",
+        "observedHistory": "",
+        "historyWindow": "",
+        "history5m": "",
+        "history15m": "",
+        "waitingHistory": "",
+        "historyIntervalTooLong": "",
+        "cpu": "處理器",
+        "memory": "記憶體",
+        "memoryUsed": "",
+        "memoryAvailable": "待定",
+        "cpuTemperature": "",
+        "network": "網路",
+        "download": "下載",
+        "upload": "上傳",
+        "storage": "儲存容量",
+        "capacity": "容量",
+        "diskHealth": "",
+        "poolHealth": "",
+        "volumeHealth": "",
+        "name": "工作名稱",
+        "temperature": "",
+        "healthy": "正常",
+        "attention": "",
+        "unknown": "",
+        "storageSpace": "",
+        "capacityUnknown": "",
+        "graphics": "",
+        "gpuUsage": "",
+        "gpuMemory": "",
+        "gpuTemperature": "",
+        "fanSpeed": "",
+        "uptime": "運行時間",
+        "uptimeDays": "",
+        "uptimeHours": "",
+        "uptimeMinutes": "",
+        "processor": "",
+        "version": "版本",
+        "loadAverage": "",
+        "reboot": "",
+        "updates": "",
+        "diskIssues": "",
+        "noMetrics": "",
+        "saveFailed": "",
+        "saveFailedMessage": "",
+        "clusterResources": "",
+        "resourceStatus": "狀態",
+        "clusterUnavailable": "",
+        "clusterRetry": "",
+        "clusterStorage": "",
+        "clusterCores": "",
+        "clusterActive": "",
+        "noClusterResources": "",
+        "resourceNetwork": "",
+        "resourceDiskIO": "",
+        "nodeUptime": "",
+        "inspectResource": "",
+        "received": "已接收",
+        "sent": "",
+        "read": "",
+        "written": "",
+        "refreshFailed": "",
+        "cpuAverage": "",
+        "columns": "列數",
+        "moveColumnEarlier": "",
+        "moveColumnLater": "",
+        "narrowColumn": "",
+        "widenColumn": "",
+        "columnWidth": "",
+        "automaticWidth": "",
+        "resetLayout": "",
+        "thisSession": "",
+        "volumeCount": "",
+        "gpuCount": "",
+        "system": "系統",
+        "inspectSystem": "",
+        "attentionCount": "",
+        "allSystems": "",
+        "filterSystems": "",
+        "noAttention": "",
+        "inspectHint": "",
+        "pageRange": "",
+        "previousPage": "",
+        "nextPage": "",
+        "mostUsedVolume": "",
+        "details": "詳細資料",
+        "highStorage": "",
+        "highCpu": "",
+        "highMemory": "",
+        "freeSpace": "",
+        "closeSystemDetails": "",
+        "staleShort": "",
+        "historyMetric": "",
+        "resourceOverview": "",
+        "resourcePlacement": "",
+        "resourcePage": "",
+        "resourcePrevious": "",
+        "resourceNext": "",
+        "systemInfo": "資訊",
+        "systemSections": "",
+        "previousItems": "",
+        "nextItems": "",
+        "unavailableHistory": "",
+        "advancedCompare": "",
+        "advancedHistory": "",
+        "advancedViews": "",
+        "advancedSort": "",
+        "advancedWidgetOrder": "",
+        "advancedInspect": "",
+        "advancedNoHistory": "",
+        "advancedNoStorage": "",
+        "clusterWorkloads": "",
+        "clusterNodeComparison": "",
+        "clusterOfflineNodes": "",
+        "clusterWorkloadCount": "",
+        "clusterAllWorkloads": "",
+        "clusterStorageRisk": "",
+        "clusterInspectNode": ""
       }
     },
     "dockerContainers": {
@@ -5965,7 +6186,9 @@
       "deleteNotification": "從 Gotify 刪除通知",
       "dismissNotification": "",
       "deleteFailed": "無法刪除通知",
-      "deleteFailedMessage": "無法刪除通知。請再試一次。"
+      "deleteFailedMessage": "無法刪除通知。請再試一次。",
+      "refreshFailed": "",
+      "refreshFailedMessage": ""
     },
     "speedtestTracker": {
       "name": "Speedtest Tracker",
@@ -6001,6 +6224,40 @@
       "ok": "正常",
       "fail": "失敗",
       "noSectionsEnabled": "請在小工具選項中至少啟用一個區段。",
+      "state": {
+        "running": "",
+        "failed": "",
+        "healthy": "正常",
+        "unhealthy": "狀況不良",
+        "unknown": "未知"
+      },
+      "status": {
+        "completed": "已完成",
+        "failed": "失敗",
+        "skipped": "",
+        "running": "運行中"
+      },
+      "range": {
+        "day": "",
+        "week": ""
+      },
+      "summary": {
+        "min": "最小",
+        "average": "",
+        "max": "最大"
+      },
+      "jitter": "",
+      "packetLoss": "",
+      "history": "",
+      "lastHours": "",
+      "lastTests": "",
+      "lastTest": "",
+      "testsInRange": "",
+      "noTestsInRange": "",
+      "server": "",
+      "isp": "",
+      "viewResult": "",
+      "time": "",
       "error": {
         "internalServerError": "取得測速資料失敗"
       }
@@ -6355,6 +6612,17 @@
     "beszelSystemTable": {
       "name": "Beszel 系統（表格）",
       "description": "所有 Beszel 監控系統的表格檢視，帶有可排序的欄位和狀態指示器",
+      "columnSettings": {
+        "open": "",
+        "position": "",
+        "width": "",
+        "moveEarlier": "",
+        "moveLater": "",
+        "narrower": "",
+        "wider": "",
+        "moved": "",
+        "resized": ""
+      },
       "option": {
         "fahrenheit": {
           "label": "華氏溫度"
@@ -6548,6 +6816,12 @@
     "beszel": {
       "error": {
         "internalServerError": "無法連線至 Beszel。請檢查整合設定。"
+      },
+      "status": {
+        "up": "總上傳",
+        "down": "下載速度",
+        "paused": "已暫停",
+        "pending": "待處理"
       },
       "empty": {
         "noSystems": "找不到系統"
@@ -7331,6 +7605,10 @@
       },
       "opacity": {
         "label": "不透明度"
+      },
+      "containerOpacity": {
+        "label": "",
+        "inherit": ""
       },
       "iconColor": {
         "label": "圖示顏色"
@@ -8650,6 +8928,16 @@
       "totalMemory": "總記憶體: {memory}"
     },
     "field": {
+      "health": {
+        "label": "健康檢查",
+        "option": {
+          "none": "",
+          "starting": "",
+          "healthy": "正常",
+          "unhealthy": "狀況不良",
+          "unknown": ""
+        }
+      },
       "state": {
         "option": {
           "created": "已創建",

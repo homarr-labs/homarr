@@ -1477,11 +1477,14 @@
       "edit": {
         "title": "ערוך אינטגרציה {name}",
         "notification": {
+          "cacheRefreshFailed": "",
           "success": {
             "message": "האינטגרציה נשמרה בהצלחה"
           },
           "error": {
-            "message": "לא ניתן היה לשמור את האינטגרציה"
+            "message": "לא ניתן היה לשמור את האינטגרציה",
+            "conflict": "",
+            "missingSecret": ""
           }
         },
         "app": {
@@ -1619,6 +1622,10 @@
         "authorization": {
           "title": "שגיאת הרשאה",
           "description": "הבקשה לא אושרה. אנא ודא שהאישורים נכונים ושהוגדרו לך הרשאות מספיקות."
+        },
+        "credentialVerificationUnavailable": {
+          "title": "",
+          "description": ""
         },
         "statusCode": {
           "title": "שגיאת תגובה",
@@ -1807,6 +1814,7 @@
         "tooltip": "נתון הגישה הנדרש עדיין לא נקבע"
       },
       "secureNotice": "לא ניתן לאחזר את נתון הגישה לאחר היצירה",
+      "fenrusDashboardNotice": "",
       "reset": {
         "title": "איפוס נתון גישה",
         "message": "האם את/ה בטוח/ה שברצונך למחוק את נתון הגישה הזה?"
@@ -1816,6 +1824,7 @@
         "title": "",
         "message": ""
       },
+      "apiKeyOverHttp": "",
       "noSecretsRequired": {
         "segmentTitle": "אין נתוני גישה",
         "text": "לא נדרשים נתוני גישה לאינטגרציה זו"
@@ -1844,6 +1853,10 @@
         "personalAccessToken": {
           "label": "טוקן גישה אישי",
           "newLabel": "טוקן גישה אישי חדש"
+        },
+        "fenrusDashboardToken": {
+          "label": "",
+          "newLabel": ""
         },
         "topic": {
           "label": "נושא",
@@ -2516,6 +2529,7 @@
       "moveTo": "העברת הפריטים שנבחרו",
       "clear": "ניקוי הבחירה",
       "clearShortcut": "ניקוי הבחירה (Escape)",
+      "keyboardToggle": "",
       "saveErrorTitle": "לא ניתן לעדכן פריטים",
       "saveErrorMessage": "לא ניתן היה לשמור את השינויים. הלוח רוענן.",
       "moveUnavailableTitle": "לא ניתן להעביר את הפריטים שנבחרו",
@@ -2909,6 +2923,10 @@
       "option": {
         "showToggleAllButtons": {
           "label": "הצג את כל הלחצנים"
+        },
+        "fillAvailableSpace": {
+          "label": "",
+          "description": ""
         }
       },
       "error": {
@@ -3251,12 +3269,26 @@
         },
         "isBedrockServer": {
           "label": "שרת Bedrock"
+        },
+        "provider": {
+          "label": "",
+          "description": ""
+        },
+        "showDetails": {
+          "label": ""
+        },
+        "showHistory": {
+          "label": "",
+          "description": ""
         }
       },
       "status": {
         "online": "מקוון",
-        "offline": "לא מקוון"
-      }
+        "offline": "לא מקוון",
+        "stale": ""
+      },
+      "latencyHint": "",
+      "history": ""
     },
     "timetable": {
       "name": "לוח זמנים",
@@ -4189,6 +4221,67 @@
         "cluster": "אשכול"
       },
       "option": {
+        "visibleStorageVolumes": {
+          "description": ""
+        },
+        "sources": {
+          "selectAll": "",
+          "clear": "",
+          "search": "",
+          "more": "",
+          "collapse": ""
+        },
+        "presentation": {
+          "label": "",
+          "description": "",
+          "adaptive": "",
+          "list": "",
+          "table": "",
+          "cards": "",
+          "history": ""
+        },
+        "healthFilter": {
+          "label": ""
+        },
+        "systemSort": {
+          "label": "",
+          "configured": "",
+          "name": "",
+          "attention": "",
+          "cpu": "",
+          "memory": "",
+          "storage": "",
+          "provider": ""
+        },
+        "density": {
+          "label": "",
+          "auto": "",
+          "compact": "",
+          "comfortable": ""
+        },
+        "metricOrder": {
+          "label": "",
+          "add": "",
+          "automatic": "",
+          "customize": "",
+          "reset": "",
+          "reorder": "",
+          "position": "",
+          "remove": "",
+          "removeNamed": ""
+        },
+        "historyWindow": {
+          "label": ""
+        },
+        "cpuThreshold": {
+          "label": ""
+        },
+        "memoryThreshold": {
+          "label": ""
+        },
+        "storageThreshold": {
+          "label": ""
+        },
         "fahrenheit": {
           "label": "טמפרטורת המעבד בפרנהייט"
         },
@@ -4219,7 +4312,9 @@
           "label": "מקטעי אשכול גלויים"
         },
         "sectionIndicatorRequirement": {
-          "label": "דרישת מציין מקטע"
+          "label": "דרישת מציין מקטע",
+          "all": "",
+          "any": ""
         }
       },
       "popover": {
@@ -4292,6 +4387,132 @@
             "node": "צומת"
           }
         }
+      },
+      "rework": {
+        "systems": "",
+        "sources": "",
+        "selectSystem": "בחר {name}",
+        "unavailable": "",
+        "unavailableDescription": "",
+        "stale": "",
+        "recentActivity": "",
+        "observedHistory": "",
+        "historyWindow": "",
+        "history5m": "",
+        "history15m": "",
+        "waitingHistory": "",
+        "historyIntervalTooLong": "",
+        "cpu": "מעבד",
+        "memory": "זיכרון",
+        "memoryUsed": "",
+        "memoryAvailable": "זמין",
+        "cpuTemperature": "",
+        "network": "רשת",
+        "download": "",
+        "upload": "",
+        "storage": "אחסון",
+        "capacity": "קיבולת",
+        "diskHealth": "",
+        "poolHealth": "",
+        "volumeHealth": "",
+        "name": "שם המשימה",
+        "temperature": "",
+        "healthy": "בָּרִיא",
+        "attention": "",
+        "unknown": "",
+        "storageSpace": "",
+        "capacityUnknown": "",
+        "graphics": "",
+        "gpuUsage": "",
+        "gpuMemory": "",
+        "gpuTemperature": "",
+        "fanSpeed": "",
+        "uptime": "זמן ריצה",
+        "uptimeDays": "",
+        "uptimeHours": "",
+        "uptimeMinutes": "",
+        "processor": "",
+        "version": "גרסה",
+        "loadAverage": "",
+        "reboot": "",
+        "updates": "",
+        "diskIssues": "",
+        "noMetrics": "",
+        "saveFailed": "",
+        "saveFailedMessage": "",
+        "clusterResources": "",
+        "resourceStatus": "מצב",
+        "clusterUnavailable": "",
+        "clusterRetry": "",
+        "clusterStorage": "",
+        "clusterCores": "",
+        "clusterActive": "",
+        "noClusterResources": "",
+        "resourceNetwork": "",
+        "resourceDiskIO": "",
+        "nodeUptime": "",
+        "inspectResource": "",
+        "received": "התקבל",
+        "sent": "",
+        "read": "",
+        "written": "",
+        "refreshFailed": "",
+        "cpuAverage": "",
+        "columns": "עמודות",
+        "moveColumnEarlier": "",
+        "moveColumnLater": "",
+        "narrowColumn": "",
+        "widenColumn": "",
+        "columnWidth": "",
+        "automaticWidth": "",
+        "resetLayout": "",
+        "thisSession": "",
+        "volumeCount": "",
+        "gpuCount": "",
+        "system": "מערכת",
+        "inspectSystem": "",
+        "attentionCount": "",
+        "allSystems": "",
+        "filterSystems": "",
+        "noAttention": "",
+        "inspectHint": "",
+        "pageRange": "",
+        "previousPage": "",
+        "nextPage": "",
+        "mostUsedVolume": "",
+        "details": "פרטים",
+        "highStorage": "",
+        "highCpu": "",
+        "highMemory": "",
+        "freeSpace": "",
+        "closeSystemDetails": "",
+        "staleShort": "",
+        "historyMetric": "",
+        "resourceOverview": "",
+        "resourcePlacement": "",
+        "resourcePage": "",
+        "resourcePrevious": "",
+        "resourceNext": "",
+        "systemInfo": "מידע",
+        "systemSections": "",
+        "previousItems": "",
+        "nextItems": "",
+        "unavailableHistory": "",
+        "advancedCompare": "",
+        "advancedHistory": "",
+        "advancedViews": "",
+        "advancedSort": "",
+        "advancedWidgetOrder": "",
+        "advancedInspect": "",
+        "advancedNoHistory": "",
+        "advancedNoStorage": "",
+        "clusterWorkloads": "",
+        "clusterNodeComparison": "",
+        "clusterOfflineNodes": "",
+        "clusterWorkloadCount": "",
+        "clusterAllWorkloads": "",
+        "clusterStorageRisk": "",
+        "clusterInspectNode": ""
       }
     },
     "dockerContainers": {
@@ -5965,7 +6186,9 @@
       "deleteNotification": "מחק התראה מ-Gotify",
       "dismissNotification": "",
       "deleteFailed": "לא ניתן למחוק את ההתראה",
-      "deleteFailedMessage": "לא ניתן למחוק את ההתראה. נסה שוב."
+      "deleteFailedMessage": "לא ניתן למחוק את ההתראה. נסה שוב.",
+      "refreshFailed": "",
+      "refreshFailedMessage": ""
     },
     "speedtestTracker": {
       "name": "מעקב Speedtest",
@@ -6001,6 +6224,40 @@
       "ok": "בסדר",
       "fail": "כשל",
       "noSectionsEnabled": "הפעל לפחות מקטע אחד באפשרויות הווידג'ט.",
+      "state": {
+        "running": "",
+        "failed": "",
+        "healthy": "בָּרִיא",
+        "unhealthy": "לא בריא",
+        "unknown": "לא ידוע"
+      },
+      "status": {
+        "completed": "הושלם",
+        "failed": "נכשל",
+        "skipped": "",
+        "running": "פועל"
+      },
+      "range": {
+        "day": "",
+        "week": ""
+      },
+      "summary": {
+        "min": "מינימום",
+        "average": "",
+        "max": "מקסימום"
+      },
+      "jitter": "",
+      "packetLoss": "",
+      "history": "",
+      "lastHours": "",
+      "lastTests": "",
+      "lastTest": "",
+      "testsInRange": "",
+      "noTestsInRange": "",
+      "server": "",
+      "isp": "",
+      "viewResult": "",
+      "time": "",
       "error": {
         "internalServerError": "אחזור נתוני speedtest נכשל"
       }
@@ -6355,6 +6612,17 @@
     "beszelSystemTable": {
       "name": "",
       "description": "",
+      "columnSettings": {
+        "open": "",
+        "position": "",
+        "width": "",
+        "moveEarlier": "",
+        "moveLater": "",
+        "narrower": "",
+        "wider": "",
+        "moved": "",
+        "resized": ""
+      },
       "option": {
         "fahrenheit": {
           "label": "טמפרטורה בפרנהייט"
@@ -6548,6 +6816,12 @@
     "beszel": {
       "error": {
         "internalServerError": "לא ניתן להתחבר ל-Beszel. בדוק את הגדרות האינטגרציה."
+      },
+      "status": {
+        "up": "סך הכל העלאה",
+        "down": "מהירות הורדה",
+        "paused": "מושהה",
+        "pending": "ממתין"
       },
       "empty": {
         "noSystems": "לא נמצאו מערכות"
@@ -7331,6 +7605,10 @@
       },
       "opacity": {
         "label": "אטימות"
+      },
+      "containerOpacity": {
+        "label": "",
+        "inherit": ""
       },
       "iconColor": {
         "label": "צבע סמל"
@@ -8650,6 +8928,16 @@
       "totalMemory": ""
     },
     "field": {
+      "health": {
+        "label": "בדיקת תקינות",
+        "option": {
+          "none": "",
+          "starting": "",
+          "healthy": "בָּרִיא",
+          "unhealthy": "לא בריא",
+          "unknown": ""
+        }
+      },
       "state": {
         "option": {
           "created": "נוצר",

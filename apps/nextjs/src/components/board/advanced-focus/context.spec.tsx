@@ -39,6 +39,7 @@ describe("BoardAdvancedFocusProvider preview interaction", () => {
         createElement("button", { role: "menuitem", "data-testid": "portalled-menu-item" }),
       ),
       createElement("div", { "data-testid": "outside" }),
+      createElement("button", { type: "button", "data-testid": "widget-trigger" }),
     );
   };
 
@@ -234,5 +235,20 @@ describe("BoardAdvancedFocusProvider preview interaction", () => {
     await act(async () => vi.advanceTimersByTime(80));
 
     expect(focus.active?.phase).toBe("visible");
+  });
+
+  test("returns focus to the widget trigger resolved after a manual view closes", async () => {
+    const source = host.querySelector<HTMLElement>("[data-testid='source']");
+    const trigger = host.querySelector<HTMLElement>("[data-testid='widget-trigger']");
+    if (!source || !trigger) throw new Error("Expected source and trigger fixtures");
+    await act(async () => focus.open("widget-1", source, { activation: "manual", restoreFocusTarget: () => trigger }));
+    expect(focus.active?.activation).toBe("manual");
+
+    await act(async () => focus.close());
+    await act(async () => vi.advanceTimersByTime(200));
+    await act(async () => vi.runOnlyPendingTimers());
+
+    expect(focus.active).toBeNull();
+    expect(document.activeElement).toBe(trigger);
   });
 });

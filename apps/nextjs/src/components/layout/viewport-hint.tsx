@@ -8,7 +8,7 @@ export const ViewportHint = () => {
   useEffect(() => {
     let timeout: ReturnType<typeof setTimeout> | undefined;
     const persist = () => {
-      const viewportWidth = document.documentElement.clientWidth || window.innerWidth;
+      const viewportWidth = window.innerWidth;
       document.cookie = `${boardViewportWidthCookieName}=${Math.round(viewportWidth)}; Path=/; Max-Age=31536000; SameSite=Lax`;
     };
     const handleResize = () => {

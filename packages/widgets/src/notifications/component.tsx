@@ -2,7 +2,8 @@
 
 import { useMemo } from "react";
 import { ActionIcon, Avatar, Badge, Card, Flex, Group, ScrollArea, SimpleGrid, Stack, Text } from "@mantine/core";
-import { IconClock, IconExternalLink, IconTrash } from "@tabler/icons-react";
+import { IconClock, IconExternalLink, IconRefresh, IconTrash } from "@tabler/icons-react";
+import { isCancelledError, useQueryClient } from "@tanstack/react-query";
 
 import { clientApi } from "@homarr/api/client";
 import { useIntegrationsWithInteractAccess } from "@homarr/auth/client";
@@ -15,6 +16,7 @@ import { iconSizes } from "@homarr/ui";
 import { getSafeApplicationUrl, SAFE_NEW_TAB_REL } from "../common/application-url";
 import { getUsableWidgetQueryData } from "../common/query-state";
 import type { WidgetComponentProps } from "../definition";
+import { useWidgetRuntimeActions } from "../runtime-hooks";
 import { NotificationBody } from "./notification-body";
 import { getNotificationDisplay } from "./display";
 import classes from "./component.module.css";
@@ -26,11 +28,10 @@ export default function NotificationsWidget({
   height,
   displayMode,
   displayScale = 1,
+  widgetRuntimeRef,
 }: WidgetComponentProps<"notifications">) {
-  const notificationsQuery = clientApi.widget.notifications.getNotifications.useQuery({
-    ...options,
-    integrationIds,
-  });
+  const notificationsQueryInput = { integrationIds };
+  const notificationsQuery = clientApi.widget.notifications.getNotifications.useQuery(notificationsQueryInput);
   const notificationData = getUsableWidgetQueryData(notificationsQuery);
   const notificationIntegrations = useMemo(() => notificationData ?? [], [notificationData]);
   const { isPending } = notificationsQuery;
@@ -41,10 +42,49 @@ export default function NotificationsWidget({
   const board = useOptionalBoard();
   const interactIntegrations = useIntegrationsWithInteractAccess();
   const utils = clientApi.useUtils();
+  const queryClient = useQueryClient();
   const deleteNotification = clientApi.widget.notifications.deleteNotification.useMutation({
     onSuccess: () => utils.widget.notifications.getNotifications.invalidate(),
     onError: () => showErrorNotification({ title: t("deleteFailed"), message: t("deleteFailedMessage") }),
   });
+  const refreshNotifications = async () => {
+    if (notificationsQuery.isFetching || deleteNotification.isPending) return;
+    const { queryKey } = utils.widget.notifications.getNotifications.queryOptions(notificationsQueryInput);
+    try {
+      await queryClient.fetchQuery({
+        queryKey,
+        staleTime: 0,
+        retry: false,
+        queryFn: async ({ signal }) => {
+          const refreshedData = await utils.client.widget.notifications.getNotifications.query(
+            { ...notificationsQueryInput, forceRefresh: true },
+            { signal },
+          );
+          const previous = queryClient.getQueryData(queryKey);
+          if (!previous) return refreshedData;
+
+          const previousById = new Map(previous.map((entry) => [entry.integration.id, entry]));
+          return refreshedData.map((entry) => {
+            const previousEntry = previousById.get(entry.integration.id);
+            if (!previousEntry) return entry;
+            if (entry.error) {
+              return {
+                ...previousEntry,
+                integration: { ...previousEntry.integration, sourceRevision: undefined },
+                error: entry.error,
+              };
+            }
+            if (previousEntry.integration.updatedAt > entry.integration.updatedAt) return previousEntry;
+            return entry;
+          });
+        },
+      });
+    } catch (error) {
+      if (isCancelledError(error)) return;
+      showErrorNotification({ title: t("refreshFailed"), message: t("refreshFailedMessage") });
+    }
+  };
+  useWidgetRuntimeActions(widgetRuntimeRef, { refresh: refreshNotifications });
 
   const sortedNotifications = useMemo(
     () =>
@@ -56,6 +96,7 @@ export default function NotificationsWidget({
             integrationName: integration.integration.name,
             integrationId: integration.integration.id,
             integrationKind: integration.integration.kind,
+            sourceRevision: integration.integration.sourceRevision,
           })),
         )
         .sort((entryA, entryB) => entryB.time.getTime() - entryA.time.getTime()),
@@ -82,10 +123,25 @@ export default function NotificationsWidget({
   });
   const columns = isAdvanced && width >= 720 ? 2 : 1;
   const spacing = !isAdvanced || isRoomy ? "sm" : "xs";
+  const refreshButton = (
+    <ActionIcon
+      size="sm"
+      variant="subtle"
+      color="gray"
+      aria-label={tCommon("action.refresh")}
+      title={tCommon("action.refresh")}
+      loading={notificationsQuery.isFetching}
+      disabled={deleteNotification.isPending}
+      onClick={() => void refreshNotifications()}
+    >
+      <IconRefresh style={iconSizes.md} />
+    </ActionIcon>
+  );
 
   return (
     <ScrollArea className="scroll-area-w100" w="100%" h="100%" p={isDense ? 4 : "xs"}>
       <Stack w="100%" gap={isAdvanced ? "xs" : "sm"}>
+        {sortedNotifications.length === 0 && <Group justify="flex-end">{refreshButton}</Group>}
         {failedIntegrations.length > 0 && (
           <Group gap={4} wrap="wrap">
             {failedIntegrations.map((integration) => (
@@ -103,7 +159,7 @@ export default function NotificationsWidget({
           </Flex>
         ) : sortedNotifications.length > 0 ? (
           <SimpleGrid cols={columns} spacing={spacing} verticalSpacing={spacing}>
-            {sortedNotifications.map((notification) => {
+            {sortedNotifications.map((notification, index) => {
               const href = getSafeApplicationUrl(notification.href);
               let actionLabel = t("deleteNotification");
               if (notification.integrationKind === "homeAssistant") actionLabel = t("dismissNotification");
@@ -159,6 +215,7 @@ export default function NotificationsWidget({
                         dense={isDense}
                       />
                     </Flex>
+                    {index === Math.min(columns, sortedNotifications.length) - 1 && refreshButton}
                     <Stack gap={4}>
                       {href && (
                         <ActionIcon
@@ -182,11 +239,17 @@ export default function NotificationsWidget({
                             color="red"
                             aria-label={actionLabel}
                             title={actionLabel}
-                            disabled={deleteNotification.isPending}
+                            disabled={
+                              deleteNotification.isPending ||
+                              notificationsQuery.isFetching ||
+                              notificationsQuery.isError ||
+                              !notification.sourceRevision
+                            }
                             onClick={() =>
                               deleteNotification.mutate({
                                 integrationId: notification.integrationId,
                                 notificationId: notification.id,
+                                sourceRevision: notification.sourceRevision,
                               })
                             }
                           >

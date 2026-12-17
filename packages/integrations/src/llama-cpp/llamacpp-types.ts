@@ -40,6 +40,11 @@ export const llamacppHealthSchema = z.object({
   status: z.string(),
 });
 
+export const llamacppPropsSchema = z.object({
+  default_generation_settings: z.object({ n_ctx: z.number() }),
+  model_path: z.string(),
+});
+
 const llamacppModelMetaSchema = z
   .object({
     n_ctx: z.number().optional(),
