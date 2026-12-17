@@ -4,6 +4,7 @@ import { createCustomErrorParams } from "./form/i18n";
 
 export const deckCardLimit = 32;
 export const deckCardItemLimit = 128;
+const deckCardTitleLimit = 64;
 
 export const deckIndicators = ["fill", "dots", "count", "bar", "none"] as const;
 export const deckTransitions = ["roll", "fade", "none"] as const;
@@ -11,7 +12,12 @@ export const deckFirstCards = ["first", "lastViewed", "random"] as const;
 
 export const deckCardSchema = z.object({
   id: z.string().min(1).max(128),
-  title: z.string().trim().max(64).default(""),
+  title: z
+    .string()
+    .trim()
+    .pipe(z.string().max(deckCardTitleLimit))
+    .default("")
+    .describe(`At most ${deckCardTitleLimit} characters after trimming leading and trailing whitespace.`),
   itemIds: z.array(z.string().min(1).max(128)).max(deckCardItemLimit).default([]),
   enabled: z.boolean().optional(),
 });

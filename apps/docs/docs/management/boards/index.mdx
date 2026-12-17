@@ -70,8 +70,11 @@ its widgets would overlap a nested Container in any layout. Decks use the same h
 **Shrink to fit content** is unavailable.
 
 To return to a plain Container, move the widgets you want to keep onto one card. Remove the empty cards, then
-choose **Turn off deck** on the remaining card. Do this before editing the board in an older version of Homarr
-that doesn’t support decks, or widgets from different cards may overlap.
+choose **Turn off deck** on the remaining card.
+
+If several Homarr instances share a database, upgrade all of them before creating decks. Saving a board through
+an older instance erases card assignments and settings, even if you only edit another widget. Before downgrading,
+back up the database and turn off all decks, or restore a backup from before you created them.
 
 #### Auto-expand when active
 
