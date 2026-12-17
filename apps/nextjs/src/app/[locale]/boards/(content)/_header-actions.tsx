@@ -1,18 +1,20 @@
 "use client";
 
-import { useCallback, useLayoutEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useLayoutEffect, useMemo, useState } from "react";
 import dynamic from "next/dynamic";
 import { useRouter, useSearchParams } from "next/navigation";
 import { Tooltip } from "@mantine/core";
 import { useHotkeys } from "@mantine/hooks";
 import { notifications } from "@mantine/notifications";
 import { IconDeviceFloppy, IconPencil, IconPencilOff, IconSettings, IconX } from "@tabler/icons-react";
+import { useMutation } from "@tanstack/react-query";
+import { TRPCClientError } from "@trpc/client";
 
 import { clientApi } from "@homarr/api/client";
 import { useRequiredBoard } from "@homarr/boards/context";
 import { hasUnsavedBoardDrafts } from "@homarr/boards/draft-changes";
 import { useEditMode } from "@homarr/boards/edit-mode";
-import { useUpdateBoard } from "@homarr/boards/updater";
+import { useBoardSaveOptions, useUpdateBoard } from "@homarr/boards/updater";
 import { revalidatePathActionAsync } from "@homarr/common/client";
 import { env } from "@homarr/common/env-client";
 import { hotkeys } from "@homarr/definitions";
@@ -99,18 +101,18 @@ const EditModeMenu = ({ demoReadOnly }: { demoReadOnly: boolean }) => {
     searchParams.get("edit") === "true" &&
     searchParams.get("layout") !== null &&
     searchParams.get("returnTo") === "settings";
-  const latestBoardRef = useRef(board);
-
-  latestBoardRef.current = board;
   useLayoutEffect(() => {
     if (isEditMode) updateBoard(normalizeBoardLayoutBounds);
   }, [isEditMode, updateBoard]);
 
-  const { mutate: saveBoard, isPending } = clientApi.board.saveBoard.useMutation({
+  const saveOptions = useBoardSaveOptions(board.id);
+  const { mutate: saveBoard, isPending } = useMutation({
+    ...saveOptions,
     onMutate(boardToSave) {
       boardToSave.items.forEach(({ id }) => notifications.hide(`board-item-created:${id}`));
     },
-    onSuccess() {
+    onSuccess(_, savedBoard) {
+      if (utils.board.getBoardByName.getData({ name: board.name }) !== savedBoard) return;
       showSuccessNotification({
         title: tCommon("notification.update.success"),
         message: t("notification.success.message"),
@@ -123,13 +125,23 @@ const EditModeMenu = ({ demoReadOnly }: { demoReadOnly: boolean }) => {
     },
     onError(error) {
       let message = t("notification.error.message");
-      if (error.data?.isBoardLayoutBoundsError) message = error.message;
+      if (
+        error instanceof TRPCClientError &&
+        (error.data?.isBoardLayoutBoundsError || error.data?.code === "CONFLICT")
+      ) {
+        message = error.message;
+      }
       showErrorNotification({
         title: tCommon("notification.update.error"),
         message,
       });
     },
   });
+
+  const saveCurrentBoard = useCallback(() => {
+    const current = utils.board.getBoardByName.getData({ name: board.name });
+    if (current?.id === board.id) saveBoard(current);
+  }, [board.id, board.name, saveBoard, utils]);
 
   const discardDemoChanges = useCallback(() => {
     void utils.board.getBoardByName.invalidate({ name: board.name });
@@ -161,7 +173,7 @@ const EditModeMenu = ({ demoReadOnly }: { demoReadOnly: boolean }) => {
   const toggle = useCallback(async () => {
     if (isEditMode) {
       if (demoReadOnly) return discardDemoChanges();
-      return saveBoard(latestBoardRef.current);
+      return saveCurrentBoard();
     }
     setIsEnteringEditMode(true);
     try {
@@ -175,7 +187,7 @@ const EditModeMenu = ({ demoReadOnly }: { demoReadOnly: boolean }) => {
     } finally {
       setIsEnteringEditMode(false);
     }
-  }, [demoReadOnly, discardDemoChanges, isEditMode, open, prepareEditorAsync, saveBoard, t]);
+  }, [demoReadOnly, discardDemoChanges, isEditMode, open, prepareEditorAsync, saveCurrentBoard, t]);
 
   const cancelLayoutEdit = useCallback(() => {
     openConfirmModal({
@@ -192,7 +204,17 @@ const EditModeMenu = ({ demoReadOnly }: { demoReadOnly: boolean }) => {
     });
   }, [board.name, close, openConfirmModal, router, tBoardSetting, tCommon, utils.board.getBoardByName]);
 
-  useHotkeys([[hotkeys.toggleBoardEdit, () => void toggle()]]);
+  useHotkeys([
+    [
+      hotkeys.toggleBoardEdit,
+      (event) => {
+        if (event.defaultPrevented) return;
+        event.preventDefault();
+        if (!event.repeat && !isPending && !isEnteringEditMode) void toggle();
+      },
+      { preventDefault: false },
+    ],
+  ]);
   usePreventLeaveWithUnsavedChanges(isEditMode, board);
 
   if (returnToLayoutSettings) {
@@ -200,7 +222,7 @@ const EditModeMenu = ({ demoReadOnly }: { demoReadOnly: boolean }) => {
       <>
         <Tooltip label={tBoardSetting("section.layout.edit.save")} events={{ hover: true, focus: true, touch: false }}>
           <HeaderButton
-            onClick={() => saveBoard(board)}
+            onClick={saveCurrentBoard}
             loading={isPending}
             aria-label={tBoardSetting("section.layout.edit.save")}
           >

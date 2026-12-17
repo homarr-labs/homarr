@@ -2625,6 +2625,7 @@
       "keyboardToggle": "Press Control or Command plus Space to add or remove this item from the selection.",
       "saveErrorTitle": "Unable to update items",
       "saveErrorMessage": "The changes could not be saved. The board was refreshed.",
+      "draftSaveError": "Your changes are still in the editor. Try saving the board again.",
       "moveUnavailableTitle": "Unable to move selected items",
       "moveUnavailableMessage": "The destination does not have enough room for the entire selection.",
       "moveToTab": "Move to tab",

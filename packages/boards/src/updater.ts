@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback } from "react";
+import { useCallback, useMemo } from "react";
 import { MutationObserver, useQueryClient } from "@tanstack/react-query";
 import { getMutationKey, getQueryKey } from "@trpc/react-query";
 
@@ -13,6 +13,42 @@ import { pruneContainerDecks } from "./deck";
 type Board = RouterOutputs["board"]["getHomeBoard"];
 type BoardIdentity = Pick<Board, "id" | "name">;
 type UpdateCallback = (previous: Board) => Board;
+
+const getBoardIds = (board: Board) => ({
+  items: board.items.map(({ id }) => id),
+  sections: board.sections.map(({ id }) => id),
+});
+
+const savedIdsByDraft = new WeakMap<Board, { current: ReturnType<typeof getBoardIds> }>();
+
+const getSavedIds = (board: Board) => {
+  const saved = savedIdsByDraft.get(board);
+  if (saved) return saved;
+  const initial = { current: getBoardIds(board) };
+  savedIdsByDraft.set(board, initial);
+  return initial;
+};
+
+export const useBoardSaveOptions = (id: string) => {
+  const utils = clientApi.useUtils();
+  return useMemo(
+    () => ({
+      mutationKey: getMutationKey(clientApi.board.saveBoard),
+      scope: { id: `board-save:${id}` },
+      mutationFn: async (board: Board) => {
+        const savedIds = getSavedIds(board);
+        await utils.client.board.saveBoard.mutate({
+          id: board.id,
+          items: board.items,
+          sections: board.sections,
+          expectedIds: savedIds.current,
+        });
+        savedIds.current = getBoardIds(board);
+      },
+    }),
+    [id, utils],
+  );
+};
 
 const useBoardUpdater = ({ id, name }: BoardIdentity) => {
   const utils = clientApi.useUtils();
@@ -37,19 +73,25 @@ const useBoardUpdater = ({ id, name }: BoardIdentity) => {
     (updater: UpdateCallback) => {
       if (!isTargetAvailable()) return undefined;
 
-      let didUpdate = false;
+      if (query && query.state.fetchStatus !== "idle") {
+        void queryClient.cancelQueries({ queryKey: query.queryKey, exact: true });
+      }
+      let original: Board | undefined;
       utils.board.getBoardByName.setData({ name }, (previous) => {
         if (!previous || previous.id !== id || previous.name !== name) return undefined;
         const updatedBoard = pruneContainerDecks(updater(previous));
         if (updatedBoard.id !== id || updatedBoard.name !== name) return undefined;
-        didUpdate = true;
+        original = previous;
         return updatedBoard;
       });
 
       // Read the stored snapshot: structural sharing can replace the updater's object.
-      return didUpdate ? utils.board.getBoardByName.getData({ name }) : undefined;
+      if (!original) return undefined;
+      const stored = utils.board.getBoardByName.getData({ name });
+      if (stored) savedIdsByDraft.set(stored, getSavedIds(original));
+      return stored;
     },
-    [id, isTargetAvailable, name, utils],
+    [id, isTargetAvailable, name, query, queryClient, utils],
   );
 
   return { updateBoard, isTargetAvailable, query };
@@ -82,12 +124,14 @@ export const useExpireBoardActions = () => {
 
 interface PersistBoardOptions {
   onError?: (error: unknown) => void;
+  keepDraftOnError?: boolean;
 }
 
 export const usePersistBoard = ({ id, name }: BoardIdentity) => {
   const utils = clientApi.useUtils();
   const queryClient = useQueryClient();
   const { updateBoard, isTargetAvailable, query } = useBoardUpdater({ id, name });
+  const saveOptions = useBoardSaveOptions(id);
 
   const updateAndPersistBoard = useCallback(
     (updater: UpdateCallback, options?: PersistBoardOptions) => {
@@ -99,16 +143,15 @@ export const usePersistBoard = ({ id, name }: BoardIdentity) => {
       // Freeze each save's scope rather than retaining a hook observer whose
       // options could switch to another Board before a delayed action runs.
       const mutation = new MutationObserver(queryClient, {
-        mutationKey: getMutationKey(clientApi.board.saveBoard),
-        scope: { id: `board-save:${id}` },
-        mutationFn: (snapshot: Board) =>
-          isTargetAvailable() ? utils.client.board.saveBoard.mutate(snapshot) : Promise.resolve(),
+        ...saveOptions,
+        mutationFn: (snapshot: Board) => (isTargetAvailable() ? saveOptions.mutationFn(snapshot) : Promise.resolve()),
       });
 
       void mutation
         .mutate(persistedBoard)
         .catch((error: unknown) => {
           if (
+            !options?.keepDraftOnError &&
             isTargetAvailable() &&
             query?.state.data === persistedBoard &&
             query.state.dataUpdateCount === dataUpdateCount
@@ -121,7 +164,7 @@ export const usePersistBoard = ({ id, name }: BoardIdentity) => {
 
       return persistedBoard;
     },
-    [id, isTargetAvailable, name, query, queryClient, updateBoard, utils],
+    [isTargetAvailable, name, query, queryClient, saveOptions, updateBoard, utils],
   );
 
   return { updateAndPersistBoard };

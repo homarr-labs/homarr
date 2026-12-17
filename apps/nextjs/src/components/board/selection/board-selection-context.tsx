@@ -6,6 +6,7 @@ import type { DataAttributes } from "@mantine/core";
 import { Button, Group, Text } from "@mantine/core";
 import { useCallbackRef, useIsomorphicEffect } from "@mantine/hooks";
 import { notifications } from "@mantine/notifications";
+import { TRPCClientError } from "@trpc/client";
 
 import { useCurrentLayout, useRequiredBoard } from "@homarr/boards/context";
 import type { ItemDestination, PlacedEntry } from "@homarr/boards/deck";
@@ -138,14 +139,18 @@ export const BoardSelectionProvider = ({ children }: PropsWithChildren) => {
   const persistBoard = useCallback(
     (updater: (previous: typeof board) => typeof board) =>
       updateAndPersistBoard(updater, {
-        onError: () => {
+        keepDraftOnError: isEditMode,
+        onError: (error) => {
+          let message = tSelection("saveErrorMessage");
+          if (isEditMode) message = tSelection("draftSaveError");
+          if (error instanceof TRPCClientError && error.data?.code === "CONFLICT") message = error.message;
           showErrorNotification({
             title: tSelection("saveErrorTitle"),
-            message: tSelection("saveErrorMessage"),
+            message,
           });
         },
       }),
-    [tSelection, updateAndPersistBoard],
+    [isEditMode, tSelection, updateAndPersistBoard],
   );
 
   useIsomorphicEffect(() => {
