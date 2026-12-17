@@ -15,6 +15,9 @@ interface BoardRevision {
 }
 
 const revisionByDraft = new WeakMap<Board, BoardRevision>();
+const reconciledDrafts = new WeakMap<Board, Board>();
+
+export const getReconciledDraft = (board: Board) => reconciledDrafts.get(board) ?? board;
 
 export const getBoardRevision = (board: Board): BoardRevision => {
   const revision = revisionByDraft.get(board);
@@ -34,7 +37,7 @@ export const useTrackWidgetSaves = ({ id, name }: Board) => {
   useLayoutEffect(() => {
     const options = getMutationKey(clientApi.widget.options.saveItemOptions);
     const notebook = getMutationKey(clientApi.widget.notebook.updateContent);
-    const started = new WeakMap<object, BoardRevision["saved"]>();
+    const started = new WeakMap<object, { saved: BoardRevision["saved"]; options?: Record<string, unknown> }>();
     return client.getMutationCache().subscribe((event) => {
       if (event.type !== "updated" || (event.action.type !== "pending" && event.action.type !== "success")) return;
       const { mutation } = event;
@@ -50,14 +53,29 @@ export const useTrackWidgetSaves = ({ id, name }: Board) => {
       const board = utils.board.getBoardByName.getData({ name });
       if (board?.id !== id) return;
       const revision = getBoardRevision(board);
+      const draft = getReconciledDraft(board);
+      const index = draft.items.findIndex((item) => item.id === input.itemId);
+      const item = draft.items[index];
       if (event.action.type === "pending") {
-        started.set(mutation, revision.saved);
+        started.set(mutation, { saved: revision.saved, options: item?.options });
         return;
       }
-      if (started.get(mutation) !== revision.saved) return;
+      const source = started.get(mutation);
+      if (source?.saved !== revision.saved) return;
       const updates = new Map(revision.updates);
       updates.set(input.itemId, { ...updates.get(input.itemId), ...patch });
       revisionByDraft.set(board, { saved: revision.saved, updates });
+
+      const before = source.options;
+      const local = board.items[index]?.options;
+      if (!before || !local || !item) return;
+      const missing = Object.entries(patch).filter(([key, value]) => {
+        if (item.options[key] === value) return false;
+        return before[key] === local[key] || before[key] === item.options[key];
+      });
+      if (!missing.length) return;
+      const updated = { ...item, options: { ...item.options, ...Object.fromEntries(missing) } };
+      reconciledDrafts.set(board, { ...board, items: draft.items.with(index, updated) });
     });
   }, [client, id, name, utils]);
 };

@@ -7,7 +7,7 @@ import { getMutationKey, getQueryKey } from "@trpc/react-query";
 import type { RouterOutputs } from "@homarr/api";
 import { clientApi } from "@homarr/api/client";
 
-import { getBoardRevision, inheritBoardRevision, matchesWidgetSaves } from "./board-revision";
+import { getBoardRevision, getReconciledDraft, inheritBoardRevision, matchesWidgetSaves } from "./board-revision";
 import { useRequiredBoard } from "./context";
 import { pruneContainerDecks } from "./deck";
 
@@ -23,8 +23,9 @@ export const useBoardSaveOptions = (id: string) => {
     () => ({
       mutationKey: getMutationKey(clientApi.board.saveBoard),
       scope: { id: `board-save:${id}` },
-      mutationFn: async (board: Board) => {
-        const revision = getBoardRevision(board);
+      mutationFn: async (draft: Board) => {
+        const revision = getBoardRevision(draft);
+        const board = getReconciledDraft(draft);
         let expectedRevision = revision.saved.current;
         if (revision.updates) {
           const current = await utils.client.board.getBoardByName.query({ name: board.name });
@@ -80,9 +81,10 @@ const useBoardUpdater = ({ id, name }: BoardIdentity) => {
       let draft: Board | undefined;
       utils.board.getBoardByName.setData({ name }, (previous) => {
         if (!previous || previous.id !== id || previous.name !== name) return undefined;
-        const updatedBoard = pruneContainerDecks(updater(previous));
+        const current = getReconciledDraft(previous);
+        const updatedBoard = pruneContainerDecks(updater(current));
         if (updatedBoard.id !== id || updatedBoard.name !== name) return undefined;
-        draft = replaceEqualDeep(previous, updatedBoard);
+        draft = replaceEqualDeep(current, updatedBoard);
         inheritBoardRevision(previous, draft);
         return draft;
       });
