@@ -5,26 +5,12 @@ import { useCallback } from "react";
 import { useCurrentLayout, useRequiredBoard } from "@homarr/boards/context";
 import { useEditMode } from "@homarr/boards/edit-mode";
 import { getRootSectionLane } from "@homarr/definitions";
-import type { WidgetKind } from "@homarr/definitions";
-import type { WidgetEditModalState } from "@homarr/widgets/modals";
 
 import { getFirstEmptyPosition } from "~/components/board/items/actions/empty-position";
 import { getSectionElements } from "~/components/board/items/actions/section-elements";
 import { getBoardLaneColumnCount } from "~/components/board/layout";
 import { addInPlaceActions } from "./store";
-import type { AreaRect } from "./types";
-
-interface EditInPlaceInput {
-  sectionId: string;
-  cardId?: string;
-  layoutId?: string;
-  area: AreaRect;
-  itemId: string;
-  kind: WidgetKind;
-  value: WidgetEditModalState;
-  appId?: string;
-  onCommit: Parameters<typeof addInPlaceActions.startEdit>[0]["onCommit"];
-}
+import type { EditInPlaceInput } from "./types";
 
 const scrollAreaIntoView = () => {
   let attempts = 0;

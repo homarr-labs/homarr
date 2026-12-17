@@ -1,9 +1,8 @@
+import type { DeckCard } from "@homarr/boards/deck";
+
 import type { Board } from "~/app/[locale]/boards/_types";
 
-export interface DeckCardScope {
-  itemIds: readonly string[];
-  holdsContainers: boolean;
-}
+export type DeckCardScope = Pick<DeckCard, "itemIds" | "holdsContainers">;
 
 export const getSectionElements = (
   board: Board,

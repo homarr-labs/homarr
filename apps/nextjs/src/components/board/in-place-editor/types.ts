@@ -1,3 +1,4 @@
+import type { ItemDestination } from "@homarr/boards/deck";
 import type { WidgetKind } from "@homarr/definitions";
 import type { WidgetEditModalState } from "@homarr/widgets/modals";
 
@@ -21,13 +22,19 @@ export interface AreaSize {
   height: number;
 }
 
-export type CommitHandler = (value: WidgetEditModalState, baseline?: WidgetEditModalState, area?: AreaRect) => void;
+type CommitHandler = (value: WidgetEditModalState, baseline?: WidgetEditModalState, area?: AreaRect) => void;
 
-export interface AddInPlaceSession {
+export interface EditInPlaceInput extends ItemDestination {
+  area: AreaRect;
+  itemId: string;
+  kind: WidgetKind;
+  value: WidgetEditModalState;
+  appId?: string;
+  onCommit: CommitHandler;
+}
+
+export interface AddInPlaceSession extends ItemDestination {
   mode: "create" | "edit";
-  sectionId: string;
-  cardId?: string;
-  layoutId?: string;
   area: AreaRect;
   baseArea: AreaRect;
   highlighted?: PickTarget;

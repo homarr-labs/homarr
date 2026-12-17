@@ -12,7 +12,7 @@ import type {
   AddInPlaceStep,
   AreaRect,
   AreaSize,
-  CommitHandler,
+  EditInPlaceInput,
   PickTarget,
 } from "./types";
 
@@ -93,17 +93,7 @@ export const addInPlaceActions = {
       session: { mode: "create", ...destination, area, baseArea: area, dirty: false },
     });
   },
-  startEdit(input: {
-    sectionId: string;
-    cardId?: string;
-    layoutId?: string;
-    area: AreaRect;
-    itemId: string;
-    kind: WidgetKind;
-    value: WidgetEditModalState;
-    appId?: string;
-    onCommit: CommitHandler;
-  }) {
+  startEdit(input: EditInPlaceInput) {
     const picked: PickTarget = { type: "existing", kind: input.kind, value: input.value, appId: input.appId };
     setState({
       step: "configure",

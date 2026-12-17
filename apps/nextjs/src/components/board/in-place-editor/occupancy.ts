@@ -1,33 +1,22 @@
+import type { ItemDestination } from "@homarr/boards/deck";
+
 import type { AreaRect } from "./types";
 
-export interface OccupancyPlacement {
+interface OccupancyPlacement extends AreaRect {
   id: string;
-  x: number;
-  y: number;
-  w: number;
-  h: number;
 }
 
-export interface SectionOccupancy {
-  sectionId: string;
-  cardId?: string;
-  layoutId?: string;
+export interface SectionOccupancy extends ItemDestination {
   columnCount: number;
   rowCount: number;
   maxRowCount: number | null;
   placements: readonly OccupancyPlacement[];
 }
 
-interface OccupancyTarget {
-  sectionId: string;
-  cardId?: string;
-  layoutId?: string;
-}
-
-export const getOccupancyKey = ({ sectionId, cardId, layoutId }: OccupancyTarget) =>
+export const getOccupancyKey = ({ sectionId, cardId, layoutId }: ItemDestination) =>
   cardId === undefined ? sectionId : JSON.stringify([sectionId, cardId, layoutId ?? null]);
 
-export const isSameOccupancyTarget = (session: OccupancyTarget, occupancy: OccupancyTarget) =>
+export const isSameOccupancyTarget = (session: ItemDestination, occupancy: ItemDestination) =>
   getOccupancyKey(session) === getOccupancyKey(occupancy);
 
 export interface CellPoint {

@@ -7,17 +7,11 @@ import { useCurrentLayout } from "@homarr/boards/context";
 import { AreaOverlay } from "./area-overlay";
 import { EmptyCellLayer } from "./empty-cell-layer";
 import { isSameOccupancyTarget } from "./occupancy";
-import type { OccupancyPlacement, SectionOccupancy } from "./occupancy";
+import type { SectionOccupancy } from "./occupancy";
 import { registerSection, useAddInPlaceState } from "./store";
 import type { GridRowProjection } from "../sections/grid/grid-row-projection";
 
-interface AddInPlaceGridLayerProps {
-  sectionId: string;
-  cardId?: string;
-  columnCount: number;
-  rowCount: number;
-  maxRowCount: number | null;
-  placements: readonly OccupancyPlacement[];
+interface AddInPlaceGridLayerProps extends Omit<SectionOccupancy, "layoutId"> {
   entryElements: ReadonlyMap<string, HTMLElement>;
   onRowCountChange: (rowCount: number) => void;
   rowProjection?: GridRowProjection;
