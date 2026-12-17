@@ -46,12 +46,12 @@ export type DeckChange =
   | { type: "reorder"; cardId: string; toIndex: number }
   | { type: "restore"; cards: readonly { cardId: string; itemIds: readonly string[] }[] };
 
-export type DeckPlacement =
+type DeckPlacement =
   | { status: "section" }
   | { status: "card"; cardId: string; itemIds: readonly string[]; holdsContainers: boolean }
   | { status: "rejected" };
 
-export interface DestinationOption {
+interface DestinationOption {
   key: string;
   destination: ItemDestination;
   card?: DeckCard;

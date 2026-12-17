@@ -74,16 +74,7 @@ export type DeckCardOptions = z.infer<typeof deckCardSchema>;
 export type ContainerDeckOptions = z.infer<typeof containerDeckOptionsSchema>;
 export type DeckIndicatorKind = (typeof deckIndicators)[number];
 
-export interface ResolvedDeckCard {
-  id: string;
-  title: string;
-  itemIds: string[];
-}
-
-export const resolveDeckCards = (
-  cards: readonly DeckCardOptions[],
-  memberIds: readonly string[],
-): ResolvedDeckCard[] => {
+export const resolveDeckCards = (cards: readonly DeckCardOptions[], memberIds: readonly string[]) => {
   const members = new Set(memberIds);
   const assigned = new Set<string>();
   const resolved = cards.map((card) => ({
