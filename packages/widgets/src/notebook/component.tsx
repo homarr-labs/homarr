@@ -43,6 +43,7 @@ const getScopeId = (source: object) => {
 class NotebookDraft {
   private readonly listeners = new Set<() => void>();
   private edit: NotebookChange | null = null;
+  unrefreshed?: { options: object; content: string };
 
   constructor(readonly scope: string) {}
 
@@ -85,14 +86,13 @@ export default function NotebookWidget(props: NotebookProps) {
     userId: session?.user.id,
   });
   const isCurrent = () => client.getQueryCache().get(queryHash) === query;
-  const storedContent = typeof item?.options.content === "string" ? item.options.content : null;
   return (
     <NotebookSession
       {...props}
       key={scope}
       scope={scope}
       instanceId={instanceId}
-      storedContent={storedContent}
+      storedOptions={item?.options}
       isCurrent={isCurrent}
     />
   );
@@ -101,11 +101,11 @@ export default function NotebookWidget(props: NotebookProps) {
 interface NotebookSessionProps extends NotebookProps {
   scope: string;
   instanceId: string | null | undefined;
-  storedContent: string | null;
+  storedOptions: Record<string, unknown> | undefined;
   isCurrent: () => boolean;
 }
 
-function NotebookSession({ scope, instanceId, storedContent, isCurrent, ...props }: NotebookSessionProps) {
+function NotebookSession({ scope, instanceId, storedOptions, isCurrent, ...props }: NotebookSessionProps) {
   const { widgetStateRef, boardId, itemId, setOptions } = props;
   const [draft] = useState(() => {
     const stored = widgetStateRef?.current?.notebookDraft;
@@ -113,12 +113,18 @@ function NotebookSession({ scope, instanceId, storedContent, isCurrent, ...props
     return new NotebookDraft(scope);
   });
   const edit = useSyncExternalStore(draft.subscribe, draft.getSnapshot, draft.getSnapshot);
+  const saved = draft.unrefreshed?.options === storedOptions ? draft.unrefreshed : undefined;
+  const storedContent = saved?.content ?? storedOptions?.content;
+  const expectedContent = typeof storedContent === "string" ? storedContent : null;
+  const displayedContent = saved?.content ?? props.options.content;
   const verifyNotebookSave = useVerifyNotebookSave();
   const { mutateAsync, reset } = clientApi.widget.options.saveGuardedItemOptions.useMutation({
     scope: { id: `notebook-content:${boardId ?? "preview"}:${itemId ?? "preview"}` },
     gcTime: 0,
     networkMode: "always",
-    onSuccess: (_, input) => verifyNotebookSave(input),
+    onSuccess: async (_, input) => {
+      draft.unrefreshed = await verifyNotebookSave(input);
+    },
   });
   const [isLoadingEditor, setIsLoadingEditor] = useState(false);
   const pendingRef = useRef(false);
@@ -142,8 +148,8 @@ function NotebookSession({ scope, instanceId, storedContent, isCurrent, ...props
         draft.set({
           Editor: module.Notebook,
           status: "editing",
-          content: props.options.content,
-          expectedContent: storedContent,
+          content: displayedContent,
+          expectedContent,
         });
       } catch (error) {
         if (!isMountedRef.current) return;
@@ -153,7 +159,7 @@ function NotebookSession({ scope, instanceId, storedContent, isCurrent, ...props
         if (isMountedRef.current) setIsLoadingEditor(false);
       }
     })();
-  }, [draft, props.options.content, storedContent]);
+  }, [draft, displayedContent, expectedContent]);
 
   const retain = (next: NotebookChange) => {
     if (widgetStateRef && boardId && itemId) {
@@ -164,7 +170,8 @@ function NotebookSession({ scope, instanceId, storedContent, isCurrent, ...props
   };
 
   const close = () => {
-    if (widgetStateRef?.current?.notebookDraft === draft) delete widgetStateRef.current.notebookDraft;
+    if (!draft.unrefreshed && widgetStateRef?.current?.notebookDraft === draft)
+      delete widgetStateRef.current.notebookDraft;
     draft.set(null);
   };
 
@@ -181,12 +188,11 @@ function NotebookSession({ scope, instanceId, storedContent, isCurrent, ...props
     else retain({ status: "checking", content });
     try {
       if (boardId && itemId && instanceId !== undefined) {
-        const expectedContent = edit && "Editor" in edit ? edit.expectedContent : storedContent;
         await mutateAsync({
           boardId,
           itemId,
           expectedInstanceId: instanceId,
-          expectedContent,
+          expectedContent: edit && "Editor" in edit ? edit.expectedContent : expectedContent,
           newOptions: { content },
         });
       } else {
@@ -202,6 +208,7 @@ function NotebookSession({ scope, instanceId, storedContent, isCurrent, ...props
 
   if (!edit || !("Editor" in edit)) {
     let options = props.options;
+    if (saved) options = { ...options, content: saved.content };
     if (edit?.status === "checking") options = { ...options, content: edit.content };
     return (
       <NotebookReadMode
@@ -210,6 +217,7 @@ function NotebookSession({ scope, instanceId, storedContent, isCurrent, ...props
         isLoadingEditor={isLoadingEditor}
         isSaving={edit?.status === "checking"}
         saveFailed={edit?.status === "checkFailed"}
+        refreshFailed={!!saved && !edit}
         onRequestEdit={handleRequestEdit}
         onTaskChange={save}
       />

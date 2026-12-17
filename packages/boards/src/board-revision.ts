@@ -160,6 +160,7 @@ export const useVerifyNotebookSave = () => {
     const { query } = source;
     const board = query.state.data;
     if (board?.id !== input.boardId || client.getQueryCache().get(query.queryHash) !== query) return;
+    if (query.state.fetchStatus !== "idle") void client.cancelQueries({ queryKey: query.queryKey, exact: true });
     const { saved } = getBoardRevision(board);
     if (source.saved === saved) return;
     const item = saved.board.items.find((candidate) => candidate.id === source.itemId);
@@ -172,7 +173,14 @@ export const useVerifyNotebookSave = () => {
 
     const baseline = saved.board;
     source.confirming = baseline;
-    const current = await utils.client.board.getBoardByName.query({ name: board.name });
+    const current = await utils.client.board.getBoardByName.query({ name: board.name }).catch(() => undefined);
+    if (!current) {
+      delete source.confirming;
+      if ((item.options.content ?? null) === input.expectedContent && typeof input.newOptions.content === "string") {
+        return { options: item.options, content: input.newOptions.content };
+      }
+      return;
+    }
     const note = current.items.find((candidate) => candidate.id === source.itemId);
     if (
       current.id !== board.id ||

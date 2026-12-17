@@ -27,6 +27,7 @@ interface NotebookReadModeProps extends WidgetComponentProps<"notebook"> {
   isLoadingEditor?: boolean;
   isSaving?: boolean;
   saveFailed?: boolean;
+  refreshFailed?: boolean;
 }
 
 export const NotebookReadMode = ({
@@ -40,6 +41,7 @@ export const NotebookReadMode = ({
   isLoadingEditor = false,
   isSaving = false,
   saveFailed = false,
+  refreshFailed = false,
 }: NotebookReadModeProps) => {
   const { primaryColor } = useMantineTheme();
   const t = useI18n("widget.notebook");
@@ -163,6 +165,7 @@ export const NotebookReadMode = ({
       </Box>
       <NotebookFooter
         saveError={saveFailed ? t("saveFailed") : null}
+        refreshFailed={refreshFailed}
         showDocumentStats={showDocumentStats}
         text={notebookText}
       />

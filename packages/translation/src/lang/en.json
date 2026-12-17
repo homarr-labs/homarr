@@ -3489,6 +3489,7 @@
         }
       },
       "saveFailed": "Unable to save note",
+      "refreshFailed": "Note saved. Reload the board to see the latest changes.",
       "documentStats": "{words, plural, one {# word} other {# words}} · {characters, plural, one {# character} other {# characters}}"
     },
     "anchorNote": {
