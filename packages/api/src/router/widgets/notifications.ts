@@ -4,9 +4,10 @@ import { z } from "zod/v4";
 import { getCurrentUserPermissionsAsync } from "@homarr/auth/server";
 import { splitToChunksWithNItems } from "@homarr/common";
 import { createKeyedFingerprint } from "@homarr/common/server";
+import { createCertificateAgentAsync } from "@homarr/core/infrastructure/http";
 import type { Notification } from "@homarr/integrations";
 import { createIntegrationAsync } from "@homarr/integrations/factory";
-import { createLockChannel } from "@homarr/redis";
+import { createLockChannel, prepareIntegrationResponseCacheAsync } from "@homarr/redis";
 import { getIntegrationCacheIdentity } from "@homarr/request-handler/lib/integration-request-handler";
 import { notificationsRequestHandler } from "@homarr/request-handler/notifications";
 import { MAX_BULK_NOTIFICATIONS } from "@homarr/validation/widgets/notifications";
@@ -110,11 +111,24 @@ export const notificationsRouter = createTRPCRouter({
         checkSourceRevision(current, input.sourceRevision);
         checkDeadline();
       };
+      await prepareIntegrationResponseCacheAsync();
       const lock = createLockChannel(`notifications:delete:${ctx.integration.id}`, { useBoundedCacheClient: true });
       const token = await lock.acquireAsync(BULK_DELETE_LOCK_SECONDS);
       if (!token) return { busy: true, hasFailures: false };
       let hasFailures = false;
+      let dispatcher: Awaited<ReturnType<typeof createCertificateAgentAsync>> | undefined;
       try {
+        if (ctx.integration.kind === "gotify") {
+          await recheckAccessAsync();
+          const { data, retryAt } = await notificationsRequestHandler
+            .handler(ctx.integration, {})
+            .getDataAsync(normalReadOptions);
+          const listedIds = new Set(data.map(({ id }) => id));
+          if (retryAt !== undefined || notifications.some(({ id }) => !listedIds.has(id))) {
+            throw new TRPCError({ code: "CONFLICT", message: "Gotify messages changed. Refresh before deleting." });
+          }
+          dispatcher = await createCertificateAgentAsync();
+        }
         for (const batch of splitToChunksWithNItems(notifications, 4)) {
           await recheckAccessAsync();
           let targets = batch;
@@ -127,14 +141,18 @@ export const notificationsRouter = createTRPCRouter({
             await recheckAccessAsync();
           }
           const results = await Promise.allSettled(
-            targets.map(({ id }) => integration.deleteNotificationAsync(id, deadline)),
+            targets.map(({ id }) => integration.deleteNotificationAsync(id, deadline, dispatcher)),
           );
+          checkDeadline();
           if (results.some((result) => result.status === "rejected")) hasFailures = true;
         }
       } finally {
-        await notificationsRequestHandler
-          .invalidateCacheAsync([ctx.integration.id])
-          .finally(() => lock.releaseAsync(token));
+        await Promise.all([
+          dispatcher?.destroy(),
+          notificationsRequestHandler
+            .invalidateCacheAsync([ctx.integration.id])
+            .finally(() => lock.releaseAsync(token)),
+        ]);
       }
       return { busy: false, hasFailures };
     }),

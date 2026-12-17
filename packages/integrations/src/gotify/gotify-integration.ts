@@ -1,3 +1,5 @@
+import type { Dispatcher } from "undici";
+
 import { ResponseError } from "@homarr/common/server";
 import { fetchWithTrustedCertificatesAsync } from "@homarr/core/infrastructure/http";
 import { ImageProxy } from "@homarr/image-proxy";
@@ -68,11 +70,12 @@ export class GotifyIntegration extends Integration implements INotificationsInte
     }
   }
 
-  public async deleteNotificationAsync(id: string, signal?: AbortSignal): Promise<void> {
+  public async deleteNotificationAsync(id: string, signal?: AbortSignal, dispatcher?: Dispatcher): Promise<void> {
     const response = await fetchWithTrustedCertificatesAsync(this.url(`/message/${encodeURIComponent(id)}`), {
       method: "DELETE",
       headers: this.getHeaders(),
       signal,
+      dispatcher,
     });
     if (!response.ok) throw new ResponseError(response);
   }
