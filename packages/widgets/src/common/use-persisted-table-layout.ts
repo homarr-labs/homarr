@@ -16,7 +16,7 @@ export type TableLayoutChange = "columnOrder" | "columnWidths";
 interface PendingTableLayout {
   changes: Set<TableLayoutChange>;
   layout: TableLayoutOptions;
-  onLayoutChange: (layout: TableLayoutOptions) => void;
+  onLayoutChange: (layout: TableLayoutOptions) => void | Promise<void>;
   storeKey: string;
 }
 
@@ -35,7 +35,7 @@ interface UsePersistedTableLayoutProps<T> {
   columnWidths: string;
   itemId: string | undefined;
   storeKeyPrefix: string;
-  onLayoutChange: (layout: TableLayoutOptions) => void;
+  onLayoutChange: PendingTableLayout["onLayoutChange"];
 }
 
 const layoutSaveDelay = 350;
@@ -102,15 +102,26 @@ export const parseColumnWidths = (value: string, columnAccessors: readonly strin
 export const usePersistedTableLayout = <T>({
   columns,
   columnAccessors,
-  columnOrder,
-  columnWidths,
+  columnOrder: persistedOrder,
+  columnWidths: persistedWidths,
   itemId,
   storeKeyPrefix,
   onLayoutChange,
 }: UsePersistedTableLayoutProps<T>) => {
+  const [saving, setSaving] = useState<PendingTableLayout[]>([]);
+  const [editingKey, setEditingKey] = useState<string>();
+  const visibleAccessors = useMemo(() => columns.map(({ accessor }) => String(accessor)), [columns]);
+  const storeKey = `${storeKeyPrefix}-${itemId ?? "preview"}-${[...visibleAccessors].toSorted().join(",")}`;
+  const editing = editingKey === storeKey;
+  let columnOrder = persistedOrder;
+  let columnWidths = persistedWidths;
+  for (const pending of saving) {
+    if (pending.storeKey !== storeKey) continue;
+    columnOrder = pending.layout.columnOrder ?? columnOrder;
+    columnWidths = pending.layout.columnWidths ?? columnWidths;
+  }
   const savedOrder = useMemo(() => parseColumnOrder(columnOrder, columnAccessors), [columnAccessors, columnOrder]);
   const savedWidths = useMemo(() => parseColumnWidths(columnWidths, columnAccessors), [columnAccessors, columnWidths]);
-  const visibleAccessors = useMemo(() => columns.map(({ accessor }) => String(accessor)), [columns]);
   const visibleAccessorSet = useMemo(() => new Set(visibleAccessors), [visibleAccessors]);
   const restoredOrder = useMemo(
     () => [
@@ -119,7 +130,6 @@ export const usePersistedTableLayout = <T>({
     ],
     [savedOrder, visibleAccessors, visibleAccessorSet],
   );
-  const storeKey = `${storeKeyPrefix}-${itemId ?? "preview"}-${[...visibleAccessors].toSorted().join(",")}`;
   const savedColumns = useMemo(
     () =>
       restoredOrder.flatMap((accessor) => {
@@ -141,6 +151,7 @@ export const usePersistedTableLayout = <T>({
   const restoringLayoutKey = useRef<string | undefined>(undefined);
   const [syncedLayoutKey, setSyncedLayoutKey] = useState<string>();
   useEffect(() => {
+    if (editing) return;
     const widths = savedColumns.map(({ accessor, width }) => ({ accessor: String(accessor), width: width ?? "auto" }));
     if (restoringLayoutKey.current !== layoutKey) {
       restoringLayoutKey.current = layoutKey;
@@ -168,6 +179,7 @@ export const usePersistedTableLayout = <T>({
   }, [
     columnsOrder,
     currentWidths,
+    editing,
     layoutKey,
     restoredOrder,
     savedColumns,
@@ -206,7 +218,19 @@ export const usePersistedTableLayout = <T>({
     pendingLayout.current = undefined;
     window.clearTimeout(saveTimeout.current);
     saveTimeout.current = undefined;
-    if (pending && Object.keys(pending.layout).length > 0) pending.onLayoutChange(pending.layout);
+    if (!pending) return;
+    setEditingKey(undefined);
+    if (Object.keys(pending.layout).length === 0) return;
+    const saved = pending.onLayoutChange(pending.layout);
+    if (!saved) return;
+    setSaving((current) => [...current, pending]);
+    const finish = () => {
+      setSaving((current) => current.filter((entry) => entry !== pending));
+    };
+    void saved.then(finish, () => {
+      restoringLayoutKey.current = undefined;
+      finish();
+    });
   }, []);
   useEffect(() => {
     if (pendingLayout.current && pendingLayout.current.storeKey !== storeKey) flushPendingLayout();
@@ -227,6 +251,7 @@ export const usePersistedTableLayout = <T>({
     (change: TableLayoutChange) => {
       if (pendingLayout.current && pendingLayout.current.storeKey !== storeKey) flushPendingLayout();
       pendingLayout.current ??= { changes: new Set(), layout: {}, onLayoutChange, storeKey };
+      setEditingKey(storeKey);
       pendingLayout.current.changes.add(change);
       updatePendingLayout();
       window.clearTimeout(saveTimeout.current);
@@ -235,7 +260,7 @@ export const usePersistedTableLayout = <T>({
     [flushPendingLayout, onLayoutChange, storeKey, updatePendingLayout],
   );
 
-  if (syncedLayoutKey !== layoutKey)
+  if (!editing && syncedLayoutKey !== layoutKey)
     return { effectiveColumns: savedColumns, storeKey, onColumnLayoutChange, setColumnsOrder, setMultipleColumnWidths };
   return { effectiveColumns, storeKey, onColumnLayoutChange, setColumnsOrder, setMultipleColumnWidths };
 };

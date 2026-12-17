@@ -7286,6 +7286,8 @@
       "agents": {
         "title": "Agents",
         "total": "{count} agents",
+        "layoutSaveTitle": "Wazuh table layout not saved",
+        "layoutSaveMessage": "Try moving or resizing the column again.",
         "status": {
           "active": "Active",
           "disconnected": "Disconnected",

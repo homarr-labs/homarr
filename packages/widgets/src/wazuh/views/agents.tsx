@@ -20,13 +20,14 @@ import { useSession } from "@homarr/auth/client";
 import { constructBoardPermissions } from "@homarr/auth/shared";
 import { useOptionalBoard } from "@homarr/boards/context";
 import type { WazuhAgent } from "@homarr/integrations/types";
+import { showErrorNotification } from "@homarr/notifications";
 import { useCurrentIntlLocale, useI18n } from "@homarr/translation/client";
 import type { TablerIcon } from "@homarr/ui";
 
 import { WidgetEmptyState } from "../../common/empty-state";
 import { HomarrDataTable } from "../../common/homarr-data-table";
 import { getUsableWidgetQueryData, isInitialWidgetQueryPending } from "../../common/query-state";
-import { usePersistedTableLayout, useTableLayoutPersistence } from "../../common/use-persisted-table-layout";
+import { usePersistedTableLayout } from "../../common/use-persisted-table-layout";
 import { useWidgetNow } from "../../common/use-widget-now";
 import type { WazuhViewProps } from "../view-props";
 import { getWazuhOptionsScope } from "../views";
@@ -156,15 +157,9 @@ export function WazuhAgentsView({
   const board = useOptionalBoard();
   const { data: session } = useSession();
   const hasChangeAccess = board ? constructBoardPermissions(board, session).hasChangeAccess : false;
-  const { mutate: saveItemOptions } = clientApi.widget.options.saveItemOptions.useMutation({
+  const { mutateAsync: saveItemOptions } = clientApi.widget.options.saveItemOptions.useMutation({
     scope: getWazuhOptionsScope(boardId, itemId),
-  });
-  const persistLayout = useTableLayoutPersistence({
-    boardId,
-    hasChangeAccess,
-    itemId,
-    saveItemOptions,
-    setOptions,
+    onError: () => showErrorNotification({ title: t("layoutSaveTitle"), message: t("layoutSaveMessage") }),
   });
 
   const showIp = width >= 380;
@@ -310,7 +305,13 @@ export function WazuhAgentsView({
     columnWidths: options.columnWidths,
     itemId,
     storeKeyPrefix: "wazuh-agents",
-    onLayoutChange: persistLayout,
+    onLayoutChange: (newOptions) => {
+      if (!hasChangeAccess || !boardId || !itemId) {
+        setOptions({ newOptions });
+        return;
+      }
+      return saveItemOptions({ boardId, itemId, newOptions });
+    },
   });
 
   const compact = height < 170 || width < 260;
