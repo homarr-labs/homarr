@@ -1477,11 +1477,13 @@
       "edit": {
         "title": "编辑集成 {name}",
         "notification": {
+          "cacheRefreshFailed": "",
           "success": {
             "message": "集成已成功保存"
           },
           "error": {
             "message": "无法保存此集成",
+            "conflict": "",
             "missingSecret": ""
           }
         },
@@ -1620,6 +1622,10 @@
         "authorization": {
           "title": "授权错误",
           "description": "请求未被授权。请验证凭据是否正确，并且您拥有足够的权限。"
+        },
+        "credentialVerificationUnavailable": {
+          "title": "",
+          "description": ""
         },
         "statusCode": {
           "title": "响应错误",
@@ -1818,6 +1824,7 @@
         "title": "",
         "message": ""
       },
+      "apiKeyOverHttp": "",
       "noSecretsRequired": {
         "segmentTitle": "没有密钥",
         "text": "此集成不需要密钥"

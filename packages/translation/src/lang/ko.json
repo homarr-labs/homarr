@@ -1477,11 +1477,13 @@
       "edit": {
         "title": "{name} 통합 편집",
         "notification": {
+          "cacheRefreshFailed": "",
           "success": {
             "message": "통합 저장 완료"
           },
           "error": {
             "message": "통합을 저장할 수 없었습니다",
+            "conflict": "",
             "missingSecret": ""
           }
         },
@@ -1620,6 +1622,10 @@
         "authorization": {
           "title": "인증 오류",
           "description": "요청이 승인되지 않았습니다. 자격 증명이 올바르고 충분한 권한으로 구성되어 있는지 확인하세요."
+        },
+        "credentialVerificationUnavailable": {
+          "title": "",
+          "description": ""
         },
         "statusCode": {
           "title": "응답 오류",
@@ -1818,6 +1824,7 @@
         "title": "시크릿 삭제",
         "message": "이 시크릿 값을 제거하시겠습니까?"
       },
+      "apiKeyOverHttp": "",
       "noSecretsRequired": {
         "segmentTitle": "시크릿 값 없음",
         "text": "이 통합에는 시크릿이 필요하지 않습니다"

@@ -1477,11 +1477,13 @@
       "edit": {
         "title": "Editar integración {name}",
         "notification": {
+          "cacheRefreshFailed": "",
           "success": {
             "message": "La integración se ha guardado correctamente"
           },
           "error": {
             "message": "La integración no pudo ser creada",
+            "conflict": "",
             "missingSecret": ""
           }
         },
@@ -1620,6 +1622,10 @@
         "authorization": {
           "title": "Error de autorización",
           "description": "La solicitud no fue autorizada. Por favor verifique que las credenciales son correctas y las tiene configuradas con los permisos suficientes."
+        },
+        "credentialVerificationUnavailable": {
+          "title": "",
+          "description": ""
         },
         "statusCode": {
           "title": "Error de respuesta",
@@ -1818,6 +1824,7 @@
         "title": "",
         "message": ""
       },
+      "apiKeyOverHttp": "",
       "noSecretsRequired": {
         "segmentTitle": "Sin credenciales",
         "text": "No se requieren credenciales para esta integración"

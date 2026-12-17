@@ -1477,11 +1477,13 @@
       "edit": {
         "title": "A {name} integráció szerkesztése",
         "notification": {
+          "cacheRefreshFailed": "",
           "success": {
             "message": "Az integráció sikeresen mentve"
           },
           "error": {
             "message": "Az integrációt nem sikerült menteni",
+            "conflict": "",
             "missingSecret": ""
           }
         },
@@ -1620,6 +1622,10 @@
         "authorization": {
           "title": "Hitelesítési hiba",
           "description": "A kérés hitelesítése sikertelen. Ellenőrizd a hitelesítő adatokat és azt, hogy rendelkeznek-e a szükséges jogosultságokkal."
+        },
+        "credentialVerificationUnavailable": {
+          "title": "",
+          "description": ""
         },
         "statusCode": {
           "title": "Válaszhiba",
@@ -1818,6 +1824,7 @@
         "title": "",
         "message": ""
       },
+      "apiKeyOverHttp": "",
       "noSecretsRequired": {
         "segmentTitle": "Nincsenek titkok",
         "text": "Ehhez az integrációhoz nincs szükség titkokra"

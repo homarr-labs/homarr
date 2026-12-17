@@ -1477,11 +1477,13 @@
       "edit": {
         "title": "{name} integratie bewerken",
         "notification": {
+          "cacheRefreshFailed": "",
           "success": {
             "message": "De integratie is succesvol opgeslagen"
           },
           "error": {
             "message": "De integratie kon niet worden opgeslagen",
+            "conflict": "",
             "missingSecret": ""
           }
         },
@@ -1620,6 +1622,10 @@
         "authorization": {
           "title": "Autorisatie fout",
           "description": "Het verzoek is niet geautoriseerd. Controleer of de referenties correct zijn en of je ze hebt geconfigureerd met voldoende rechten."
+        },
+        "credentialVerificationUnavailable": {
+          "title": "",
+          "description": ""
         },
         "statusCode": {
           "title": "Antwoord fout",
@@ -1818,6 +1824,7 @@
         "title": "",
         "message": ""
       },
+      "apiKeyOverHttp": "",
       "noSecretsRequired": {
         "segmentTitle": "Geen geheimen",
         "text": "Geen geheimen nodig voor deze integratie"

@@ -1477,11 +1477,13 @@
       "edit": {
         "title": "Rediger {name} integration",
         "notification": {
+          "cacheRefreshFailed": "",
           "success": {
             "message": "Integrationen blev gemt"
           },
           "error": {
             "message": "Integration kunne ikke gemmes",
+            "conflict": "",
             "missingSecret": ""
           }
         },
@@ -1620,6 +1622,10 @@
         "authorization": {
           "title": "Godkendelsesfejl",
           "description": "Anmodningen blev ikke godkendt. Kontroller, at legitimationsoplysningerne er korrekte og at du har dem konfigureret med nok tilladelser."
+        },
+        "credentialVerificationUnavailable": {
+          "title": "",
+          "description": ""
         },
         "statusCode": {
           "title": "Svar fejl",
@@ -1818,6 +1824,7 @@
         "title": "",
         "message": ""
       },
+      "apiKeyOverHttp": "",
       "noSecretsRequired": {
         "segmentTitle": "Ingen hemmeligheder",
         "text": "Ingen hemmeligheder kræves for denne integration"

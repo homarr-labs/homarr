@@ -1477,11 +1477,13 @@
       "edit": {
         "title": "Modifier l'intégration {name}",
         "notification": {
+          "cacheRefreshFailed": "",
           "success": {
             "message": "L'intégration a été enregistrée avec succès"
           },
           "error": {
             "message": "L'intégration n'a pas pu être enregistrée",
+            "conflict": "",
             "missingSecret": ""
           }
         },
@@ -1620,6 +1622,10 @@
         "authorization": {
           "title": "Erreur d'autorisation",
           "description": "La requête n'a pas été autorisée. Veuillez vérifier que les informations d'identification sont correctes et que vous les avez configurées avec suffisamment d'autorisations."
+        },
+        "credentialVerificationUnavailable": {
+          "title": "",
+          "description": ""
         },
         "statusCode": {
           "title": "Erreur de réponse",
@@ -1818,6 +1824,7 @@
         "title": "",
         "message": ""
       },
+      "apiKeyOverHttp": "",
       "noSecretsRequired": {
         "segmentTitle": "Aucuns secrets",
         "text": "Aucun secret requis pour cette intégration"

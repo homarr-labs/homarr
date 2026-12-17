@@ -1477,11 +1477,13 @@
       "edit": {
         "title": "Redigera {name} integration",
         "notification": {
+          "cacheRefreshFailed": "",
           "success": {
             "message": "Integrationen sparad"
           },
           "error": {
             "message": "Integrationen kunde inte sparas",
+            "conflict": "",
             "missingSecret": ""
           }
         },
@@ -1620,6 +1622,10 @@
         "authorization": {
           "title": "Auktoriseringsfel",
           "description": "Förfrågan auktoriserades inte. Kontrollera att autentiseringsuppgifterna är korrekta och att de har tillräckliga behörigheter."
+        },
+        "credentialVerificationUnavailable": {
+          "title": "",
+          "description": ""
         },
         "statusCode": {
           "title": "Svarsfel",
@@ -1818,6 +1824,7 @@
         "title": "",
         "message": ""
       },
+      "apiKeyOverHttp": "",
       "noSecretsRequired": {
         "segmentTitle": "Inga hemligheter",
         "text": "Ingen hemlighet krävs för den här integrationen"

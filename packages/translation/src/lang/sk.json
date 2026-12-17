@@ -1477,11 +1477,13 @@
       "edit": {
         "title": "Úprava integrácie {name}",
         "notification": {
+          "cacheRefreshFailed": "",
           "success": {
             "message": "Integrácia bola úspešne uložená"
           },
           "error": {
             "message": "Integráciu sa nepodarilo uložiť",
+            "conflict": "",
             "missingSecret": ""
           }
         },
@@ -1620,6 +1622,10 @@
         "authorization": {
           "title": "Autorizačná chyba",
           "description": "Žiadosť nebola autorizovaná. Skontrolujte, či sú poverenia správne a či sú nakonfigurované s dostatočnými povoleniami."
+        },
+        "credentialVerificationUnavailable": {
+          "title": "",
+          "description": ""
         },
         "statusCode": {
           "title": "Chyba odpovede",
@@ -1818,6 +1824,7 @@
         "title": "",
         "message": ""
       },
+      "apiKeyOverHttp": "",
       "noSecretsRequired": {
         "segmentTitle": "Žiadne tajomstvá",
         "text": "Pre túto integráciu nie sú potrebné žiadne tajomstvá"

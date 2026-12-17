@@ -1477,11 +1477,13 @@
       "edit": {
         "title": "Edita la integració de {name}",
         "notification": {
+          "cacheRefreshFailed": "",
           "success": {
             "message": "La integració s'ha desat correctament"
           },
           "error": {
             "message": "No s'ha pogut desar la integració",
+            "conflict": "",
             "missingSecret": ""
           }
         },
@@ -1620,6 +1622,10 @@
         "authorization": {
           "title": "Error d'autorització",
           "description": "La sol·licitud no estava autoritzada. Verifica que les credencials siguin correctes i que estiguin configurades amb permisos suficients."
+        },
+        "credentialVerificationUnavailable": {
+          "title": "",
+          "description": ""
         },
         "statusCode": {
           "title": "Error de resposta",
@@ -1818,6 +1824,7 @@
         "title": "",
         "message": ""
       },
+      "apiKeyOverHttp": "",
       "noSecretsRequired": {
         "segmentTitle": "Sense secrets",
         "text": "No es requereixen secrets per a aquesta integració"

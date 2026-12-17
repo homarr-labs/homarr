@@ -1477,11 +1477,13 @@
       "edit": {
         "title": "ערוך אינטגרציה {name}",
         "notification": {
+          "cacheRefreshFailed": "",
           "success": {
             "message": "האינטגרציה נשמרה בהצלחה"
           },
           "error": {
             "message": "לא ניתן היה לשמור את האינטגרציה",
+            "conflict": "",
             "missingSecret": ""
           }
         },
@@ -1620,6 +1622,10 @@
         "authorization": {
           "title": "שגיאת הרשאה",
           "description": "הבקשה לא אושרה. אנא ודא שהאישורים נכונים ושהוגדרו לך הרשאות מספיקות."
+        },
+        "credentialVerificationUnavailable": {
+          "title": "",
+          "description": ""
         },
         "statusCode": {
           "title": "שגיאת תגובה",
@@ -1818,6 +1824,7 @@
         "title": "",
         "message": ""
       },
+      "apiKeyOverHttp": "",
       "noSecretsRequired": {
         "segmentTitle": "אין נתוני גישה",
         "text": "לא נדרשים נתוני גישה לאינטגרציה זו"

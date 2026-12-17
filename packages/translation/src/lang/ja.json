@@ -1477,11 +1477,13 @@
       "edit": {
         "title": "{name} 連携機能を編集",
         "notification": {
+          "cacheRefreshFailed": "",
           "success": {
             "message": "連携機能が正常に作成されました"
           },
           "error": {
             "message": "連携機能を保存できません",
+            "conflict": "",
             "missingSecret": ""
           }
         },
@@ -1620,6 +1622,10 @@
         "authorization": {
           "title": "認証エラー",
           "description": "リクエストは承認されませんでした。認証情報が正しいこと、十分な権限が設定されていることを確認してください。"
+        },
+        "credentialVerificationUnavailable": {
+          "title": "",
+          "description": ""
         },
         "statusCode": {
           "title": "応答エラー",
@@ -1818,6 +1824,7 @@
         "title": "",
         "message": ""
       },
+      "apiKeyOverHttp": "",
       "noSecretsRequired": {
         "segmentTitle": "シークレットなし",
         "text": "この連携機能に、シークレットは必要ありません"

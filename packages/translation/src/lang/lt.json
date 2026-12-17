@@ -1477,11 +1477,13 @@
       "edit": {
         "title": "Redaguoti {name} integraciją",
         "notification": {
+          "cacheRefreshFailed": "",
           "success": {
             "message": "Integracija sėkmingai išsaugota"
           },
           "error": {
             "message": "Integracijos išsaugoti nepavyko",
+            "conflict": "",
             "missingSecret": ""
           }
         },
@@ -1620,6 +1622,10 @@
         "authorization": {
           "title": "Autorizacijos klaida",
           "description": "Užklausa nebuvo autorizuota. Patikrinkite, ar prisijungimo duomenys teisingi ir sukonfigūruoti su pakankamomis teisėmis."
+        },
+        "credentialVerificationUnavailable": {
+          "title": "",
+          "description": ""
         },
         "statusCode": {
           "title": "Atsakymo klaida",
@@ -1818,6 +1824,7 @@
         "title": "",
         "message": ""
       },
+      "apiKeyOverHttp": "",
       "noSecretsRequired": {
         "segmentTitle": "Nėra paslapčių",
         "text": "Šiai integracijai nereikia paslapčių"
