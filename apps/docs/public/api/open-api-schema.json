@@ -3473,6 +3473,12 @@
                     "minLength": 64,
                     "maxLength": 64
                   },
+                  "saveId": {
+                    "description": "Unique ID for recovering a guarded editor save after a lost response.",
+                    "type": "string",
+                    "minLength": 24,
+                    "maxLength": 24
+                  },
                   "includeCreatedItems": {
                     "description": "With expectedRevision, return IDs and instance IDs for newly inserted widgets.",
                     "type": "boolean"

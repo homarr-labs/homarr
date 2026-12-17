@@ -19,6 +19,7 @@ import type { BoardWithLayoutPositions } from "@homarr/db/queries";
 import { getServerSettingByKeyAsync, lockBoardAsync, writeBoardPlacementsAsync } from "@homarr/db/queries";
 import {
   boardGroupPermissions,
+  boardSaveReceipts,
   boards,
   boardUserPermissions,
   groupMembers,
@@ -112,6 +113,15 @@ interface BoardItemPlacementRectangle {
 }
 
 const boardItemPlacementTails = new Map<string, Promise<void>>();
+const boardSaveResultSchema = z.object({
+  contentRevision: z.string(),
+  createdItems: z.array(z.object({ id: z.string(), instanceId: z.string() })).optional(),
+});
+const getBoardSaveHash = (userId: string, input: z.infer<typeof boardSaveSchema>) =>
+  createHash("sha256")
+    .update(superjson.stringify([userId, input]))
+    .digest("hex");
+
 const defaultManageOverviewPreviewRows = 12;
 const maxManageOverviewPreviewRows = 48;
 const manageOverviewInputSchema = z
@@ -1744,6 +1754,21 @@ export const boardRouter = createTRPCRouter({
         })
         .where(eq(boards.id, input.id));
     }),
+  recoverBoardSave: protectedProcedure.input(boardSaveSchema).mutation(async ({ input, ctx }) => {
+    await throwIfActionForbiddenAsync(ctx, eq(boards.id, input.id), "modify");
+    if (!input.saveId || !input.expectedRevision) return null;
+    const receipt = await ctx.db.query.boardSaveReceipts.findFirst({
+      where: and(
+        eq(boardSaveReceipts.boardId, input.id),
+        eq(boardSaveReceipts.requestHash, getBoardSaveHash(ctx.session.user.id, input)),
+      ),
+    });
+    if (!receipt) return null;
+    const saved = boardSaveResultSchema.parse(JSON.parse(receipt.result));
+    const current = await ctx.db.query.boards.findFirst(getBoardSnapshotQuery(input.id));
+    if (getBoardContentRevision(current) !== saved.contentRevision) return { ...saved, changed: true };
+    return saved;
+  }),
   saveBoard: protectedProcedure
     .meta({
       openapi: {
@@ -1765,14 +1790,7 @@ export const boardRouter = createTRPCRouter({
       },
     })
     .input(boardSaveSchema)
-    .output(
-      z
-        .object({
-          contentRevision: z.string(),
-          createdItems: z.array(z.object({ id: z.string(), instanceId: z.string() })).optional(),
-        })
-        .optional(),
-    )
+    .output(boardSaveResultSchema.optional())
     .mutation(async ({ input, ctx }) => {
       await throwIfActionForbiddenAsync(ctx, eq(boards.id, input.id), "modify");
 
@@ -1787,6 +1805,7 @@ export const boardRouter = createTRPCRouter({
         throw boardSaveConflict();
       }
 
+      const requestHash = input.saveId && input.expectedRevision && getBoardSaveHash(ctx.session.user.id, input);
       let saved: { contentRevision: string } | undefined;
       let createdItems: { id: string; instanceId: string }[] | undefined;
       await serializeBoardItemPlacementAsync(input.id, async () => {
@@ -1863,6 +1882,10 @@ export const boardRouter = createTRPCRouter({
         if (input.includeCreatedItems && itemRows.length > 0) {
           createdItems = itemRows.map(({ id, instanceId }) => ({ id, instanceId }));
         }
+        const getReceipt = (result: { contentRevision: string }) => {
+          if (!requestHash) return;
+          return { boardId: input.id, requestHash, result: JSON.stringify({ ...result, createdItems }) };
+        };
         const addedSections = input.sections.filter(({ id }) => !storedSections.has(id));
         const updatedItems = input.items.filter(({ id }) => storedItemIds.has(id));
         const updatedSections = input.sections.filter(({ id }) => storedSections.has(id));
@@ -2050,6 +2073,13 @@ export const boardRouter = createTRPCRouter({
               if (input.expectedRevision) {
                 const current = await transaction.query.boards.findFirst(getBoardSnapshotQuery(input.id));
                 saved = { contentRevision: getBoardContentRevision(current) };
+                const receipt = getReceipt(saved);
+                if (receipt) {
+                  await transaction
+                    .insert(schema.boardSaveReceipts)
+                    .values(receipt)
+                    .onConflictDoUpdate({ target: schema.boardSaveReceipts.boardId, set: receipt });
+                }
               }
             });
           },
@@ -2242,6 +2272,14 @@ export const boardRouter = createTRPCRouter({
               if (input.expectedRevision) {
                 const current = transaction.query.boards.findFirst(getBoardSnapshotQuery(input.id)).sync();
                 saved = { contentRevision: getBoardContentRevision(current) };
+                const receipt = getReceipt(saved);
+                if (receipt) {
+                  transaction
+                    .insert(boardSaveReceipts)
+                    .values(receipt)
+                    .onConflictDoUpdate({ target: boardSaveReceipts.boardId, set: receipt })
+                    .run();
+                }
               }
             });
           },

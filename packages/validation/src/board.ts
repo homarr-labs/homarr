@@ -155,6 +155,11 @@ export const boardSaveSchema = z.object({
   sections: z.array(sectionSchema),
   items: z.array(commonItemSchema),
   expectedRevision: z.string().length(64).optional(),
+  saveId: z
+    .string()
+    .length(24)
+    .optional()
+    .describe("Unique ID for recovering a guarded editor save after a lost response."),
   includeCreatedItems: z
     .boolean()
     .optional()

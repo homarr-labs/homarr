@@ -7,7 +7,7 @@ import { getMutationKey, getQueryKey } from "@trpc/react-query";
 
 import type { RouterOutputs } from "@homarr/api";
 import { clientApi } from "@homarr/api/client";
-import { isRecord } from "@homarr/common";
+import { createId, isRecord } from "@homarr/common";
 
 import {
   getBoardRevision,
@@ -31,6 +31,10 @@ export class BoardSaveConflictError extends Error {}
 const isSaveConflict = (error: unknown) =>
   error instanceof BoardSaveConflictError ||
   (isRecord(error) && isRecord(error.data) && error.data.code === "CONFLICT");
+
+const isRefusedSave = (error: unknown) =>
+  isSaveConflict(error) ||
+  (isRecord(error) && isRecord(error.data) && typeof error.data.httpStatus === "number" && error.data.httpStatus < 500);
 
 const waitForWidgetSaveAsync = (cache: MutationCache, draft: Board) => {
   const { saved } = getBoardRevision(draft);
@@ -69,14 +73,16 @@ export const useBoardSaveOptions = (id: string) => {
         if (!matchesWidgetSaves(revision, current)) throw new BoardSaveConflictError();
         expectedRevision = current.contentRevision;
       }
-      const saved = await utils.client.board.saveBoard.mutate({
+      const input = {
         id: board.id,
         items: board.items,
         sections: board.sections,
         expectedRevision,
         includeCreatedItems: true,
-      });
-      if (saved) {
+        saveId: createId(),
+      };
+      const acknowledge = (saved: NonNullable<RouterOutputs["board"]["saveBoard"]>) => {
+        delete revision.saved.recover;
         revision.saved.current = saved.contentRevision;
         revision.saved.board = board;
         delete revision.updates;
@@ -84,7 +90,32 @@ export const useBoardSaveOptions = (id: string) => {
         const latest = utils.board.getBoardByName.getData({ name: board.name });
         const next = reconcileCreatedItems(client.getMutationCache(), board, latest, saved.createdItems);
         if (next && next !== latest) utils.board.getBoardByName.setData({ name: board.name }, next);
+      };
+      let saved: RouterOutputs["board"]["saveBoard"];
+      try {
+        saved = await utils.client.board.saveBoard.mutate(input);
+      } catch (error) {
+        if (isRefusedSave(error)) throw error;
+        revision.saved.recover = async () => {
+          const result = await utils.client.board.recoverBoardSave.mutate(input).catch((failure: unknown) => {
+            if (!isRefusedSave(failure)) throw failure;
+            delete revision.saved.recover;
+            return null;
+          });
+          if (!result) return false;
+          if ("changed" in result) {
+            const confirmed = getBoardRevision(draft);
+            if (!confirmed.updates) return false;
+            const current = await utils.client.board.getBoardByName.query({ name: board.name });
+            if (!matchesWidgetSaves(confirmed, current, board, result.createdItems)) return false;
+          }
+          acknowledge(result);
+          return true;
+        };
+        if (await revision.saved.recover().catch(() => false)) return;
+        throw error;
       }
+      if (saved) acknowledge(saved);
     };
 
     return {
@@ -92,10 +123,12 @@ export const useBoardSaveOptions = (id: string) => {
       scope: { id: `board-save:${id}` },
       mutationFn: async (draft: Board) => {
         const revision = getBoardRevision(draft);
+        if (revision.saved.recover) await revision.saved.recover();
         try {
           await saveAsync(draft);
         } catch (error) {
           if (!isSaveConflict(error)) throw error;
+          if (revision.saved.recover && (await revision.saved.recover())) return saveAsync(draft);
           if (getBoardRevision(draft) === revision) await waitForWidgetSaveAsync(client.getMutationCache(), draft);
           const confirmed = getBoardRevision(draft);
           const current = utils.board.getBoardByName.getData({ name: draft.name });
@@ -225,6 +258,7 @@ export const usePersistBoard = ({ id, name }: BoardIdentity) => {
             query?.state.data === getReconciledDraft(persistedBoard) &&
             saved.edits === edits
           ) {
+            delete saved.recover;
             utils.board.getBoardByName.setData({ name }, getReconciledDraft(rollbackBoard));
             void utils.board.getBoardByName.invalidate({ name });
           }

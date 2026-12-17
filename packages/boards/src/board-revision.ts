@@ -21,7 +21,7 @@ interface PendingWidgetSave {
 }
 
 interface BoardRevision {
-  saved: { current: string; board: Board; edits: number };
+  saved: { current: string; board: Board; edits: number; recover?: () => Promise<boolean> };
   updates?: Map<string, Record<string, unknown>>;
 }
 
@@ -64,6 +64,16 @@ const getSavingDrafts = (cache: MutationCache, saved: BoardRevision["saved"]) =>
     .flatMap((active) => [active.state.variables, active.meta?.rollbackBoard])
     .filter((value): value is Board => isRecord(value) && revisionByDraft.get(value)?.saved === saved);
 
+const withCreatedItems = (draft: Board, instances: Map<string, string>) => {
+  const items = draft.items.map((item) => {
+    const instanceId = instances.get(item.id);
+    if (!instanceId || instanceId === item.instanceId) return item;
+    return { ...item, instanceId };
+  });
+  if (items.every((item, index) => item === draft.items[index])) return draft;
+  return { ...draft, items };
+};
+
 export const reconcileCreatedItems = (
   cache: MutationCache,
   submitted: Board,
@@ -76,12 +86,8 @@ export const reconcileCreatedItems = (
   if (latest && getBoardRevision(latest).saved === saved) drafts.add(latest);
   for (const board of drafts) {
     const draft = getReconciledDraft(board);
-    const items = draft.items.map((item) => {
-      const instanceId = instances.get(item.id);
-      if (!instanceId || instanceId === item.instanceId) return item;
-      return { ...item, instanceId };
-    });
-    if (items.some((item, index) => item !== draft.items[index])) setReconciledDraft(board, { ...draft, items });
+    const next = withCreatedItems(draft, instances);
+    if (next !== draft) setReconciledDraft(board, next);
   }
   saved.board = getReconciledDraft(submitted);
   if (latest && drafts.has(latest)) return getReconciledDraft(latest);
@@ -198,8 +204,14 @@ const sharedContent = (board: Board, updates?: BoardRevision["updates"]) => ({
   })),
 });
 
-export const matchesWidgetSaves = (revision: BoardRevision, current: Board) => {
-  const base = revision.saved.board;
+export const matchesWidgetSaves = (
+  revision: BoardRevision,
+  current: Board,
+  submitted = revision.saved.board,
+  created?: { id: string; instanceId: string }[],
+) => {
+  let base = submitted;
+  if (created) base = withCreatedItems(submitted, new Map(created.map(({ id, instanceId }) => [id, instanceId])));
   if (base.id !== current.id || base.name !== current.name) return false;
   const expected = sharedContent(base, revision.updates);
   return replaceEqualDeep(expected, sharedContent(current)) === expected;
