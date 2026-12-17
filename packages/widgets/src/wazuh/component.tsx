@@ -65,7 +65,13 @@ export default function WazuhWidget(props: WidgetComponentProps<"wazuh">) {
   const { data: session } = useSession();
   const hasChangeAccess = board ? constructBoardPermissions(board, session).hasChangeAccess : false;
   const savePendingRef = useRef(false);
-  const { mutateAsync: saveItemOptions, isPending, variables } = clientApi.widget.options.saveItemOptions.useMutation();
+  const {
+    mutateAsync: saveItemOptions,
+    isPending,
+    variables,
+  } = clientApi.widget.options.saveItemOptions.useMutation({
+    scope: { id: `wazuh-view:${boardId ?? "preview"}:${itemId ?? "preview"}` },
+  });
 
   const visibleViews = getVisibleWazuhViews(options.visibleViews);
   const view = resolveWazuhView(isPending ? variables.newOptions.view : options.view, visibleViews);
@@ -74,18 +80,18 @@ export default function WazuhWidget(props: WidgetComponentProps<"wazuh">) {
     async (value: string | null) => {
       if (!value || value === options.view || savePendingRef.current) return;
       const newOptions = { view: value as WazuhView };
-      if (hasChangeAccess && boardId && itemId) {
-        savePendingRef.current = true;
-        try {
-          await saveItemOptions({ boardId, itemId, newOptions });
-        } catch {
-          showErrorNotification({ title: t("error.viewSaveTitle"), message: t("error.viewSaveMessage") });
-          return;
-        } finally {
-          savePendingRef.current = false;
-        }
+      if (!hasChangeAccess || !boardId || !itemId) {
+        setOptions({ newOptions });
+        return;
       }
-      setOptions({ newOptions });
+      savePendingRef.current = true;
+      try {
+        await saveItemOptions({ boardId, itemId, newOptions });
+      } catch {
+        showErrorNotification({ title: t("error.viewSaveTitle"), message: t("error.viewSaveMessage") });
+      } finally {
+        savePendingRef.current = false;
+      }
     },
     [boardId, hasChangeAccess, itemId, options.view, saveItemOptions, setOptions, t],
   );

@@ -11,6 +11,8 @@ import { getBoardRevision, getReconciledDraft, inheritBoardRevision, matchesWidg
 import { useRequiredBoard } from "./context";
 import { pruneContainerDecks } from "./deck";
 
+export { getReconciledDraft } from "./board-revision";
+
 type Board = RouterOutputs["board"]["getHomeBoard"];
 type BoardIdentity = Pick<Board, "id" | "name">;
 type UpdateCallback = (previous: Board) => Board;
@@ -85,6 +87,7 @@ const useBoardUpdater = ({ id, name }: BoardIdentity) => {
         const updatedBoard = pruneContainerDecks(updater(current));
         if (updatedBoard.id !== id || updatedBoard.name !== name) return undefined;
         draft = replaceEqualDeep(current, updatedBoard);
+        if (source && draft === current) return undefined;
         inheritBoardRevision(previous, draft);
         return draft;
       });
@@ -137,8 +140,8 @@ export const usePersistBoard = ({ id, name }: BoardIdentity) => {
       const previous = query?.state.data;
       const persistedBoard = updateBoard(updater);
       if (!persistedBoard) return undefined;
-      // Equivalent newer writes can keep the same object, so also track its revision.
-      const dataUpdateCount = query?.state.dataUpdateCount;
+      const { saved } = getBoardRevision(persistedBoard);
+      const edits = saved.edits;
 
       // Freeze each save's scope rather than retaining a hook observer whose
       // options could switch to another Board before a delayed action runs.
@@ -153,8 +156,8 @@ export const usePersistBoard = ({ id, name }: BoardIdentity) => {
           if (
             !options?.keepDraftOnError &&
             isTargetAvailable() &&
-            query?.state.data === persistedBoard &&
-            query.state.dataUpdateCount === dataUpdateCount
+            query?.state.data === getReconciledDraft(persistedBoard) &&
+            saved.edits === edits
           ) {
             utils.board.getBoardByName.setData({ name }, previous);
             void utils.board.getBoardByName.invalidate({ name });

@@ -17,7 +17,7 @@ interface PendingWidgetSave {
 }
 
 interface BoardRevision {
-  saved: { current: string; board: Board; pending: WeakMap<object, PendingWidgetSave> };
+  saved: { current: string; board: Board; edits: number; pending: WeakMap<object, PendingWidgetSave> };
   updates?: Map<string, Record<string, unknown>>;
 }
 
@@ -29,13 +29,15 @@ export const getReconciledDraft = (board: Board) => reconciledDrafts.get(board)?
 export const getBoardRevision = (board: Board): BoardRevision => {
   const revision = revisionByDraft.get(board);
   if (revision) return revision;
-  const initial: BoardRevision = { saved: { current: board.contentRevision, board, pending: new WeakMap() } };
+  const initial: BoardRevision = { saved: { current: board.contentRevision, board, edits: 0, pending: new WeakMap() } };
   revisionByDraft.set(board, initial);
   return initial;
 };
 
 export const inheritBoardRevision = (previous: Board, draft: Board) => {
-  revisionByDraft.set(draft, getBoardRevision(previous));
+  const revision = getBoardRevision(previous);
+  revision.saved.edits += 1;
+  revisionByDraft.set(draft, revision);
 };
 
 const reconcileWidgetSave = (board: Board, source: PendingWidgetSave, patch: Record<string, unknown>) => {
@@ -77,13 +79,6 @@ export const useTrackWidgetSaves = ({ id, name }: Board) => {
       const { type } = event.action;
       if (type !== "pending" && type !== "success" && type !== "error") return;
       const { mutation } = event;
-      if (type === "success" && matchMutation({ mutationKey: save, exact: true }, mutation)) {
-        const current = utils.board.getBoardByName.getData({ name });
-        if (current?.id !== id || current !== mutation.state.variables) return;
-        const next = getReconciledDraft(current);
-        if (next !== current) utils.board.getBoardByName.setData({ name }, next);
-        return;
-      }
       const input: unknown = mutation.state.variables;
       if (!isRecord(input) || input.boardId !== id || typeof input.itemId !== "string") return;
       let patch: Record<string, unknown>;
@@ -124,7 +119,6 @@ export const useTrackWidgetSaves = ({ id, name }: Board) => {
       const next = getReconciledDraft(board);
       if (next === draft) return;
       void utils.board.getBoardByName.cancel({ name });
-      if (saving.includes(board)) return;
       utils.board.getBoardByName.setData({ name }, next);
     });
   }, [client, id, name, utils]);

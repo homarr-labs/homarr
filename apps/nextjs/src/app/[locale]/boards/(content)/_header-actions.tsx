@@ -14,7 +14,12 @@ import { clientApi } from "@homarr/api/client";
 import { useRequiredBoard } from "@homarr/boards/context";
 import { hasUnsavedBoardDrafts } from "@homarr/boards/draft-changes";
 import { useEditMode } from "@homarr/boards/edit-mode";
-import { BoardSaveConflictError, useBoardSaveOptions, useUpdateBoard } from "@homarr/boards/updater";
+import {
+  BoardSaveConflictError,
+  getReconciledDraft,
+  useBoardSaveOptions,
+  useUpdateBoard,
+} from "@homarr/boards/updater";
 import { revalidatePathActionAsync } from "@homarr/common/client";
 import { env } from "@homarr/common/env-client";
 import { hotkeys } from "@homarr/definitions";
@@ -112,7 +117,7 @@ const EditModeMenu = ({ demoReadOnly }: { demoReadOnly: boolean }) => {
       boardToSave.items.forEach(({ id }) => notifications.hide(`board-item-created:${id}`));
     },
     onSuccess(_, savedBoard) {
-      if (utils.board.getBoardByName.getData({ name: board.name }) !== savedBoard) return;
+      if (utils.board.getBoardByName.getData({ name: board.name }) !== getReconciledDraft(savedBoard)) return;
       showSuccessNotification({
         title: tCommon("notification.update.success"),
         message: t("notification.success.message"),
