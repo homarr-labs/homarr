@@ -7,6 +7,7 @@ import { getMutationKey, getQueryKey } from "@trpc/react-query";
 import type { RouterOutputs } from "@homarr/api";
 import { clientApi } from "@homarr/api/client";
 
+import { getBoardRevision, inheritBoardRevision, matchesWidgetSaves } from "./board-revision";
 import { useRequiredBoard } from "./context";
 import { pruneContainerDecks } from "./deck";
 
@@ -14,15 +15,7 @@ type Board = RouterOutputs["board"]["getHomeBoard"];
 type BoardIdentity = Pick<Board, "id" | "name">;
 type UpdateCallback = (previous: Board) => Board;
 
-const revisionByDraft = new WeakMap<Board, { current: string }>();
-
-const getSavedRevision = (board: Board) => {
-  const saved = revisionByDraft.get(board);
-  if (saved) return saved;
-  const initial = { current: board.contentRevision };
-  revisionByDraft.set(board, initial);
-  return initial;
-};
+export class BoardSaveConflictError extends Error {}
 
 export const useBoardSaveOptions = (id: string) => {
   const utils = clientApi.useUtils();
@@ -31,14 +24,24 @@ export const useBoardSaveOptions = (id: string) => {
       mutationKey: getMutationKey(clientApi.board.saveBoard),
       scope: { id: `board-save:${id}` },
       mutationFn: async (board: Board) => {
-        const revision = getSavedRevision(board);
+        const revision = getBoardRevision(board);
+        let expectedRevision = revision.saved.current;
+        if (revision.updates) {
+          const current = await utils.client.board.getBoardByName.query({ name: board.name });
+          if (!matchesWidgetSaves(revision, current)) throw new BoardSaveConflictError();
+          expectedRevision = current.contentRevision;
+        }
         const saved = await utils.client.board.saveBoard.mutate({
           id: board.id,
           items: board.items,
           sections: board.sections,
-          expectedRevision: revision.current,
+          expectedRevision,
         });
-        if (saved) revision.current = saved.contentRevision;
+        if (saved) {
+          revision.saved.current = saved.contentRevision;
+          revision.saved.board = board;
+          delete revision.updates;
+        }
       },
     }),
     [id, utils],
@@ -65,8 +68,11 @@ const useBoardUpdater = ({ id, name }: BoardIdentity) => {
   );
 
   const updateBoard = useCallback(
-    (updater: UpdateCallback) => {
+    (updater: UpdateCallback, source?: Board) => {
       if (!isTargetAvailable()) return undefined;
+      if (source && query?.state.data && getBoardRevision(source).saved !== getBoardRevision(query.state.data).saved) {
+        return undefined;
+      }
 
       if (query && query.state.fetchStatus !== "idle") {
         void queryClient.cancelQueries({ queryKey: query.queryKey, exact: true });
@@ -77,7 +83,7 @@ const useBoardUpdater = ({ id, name }: BoardIdentity) => {
         const updatedBoard = pruneContainerDecks(updater(previous));
         if (updatedBoard.id !== id || updatedBoard.name !== name) return undefined;
         draft = replaceEqualDeep(previous, updatedBoard);
-        revisionByDraft.set(draft, getSavedRevision(previous));
+        inheritBoardRevision(previous, draft);
         return draft;
       });
       return draft;

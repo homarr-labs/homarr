@@ -14,7 +14,7 @@ import { clientApi } from "@homarr/api/client";
 import { useRequiredBoard } from "@homarr/boards/context";
 import { hasUnsavedBoardDrafts } from "@homarr/boards/draft-changes";
 import { useEditMode } from "@homarr/boards/edit-mode";
-import { useBoardSaveOptions, useUpdateBoard } from "@homarr/boards/updater";
+import { BoardSaveConflictError, useBoardSaveOptions, useUpdateBoard } from "@homarr/boards/updater";
 import { revalidatePathActionAsync } from "@homarr/common/client";
 import { env } from "@homarr/common/env-client";
 import { hotkeys } from "@homarr/definitions";
@@ -125,6 +125,7 @@ const EditModeMenu = ({ demoReadOnly }: { demoReadOnly: boolean }) => {
     },
     onError(error) {
       let message = t("notification.error.message");
+      if (error instanceof BoardSaveConflictError) message = tCommon("notification.update.boardConflict");
       if (
         error instanceof TRPCClientError &&
         (error.data?.isBoardLayoutBoundsError || error.data?.code === "CONFLICT")

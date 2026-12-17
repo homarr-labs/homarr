@@ -7,6 +7,7 @@ import { usePathname } from "next/navigation";
 import type { RouterOutputs } from "@homarr/api";
 import { clientApi } from "@homarr/api/client";
 
+import { useTrackWidgetSaves } from "./board-revision";
 import { useEditMode } from "./edit-mode";
 import { boardViewportWidthCookieName, getLayoutIdForViewportWidth } from "./layout-selection";
 
@@ -72,6 +73,7 @@ export const BoardProvider = ({
   layoutOverrideId?: string | null;
 }>) => {
   const [isEditMode] = useEditMode();
+  useTrackWidgetSaves(initialBoard);
   const { data } = clientApi.board.getBoardByName.useQuery(
     { name: initialBoard.name },
     {

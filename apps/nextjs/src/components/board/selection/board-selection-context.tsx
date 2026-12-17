@@ -14,7 +14,7 @@ import { getContainerDeck, getDeckCardOfEntry, resolveDeckPlacement, updateConta
 import { useEditMode } from "@homarr/boards/edit-mode";
 import { getBoardLayoutData } from "@homarr/boards/layout-data";
 import { getBoardTabs, useActiveBoardTabId } from "@homarr/boards/tabs";
-import { usePersistBoard } from "@homarr/boards/updater";
+import { BoardSaveConflictError, usePersistBoard } from "@homarr/boards/updater";
 import { createId } from "@homarr/common";
 import { getBoardLaneColumnCount, getRootSectionLane } from "@homarr/definitions";
 import { useConfirmModal } from "@homarr/modals";
@@ -145,6 +145,7 @@ export const BoardSelectionProvider = ({ children }: PropsWithChildren) => {
         onError: (error) => {
           let message = tSelection("saveErrorMessage");
           if (keepDraftOnError) message = tSelection("draftSaveError");
+          if (error instanceof BoardSaveConflictError) message = tCommon("notification.update.boardConflict");
           if (error instanceof TRPCClientError && error.data?.code === "CONFLICT") message = error.message;
           showErrorNotification({
             title: tSelection("saveErrorTitle"),
@@ -153,7 +154,7 @@ export const BoardSelectionProvider = ({ children }: PropsWithChildren) => {
         },
       });
     },
-    [board.id, board.name, tSelection, updateAndPersistBoard],
+    [board.id, board.name, tCommon, tSelection, updateAndPersistBoard],
   );
 
   useIsomorphicEffect(() => {

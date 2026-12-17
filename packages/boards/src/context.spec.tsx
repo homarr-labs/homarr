@@ -13,6 +13,10 @@ vi.mock("next/navigation", () => ({
   usePathname: () => "/boards/home",
 }));
 
+vi.mock("./board-revision", () => ({
+  useTrackWidgetSaves: vi.fn(),
+}));
+
 vi.mock("./edit-mode", () => ({
   useEditMode: () => [mocks.isEditMode, { open: vi.fn(), close: vi.fn() }],
 }));

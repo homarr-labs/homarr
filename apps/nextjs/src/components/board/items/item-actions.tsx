@@ -24,6 +24,7 @@ import { removeItemCallback } from "./actions/remove-item";
 interface UpdateItemOptions {
   itemId: string;
   newOptions: Record<string, unknown>;
+  patchFrom?: Board;
 }
 
 interface UpdateItemAdvancedOptions {
@@ -73,11 +74,18 @@ export const useItemActions = () => {
   );
 
   const updateItemOptions = useCallback(
-    ({ itemId, newOptions }: UpdateItemOptions) => {
-      updateBoard((previous) => ({
-        ...previous,
-        items: previous.items.map((item) => (item.id !== itemId ? item : { ...item, options: newOptions })),
-      }));
+    ({ itemId, newOptions, patchFrom }: UpdateItemOptions) => {
+      updateBoard(
+        (previous) => ({
+          ...previous,
+          items: previous.items.map((item) => {
+            if (item.id !== itemId) return item;
+            const options = patchFrom ? { ...item.options, ...newOptions } : newOptions;
+            return { ...item, options };
+          }),
+        }),
+        patchFrom,
+      );
     },
     [updateBoard],
   );

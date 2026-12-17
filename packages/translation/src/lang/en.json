@@ -2083,6 +2083,7 @@
       },
       "update": {
         "success": "Changes applied successfully",
+        "boardConflict": "Board changed since it was loaded. Reload the board before saving.",
         "error": "Unable to apply changes"
       },
       "transfer": {
