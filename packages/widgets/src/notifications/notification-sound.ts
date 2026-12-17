@@ -1,13 +1,15 @@
+import type { Notification } from "@homarr/integrations";
+
 export const maximumTrackedNotificationIds = 5_000;
 
 interface NotificationSnapshot {
   integration: { id: string; kind: string; updatedAt: Date };
-  data: { id: string; time: Date }[];
+  data: Pick<Notification, "id" | "time" | "revision">[];
   error?: string;
 }
 
 interface SeenNotificationIds {
-  ids: Set<string>;
+  ids: Map<string, string | undefined>;
   overflowCounts?: Uint32Array;
 }
 
@@ -23,19 +25,26 @@ const getOverflowBucket = (id: string) => {
   return (hash >>> 0) % maximumTrackedNotificationIds;
 };
 
-export const updateSeenNotificationIds = (data: { id: string }[], previous?: SeenNotificationIds) => {
-  const seen: SeenNotificationIds = { ids: new Set() };
+export const updateSeenNotificationIds = (
+  data: Pick<Notification, "id" | "revision">[],
+  previous?: SeenNotificationIds,
+) => {
+  const seen: SeenNotificationIds = { ids: new Map() };
   const remaining = previous?.overflowCounts?.slice();
   let firstNewId: string | undefined;
-  for (const { id } of data) {
-    if (previous && firstNewId === undefined && !previous.ids.has(id)) {
-      const bucket = getOverflowBucket(id);
-      if (remaining?.[bucket]) remaining[bucket]--;
-      else firstNewId = id;
+  for (const { id, revision } of data) {
+    if (previous && firstNewId === undefined) {
+      if (previous.ids.has(id)) {
+        if (revision !== undefined && previous.ids.get(id) !== revision) firstNewId = id;
+      } else {
+        const bucket = getOverflowBucket(id);
+        if (remaining?.[bucket]) remaining[bucket]--;
+        else firstNewId = id;
+      }
     }
 
     if (seen.ids.size < maximumTrackedNotificationIds) {
-      seen.ids.add(id);
+      seen.ids.set(id, revision);
     } else {
       seen.overflowCounts ??= new Uint32Array(maximumTrackedNotificationIds);
       const bucket = getOverflowBucket(id);

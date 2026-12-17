@@ -60,6 +60,7 @@ export class UptimeKumaIntegration extends Integration implements INotifications
       if (monitor.status === "pending") body = "The service is pending confirmation of an outage.";
       notifications.push({
         id: `monitor-${monitor.id}-${monitor.status}`,
+        revision: monitor.statusSince?.toString(),
         time: new Date(time),
         title: monitor.name,
         body,
