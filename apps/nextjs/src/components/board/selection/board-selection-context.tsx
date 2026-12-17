@@ -120,7 +120,7 @@ export const BoardSelectionProvider = ({ children }: PropsWithChildren) => {
   const tCommon = useI18n("common");
   const tSelection = useI18n("item.selection");
   const tDeckError = useI18n("section.container.deck.error");
-  const pasteSession = useRef<AbortSignal | null>(null);
+  const editSession = useRef<{ boardId: string; boardName: string; signal: AbortSignal } | null>(null);
   const pendingRemoval = useRef<Board["items"] | null>(null);
   const [pasteFeedback, setPasteFeedback] = useState<{ onRetry?: () => void } | null>(null);
 
@@ -129,28 +129,31 @@ export const BoardSelectionProvider = ({ children }: PropsWithChildren) => {
     if (!isEditMode) return;
 
     const controller = new AbortController();
-    pasteSession.current = controller.signal;
+    editSession.current = { boardId: board.id, boardName: board.name, signal: controller.signal };
     return () => {
       controller.abort();
-      pasteSession.current = null;
+      editSession.current = null;
     };
   }, [board.id, board.name, isEditMode]);
 
   const persistBoard = useCallback(
-    (updater: (previous: typeof board) => typeof board) =>
-      updateAndPersistBoard(updater, {
-        keepDraftOnError: isEditMode,
+    (updater: (previous: typeof board) => typeof board) => {
+      const session = editSession.current;
+      const keepDraftOnError = session?.boardId === board.id && session.boardName === board.name;
+      return updateAndPersistBoard(updater, {
+        keepDraftOnError,
         onError: (error) => {
           let message = tSelection("saveErrorMessage");
-          if (isEditMode) message = tSelection("draftSaveError");
+          if (keepDraftOnError) message = tSelection("draftSaveError");
           if (error instanceof TRPCClientError && error.data?.code === "CONFLICT") message = error.message;
           showErrorNotification({
             title: tSelection("saveErrorTitle"),
             message,
           });
         },
-      }),
-    [isEditMode, tSelection, updateAndPersistBoard],
+      });
+    },
+    [board.id, board.name, tSelection, updateAndPersistBoard],
   );
 
   useIsomorphicEffect(() => {
@@ -289,7 +292,7 @@ export const BoardSelectionProvider = ({ children }: PropsWithChildren) => {
   );
 
   const pasteItems = useCallback(async () => {
-    const signal = pasteSession.current;
+    const signal = editSession.current?.signal;
     if (!signal || !activeTabId) return;
 
     try {
@@ -303,7 +306,7 @@ export const BoardSelectionProvider = ({ children }: PropsWithChildren) => {
     if (!isEditMode || !activeTabId) return;
 
     const handlePaste = (event: ClipboardEvent) => {
-      const signal = pasteSession.current;
+      const signal = editSession.current?.signal;
       if (!signal || isEditableTarget(event.target)) return;
 
       const value = event.clipboardData?.getData("text/plain") ?? "";
