@@ -23,7 +23,16 @@ export type HomeyPrimaryRole =
 export type HomeyEntityTarget =
   | { kind: "device"; role: HomeyPrimaryRole; device: HomeyDevice }
   | { kind: "capability"; device: HomeyDevice; capabilityId: string }
-  | { kind: "flow"; flow: HomeyFlow };
+  | { kind: "flow"; flow: HomeyFlow }
+  | {
+      kind: "camera";
+      device: HomeyDevice;
+      /** Homey's snapshot image, e.g. /api/image/<id>; needs the integration's token. */
+      imageUrl: string | null;
+      imageUpdated: number;
+      /** The WebRTC video to negotiate a live view with. */
+      videoId: string | null;
+    };
 
 export interface HomeyEntityRecord {
   entity: SmartHomeEntity;
@@ -78,6 +87,48 @@ const slug = (value: string) =>
 
 const number = (capability: HomeyCapability | undefined) =>
   typeof capability?.value === "number" && Number.isFinite(capability.value) ? capability.value : undefined;
+// Homey's media times are seconds. Apps that report milliseconds without saying so (Alexa) are known by name.
+const MILLISECOND_MEDIA_APPS = new Set(["homey:app:com.amazon.alexa"]);
+const updatedAt = (capability: HomeyCapability | undefined) => {
+  const value = capability?.lastUpdated;
+  const time = typeof value === "string" ? Date.parse(value) : value;
+  return typeof time === "number" && Number.isFinite(time) ? time : undefined;
+};
+
+/**
+ * Duration and position of the current track. Players without a position (the Alexa app) still tell when the track
+ * started and when playback last resumed: while it has played straight through since the track started, the
+ * position follows from those times. Once it has paused, earlier pauses cannot be told apart, so it stays unknown.
+ */
+const mediaTiming = (cap: DeviceCapabilities, device: HomeyDevice) => {
+  // Each capability in the unit it declares; without one, the app's known unit (an eight-hour audiobook stays eight
+  // hours). Duration and position may declare different units.
+  const scaleOf = (capability: HomeyCapability | undefined) => {
+    const units = capability?.units;
+    const milliseconds = units ? units === "ms" : MILLISECOND_MEDIA_APPS.has(device.driverUri ?? "");
+    return milliseconds ? 1000 : 1;
+  };
+  const durationValue = number(cap("speaker_duration"));
+  const mediaDuration = durationValue === undefined ? undefined : durationValue / scaleOf(cap("speaker_duration"));
+  const positionValue = number(cap("speaker_position"));
+  if (positionValue !== undefined) {
+    return {
+      mediaDuration,
+      mediaPosition: positionValue / scaleOf(cap("speaker_position")),
+      mediaPositionUpdatedAt: updatedAt(cap("speaker_position")),
+    };
+  }
+  const trackStarted = updatedAt(cap("speaker_track"));
+  const playing = cap("speaker_playing");
+  const playingChanged = updatedAt(playing);
+  if (mediaDuration === undefined || trackStarted === undefined || playingChanged === undefined) {
+    return { mediaDuration };
+  }
+  if (boolean(playing) === true && playingChanged <= trackStarted) {
+    return { mediaDuration, mediaPosition: 0, mediaPositionUpdatedAt: trackStarted };
+  }
+  return { mediaDuration };
+};
 const boolean = (capability: HomeyCapability | undefined) =>
   typeof capability?.value === "boolean" ? capability.value : undefined;
 const text = (capability: HomeyCapability | undefined) =>
@@ -87,6 +138,13 @@ const percent = (capability: HomeyCapability | undefined) => {
   return value === undefined ? undefined : Math.round(value * 100);
 };
 const optionIds = (capability: HomeyCapability | undefined) => capability?.values?.map((option) => option.id);
+/** The names Homey shows for enum values whose ids are codes, e.g. the Bambu Lab app's print speed "2" = "Standard". */
+const optionLabels = (capability: HomeyCapability) => {
+  const named = (capability.values ?? []).flatMap((option) =>
+    option.title && option.title !== option.id ? [[option.id, option.title] as const] : [],
+  );
+  return named.length > 0 ? Object.fromEntries(named) : undefined;
+};
 
 const timestamp = (value: HomeyCapability["lastUpdated"]) => {
   if (typeof value === "number") return value;
@@ -298,20 +356,83 @@ const buildClimate = (cap: DeviceCapabilities): PrimaryEntity | null => {
   };
 };
 
-const buildFan = (cap: DeviceCapabilities): PrimaryEntity | null => {
+/**
+ * Homey's own `fan_speed` runs from 0 to 1, but apps add stepped variants such as `fanSpeed0to12` (0–12).
+ * Any settable number whose id starts with `fan_speed` or `fanSpeed` drives the fan's speed slider.
+ */
+const FAN_SPEED_ID = /^fan_?speed/i;
+
+export const getHomeyFanSpeedCapability = (capabilities: Record<string, HomeyCapability>) => {
+  const standard = capabilities.fan_speed;
+  if (standard?.setable) return standard;
+  return Object.values(capabilities)
+    .filter((capability) => FAN_SPEED_ID.test(capability.id) && capability.type === "number" && capability.setable)
+    .toSorted((left, right) => left.id.localeCompare(right.id))
+    .at(0);
+};
+
+const speedRange = (capability: HomeyCapability) => {
+  const min = capability.min ?? 0;
+  const max = capability.max ?? 1;
+  return { min, max: max > min ? max : min + 1 };
+};
+
+/** The step between speed levels: the declared one, or whole levels for a range wider than one. */
+const speedStep = (capability: HomeyCapability) => {
+  const { min, max } = speedRange(capability);
+  return capability.step ?? (max - min > 1 ? 1 : undefined);
+};
+
+/**
+ * Where 0 % lies. Zero on the slider means "off"; a range that starts above zero (1 to 3) keeps its lowest speed
+ * as a running speed above 0 %, a range from zero starts at its own zero.
+ */
+const speedOrigin = (capability: HomeyCapability) => Math.min(0, speedRange(capability).min);
+
+const fanSpeedPercent = (capability: HomeyCapability | undefined) => {
+  const value = number(capability);
+  if (!capability || value === undefined) return undefined;
+  const { max } = speedRange(capability);
+  const origin = speedOrigin(capability);
+  return Math.round(((value - origin) / (max - origin)) * 100);
+};
+
+/** The slider distance between two speed levels, e.g. 8.33 % for a fan with twelve levels. */
+const fanSpeedStepPercent = (capability: HomeyCapability | undefined) => {
+  if (!capability) return undefined;
+  const step = speedStep(capability);
+  if (!step) return undefined;
+  const { max } = speedRange(capability);
+  return (step / (max - speedOrigin(capability))) * 100;
+};
+
+/** Converts a 0–100 slider value back to the capability's own range, snapped to its step (the same step as above). */
+export const toHomeyFanSpeed = (capability: HomeyCapability, percentage: number) => {
+  const { min, max } = speedRange(capability);
+  const origin = speedOrigin(capability);
+  const raw = origin + (Math.min(100, Math.max(0, percentage)) / 100) * (max - origin);
+  const step = speedStep(capability);
+  if (!step) return Math.max(min, raw);
+  // Any request still turns the fan: a range from zero rounds up to its first step, one above zero to its minimum.
+  const lowest = min > 0 ? min : min + step;
+  return Math.min(max, Math.max(lowest, Math.round((raw - min) / step) * step + min));
+};
+
+const buildFan = (cap: DeviceCapabilities, capabilities: Record<string, HomeyCapability>): PrimaryEntity | null => {
   const onoff = cap("onoff");
   if (!onoff?.setable) return null;
-  const speed = cap("fan_speed");
+  const speed = getHomeyFanSpeedCapability(capabilities);
   const oscillating = cap("oscillating");
   return {
     domain: "fan",
     state: capabilityState(onoff),
     attributes: {
-      supportedFeatures: (speed?.setable ? 1 : 0) | (oscillating?.setable ? 2 : 0),
-      percentage: percent(speed),
+      supportedFeatures: (speed ? 1 : 0) | (oscillating?.setable ? 2 : 0),
+      percentage: fanSpeedPercent(speed),
+      percentageStep: fanSpeedStepPercent(speed),
       oscillating: boolean(oscillating),
     },
-    consumed: ["onoff", "fan_speed", "oscillating"],
+    consumed: ["onoff", "fan_speed", "oscillating", ...(speed ? [speed.id] : [])],
   };
 };
 
@@ -347,8 +468,7 @@ const buildMediaPlayer = (cap: DeviceCapabilities, device: HomeyDevice): Primary
       mediaAlbum: text(cap("speaker_album")),
       volume: number(volume),
       isMuted: boolean(cap("volume_mute")),
-      mediaDuration: number(cap("speaker_duration")),
-      mediaPosition: number(cap("speaker_position")),
+      ...mediaTiming(cap, device),
       shuffle: boolean(cap("speaker_shuffle")),
       repeat: repeatModes[text(cap("speaker_repeat")) ?? ""],
       mediaSource: text(cap("media_input")),
@@ -499,7 +619,7 @@ const buildPrimary = (device: HomeyDevice, role: HomeyPrimaryRole, cap: DeviceCa
     case "climate":
       return buildClimate(cap);
     case "fan":
-      return buildFan(cap);
+      return buildFan(cap, device.capabilitiesObj ?? {});
     case "media_player":
       return buildMediaPlayer(cap, device);
     case "vacuum":
@@ -625,14 +745,21 @@ const buildSecondary = (capability: HomeyCapability): SecondaryEntity | null => 
         },
       };
     case "enum":
-      if (!capability.setable) return sensor();
+      // A read-only enum is a status (e.g. a washing machine's program phase); like Home Assistant's enum sensors.
+      if (!capability.setable) {
+        return {
+          ...sensor(),
+          deviceClass: "enum",
+          attributes: { options: optionIds(capability), optionLabels: optionLabels(capability) },
+        };
+      }
       return {
         domain: "select",
         state: capabilityState(capability),
         deviceClass: null,
         stateClass: null,
         unit: null,
-        attributes: { options: optionIds(capability) },
+        attributes: { options: optionIds(capability), optionLabels: optionLabels(capability) },
       };
     case "string":
       return sensor();
@@ -681,6 +808,7 @@ export const normalizeHomeyDevices = (devices: HomeyDevice[]): HomeyEntityRecord
           domain: primary.domain,
           name: device.name,
           areaId: device.zone ?? null,
+          device: { id: device.id, name: device.name, entityName: null },
           state: available ? primary.state : "unavailable",
           icon: null,
           deviceClass: primary.deviceClass ?? null,
@@ -709,6 +837,7 @@ export const normalizeHomeyDevices = (devices: HomeyDevice[]): HomeyEntityRecord
           // The capability comes first so truncated names of one device's sensors stay distinguishable.
           name: `${capability.title ?? capability.id} · ${device.name}`,
           areaId: device.zone ?? null,
+          device: { id: device.id, name: device.name, entityName: capability.title ?? capability.id },
           state: available ? secondary.state : "unavailable",
           icon: null,
           deviceClass: secondary.deviceClass,
@@ -720,8 +849,46 @@ export const normalizeHomeyDevices = (devices: HomeyDevice[]): HomeyEntityRecord
         },
       });
     }
+    const camera = toCameraRecord(device, used);
+    if (camera) records.push(camera);
   }
   return records;
+};
+
+/**
+ * Cameras (Ring, doorbells, ...) report their picture and live video next to their capabilities, whatever device
+ * class the app uses. Each gets a camera entity, so it can be shown as a camera and streamed.
+ */
+const toCameraRecord = (device: HomeyDevice, used: Set<string>): HomeyEntityRecord | null => {
+  const image = device.images?.find((candidate) => candidate.type === "camera" && candidate.imageObj?.url);
+  const video = device.videos?.find((candidate) => candidate.type === "camera" && candidate.videoObj?.id);
+  if (!image && !video) return null;
+  const updated = image?.imageObj?.lastUpdated ?? 0;
+  return {
+    hidden: device.hidden === true,
+    target: {
+      kind: "camera",
+      device,
+      imageUrl: image?.imageObj?.url ?? null,
+      imageUpdated: updated,
+      videoId: video?.videoObj?.id ?? null,
+    },
+    entity: {
+      id: uniqueId(used, `camera.${slug(device.id)}`),
+      domain: "camera",
+      name: device.name,
+      areaId: device.zone ?? null,
+      device: { id: device.id, name: device.name, entityName: null },
+      state: device.available === false ? "unavailable" : "idle",
+      icon: null,
+      deviceClass: null,
+      stateClass: null,
+      unit: null,
+      lastChanged: updated,
+      lastUpdated: updated,
+      attributes: {},
+    },
+  };
 };
 
 export const normalizeHomeyFlows = (flows: HomeyFlow[]): HomeyEntityRecord[] =>

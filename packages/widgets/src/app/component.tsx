@@ -6,6 +6,7 @@ import { Box, Flex, rem, Stack, Text, Tooltip } from "@mantine/core";
 import { IconMinus } from "@tabler/icons-react";
 import combineClasses from "clsx";
 
+import type { RouterOutputs } from "@homarr/api";
 import { clientApi } from "@homarr/api/client";
 import { useSession } from "@homarr/auth/client";
 import { useRequiredBoard } from "@homarr/boards/context";
@@ -13,7 +14,9 @@ import { useSettings } from "@homarr/settings";
 import { useI18n } from "@homarr/translation/client";
 import { MaskedOrNormalImage } from "@homarr/ui";
 
+import { useInitiallyPrefetchedApp } from "../board-query-hydration";
 import { WidgetEmptyState } from "../common/empty-state";
+import { getUsableWidgetQueryData } from "../common/query-state";
 import { WidgetQueryLoadingState } from "../common/query-state-indicator";
 import type { WidgetComponentProps } from "../definition";
 import { AppLink } from "./_app-link";
@@ -24,24 +27,49 @@ import { PingDot } from "./ping/ping-dot";
 import { PingIndicator } from "./ping/ping-indicator";
 
 export default function AppWidget(props: WidgetComponentProps<"app">) {
-  if (!props.options.appId) return <WidgetEmptyState />;
+  const id = props.options.appId;
+  if (!id) return <WidgetEmptyState />;
+  return <AppWidgetQuery key={id} {...props} />;
+}
+
+function AppWidgetQuery(props: WidgetComponentProps<"app">) {
+  const wasPrefetched = useInitiallyPrefetchedApp(props.options.appId);
+  if (wasPrefetched) return <PrefetchedAppWidget {...props} />;
+
+  // Keep the loading boundary for a pending board prefetch or a newly added tile.
   return (
     <Suspense fallback={<WidgetQueryLoadingState />}>
-      <ConfiguredAppWidget {...props} />
+      <PendingAppWidget {...props} />
     </Suspense>
   );
 }
 
-function ConfiguredAppWidget({ options, isEditMode, height, width, displayScale = 1 }: WidgetComponentProps<"app">) {
+function PrefetchedAppWidget(props: WidgetComponentProps<"app">) {
+  const query = clientApi.app.byId.useQuery({ id: props.options.appId });
+  const app = getUsableWidgetQueryData(query);
+  if (!app) return <WidgetQueryLoadingState />;
+  return <ConfiguredAppWidget {...props} app={app} />;
+}
+
+function PendingAppWidget(props: WidgetComponentProps<"app">) {
+  const [, query] = clientApi.app.byId.useSuspenseQuery({ id: props.options.appId });
+  return <ConfiguredAppWidget {...props} app={getUsableWidgetQueryData(query)} />;
+}
+
+function ConfiguredAppWidget({
+  app,
+  options,
+  isEditMode,
+  height,
+  width,
+  displayScale = 1,
+}: WidgetComponentProps<"app"> & { app: RouterOutputs["app"]["byId"] }) {
   const tCommon = useI18n("common");
   const settings = useSettings();
   const board = useRequiredBoard();
   const { data: session } = useSession();
   const revealControlsOnClick = useRef(false);
-  const [app] = clientApi.app.byId.useSuspenseQuery({ id: options.appId });
-  const href = app?.href ?? undefined;
-
-  if (!app) return <WidgetEmptyState />;
+  const href = app.href ?? undefined;
 
   let layoutScale = displayScale;
   if (!Number.isFinite(layoutScale) || layoutScale <= 0) layoutScale = 1;

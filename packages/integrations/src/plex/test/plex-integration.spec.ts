@@ -427,3 +427,22 @@ describe("PlexIntegration.getMediaReleasesAsync with recently added episodes", (
     );
   });
 });
+
+describe("PlexIntegration.getCurrentSessionsAsync", () => {
+  test("throws a response error instead of parsing the error page when Plex rejects the request", async () => {
+    mockFetch.mockImplementation(
+      () =>
+        Promise.resolve(
+          new Response("<html><head><title>Unauthorized</title></head><body><h1>401 Unauthorized</h1></body></html>", {
+            status: 401,
+            headers: { "Content-Type": "text/html" },
+          }),
+        ) as unknown as ReturnType<typeof fetchWithTrustedCertificatesAsync>,
+    );
+
+    await expect(createIntegration().getCurrentSessionsAsync({ showOnlyPlaying: false })).rejects.toMatchObject({
+      name: "IntegrationResponseError",
+      cause: { name: "ResponseError", statusCode: 401 },
+    });
+  });
+});

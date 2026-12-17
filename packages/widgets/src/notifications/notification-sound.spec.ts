@@ -4,31 +4,14 @@ import { maximumTrackedNotificationIds, updateSeenNotificationIds } from "./noti
 
 describe("notification sound deduplication", () => {
   test("detects new notification IDs and caps per integration", () => {
-    const seenNotificationIds = new Map<string, Map<string, number>>();
+    const initial = updateSeenNotificationIds([{ id: "existing" }]);
+    expect(initial.firstNewId).toBeUndefined();
 
-    expect(
-      updateSeenNotificationIds(
-        [{ integrationId: "gotify", notificationIds: ["existing"], isSuccessful: true }],
-        seenNotificationIds,
-        1_000,
-      ),
-    ).toEqual([]);
+    const updated = updateSeenNotificationIds([{ id: "existing" }, { id: "new" }], initial.seen);
+    expect(updated.firstNewId).toBe("new");
 
-    expect(
-      updateSeenNotificationIds(
-        [{ integrationId: "gotify", notificationIds: ["existing", "new"], isSuccessful: true }],
-        seenNotificationIds,
-        2_000,
-      ),
-    ).toEqual(["gotify:new"]);
-
-    const initialIds = Array.from({ length: maximumTrackedNotificationIds + 2 }, (_, index) => `id-${index}`);
-    updateSeenNotificationIds(
-      [{ integrationId: "gotify", notificationIds: initialIds, isSuccessful: true }],
-      seenNotificationIds,
-      3_000,
-    );
-
-    expect(seenNotificationIds.get("gotify")?.size).toBe(maximumTrackedNotificationIds);
+    const initialIds = Array.from({ length: maximumTrackedNotificationIds + 2 }, (_, index) => ({ id: `id-${index}` }));
+    const capped = updateSeenNotificationIds(initialIds, updated.seen);
+    expect(capped.seen.ids.size).toBe(maximumTrackedNotificationIds);
   });
 });

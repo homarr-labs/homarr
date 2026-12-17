@@ -1477,11 +1477,14 @@
       "edit": {
         "title": "Muokkaa integraatiota {name}",
         "notification": {
+          "cacheRefreshFailed": "",
           "success": {
             "message": "Integraation tallennus onnistui"
           },
           "error": {
-            "message": "Integraatiota ei voitu tallentaa"
+            "message": "Integraatiota ei voitu tallentaa",
+            "conflict": "",
+            "missingSecret": ""
           }
         },
         "app": {
@@ -1619,6 +1622,10 @@
         "authorization": {
           "title": "Tunnistautumisvirhe",
           "description": "Pyyntöä ei hyväksytty. Varmista, että kirjautumistiedot ovat oikein ja että niille on määritetty riittävät käyttöoikeudet."
+        },
+        "credentialVerificationUnavailable": {
+          "title": "",
+          "description": ""
         },
         "statusCode": {
           "title": "Vastausvirhe",
@@ -1807,6 +1814,7 @@
         "tooltip": ""
       },
       "secureNotice": "Salaisuutta ei ole mahdollista nähdä tallennuksen jälkeen",
+      "fenrusDashboardNotice": "",
       "reset": {
         "title": "Poista salaisuus",
         "message": "Haluatko varmasti poistaa salaisuuden?"
@@ -1816,6 +1824,7 @@
         "title": "",
         "message": ""
       },
+      "apiKeyOverHttp": "",
       "noSecretsRequired": {
         "segmentTitle": "Ei salaisuuksia",
         "text": "Tämä integraatio ei tarvitse salaisuuksia"
@@ -1843,6 +1852,10 @@
         },
         "personalAccessToken": {
           "label": "Henkilökohtainen käyttöavain",
+          "newLabel": ""
+        },
+        "fenrusDashboardToken": {
+          "label": "",
           "newLabel": ""
         },
         "topic": {
@@ -1959,6 +1972,15 @@
     }
   },
   "common": {
+    "tablerIconPicker": {
+      "auto": "Automaattinen",
+      "chosen": "",
+      "search": "",
+      "category": "Kategoria",
+      "allCategories": "",
+      "count": "",
+      "none": ""
+    },
     "success": "",
     "beta": "",
     "error": "",
@@ -1981,6 +2003,7 @@
       "discard": "Hylkää",
       "close": "Sulje",
       "confirm": "Vahvista",
+      "confirmAgain": "",
       "continue": "",
       "previous": "Edellinen",
       "next": "Seuraava",
@@ -2506,6 +2529,7 @@
       "moveTo": "Siirrä valitut kohteet",
       "clear": "Tyhjennä valinta",
       "clearShortcut": "Tyhjennä valinta (kuva)",
+      "keyboardToggle": "",
       "saveErrorTitle": "Kohdetta ei voi päivittää",
       "saveErrorMessage": "Muutoksia ei voitu tallentaa. Lauta päivitettiin.",
       "moveUnavailableTitle": "Valittuja kohteita ei voi siirtää",
@@ -2899,6 +2923,10 @@
       "option": {
         "showToggleAllButtons": {
           "label": ""
+        },
+        "fillAvailableSpace": {
+          "label": "",
+          "description": ""
         }
       },
       "error": {
@@ -3241,12 +3269,26 @@
         },
         "isBedrockServer": {
           "label": ""
+        },
+        "provider": {
+          "label": "",
+          "description": ""
+        },
+        "showDetails": {
+          "label": ""
+        },
+        "showHistory": {
+          "label": "",
+          "description": ""
         }
       },
       "status": {
         "online": "",
-        "offline": ""
-      }
+        "offline": "",
+        "stale": ""
+      },
+      "latencyHint": "",
+      "history": ""
     },
     "timetable": {
       "name": "",
@@ -3465,6 +3507,16 @@
       "name": "",
       "description": "",
       "option": {
+        "layoutMode": {
+          "label": "Asettelu",
+          "option": {
+            "automatic": "Automaattinen",
+            "custom": "Mukautettu asettelu"
+          }
+        },
+        "customLayout": {
+          "label": "Mukautettu asettelu"
+        },
         "presentation": {
           "label": "",
           "option": {
@@ -3488,6 +3540,26 @@
           "label": "",
           "description": "",
           "placeholder": ""
+        },
+        "groupByDevice": {
+          "label": "",
+          "description": ""
+        },
+        "readingOrder": {
+          "label": "",
+          "description": "",
+          "option": {
+            "automatic": "",
+            "manual": ""
+          }
+        },
+        "showDeviceKeyValue": {
+          "label": "",
+          "description": ""
+        },
+        "showDeviceGraph": {
+          "label": "",
+          "description": ""
         },
         "showSummary": {
           "label": ""
@@ -3531,6 +3603,7 @@
         "button": "",
         "input_boolean": "",
         "input_select": "",
+        "number": "",
         "person": "Ihmiset",
         "binary_sensor": "",
         "sensor": "",
@@ -3542,6 +3615,13 @@
         "add": {
           "rooms": "",
           "entity": "",
+          "device": "Device",
+          "deviceLabel": "",
+          "devicePlaceholder": "",
+          "noDevices": "",
+          "duplicateDevice": "",
+          "deviceName": "",
+          "deviceEntities": "",
           "roomsLabel": "",
           "roomsPlaceholder": "",
           "entityLabel": "",
@@ -3554,6 +3634,7 @@
         "kind": {
           "entity": "",
           "room": "",
+          "device": "Device",
           "mergedRooms": "",
           "unknown": ""
         },
@@ -3577,6 +3658,241 @@
         },
         "otherSource": ""
       },
+      "number": {
+        "decrease": "",
+        "increase": ""
+      },
+      "camera": {
+        "live": "Suora",
+        "connecting": "",
+        "reconnecting": ""
+      },
+      "layout": {
+        "missing": "",
+        "emptyCard": "",
+        "empty": "",
+        "emptyEditing": "",
+        "summary": "",
+        "edit": "Muokkaa asettelua",
+        "needsIntegration": "",
+        "editor": {
+          "title": "Muokkaa asettelua",
+          "addCard": "",
+          "templateDevice": "",
+          "addTemplate": "",
+          "clear": "",
+          "preset": {
+            "plug": "",
+            "fan": "",
+            "climate": "",
+            "printer": "",
+            "overview": ""
+          },
+          "canvasEmpty": "",
+          "previewHint": "",
+          "noSelection": "",
+          "untitledCard": "",
+          "resize": "",
+          "moveElement": "",
+          "numberedCard": "",
+          "moveToCard": "",
+          "insert": "",
+          "insertElement": "Lisää {view}",
+          "selectCardFirst": "",
+          "card": "",
+          "cardActions": "",
+          "elementOfCard": "",
+          "elementStyle": "",
+          "styleLikeCard": "",
+          "addEntity": "",
+          "advancedOptions": "Lisäasetukset",
+          "chooseEntity": "",
+          "moveCard": "",
+          "resizeElement": "",
+          "cardTitle": "",
+          "elements": "",
+          "addElement": "",
+          "onCard": "",
+          "elementLabel": "Tunniste",
+          "view": "",
+          "showLabel": "Näytä tunniste",
+          "showIcon": "",
+          "icon": "Kuvake",
+          "iconReset": "",
+          "viewGroups": {
+            "controls": "Toiminnot",
+            "readings": ""
+          },
+          "views": {
+            "control": "",
+            "tile": "",
+            "slider": "",
+            "pill": "",
+            "button": "",
+            "camera": "",
+            "value": "Arvo",
+            "group": "",
+            "chip": "",
+            "row": "",
+            "graph": "",
+            "status": "Tila",
+            "battery": "",
+            "progress": "",
+            "heading": "",
+            "divider": "",
+            "spacer": ""
+          },
+          "removeElement": "",
+          "removeCard": "",
+          "missingEntity": "",
+          "sectionParts": "",
+          "parts": {
+            "icon": "Kuvake",
+            "cover": "Kansi",
+            "artist": "",
+            "progress": "",
+            "skip": "",
+            "volume": "",
+            "power": "",
+            "currentTemperature": "",
+            "stepper": "",
+            "modes": "",
+            "status": ""
+          },
+          "missingEntityHint": "",
+          "elementEntity": "",
+          "cardColors": "",
+          "colorsNeutral": "",
+          "colorsState": "",
+          "accent": "",
+          "readOnly": "",
+          "readOnlyHint": "",
+          "readOnlyCardHint": "",
+          "duplicate": "",
+          "duplicateCard": "",
+          "saveTemplate": "",
+          "templateName": "",
+          "save": "Tallenna",
+          "cancel": "Peru",
+          "myTemplates": "",
+          "deleteTemplate": "",
+          "undo": "Kumoa",
+          "redo": "Toista",
+          "share": "Jaa",
+          "shareHint": "",
+          "copied": "Kopioitu",
+          "copyLayout": "",
+          "download": "Lataus",
+          "importLayout": "",
+          "importPlaceholder": "",
+          "notApplied": "",
+          "noRoom": "",
+          "cardTooSmall": "",
+          "invalidPlacement": "",
+          "importInvalid": "",
+          "importApply": "",
+          "color": "",
+          "noColor": "",
+          "colorSaturation": "",
+          "colorHue": "",
+          "colorAlpha": "",
+          "colorFormat": "",
+          "customColor": "Mukautettu",
+          "colors": {
+            "primary": "",
+            "secondary": "",
+            "red": "",
+            "orange": "",
+            "yellow": "",
+            "green": "",
+            "teal": "",
+            "blue": "",
+            "violet": "",
+            "pink": "",
+            "gray": ""
+          },
+          "rulesHint": "",
+          "ruleOperator": "",
+          "ruleValue": "Arvo",
+          "removeRule": "",
+          "addRule": "",
+          "groupEntities": "",
+          "groupEntitiesHint": "",
+          "aggregate": "",
+          "aggregates": {
+            "sum": "",
+            "avg": "",
+            "min": "Minimi",
+            "max": "Maksimi",
+            "on": ""
+          },
+          "sectionGraph": "",
+          "graphRange": "Aikaväli",
+          "ranges": {
+            "1": "",
+            "6": "",
+            "24": "",
+            "168": ""
+          },
+          "graphLines": "",
+          "showMinMax": "",
+          "graphScale": "",
+          "graphScaleHint": "",
+          "graphScaleMin": "",
+          "graphScaleMax": "",
+          "cameraLive": "",
+          "cameraLiveHint": "",
+          "sectionFormat": "",
+          "decimals": "",
+          "auto": "Automaattinen",
+          "factor": "",
+          "unit": "Yksikkö",
+          "sectionRules": "",
+          "sectionVisibility": "",
+          "condition": "",
+          "conditionEntity": "",
+          "conditionOwnEntity": "",
+          "conditionValue": "",
+          "conditionCollapse": "",
+          "conditionCollapseHint": "",
+          "headingText": "",
+          "align": "",
+          "alignAuto": "Automaattinen",
+          "alignStart": "Vasen",
+          "alignCenter": "Keskitetty",
+          "alignEnd": "Oikea"
+        }
+      },
+      "device": {
+        "device": "Device",
+        "onThisDevice": "",
+        "showDetails": "",
+        "run": "",
+        "step": "",
+        "turnOff": "",
+        "online": "Paikalla",
+        "offline": "",
+        "battery": "",
+        "batteryLow": "",
+        "batteryWarning": "",
+        "slider": {
+          "brightness": "",
+          "speed": "Nopeus",
+          "position": ""
+        },
+        "toggle": "",
+        "media": {
+          "previous": "",
+          "next": "",
+          "play": "",
+          "pause": "",
+          "volume": ""
+        },
+        "decrease": "",
+        "increase": "",
+        "more": "{count} lisää",
+        "moreDetails": ""
+      },
       "live": {
         "loading": "",
         "error": "",
@@ -3594,6 +3910,15 @@
         "empty": "",
         "add": "",
         "close": ""
+      },
+      "media": {
+        "controls": "",
+        "turnOn": "",
+        "turnOff": "",
+        "mute": "",
+        "unmute": "",
+        "input": "",
+        "inputPlaceholder": ""
       }
     },
     "smartHome-executeAutomation": {
@@ -3896,6 +4221,67 @@
         "cluster": ""
       },
       "option": {
+        "visibleStorageVolumes": {
+          "description": ""
+        },
+        "sources": {
+          "selectAll": "",
+          "clear": "Tyhjennä valinta",
+          "search": "",
+          "more": "",
+          "collapse": ""
+        },
+        "presentation": {
+          "label": "",
+          "description": "",
+          "adaptive": "Automaattinen",
+          "list": "",
+          "table": "",
+          "cards": "",
+          "history": ""
+        },
+        "healthFilter": {
+          "label": ""
+        },
+        "systemSort": {
+          "label": "",
+          "configured": "",
+          "name": "",
+          "attention": "",
+          "cpu": "",
+          "memory": "",
+          "storage": "",
+          "provider": "Integraation tyyppi"
+        },
+        "density": {
+          "label": "",
+          "auto": "Automaattinen",
+          "compact": "Kompakti",
+          "comfortable": "Mukava"
+        },
+        "metricOrder": {
+          "label": "",
+          "add": "",
+          "automatic": "",
+          "customize": "",
+          "reset": "",
+          "reorder": "Järjestä {name}",
+          "position": "",
+          "remove": "Poista metrinen",
+          "removeNamed": ""
+        },
+        "historyWindow": {
+          "label": ""
+        },
+        "cpuThreshold": {
+          "label": ""
+        },
+        "memoryThreshold": {
+          "label": ""
+        },
+        "storageThreshold": {
+          "label": ""
+        },
         "fahrenheit": {
           "label": ""
         },
@@ -3926,7 +4312,9 @@
           "label": ""
         },
         "sectionIndicatorRequirement": {
-          "label": ""
+          "label": "",
+          "all": "",
+          "any": ""
         }
       },
       "popover": {
@@ -3999,6 +4387,132 @@
             "node": ""
           }
         }
+      },
+      "rework": {
+        "systems": "",
+        "sources": "",
+        "selectSystem": "Valitse {name}",
+        "unavailable": "",
+        "unavailableDescription": "",
+        "stale": "",
+        "recentActivity": "",
+        "observedHistory": "",
+        "historyWindow": "",
+        "history5m": "",
+        "history15m": "",
+        "waitingHistory": "",
+        "historyIntervalTooLong": "",
+        "cpu": "Suoritin",
+        "memory": "Muisti",
+        "memoryUsed": "",
+        "memoryAvailable": "Saatavilla",
+        "cpuTemperature": "Suorittimen lämpötila",
+        "network": "Verkko",
+        "download": "Lataus",
+        "upload": "Lähetys",
+        "storage": "",
+        "capacity": "Tilavuus",
+        "diskHealth": "",
+        "poolHealth": "",
+        "volumeHealth": "",
+        "name": "Työn nimi",
+        "temperature": "Lämpötila",
+        "healthy": "Tervettä",
+        "attention": "Tarvitsee huomiota",
+        "unknown": "Ei raportoitu",
+        "storageSpace": "",
+        "capacityUnknown": "",
+        "graphics": "",
+        "gpuUsage": "",
+        "gpuMemory": "",
+        "gpuTemperature": "",
+        "fanSpeed": "",
+        "uptime": "Käyttöaika",
+        "uptimeDays": "",
+        "uptimeHours": "",
+        "uptimeMinutes": "",
+        "processor": "",
+        "version": "Versio",
+        "loadAverage": "",
+        "reboot": "",
+        "updates": "{count, plural, one {# päivitys saatavilla} other {# päivitystä saatavilla}}",
+        "diskIssues": "",
+        "noMetrics": "",
+        "saveFailed": "",
+        "saveFailedMessage": "",
+        "clusterResources": "",
+        "resourceStatus": "Tila",
+        "clusterUnavailable": "",
+        "clusterRetry": "",
+        "clusterStorage": "",
+        "clusterCores": "",
+        "clusterActive": "",
+        "noClusterResources": "",
+        "resourceNetwork": "",
+        "resourceDiskIO": "",
+        "nodeUptime": "",
+        "inspectResource": "",
+        "received": "",
+        "sent": "",
+        "read": "",
+        "written": "",
+        "refreshFailed": "",
+        "cpuAverage": "",
+        "columns": "Sarakkeet",
+        "moveColumnEarlier": "",
+        "moveColumnLater": "",
+        "narrowColumn": "",
+        "widenColumn": "",
+        "columnWidth": "",
+        "automaticWidth": "",
+        "resetLayout": "",
+        "thisSession": "",
+        "volumeCount": "",
+        "gpuCount": "",
+        "system": "Järjestelmä",
+        "inspectSystem": "",
+        "attentionCount": "",
+        "allSystems": "",
+        "filterSystems": "",
+        "noAttention": "",
+        "inspectHint": "",
+        "pageRange": "",
+        "previousPage": "",
+        "nextPage": "",
+        "mostUsedVolume": "",
+        "details": "",
+        "highStorage": "",
+        "highCpu": "",
+        "highMemory": "",
+        "freeSpace": "",
+        "closeSystemDetails": "",
+        "staleShort": "",
+        "historyMetric": "",
+        "resourceOverview": "",
+        "resourcePlacement": "",
+        "resourcePage": "",
+        "resourcePrevious": "",
+        "resourceNext": "",
+        "systemInfo": "Informatiivinen",
+        "systemSections": "",
+        "previousItems": "",
+        "nextItems": "",
+        "unavailableHistory": "",
+        "advancedCompare": "",
+        "advancedHistory": "",
+        "advancedViews": "",
+        "advancedSort": "",
+        "advancedWidgetOrder": "",
+        "advancedInspect": "",
+        "advancedNoHistory": "",
+        "advancedNoStorage": "",
+        "clusterWorkloads": "",
+        "clusterNodeComparison": "",
+        "clusterOfflineNodes": "",
+        "clusterWorkloadCount": "",
+        "clusterAllWorkloads": "",
+        "clusterStorageRisk": "",
+        "clusterInspectNode": ""
       }
     },
     "dockerContainers": {
@@ -5274,7 +5788,7 @@
         },
         "descriptionMaxLength": {
           "label": "Kuvaus max pituus",
-          "description": "Enimmäismäärä merkkejä, jotka on säilytettävä syötteen kuvauksesta"
+          "description": ""
         },
         "maximumAmountPosts": {
           "label": ""
@@ -5672,7 +6186,9 @@
       "deleteNotification": "Poista ilmoitus Gotifysta",
       "dismissNotification": "",
       "deleteFailed": "Ilmoitusta ei voitu poistaa",
-      "deleteFailedMessage": "Ilmoitusta ei voitu poistaa. Yritä uudelleen."
+      "deleteFailedMessage": "Ilmoitusta ei voitu poistaa. Yritä uudelleen.",
+      "refreshFailed": "",
+      "refreshFailedMessage": ""
     },
     "speedtestTracker": {
       "name": "",
@@ -5708,6 +6224,40 @@
       "ok": "",
       "fail": "",
       "noSectionsEnabled": "Ota ainakin yksi osio käyttöön widgetin asetuksista.",
+      "state": {
+        "running": "",
+        "failed": "",
+        "healthy": "Tervettä",
+        "unhealthy": "Epäterveellistä",
+        "unknown": "Tuntematon"
+      },
+      "status": {
+        "completed": "Suoritettu",
+        "failed": "Epäonnistui",
+        "skipped": "",
+        "running": "Käynnissä"
+      },
+      "range": {
+        "day": "",
+        "week": ""
+      },
+      "summary": {
+        "min": "Alin",
+        "average": "",
+        "max": "Ylin"
+      },
+      "jitter": "",
+      "packetLoss": "",
+      "history": "",
+      "lastHours": "",
+      "lastTests": "",
+      "lastTest": "",
+      "testsInRange": "",
+      "noTestsInRange": "",
+      "server": "",
+      "isp": "",
+      "viewResult": "",
+      "time": "Aika",
       "error": {
         "internalServerError": ""
       }
@@ -5971,8 +6521,6 @@
       "card": {
         "memory": "",
         "network": "",
-        "up": "",
-        "down": "",
         "memoryTooltip": "{used} / {available} ({percent} %)"
       }
     },
@@ -6064,6 +6612,17 @@
     "beszelSystemTable": {
       "name": "Beszel-järjestelmät (taulukko)",
       "description": "Taulukkonäkymä kaikista Beszel-valvotuista järjestelmistä, lajiteltavilla sarakkeilla ja tilaindikaattoreilla",
+      "columnSettings": {
+        "open": "",
+        "position": "",
+        "width": "",
+        "moveEarlier": "",
+        "moveLater": "",
+        "narrower": "",
+        "wider": "",
+        "moved": "",
+        "resized": ""
+      },
       "option": {
         "fahrenheit": {
           "label": "Käytä lämpötilalle Fahrenheit-yksikköä"
@@ -6257,6 +6816,12 @@
     "beszel": {
       "error": {
         "internalServerError": "Beszel-yhteyden muodostaminen epäonnistui. Tarkista integraatioasetuksesi."
+      },
+      "status": {
+        "up": "Lähetty kaikkiaan",
+        "down": "Ladattu kaikkiaan",
+        "paused": "Keskeytetty",
+        "pending": "Odottaa"
       },
       "empty": {
         "noSystems": "Järjestelmiä ei löytynyt"
@@ -6453,6 +7018,61 @@
       "plain": "Poista kortin taustat",
       "resetView": "Nollaa näkymä",
       "allHidden": "Kaikki mittarit on piilotettu tähän näkymään. Käytä Muokkaa tätä näkymää palauttaaksesi ne."
+    },
+    "metricGraph": {
+      "name": "",
+      "description": "",
+      "empty": "",
+      "editorHelp": "",
+      "source": "Integraatio",
+      "type": {
+        "label": "",
+        "stats": "",
+        "smartHome": ""
+      },
+      "metric": "Arvo",
+      "noMetrics": "",
+      "add": "",
+      "label": "Mukautettu tunniste",
+      "color": "",
+      "moveUp": "Siirrä ylös",
+      "moveDown": "Siirrä alas",
+      "remove": "",
+      "unavailable": "",
+      "median": "",
+      "fetchFailed": "",
+      "collecting": "",
+      "option": {
+        "entries": {
+          "label": ""
+        },
+        "layout": {
+          "label": "Asettelu",
+          "option": {
+            "cards": "",
+            "combined": ""
+          }
+        },
+        "cardLayout": {
+          "label": "",
+          "description": ""
+        },
+        "timeRange": {
+          "label": "Aikaväli",
+          "option": {
+            "15m": "15 minuuttia",
+            "1h": "",
+            "6h": "",
+            "24h": ""
+          }
+        },
+        "hasShadow": {
+          "label": ""
+        },
+        "labelDisplayMode": {
+          "label": ""
+        }
+      }
     },
     "wazuh": {
       "name": "",
@@ -6985,6 +7605,10 @@
       },
       "opacity": {
         "label": "Läpinäkyvyys"
+      },
+      "containerOpacity": {
+        "label": "",
+        "inherit": ""
       },
       "iconColor": {
         "label": "Kuvakkeen väri"
@@ -8304,6 +8928,16 @@
       "totalMemory": "Muisti yhteensä: {memory}"
     },
     "field": {
+      "health": {
+        "label": "Terveystarkastus",
+        "option": {
+          "none": "",
+          "starting": "Aloitetaan",
+          "healthy": "Tervettä",
+          "unhealthy": "Epäterveellistä",
+          "unknown": ""
+        }
+      },
       "state": {
         "option": {
           "created": "Luotu",

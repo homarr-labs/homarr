@@ -14,7 +14,7 @@ import type { FocusRect } from "./geometry";
 interface ActiveFocus {
   itemId: string;
   source: HTMLElement;
-  restoreFocusTarget: HTMLElement;
+  restoreFocusTarget: HTMLElement | (() => HTMLElement | null);
   sourceRect: FocusRect;
   activation: "preview" | "manual";
   autofocusClose: boolean;
@@ -25,7 +25,7 @@ interface ActiveFocus {
 interface OpenAdvancedFocusOptions {
   activation?: ActiveFocus["activation"];
   autofocusClose?: boolean;
-  restoreFocusTarget?: HTMLElement;
+  restoreFocusTarget?: HTMLElement | (() => HTMLElement | null);
 }
 
 interface AdvancedFocusContextValue {
@@ -50,7 +50,7 @@ const isEditableTarget = (target: EventTarget | null) =>
 
 export const BoardAdvancedFocusProvider = ({ children }: PropsWithChildren) => {
   const [isEditMode] = useEditMode();
-  const viewportSize = useNonUrgentViewportSize();
+  const [viewportSize, setViewportSize] = useState({ width: 0, height: 0 });
   const [active, setActive] = useState<ActiveFocus | null>(null);
   const [isHoldPending, setIsHoldPending] = useState(false);
   const activeRef = useRef<ActiveFocus | null>(null);
@@ -60,9 +60,26 @@ export const BoardAdvancedFocusProvider = ({ children }: PropsWithChildren) => {
   const hoverTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const previewLeaveTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const closeTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const pendingFocusReturn = useRef<ActiveFocus["restoreFocusTarget"] | null>(null);
   const holdIndicatorRef = useRef<HTMLDivElement | null>(null);
   const pointerPositionRef = useRef({ x: -100, y: -100 });
   const pointerFrameRef = useRef<number | null>(null);
+
+  const updateViewportSize = useCallback(() => {
+    const { innerWidth: width, innerHeight: height } = window;
+    setViewportSize((current) => {
+      if (current.width === width && current.height === height) return current;
+      return { width, height };
+    });
+  }, []);
+
+  const handleViewportResize = useCallback(() => {
+    if (!activeRef.current) return;
+    startTransition(updateViewportSize);
+  }, [updateViewportSize]);
+
+  useWindowEvent("resize", handleViewportResize, VIEWPORT_EVENT_OPTIONS);
+  useWindowEvent("orientationchange", handleViewportResize, VIEWPORT_EVENT_OPTIONS);
 
   const cancelHoverTimer = useCallback(() => {
     if (hoverTimerRef.current === null) return;
@@ -94,6 +111,8 @@ export const BoardAdvancedFocusProvider = ({ children }: PropsWithChildren) => {
       cancelHoverTimer();
       cancelPreviewLeaveTimer();
       cancelCloseTimer();
+      pendingFocusReturn.current = null;
+      updateViewportSize();
       const rect = source.getBoundingClientRect();
       updateActive({
         itemId,
@@ -106,7 +125,7 @@ export const BoardAdvancedFocusProvider = ({ children }: PropsWithChildren) => {
         phase: "visible",
       });
     },
-    [cancelCloseTimer, cancelHoverTimer, cancelPreviewLeaveTimer, isEditMode, updateActive],
+    [cancelCloseTimer, cancelHoverTimer, cancelPreviewLeaveTimer, isEditMode, updateActive, updateViewportSize],
   );
 
   const close = useCallback(
@@ -119,9 +138,8 @@ export const BoardAdvancedFocusProvider = ({ children }: PropsWithChildren) => {
       const closeDuration = window.matchMedia("(prefers-reduced-motion: reduce)").matches ? 0 : CLOSE_DURATION_MS;
       closeTimerRef.current = setTimeout(() => {
         closeTimerRef.current = null;
+        if (restoreFocus) pendingFocusReturn.current = current.restoreFocusTarget;
         updateActive(null);
-        if (restoreFocus && current.restoreFocusTarget.isConnected)
-          requestAnimationFrame(() => current.restoreFocusTarget.focus());
       }, closeDuration);
     },
     [cancelHoverTimer, cancelPreviewLeaveTimer, updateActive],
@@ -364,6 +382,19 @@ export const BoardAdvancedFocusProvider = ({ children }: PropsWithChildren) => {
     };
   }, [active?.activation]);
 
+  useIsomorphicEffect(() => {
+    if (active || !pendingFocusReturn.current) return;
+    const restore = pendingFocusReturn.current;
+    pendingFocusReturn.current = null;
+    // Close commits the compact portal and releases the modal's inert background.
+    const frame = requestAnimationFrame(() => {
+      if (activeRef.current || document.activeElement !== document.body) return;
+      const target = typeof restore === "function" ? restore() : restore;
+      if (target?.isConnected) target.focus();
+    });
+    return () => cancelAnimationFrame(frame);
+  }, [active]);
+
   const value = useMemo(
     () => ({ active, viewportSize, open, close, dismiss, hover, leave }),
     [active, close, dismiss, hover, leave, open, viewportSize],
@@ -409,21 +440,6 @@ export const BoardAdvancedFocusProvider = ({ children }: PropsWithChildren) => {
       )}
     </AdvancedFocusContext.Provider>
   );
-};
-
-const useNonUrgentViewportSize = () => {
-  const [viewportSize, setViewportSize] = useState({ width: 0, height: 0 });
-  const setSize = useCallback(() => {
-    startTransition(() => {
-      setViewportSize({ width: window.innerWidth || 0, height: window.innerHeight || 0 });
-    });
-  }, []);
-
-  useWindowEvent("resize", setSize, VIEWPORT_EVENT_OPTIONS);
-  useWindowEvent("orientationchange", setSize, VIEWPORT_EVENT_OPTIONS);
-  useEffect(setSize, [setSize]);
-
-  return viewportSize;
 };
 
 export const useAdvancedFocus = () => {

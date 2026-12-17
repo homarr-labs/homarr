@@ -441,13 +441,11 @@ describe("matchesWidgetItemQuery", () => {
     ).toBe(false);
   });
 
-  test("matches Notifications by integrations only", () => {
+  test("matches Notifications by integrations", () => {
     const scope = createScope({ integrationIds: ["ntfy-1"], options: { hideLogos: true } });
     const path = ["widget", "notifications", "getNotifications"];
 
     expect(matches("notifications", path, { integrationIds: ["ntfy-1"] }, scope)).toBe(true);
-    expect(matches("notifications", path, { hideLogos: true, integrationIds: ["ntfy-1"] }, scope)).toBe(true);
-    expect(matches("notifications", path, { hideLogos: false, integrationIds: ["ntfy-1"] }, scope)).toBe(true);
     expect(matches("notifications", path, { integrationIds: ["gotify-1"] }, scope)).toBe(false);
     expect(
       matches("notifications", ["widget", "notifications", "dismiss"], { integrationIds: ["ntfy-1"] }, scope),

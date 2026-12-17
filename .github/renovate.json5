@@ -27,6 +27,18 @@
       matchNewValue: "8.*",
       enabled: false,
     },
+    // Keep runtime images and tooling on their respective Node majors.
+    {
+      matchPackageNames: ["node", "actions/node-versions"],
+      matchUpdateTypes: ["major"],
+      enabled: false,
+    },
+    // Raise the minimum supported Node version only as a deliberate runtime change.
+    {
+      matchDepTypes: ["engines"],
+      matchPackageNames: ["node"],
+      enabled: false,
+    },
     {
       matchUpdateTypes: ["minor", "patch", "pin", "digest"],
       automerge: true,
@@ -40,14 +52,7 @@
     },
     {
       // disallow automerge for trustedDependencies (native builds need manual verification)
-      matchPackageNames: [
-        "bcrypt",
-        "better-sqlite3",
-        "cpu-features",
-        "esbuild",
-        "sharp",
-        "ssh2",
-      ],
+      matchPackageNames: ["bcrypt", "better-sqlite3", "cpu-features", "esbuild", "sharp", "ssh2"],
       automerge: false,
     },
   ],

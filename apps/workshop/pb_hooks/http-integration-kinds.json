@@ -24,6 +24,7 @@
   "trilium",
   "tandoor",
   "spoolman",
+  "freshrss",
   "miniflux",
   "maintainerr",
   "linkwarden",
@@ -70,6 +71,7 @@
   "ntfy",
   "gotify",
   "anchor",
+  "recasaos",
   "synology",
   "unraid",
   "coolify",
@@ -90,6 +92,7 @@
   "archiveTeamWarrior",
   "wazuh",
   "wud",
+  "dockhand",
   "llamacpp",
   "mock"
 ]

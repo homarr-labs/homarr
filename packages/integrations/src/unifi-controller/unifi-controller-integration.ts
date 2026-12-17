@@ -3,6 +3,7 @@ import axios, { isAxiosError } from "axios";
 import { HttpCookieAgent, HttpsCookieAgent } from "http-cookie-agent/http";
 import { z } from "zod/v4";
 
+import { matchErrorCode, RequestError } from "@homarr/common/server";
 import {
   getAllTrustedCertificatesAsync,
   getTrustedCertificateHostnamesAsync,
@@ -18,6 +19,7 @@ import Unifi from "@homarr/node-unifi";
 
 import { HandleIntegrationErrors } from "../base/errors/decorator";
 import { integrationAxiosHttpErrorHandler } from "../base/errors/http";
+import { IntegrationRequestError } from "../base/errors/http/integration-request-error";
 import type { IntegrationTestingInput } from "../base/integration";
 import { Integration } from "../base/integration";
 import { createSessionStore } from "../base/session-store";
@@ -30,6 +32,21 @@ import type { HealthSubsystem } from "./unifi-controller-types";
 const logger = createLogger({ module: "unifi-controller-integration" });
 
 const remoteVpnSessionsSchema = z.array(z.object({ up: z.boolean() }));
+const wanRateSchema = z.number().nonnegative();
+
+const sumWanRate = (sites: SiteStats[], field: "rx_bytes-r" | "tx_bytes-r"): number | null => {
+  if (sites.length === 0) return null;
+
+  let total = 0;
+  for (const site of sites) {
+    const wan = site.health.find((subsystem) => subsystem.subsystem === "wan");
+    const rate = wanRateSchema.safeParse(wan?.[field]);
+    // An incomplete site total would underreport traffic for this controller.
+    if (!rate.success) return null;
+    total += rate.data;
+  }
+  return total;
+};
 
 @HandleIntegrationErrors([integrationAxiosHttpErrorHandler])
 export class UnifiControllerIntegration extends Integration implements NetworkControllerSummaryIntegration {
@@ -91,6 +108,10 @@ export class UnifiControllerIntegration extends Integration implements NetworkCo
 
     return {
       wanStatus: this.getStatusValueOverAllSites(stats, "wan", (site) => site.status === "ok"),
+      wanThroughput: {
+        downloadBytesPerSecond: sumWanRate(stats, "rx_bytes-r"),
+        uploadBytesPerSecond: sumWanRate(stats, "tx_bytes-r"),
+      },
       www: {
         status: this.getStatusValueOverAllSites(stats, "wan", (site) => site.status === "ok"),
         latency: this.getNumericValueOverAllSites(stats, "www", (site) => site.latency, "max"),
@@ -186,8 +207,8 @@ export class UnifiControllerIntegration extends Integration implements NetworkCo
         port,
         username: this.getSecretValue("username"),
         password: this.getSecretValue("password"),
-        createAxiosInstance({ cookies }) {
-          return axios.create({
+        createAxiosInstance: ({ cookies }) => {
+          const instance = axios.create({
             adapter: "http",
             signal: getHttpRequestSignal(),
             httpAgent: new HttpCookieAgent({ cookies }),
@@ -197,6 +218,18 @@ export class UnifiControllerIntegration extends Integration implements NetworkCo
               ...certificateOptions,
             }),
           });
+
+          instance.interceptors.response.use(undefined, (error: unknown) => {
+            if (!isAxiosError(error) || !error.code) throw error;
+            const requestError = matchErrorCode(error.code);
+            if (requestError?.type !== "certificate") throw error;
+
+            throw new IntegrationRequestError(this.publicIntegration, {
+              cause: new RequestError<"certificate">(requestError, { cause: error }),
+              url: `https://${url.hostname}:${port}`,
+            });
+          });
+          return instance;
         },
       });
 

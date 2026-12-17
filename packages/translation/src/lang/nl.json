@@ -1477,11 +1477,14 @@
       "edit": {
         "title": "{name} integratie bewerken",
         "notification": {
+          "cacheRefreshFailed": "",
           "success": {
             "message": "De integratie is succesvol opgeslagen"
           },
           "error": {
-            "message": "De integratie kon niet worden opgeslagen"
+            "message": "De integratie kon niet worden opgeslagen",
+            "conflict": "",
+            "missingSecret": ""
           }
         },
         "app": {
@@ -1619,6 +1622,10 @@
         "authorization": {
           "title": "Autorisatie fout",
           "description": "Het verzoek is niet geautoriseerd. Controleer of de referenties correct zijn en of je ze hebt geconfigureerd met voldoende rechten."
+        },
+        "credentialVerificationUnavailable": {
+          "title": "",
+          "description": ""
         },
         "statusCode": {
           "title": "Antwoord fout",
@@ -1807,6 +1814,7 @@
         "tooltip": "Dit vereiste geheim is nog niet ingesteld"
       },
       "secureNotice": "Dit geheim kan niet worden opgehaald na aanmaken",
+      "fenrusDashboardNotice": "",
       "reset": {
         "title": "Geheim resetten",
         "message": "Weet je zeker dat je dit geheim wilt resetten?"
@@ -1816,6 +1824,7 @@
         "title": "",
         "message": ""
       },
+      "apiKeyOverHttp": "",
       "noSecretsRequired": {
         "segmentTitle": "Geen geheimen",
         "text": "Geen geheimen nodig voor deze integratie"
@@ -1844,6 +1853,10 @@
         "personalAccessToken": {
           "label": "Personal Access Token",
           "newLabel": "Nieuwe Personal Access Token"
+        },
+        "fenrusDashboardToken": {
+          "label": "",
+          "newLabel": ""
         },
         "topic": {
           "label": "Onderwerp",
@@ -1959,6 +1972,15 @@
     }
   },
   "common": {
+    "tablerIconPicker": {
+      "auto": "Automatisch",
+      "chosen": "",
+      "search": "",
+      "category": "Categorieën (of extra informatie)",
+      "allCategories": "",
+      "count": "",
+      "none": ""
+    },
     "success": "Succes",
     "beta": "Beta",
     "error": "Fout",
@@ -1981,6 +2003,7 @@
       "discard": "Negeren",
       "close": "Sluiten",
       "confirm": "Bevestigen",
+      "confirmAgain": "",
       "continue": "Doorgaan",
       "previous": "Vorige",
       "next": "Volgende",
@@ -2506,6 +2529,7 @@
       "moveTo": "Geselecteerde items verplaatsen",
       "clear": "Selectie wissen",
       "clearShortcut": "Selectie wissen (Escape)",
+      "keyboardToggle": "",
       "saveErrorTitle": "Kan items niet bijwerken",
       "saveErrorMessage": "De wijzigingen konden niet worden opgeslagen. Het bord is vernieuwd.",
       "moveUnavailableTitle": "Kan geselecteerde items niet verplaatsen",
@@ -2899,6 +2923,10 @@
       "option": {
         "showToggleAllButtons": {
           "label": "Alles omschakelen knoppen weergeven"
+        },
+        "fillAvailableSpace": {
+          "label": "",
+          "description": ""
         }
       },
       "error": {
@@ -3241,12 +3269,26 @@
         },
         "isBedrockServer": {
           "label": "Bedrock server"
+        },
+        "provider": {
+          "label": "",
+          "description": ""
+        },
+        "showDetails": {
+          "label": ""
+        },
+        "showHistory": {
+          "label": "",
+          "description": ""
         }
       },
       "status": {
         "online": "Online",
-        "offline": "Offline"
-      }
+        "offline": "Offline",
+        "stale": ""
+      },
+      "latencyHint": "",
+      "history": ""
     },
     "timetable": {
       "name": "Dienstregeling",
@@ -3465,6 +3507,16 @@
       "name": "",
       "description": "",
       "option": {
+        "layoutMode": {
+          "label": "Lay-out",
+          "option": {
+            "automatic": "Automatisch",
+            "custom": "Aangepaste lay-out"
+          }
+        },
+        "customLayout": {
+          "label": "Aangepaste lay-out"
+        },
         "presentation": {
           "label": "",
           "option": {
@@ -3488,6 +3540,26 @@
           "label": "",
           "description": "",
           "placeholder": ""
+        },
+        "groupByDevice": {
+          "label": "",
+          "description": ""
+        },
+        "readingOrder": {
+          "label": "",
+          "description": "",
+          "option": {
+            "automatic": "",
+            "manual": ""
+          }
+        },
+        "showDeviceKeyValue": {
+          "label": "",
+          "description": ""
+        },
+        "showDeviceGraph": {
+          "label": "",
+          "description": ""
         },
         "showSummary": {
           "label": ""
@@ -3531,6 +3603,7 @@
         "button": "",
         "input_boolean": "",
         "input_select": "",
+        "number": "",
         "person": "Mensen",
         "binary_sensor": "",
         "sensor": "",
@@ -3542,6 +3615,13 @@
         "add": {
           "rooms": "",
           "entity": "",
+          "device": "",
+          "deviceLabel": "",
+          "devicePlaceholder": "",
+          "noDevices": "",
+          "duplicateDevice": "",
+          "deviceName": "",
+          "deviceEntities": "",
           "roomsLabel": "",
           "roomsPlaceholder": "",
           "entityLabel": "",
@@ -3554,6 +3634,7 @@
         "kind": {
           "entity": "",
           "room": "",
+          "device": "",
           "mergedRooms": "",
           "unknown": ""
         },
@@ -3577,6 +3658,241 @@
         },
         "otherSource": ""
       },
+      "number": {
+        "decrease": "",
+        "increase": ""
+      },
+      "camera": {
+        "live": "Zichtbaar",
+        "connecting": "",
+        "reconnecting": ""
+      },
+      "layout": {
+        "missing": "",
+        "emptyCard": "",
+        "empty": "",
+        "emptyEditing": "",
+        "summary": "",
+        "edit": "Lay-out bewerken",
+        "needsIntegration": "",
+        "editor": {
+          "title": "Lay-out bewerken",
+          "addCard": "",
+          "templateDevice": "",
+          "addTemplate": "",
+          "clear": "",
+          "preset": {
+            "plug": "",
+            "fan": "",
+            "climate": "",
+            "printer": "",
+            "overview": ""
+          },
+          "canvasEmpty": "",
+          "previewHint": "",
+          "noSelection": "",
+          "untitledCard": "",
+          "resize": "",
+          "moveElement": "",
+          "numberedCard": "",
+          "moveToCard": "",
+          "insert": "",
+          "insertElement": "{view} toevoegen",
+          "selectCardFirst": "",
+          "card": "",
+          "cardActions": "",
+          "elementOfCard": "",
+          "elementStyle": "",
+          "styleLikeCard": "",
+          "addEntity": "",
+          "advancedOptions": "Geavanceerde opties",
+          "chooseEntity": "",
+          "moveCard": "",
+          "resizeElement": "",
+          "cardTitle": "",
+          "elements": "",
+          "addElement": "",
+          "onCard": "",
+          "elementLabel": "Omschrijving",
+          "view": "",
+          "showLabel": "Label weergeven",
+          "showIcon": "",
+          "icon": "Pictogram",
+          "iconReset": "",
+          "viewGroups": {
+            "controls": "Bedieningen",
+            "readings": ""
+          },
+          "views": {
+            "control": "",
+            "tile": "",
+            "slider": "",
+            "pill": "",
+            "button": "",
+            "camera": "",
+            "value": "Waarde",
+            "group": "",
+            "chip": "",
+            "row": "",
+            "graph": "",
+            "status": "Status",
+            "battery": "",
+            "progress": "",
+            "heading": "",
+            "divider": "",
+            "spacer": ""
+          },
+          "removeElement": "",
+          "removeCard": "",
+          "missingEntity": "",
+          "sectionParts": "",
+          "parts": {
+            "icon": "Pictogram",
+            "cover": "Bedekken",
+            "artist": "",
+            "progress": "",
+            "skip": "",
+            "volume": "",
+            "power": "",
+            "currentTemperature": "",
+            "stepper": "",
+            "modes": "",
+            "status": ""
+          },
+          "missingEntityHint": "",
+          "elementEntity": "",
+          "cardColors": "Kleuren",
+          "colorsNeutral": "",
+          "colorsState": "",
+          "accent": "",
+          "readOnly": "",
+          "readOnlyHint": "",
+          "readOnlyCardHint": "",
+          "duplicate": "",
+          "duplicateCard": "",
+          "saveTemplate": "",
+          "templateName": "",
+          "save": "Opslaan",
+          "cancel": "Annuleren",
+          "myTemplates": "",
+          "deleteTemplate": "",
+          "undo": "Herstel",
+          "redo": "Opnieuw",
+          "share": "Delen",
+          "shareHint": "",
+          "copied": "Gekoppeld",
+          "copyLayout": "",
+          "download": "downloaden",
+          "importLayout": "",
+          "importPlaceholder": "",
+          "notApplied": "",
+          "noRoom": "",
+          "cardTooSmall": "",
+          "invalidPlacement": "",
+          "importInvalid": "",
+          "importApply": "",
+          "color": "",
+          "noColor": "",
+          "colorSaturation": "",
+          "colorHue": "",
+          "colorAlpha": "",
+          "colorFormat": "",
+          "customColor": "Aangepaste",
+          "colors": {
+            "primary": "",
+            "secondary": "",
+            "red": "",
+            "orange": "",
+            "yellow": "",
+            "green": "",
+            "teal": "",
+            "blue": "",
+            "violet": "",
+            "pink": "",
+            "gray": ""
+          },
+          "rulesHint": "",
+          "ruleOperator": "",
+          "ruleValue": "Waarde",
+          "removeRule": "",
+          "addRule": "",
+          "groupEntities": "",
+          "groupEntitiesHint": "",
+          "aggregate": "",
+          "aggregates": {
+            "sum": "",
+            "avg": "",
+            "min": "",
+            "max": "",
+            "on": ""
+          },
+          "sectionGraph": "",
+          "graphRange": "Tijdsbereik",
+          "ranges": {
+            "1": "",
+            "6": "",
+            "24": "",
+            "168": "7 dagen"
+          },
+          "graphLines": "",
+          "showMinMax": "",
+          "graphScale": "",
+          "graphScaleHint": "",
+          "graphScaleMin": "",
+          "graphScaleMax": "",
+          "cameraLive": "",
+          "cameraLiveHint": "",
+          "sectionFormat": "",
+          "decimals": "",
+          "auto": "Automatisch",
+          "factor": "",
+          "unit": "Eenheid",
+          "sectionRules": "",
+          "sectionVisibility": "",
+          "condition": "",
+          "conditionEntity": "",
+          "conditionOwnEntity": "",
+          "conditionValue": "",
+          "conditionCollapse": "",
+          "conditionCollapseHint": "",
+          "headingText": "",
+          "align": "",
+          "alignAuto": "Automatisch",
+          "alignStart": "Links",
+          "alignCenter": "Centreren",
+          "alignEnd": "Rechts"
+        }
+      },
+      "device": {
+        "device": "",
+        "onThisDevice": "",
+        "showDetails": "",
+        "run": "{name} uitvoeren",
+        "step": "",
+        "turnOff": "",
+        "online": "Online",
+        "offline": "",
+        "battery": "",
+        "batteryLow": "",
+        "batteryWarning": "",
+        "slider": {
+          "brightness": "",
+          "speed": "",
+          "position": ""
+        },
+        "toggle": "",
+        "media": {
+          "previous": "",
+          "next": "",
+          "play": "",
+          "pause": "",
+          "volume": ""
+        },
+        "decrease": "",
+        "increase": "",
+        "more": "{count} meer",
+        "moreDetails": ""
+      },
       "live": {
         "loading": "",
         "error": "",
@@ -3594,6 +3910,15 @@
         "empty": "",
         "add": "",
         "close": ""
+      },
+      "media": {
+        "controls": "",
+        "turnOn": "",
+        "turnOff": "",
+        "mute": "",
+        "unmute": "",
+        "input": "",
+        "inputPlaceholder": ""
       }
     },
     "smartHome-executeAutomation": {
@@ -3896,6 +4221,67 @@
         "cluster": "Cluster"
       },
       "option": {
+        "visibleStorageVolumes": {
+          "description": ""
+        },
+        "sources": {
+          "selectAll": "",
+          "clear": "Selectie wissen",
+          "search": "",
+          "more": "",
+          "collapse": ""
+        },
+        "presentation": {
+          "label": "",
+          "description": "",
+          "adaptive": "Automatisch",
+          "list": "",
+          "table": "",
+          "cards": "",
+          "history": ""
+        },
+        "healthFilter": {
+          "label": ""
+        },
+        "systemSort": {
+          "label": "",
+          "configured": "",
+          "name": "",
+          "attention": "",
+          "cpu": "",
+          "memory": "",
+          "storage": "",
+          "provider": "Integratie type"
+        },
+        "density": {
+          "label": "",
+          "auto": "Automatisch",
+          "compact": "Compacte",
+          "comfortable": "Comfortabel"
+        },
+        "metricOrder": {
+          "label": "",
+          "add": "",
+          "automatic": "",
+          "customize": "",
+          "reset": "",
+          "reorder": "Herschikken {name}",
+          "position": "",
+          "remove": "Metrische eenheden verwijderen",
+          "removeNamed": "Verwijder {name}"
+        },
+        "historyWindow": {
+          "label": ""
+        },
+        "cpuThreshold": {
+          "label": ""
+        },
+        "memoryThreshold": {
+          "label": ""
+        },
+        "storageThreshold": {
+          "label": ""
+        },
         "fahrenheit": {
           "label": "CPU-temperatuur in fahrenheit"
         },
@@ -3926,7 +4312,9 @@
           "label": "Zichtbare cluster secties"
         },
         "sectionIndicatorRequirement": {
-          "label": "Sectie indicator vereiste"
+          "label": "Sectie indicator vereiste",
+          "all": "",
+          "any": ""
         }
       },
       "popover": {
@@ -3999,6 +4387,132 @@
             "node": "Node"
           }
         }
+      },
+      "rework": {
+        "systems": "",
+        "sources": "",
+        "selectSystem": "{name} selecteren",
+        "unavailable": "",
+        "unavailableDescription": "",
+        "stale": "",
+        "recentActivity": "",
+        "observedHistory": "",
+        "historyWindow": "",
+        "history5m": "",
+        "history15m": "",
+        "waitingHistory": "",
+        "historyIntervalTooLong": "",
+        "cpu": "Processor",
+        "memory": "Geheugen",
+        "memoryUsed": "",
+        "memoryAvailable": "Beschikbaar",
+        "cpuTemperature": "CPU temperatuur",
+        "network": "Netwerk",
+        "download": "downloaden",
+        "upload": "Uploaden",
+        "storage": "Opslag",
+        "capacity": "Capaciteit",
+        "diskHealth": "",
+        "poolHealth": "",
+        "volumeHealth": "",
+        "name": "Taaknaam",
+        "temperature": "Temperatuur",
+        "healthy": "Gezond",
+        "attention": "Heeft aandacht nodig",
+        "unknown": "Niet gerapporteerd",
+        "storageSpace": "",
+        "capacityUnknown": "",
+        "graphics": "",
+        "gpuUsage": "",
+        "gpuMemory": "",
+        "gpuTemperature": "",
+        "fanSpeed": "",
+        "uptime": "Uptime",
+        "uptimeDays": "",
+        "uptimeHours": "",
+        "uptimeMinutes": "",
+        "processor": "",
+        "version": "Versie",
+        "loadAverage": "",
+        "reboot": "",
+        "updates": "{count, plural, one {# update beschikbaar} other {# updates zijn beschikbaar}}",
+        "diskIssues": "",
+        "noMetrics": "",
+        "saveFailed": "",
+        "saveFailedMessage": "",
+        "clusterResources": "",
+        "resourceStatus": "Status",
+        "clusterUnavailable": "",
+        "clusterRetry": "",
+        "clusterStorage": "",
+        "clusterCores": "",
+        "clusterActive": "",
+        "noClusterResources": "",
+        "resourceNetwork": "",
+        "resourceDiskIO": "",
+        "nodeUptime": "",
+        "inspectResource": "",
+        "received": "Ontvangen",
+        "sent": "",
+        "read": "",
+        "written": "",
+        "refreshFailed": "",
+        "cpuAverage": "",
+        "columns": "Kolommen",
+        "moveColumnEarlier": "",
+        "moveColumnLater": "",
+        "narrowColumn": "",
+        "widenColumn": "",
+        "columnWidth": "",
+        "automaticWidth": "",
+        "resetLayout": "",
+        "thisSession": "",
+        "volumeCount": "",
+        "gpuCount": "",
+        "system": "Systeem",
+        "inspectSystem": "",
+        "attentionCount": "",
+        "allSystems": "",
+        "filterSystems": "",
+        "noAttention": "",
+        "inspectHint": "",
+        "pageRange": "",
+        "previousPage": "",
+        "nextPage": "",
+        "mostUsedVolume": "",
+        "details": "Details",
+        "highStorage": "",
+        "highCpu": "",
+        "highMemory": "",
+        "freeSpace": "",
+        "closeSystemDetails": "",
+        "staleShort": "",
+        "historyMetric": "",
+        "resourceOverview": "",
+        "resourcePlacement": "",
+        "resourcePage": "",
+        "resourcePrevious": "",
+        "resourceNext": "",
+        "systemInfo": "Informatie",
+        "systemSections": "",
+        "previousItems": "",
+        "nextItems": "",
+        "unavailableHistory": "",
+        "advancedCompare": "",
+        "advancedHistory": "",
+        "advancedViews": "",
+        "advancedSort": "",
+        "advancedWidgetOrder": "",
+        "advancedInspect": "",
+        "advancedNoHistory": "",
+        "advancedNoStorage": "",
+        "clusterWorkloads": "",
+        "clusterNodeComparison": "",
+        "clusterOfflineNodes": "",
+        "clusterWorkloadCount": "",
+        "clusterAllWorkloads": "",
+        "clusterStorageRisk": "",
+        "clusterInspectNode": ""
       }
     },
     "dockerContainers": {
@@ -5274,7 +5788,7 @@
         },
         "descriptionMaxLength": {
           "label": "Max. lengte beschrijving",
-          "description": "Maximaal aantal tekens dat moet worden gebruikt voor de feedbeschrijving"
+          "description": ""
         },
         "maximumAmountPosts": {
           "label": "Aantal berichtenlimiet"
@@ -5672,7 +6186,9 @@
       "deleteNotification": "Melding bij Gotify verwijderen",
       "dismissNotification": "",
       "deleteFailed": "Kan melding niet verwijderen",
-      "deleteFailedMessage": "De notificatie kon niet worden verwijderd. Probeer het opnieuw."
+      "deleteFailedMessage": "De notificatie kon niet worden verwijderd. Probeer het opnieuw.",
+      "refreshFailed": "",
+      "refreshFailedMessage": ""
     },
     "speedtestTracker": {
       "name": "Speedtest Tracker",
@@ -5708,6 +6224,40 @@
       "ok": "OK",
       "fail": "Mislukt",
       "noSectionsEnabled": "Schakel ten minste één sectie in de widgetopties in.",
+      "state": {
+        "running": "",
+        "failed": "",
+        "healthy": "Gezond",
+        "unhealthy": "Niet-gezond",
+        "unknown": "Onbekend"
+      },
+      "status": {
+        "completed": "Voltooid",
+        "failed": "Mislukt",
+        "skipped": "",
+        "running": "Actief"
+      },
+      "range": {
+        "day": "",
+        "week": "7 dagen"
+      },
+      "summary": {
+        "min": "Min.",
+        "average": "",
+        "max": "Max."
+      },
+      "jitter": "",
+      "packetLoss": "",
+      "history": "",
+      "lastHours": "",
+      "lastTests": "",
+      "lastTest": "",
+      "testsInRange": "",
+      "noTestsInRange": "",
+      "server": "",
+      "isp": "",
+      "viewResult": "",
+      "time": "Tijd",
       "error": {
         "internalServerError": "Ophalen van speedtestgegevens mislukt"
       }
@@ -5971,8 +6521,6 @@
       "card": {
         "memory": "MEM",
         "network": "NET",
-        "up": "OMHOOG",
-        "down": "OMLAAG",
         "memoryTooltip": ""
       }
     },
@@ -6064,6 +6612,17 @@
     "beszelSystemTable": {
       "name": "Beszel-systemen (tabel)",
       "description": "Tabelweergave van alle door Beszel bewaakte systemen met sorteerbare kolommen en statusindicatoren",
+      "columnSettings": {
+        "open": "",
+        "position": "",
+        "width": "",
+        "moveEarlier": "",
+        "moveLater": "",
+        "narrower": "",
+        "wider": "",
+        "moved": "",
+        "resized": ""
+      },
       "option": {
         "fahrenheit": {
           "label": "Temperatuur in fahrenheit"
@@ -6257,6 +6816,12 @@
     "beszel": {
       "error": {
         "internalServerError": "Kan geen verbinding maken met Beszel. Controleer uw integratie-instellingen."
+      },
+      "status": {
+        "up": "Totaal up",
+        "down": "Totaal down",
+        "paused": "Gepauzeerd",
+        "pending": "In afwachting"
       },
       "empty": {
         "noSystems": "Geen systemen gevonden"
@@ -6453,6 +7018,61 @@
       "plain": "Verwijder achtergronden van kaart",
       "resetView": "Reset weergave",
       "allHidden": "Alle statistieken zijn verborgen in deze weergave. Gebruik Aanpassen van deze weergave om ze te herstellen."
+    },
+    "metricGraph": {
+      "name": "",
+      "description": "",
+      "empty": "",
+      "editorHelp": "",
+      "source": "Integratie",
+      "type": {
+        "label": "",
+        "stats": "",
+        "smartHome": ""
+      },
+      "metric": "Waarde",
+      "noMetrics": "",
+      "add": "",
+      "label": "Aangepast label",
+      "color": "",
+      "moveUp": "Omhoog",
+      "moveDown": "Omlaag",
+      "remove": "",
+      "unavailable": "",
+      "median": "",
+      "fetchFailed": "",
+      "collecting": "",
+      "option": {
+        "entries": {
+          "label": ""
+        },
+        "layout": {
+          "label": "Lay-out",
+          "option": {
+            "cards": "",
+            "combined": ""
+          }
+        },
+        "cardLayout": {
+          "label": "",
+          "description": ""
+        },
+        "timeRange": {
+          "label": "Tijdsbereik",
+          "option": {
+            "15m": "15 minuten",
+            "1h": "1 uur",
+            "6h": "",
+            "24h": ""
+          }
+        },
+        "hasShadow": {
+          "label": "Grafiekschaduw inschakelen"
+        },
+        "labelDisplayMode": {
+          "label": "Weergavemodus label"
+        }
+      }
     },
     "wazuh": {
       "name": "",
@@ -6985,6 +7605,10 @@
       },
       "opacity": {
         "label": "Dekking"
+      },
+      "containerOpacity": {
+        "label": "",
+        "inherit": ""
       },
       "iconColor": {
         "label": "Icoon kleur"
@@ -8304,6 +8928,16 @@
       "totalMemory": ""
     },
     "field": {
+      "health": {
+        "label": "Gezondheidscontrole",
+        "option": {
+          "none": "",
+          "starting": "Starten",
+          "healthy": "Gezond",
+          "unhealthy": "Niet-gezond",
+          "unknown": ""
+        }
+      },
       "state": {
         "option": {
           "created": "Aangemaakt",

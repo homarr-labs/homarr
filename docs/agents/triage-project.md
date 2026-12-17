@@ -23,6 +23,8 @@ Alternatively, set secret `TRIAGE_PROJECT_TOKEN` to a dedicated PAT with organiz
 
 Missing Project configuration skips board synchronization with a workflow notice; reply label handling still runs. A configured but inaccessible Project or missing Status option fails the run. Run the workflow manually with an issue/PR number to retry a sync, or leave the input empty to backfill up to 500 open items with existing triage states. Historical closed items are not backfilled.
 
+GitHub blocks `pull_request_target` runs in public repositories unless an applicable Actions policy allows the event. If PR events stop syncing and runs end in `startup_failure` with no jobs, check the repository, organization and enterprise **Actions → Policies**: one of them must allow `pull_request_target` for `triage-project.yml`, `conventions-semantic-pull-requests.yml`, and `ci.yml`, and none may block it. None of these workflows checks out PR code on that event.
+
 ## Automatic transitions
 
 - A human original author's new top-level **Conversation** comment on an open issue or PR changes the single `waiting-for-reporter` state to `needs triage`. Bot/App comments and replies with an AI-generation disclaimer are ignored. Comments predating the current waiting label are ignored, including delayed workflow events. Inline review replies are not handled.

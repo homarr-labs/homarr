@@ -1,8 +1,12 @@
-import { speedtestTrackerRequestHandler } from "@homarr/request-handler/speedtest-tracker";
+import { speedtestTrackerCacheTtlMs, speedtestTrackerRequestHandler } from "@homarr/request-handler/speedtest-tracker";
 import { mockWidgetData } from "@homarr/integrations";
 
 import { createManyWidgetIntegrationMiddleware } from "../../middlewares/integration";
-import { settleIntegrationQueries, toPublicIntegrationError } from "../../settle-integrations";
+import {
+  PUBLIC_INTEGRATION_ERROR,
+  settleIntegrationQueries,
+  toPublicIntegrationError,
+} from "../../settle-integrations";
 import { createTRPCRouter, publicProcedure } from "../../trpc";
 
 export const speedtestTrackerRouter = createTRPCRouter({
@@ -19,6 +23,7 @@ export const speedtestTrackerRouter = createTRPCRouter({
               integrationUrl: integration.url,
               dashboard: mockWidgetData.speedtestTracker,
               updatedAt: new Date(mockWidgetData.timestamp),
+              isStale: false,
               error: undefined,
             };
           }
@@ -31,7 +36,8 @@ export const speedtestTrackerRouter = createTRPCRouter({
             integrationUrl: integration.url,
             dashboard: data,
             updatedAt: timestamp,
-            error: undefined,
+            isStale: Date.now() - timestamp.getTime() >= speedtestTrackerCacheTtlMs,
+            error: data.isPartial ? PUBLIC_INTEGRATION_ERROR : undefined,
           };
         },
         {
@@ -41,6 +47,7 @@ export const speedtestTrackerRouter = createTRPCRouter({
             integrationUrl: integration.url,
             dashboard: null,
             updatedAt: new Date(0),
+            isStale: false,
             error: toPublicIntegrationError(error),
           }),
           throwOnAllFailures: true,

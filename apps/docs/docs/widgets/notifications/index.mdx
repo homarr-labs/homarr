@@ -40,6 +40,15 @@ available service icons.
 
 <AddingWidget />
 
+### Sound alerts
+
+Sound is off by default. Turn on **Play sound for new notifications** in the widget settings, then select
+**Enable and test sound** in the widget to allow audio in this browser tab. Repeat this step after reloading the page.
+
+The first load is silent. Widgets in the same tab share one chime for a new notification from the same integration.
+Separate tabs can each chime. With sound turned on, the widget keeps checking for messages in the background,
+but your browser may delay those checks.
+
 ### Message formatting and deletion
 
 Automatic formatting follows Gotify's `extras["client::display"].contentType`: `text/markdown` renders Markdown,
@@ -51,6 +60,20 @@ The service link is a separate icon, so selecting message text or using message 
 Deleting a Gotify notification requires **Interact** permission on its integration and permanently removes the
 message from Gotify for all clients. Home Assistant exposes persistent notifications; dismissing one also requires
 **Interact** permission and removes it in Home Assistant. Mobile push notification history is not available.
+
+**Delete all** applies only to the listed Gotify and Home Assistant messages you can remove. On short tiles, scroll
+past the messages to find it. Check the count and sources before confirming. Bulk deletion requires a signed-in
+session. Homarr can send requests for up to 30 seconds after confirmation, even if you close the tab or sign out.
+If the service stops replying during deletion, Homarr stops sending new requests and blocks another bulk deletion
+for up to 90 seconds from the start. Requests already sent can still finish, even after a refresh or after the wait
+ends. Check the service before trying again.
+
+For Gotify, Homarr checks the latest 100 messages before deleting any of them. If a selected message has
+disappeared, wait five seconds, refresh the list and confirm again. Connections to the same Gotify account
+share this five-second limit.
+
+Homarr skips Home Assistant messages that changed since confirmation. If an automation reuses an ID between
+Homarr's last check and the dismissal, Home Assistant can dismiss the replacement because it accepts only the ID.
 
 Beszel shows its 50 most recent alert events. Uptime Kuma shows published status-page incidents and currently down or
 pending public monitors. It does not expose private monitor events or sent notification history. These sources are read-only.

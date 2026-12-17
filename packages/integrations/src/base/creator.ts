@@ -196,6 +196,13 @@ const integrationCreators = {
     return new StatsIntegration(input, spoolmanStatsProvider);
   },
 
+  freshrss: async (input: IntegrationInput) => {
+    const [{ StatsIntegration }, { freshRssStatsProvider }] = await Promise.all([
+      import("../stats/stats-integration"),
+      import("../stats/providers/freshrss"),
+    ]);
+    return new StatsIntegration(input, freshRssStatsProvider);
+  },
   miniflux: async (input: IntegrationInput) => {
     const [{ StatsIntegration }, { minifluxStatsProvider }] = await Promise.all([
       import("../stats/stats-integration"),
@@ -311,6 +318,8 @@ const integrationCreators = {
     new (await import("../media-organizer/bindery/bindery-integration")).BinderyIntegration(input),
   dashDot: async (input: IntegrationInput) =>
     new (await import("../dashdot/dashdot-integration")).DashDotIntegration(input),
+  recasaos: async (input: IntegrationInput) =>
+    new (await import("../recasaos/recasaos-integration")).ReCasaOSIntegration(input),
   tdarr: async (input: IntegrationInput) =>
     new (await import("../media-transcoding/tdarr-integration")).TdarrIntegration(input),
   proxmox: async (input: IntegrationInput) =>
@@ -372,6 +381,8 @@ const integrationCreators = {
   traefik: async (input: IntegrationInput) =>
     new (await import("../traefik/traefik-integration")).TraefikIntegration(input),
   wud: async (input: IntegrationInput) => new (await import("../wud/wud-integration")).WudIntegration(input),
+  dockhand: async (input: IntegrationInput) =>
+    new (await import("../dockhand/dockhand-integration")).DockhandIntegration(input),
   llamacpp: async (input: IntegrationInput) =>
     new (await import("../llama-cpp/llamacpp-integration")).LlamacppIntegration(input),
 } satisfies Record<IntegrationKind, (input: IntegrationInput) => Promise<Integration>>;

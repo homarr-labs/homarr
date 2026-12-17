@@ -1,6 +1,6 @@
 ---
 name: homarr-triage
-description: Maintainer-only. Evaluate the value, product fit, and regression risk of Homarr issues and PRs; recommend fixing, investigating, deferring, or declining them and operate triage follow-ups. Use only when a Homarr maintainer explicitly invokes it; never for fixing an issue or opening a contribution PR.
+description: Maintainer-only Homarr issue and PR triage. Assess product fit, compatibility, evidence, and authorized follow-ups.
 disable-model-invocation: true
 ---
 
@@ -14,21 +14,13 @@ Triage decides which work is worth maintaining. A reproducible problem deserves 
 
 ## Load the contract
 
-From the repository root, read:
-
-- [Issue tracker](../../../docs/agents/issue-tracker.md): repository, request surfaces, and operations.
-- [Triage labels](../../../docs/agents/triage-labels.md): exact categories, primary states, sizes, and reporter acceptance.
-- [Project automation](../../../docs/agents/triage-project.md): Status mapping, event behavior, credentials, and recovery limits.
-
-These repository documents take precedence over differently named labels or state meanings in a generic triage skill. This skill does not require a globally installed skill. Open linked files directly if the agent environment has no skill invocation tool.
-
-Use [GitHub operations](references/github-operations.md) when collecting conversations, checking the board, or repairing synchronization. Use [delivery and replies](references/delivery.md) when implementing, publishing evidence, replying, or merging.
+Use the repository's [issue tracker](../../../docs/agents/issue-tracker.md) and [triage labels](../../../docs/agents/triage-labels.md) for exact states and reporter acceptance. Use [GitHub operations](references/github-operations.md) to collect complete conversations. For board synchronization or repairs, read the [Project automation contract](../../../docs/agents/triage-project.md). For an authorized implementation, reply, trial, or merge, follow [delivery and replies](references/delivery.md).
 
 ## Refresh and recommend
 
 1. Establish the requested scope and time window. For "today", use the user's timezone and convert midnight to UTC; state the timezone and checked-at time. Keep yesterday's carryover separate. A request for a table or recommendations is read-only; it does not authorize comments, label changes, code, CI approval, or delegation.
 2. Discover newly opened **and updated** issues and PRs, including recently closed/merged work. Include collaborator PRs and explicitly named items. Separate automated dependency/translation activity from human replies. Paginate reads; a list/search result is discovery, not a full conversation review.
-3. Read selected bodies, Conversation comments, review submissions, inline review replies, label/state events, linked reports, and current PR heads. Preserve resolved questions, maintainer decisions, existing contributor work, and explicit holds. An `updated_at` change alone is not a human reply. Distinguish a new comment from an edit of an older one.
+3. Read selected bodies, Conversation comments, review submissions, inline review replies, label/state events, linked reports, and current PR heads. Preserve resolved questions, maintainer decisions, existing contributor work, and explicit holds. Use comment events to distinguish a new human reply from an edit or bot update. Treat CodeRabbit findings as leads. Check actual callers, rejections, and follow-up commits before calling a finding confirmed or fixed.
 4. Screen product fit and concrete user harm before deep source investigation. For plausible candidates, check current default-branch code using `codebase-context`, relevant glossary/ADRs, and existing implementations or open/merged fixes. Consult rejection records such as `.out-of-scope/` when present; their absence is not evidence of approval. Spend further investigation effort only where it could change the decision.
 5. Apply the value and compatibility gate below to each selected item before ranking or assigning work. Existing implementation progress can reduce remaining effort; it cannot establish product value or justify a competing implementation.
 
@@ -69,13 +61,9 @@ Before `specced-out` or implementation, record the accepted outcome, the behavio
 
 ## Follow the board correctly
 
-Labels are authoritative. The Project is a mirror; moving a card does not change labels or authorize work. Open unlabelled items can appear as **Needs triage** without acquiring a repository label.
+Labels are authoritative. Read the [automatic transitions](../../../docs/agents/triage-project.md#automatic-transitions) before interpreting a reply or push. A reply can reopen triage without establishing acceptance. Verify the current head, required checks, and published image independently of labels.
 
-An original human author's new top-level Conversation reply releases a sole `waiting-for-reporter` state to `needs triage` only when it postdates the current waiting-label event. This requests another review; it is not acceptance. Bot/App replies and recognized AI-disclaimer replies are ignored. Non-author comments, inline review replies, edited-old comments, and maintainer holds still require manual attention.
-
-A PR push can invalidate older testing readiness. The automation preserves explicit holds, conflicting states, newer readiness, and ambiguous same-second ordering. Recheck the actual current head, checks, and published image rather than assuming the workflow removed every stale label.
-
-Use **All tracked items** to inspect completed work; **Triage board** filters to open work. Verify both the workflow result and the real card Status after an authorized repair. A green run can still report skipped Project sync or a conflict; read the relevant step output.
+Use **All tracked items** to inspect completed work. After an authorized repair, verify the final card Status and the workflow step that synchronized it.
 
 ## Leave useful public context
 

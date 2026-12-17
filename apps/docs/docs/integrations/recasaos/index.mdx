@@ -1,0 +1,66 @@
+---
+title: "ReCasaOS"
+description: "ReCasaOS is a maintained distribution of CasaOS, the home server system."
+hide_title: true
+---
+
+import { IntegrationHeader } from "@site/src/components/integrations/header";
+import { IntegrationCapabilites } from "@site/src/components/integrations/widgets";
+import { AddingIntegration } from "@site/src/components/integrations/adding";
+import { IntegrationSecrets } from "@site/src/components/integrations/secrets";
+import { recasaosIntegration } from ".";
+import { healthMonitoringWidget } from "@site/docs/widgets/health-monitoring";
+import { systemResourcesWidget } from "@site/docs/widgets/system-resources";
+import { systemDisksWidget } from "@site/docs/widgets/system-disks";
+import { beszelSystemTableWidget } from "@site/docs/widgets/beszel-system-table";
+
+<IntegrationHeader integration={recasaosIntegration} categories={["System monitoring"]} />
+
+### Widgets & Capabilities
+
+<IntegrationCapabilites
+  items={[
+    {
+      widget: healthMonitoringWidget,
+    },
+    {
+      widget: systemResourcesWidget,
+    },
+    {
+      widget: systemDisksWidget,
+    },
+    {
+      widget: beszelSystemTableWidget,
+    },
+  ]}
+/>
+
+### Adding the integration
+
+<AddingIntegration />
+
+### Secrets
+
+<IntegrationSecrets
+  secrets={[
+    {
+      credentials: ["apiKey"],
+      steps: [
+        "On ReCasaOS 0.5.285 or later, open Modules and install AI access (MCP) 0.6.0 or later.",
+        "As the owner, open AI access, choose New token, give it a name and keep the Read only level. Select Create and copy the token now. It is only shown once.",
+        "In Homarr, enter the HTTPS base URL of your ReCasaOS server without /v2/mcp/server. If your server only supports HTTP, enter http:// explicitly. HTTP sends the token without encryption.",
+        "Paste the token into API Key and select Test connection and create.",
+      ],
+    },
+  ]}
+/>
+
+### Data
+
+The update count refers to ReCasaOS releases, not individual packages. It is 1 when a newer release is available and 0 when the server is up to date. ReCasaOS checks for updates every ten minutes.
+
+If a reading is unavailable, the other readings still appear. Network rates require two samples. A disk without a SMART verdict has unknown health, even if it reports a temperature.
+
+### Rolling back Homarr
+
+Before returning to a version without ReCasaOS support, remove the connection from your widgets and delete it in **Management → Integrations**. Older versions can fail to open the integrations page if the connection is still saved. If you already rolled back, upgrade again to remove it or restore your pre-upgrade backup.

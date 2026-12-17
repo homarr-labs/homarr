@@ -2,6 +2,7 @@ import type { Database } from "@homarr/db";
 import type { IntegrationKind } from "@homarr/definitions";
 import {
   buildDockerServiceUrlCandidates,
+  getDockerIntegrationSuggestion,
   getIntegrationDefaultPort,
   matchDockerService,
   normalizeDockerServiceUrl,
@@ -61,7 +62,14 @@ export const getDockerReconciliationAsync = async (db: Database) => {
     let exactIntegrationMatches: typeof integrations = [];
     let nameIntegrationMatches: typeof integrations = [];
     if (match) {
-      exactIntegrationMatches = candidateUrls.flatMap((url) =>
+      const integrationUrls = new Set(candidateUrls);
+      for (const { url } of urlCandidates) {
+        const suggestion = getDockerIntegrationSuggestion(url, match.kind);
+        if (suggestion === url) continue;
+        const normalized = normalizeDockerServiceUrl(suggestion);
+        if (normalized) integrationUrls.add(normalized);
+      }
+      exactIntegrationMatches = [...integrationUrls].flatMap((url) =>
         (integrationsByUrl.get(`${match.kind}:${url}`) ?? []).map(({ integration }) => integration),
       );
       if (uniqueName) {

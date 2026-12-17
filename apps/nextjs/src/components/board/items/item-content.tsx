@@ -101,7 +101,12 @@ const getHydratedSnapshot = () => true;
 const getServerHydratedSnapshot = () => false;
 
 export const BoardItemContent = ({ item }: BoardItemContentProps) => {
-  const hydrated = useSyncExternalStore(subscribeToHydration, getHydratedSnapshot, getServerHydratedSnapshot);
+  const canRenderBeforeHydration = item.kind === "app" || item.kind === "bookmarks";
+  const canRenderWidget = useSyncExternalStore(
+    subscribeToHydration,
+    getHydratedSnapshot,
+    canRenderBeforeHydration ? getHydratedSnapshot : getServerHydratedSnapshot,
+  );
   const { ref, width: measuredWidth, height: measuredHeight } = useDeferredElementSize<HTMLDivElement>();
   const { getEntryRuntime } = useBoardGridPortalHost();
   const { widgetStateRef, widgetRuntimeRef } = getEntryRuntime(item.id, createBoardItemRuntime);
@@ -110,25 +115,31 @@ export const BoardItemContent = ({ item }: BoardItemContentProps) => {
 
   // App and bookmark HTML is already in the initial document. Other widget
   // modules render after hydration while their server queries already run.
-  if (!hydrated && item.kind !== "app" && item.kind !== "bookmarks") {
+  if (!canRenderWidget) {
     return <BoardItemPendingCard item={item} innerRef={ref} />;
   }
+
+  const content = (
+    <LoadedBoardItemContent
+      item={item}
+      width={width}
+      height={height}
+      widgetStateRef={widgetStateRef}
+      widgetRuntimeRef={widgetRuntimeRef}
+      contentRef={ref}
+    />
+  );
 
   return (
     <ErrorBoundary
       resetKeys={[item.kind]}
       fallbackRender={(fallbackProps) => <WidgetDefinitionLoadError {...fallbackProps} item={item} innerRef={ref} />}
     >
-      <Suspense fallback={<BoardItemPendingCard item={item} innerRef={ref} />}>
-        <LoadedBoardItemContent
-          item={item}
-          width={width}
-          height={height}
-          widgetStateRef={widgetStateRef}
-          widgetRuntimeRef={widgetRuntimeRef}
-          contentRef={ref}
-        />
-      </Suspense>
+      {item.kind === "app" ? (
+        content
+      ) : (
+        <Suspense fallback={<BoardItemPendingCard item={item} innerRef={ref} />}>{content}</Suspense>
+      )}
     </ErrorBoundary>
   );
 };
@@ -259,14 +270,25 @@ const ResolvedBoardItemContent = ({
 
   useEffect(() => () => dismiss(item.id), [dismiss, item.id]);
 
-  const openAdvancedView = () => {
+  const openAdvancedView = useCallback(() => {
+    const focused = document.activeElement;
+    const restoreWidgetTrigger =
+      focused instanceof HTMLElement &&
+      focused.hasAttribute("data-widget-advanced-focus-trigger") &&
+      sourceRef.current?.contains(focused);
     if (sourceRef.current)
       open(item.id, sourceRef.current, {
         activation: "manual",
         autofocusClose: true,
-        restoreFocusTarget: advancedFocusTriggerRef.current ?? sourceRef.current,
+        restoreFocusTarget: () => {
+          if (restoreWidgetTrigger) {
+            const trigger = sourceRef.current?.querySelector<HTMLElement>("[data-widget-advanced-focus-trigger]");
+            if (trigger) return trigger;
+          }
+          return advancedFocusTriggerRef.current ?? sourceRef.current;
+        },
       });
-  };
+  }, [item.id, open]);
 
   useEffect(() => {
     const surface = isManual ? manualSurface : cardRef.current;
@@ -390,6 +412,7 @@ const ResolvedBoardItemContent = ({
             widgetStateRef={widgetStateRef}
             widgetRuntimeRef={widgetRuntimeRef}
             displayMode={isAdvanced ? "advanced" : "compact"}
+            openAdvancedView={supportsAdvancedFocus ? openAdvancedView : undefined}
             definition={definition}
             Component={Component}
           />
@@ -488,6 +511,7 @@ interface InnerContentProps {
   width: number;
   height: number;
   displayScale: number;
+  openAdvancedView?: () => void;
   widgetStateRef: MutableRefObject<Record<string, unknown> | null>;
   widgetRuntimeRef: WidgetRuntimeRef;
   displayMode: "compact" | "advanced";

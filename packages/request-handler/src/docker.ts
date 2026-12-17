@@ -8,7 +8,13 @@ import { ErrorWithMetadata } from "@homarr/core/infrastructure/logs/error";
 import { db, like, or } from "@homarr/db";
 import { icons } from "@homarr/db/schema";
 import { extractContainerImageName } from "@homarr/definitions";
-import type { ContainerState, DockerContainerTarget, DockerEndpointStatus, Port } from "@homarr/docker";
+import type {
+  ContainerHealth,
+  ContainerState,
+  DockerContainerTarget,
+  DockerEndpointStatus,
+  Port,
+} from "@homarr/docker";
 import {
   dockerLabels,
   DockerSingleton,
@@ -201,6 +207,8 @@ const mockContainers: {
   },
 ];
 
+const demoHostMemoryBytes = 16 * 1024 * 1024 * 1024;
+
 const demoDockerEndpoint = {
   id: "demo",
   name: "Demo Docker",
@@ -214,7 +222,7 @@ const demoDockerEndpoint = {
 
 export const dockerContainersRequestHandler = createWidgetRequestHandler({
   cacheNamespace: "docker-containers",
-  async requestAsync({ endpointIds }: { endpointIds?: string[] }) {
+  async requestAsync({ endpointIds, includeStats = true }: { endpointIds?: string[]; includeStats?: boolean }) {
     if (isDemoMode()) {
       const includesDemoEndpoint =
         endpointIds === undefined || endpointIds.length === 0 || endpointIds.includes("demo");
@@ -223,18 +231,40 @@ export const dockerContainersRequestHandler = createWidgetRequestHandler({
       return {
         containers: mockContainers.map((container) => ({
           ...container,
+          health: null,
+          cpuUsage: includeStats ? container.cpuUsage : 0,
+          memoryUsage: includeStats ? container.memoryUsage : 0,
           endpointId: "demo",
           endpointName: "Demo Docker",
           resourceId: `demo:${container.id}`,
+          memoryLimit: includeStats ? demoHostMemoryBytes : 0,
         })),
         endpoints: [demoDockerEndpoint],
       };
     }
-    return await getContainersWithStatsAsync(dockerWidgetEndpointTimeoutMs, endpointIds);
+    return await getContainersWithStatsAsync(dockerWidgetEndpointTimeoutMs, endpointIds, includeStats);
   },
 });
 
 const extractImage = (container: ContainerInfo) => extractContainerImageName(container.Image);
+
+const readContainerHealth = (container: ContainerInfo & { Health?: { Status?: unknown } }): ContainerHealth | null => {
+  if (container.State !== "running") return null;
+
+  const status = container.Health?.Status;
+  if (status === "none" || status === "starting" || status === "healthy" || status === "unhealthy") return status;
+
+  // Docker Engine before API v1.52 reports health as a suffix, when available.
+  const legacyStatus = /\((?:health: )?(starting|healthy|unhealthy)\)$/.exec(container.Status)?.[1];
+  if (legacyStatus === "starting" || legacyStatus === "healthy" || legacyStatus === "unhealthy") return legacyStatus;
+
+  // Docker formats running containers without a health check as "Up <duration>".
+  const plainUptime =
+    /^Up (?:\d+ (?:seconds?|minutes|hours|days|weeks|months|years)|Less than a second|About a minute|About an hour)$/;
+  if (container.Health === undefined && plainUptime.test(container.Status)) return "none";
+
+  return null;
+};
 
 export const hasDockerEndpointCapability = (
   endpointId: string,
@@ -370,11 +400,14 @@ export function clearCpuUsageCountersCacheForTesting(): void {
 export async function getContainersWithStatsAsync(
   timeoutMs = dockerWidgetEndpointTimeoutMs,
   endpointIds: string[] = [],
+  includeStats = true,
 ) {
-  const cacheEvictedBefore = Date.now() - cpuUsageCountersCacheTtlMs;
-  for (const [key, counters] of cachedCpuUsageCounters) {
-    if (counters.cachedAt < cacheEvictedBefore) {
-      cachedCpuUsageCounters.delete(key);
+  if (includeStats) {
+    const cacheEvictedBefore = Date.now() - cpuUsageCountersCacheTtlMs;
+    for (const [key, counters] of cachedCpuUsageCounters) {
+      if (counters.cachedAt < cacheEvictedBefore) {
+        cachedCpuUsageCounters.delete(key);
+      }
     }
   }
 
@@ -471,45 +504,51 @@ export async function getContainersWithStatsAsync(
     const instance = DockerSingleton.findInstance(container.endpointId)?.instance;
     if (!instance) return null;
 
-    let stats: ContainerStats;
-    try {
-      stats = await withDockerTimeoutAsync(
-        async (signal) => {
-          const options = { stream: false as const, "one-shot": true, abortSignal: signal };
-          return await instance.getContainer(container.Id).stats(options);
-        },
-        `Timed out reading Docker container stats for ${container.Id}`,
-        timeoutMs,
-      );
-    } catch (error) {
-      degradedEndpointIds.add(container.endpointId);
-      logger.warn(
-        new ErrorWithMetadata(
-          "Failed to read Docker container stats",
-          { endpointId: container.endpointId, containerId: container.Id, host: container.instance },
-          { cause: error },
-        ),
-      );
-      stats = {
-        cpu_stats: { online_cpus: 0, cpu_usage: { total_usage: 0 }, system_cpu_usage: 0 },
-        memory_stats: { usage: 0 },
-      } as ContainerStats;
+    let cpuUsage = 0;
+    let memoryUsage = 0;
+    let memoryLimit = 0;
+    if (includeStats) {
+      let stats: ContainerStats;
+      try {
+        stats = await withDockerTimeoutAsync(
+          async (signal) => {
+            const options = { stream: false as const, "one-shot": true, abortSignal: signal };
+            return await instance.getContainer(container.Id).stats(options);
+          },
+          `Timed out reading Docker container stats for ${container.Id}`,
+          timeoutMs,
+        );
+      } catch (error) {
+        degradedEndpointIds.add(container.endpointId);
+        logger.warn(
+          new ErrorWithMetadata(
+            "Failed to read Docker container stats",
+            { endpointId: container.endpointId, containerId: container.Id, host: container.instance },
+            { cause: error },
+          ),
+        );
+        stats = {
+          cpu_stats: { online_cpus: 0, cpu_usage: { total_usage: 0 }, system_cpu_usage: 0 },
+          memory_stats: { usage: 0 },
+        } as ContainerStats;
+      }
+
+      const cpuUsageCacheKey = `${container.endpointId}:${container.Id}`;
+      cpuUsage = calculateCpuUsage(stats, cachedCpuUsageCounters.get(cpuUsageCacheKey));
+
+      // Remember this poll's counters so the next one-shot response has a delta
+      // baseline even though the daemon does not provide precpu_stats.
+      // eslint-disable-next-line @typescript-eslint/no-unnecessary-condition
+      const totalUsage = stats.cpu_stats?.cpu_usage?.total_usage;
+      // eslint-disable-next-line @typescript-eslint/no-unnecessary-condition
+      const systemUsage = stats.cpu_stats?.system_cpu_usage;
+      if (typeof totalUsage === "number" && totalUsage > 0 && typeof systemUsage === "number" && systemUsage > 0) {
+        cachedCpuUsageCounters.set(cpuUsageCacheKey, { totalUsage, systemUsage, cachedAt: Date.now() });
+      }
+
+      memoryUsage = calculateMemoryUsage(stats);
+      memoryLimit = calculateMemoryLimit(stats);
     }
-
-    const cpuUsageCacheKey = `${container.endpointId}:${container.Id}`;
-    const cpuUsage = calculateCpuUsage(stats, cachedCpuUsageCounters.get(cpuUsageCacheKey));
-
-    // Remember this poll's counters so the next one-shot response has a delta
-    // baseline even though the daemon does not provide precpu_stats.
-    // eslint-disable-next-line @typescript-eslint/no-unnecessary-condition
-    const totalUsage = stats.cpu_stats?.cpu_usage?.total_usage;
-    // eslint-disable-next-line @typescript-eslint/no-unnecessary-condition
-    const systemUsage = stats.cpu_stats?.system_cpu_usage;
-    if (typeof totalUsage === "number" && totalUsage > 0 && typeof systemUsage === "number" && systemUsage > 0) {
-      cachedCpuUsageCounters.set(cpuUsageCacheKey, { totalUsage, systemUsage, cachedAt: Date.now() });
-    }
-
-    const memoryUsage = calculateMemoryUsage(stats);
 
     return {
       id: container.Id,
@@ -519,6 +558,7 @@ export async function getContainersWithStatsAsync(
       name: container.Names[0]?.split("/")[1] ?? "Unknown",
       host: container.instance,
       state: container.State as ContainerState,
+      health: readContainerHealth(container),
       iconUrl:
         resolveContainerIcon(container.Labels) ??
         bestMatch(extractImage(container), dbIcons, (icon) => icon.name)?.url ??
@@ -526,6 +566,7 @@ export async function getContainersWithStatsAsync(
         null,
       cpuUsage,
       memoryUsage,
+      memoryLimit,
       image: container.Image,
       ports: container.Ports as Dockerode.Port[] | undefined,
     };
@@ -568,6 +609,20 @@ export function calculateCpuUsage(stats: ContainerStats, previousCounters?: CpuU
   }
 
   return (cpuDelta / systemDelta) * 100;
+}
+
+/**
+ * Returns the container's memory limit in bytes, or 0 when the runtime reports none.
+ * Docker reports the host's total memory when the container has no limit.
+ */
+export function calculateMemoryLimit(stats: ContainerStats): number {
+  // eslint-disable-next-line @typescript-eslint/no-unnecessary-condition
+  const limit = stats.memory_stats?.limit;
+  if (typeof limit !== "number" || !Number.isFinite(limit) || limit <= 0) {
+    return 0;
+  }
+
+  return limit;
 }
 
 export function calculateMemoryUsage(stats: ContainerStats): number {

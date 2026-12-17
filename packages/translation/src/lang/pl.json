@@ -1477,11 +1477,14 @@
       "edit": {
         "title": "Edytuj integrację z {name}",
         "notification": {
+          "cacheRefreshFailed": "",
           "success": {
             "message": "Integracja została pomyślnie zapisana"
           },
           "error": {
-            "message": "Integracja nie mogła zostać zapisana"
+            "message": "Integracja nie mogła zostać zapisana",
+            "conflict": "",
+            "missingSecret": ""
           }
         },
         "app": {
@@ -1619,6 +1622,10 @@
         "authorization": {
           "title": "Błąd autoryzacji",
           "description": "Zapytanie nie zostało autoryzowane. Sprawdź, czy dane uwierzytelniające są poprawne i czy mają odpowiednie uprawnienia."
+        },
+        "credentialVerificationUnavailable": {
+          "title": "",
+          "description": ""
         },
         "statusCode": {
           "title": "Błąd odpowiedzi",
@@ -1807,6 +1814,7 @@
         "tooltip": "Ten wymagany sekret nie został jeszcze ustawiony"
       },
       "secureNotice": "Ten sekret nie może zostać odzyskany po utworzeniu",
+      "fenrusDashboardNotice": "",
       "reset": {
         "title": "Resetuj sekret",
         "message": "Czy na pewno chcesz zresetować ten sekret?"
@@ -1816,6 +1824,7 @@
         "title": "Usuń sekret",
         "message": "Czy na pewno chcesz usunąć zapisany sekret?"
       },
+      "apiKeyOverHttp": "",
       "noSecretsRequired": {
         "segmentTitle": "Brak sekretów",
         "text": "Dla tej integracji nie są wymagane żadne sekrety"
@@ -1844,6 +1853,10 @@
         "personalAccessToken": {
           "label": "Osobisty Token Dostępu",
           "newLabel": "Nowy osobisty token dostępu"
+        },
+        "fenrusDashboardToken": {
+          "label": "",
+          "newLabel": ""
         },
         "topic": {
           "label": "Temat",
@@ -1959,6 +1972,15 @@
     }
   },
   "common": {
+    "tablerIconPicker": {
+      "auto": "Auto",
+      "chosen": "",
+      "search": "",
+      "category": "Kategorie (lub dodatkowe informacje)",
+      "allCategories": "Wszystkie kategorie",
+      "count": "",
+      "none": ""
+    },
     "success": "Sukces",
     "beta": "Wersja beta",
     "error": "Błąd",
@@ -1981,6 +2003,7 @@
       "discard": "Odrzuć",
       "close": "Zamknij",
       "confirm": "Potwierdź",
+      "confirmAgain": "",
       "continue": "Kontynuuj",
       "previous": "Poprzedni",
       "next": "Dalej",
@@ -2506,6 +2529,7 @@
       "moveTo": "Przenieś wybrane elementy",
       "clear": "Wyczyść zaznaczenie",
       "clearShortcut": "Wyczyść zaznaczenie (Escape)",
+      "keyboardToggle": "",
       "saveErrorTitle": "Nie można zaktualizować elementów",
       "saveErrorMessage": "Zmiany nie mogły zostać zapisane. Dział został odświeżony.",
       "moveUnavailableTitle": "Nie można przenieść zaznaczonych elementów",
@@ -2899,6 +2923,10 @@
       "option": {
         "showToggleAllButtons": {
           "label": "Pokaż przyciski „przełącz wszystkie\""
+        },
+        "fillAvailableSpace": {
+          "label": "",
+          "description": ""
         }
       },
       "error": {
@@ -3241,12 +3269,26 @@
         },
         "isBedrockServer": {
           "label": "Serwer Bedrock"
+        },
+        "provider": {
+          "label": "",
+          "description": ""
+        },
+        "showDetails": {
+          "label": ""
+        },
+        "showHistory": {
+          "label": "",
+          "description": ""
         }
       },
       "status": {
         "online": "Dostępny",
-        "offline": "Niedostępny"
-      }
+        "offline": "Niedostępny",
+        "stale": ""
+      },
+      "latencyHint": "",
+      "history": ""
     },
     "timetable": {
       "name": "Harmonogram",
@@ -3465,6 +3507,16 @@
       "name": "",
       "description": "",
       "option": {
+        "layoutMode": {
+          "label": "Układ",
+          "option": {
+            "automatic": "Automatyczne",
+            "custom": "Własny układ"
+          }
+        },
+        "customLayout": {
+          "label": "Własny układ"
+        },
         "presentation": {
           "label": "",
           "option": {
@@ -3488,6 +3540,26 @@
           "label": "",
           "description": "",
           "placeholder": ""
+        },
+        "groupByDevice": {
+          "label": "",
+          "description": ""
+        },
+        "readingOrder": {
+          "label": "",
+          "description": "",
+          "option": {
+            "automatic": "",
+            "manual": ""
+          }
+        },
+        "showDeviceKeyValue": {
+          "label": "",
+          "description": ""
+        },
+        "showDeviceGraph": {
+          "label": "",
+          "description": ""
         },
         "showSummary": {
           "label": "Pokaż podsumowanie"
@@ -3531,6 +3603,7 @@
         "button": "",
         "input_boolean": "",
         "input_select": "",
+        "number": "",
         "person": "Ludzie",
         "binary_sensor": "",
         "sensor": "",
@@ -3542,6 +3615,13 @@
         "add": {
           "rooms": "",
           "entity": "Encja",
+          "device": "Urządzenie",
+          "deviceLabel": "",
+          "devicePlaceholder": "",
+          "noDevices": "",
+          "duplicateDevice": "",
+          "deviceName": "",
+          "deviceEntities": "Pokaż",
           "roomsLabel": "",
           "roomsPlaceholder": "",
           "entityLabel": "",
@@ -3554,6 +3634,7 @@
         "kind": {
           "entity": "Encja",
           "room": "",
+          "device": "Urządzenie",
           "mergedRooms": "",
           "unknown": ""
         },
@@ -3577,6 +3658,241 @@
         },
         "otherSource": ""
       },
+      "number": {
+        "decrease": "",
+        "increase": ""
+      },
+      "camera": {
+        "live": "Na żywo",
+        "connecting": "",
+        "reconnecting": ""
+      },
+      "layout": {
+        "missing": "",
+        "emptyCard": "",
+        "empty": "",
+        "emptyEditing": "",
+        "summary": "",
+        "edit": "Edytuj układ",
+        "needsIntegration": "",
+        "editor": {
+          "title": "Edytuj układ",
+          "addCard": "",
+          "templateDevice": "",
+          "addTemplate": "",
+          "clear": "",
+          "preset": {
+            "plug": "",
+            "fan": "",
+            "climate": "",
+            "printer": "",
+            "overview": ""
+          },
+          "canvasEmpty": "",
+          "previewHint": "",
+          "noSelection": "",
+          "untitledCard": "",
+          "resize": "",
+          "moveElement": "",
+          "numberedCard": "",
+          "moveToCard": "",
+          "insert": "",
+          "insertElement": "Dodaj {view}",
+          "selectCardFirst": "",
+          "card": "",
+          "cardActions": "",
+          "elementOfCard": "",
+          "elementStyle": "",
+          "styleLikeCard": "",
+          "addEntity": "",
+          "advancedOptions": "Ustawienia zaawansowane",
+          "chooseEntity": "",
+          "moveCard": "",
+          "resizeElement": "",
+          "cardTitle": "",
+          "elements": "",
+          "addElement": "",
+          "onCard": "",
+          "elementLabel": "Etykieta",
+          "view": "",
+          "showLabel": "Pokaż etykietę",
+          "showIcon": "",
+          "icon": "Ikona",
+          "iconReset": "",
+          "viewGroups": {
+            "controls": "Sterowanie",
+            "readings": ""
+          },
+          "views": {
+            "control": "",
+            "tile": "",
+            "slider": "",
+            "pill": "",
+            "button": "",
+            "camera": "",
+            "value": "Wartość",
+            "group": "",
+            "chip": "",
+            "row": "",
+            "graph": "",
+            "status": "Status",
+            "battery": "",
+            "progress": "",
+            "heading": "",
+            "divider": "",
+            "spacer": ""
+          },
+          "removeElement": "",
+          "removeCard": "",
+          "missingEntity": "",
+          "sectionParts": "Pokaż",
+          "parts": {
+            "icon": "Ikona",
+            "cover": "Dopasuj do całej powierzchni",
+            "artist": "",
+            "progress": "",
+            "skip": "",
+            "volume": "",
+            "power": "",
+            "currentTemperature": "",
+            "stepper": "",
+            "modes": "",
+            "status": ""
+          },
+          "missingEntityHint": "",
+          "elementEntity": "Encja",
+          "cardColors": "Kolory",
+          "colorsNeutral": "",
+          "colorsState": "",
+          "accent": "",
+          "readOnly": "",
+          "readOnlyHint": "",
+          "readOnlyCardHint": "",
+          "duplicate": "Duplikuj",
+          "duplicateCard": "",
+          "saveTemplate": "",
+          "templateName": "",
+          "save": "Zapisz",
+          "cancel": "Anuluj",
+          "myTemplates": "",
+          "deleteTemplate": "",
+          "undo": "Cofnij",
+          "redo": "Ponów",
+          "share": "Udostępnij",
+          "shareHint": "",
+          "copied": "Skopiowano",
+          "copyLayout": "",
+          "download": "Pobieranie",
+          "importLayout": "",
+          "importPlaceholder": "",
+          "notApplied": "",
+          "noRoom": "",
+          "cardTooSmall": "",
+          "invalidPlacement": "",
+          "importInvalid": "",
+          "importApply": "",
+          "color": "Kolor",
+          "noColor": "",
+          "colorSaturation": "",
+          "colorHue": "",
+          "colorAlpha": "",
+          "colorFormat": "",
+          "customColor": "Własny",
+          "colors": {
+            "primary": "",
+            "secondary": "",
+            "red": "",
+            "orange": "",
+            "yellow": "",
+            "green": "",
+            "teal": "",
+            "blue": "",
+            "violet": "",
+            "pink": "",
+            "gray": ""
+          },
+          "rulesHint": "",
+          "ruleOperator": "",
+          "ruleValue": "Wartość",
+          "removeRule": "",
+          "addRule": "",
+          "groupEntities": "",
+          "groupEntitiesHint": "",
+          "aggregate": "",
+          "aggregates": {
+            "sum": "",
+            "avg": "",
+            "min": "Minimalny",
+            "max": "Maksymalnie",
+            "on": ""
+          },
+          "sectionGraph": "",
+          "graphRange": "Zakres czasowy",
+          "ranges": {
+            "1": "",
+            "6": "",
+            "24": "",
+            "168": "7 dni"
+          },
+          "graphLines": "",
+          "showMinMax": "",
+          "graphScale": "",
+          "graphScaleHint": "",
+          "graphScaleMin": "",
+          "graphScaleMax": "",
+          "cameraLive": "",
+          "cameraLiveHint": "",
+          "sectionFormat": "",
+          "decimals": "",
+          "auto": "Auto",
+          "factor": "",
+          "unit": "Jednostka",
+          "sectionRules": "",
+          "sectionVisibility": "",
+          "condition": "",
+          "conditionEntity": "Encja",
+          "conditionOwnEntity": "",
+          "conditionValue": "",
+          "conditionCollapse": "",
+          "conditionCollapseHint": "",
+          "headingText": "Tekst",
+          "align": "",
+          "alignAuto": "Auto",
+          "alignStart": "Lewo",
+          "alignCenter": "Wyśrodkowany",
+          "alignEnd": "Prawo"
+        }
+      },
+      "device": {
+        "device": "Urządzenie",
+        "onThisDevice": "",
+        "showDetails": "",
+        "run": "Uruchom {name}",
+        "step": "",
+        "turnOff": "",
+        "online": "Online",
+        "offline": "",
+        "battery": "",
+        "batteryLow": "",
+        "batteryWarning": "",
+        "slider": {
+          "brightness": "",
+          "speed": "Prędkość",
+          "position": ""
+        },
+        "toggle": "",
+        "media": {
+          "previous": "",
+          "next": "",
+          "play": "",
+          "pause": "",
+          "volume": ""
+        },
+        "decrease": "",
+        "increase": "",
+        "more": "Jeszcze {count}",
+        "moreDetails": ""
+      },
       "live": {
         "loading": "",
         "error": "",
@@ -3594,6 +3910,15 @@
         "empty": "",
         "add": "",
         "close": ""
+      },
+      "media": {
+        "controls": "",
+        "turnOn": "",
+        "turnOff": "",
+        "mute": "",
+        "unmute": "",
+        "input": "",
+        "inputPlaceholder": "Input"
       }
     },
     "smartHome-executeAutomation": {
@@ -3896,6 +4221,67 @@
         "cluster": "Klaster"
       },
       "option": {
+        "visibleStorageVolumes": {
+          "description": ""
+        },
+        "sources": {
+          "selectAll": "",
+          "clear": "Wyczyść zaznaczenie",
+          "search": "",
+          "more": "",
+          "collapse": ""
+        },
+        "presentation": {
+          "label": "",
+          "description": "",
+          "adaptive": "Automatyczne",
+          "list": "Lista",
+          "table": "Tabela",
+          "cards": "",
+          "history": ""
+        },
+        "healthFilter": {
+          "label": ""
+        },
+        "systemSort": {
+          "label": "",
+          "configured": "",
+          "name": "",
+          "attention": "",
+          "cpu": "",
+          "memory": "",
+          "storage": "",
+          "provider": "Typ integracji"
+        },
+        "density": {
+          "label": "",
+          "auto": "Automatyczne",
+          "compact": "Kompaktowy",
+          "comfortable": "Wygodny"
+        },
+        "metricOrder": {
+          "label": "",
+          "add": "",
+          "automatic": "",
+          "customize": "",
+          "reset": "",
+          "reorder": "Zmień kolejność {name}",
+          "position": "",
+          "remove": "Usuń metrykę",
+          "removeNamed": "Usuń {name}"
+        },
+        "historyWindow": {
+          "label": ""
+        },
+        "cpuThreshold": {
+          "label": ""
+        },
+        "memoryThreshold": {
+          "label": ""
+        },
+        "storageThreshold": {
+          "label": ""
+        },
         "fahrenheit": {
           "label": "Temperatura procesora w Fahrenheit"
         },
@@ -3926,7 +4312,9 @@
           "label": "Widoczne sekcje klastra"
         },
         "sectionIndicatorRequirement": {
-          "label": "Wymóg dotyczący wskaźnika sekcji"
+          "label": "Wymóg dotyczący wskaźnika sekcji",
+          "all": "",
+          "any": ""
         }
       },
       "popover": {
@@ -3999,6 +4387,132 @@
             "node": "Węzeł"
           }
         }
+      },
+      "rework": {
+        "systems": "",
+        "sources": "",
+        "selectSystem": "Wybierz {name}",
+        "unavailable": "Niedostępne",
+        "unavailableDescription": "",
+        "stale": "",
+        "recentActivity": "",
+        "observedHistory": "",
+        "historyWindow": "",
+        "history5m": "",
+        "history15m": "",
+        "waitingHistory": "",
+        "historyIntervalTooLong": "",
+        "cpu": "CPU",
+        "memory": "Pamięć",
+        "memoryUsed": "",
+        "memoryAvailable": "Dostępne",
+        "cpuTemperature": "Temperatura procesora",
+        "network": "Sieć",
+        "download": "Pobieranie",
+        "upload": "Wysyłanie",
+        "storage": "Pamięć masowa",
+        "capacity": "Pojemność",
+        "diskHealth": "",
+        "poolHealth": "",
+        "volumeHealth": "",
+        "name": "Nazwa zlecenia",
+        "temperature": "Temperatura",
+        "healthy": "Działa prawidłowo",
+        "attention": "Wymaga uwagi",
+        "unknown": "Niezgłoszone",
+        "storageSpace": "",
+        "capacityUnknown": "",
+        "graphics": "",
+        "gpuUsage": "",
+        "gpuMemory": "",
+        "gpuTemperature": "",
+        "fanSpeed": "",
+        "uptime": "Czas pracy",
+        "uptimeDays": "",
+        "uptimeHours": "",
+        "uptimeMinutes": "",
+        "processor": "",
+        "version": "Wersja",
+        "loadAverage": "",
+        "reboot": "",
+        "updates": "{count, plural, one {# dostępna aktualizacja} few {# dostępne aktualizacje} many {# dostępnych aktualizacji} other {# dostępnej aktualizacji}}",
+        "diskIssues": "",
+        "noMetrics": "",
+        "saveFailed": "",
+        "saveFailedMessage": "",
+        "clusterResources": "",
+        "resourceStatus": "Status",
+        "clusterUnavailable": "",
+        "clusterRetry": "Spróbuj ponownie",
+        "clusterStorage": "",
+        "clusterCores": "",
+        "clusterActive": "",
+        "noClusterResources": "",
+        "resourceNetwork": "",
+        "resourceDiskIO": "",
+        "nodeUptime": "",
+        "inspectResource": "",
+        "received": "Odebrane",
+        "sent": "Wysłane",
+        "read": "Odczyt",
+        "written": "",
+        "refreshFailed": "",
+        "cpuAverage": "",
+        "columns": "Kolumny",
+        "moveColumnEarlier": "",
+        "moveColumnLater": "",
+        "narrowColumn": "",
+        "widenColumn": "",
+        "columnWidth": "",
+        "automaticWidth": "",
+        "resetLayout": "",
+        "thisSession": "",
+        "volumeCount": "",
+        "gpuCount": "",
+        "system": "System",
+        "inspectSystem": "",
+        "attentionCount": "",
+        "allSystems": "",
+        "filterSystems": "",
+        "noAttention": "",
+        "inspectHint": "",
+        "pageRange": "",
+        "previousPage": "",
+        "nextPage": "",
+        "mostUsedVolume": "",
+        "details": "Szczegóły",
+        "highStorage": "",
+        "highCpu": "",
+        "highMemory": "",
+        "freeSpace": "",
+        "closeSystemDetails": "",
+        "staleShort": "",
+        "historyMetric": "",
+        "resourceOverview": "Przegląd",
+        "resourcePlacement": "",
+        "resourcePage": "",
+        "resourcePrevious": "",
+        "resourceNext": "",
+        "systemInfo": "Info",
+        "systemSections": "",
+        "previousItems": "",
+        "nextItems": "",
+        "unavailableHistory": "",
+        "advancedCompare": "",
+        "advancedHistory": "Historia",
+        "advancedViews": "",
+        "advancedSort": "",
+        "advancedWidgetOrder": "",
+        "advancedInspect": "",
+        "advancedNoHistory": "",
+        "advancedNoStorage": "",
+        "clusterWorkloads": "",
+        "clusterNodeComparison": "",
+        "clusterOfflineNodes": "",
+        "clusterWorkloadCount": "",
+        "clusterAllWorkloads": "",
+        "clusterStorageRisk": "",
+        "clusterInspectNode": ""
       }
     },
     "dockerContainers": {
@@ -5274,7 +5788,7 @@
         },
         "descriptionMaxLength": {
           "label": "Maksymalna długość opisu",
-          "description": "Maksymalna liczba znaków zachowanych z opisu kanału"
+          "description": ""
         },
         "maximumAmountPosts": {
           "label": "Limit liczby postów"
@@ -5672,7 +6186,9 @@
       "deleteNotification": "Usuń powiadomienie z Gotify",
       "dismissNotification": "",
       "deleteFailed": "Nie można usunąć powiadomienia",
-      "deleteFailedMessage": "Nie można usunąć powiadomienia. Spróbuj ponownie."
+      "deleteFailedMessage": "Nie można usunąć powiadomienia. Spróbuj ponownie.",
+      "refreshFailed": "",
+      "refreshFailedMessage": ""
     },
     "speedtestTracker": {
       "name": "Speedtest Tracker",
@@ -5708,6 +6224,40 @@
       "ok": "Ok",
       "fail": "Błąd",
       "noSectionsEnabled": "Włącz co najmniej jedną sekcję w opcjach widgetu.",
+      "state": {
+        "running": "",
+        "failed": "",
+        "healthy": "Działa prawidłowo",
+        "unhealthy": "Nieprawidłowy stan",
+        "unknown": "Nieznany"
+      },
+      "status": {
+        "completed": "Ukończony",
+        "failed": "Niepowodzenie",
+        "skipped": "",
+        "running": "Uruchomione"
+      },
+      "range": {
+        "day": "",
+        "week": "7 dni"
+      },
+      "summary": {
+        "min": "Min",
+        "average": "",
+        "max": "Maks"
+      },
+      "jitter": "",
+      "packetLoss": "",
+      "history": "Historia",
+      "lastHours": "",
+      "lastTests": "",
+      "lastTest": "",
+      "testsInRange": "",
+      "noTestsInRange": "",
+      "server": "Serwer",
+      "isp": "",
+      "viewResult": "",
+      "time": "Czas",
       "error": {
         "internalServerError": "Nie udało się pobrać danych testu prędkości"
       }
@@ -5971,8 +6521,6 @@
       "card": {
         "memory": "Pamięć",
         "network": "Sieć",
-        "up": "Aktywny",
-        "down": "Nieaktywny",
         "memoryTooltip": "{used} / {available} ({percent}%)"
       }
     },
@@ -6064,6 +6612,17 @@
     "beszelSystemTable": {
       "name": "Systemy Beszel (Tabela)",
       "description": "Widok tabeli wszystkich systemów monitorowanych przez Beszel z sortowalnymi kolumnami i wskaźnikami statusu",
+      "columnSettings": {
+        "open": "",
+        "position": "",
+        "width": "",
+        "moveEarlier": "",
+        "moveLater": "",
+        "narrower": "",
+        "wider": "",
+        "moved": "",
+        "resized": ""
+      },
       "option": {
         "fahrenheit": {
           "label": "Temperatura w stopniach Fahrenheita"
@@ -6257,6 +6816,12 @@
     "beszel": {
       "error": {
         "internalServerError": "Nie można połączyć się z Beszel. Sprawdź ustawienia integracji."
+      },
+      "status": {
+        "up": "Prędkość wysyłania",
+        "down": "Prędkość pobierania",
+        "paused": "Wstrzymane",
+        "pending": "Oczekujące"
       },
       "empty": {
         "noSystems": "Nie znaleziono systemów"
@@ -6453,6 +7018,61 @@
       "plain": "Usuń tła karty",
       "resetView": "Resetuj widok",
       "allHidden": "Wszystkie metryki są ukryte w tym widoku. Użyj Dostosuj ten widok, aby je przywrócić."
+    },
+    "metricGraph": {
+      "name": "",
+      "description": "",
+      "empty": "",
+      "editorHelp": "",
+      "source": "Integracja",
+      "type": {
+        "label": "",
+        "stats": "",
+        "smartHome": ""
+      },
+      "metric": "Wartość",
+      "noMetrics": "",
+      "add": "",
+      "label": "Własna etykieta",
+      "color": "Kolor",
+      "moveUp": "Przenieś w górę",
+      "moveDown": "Przenieś w dół",
+      "remove": "",
+      "unavailable": "Niedostępne",
+      "median": "",
+      "fetchFailed": "",
+      "collecting": "",
+      "option": {
+        "entries": {
+          "label": ""
+        },
+        "layout": {
+          "label": "Układ",
+          "option": {
+            "cards": "",
+            "combined": ""
+          }
+        },
+        "cardLayout": {
+          "label": "",
+          "description": ""
+        },
+        "timeRange": {
+          "label": "Zakres czasowy",
+          "option": {
+            "15m": "15 minut",
+            "1h": "1 godzina",
+            "6h": "",
+            "24h": ""
+          }
+        },
+        "hasShadow": {
+          "label": "Włącz cieniowanie wykresu"
+        },
+        "labelDisplayMode": {
+          "label": "Tryb wyświetlania etykiet"
+        }
+      }
     },
     "wazuh": {
       "name": "Wazuh",
@@ -6985,6 +7605,10 @@
       },
       "opacity": {
         "label": "Przezroczystość"
+      },
+      "containerOpacity": {
+        "label": "",
+        "inherit": ""
       },
       "iconColor": {
         "label": "Kolor ikony"
@@ -8304,6 +8928,16 @@
       "totalMemory": "Całkowita Pamięć: {memory}"
     },
     "field": {
+      "health": {
+        "label": "Kontrola stanu",
+        "option": {
+          "none": "",
+          "starting": "Rozpoczęcie",
+          "healthy": "Działa prawidłowo",
+          "unhealthy": "Nieprawidłowy stan",
+          "unknown": "Niedostępne"
+        }
+      },
       "state": {
         "option": {
           "created": "Utworzony",
