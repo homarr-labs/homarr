@@ -19,8 +19,9 @@ Boards can be public or restricted to users and groups.
 Create, duplicate, open, and delete boards under **Management → Boards**. Press `Shift+C` from a board to open the
 board switcher.
 
-Before upgrading, pause board edits and API writes. Take older instances out of service and upgrade every
-instance sharing the database. **Copy unsaved edits from old tabs, reload the board and reapply your changes.**
+Before upgrading, pause board edits and API writes. [Back up the database](/docs/management/backup) and keep
+that copy for rollback. Take older instances out of service and upgrade every instance sharing the database.
+**Copy unsaved edits from old tabs, reload the board and reapply your changes.**
 Don’t retry **Save** from an old tab. It sends no board revision, so the upgraded server rejects the save on
 boards with cards but can still overwrite another editor’s changes on boards without cards.
 
