@@ -1,3 +1,5 @@
+import { isDeepStrictEqual } from "node:util";
+
 import { TRPCError } from "@trpc/server";
 import { parse } from "superjson";
 import { z } from "zod/v4";
@@ -7,6 +9,7 @@ import type { Database } from "@homarr/db";
 import { eq } from "@homarr/db";
 import { getServerSettingsAsync } from "@homarr/db/queries";
 import { boards, items } from "@homarr/db/schema";
+import type { WidgetKind } from "@homarr/definitions";
 
 import type { WidgetOptionsSettings } from "../../../../widgets/src";
 import { createTRPCRouter, protectedProcedure, publicProcedure } from "../../trpc";
@@ -45,16 +48,41 @@ export const optionsRouter = createTRPCRouter({
         ({ expectedInstanceId, expectedLayout }) => expectedInstanceId !== undefined || expectedLayout !== undefined,
       ),
     )
-    .mutation(saveItemOptionsAsync),
+    .mutation((args) => saveItemOptionsAsync(args, true)),
 });
 
-async function saveItemOptionsAsync({
-  ctx,
-  input,
-}: {
+interface SaveItemOptions {
   ctx: { db: Database; session: Session };
   input: z.infer<typeof itemOptionsSchema>;
-}) {
+}
+
+const tableKinds: WidgetKind[] = ["beszelSystemTable", "dockerContainers", "downloads", "healthMonitoring", "wazuh"];
+
+async function saveItemOptionsAsync(args: SaveItemOptions, retryLayout = false) {
+  const { ctx, input } = args;
+  const initial = await prepareItemOptionsAsync(args);
+  try {
+    await updateStoredItemOptionsAsync(ctx.db, initial.item, initial.updatedOptions);
+  } catch (error) {
+    if (!(error instanceof TRPCError) || error.code !== "CONFLICT") throw error;
+    if (!retryLayout || !input.expectedLayout || !tableKinds.includes(initial.item.kind)) throw error;
+    const keys = Object.keys(input.newOptions);
+    const [key] = keys;
+    if (
+      keys.length !== 1 ||
+      (key !== "columnWidths" && key !== "columnOrder") ||
+      typeof input.newOptions[key] !== "string"
+    ) {
+      throw error;
+    }
+
+    const latest = await prepareItemOptionsAsync(args, initial.item.kind);
+    if (!isDeepStrictEqual(initial.previousOptions[key], latest.previousOptions[key])) throw error;
+    await updateStoredItemOptionsAsync(ctx.db, latest.item, latest.updatedOptions);
+  }
+}
+
+async function prepareItemOptionsAsync({ ctx, input }: SaveItemOptions, expectedKind?: WidgetKind) {
   await throwIfActionForbiddenAsync(ctx, eq(boards.id, input.boardId), "modify");
 
   const item = await ctx.db.query.items.findFirst({
@@ -73,7 +101,7 @@ async function saveItemOptionsAsync({
   }
   const previousOptions = parse<Record<string, unknown>>(item.options);
   if (input.expectedLayout) {
-    if (input.expectedLayout.instanceId !== item.instanceId) {
+    if (input.expectedLayout.instanceId !== item.instanceId || (expectedKind && item.kind !== expectedKind)) {
       throw new TRPCError({ code: "CONFLICT", message: "Table was replaced; read it again" });
     }
     for (const key of ["columnOrder", "columnWidths"] as const) {
@@ -93,5 +121,5 @@ async function saveItemOptionsAsync({
     submittedItems: [{ id: item.id, kind: item.kind, options: updatedOptions }],
     storedItems: [{ id: item.id, kind: item.kind, options: previousOptions }],
   });
-  await updateStoredItemOptionsAsync(ctx.db, item, updatedOptions);
+  return { item, previousOptions, updatedOptions };
 }
