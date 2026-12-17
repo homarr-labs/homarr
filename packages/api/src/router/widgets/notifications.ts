@@ -174,26 +174,32 @@ export const notificationsRouter = createTRPCRouter({
       };
       await prepareIntegrationResponseCacheAsync();
       const collectionKey = getCollectionKey(ctx.integration);
-      const lock = createLockChannel(`notifications:delete:${collectionKey}`, {
-        useBoundedCacheClient: true,
-      });
+      const cacheOptions = { useBoundedCacheClient: true };
+      const lock = createLockChannel(`notifications:delete:${collectionKey}`, cacheOptions);
       const token = await lock.acquireAsync(BULK_DELETE_LOCK_SECONDS);
       if (!token) return { busy: true, hasFailures: false };
       const setBulkReadGenerationAsync = (value: string) =>
         lock.setIfOwnedAsync(token, getBulkReadKey(collectionKey), value, BULK_DELETE_LOCK_SECONDS * 1000);
       let hasFailures = false;
       let hasUnconfirmedDeletion = false;
+      let bulkReadPending = false;
       try {
-        if (ctx.integration.kind === "gotify") {
+        if ("getNotificationIdsAsync" in integration) {
+          const admission = createLockChannel(`notifications:admission:${collectionKey}`, cacheOptions);
+          if (!(await admission.acquireAsync(FORCED_REFRESH_MIN_INTERVAL_MS / 1000))) {
+            throw new TRPCError({ code: "TOO_MANY_REQUESTS", message: "Wait five seconds before retrying." });
+          }
           await recheckAccessAsync();
-          const handler = notificationsRequestHandler.handler(ctx.integration, {});
-          const { data, retryAt } = await handler.getDataAsync({ maxAgeMs: 0 });
-          const listedIds = new Set(data.map(({ id }) => id));
-          if (retryAt !== undefined || notifications.some(({ id }) => !listedIds.has(id))) {
+          const listedIds = await integration.getNotificationIdsAsync(deadline).catch(() => {
+            checkDeadline();
+            throw new TRPCError({ code: "PRECONDITION_FAILED", message: "Could not verify the Gotify message list." });
+          });
+          if (notifications.some(({ id }) => !listedIds.has(id))) {
             throw new TRPCError({ code: "CONFLICT", message: "Gotify messages changed. Refresh before deleting." });
           }
         }
-        if (!(await setBulkReadGenerationAsync("pending"))) throw new TRPCError({ code: "CONFLICT" });
+        bulkReadPending = await setBulkReadGenerationAsync("pending");
+        if (!bulkReadPending) throw new TRPCError({ code: "CONFLICT" });
         for (const batch of splitToChunksWithNItems(notifications, 4)) {
           checkDeadline();
           let targets = batch;
@@ -203,17 +209,17 @@ export const notificationsRouter = createTRPCRouter({
             const revisions = new Map(current.map(({ id, revision }) => [id, revision]));
             targets = batch.filter(({ id, revision }) => revision !== undefined && revisions.get(id) === revision);
             if (targets.length !== batch.length) hasFailures = true;
-            if (targets.length === 0) {
-              checkDeadline();
-              continue;
-            }
+            checkDeadline();
+            if (targets.length === 0) continue;
           }
           const dispatcher = ctx.integration.kind === "gotify" ? await createCertificateAgentAsync() : undefined;
           try {
+            const deleteNotificationAsync =
+              "prepareNotificationDeletionAsync" in integration
+                ? await integration.prepareNotificationDeletionAsync(deadline)
+                : (id: string) => integration.deleteNotificationAsync(id, deadline, dispatcher);
             await recheckAccessAsync();
-            const results = await Promise.allSettled(
-              targets.map(({ id }) => integration.deleteNotificationAsync(id, deadline, dispatcher)),
-            );
+            const results = await Promise.allSettled(targets.map(({ id }) => deleteNotificationAsync(id)));
             for (const result of results) {
               if (result.status === "fulfilled") continue;
               hasFailures = true;
@@ -229,8 +235,10 @@ export const notificationsRouter = createTRPCRouter({
         }
       } finally {
         try {
-          await invalidateNotificationsAsync(ctx.integration);
-          if (!hasUnconfirmedDeletion) await setBulkReadGenerationAsync(createId());
+          if (bulkReadPending) {
+            await invalidateNotificationsAsync(ctx.integration);
+            if (!hasUnconfirmedDeletion) await setBulkReadGenerationAsync(createId());
+          }
         } finally {
           if (!hasUnconfirmedDeletion) await lock.releaseAsync(token);
         }

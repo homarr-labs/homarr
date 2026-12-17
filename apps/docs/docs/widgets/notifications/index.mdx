@@ -59,6 +59,10 @@ If the service stops replying during deletion, Homarr stops sending new requests
 for up to 90 seconds from the start. Requests already sent can still finish, even after a refresh or after the wait
 ends. Check the service before trying again.
 
+For Gotify, Homarr checks the latest 100 messages before deleting any of them. If a selected message has
+disappeared, wait five seconds, refresh the list and confirm again. Connections to the same Gotify account
+share this five-second limit.
+
 Homarr skips Home Assistant messages that changed since confirmation. If an automation reuses an ID between
 Homarr's last check and the dismissal, Home Assistant can dismiss the replacement because it accepts only the ID.
 

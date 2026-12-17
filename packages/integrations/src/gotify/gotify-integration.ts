@@ -80,21 +80,30 @@ export class GotifyIntegration extends Integration implements INotificationsInte
     if (!response.ok) throw new ResponseError(response);
   }
 
-  public async getNotificationsAsync(): Promise<Notification[]> {
-    const [messagesResponse, applicationsById] = await Promise.all([
-      fetchWithTrustedCertificatesAsync(this.url("/message", { limit: 100 }), { headers: this.getHeaders() }),
-      this.getApplicationsByIdAsync(),
-    ]);
-
+  private async getMessagesAsync(signal?: AbortSignal) {
+    const messagesResponse = await fetchWithTrustedCertificatesAsync(this.url("/message", { limit: 100 }), {
+      headers: this.getHeaders(),
+      signal,
+    });
     if (!messagesResponse.ok) throw new ResponseError(messagesResponse);
 
     const messagesResult = await gotifyMessagesResponseSchema.safeParseAsync(await messagesResponse.json());
     if (!messagesResult.success) throw new Error(`Failed to parse Gotify response: ${messagesResult.error.message}`);
+    return messagesResult.data.messages;
+  }
+
+  public async getNotificationIdsAsync(signal: AbortSignal) {
+    const messages = await this.getMessagesAsync(signal);
+    return new Set(messages.map(({ id }) => String(id)));
+  }
+
+  public async getNotificationsAsync(): Promise<Notification[]> {
+    const [messages, applicationsById] = await Promise.all([this.getMessagesAsync(), this.getApplicationsByIdAsync()]);
 
     const imageProxy = new ImageProxy();
     const iconUrlsByApplicationId = new Map<number, string | undefined>();
     await Promise.all(
-      [...new Set(messagesResult.data.messages.map((message) => message.appid))].map(async (applicationId) => {
+      [...new Set(messages.map((message) => message.appid))].map(async (applicationId) => {
         const application = applicationsById.get(applicationId);
         if (!application) return;
         iconUrlsByApplicationId.set(
@@ -104,7 +113,7 @@ export class GotifyIntegration extends Integration implements INotificationsInte
       }),
     );
 
-    return messagesResult.data.messages.map((message): Notification => {
+    return messages.map((message): Notification => {
       const application = applicationsById.get(message.appid);
 
       return {

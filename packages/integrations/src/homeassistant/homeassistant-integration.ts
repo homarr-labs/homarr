@@ -124,6 +124,13 @@ const forecastResultSchema = z.object({
 
 export { SmartHomeActionNotSupportedError, SmartHomeEntityNotFoundError } from "./homeassistant-errors";
 
+const dismissNotificationCommand = (id: string) => ({
+  type: "call_service",
+  domain: "persistent_notification",
+  service: "dismiss",
+  service_data: { notification_id: id },
+});
+
 export class HomeAssistantIntegration
   extends Integration
   implements
@@ -161,15 +168,12 @@ export class HomeAssistantIntegration
   }
 
   public async deleteNotificationAsync(id: string, signal?: AbortSignal): Promise<void> {
-    await this.getConnection().sendAsync(
-      {
-        type: "call_service",
-        domain: "persistent_notification",
-        service: "dismiss",
-        service_data: { notification_id: id },
-      },
-      signal,
-    );
+    await this.getConnection().sendAsync(dismissNotificationCommand(id), signal);
+  }
+
+  public async prepareNotificationDeletionAsync(signal: AbortSignal) {
+    const send = await this.getConnection().prepareBatchAsync(signal);
+    return (id: string) => send(dismissNotificationCommand(id));
   }
 
   public async getSnapshotAsync(selection: SmartHomeEntitySelection): Promise<SmartHomeSnapshot> {

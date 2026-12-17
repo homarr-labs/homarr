@@ -34,6 +34,7 @@ const CONFIGURATION_CHECK_MS = 2_000;
 const UNSUPPORTED_REGISTRY_CODES = new Set(["unknown_command", "unauthorized"]);
 
 type CertificateOptions = IntegrationTestingInput["options"];
+type Command = { type: string } & Record<string, unknown>;
 
 export interface HomeAssistantConnectionOptions {
   key: string;
@@ -118,15 +119,22 @@ export class HomeAssistantConnection {
 
   private constructor(private readonly options: HomeAssistantConnectionOptions) {}
 
-  public async sendAsync<T = unknown>(
-    message: { type: string } & Record<string, unknown>,
-    signal?: AbortSignal,
-  ): Promise<T> {
+  public async sendAsync<T = unknown>(message: Command, signal?: AbortSignal): Promise<T> {
     signal?.throwIfAborted();
     this.touch();
     const socket = await this.getSocketAsync();
+    return await this.sendOnSocketAsync<T>(socket, message, signal);
+  }
+
+  public async prepareBatchAsync(signal: AbortSignal) {
+    this.touch();
+    const socket = await this.getSocketAsync();
+    return (message: Command) => this.sendOnSocketAsync(socket, message, signal);
+  }
+
+  private async sendOnSocketAsync<T>(socket: WebSocket, message: Command, signal?: AbortSignal): Promise<T> {
     signal?.throwIfAborted();
-    if (this.closed) throw connectionClosedError();
+    if (this.closed || socket.readyState !== WebSocket.OPEN) throw connectionClosedError();
     const id = this.nextId++;
     return await new Promise<T>((resolve, reject) => {
       const timeout = setTimeout(() => {
