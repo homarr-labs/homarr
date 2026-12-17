@@ -438,7 +438,7 @@ export default function DockerWidget({
     columnWidths: options.columnWidths,
     itemId,
     storeKeyPrefix: "docker-containers",
-    onLayoutChange: persistLayout,
+    ...persistLayout,
   });
 
   const [contextMenu, setContextMenu] = useState<ContextMenuState | null>(null);

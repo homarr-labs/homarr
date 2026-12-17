@@ -734,7 +734,7 @@ export default function DownloadClientsWidget({
     columnWidths: options.columnWidths,
     itemId,
     storeKeyPrefix: "downloads",
-    onLayoutChange: persistOption,
+    ...persistOption,
   });
   const fillColumnAccessor = columns.find(({ accessor }) => accessor === "name")?.accessor ?? columns[0]?.accessor;
 

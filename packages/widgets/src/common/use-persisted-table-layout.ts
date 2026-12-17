@@ -1,6 +1,7 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
+import { notifyManager } from "@tanstack/react-query";
 import type { DataTableColumn } from "mantine-datatable";
 import { useDataTableColumns } from "mantine-datatable";
 
@@ -17,7 +18,6 @@ type TableLayout = Required<TableLayoutOptions>;
 type LayoutPatch = (base: TableLayout) => TableLayoutOptions;
 
 interface TableLayoutSave {
-  itemId: string | undefined;
   apply: LayoutPatch;
   result: Promise<TableLayout>;
 }
@@ -27,7 +27,7 @@ interface PendingTableLayout {
   initial: TableLayout;
   previous?: Promise<TableLayout>;
   apply: LayoutPatch;
-  itemId: string | undefined;
+  saveKey: string;
   onLayoutChange: (layout: TableLayoutOptions) => void | Promise<void>;
   storeKey: string;
 }
@@ -47,10 +47,24 @@ interface UsePersistedTableLayoutProps<T> {
   columnWidths: string;
   itemId: string | undefined;
   storeKeyPrefix: string;
+  saveKey?: string;
   onLayoutChange: PendingTableLayout["onLayoutChange"];
 }
 
 const layoutSaveDelay = 350;
+const tableSaves = new Map<string, TableLayoutSave[]>();
+const listeners = new Set<() => void>();
+
+const subscribe = (listener: () => void) => {
+  listeners.add(listener);
+  return () => listeners.delete(listener);
+};
+
+const updateTableSaves = (key: string, saves: TableLayoutSave[]) => {
+  if (saves.length) tableSaves.set(key, saves);
+  else tableSaves.delete(key);
+  for (const listener of listeners) listener();
+};
 
 export const useTableLayoutPersistence = ({
   boardId,
@@ -58,14 +72,17 @@ export const useTableLayoutPersistence = ({
   itemId,
   saveItemOptions,
   setOptions,
-}: UseTableLayoutPersistenceProps) =>
-  useCallback(
+}: UseTableLayoutPersistenceProps) => {
+  const onLayoutChange = useCallback(
     (newOptions: TableLayoutOptions) => {
       if (hasChangeAccess && boardId && itemId) return saveItemOptions({ boardId, itemId, newOptions });
       setOptions({ newOptions });
     },
     [boardId, hasChangeAccess, itemId, saveItemOptions, setOptions],
   );
+  const saveKey = hasChangeAccess && boardId && itemId ? JSON.stringify([boardId, itemId]) : undefined;
+  return { onLayoutChange, saveKey };
+};
 
 const toPixelWidth = (width: string | number | undefined): number | undefined => {
   if (typeof width === "number" && Number.isFinite(width) && width > 0) return width;
@@ -118,19 +135,21 @@ export const usePersistedTableLayout = <T>({
   columnWidths: persistedWidths,
   itemId,
   storeKeyPrefix,
+  saveKey = "",
   onLayoutChange,
 }: UsePersistedTableLayoutProps<T>) => {
-  const [saving, setSaving] = useState<TableLayoutSave[]>([]);
+  const saving = useSyncExternalStore(
+    subscribe,
+    () => tableSaves.get(saveKey),
+    () => undefined,
+  );
   const [editingKey, setEditingKey] = useState<string>();
   const visibleAccessors = useMemo(() => columns.map(({ accessor }) => String(accessor)), [columns]);
   const storeKey = `${storeKeyPrefix}-${itemId ?? "preview"}-${[...visibleAccessors].toSorted().join(",")}`;
   const editing = editingKey === storeKey;
   let projected = { columnOrder: persistedOrder, columnWidths: persistedWidths };
-  let previous: Promise<TableLayout> | undefined;
-  for (const save of saving) {
-    if (save.itemId !== itemId) continue;
+  for (const save of saving ?? []) {
     projected = { ...projected, ...save.apply(projected) };
-    previous = save.result;
   }
   const { columnOrder, columnWidths } = projected;
   const savedOrder = useMemo(() => parseColumnOrder(columnOrder, columnAccessors), [columnAccessors, columnOrder]);
@@ -160,7 +179,7 @@ export const usePersistedTableLayout = <T>({
     () => Object.fromEntries(columnsWidth.flatMap((entry) => Object.entries(entry))),
     [columnsWidth],
   );
-  const layoutKey = JSON.stringify([storeKey, columnOrder, columnWidths]);
+  const layoutKey = JSON.stringify([storeKey, restoredOrder, savedColumns.map((column) => column.width)]);
   const restoringLayoutKey = useRef<string | undefined>(undefined);
   const [syncedLayoutKey, setSyncedLayoutKey] = useState<string>();
   useEffect(() => {
@@ -210,8 +229,11 @@ export const usePersistedTableLayout = <T>({
     saveTimeout.current = undefined;
     if (!pending) return;
     setEditingKey(undefined);
+    const key = pending.saveKey;
+    const active = tableSaves.get(key) ?? [];
+    const previous = active.at(-1)?.result ?? pending.previous;
     const save = async () => {
-      const base = pending.previous ? await pending.previous : pending.initial;
+      const base = previous ? await previous : pending.initial;
       const patch = pending.apply(base);
       if (Object.keys(patch).length === 0) return base;
       try {
@@ -222,9 +244,14 @@ export const usePersistedTableLayout = <T>({
         return base;
       }
     };
-    const entry = { itemId: pending.itemId, apply: pending.apply, result: save() };
-    setSaving((current) => [...current, entry]);
-    void entry.result.then(() => setSaving((current) => current.filter((active) => active !== entry)));
+    const entry = { apply: pending.apply, result: save() };
+    if (!key) return;
+    updateTableSaves(key, [...active, entry]);
+    void entry.result.then(
+      notifyManager.batchCalls(() =>
+        updateTableSaves(key, tableSaves.get(key)?.filter((other) => other !== entry) ?? []),
+      ),
+    );
   }, []);
   useEffect(() => {
     if (pendingLayout.current && pendingLayout.current.storeKey !== storeKey) flushPendingLayout();
@@ -266,9 +293,9 @@ export const usePersistedTableLayout = <T>({
       pendingLayout.current ??= {
         changes: new Set(),
         initial: { columnOrder, columnWidths },
-        previous,
+        previous: saving?.at(-1)?.result,
         apply: () => ({}),
-        itemId,
+        saveKey,
         onLayoutChange,
         storeKey,
       };
@@ -278,10 +305,10 @@ export const usePersistedTableLayout = <T>({
       window.clearTimeout(saveTimeout.current);
       saveTimeout.current = window.setTimeout(flushPendingLayout, layoutSaveDelay);
     },
-    [columnOrder, columnWidths, flushPendingLayout, itemId, onLayoutChange, previous, storeKey, updatePendingLayout],
+    [columnOrder, columnWidths, flushPendingLayout, onLayoutChange, saveKey, saving, storeKey, updatePendingLayout],
   );
 
-  if (!editing && syncedLayoutKey !== layoutKey)
+  if (!editing)
     return { effectiveColumns: savedColumns, storeKey, onColumnLayoutChange, setColumnsOrder, setMultipleColumnWidths };
   return { effectiveColumns, storeKey, onColumnLayoutChange, setColumnsOrder, setMultipleColumnWidths };
 };

@@ -674,7 +674,7 @@ export function SystemInfoTable({
       columnWidths: options.columnWidths,
       itemId,
       storeKeyPrefix: "beszel-system-table",
-      onLayoutChange: persistLayout,
+      ...persistLayout,
     });
 
   const handleRowClick = useCallback(

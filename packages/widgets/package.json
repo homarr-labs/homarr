@@ -79,6 +79,7 @@
     "@mantine/schedule": "catalog:",
     "@rexa-developer/tiks": "catalog:",
     "@tabler/icons-react": "catalog:",
+    "@tanstack/react-query": "catalog:",
     "@tiptap/extension-color": "catalog:",
     "@tiptap/extension-details": "catalog:",
     "@tiptap/extension-highlight": "catalog:",

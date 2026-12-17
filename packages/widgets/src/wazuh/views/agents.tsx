@@ -312,7 +312,7 @@ export function WazuhAgentsView({
     columnWidths: options.columnWidths,
     itemId,
     storeKeyPrefix: "wazuh-agents",
-    onLayoutChange: persistLayout,
+    ...persistLayout,
   });
 
   const compact = height < 170 || width < 260;
