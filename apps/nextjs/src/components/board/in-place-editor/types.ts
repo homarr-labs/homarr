@@ -21,7 +21,7 @@ export interface AreaSize {
   height: number;
 }
 
-export type CommitHandler = (value: WidgetEditModalState, area?: AreaRect) => void;
+export type CommitHandler = (value: WidgetEditModalState, baseline?: WidgetEditModalState, area?: AreaRect) => void;
 
 export interface AddInPlaceSession {
   mode: "create" | "edit";

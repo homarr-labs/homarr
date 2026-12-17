@@ -238,7 +238,7 @@ export const addInPlaceActions = {
     const size = { width: session.area.w, height: session.area.h };
     if (session.mode === "edit") {
       const changedArea = serialize(session.baselineArea) !== serialize(session.area);
-      session.onCommit?.(draft, changedArea ? session.area : undefined);
+      session.onCommit?.(draft, session.baseline, changedArea ? session.area : undefined);
     } else if (!commitBridge?.create(session, draft, size)) {
       if (!session.draft) addInPlaceActions.setDraft(draft);
       return;

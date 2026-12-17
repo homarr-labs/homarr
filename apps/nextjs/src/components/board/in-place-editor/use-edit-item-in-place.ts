@@ -4,8 +4,10 @@ import { useCallback } from "react";
 
 import { useCurrentLayout, useRequiredBoard } from "@homarr/boards/context";
 import { getDeckCardOfEntry } from "@homarr/boards/deck";
+import { useUpdateBoard } from "@homarr/boards/updater";
 
 import type { SectionItem } from "~/app/[locale]/boards/_types";
+import { editItemCallback } from "~/components/board/items/actions/edit-item";
 import { useItemActions } from "~/components/board/items/item-actions";
 import { useAddInPlaceEntry } from "./use-add-in-place-entry";
 
@@ -13,7 +15,8 @@ export const useEditItemInPlace = (item: SectionItem, onEdited?: () => void) => 
   const board = useRequiredBoard();
   const layoutId = useCurrentLayout();
   const { editInPlace } = useAddInPlaceEntry();
-  const { updateItemOptions, updateItemAdvancedOptions, updateItemIntegrations, moveAndResizeItem } = useItemActions();
+  const { updateBoard } = useUpdateBoard();
+  const { moveAndResizeItem } = useItemActions();
 
   return useCallback(
     () =>
@@ -30,10 +33,8 @@ export const useEditItemInPlace = (item: SectionItem, onEdited?: () => void) => 
           integrationIds: item.integrationIds,
           advancedOptions: item.advancedOptions,
         },
-        onCommit: ({ options, integrationIds, advancedOptions }, area) => {
-          updateItemOptions({ itemId: item.id, newOptions: options });
-          updateItemAdvancedOptions({ itemId: item.id, newAdvancedOptions: advancedOptions });
-          updateItemIntegrations({ itemId: item.id, newIntegrations: integrationIds });
+        onCommit: (draft, baseline, area) => {
+          updateBoard(editItemCallback(item.id, baseline?.options ?? item.options, draft));
           if (area) {
             moveAndResizeItem({
               itemId: item.id,
@@ -46,16 +47,6 @@ export const useEditItemInPlace = (item: SectionItem, onEdited?: () => void) => 
           onEdited?.();
         },
       }),
-    [
-      board,
-      editInPlace,
-      item,
-      layoutId,
-      moveAndResizeItem,
-      onEdited,
-      updateItemAdvancedOptions,
-      updateItemIntegrations,
-      updateItemOptions,
-    ],
+    [board, editInPlace, item, layoutId, moveAndResizeItem, onEdited, updateBoard],
   );
 };

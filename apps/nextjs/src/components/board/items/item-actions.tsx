@@ -6,7 +6,6 @@ import { useActiveBoardTabId } from "@homarr/boards/tabs";
 import { useUpdateBoard } from "@homarr/boards/updater";
 import { showErrorNotification } from "@homarr/notifications";
 import { useI18n } from "@homarr/translation/client";
-import type { BoardItemAdvancedOptions } from "@homarr/validation/shared";
 
 import type { Board } from "~/app/[locale]/boards/_types";
 
@@ -24,17 +23,7 @@ import { removeItemCallback } from "./actions/remove-item";
 interface UpdateItemOptions {
   itemId: string;
   newOptions: Record<string, unknown>;
-  patchFrom?: Board;
-}
-
-interface UpdateItemAdvancedOptions {
-  itemId: string;
-  newAdvancedOptions: BoardItemAdvancedOptions;
-}
-
-interface UpdateItemIntegrations {
-  itemId: string;
-  newIntegrations: string[];
+  patchFrom: Board;
 }
 
 const isItemOnDeck = (board: Board, itemId: string) =>
@@ -80,36 +69,15 @@ export const useItemActions = () => {
           ...previous,
           items: previous.items.map((item) => {
             if (item.id !== itemId) return item;
-            const options = patchFrom ? { ...item.options, ...newOptions } : newOptions;
-            return { ...item, options };
+            if (item.kind === "notebook" && "content" in newOptions) {
+              const original = patchFrom.items.find((candidate) => candidate.id === item.id);
+              if (original?.options.content !== item.options.content) return item;
+            }
+            return { ...item, options: { ...item.options, ...newOptions } };
           }),
         }),
         patchFrom,
       );
-    },
-    [updateBoard],
-  );
-
-  const updateItemAdvancedOptions = useCallback(
-    ({ itemId, newAdvancedOptions }: UpdateItemAdvancedOptions) => {
-      updateBoard((previous) => ({
-        ...previous,
-        items: previous.items.map((item) =>
-          item.id !== itemId ? item : { ...item, advancedOptions: newAdvancedOptions },
-        ),
-      }));
-    },
-    [updateBoard],
-  );
-
-  const updateItemIntegrations = useCallback(
-    ({ itemId, newIntegrations }: UpdateItemIntegrations) => {
-      updateBoard((previous) => ({
-        ...previous,
-        items: previous.items.map((item) =>
-          item.id !== itemId || !("integrationIds" in item) ? item : { ...item, integrationIds: newIntegrations },
-        ),
-      }));
     },
     [updateBoard],
   );
@@ -140,8 +108,6 @@ export const useItemActions = () => {
     moveItemToSection,
     removeItem,
     updateItemOptions,
-    updateItemAdvancedOptions,
-    updateItemIntegrations,
     duplicateItem,
     createItem,
   };
