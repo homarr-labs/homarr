@@ -2089,6 +2089,7 @@
       },
       "update": {
         "success": "Thay đổi đã được áp dụng thành công",
+        "boardConflict": "",
         "error": "Không thể áp dụng thay đổi"
       },
       "transfer": {
@@ -2168,7 +2169,9 @@
           "invalidFileName": "Tên tệp không hợp lệ",
           "fileTooLarge": "Tệp quá lớn, kích thước tối đa là {maxSize}",
           "invalidConfiguration": "Cấu hình không hợp lệ",
-          "groupNameTaken": "Tên nhóm đã được sử dụng"
+          "groupNameTaken": "Tên nhóm đã được sử dụng",
+          "deckCardIdsUnique": "",
+          "deckItemOnOneCard": ""
         }
       }
     },
@@ -2439,10 +2442,98 @@
         }
       },
       "remove": {
-        "message": "Xóa vùng chứa này? Nội dung của vùng chứa sẽ chuyển vào khu vực xung quanh."
+        "message": "Xóa vùng chứa này? Nội dung của vùng chứa sẽ chuyển vào khu vực xung quanh.",
+        "blocked": ""
       },
       "editBar": {
         "edit": "Sửa"
+      },
+      "deck": {
+        "roleDescription": "",
+        "choose": "",
+        "pause": "",
+        "resume": "",
+        "empty": "",
+        "renameHint": "",
+        "region": "",
+        "shortPosition": "",
+        "cardTitle": "",
+        "previous": "",
+        "next": "",
+        "menu": "",
+        "add": "",
+        "enable": "",
+        "rename": "",
+        "moveEarlier": "",
+        "moveLater": "",
+        "settings": "",
+        "remove": "",
+        "confirmRemove": "",
+        "confirmTurnOff": "",
+        "removeBlocked": "",
+        "turnOff": "",
+        "target": "",
+        "currentCard": "",
+        "error": {
+          "title": "",
+          "add": "",
+          "enable": "",
+          "rename": "",
+          "remove": "",
+          "reorder": "",
+          "restore": "",
+          "duplicate": ""
+        },
+        "fitToContentUnavailable": "",
+        "field": {
+          "title": ""
+        },
+        "option": {
+          "title": "",
+          "rotate": {
+            "label": "",
+            "description": ""
+          },
+          "intervalSeconds": {
+            "label": ""
+          },
+          "pauseOnHover": {
+            "label": ""
+          },
+          "resumeAfterSeconds": {
+            "label": "",
+            "description": ""
+          },
+          "firstCard": {
+            "label": "",
+            "option": {
+              "first": "",
+              "lastViewed": "",
+              "random": ""
+            }
+          },
+          "transition": {
+            "label": "",
+            "option": {
+              "roll": "",
+              "fade": "",
+              "none": ""
+            }
+          },
+          "indicator": {
+            "label": "",
+            "option": {
+              "fill": "",
+              "dots": "",
+              "count": "",
+              "bar": "",
+              "none": ""
+            }
+          },
+          "showTitle": {
+            "label": ""
+          }
+        }
       }
     }
   },
@@ -2482,7 +2573,8 @@
         "description": "Chọn nơi tiện ích sẽ xuất hiện. Bạn vẫn có thể di chuyển tiện ích sau.",
         "mainCanvas": "Canvas chính",
         "leftRail": "Thanh bên trái",
-        "rightRail": "Thanh bên phải"
+        "rightRail": "Thanh bên phải",
+        "unavailable": ""
       },
       "connectionStatus": {
         "ready": "Sẵn sàng",
@@ -2531,6 +2623,10 @@
       "pasteInvalid": "Bảng nhớ tạm không chứa các mục bảng Homarr hợp lệ.",
       "pasteUnavailable": "Các mục đã sao chép không vừa trên bảng này.",
       "removed": "{count, plural, other {Đã xóa {count, number} mục}}",
+      "confirmDelete": "",
+      "confirmCut": "",
+      "hiddenLocations": "",
+      "cut": "",
       "move": "Di chuyển",
       "moveTo": "Di chuyển các mục đã chọn",
       "clear": "Xóa lựa chọn",
@@ -2538,6 +2634,7 @@
       "keyboardToggle": "",
       "saveErrorTitle": "Không thể cập nhật các mục",
       "saveErrorMessage": "Không thể lưu thay đổi. Bảng đã được làm mới.",
+      "draftSaveError": "",
       "moveUnavailableTitle": "Không thể di chuyển các mục đã chọn",
       "moveUnavailableMessage": "Đích không đủ chỗ cho toàn bộ lựa chọn.",
       "moveToTab": "",
@@ -2546,6 +2643,7 @@
     "moveResize": {
       "title": "Di chuyển / đổi cỡ mục",
       "sizeOverlap": "",
+      "rejected": "",
       "entryLabel": "{name}, cột {column}, hàng {row}",
       "target": {
         "numbered": "{name}, đích {index}",
@@ -3397,6 +3495,7 @@
         }
       },
       "saveFailed": "Không thể lưu ghi chú",
+      "refreshFailed": "",
       "documentStats": "{words, plural, other {# từ}} · {characters, plural, other {# ký tự}}"
     },
     "anchorNote": {
@@ -7207,6 +7306,8 @@
       "agents": {
         "title": "",
         "total": "",
+        "layoutSaveTitle": "",
+        "layoutSaveMessage": "",
         "status": {
           "active": "",
           "disconnected": "",

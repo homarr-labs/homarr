@@ -2089,6 +2089,7 @@
       },
       "update": {
         "success": "Els canvis s'han aplicat correctament",
+        "boardConflict": "",
         "error": "No s'han pogut aplicar els canvis"
       },
       "transfer": {
@@ -2168,7 +2169,9 @@
           "invalidFileName": "Nom de fitxer no vàlid",
           "fileTooLarge": "El fitxer és massa gran, la mida màxima és {maxSize}",
           "invalidConfiguration": "Configuració no vàlida",
-          "groupNameTaken": "El nom del grup ja està en ús"
+          "groupNameTaken": "El nom del grup ja està en ús",
+          "deckCardIdsUnique": "",
+          "deckItemOnOneCard": ""
         }
       }
     },
@@ -2439,10 +2442,98 @@
         }
       },
       "remove": {
-        "message": "Voleu eliminar aquest contenidor? El contingut es mourà a l'àrea circumdant."
+        "message": "Voleu eliminar aquest contenidor? El contingut es mourà a l'àrea circumdant.",
+        "blocked": ""
       },
       "editBar": {
         "edit": ""
+      },
+      "deck": {
+        "roleDescription": "",
+        "choose": "",
+        "pause": "",
+        "resume": "",
+        "empty": "",
+        "renameHint": "",
+        "region": "",
+        "shortPosition": "",
+        "cardTitle": "",
+        "previous": "",
+        "next": "",
+        "menu": "",
+        "add": "",
+        "enable": "",
+        "rename": "",
+        "moveEarlier": "",
+        "moveLater": "",
+        "settings": "",
+        "remove": "",
+        "confirmRemove": "",
+        "confirmTurnOff": "",
+        "removeBlocked": "",
+        "turnOff": "",
+        "target": "",
+        "currentCard": "",
+        "error": {
+          "title": "",
+          "add": "",
+          "enable": "",
+          "rename": "",
+          "remove": "",
+          "reorder": "",
+          "restore": "",
+          "duplicate": ""
+        },
+        "fitToContentUnavailable": "",
+        "field": {
+          "title": ""
+        },
+        "option": {
+          "title": "",
+          "rotate": {
+            "label": "",
+            "description": ""
+          },
+          "intervalSeconds": {
+            "label": ""
+          },
+          "pauseOnHover": {
+            "label": ""
+          },
+          "resumeAfterSeconds": {
+            "label": "",
+            "description": ""
+          },
+          "firstCard": {
+            "label": "",
+            "option": {
+              "first": "",
+              "lastViewed": "",
+              "random": ""
+            }
+          },
+          "transition": {
+            "label": "",
+            "option": {
+              "roll": "",
+              "fade": "",
+              "none": ""
+            }
+          },
+          "indicator": {
+            "label": "",
+            "option": {
+              "fill": "",
+              "dots": "",
+              "count": "",
+              "bar": "",
+              "none": ""
+            }
+          },
+          "showTitle": {
+            "label": ""
+          }
+        }
       }
     }
   },
@@ -2482,7 +2573,8 @@
         "description": "Trieu on ha d'aparèixer el giny. Encara el podreu moure més tard.",
         "mainCanvas": "Llenç principal",
         "leftRail": "Barra esquerra",
-        "rightRail": "Barra dreta"
+        "rightRail": "Barra dreta",
+        "unavailable": ""
       },
       "connectionStatus": {
         "ready": "Preparat",
@@ -2531,6 +2623,10 @@
       "pasteInvalid": "El porta-retalls no conté elements de tauler d'Homarr vàlids.",
       "pasteUnavailable": "Els elements copiats no caben en aquest tauler.",
       "removed": "{count, plural, one {S'ha eliminat # element} other {S'han eliminat # elements}}",
+      "confirmDelete": "",
+      "confirmCut": "",
+      "hiddenLocations": "",
+      "cut": "",
       "move": "Mou",
       "moveTo": "Mou els elements seleccionats",
       "clear": "Esborra la selecció",
@@ -2538,6 +2634,7 @@
       "keyboardToggle": "",
       "saveErrorTitle": "No s'han pogut actualitzar els elements",
       "saveErrorMessage": "No s'han pogut desar els canvis. S'ha actualitzat el tauler.",
+      "draftSaveError": "",
       "moveUnavailableTitle": "No s'han pogut moure els elements seleccionats",
       "moveUnavailableMessage": "La destinació no té prou espai per a tota la selecció.",
       "moveToTab": "",
@@ -2546,6 +2643,7 @@
     "moveResize": {
       "title": "Mou / redimensiona element",
       "sizeOverlap": "",
+      "rejected": "",
       "entryLabel": "{name}, columna {column}, fila {row}",
       "target": {
         "numbered": "{name}, destinació {index}",
@@ -3397,6 +3495,7 @@
         }
       },
       "saveFailed": "No s'ha pogut desar la nota",
+      "refreshFailed": "",
       "documentStats": "{words, plural, one {# paraula} other {# paraules}} · {characters, plural, one {# caràcter} other {# caràcters}}"
     },
     "anchorNote": {
@@ -7207,6 +7306,8 @@
       "agents": {
         "title": "",
         "total": "",
+        "layoutSaveTitle": "",
+        "layoutSaveMessage": "",
         "status": {
           "active": "",
           "disconnected": "",

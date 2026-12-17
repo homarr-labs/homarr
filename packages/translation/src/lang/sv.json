@@ -2089,6 +2089,7 @@
       },
       "update": {
         "success": "Ändringarna har sparats",
+        "boardConflict": "",
         "error": "Kunde inte tillämpa ändringar"
       },
       "transfer": {
@@ -2168,7 +2169,9 @@
           "invalidFileName": "Ogiltigt filnamn",
           "fileTooLarge": "Filen är för stor, maximal storlek är {maxSize}",
           "invalidConfiguration": "Ogiltig konfiguration",
-          "groupNameTaken": "Gruppnamnet används redan"
+          "groupNameTaken": "Gruppnamnet används redan",
+          "deckCardIdsUnique": "",
+          "deckItemOnOneCard": ""
         }
       }
     },
@@ -2439,10 +2442,98 @@
         }
       },
       "remove": {
-        "message": "Ta bort denna behållare? Dess innehåll kommer att flytta in i det omgivande området."
+        "message": "Ta bort denna behållare? Dess innehåll kommer att flytta in i det omgivande området.",
+        "blocked": ""
       },
       "editBar": {
         "edit": "Redigera"
+      },
+      "deck": {
+        "roleDescription": "",
+        "choose": "",
+        "pause": "",
+        "resume": "",
+        "empty": "",
+        "renameHint": "",
+        "region": "",
+        "shortPosition": "",
+        "cardTitle": "",
+        "previous": "",
+        "next": "",
+        "menu": "",
+        "add": "",
+        "enable": "",
+        "rename": "",
+        "moveEarlier": "",
+        "moveLater": "",
+        "settings": "",
+        "remove": "",
+        "confirmRemove": "",
+        "confirmTurnOff": "",
+        "removeBlocked": "",
+        "turnOff": "",
+        "target": "",
+        "currentCard": "",
+        "error": {
+          "title": "",
+          "add": "",
+          "enable": "",
+          "rename": "",
+          "remove": "",
+          "reorder": "",
+          "restore": "",
+          "duplicate": ""
+        },
+        "fitToContentUnavailable": "",
+        "field": {
+          "title": ""
+        },
+        "option": {
+          "title": "",
+          "rotate": {
+            "label": "",
+            "description": ""
+          },
+          "intervalSeconds": {
+            "label": ""
+          },
+          "pauseOnHover": {
+            "label": ""
+          },
+          "resumeAfterSeconds": {
+            "label": "",
+            "description": ""
+          },
+          "firstCard": {
+            "label": "",
+            "option": {
+              "first": "",
+              "lastViewed": "",
+              "random": ""
+            }
+          },
+          "transition": {
+            "label": "",
+            "option": {
+              "roll": "",
+              "fade": "",
+              "none": ""
+            }
+          },
+          "indicator": {
+            "label": "",
+            "option": {
+              "fill": "",
+              "dots": "",
+              "count": "",
+              "bar": "",
+              "none": ""
+            }
+          },
+          "showTitle": {
+            "label": ""
+          }
+        }
       }
     }
   },
@@ -2482,7 +2573,8 @@
         "description": "Välj var widgeten ska visas. Du kan fortfarande flytta den senare.",
         "mainCanvas": "Huvudduk",
         "leftRail": "Vänster räls",
-        "rightRail": "Höger räls"
+        "rightRail": "Höger räls",
+        "unavailable": ""
       },
       "connectionStatus": {
         "ready": "Redo",
@@ -2531,6 +2623,10 @@
       "pasteInvalid": "Urklipp innehåller inte giltiga Homarr board objekt.",
       "pasteUnavailable": "De kopierade objekten passar inte på denna tavla.",
       "removed": "{count, plural, one {# objekt borttagna} other {# objekt borttagna}}",
+      "confirmDelete": "",
+      "confirmCut": "",
+      "hiddenLocations": "",
+      "cut": "",
       "move": "Flytta",
       "moveTo": "Flytta valda objekt",
       "clear": "Rensa markering",
@@ -2538,6 +2634,7 @@
       "keyboardToggle": "",
       "saveErrorTitle": "Det gick inte att uppdatera objekt",
       "saveErrorMessage": "Ändringarna kunde inte sparas. Tavlan har uppdaterats.",
+      "draftSaveError": "",
       "moveUnavailableTitle": "Kunde inte flytta valda objekt",
       "moveUnavailableMessage": "Destinationen har inte tillräckligt med utrymme för hela urvalet.",
       "moveToTab": "",
@@ -2546,6 +2643,7 @@
     "moveResize": {
       "title": "Flytta/ändra storlek på objekt",
       "sizeOverlap": "",
+      "rejected": "",
       "entryLabel": "{name}, kolumn {column}, rad {row}",
       "target": {
         "numbered": "",
@@ -3397,6 +3495,7 @@
         }
       },
       "saveFailed": "Det gick inte att spara anteckningen",
+      "refreshFailed": "",
       "documentStats": "{words, plural, one {# ord} other {# ord}} · {characters, plural, one {# tecken} other {# tecken}}"
     },
     "anchorNote": {
@@ -7207,6 +7306,8 @@
       "agents": {
         "title": "Agenter",
         "total": "{count} agenter",
+        "layoutSaveTitle": "",
+        "layoutSaveMessage": "",
         "status": {
           "active": "Aktiv",
           "disconnected": "Frånkopplad",

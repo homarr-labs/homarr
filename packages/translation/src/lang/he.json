@@ -2089,6 +2089,7 @@
       },
       "update": {
         "success": "השינויים הוחלו בהצלחה",
+        "boardConflict": "",
         "error": "לא ניתן להחיל שינויים"
       },
       "transfer": {
@@ -2168,7 +2169,9 @@
           "invalidFileName": "שם קובץ לא חוקי",
           "fileTooLarge": "הקובץ גדול מדי, הגודל המרבי הוא {maxSize}",
           "invalidConfiguration": "תצורה לא חוקית",
-          "groupNameTaken": "שם הקבוצה כבר תפוס"
+          "groupNameTaken": "שם הקבוצה כבר תפוס",
+          "deckCardIdsUnique": "",
+          "deckItemOnOneCard": ""
         }
       }
     },
@@ -2439,10 +2442,98 @@
         }
       },
       "remove": {
-        "message": "להסיר את המכל הזה? התוכן שלו יועבר לאזור המקיף אותו."
+        "message": "להסיר את המכל הזה? התוכן שלו יועבר לאזור המקיף אותו.",
+        "blocked": ""
       },
       "editBar": {
         "edit": "עריכה"
+      },
+      "deck": {
+        "roleDescription": "",
+        "choose": "",
+        "pause": "",
+        "resume": "",
+        "empty": "",
+        "renameHint": "",
+        "region": "",
+        "shortPosition": "",
+        "cardTitle": "",
+        "previous": "",
+        "next": "",
+        "menu": "",
+        "add": "",
+        "enable": "",
+        "rename": "",
+        "moveEarlier": "",
+        "moveLater": "",
+        "settings": "",
+        "remove": "",
+        "confirmRemove": "",
+        "confirmTurnOff": "",
+        "removeBlocked": "",
+        "turnOff": "",
+        "target": "",
+        "currentCard": "",
+        "error": {
+          "title": "",
+          "add": "",
+          "enable": "",
+          "rename": "",
+          "remove": "",
+          "reorder": "",
+          "restore": "",
+          "duplicate": ""
+        },
+        "fitToContentUnavailable": "",
+        "field": {
+          "title": ""
+        },
+        "option": {
+          "title": "",
+          "rotate": {
+            "label": "",
+            "description": ""
+          },
+          "intervalSeconds": {
+            "label": ""
+          },
+          "pauseOnHover": {
+            "label": ""
+          },
+          "resumeAfterSeconds": {
+            "label": "",
+            "description": ""
+          },
+          "firstCard": {
+            "label": "",
+            "option": {
+              "first": "",
+              "lastViewed": "",
+              "random": ""
+            }
+          },
+          "transition": {
+            "label": "",
+            "option": {
+              "roll": "",
+              "fade": "",
+              "none": "ללא"
+            }
+          },
+          "indicator": {
+            "label": "",
+            "option": {
+              "fill": "",
+              "dots": "",
+              "count": "",
+              "bar": "",
+              "none": "ללא"
+            }
+          },
+          "showTitle": {
+            "label": ""
+          }
+        }
       }
     }
   },
@@ -2482,7 +2573,8 @@
         "description": "בחרו היכן הווידג׳ט יופיע. עדיין תוכלו להזיז אותו מאוחר יותר.",
         "mainCanvas": "משטח ראשי",
         "leftRail": "סרגל שמאלי",
-        "rightRail": "סרגל ימני"
+        "rightRail": "סרגל ימני",
+        "unavailable": ""
       },
       "connectionStatus": {
         "ready": "מוכן",
@@ -2531,6 +2623,10 @@
       "pasteInvalid": "הלוח אינו מכיל פריטי לוח תקינים של Homarr.",
       "pasteUnavailable": "הפריטים שהועתקו אינם מתאימים ללוח הזה.",
       "removed": "{count, plural, one {פריט אחד הוסר} two {שני פריטים הוסרו} other {# פריטים הוסרו}}",
+      "confirmDelete": "",
+      "confirmCut": "",
+      "hiddenLocations": "",
+      "cut": "",
       "move": "העברה",
       "moveTo": "העברת הפריטים שנבחרו",
       "clear": "ניקוי הבחירה",
@@ -2538,6 +2634,7 @@
       "keyboardToggle": "",
       "saveErrorTitle": "לא ניתן לעדכן פריטים",
       "saveErrorMessage": "לא ניתן היה לשמור את השינויים. הלוח רוענן.",
+      "draftSaveError": "",
       "moveUnavailableTitle": "לא ניתן להעביר את הפריטים שנבחרו",
       "moveUnavailableMessage": "ביעד אין מספיק מקום לכל הבחירה.",
       "moveToTab": "",
@@ -2546,6 +2643,7 @@
     "moveResize": {
       "title": "הזז/שנה גודל פריט",
       "sizeOverlap": "",
+      "rejected": "",
       "entryLabel": "{name}, עמודה {column}, שורה {row}",
       "target": {
         "numbered": "{name}, יעד {index}",
@@ -3397,6 +3495,7 @@
         }
       },
       "saveFailed": "לא ניתן לשמור את ההערה",
+      "refreshFailed": "",
       "documentStats": "{words, plural, one {# מילה} two {# מילים} other {# מילים}} · {characters, plural, one {# תו} two {# תווים} other {# תווים}}"
     },
     "anchorNote": {
@@ -7207,6 +7306,8 @@
       "agents": {
         "title": "",
         "total": "",
+        "layoutSaveTitle": "",
+        "layoutSaveMessage": "",
         "status": {
           "active": "פעיל",
           "disconnected": "מנותק",

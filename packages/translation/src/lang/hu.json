@@ -2089,6 +2089,7 @@
       },
       "update": {
         "success": "A módosítások sikeresen alkalmazva",
+        "boardConflict": "",
         "error": "Nem sikerült alkalmazni a változtatásokat"
       },
       "transfer": {
@@ -2168,7 +2169,9 @@
           "invalidFileName": "Érvénytelen fájlnév",
           "fileTooLarge": "A fájl túl nagy, a maximális méret {maxSize}",
           "invalidConfiguration": "Érvénytelen konfiguráció",
-          "groupNameTaken": "A felhasználónév már foglalt"
+          "groupNameTaken": "A felhasználónév már foglalt",
+          "deckCardIdsUnique": "",
+          "deckItemOnOneCard": ""
         }
       }
     },
@@ -2439,10 +2442,98 @@
         }
       },
       "remove": {
-        "message": "Eltávolítod ezt a tárolót? A tartalma a környező területre kerül."
+        "message": "Eltávolítod ezt a tárolót? A tartalma a környező területre kerül.",
+        "blocked": ""
       },
       "editBar": {
         "edit": "Szerkesztés"
+      },
+      "deck": {
+        "roleDescription": "",
+        "choose": "",
+        "pause": "",
+        "resume": "",
+        "empty": "",
+        "renameHint": "",
+        "region": "",
+        "shortPosition": "",
+        "cardTitle": "",
+        "previous": "",
+        "next": "",
+        "menu": "",
+        "add": "",
+        "enable": "",
+        "rename": "",
+        "moveEarlier": "",
+        "moveLater": "",
+        "settings": "",
+        "remove": "",
+        "confirmRemove": "",
+        "confirmTurnOff": "",
+        "removeBlocked": "",
+        "turnOff": "",
+        "target": "",
+        "currentCard": "",
+        "error": {
+          "title": "",
+          "add": "",
+          "enable": "",
+          "rename": "",
+          "remove": "",
+          "reorder": "",
+          "restore": "",
+          "duplicate": ""
+        },
+        "fitToContentUnavailable": "",
+        "field": {
+          "title": ""
+        },
+        "option": {
+          "title": "",
+          "rotate": {
+            "label": "",
+            "description": ""
+          },
+          "intervalSeconds": {
+            "label": ""
+          },
+          "pauseOnHover": {
+            "label": ""
+          },
+          "resumeAfterSeconds": {
+            "label": "",
+            "description": ""
+          },
+          "firstCard": {
+            "label": "",
+            "option": {
+              "first": "",
+              "lastViewed": "",
+              "random": ""
+            }
+          },
+          "transition": {
+            "label": "",
+            "option": {
+              "roll": "",
+              "fade": "",
+              "none": "Nem"
+            }
+          },
+          "indicator": {
+            "label": "",
+            "option": {
+              "fill": "",
+              "dots": "",
+              "count": "",
+              "bar": "",
+              "none": "Nem"
+            }
+          },
+          "showTitle": {
+            "label": ""
+          }
+        }
       }
     }
   },
@@ -2482,7 +2573,8 @@
         "description": "Válaszd ki, hol jelenjen meg a widget. Később továbbra is áthelyezheted.",
         "mainCanvas": "Fő vászon",
         "leftRail": "Bal oldali sáv",
-        "rightRail": "Jobb oldali sáv"
+        "rightRail": "Jobb oldali sáv",
+        "unavailable": ""
       },
       "connectionStatus": {
         "ready": "Kész",
@@ -2531,6 +2623,10 @@
       "pasteInvalid": "A vágólap nem tartalmaz érvényes Homarr-táblaelemeket.",
       "pasteUnavailable": "A másolt elemek nem férnek el ezen a táblán.",
       "removed": "{count, plural, one {# elem eltávolítva} other {# elem eltávolítva}}",
+      "confirmDelete": "",
+      "confirmCut": "",
+      "hiddenLocations": "",
+      "cut": "",
       "move": "Áthelyezés",
       "moveTo": "Kiválasztott elemek áthelyezése",
       "clear": "Kijelölés törlése",
@@ -2538,6 +2634,7 @@
       "keyboardToggle": "",
       "saveErrorTitle": "Nem sikerült frissíteni az elemeket",
       "saveErrorMessage": "A módosításokat nem sikerült menteni. A tábla frissítve lett.",
+      "draftSaveError": "",
       "moveUnavailableTitle": "Nem sikerült áthelyezni a kiválasztott elemeket",
       "moveUnavailableMessage": "A célterületen nincs elég hely a teljes kijelölés számára.",
       "moveToTab": "",
@@ -2546,6 +2643,7 @@
     "moveResize": {
       "title": "Elem áthelyezése / átméretezése",
       "sizeOverlap": "",
+      "rejected": "",
       "entryLabel": "{name}, {column}. oszlop, {row}. sor",
       "target": {
         "numbered": "{name}, {index}. cél",
@@ -3397,6 +3495,7 @@
         }
       },
       "saveFailed": "Nem sikerült menteni a jegyzetet",
+      "refreshFailed": "",
       "documentStats": "{words, plural, one {# szó} other {# szó}} · {characters, plural, one {# karakter} other {# karakter}}"
     },
     "anchorNote": {
@@ -7207,6 +7306,8 @@
       "agents": {
         "title": "",
         "total": "",
+        "layoutSaveTitle": "",
+        "layoutSaveMessage": "",
         "status": {
           "active": "",
           "disconnected": "Szétkapcsolt",

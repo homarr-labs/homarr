@@ -2089,6 +2089,7 @@
       },
       "update": {
         "success": "Änderungen erfolgreich angewendet",
+        "boardConflict": "",
         "error": "Änderungen konnten nicht angewendet werden"
       },
       "transfer": {
@@ -2168,7 +2169,9 @@
           "invalidFileName": "Ungültiger Dateiname",
           "fileTooLarge": "Datei ist zu groß, maximale Größe ist {maxSize}",
           "invalidConfiguration": "Ungültige Konfiguration",
-          "groupNameTaken": "Gruppenname bereits vergeben"
+          "groupNameTaken": "Gruppenname bereits vergeben",
+          "deckCardIdsUnique": "",
+          "deckItemOnOneCard": ""
         }
       }
     },
@@ -2439,10 +2442,98 @@
         }
       },
       "remove": {
-        "message": "Diesen Container entfernen? Sein Inhalt wird in den umgebenden Bereich verschoben."
+        "message": "Diesen Container entfernen? Sein Inhalt wird in den umgebenden Bereich verschoben.",
+        "blocked": ""
       },
       "editBar": {
         "edit": "Bearbeiten"
+      },
+      "deck": {
+        "roleDescription": "",
+        "choose": "",
+        "pause": "",
+        "resume": "",
+        "empty": "",
+        "renameHint": "",
+        "region": "",
+        "shortPosition": "",
+        "cardTitle": "",
+        "previous": "",
+        "next": "",
+        "menu": "",
+        "add": "",
+        "enable": "",
+        "rename": "",
+        "moveEarlier": "",
+        "moveLater": "",
+        "settings": "",
+        "remove": "",
+        "confirmRemove": "",
+        "confirmTurnOff": "",
+        "removeBlocked": "",
+        "turnOff": "",
+        "target": "",
+        "currentCard": "",
+        "error": {
+          "title": "",
+          "add": "",
+          "enable": "",
+          "rename": "",
+          "remove": "",
+          "reorder": "",
+          "restore": "",
+          "duplicate": ""
+        },
+        "fitToContentUnavailable": "",
+        "field": {
+          "title": ""
+        },
+        "option": {
+          "title": "",
+          "rotate": {
+            "label": "",
+            "description": ""
+          },
+          "intervalSeconds": {
+            "label": ""
+          },
+          "pauseOnHover": {
+            "label": ""
+          },
+          "resumeAfterSeconds": {
+            "label": "",
+            "description": ""
+          },
+          "firstCard": {
+            "label": "",
+            "option": {
+              "first": "",
+              "lastViewed": "",
+              "random": ""
+            }
+          },
+          "transition": {
+            "label": "",
+            "option": {
+              "roll": "",
+              "fade": "",
+              "none": ""
+            }
+          },
+          "indicator": {
+            "label": "",
+            "option": {
+              "fill": "",
+              "dots": "",
+              "count": "",
+              "bar": "",
+              "none": ""
+            }
+          },
+          "showTitle": {
+            "label": ""
+          }
+        }
       }
     }
   },
@@ -2482,7 +2573,8 @@
         "description": "Wähle aus, wo das Widget erscheinen soll. Du kannst es später weiterhin verschieben.",
         "mainCanvas": "Hauptbereich",
         "leftRail": "Linke Leiste",
-        "rightRail": "Rechte Leiste"
+        "rightRail": "Rechte Leiste",
+        "unavailable": ""
       },
       "connectionStatus": {
         "ready": "Bereit",
@@ -2531,6 +2623,10 @@
       "pasteInvalid": "Die Zwischenablage enthält keine gültigen Homarr-Dashboard-Elemente.",
       "pasteUnavailable": "Die kopierten Elemente haben auf diesem Dashboard nicht genügend Platz.",
       "removed": "{count, plural, one {# Element entfernt} other {# Elemente entfernt}}",
+      "confirmDelete": "",
+      "confirmCut": "",
+      "hiddenLocations": "",
+      "cut": "",
       "move": "Verschieben",
       "moveTo": "Ausgewählte Elemente verschieben",
       "clear": "Auswahl aufheben",
@@ -2538,6 +2634,7 @@
       "keyboardToggle": "",
       "saveErrorTitle": "Elemente konnten nicht aktualisiert werden",
       "saveErrorMessage": "Die Änderungen konnten nicht gespeichert werden. Das Dashboard wurde aktualisiert.",
+      "draftSaveError": "",
       "moveUnavailableTitle": "Ausgewählte Elemente konnten nicht verschoben werden",
       "moveUnavailableMessage": "Das Ziel bietet nicht genügend Platz für die gesamte Auswahl.",
       "moveToTab": "",
@@ -2546,6 +2643,7 @@
     "moveResize": {
       "title": "Element verschieben/Größe ändern",
       "sizeOverlap": "",
+      "rejected": "",
       "entryLabel": "{name}, Spalte {column}, Zeile {row}",
       "target": {
         "numbered": "{name}, Ziel {index}",
@@ -3397,6 +3495,7 @@
         }
       },
       "saveFailed": "Notiz konnte nicht gespeichert werden",
+      "refreshFailed": "",
       "documentStats": "{words, plural, one {# Wort} other {# Wörter}} · {characters, plural, one {# Zeichen} other {# Zeichen}}"
     },
     "anchorNote": {
@@ -7207,6 +7306,8 @@
       "agents": {
         "title": "",
         "total": "",
+        "layoutSaveTitle": "",
+        "layoutSaveMessage": "",
         "status": {
           "active": "Aktiv",
           "disconnected": "Verbindung getrennt",

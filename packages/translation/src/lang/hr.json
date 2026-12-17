@@ -2089,6 +2089,7 @@
       },
       "update": {
         "success": "Promjene uspješno primijenjene",
+        "boardConflict": "",
         "error": "Nije moguće primijeniti promjene"
       },
       "transfer": {
@@ -2168,7 +2169,9 @@
           "invalidFileName": "Neispravan naziv datoteke",
           "fileTooLarge": "Datoteka je prevelika, maksimalna veličina je {maxSize}",
           "invalidConfiguration": "Nevažeća konfiguracija",
-          "groupNameTaken": "Naziv grupe već je zauzet"
+          "groupNameTaken": "Naziv grupe već je zauzet",
+          "deckCardIdsUnique": "",
+          "deckItemOnOneCard": ""
         }
       }
     },
@@ -2439,10 +2442,98 @@
         }
       },
       "remove": {
-        "message": "Ukloniti ovaj spremnik? Njegov sadržaj premjestit će se u okolno područje."
+        "message": "Ukloniti ovaj spremnik? Njegov sadržaj premjestit će se u okolno područje.",
+        "blocked": ""
       },
       "editBar": {
         "edit": "Uredi"
+      },
+      "deck": {
+        "roleDescription": "",
+        "choose": "",
+        "pause": "",
+        "resume": "",
+        "empty": "",
+        "renameHint": "",
+        "region": "",
+        "shortPosition": "",
+        "cardTitle": "",
+        "previous": "",
+        "next": "",
+        "menu": "",
+        "add": "",
+        "enable": "",
+        "rename": "",
+        "moveEarlier": "",
+        "moveLater": "",
+        "settings": "",
+        "remove": "",
+        "confirmRemove": "",
+        "confirmTurnOff": "",
+        "removeBlocked": "",
+        "turnOff": "",
+        "target": "",
+        "currentCard": "",
+        "error": {
+          "title": "",
+          "add": "",
+          "enable": "",
+          "rename": "",
+          "remove": "",
+          "reorder": "",
+          "restore": "",
+          "duplicate": ""
+        },
+        "fitToContentUnavailable": "",
+        "field": {
+          "title": ""
+        },
+        "option": {
+          "title": "",
+          "rotate": {
+            "label": "",
+            "description": ""
+          },
+          "intervalSeconds": {
+            "label": ""
+          },
+          "pauseOnHover": {
+            "label": ""
+          },
+          "resumeAfterSeconds": {
+            "label": "",
+            "description": ""
+          },
+          "firstCard": {
+            "label": "",
+            "option": {
+              "first": "",
+              "lastViewed": "",
+              "random": ""
+            }
+          },
+          "transition": {
+            "label": "",
+            "option": {
+              "roll": "",
+              "fade": "",
+              "none": ""
+            }
+          },
+          "indicator": {
+            "label": "",
+            "option": {
+              "fill": "",
+              "dots": "",
+              "count": "",
+              "bar": "",
+              "none": ""
+            }
+          },
+          "showTitle": {
+            "label": ""
+          }
+        }
       }
     }
   },
@@ -2482,7 +2573,8 @@
         "description": "Odaberite gdje bi se widget trebao pojaviti. I dalje ga možete premjestiti poslije.",
         "mainCanvas": "Glavno platno",
         "leftRail": "Lijeva traka",
-        "rightRail": "Desna traka"
+        "rightRail": "Desna traka",
+        "unavailable": ""
       },
       "connectionStatus": {
         "ready": "Spremno",
@@ -2531,6 +2623,10 @@
       "pasteInvalid": "Međuspremnik ne sadrži valjane stavke Homarr ploče.",
       "pasteUnavailable": "Kopirane stavke ne mogu stati na ovu ploču.",
       "removed": "{count, plural, one {# stavka uklonjena} few {# stavke uklonjene} other {# stavki uklonjeno}}",
+      "confirmDelete": "",
+      "confirmCut": "",
+      "hiddenLocations": "",
+      "cut": "",
       "move": "Premjesti",
       "moveTo": "Premjesti odabrane stavke",
       "clear": "Izbriši odabir",
@@ -2538,6 +2634,7 @@
       "keyboardToggle": "",
       "saveErrorTitle": "Stavke nije moguće ažurirati",
       "saveErrorMessage": "Promjene nije moguće spremiti. Ploča je osvježena.",
+      "draftSaveError": "",
       "moveUnavailableTitle": "Odabrane stavke nije moguće premjestiti",
       "moveUnavailableMessage": "Odredište nema dovoljno prostora za cijeli odabir.",
       "moveToTab": "",
@@ -2546,6 +2643,7 @@
     "moveResize": {
       "title": "Premjesti / promijeni veličinu stavke",
       "sizeOverlap": "",
+      "rejected": "",
       "entryLabel": "{name}, stupac {column}, redak {row}",
       "target": {
         "numbered": "{name}, odredište {index}",
@@ -3397,6 +3495,7 @@
         }
       },
       "saveFailed": "Nije moguće spremiti bilješku",
+      "refreshFailed": "",
       "documentStats": "{words, plural, one {# riječ} few {# riječi} other {# riječi}} · {characters, plural, one {# znak} few {# znaka} other {# znakova}}"
     },
     "anchorNote": {
@@ -7207,6 +7306,8 @@
       "agents": {
         "title": "",
         "total": "",
+        "layoutSaveTitle": "",
+        "layoutSaveMessage": "",
         "status": {
           "active": "",
           "disconnected": "",

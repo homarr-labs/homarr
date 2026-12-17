@@ -2089,6 +2089,7 @@
       },
       "update": {
         "success": "crwdns576:0crwdne576:0",
+        "boardConflict": "crwdns14247:0crwdne14247:0",
         "error": "crwdns578:0crwdne578:0"
       },
       "transfer": {
@@ -2168,7 +2169,9 @@
           "invalidFileName": "crwdns2592:0crwdne2592:0",
           "fileTooLarge": "crwdns646:0{maxSize}crwdne646:0",
           "invalidConfiguration": "crwdns648:0crwdne648:0",
-          "groupNameTaken": "crwdns2366:0crwdne2366:0"
+          "groupNameTaken": "crwdns2366:0crwdne2366:0",
+          "deckCardIdsUnique": "crwdns14249:0crwdne14249:0",
+          "deckItemOnOneCard": "crwdns14251:0crwdne14251:0"
         }
       }
     },
@@ -2439,10 +2442,98 @@
         }
       },
       "remove": {
-        "message": "crwdns7711:0crwdne7711:0"
+        "message": "crwdns7711:0crwdne7711:0",
+        "blocked": "crwdns14253:0crwdne14253:0"
       },
       "editBar": {
         "edit": "crwdns12929:0crwdne12929:0"
+      },
+      "deck": {
+        "roleDescription": "crwdns14255:0crwdne14255:0",
+        "choose": "crwdns14257:0{name}crwdnd14257:0{title}crwdnd14257:0{index}crwdnd14257:0{count}crwdne14257:0",
+        "pause": "crwdns14259:0{name}crwdne14259:0",
+        "resume": "crwdns14261:0{name}crwdne14261:0",
+        "empty": "crwdns14263:0crwdne14263:0",
+        "renameHint": "crwdns14265:0{title}crwdne14265:0",
+        "region": "crwdns14267:0{name}crwdnd14267:0{index}crwdnd14267:0{count}crwdnd14267:0{title}crwdne14267:0",
+        "shortPosition": "crwdns14269:0{index}crwdnd14269:0{count}crwdne14269:0",
+        "cardTitle": "crwdns14271:0{index}crwdne14271:0",
+        "previous": "crwdns14273:0{name}crwdne14273:0",
+        "next": "crwdns14275:0{name}crwdne14275:0",
+        "menu": "crwdns14277:0{title}crwdnd14277:0{name}crwdne14277:0",
+        "add": "crwdns14279:0crwdne14279:0",
+        "enable": "crwdns14281:0crwdne14281:0",
+        "rename": "crwdns14283:0crwdne14283:0",
+        "moveEarlier": "crwdns14285:0crwdne14285:0",
+        "moveLater": "crwdns14287:0crwdne14287:0",
+        "settings": "crwdns14289:0crwdne14289:0",
+        "remove": "crwdns14291:0crwdne14291:0",
+        "confirmRemove": "crwdns14293:0{title}crwdne14293:0",
+        "confirmTurnOff": "crwdns14295:0{name}crwdne14295:0",
+        "removeBlocked": "crwdns14297:0crwdne14297:0",
+        "turnOff": "crwdns14299:0crwdne14299:0",
+        "target": "crwdns14301:0{container}crwdnd14301:0{card}crwdne14301:0",
+        "currentCard": "crwdns14303:0{title}crwdnd14303:0{index}crwdnd14303:0{count}crwdne14303:0",
+        "error": {
+          "title": "crwdns14305:0crwdne14305:0",
+          "add": "crwdns14307:0crwdne14307:0",
+          "enable": "crwdns14309:0crwdne14309:0",
+          "rename": "crwdns14311:0crwdne14311:0",
+          "remove": "crwdns14313:0crwdne14313:0",
+          "reorder": "crwdns14315:0crwdne14315:0",
+          "restore": "crwdns14317:0crwdne14317:0",
+          "duplicate": "crwdns14319:0crwdne14319:0"
+        },
+        "fitToContentUnavailable": "crwdns14321:0crwdne14321:0",
+        "field": {
+          "title": "crwdns14323:0crwdne14323:0"
+        },
+        "option": {
+          "title": "crwdns14325:0crwdne14325:0",
+          "rotate": {
+            "label": "crwdns14327:0crwdne14327:0",
+            "description": "crwdns14329:0crwdne14329:0"
+          },
+          "intervalSeconds": {
+            "label": "crwdns14331:0crwdne14331:0"
+          },
+          "pauseOnHover": {
+            "label": "crwdns14333:0crwdne14333:0"
+          },
+          "resumeAfterSeconds": {
+            "label": "crwdns14335:0crwdne14335:0",
+            "description": "crwdns14337:0crwdne14337:0"
+          },
+          "firstCard": {
+            "label": "crwdns14339:0crwdne14339:0",
+            "option": {
+              "first": "crwdns14341:0crwdne14341:0",
+              "lastViewed": "crwdns14343:0crwdne14343:0",
+              "random": "crwdns14345:0crwdne14345:0"
+            }
+          },
+          "transition": {
+            "label": "crwdns14347:0crwdne14347:0",
+            "option": {
+              "roll": "crwdns14349:0crwdne14349:0",
+              "fade": "crwdns14351:0crwdne14351:0",
+              "none": "crwdns14353:0crwdne14353:0"
+            }
+          },
+          "indicator": {
+            "label": "crwdns14355:0crwdne14355:0",
+            "option": {
+              "fill": "crwdns14357:0crwdne14357:0",
+              "dots": "crwdns14359:0crwdne14359:0",
+              "count": "crwdns14361:0crwdne14361:0",
+              "bar": "crwdns14363:0crwdne14363:0",
+              "none": "crwdns14365:0crwdne14365:0"
+            }
+          },
+          "showTitle": {
+            "label": "crwdns14367:0crwdne14367:0"
+          }
+        }
       }
     }
   },
@@ -2482,7 +2573,8 @@
         "description": "crwdns7723:0crwdne7723:0",
         "mainCanvas": "crwdns7725:0crwdne7725:0",
         "leftRail": "crwdns7727:0crwdne7727:0",
-        "rightRail": "crwdns7729:0crwdne7729:0"
+        "rightRail": "crwdns7729:0crwdne7729:0",
+        "unavailable": "crwdns14369:0crwdne14369:0"
       },
       "connectionStatus": {
         "ready": "crwdns7731:0crwdne7731:0",
@@ -2531,6 +2623,10 @@
       "pasteInvalid": "crwdns7773:0crwdne7773:0",
       "pasteUnavailable": "crwdns7775:0crwdne7775:0",
       "removed": "crwdns7777:0count={count}crwdne7777:0",
+      "confirmDelete": "crwdns14371:0count={count}crwdne14371:0",
+      "confirmCut": "crwdns14373:0count={count}crwdne14373:0",
+      "hiddenLocations": "crwdns14375:0count={count}crwdne14375:0",
+      "cut": "crwdns14377:0crwdne14377:0",
       "move": "crwdns7779:0crwdne7779:0",
       "moveTo": "crwdns7781:0crwdne7781:0",
       "clear": "crwdns7785:0crwdne7785:0",
@@ -2538,6 +2634,7 @@
       "keyboardToggle": "crwdns14197:0crwdne14197:0",
       "saveErrorTitle": "crwdns7789:0crwdne7789:0",
       "saveErrorMessage": "crwdns7791:0crwdne7791:0",
+      "draftSaveError": "crwdns14379:0crwdne14379:0",
       "moveUnavailableTitle": "crwdns7793:0crwdne7793:0",
       "moveUnavailableMessage": "crwdns7795:0crwdne7795:0",
       "moveToTab": "crwdns12855:0crwdne12855:0",
@@ -2546,6 +2643,7 @@
     "moveResize": {
       "title": "crwdns708:0crwdne708:0",
       "sizeOverlap": "crwdns12271:0crwdne12271:0",
+      "rejected": "crwdns14381:0crwdne14381:0",
       "entryLabel": "crwdns7797:0{name}crwdnd7797:0{column}crwdnd7797:0{row}crwdne7797:0",
       "target": {
         "numbered": "crwdns7799:0{name}crwdnd7799:0{index}crwdne7799:0",
@@ -3397,6 +3495,7 @@
         }
       },
       "saveFailed": "crwdns8331:0crwdne8331:0",
+      "refreshFailed": "crwdns14383:0crwdne14383:0",
       "documentStats": "crwdns8333:0words={words}crwdnd8333:0characters={characters}crwdne8333:0"
     },
     "anchorNote": {
@@ -7150,7 +7249,7 @@
           "description": "crwdns9243:0crwdne9243:0"
         },
         "viewSaveTitle": "crwdns11451:0crwdne11451:0",
-        "viewSaveMessage": "crwdns11453:0crwdne11453:0"
+        "viewSaveMessage": "crwdns14385:0crwdne14385:0"
       },
       "range": {
         "1h": "crwdns9245:0crwdne9245:0",
@@ -7207,6 +7306,8 @@
       "agents": {
         "title": "crwdns11517:0crwdne11517:0",
         "total": "crwdns11519:0{count}crwdne11519:0",
+        "layoutSaveTitle": "crwdns14387:0crwdne14387:0",
+        "layoutSaveMessage": "crwdns14389:0crwdne14389:0",
         "status": {
           "active": "crwdns11521:0crwdne11521:0",
           "disconnected": "crwdns11523:0crwdne11523:0",

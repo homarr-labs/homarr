@@ -2089,6 +2089,7 @@
       },
       "update": {
         "success": "Modifications appliquées avec succès",
+        "boardConflict": "",
         "error": "Impossible d'appliquer les changements"
       },
       "transfer": {
@@ -2168,7 +2169,9 @@
           "invalidFileName": "Nom de fichier invalide",
           "fileTooLarge": "Le fichier est trop volumineux, la taille maximale est {maxSize}",
           "invalidConfiguration": "Configuration invalide",
-          "groupNameTaken": "Nom de groupe déjà utilisé"
+          "groupNameTaken": "Nom de groupe déjà utilisé",
+          "deckCardIdsUnique": "",
+          "deckItemOnOneCard": ""
         }
       }
     },
@@ -2439,10 +2442,98 @@
         }
       },
       "remove": {
-        "message": "Supprimer ce conteneur ? Son contenu se déplacera dans la zone environnante."
+        "message": "Supprimer ce conteneur ? Son contenu se déplacera dans la zone environnante.",
+        "blocked": ""
       },
       "editBar": {
         "edit": "Modifier"
+      },
+      "deck": {
+        "roleDescription": "",
+        "choose": "",
+        "pause": "",
+        "resume": "",
+        "empty": "",
+        "renameHint": "",
+        "region": "",
+        "shortPosition": "",
+        "cardTitle": "",
+        "previous": "",
+        "next": "",
+        "menu": "",
+        "add": "",
+        "enable": "",
+        "rename": "",
+        "moveEarlier": "",
+        "moveLater": "",
+        "settings": "",
+        "remove": "",
+        "confirmRemove": "",
+        "confirmTurnOff": "",
+        "removeBlocked": "",
+        "turnOff": "",
+        "target": "",
+        "currentCard": "",
+        "error": {
+          "title": "",
+          "add": "",
+          "enable": "",
+          "rename": "",
+          "remove": "",
+          "reorder": "",
+          "restore": "",
+          "duplicate": ""
+        },
+        "fitToContentUnavailable": "",
+        "field": {
+          "title": ""
+        },
+        "option": {
+          "title": "",
+          "rotate": {
+            "label": "",
+            "description": ""
+          },
+          "intervalSeconds": {
+            "label": ""
+          },
+          "pauseOnHover": {
+            "label": ""
+          },
+          "resumeAfterSeconds": {
+            "label": "",
+            "description": ""
+          },
+          "firstCard": {
+            "label": "",
+            "option": {
+              "first": "",
+              "lastViewed": "",
+              "random": ""
+            }
+          },
+          "transition": {
+            "label": "",
+            "option": {
+              "roll": "",
+              "fade": "",
+              "none": "Aucun"
+            }
+          },
+          "indicator": {
+            "label": "",
+            "option": {
+              "fill": "",
+              "dots": "",
+              "count": "",
+              "bar": "",
+              "none": "Aucun"
+            }
+          },
+          "showTitle": {
+            "label": ""
+          }
+        }
       }
     }
   },
@@ -2482,7 +2573,8 @@
         "description": "Choisissez où le widget doit apparaître. Vous pouvez toujours le déplacer plus tard.",
         "mainCanvas": "Toile principale",
         "leftRail": "Rail gauche",
-        "rightRail": "Rail droit"
+        "rightRail": "Rail droit",
+        "unavailable": ""
       },
       "connectionStatus": {
         "ready": "Prêt",
@@ -2531,6 +2623,10 @@
       "pasteInvalid": "Le presse-papiers ne contient pas d'articles valides du PCB Homarr.",
       "pasteUnavailable": "Les éléments copiés ne correspondent pas à ce tableau.",
       "removed": "{count, plural, one {# objet supprimé} other {# objets retirés}}",
+      "confirmDelete": "",
+      "confirmCut": "",
+      "hiddenLocations": "",
+      "cut": "",
       "move": "Déplacer",
       "moveTo": "Déplacer les éléments sélectionnés",
       "clear": "Effacer la sélection",
@@ -2538,6 +2634,7 @@
       "keyboardToggle": "",
       "saveErrorTitle": "Impossible de mettre à jour les éléments",
       "saveErrorMessage": "Les modifications n'ont pas pu être enregistrées. Le tableau a été actualisé.",
+      "draftSaveError": "",
       "moveUnavailableTitle": "Impossible de déplacer les éléments sélectionnés",
       "moveUnavailableMessage": "La destination n'a pas assez de place pour toute la sélection.",
       "moveToTab": "",
@@ -2546,6 +2643,7 @@
     "moveResize": {
       "title": "Déplacer / redimensionner l'élément",
       "sizeOverlap": "",
+      "rejected": "",
       "entryLabel": "{name}, colonne {column}, ligne {row}",
       "target": {
         "numbered": "",
@@ -3397,6 +3495,7 @@
         }
       },
       "saveFailed": "Impossible d'enregistrer la note",
+      "refreshFailed": "",
       "documentStats": "{words, plural, one {# mot} other {# mots}} · {characters, plural, one {# caractère} other {# caractères}}"
     },
     "anchorNote": {
@@ -7207,6 +7306,8 @@
       "agents": {
         "title": "",
         "total": "Les agents {count}",
+        "layoutSaveTitle": "",
+        "layoutSaveMessage": "",
         "status": {
           "active": "Actif",
           "disconnected": "Déconnecté",

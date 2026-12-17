@@ -2089,6 +2089,7 @@
       },
       "update": {
         "success": "Spremembe uspešno uveljavljene",
+        "boardConflict": "",
         "error": "Sprememb ni mogoče uveljaviti"
       },
       "transfer": {
@@ -2168,7 +2169,9 @@
           "invalidFileName": "Neveljavno ime datoteke",
           "fileTooLarge": "Datoteka je prevelika, največja velikost je {maxSize}",
           "invalidConfiguration": "Neveljavna konfiguracija",
-          "groupNameTaken": "Ime skupine je že zasedeno"
+          "groupNameTaken": "Ime skupine je že zasedeno",
+          "deckCardIdsUnique": "",
+          "deckItemOnOneCard": ""
         }
       }
     },
@@ -2439,10 +2442,98 @@
         }
       },
       "remove": {
-        "message": "Odstranim ta vsebnik? Njegova vsebina bo premaknjena v okoliško območje."
+        "message": "Odstranim ta vsebnik? Njegova vsebina bo premaknjena v okoliško območje.",
+        "blocked": ""
       },
       "editBar": {
         "edit": "Uredi"
+      },
+      "deck": {
+        "roleDescription": "",
+        "choose": "",
+        "pause": "",
+        "resume": "",
+        "empty": "",
+        "renameHint": "",
+        "region": "",
+        "shortPosition": "",
+        "cardTitle": "",
+        "previous": "",
+        "next": "",
+        "menu": "",
+        "add": "",
+        "enable": "",
+        "rename": "",
+        "moveEarlier": "",
+        "moveLater": "",
+        "settings": "",
+        "remove": "",
+        "confirmRemove": "",
+        "confirmTurnOff": "",
+        "removeBlocked": "",
+        "turnOff": "",
+        "target": "",
+        "currentCard": "",
+        "error": {
+          "title": "",
+          "add": "",
+          "enable": "",
+          "rename": "",
+          "remove": "",
+          "reorder": "",
+          "restore": "",
+          "duplicate": ""
+        },
+        "fitToContentUnavailable": "",
+        "field": {
+          "title": ""
+        },
+        "option": {
+          "title": "",
+          "rotate": {
+            "label": "",
+            "description": ""
+          },
+          "intervalSeconds": {
+            "label": ""
+          },
+          "pauseOnHover": {
+            "label": ""
+          },
+          "resumeAfterSeconds": {
+            "label": "",
+            "description": ""
+          },
+          "firstCard": {
+            "label": "",
+            "option": {
+              "first": "",
+              "lastViewed": "",
+              "random": ""
+            }
+          },
+          "transition": {
+            "label": "",
+            "option": {
+              "roll": "",
+              "fade": "",
+              "none": ""
+            }
+          },
+          "indicator": {
+            "label": "",
+            "option": {
+              "fill": "",
+              "dots": "",
+              "count": "",
+              "bar": "",
+              "none": ""
+            }
+          },
+          "showTitle": {
+            "label": ""
+          }
+        }
       }
     }
   },
@@ -2482,7 +2573,8 @@
         "description": "Izberite, kje naj se prikaže gradnik. Pozneje ga lahko še vedno premaknete.",
         "mainCanvas": "Glavno platno",
         "leftRail": "Levi stolpec",
-        "rightRail": "Desni stolpec"
+        "rightRail": "Desni stolpec",
+        "unavailable": ""
       },
       "connectionStatus": {
         "ready": "Pripravljeno",
@@ -2531,6 +2623,10 @@
       "pasteInvalid": "Odložišče ne vsebuje veljavnih elementov plošče Homarr.",
       "pasteUnavailable": "Kopirani elementi ne ustrezajo tej nadzorni plošči.",
       "removed": "{count, plural, one {# element je odstranjen} two {# elementa sta odstranjena} few {# elementi so odstranjeni} other {# elementov je odstranjenih}}",
+      "confirmDelete": "",
+      "confirmCut": "",
+      "hiddenLocations": "",
+      "cut": "",
       "move": "Premakni",
       "moveTo": "Premakni izbrane elemente",
       "clear": "Počisti izbor",
@@ -2538,6 +2634,7 @@
       "keyboardToggle": "",
       "saveErrorTitle": "Elementov ni bilo mogoče posodobiti",
       "saveErrorMessage": "Sprememb ni bilo mogoče shraniti. Nadzorna plošča je bila osvežena.",
+      "draftSaveError": "",
       "moveUnavailableTitle": "Izbranih elementov ni bilo mogoče premakniti",
       "moveUnavailableMessage": "Na cilju ni dovolj prostora za celoten izbor.",
       "moveToTab": "",
@@ -2546,6 +2643,7 @@
     "moveResize": {
       "title": "Premakni / spremeni velikost elementa",
       "sizeOverlap": "",
+      "rejected": "",
       "entryLabel": "{name}, stolpec {column}, vrstica {row}",
       "target": {
         "numbered": "{name}, cilj {index}",
@@ -3397,6 +3495,7 @@
         }
       },
       "saveFailed": "Opombe ni mogoče shraniti",
+      "refreshFailed": "",
       "documentStats": "{words, plural, one {# beseda} two {# besedi} few {# besede} other {# besed}} · {characters, plural, one {# znak} two {# znaka} few {# znaki} other {# znakov}}"
     },
     "anchorNote": {
@@ -7207,6 +7306,8 @@
       "agents": {
         "title": "",
         "total": "",
+        "layoutSaveTitle": "",
+        "layoutSaveMessage": "",
         "status": {
           "active": "",
           "disconnected": "",

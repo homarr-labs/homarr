@@ -2089,6 +2089,7 @@
       },
       "update": {
         "success": "Pakeitimai sėkmingai pritaikyti",
+        "boardConflict": "",
         "error": "Nepavyko pritaikyti pakeitimų"
       },
       "transfer": {
@@ -2168,7 +2169,9 @@
           "invalidFileName": "Neteisingas failo pavadinimas",
           "fileTooLarge": "Failas per didelis, didžiausias dydis yra {maxSize}",
           "invalidConfiguration": "Netinkama konfigūracija",
-          "groupNameTaken": "Grupės pavadinimas jau naudojamas"
+          "groupNameTaken": "Grupės pavadinimas jau naudojamas",
+          "deckCardIdsUnique": "",
+          "deckItemOnOneCard": ""
         }
       }
     },
@@ -2439,10 +2442,98 @@
         }
       },
       "remove": {
-        "message": "Pašalinti šį konteinerį? Jo turinys bus perkeltas į aplinkinę sritį."
+        "message": "Pašalinti šį konteinerį? Jo turinys bus perkeltas į aplinkinę sritį.",
+        "blocked": ""
       },
       "editBar": {
         "edit": ""
+      },
+      "deck": {
+        "roleDescription": "",
+        "choose": "",
+        "pause": "",
+        "resume": "",
+        "empty": "",
+        "renameHint": "",
+        "region": "",
+        "shortPosition": "",
+        "cardTitle": "",
+        "previous": "",
+        "next": "",
+        "menu": "",
+        "add": "",
+        "enable": "",
+        "rename": "",
+        "moveEarlier": "",
+        "moveLater": "",
+        "settings": "",
+        "remove": "",
+        "confirmRemove": "",
+        "confirmTurnOff": "",
+        "removeBlocked": "",
+        "turnOff": "",
+        "target": "",
+        "currentCard": "",
+        "error": {
+          "title": "",
+          "add": "",
+          "enable": "",
+          "rename": "",
+          "remove": "",
+          "reorder": "",
+          "restore": "",
+          "duplicate": ""
+        },
+        "fitToContentUnavailable": "",
+        "field": {
+          "title": ""
+        },
+        "option": {
+          "title": "",
+          "rotate": {
+            "label": "",
+            "description": ""
+          },
+          "intervalSeconds": {
+            "label": ""
+          },
+          "pauseOnHover": {
+            "label": ""
+          },
+          "resumeAfterSeconds": {
+            "label": "",
+            "description": ""
+          },
+          "firstCard": {
+            "label": "",
+            "option": {
+              "first": "",
+              "lastViewed": "",
+              "random": ""
+            }
+          },
+          "transition": {
+            "label": "",
+            "option": {
+              "roll": "",
+              "fade": "",
+              "none": ""
+            }
+          },
+          "indicator": {
+            "label": "",
+            "option": {
+              "fill": "",
+              "dots": "",
+              "count": "",
+              "bar": "",
+              "none": ""
+            }
+          },
+          "showTitle": {
+            "label": ""
+          }
+        }
       }
     }
   },
@@ -2482,7 +2573,8 @@
         "description": "Pasirinkite, kur turėtų būti rodomas valdiklis. Vėliau vis tiek galėsite jį perkelti.",
         "mainCanvas": "Pagrindinė drobė",
         "leftRail": "Kairysis skydelis",
-        "rightRail": "Dešinysis skydelis"
+        "rightRail": "Dešinysis skydelis",
+        "unavailable": ""
       },
       "connectionStatus": {
         "ready": "Paruošta",
@@ -2531,6 +2623,10 @@
       "pasteInvalid": "Iškarpinėje nėra tinkamų „Homarr“ lentos elementų.",
       "pasteUnavailable": "Nukopijuoti elementai netelpa šioje lentoje.",
       "removed": "{count, plural, one {Pašalintas # elementas} few {Pašalinti # elementai} many {Pašalinta # elementų} other {Pašalinta # elementų}}",
+      "confirmDelete": "",
+      "confirmCut": "",
+      "hiddenLocations": "",
+      "cut": "",
       "move": "Perkelti",
       "moveTo": "Perkelti pasirinktus elementus",
       "clear": "Išvalyti pasirinkimą",
@@ -2538,6 +2634,7 @@
       "keyboardToggle": "",
       "saveErrorTitle": "Nepavyko atnaujinti elementų",
       "saveErrorMessage": "Nepavyko išsaugoti pakeitimų. Lenta atnaujinta.",
+      "draftSaveError": "",
       "moveUnavailableTitle": "Nepavyko perkelti pasirinktų elementų",
       "moveUnavailableMessage": "Paskirties vietoje nepakanka vietos visam pasirinkimui.",
       "moveToTab": "",
@@ -2546,6 +2643,7 @@
     "moveResize": {
       "title": "Perkelti / keisti dydį",
       "sizeOverlap": "",
+      "rejected": "",
       "entryLabel": "{name}, stulpelis {column}, eilutė {row}",
       "target": {
         "numbered": "{name}, paskirties vieta {index}",
@@ -3397,6 +3495,7 @@
         }
       },
       "saveFailed": "Nepavyko išsaugoti pastabos",
+      "refreshFailed": "",
       "documentStats": "{words, plural, one {# žodis} few {# žodžiai} many {# žodžių} other {# žodžio}} · {characters, plural, one {# simbolis} few {# simboliai} many {# simbolių} other {# simbolio}}av"
     },
     "anchorNote": {
@@ -7207,6 +7306,8 @@
       "agents": {
         "title": "",
         "total": "",
+        "layoutSaveTitle": "",
+        "layoutSaveMessage": "",
         "status": {
           "active": "",
           "disconnected": "",
