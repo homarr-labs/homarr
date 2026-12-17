@@ -91,6 +91,7 @@ vi.mock("@homarr/api/client", () => ({
         notifications: {
           getNotifications: {
             queryOptions: (input: { integrationIds: string[] }) => ({ queryKey: queryKey(input) }),
+            cancel: vi.fn(),
             invalidate: mocks.invalidateNotifications,
           },
         },

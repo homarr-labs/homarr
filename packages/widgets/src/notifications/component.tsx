@@ -163,6 +163,7 @@ export default function NotificationsWidget({
       const hasDeleteFailures =
         busy || results.some((result) => result.status === "rejected" || result.value.hasFailures);
       try {
+        await utils.widget.notifications.getNotifications.cancel();
         await utils.widget.notifications.getNotifications.invalidate(undefined, undefined, { throwOnError: true });
       } catch {
         showErrorNotification({
