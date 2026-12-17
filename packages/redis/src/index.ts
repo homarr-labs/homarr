@@ -15,7 +15,6 @@ import { createRedisConnection } from "./lib/connection";
 export {
   handshakeAsync,
   prepareIntegrationResponseCacheAsync,
-  getSharedTimeMsAsync,
   createSubPubChannel,
   createChannelEventHistoryOld,
   createBoundedListChannel,

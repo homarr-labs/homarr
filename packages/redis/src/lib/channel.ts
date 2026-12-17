@@ -24,15 +24,6 @@ export const prepareIntegrationResponseCacheAsync = async () => {
   await requireReadyRedisConnectionAsync(boundedCacheClient);
 };
 
-export const getSharedTimeMsAsync = async () => {
-  try {
-    const [seconds, microseconds] = await (await requireReadyRedisConnectionAsync(boundedCacheClient)).time();
-    return Number(seconds) * 1_000 + Number(microseconds) / 1_000;
-  } catch {
-    return performance.timeOrigin + performance.now();
-  }
-};
-
 interface RedisChannelOptions {
   useBoundedCacheClient?: boolean;
 }

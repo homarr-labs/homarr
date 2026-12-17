@@ -7,7 +7,8 @@ import { constructIntegrationPermissions } from "@homarr/auth/shared";
 import { decryptSecret } from "@homarr/common/server";
 import type { AtLeastOneOf } from "@homarr/common/types";
 import type { Database } from "@homarr/db";
-import { and, eq, inArray, sql } from "@homarr/db";
+import { and, eq, inArray } from "@homarr/db";
+import { statementTimeMs } from "@homarr/db/queries";
 import { groupMembers, integrationGroupPermissions, integrations, integrationUserPermissions } from "@homarr/db/schema";
 import type { IntegrationKind, WidgetIntegrationKind, WidgetKindWithIntegration } from "@homarr/definitions";
 import { getWidgetIntegrationConfig } from "@homarr/definitions";
@@ -179,13 +180,9 @@ const createManyIntegrationMiddlewareForKinds = <TKind extends IntegrationKind>(
         },
       } as const;
       if (!includeReadTime) return await ctx.db.query.integrations.findMany(query);
-      const readTime =
-        "execute" in ctx.db
-          ? sql<number>`extract(epoch from statement_timestamp())::double precision * 1000`
-          : sql<number>`unixepoch('subsec') * 1000`;
       return await ctx.db.query.integrations.findMany({
         ...query,
-        extras: { sourceReadStartedAtMs: readTime.as("sourceReadStartedAtMs") },
+        extras: { sourceReadStartedAtMs: statementTimeMs(ctx.db).as("sourceReadStartedAtMs") },
       });
     };
     const dbIntegrations = await findIntegrations();

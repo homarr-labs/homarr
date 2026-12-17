@@ -6,7 +6,6 @@ interface NotificationSnapshot {
   integration: {
     id: string;
     kind: string;
-    updatedAt: Date;
     readStartedAtMs?: number;
     sourceReadStartedAtMs?: number;
     sourceRevision?: string;
@@ -100,11 +99,9 @@ export const updateNotificationSound = (snapshots: NotificationSnapshot[]) => {
   for (const { integration, data, error } of snapshots) {
     const subscription = subscriptions.get(integration.id);
     if (error || !subscription?.count) continue;
-    const {
-      readStartedAtMs = integration.updatedAt.getTime(),
-      sourceReadStartedAtMs = readStartedAtMs,
-      sourceRevision,
-    } = integration;
+    const { readStartedAtMs, sourceReadStartedAtMs, sourceRevision } = integration;
+    if (readStartedAtMs === undefined || sourceReadStartedAtMs === undefined) continue;
+    if (!Number.isFinite(readStartedAtMs) || !Number.isFinite(sourceReadStartedAtMs)) continue;
     const history = subscription.history;
     const previous = history?.sourceRevision === sourceRevision ? history : undefined;
     if (previous) {
