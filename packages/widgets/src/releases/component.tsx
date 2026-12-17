@@ -118,6 +118,18 @@ export default function ReleasesWidget({
 }: WidgetComponentProps<"releases">) {
   const t = useI18n("widget.releases");
   const board = useRequiredBoard();
+  const {
+    options: preferences,
+    isPending,
+    save,
+  } = useWidgetPreferences({
+    boardId,
+    itemId,
+    options,
+    guardKeys: displayMode === "advanced" ? [] : ["sections"],
+    setOptions,
+    saveError: { title: t("error.collapsedSaveTitle"), message: t("error.collapsedSaveMessage") },
+  });
   const { entries, isInitialLoading, isFetching, serviceVersionsQuery, markViewed, markAllViewed } = useReleaseEntries({
     options,
     itemId,
@@ -145,18 +157,19 @@ export default function ReleasesWidget({
       layout={layout}
       summary={summary}
       sections={sections}
-      collapsedSections={options.collapsedSections}
-      expandedSections={options.expandedSections}
+      collapsedSections={preferences.collapsedSections}
+      expandedSections={preferences.expandedSections}
       showChangelogPreview={options.showChangelogPreview}
       groupReleases={options.groupReleases}
-      setOptions={setOptions}
-      boardId={boardId}
-      itemId={itemId}
+      isPending={isPending}
+      save={save}
     />
   );
 }
 
-interface ReleasesInboxProps {
+type ReleasePreferences = Pick<WidgetComponentProps<"releases">["options"], "collapsedSections" | "expandedSections">;
+
+interface ReleasesInboxProps extends ReleasePreferences {
   entries: ReleaseEntry[];
   isFetching: boolean;
   failedIntegrations: ReturnType<typeof getFailedServiceVersionIntegrations>;
@@ -168,13 +181,10 @@ interface ReleasesInboxProps {
   layout: ReleaseLayout;
   summary: ReleaseSummaryMode;
   sections: readonly ReleaseSectionKey[];
-  collapsedSections: ReleaseSectionKey[];
-  expandedSections: ReleaseSectionKey[];
   showChangelogPreview: boolean;
   groupReleases: boolean;
-  setOptions: WidgetComponentProps<"releases">["setOptions"];
-  boardId: string | undefined;
-  itemId: string | undefined;
+  isPending: boolean;
+  save: (options: ReleasePreferences) => void;
 }
 
 const ReleasesInbox = ({
@@ -189,28 +199,16 @@ const ReleasesInbox = ({
   layout,
   summary,
   sections,
-  collapsedSections: savedCollapsed,
-  expandedSections: savedExpanded,
+  collapsedSections,
+  expandedSections,
   showChangelogPreview,
   groupReleases,
-  setOptions,
-  boardId,
-  itemId,
+  isPending,
+  save,
 }: ReleasesInboxProps) => {
   const t = useI18n("widget.releases");
   const formatter = useFormatter();
   const board = useRequiredBoard();
-  const {
-    options: { collapsedSections, expandedSections },
-    isPending,
-    save,
-  } = useWidgetPreferences({
-    boardId,
-    itemId,
-    options: { collapsedSections: savedCollapsed, expandedSections: savedExpanded },
-    setOptions,
-    saveError: { title: t("error.collapsedSaveTitle"), message: t("error.collapsedSaveMessage") },
-  });
   const now = useWidgetNow();
   const rootRef = useRef<HTMLDivElement>(null);
 

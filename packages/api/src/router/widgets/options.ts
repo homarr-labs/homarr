@@ -65,7 +65,7 @@ function getRetryFields(input: SaveItemOptions["input"], kind: WidgetKind) {
   const keys = Object.keys(newOptions);
   if (expectedPreferences && expectedInstanceId !== undefined && kind === "releases" && keys.length === 2) {
     if (Array.isArray(newOptions.collapsedSections) && Array.isArray(newOptions.expandedSections)) {
-      return [...keys, "sections"];
+      return keys;
     }
   }
   const [key] = keys;
@@ -119,7 +119,9 @@ async function prepareItemOptionsAsync({ ctx, input }: SaveItemOptions, expected
   const { expectedPreferences } = input;
   if (
     expectedPreferences &&
-    Object.keys(input.newOptions).some((key) => !isDeepStrictEqual(previousOptions[key], expectedPreferences[key]))
+    Object.keys({ ...input.newOptions, ...expectedPreferences }).some(
+      (key) => !isDeepStrictEqual(previousOptions[key], expectedPreferences[key]),
+    )
   ) {
     throw new TRPCError({ code: "CONFLICT", message: "Widget preferences changed; read them again" });
   }

@@ -13,7 +13,8 @@ interface WidgetPreferences<T extends Record<string, unknown>> {
   boardId: string | undefined;
   itemId: string | undefined;
   options: T;
-  setOptions: (input: { newOptions: Partial<NoInfer<T>> }) => void;
+  guardKeys?: (keyof T & string)[];
+  setOptions: (input: { newOptions: Partial<T> }) => void;
   saveError: { title: string; message: string };
 }
 
@@ -21,6 +22,7 @@ export const useWidgetPreferences = <T extends Record<string, unknown>>({
   boardId,
   itemId,
   options,
+  guardKeys = [],
   setOptions,
   saveError,
 }: WidgetPreferences<T>) => {
@@ -51,7 +53,8 @@ export const useWidgetPreferences = <T extends Record<string, unknown>>({
       return;
     }
     submitting.current = true;
-    const expectedPreferences = Object.fromEntries(Object.keys(newOptions).map((key) => [key, item.options[key]]));
+    const keys = [...Object.keys(newOptions), ...guardKeys];
+    const expectedPreferences = Object.fromEntries(keys.map((key) => [key, item.options[key]]));
     mutate({ boardId, itemId, expectedInstanceId: item.instanceId, expectedPreferences, newOptions });
   };
 
