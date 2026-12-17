@@ -217,6 +217,7 @@
         "dockerWarningTitle": "Niektóre etykiety dokującego zostały zmienione podczas konfiguracji",
         "dockerWarningDescription": "{count, plural, one {Nie udało się zastosować # wybranego wyniku Dockera} few {Nie udało się zastosować # wybranych wyników Dockera} many {Nie udało się zastosować # wybranych wyników Dockera} other {Nie udało się zastosować # wybranego wyniku Dockera}}: przyczyną była zmiana powiązanej usługi, wskazanie innego pulpitu lub niezgodność widżetu.",
         "errorTitle": "Nie można zbudować tablicy",
+        "inProgress": "",
         "progress": {
           "applying": "Testowanie połączeń i budowanie twojej tablicy",
           "done": "Twoja tablica jest gotowa"
@@ -225,6 +226,11 @@
       "finish": {
         "title": "Twoja pierwsza tablica jest gotowa.",
         "description": "Homarr podłączył wybrane elementy do edytowania. Otwórz dział już teraz; krótka wycieczka w produkcie może pokazać Ci tryb edycji, widżety, układy i wyszukiwanie.",
+        "recoveredTitle": "",
+        "alreadyComplete": "",
+        "unconfirmed": "",
+        "checkBoard": "",
+        "openSavedBoard": "",
         "openBoard": "Otwórz moją tablicę",
         "manageTitle": "Zarządzaj",
         "manageDescription": "Dopasuj aplikacje, integracje, tablice, użytkowników i ustawienia serwera.",

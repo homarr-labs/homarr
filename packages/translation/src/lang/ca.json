@@ -217,6 +217,7 @@
         "dockerWarningTitle": "Algunes etiquetes de Docker han canviat durant la configuració",
         "dockerWarningDescription": "{count, plural, one {No s'ha pogut aplicar # resultat de Docker seleccionat perquè el servei ha canviat, s'ha adreçat a un altre tauler o el seu giny no era compatible} other {No s'han pogut aplicar # resultats de Docker seleccionats perquè els serveis han canviat, s'han adreçat a un altre tauler o els seus ginys no eren compatibles}}.",
         "errorTitle": "No s'ha pogut crear el tauler",
+        "inProgress": "",
         "progress": {
           "applying": "S'estan provant les connexions i creant el vostre tauler",
           "done": "El vostre tauler està preparat"
@@ -225,6 +226,11 @@
       "finish": {
         "title": "El vostre primer tauler està preparat.",
         "description": "Homarr ha connectat les peces que heu seleccionat i ha mantingut la resta editable. Obriu ara el tauler; el breu recorregut integrat us pot mostrar el mode d'edició, els ginys, els dissenys i la cerca.",
+        "recoveredTitle": "",
+        "alreadyComplete": "",
+        "unconfirmed": "",
+        "checkBoard": "",
+        "openSavedBoard": "",
         "openBoard": "Obre el meu tauler",
         "manageTitle": "Gestiona",
         "manageDescription": "Ajusteu les aplicacions, les integracions, els taulers, els usuaris i la configuració del servidor.",

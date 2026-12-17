@@ -217,6 +217,7 @@
         "dockerWarningTitle": "Certaines étiquettes Docker ont été modifiées lors de l'installation",
         "dockerWarningDescription": "{count, plural, one {Le résultat sélectionné Docker n'a pas pu être appliqué car son service a changé, ciblé un autre tableau, ou son widget était incompatible} other {# Les résultats sélectionnés de Docker n'ont pas pu être appliqués parce que les services ont changé, ciblé un autre tableau, ou leurs widgets étaient incompatibles}}",
         "errorTitle": "Le tableau n'a pas pu être construit",
+        "inProgress": "",
         "progress": {
           "applying": "Tester les connexions et construire votre carte",
           "done": "Votre tableau est prêt"
@@ -225,6 +226,11 @@
       "finish": {
         "title": "Votre premier tableau est prêt.",
         "description": "Homarr a connecté les pièces que vous avez sélectionnées et gardé le reste éditable. Ouvrez maintenant le tableau; la visite courte dans le produit peut vous montrer le mode d'édition, les widgets, les mises en page et la recherche.",
+        "recoveredTitle": "",
+        "alreadyComplete": "",
+        "unconfirmed": "",
+        "checkBoard": "",
+        "openSavedBoard": "",
         "openBoard": "Ouvrir mon tableau",
         "manageTitle": "Gérer",
         "manageDescription": "Ajuster les applications, les intégrations, les tableaux, les utilisateurs et les paramètres du serveur.",

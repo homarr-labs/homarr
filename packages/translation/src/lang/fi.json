@@ -217,6 +217,7 @@
         "dockerWarningTitle": "Joitakin Docker-tarroja on muutettu asetusten aikana",
         "dockerWarningDescription": "{count, plural, one {# valittua Docker tulosta ei voitu soveltaa, koska sen palvelu muuttunut, kohdistettu toinen hallitus tai sen widget oli yhteensopimaton} other {# valittu Docker tuloksia ei voitu soveltaa, koska palvelut muuttunut, kohdistettu toinen hallitus tai niiden widgetit olivat yhteensopimattomia}}.",
         "errorTitle": "Lautaa ei voitu rakentaa",
+        "inProgress": "",
         "progress": {
           "applying": "Yhteyksien testaaminen ja hallituksen rakentaminen",
           "done": "Lautasi on valmis"
@@ -225,6 +226,11 @@
       "finish": {
         "title": "Ensimmäinen aluksesi on valmis.",
         "description": "Homarr yhdisti valitsemasi palaset ja piti loput muokattavissa. Avaa lauta nyt; lyhyt tuotekierros voi näyttää sinulle muokkaustilaa, widgetit, asetteluja ja hakua.",
+        "recoveredTitle": "",
+        "alreadyComplete": "",
+        "unconfirmed": "",
+        "checkBoard": "",
+        "openSavedBoard": "",
         "openBoard": "Avaa oma lauta",
         "manageTitle": "Hallinnoi",
         "manageDescription": "Hienosäädä sovelluksia, integraatioita, tauluja, käyttäjiä ja palvelinasetuksia.",

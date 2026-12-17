@@ -217,6 +217,7 @@
         "dockerWarningTitle": "Některé popisky Dockeru byly během nastavení změněny",
         "dockerWarningDescription": "{count, plural, one {# vybraný výsledek Dockeru nemohl být použit, protože jeho služba změnila, zaměřila se na jinou desku nebo její widget nebyl kompatibilní} other {# vybrané výsledky Dockeru nemohly být použity, protože služby změnily, zaměřily se na jinou desku nebo jejich widgety nebyly kompatibilní}}",
         "errorTitle": "Tabule nemohla být postavena",
+        "inProgress": "",
         "progress": {
           "applying": "Testování spojení a stavění desky",
           "done": "Vaše deska je připravena"
@@ -225,6 +226,11 @@
       "finish": {
         "title": "Vaše první deska je připravena.",
         "description": "Homarr připojil vybrané díly a zbytek zůstal upravitelný. Otevřete desku nyní; krátká prohlídka v produktu zobrazuje režim úpravy, widgety, rozvržení a vyhledávání.",
+        "recoveredTitle": "",
+        "alreadyComplete": "",
+        "unconfirmed": "",
+        "checkBoard": "",
+        "openSavedBoard": "",
         "openBoard": "Otevřít moji tabuli",
         "manageTitle": "Spravovat",
         "manageDescription": "Aplikace jemného doladění, integrace, desky, uživatelé a nastavení serveru.",

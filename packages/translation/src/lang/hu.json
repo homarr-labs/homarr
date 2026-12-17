@@ -217,6 +217,7 @@
         "dockerWarningTitle": "Néhány Docker-címke megváltozott a beállítás során",
         "dockerWarningDescription": "{count, plural, one {# kiválasztott Docker-eredményt nem sikerült alkalmazni, mert a szolgáltatása megváltozott, másik táblára irányult, vagy a widgetje nem volt kompatibilis} other {# kiválasztott Docker-eredményt nem sikerült alkalmazni, mert a szolgáltatásaik megváltoztak, másik táblára irányultak, vagy a widgetjeik nem voltak kompatibilisek}}.",
         "errorTitle": "A táblát nem sikerült létrehozni",
+        "inProgress": "",
         "progress": {
           "applying": "Kapcsolatok tesztelése és a tábla létrehozása",
           "done": "A tábla elkészült"
@@ -225,6 +226,11 @@
       "finish": {
         "title": "Az első tábla elkészült.",
         "description": "A Homarr összekapcsolta a kiválasztott elemeket, a többit pedig szerkeszthetőként hagyta. Nyissa meg most a táblát; a rövid alkalmazáson belüli bemutató megmutathatja a szerkesztési módot, a widgeteket, az elrendezéseket és a keresést.",
+        "recoveredTitle": "",
+        "alreadyComplete": "",
+        "unconfirmed": "",
+        "checkBoard": "",
+        "openSavedBoard": "",
         "openBoard": "Saját táblám megnyitása",
         "manageTitle": "Kezelés",
         "manageDescription": "Alkalmazások, integrációk, táblák, felhasználók és szerverbeállítások finomhangolása.",

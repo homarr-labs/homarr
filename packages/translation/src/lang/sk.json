@@ -217,6 +217,7 @@
         "dockerWarningTitle": "Niektoré štítky Dockeru sa počas nastavenia zmenili",
         "dockerWarningDescription": "{count, plural, one {# vybraný výsledok Dockeru sa nedal použiť, pretože sa jeho služba zmenila, cielila na inú tabuľu alebo jeho miniaplikácia nebola kompatibilná} few {# vybrané výsledky Dockeru sa nedali použiť, pretože sa ich služby zmenili, cielili na inú tabuľu alebo ich miniaplikácie neboli kompatibilné} many {# vybraných výsledkov Dockeru sa nedalo použiť, pretože sa ich služby zmenili, cielili na inú tabuľu alebo ich miniaplikácie neboli kompatibilné} other {# vybraného výsledku Dockeru sa nedalo použiť, pretože sa jeho služba zmenila, cielila na inú tabuľu alebo jeho miniaplikácia nebola kompatibilná}}.",
         "errorTitle": "Tabuľu sa nepodarilo vytvoriť",
+        "inProgress": "",
         "progress": {
           "applying": "Testujú sa pripojenia a vytvára sa vaša tabuľa",
           "done": "Vaša tabuľa je pripravená"
@@ -225,6 +226,11 @@
       "finish": {
         "title": "Vaša prvá tabuľa je pripravená.",
         "description": "Homarr prepojil vybrané časti a ponechal zvyšok upraviteľný. Otvorte tabuľu teraz; krátka prehliadka produktu vám môže ukázať režim úprav, miniaplikácie, rozloženia a vyhľadávanie.",
+        "recoveredTitle": "",
+        "alreadyComplete": "",
+        "unconfirmed": "",
+        "checkBoard": "",
+        "openSavedBoard": "",
         "openBoard": "Otvoriť moju tabuľu",
         "manageTitle": "Spravovať",
         "manageDescription": "Doladiť aplikácie, integrácie, tabule, používateľov a nastavenia servera.",

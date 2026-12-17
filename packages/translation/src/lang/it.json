@@ -217,6 +217,7 @@
         "dockerWarningTitle": "Alcune etichette Docker sono cambiate durante la configurazione",
         "dockerWarningDescription": "{count, plural, one {# il risultato Docker selezionato non può essere applicato perché il suo servizio è cambiato, preso di mira un'altra scheda, o il suo widget è incompatibile} other {# i risultati Docker selezionati non possono essere applicati perché i servizi sono cambiati, mirati a un'altra scheda, o i loro widget erano incompatibili}}.",
         "errorTitle": "La scheda non può essere costruita",
+        "inProgress": "",
         "progress": {
           "applying": "Testare le connessioni e costruire la tua scheda",
           "done": "La tua scheda è pronta"
@@ -225,6 +226,11 @@
       "finish": {
         "title": "La tua prima scheda è pronta.",
         "description": "Homarr ha collegato i pezzi selezionati e mantenuto il resto modificabile. Aprire la scheda ora; il breve tour in-product può mostrare la modalità di modifica, widget, layout e ricerca.",
+        "recoveredTitle": "",
+        "alreadyComplete": "",
+        "unconfirmed": "",
+        "checkBoard": "",
+        "openSavedBoard": "",
         "openBoard": "Apri la mia scheda",
         "manageTitle": "Gestisci",
         "manageDescription": "Ottimizzare le applicazioni, integrazioni, schede, utenti e impostazioni del server.",

@@ -217,6 +217,7 @@
         "dockerWarningTitle": "セットアップ中にいくつかの Docker ラベルが変更されました",
         "dockerWarningDescription": "{count, plural, one {# 選択した Docker 結果は、サービスが変更され、別のボードをターゲットにしたり、ウィジェットが互換性がないため適用できませんでした} other {# 選択された Docker 結果は、サービスが変更され、別のボードをターゲットにしたり、ウィジェットが互換性がないため、適用できませんでした}}",
         "errorTitle": "ボードを構築できませんでした",
+        "inProgress": "",
         "progress": {
           "applying": "接続をテストし、ボードを構築する",
           "done": "ボードの準備ができました"
@@ -225,6 +226,11 @@
       "finish": {
         "title": "最初のボードの準備ができました。",
         "description": "Homarrは選択したピースを接続し、残りを編集可能にしました。 今すぐボードを開きます; ショートインプロダクトツアーでは、編集モード、ウィジェット、レイアウト、検索を表示できます。",
+        "recoveredTitle": "",
+        "alreadyComplete": "",
+        "unconfirmed": "",
+        "checkBoard": "",
+        "openSavedBoard": "",
         "openBoard": "ボードを開く",
         "manageTitle": "管理",
         "manageDescription": "アプリ、統合、ボード、ユーザー、サーバーの設定を微調整します。",

@@ -217,6 +217,7 @@
         "dockerWarningTitle": "설정 중 일부 Docker 레이블이 변경됨",
         "dockerWarningDescription": "{count, plural, other {선택한 Docker 결과 #개를 적용할 수 없습니다. 서비스가 변경되었거나, 다른 보드를 대상으로 지정되었거나, 위젯이 호환되지 않습니다}}.",
         "errorTitle": "보드를 만들 수 없음",
+        "inProgress": "",
         "progress": {
           "applying": "연결을 테스트하고 보드를 만드는 중",
           "done": "보드가 준비되었습니다"
@@ -225,6 +226,11 @@
       "finish": {
         "title": "첫 번째 보드가 준비되었습니다.",
         "description": "Homarr는 선택한 항목을 연결하고 나머지는 편집 가능한 상태로 유지했습니다. 지금 보드를 열면 간단한 제품 내 둘러보기를 통해 편집 모드, 위젯, 레이아웃 및 검색 기능을 확인할 수 있습니다.",
+        "recoveredTitle": "",
+        "alreadyComplete": "",
+        "unconfirmed": "",
+        "checkBoard": "",
+        "openSavedBoard": "",
         "openBoard": "내 보드 열기",
         "manageTitle": "관리",
         "manageDescription": "앱, 통합, 보드, 사용자 및 서버 설정을 세부 조정하세요.",

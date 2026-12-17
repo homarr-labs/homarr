@@ -217,6 +217,7 @@
         "dockerWarningTitle": "Nekatere oznake Docker so se med nastavitvijo spremenile",
         "dockerWarningDescription": "{count, plural, one {Izbranega rezultata Docker ni bilo mogoče uporabiti, ker se je njegova storitev spremenila, ciljala na drugo ploščo ali njen gradnik ni bil združljiv} two {Izbranih rezultatov Docker ni bilo mogoče uporabiti, ker so se njihove storitve spremenile, ciljale na drugo ploščo ali njihovi gradniki niso bili združljivi} few {Izbranih rezultatov Docker ni bilo mogoče uporabiti, ker so se njihove storitve spremenile, ciljale na drugo ploščo ali njihovi gradniki niso bili združljivi} other {Izbranih rezultatov Docker ni bilo mogoče uporabiti, ker so se storitve spremenile, ciljale na drugo ploščo ali njihovi gradniki niso bili združljivi}}.",
         "errorTitle": "Plošče ni bilo mogoče ustvariti",
+        "inProgress": "",
         "progress": {
           "applying": "Preizkušanje povezav in ustvarjanje plošče",
           "done": "Vaša plošča je pripravljena"
@@ -225,6 +226,11 @@
       "finish": {
         "title": "Vaša prva plošča je pripravljena.",
         "description": "Homarr je povezal izbrane dele, preostali del pa je mogoče urejati. Odprite ploščo; kratek ogled izdelka vam lahko pokaže način urejanja, gradnike, postavitve in iskanje.",
+        "recoveredTitle": "",
+        "alreadyComplete": "",
+        "unconfirmed": "",
+        "checkBoard": "",
+        "openSavedBoard": "",
         "openBoard": "Odpri mojo ploščo",
         "manageTitle": "Upravljanje",
         "manageDescription": "Natančno nastavite aplikacije, integracije, plošče, uporabnike in nastavitve strežnika.",

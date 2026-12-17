@@ -217,6 +217,7 @@
         "dockerWarningTitle": "Sąrankos metu pasikeitė kai kurios Docker etiketės",
         "dockerWarningDescription": "{count, plural, one {Nepavyko pritaikyti # pasirinkto Docker rezultato, nes pasikeitė jo paslauga, jis buvo skirtas kitai lentai arba jo valdiklis buvo nesuderinamas} few {Nepavyko pritaikyti # pasirinktų Docker rezultatų, nes pasikeitė paslaugos, jie buvo skirti kitai lentai arba jų valdikliai buvo nesuderinami} many {Nepavyko pritaikyti # pasirinktų Docker rezultatų, nes pasikeitė paslaugos, jie buvo skirti kitai lentai arba jų valdikliai buvo nesuderinami} other {Nepavyko pritaikyti # pasirinkto Docker rezultato, nes pasikeitė paslaugos, jie buvo skirti kitai lentai arba jų valdikliai buvo nesuderinami}}.",
         "errorTitle": "Nepavyko sukurti lentos",
+        "inProgress": "",
         "progress": {
           "applying": "Tikrinami ryšiai ir kuriama jūsų lenta",
           "done": "Jūsų lenta paruošta"
@@ -225,6 +226,11 @@
       "finish": {
         "title": "Jūsų pirmoji lenta paruošta.",
         "description": "Homarr sujungė jūsų pasirinktas dalis, o likusias paliko redaguojamas. Dabar atidarykite lentą; trumpa produkto apžvalga parodys redagavimo režimą, valdiklius, išdėstymus ir paiešką.",
+        "recoveredTitle": "",
+        "alreadyComplete": "",
+        "unconfirmed": "",
+        "checkBoard": "",
+        "openSavedBoard": "",
         "openBoard": "Atidaryti mano lentą",
         "manageTitle": "Valdyti",
         "manageDescription": "Tiksliai sureguliuokite programas, integracijas, lentas, naudotojus ir serverio nuostatas.",
