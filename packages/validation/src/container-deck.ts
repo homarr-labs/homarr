@@ -73,8 +73,6 @@ export const containerDeckOptionsSchema = z.preprocess(
 export type DeckCardOptions = z.infer<typeof deckCardSchema>;
 export type ContainerDeckOptions = z.infer<typeof containerDeckOptionsSchema>;
 export type DeckIndicatorKind = (typeof deckIndicators)[number];
-export type DeckTransition = (typeof deckTransitions)[number];
-export type DeckFirstCard = (typeof deckFirstCards)[number];
 
 export interface ResolvedDeckCard {
   id: string;

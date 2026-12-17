@@ -10,7 +10,6 @@ import { useBoardGridPortalHost } from "../grid/grid-portal-host";
 
 export interface DeckTransition {
   from: number;
-  to: number;
   direction: 1 | -1;
   effect: "roll" | "fade";
 }
@@ -83,7 +82,7 @@ export const useDeckRotation = (cards: readonly DeckCard[], options: DeckRotatio
         clearTimeout(holdTimer.current);
         holdTimer.current = setTimeout(() => setHeld(false), resumeAfterSeconds * 1000);
       }
-      setTransition(animates ? { from: index, to, direction, effect } : null);
+      setTransition(animates ? { from: index, direction, effect } : null);
     },
     [animates, cards, count, effect, index, onManualChange, resumeAfterSeconds],
   );
