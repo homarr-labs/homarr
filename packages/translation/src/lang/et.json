@@ -6172,6 +6172,9 @@
         "hideLogos": {
           "label": "Peida logod"
         },
+        "playSound": {
+          "label": ""
+        },
         "messageFormat": {
           "label": "Sõnumi vorming",
           "option": {
@@ -6182,6 +6185,7 @@
           }
         }
       },
+      "enableAndTestSound": "",
       "openService": "Ava teavitusteenus",
       "deleteNotification": "Kustuta teavitus Gotifyst",
       "dismissNotification": "",

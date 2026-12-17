@@ -6172,6 +6172,9 @@
         "hideLogos": {
           "label": "Logók elrejtése"
         },
+        "playSound": {
+          "label": ""
+        },
         "messageFormat": {
           "label": "Üzenetformátum",
           "option": {
@@ -6182,6 +6185,7 @@
           }
         }
       },
+      "enableAndTestSound": "",
       "openService": "Értesítési szolgáltatás megnyitása",
       "deleteNotification": "Értesítés törlése a Gotifyból",
       "dismissNotification": "",

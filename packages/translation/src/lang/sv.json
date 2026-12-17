@@ -6172,6 +6172,9 @@
         "hideLogos": {
           "label": "Dölj logotyper"
         },
+        "playSound": {
+          "label": ""
+        },
         "messageFormat": {
           "label": "Formatet för meddelande",
           "option": {
@@ -6182,6 +6185,7 @@
           }
         }
       },
+      "enableAndTestSound": "",
       "openService": "Öppna meddelandetjänst",
       "deleteNotification": "Ta bort avisering från Gotify",
       "dismissNotification": "",

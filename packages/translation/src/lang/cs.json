@@ -6172,6 +6172,9 @@
         "hideLogos": {
           "label": "Skrýt loga"
         },
+        "playSound": {
+          "label": ""
+        },
         "messageFormat": {
           "label": "Formát zprávy",
           "option": {
@@ -6182,6 +6185,7 @@
           }
         }
       },
+      "enableAndTestSound": "",
       "openService": "Otevřít službu oznámení",
       "deleteNotification": "Odstranit oznámení z Gotify",
       "dismissNotification": "",

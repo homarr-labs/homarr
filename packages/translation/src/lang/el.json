@@ -6172,6 +6172,9 @@
         "hideLogos": {
           "label": "Απόκρυψη λογότυπων"
         },
+        "playSound": {
+          "label": ""
+        },
         "messageFormat": {
           "label": "Μορφή μηνύματος",
           "option": {
@@ -6182,6 +6185,7 @@
           }
         }
       },
+      "enableAndTestSound": "",
       "openService": "Άνοιγμα υπηρεσίας ειδοποιήσεων",
       "deleteNotification": "Διαγραφή ειδοποίησης από Gotify",
       "dismissNotification": "",

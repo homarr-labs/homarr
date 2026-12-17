@@ -6172,6 +6172,9 @@
         "hideLogos": {
           "label": "Slēpt logotipus"
         },
+        "playSound": {
+          "label": ""
+        },
         "messageFormat": {
           "label": "Ziņojuma formāts",
           "option": {
@@ -6182,6 +6185,7 @@
           }
         }
       },
+      "enableAndTestSound": "",
       "openService": "Atvērt paziņojumu pakalpojumu",
       "deleteNotification": "Dzēst paziņojumu no Gotify",
       "dismissNotification": "",

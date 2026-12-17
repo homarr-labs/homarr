@@ -6172,6 +6172,9 @@
         "hideLogos": {
           "label": "隐藏标志"
         },
+        "playSound": {
+          "label": ""
+        },
         "messageFormat": {
           "label": "消息格式",
           "option": {
@@ -6182,6 +6185,7 @@
           }
         }
       },
+      "enableAndTestSound": "",
       "openService": "打开通知服务",
       "deleteNotification": "从 Gotify 删除通知",
       "dismissNotification": "",

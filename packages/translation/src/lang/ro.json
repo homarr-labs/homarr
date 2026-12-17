@@ -6172,6 +6172,9 @@
         "hideLogos": {
           "label": "Ascunde logo-uri"
         },
+        "playSound": {
+          "label": ""
+        },
         "messageFormat": {
           "label": "Format mesaj",
           "option": {
@@ -6182,6 +6185,7 @@
           }
         }
       },
+      "enableAndTestSound": "",
       "openService": "Deschide serviciul de notificare",
       "deleteNotification": "Șterge notificarea din Gotify",
       "dismissNotification": "",

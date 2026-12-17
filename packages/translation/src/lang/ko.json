@@ -6172,6 +6172,9 @@
         "hideLogos": {
           "label": "로고 숨기기"
         },
+        "playSound": {
+          "label": ""
+        },
         "messageFormat": {
           "label": "메시지 형식",
           "option": {
@@ -6182,6 +6185,7 @@
           }
         }
       },
+      "enableAndTestSound": "",
       "openService": "알림 서비스 열기",
       "deleteNotification": "Gotify에서 알림 삭제",
       "dismissNotification": "Home Assistant에서 알림 닫기",
