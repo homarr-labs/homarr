@@ -137,7 +137,7 @@ export const usePersistBoard = ({ id, name }: BoardIdentity) => {
 
   const updateAndPersistBoard = useCallback(
     (updater: UpdateCallback, options?: PersistBoardOptions) => {
-      const previous = query?.state.data;
+      const rollbackBoard = options?.keepDraftOnError ? undefined : query?.state.data;
       const persistedBoard = updateBoard(updater);
       if (!persistedBoard) return undefined;
       const { saved } = getBoardRevision(persistedBoard);
@@ -147,6 +147,7 @@ export const usePersistBoard = ({ id, name }: BoardIdentity) => {
       // options could switch to another Board before a delayed action runs.
       const mutation = new MutationObserver(queryClient, {
         ...saveOptions,
+        meta: { rollbackBoard },
         mutationFn: (snapshot: Board) => (isTargetAvailable() ? saveOptions.mutationFn(snapshot) : Promise.resolve()),
       });
 
@@ -154,12 +155,12 @@ export const usePersistBoard = ({ id, name }: BoardIdentity) => {
         .mutate(persistedBoard)
         .catch((error: unknown) => {
           if (
-            !options?.keepDraftOnError &&
+            rollbackBoard &&
             isTargetAvailable() &&
             query?.state.data === getReconciledDraft(persistedBoard) &&
             saved.edits === edits
           ) {
-            utils.board.getBoardByName.setData({ name }, previous);
+            utils.board.getBoardByName.setData({ name }, getReconciledDraft(rollbackBoard));
             void utils.board.getBoardByName.invalidate({ name });
           }
           options?.onError?.(error);

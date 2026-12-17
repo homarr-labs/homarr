@@ -96,7 +96,7 @@ export const useTrackWidgetSaves = ({ id, name }: Board) => {
       const saving = client
         .getMutationCache()
         .findAll({ mutationKey: save, exact: true, status: "pending" })
-        .map((active) => active.state.variables)
+        .flatMap((active) => [active.state.variables, active.meta?.rollbackBoard])
         .filter((value): value is Board => isRecord(value) && revisionByDraft.get(value)?.saved === revision.saved);
       if (type === "pending") {
         const item =
