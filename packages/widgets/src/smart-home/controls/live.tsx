@@ -4,6 +4,7 @@ import { createContext, useContext, useEffect, useMemo, useState } from "react";
 import type { ReactNode } from "react";
 
 import { clientApi } from "@homarr/api/client";
+import { splitToChunksWithNItems } from "@homarr/common";
 import { applySmartHomeAction, supportsSmartHomeAction } from "@homarr/integrations/types";
 import type {
   SmartHomeAction,
@@ -75,10 +76,12 @@ const toAttributes = (domain: string, attributes: SmartHomeEntityAttributes): Ha
   position: attributes.position,
   coverPositionUnknown: attributes.coverPositionUnknown,
   percentage: attributes.percentage,
+  percentageStep: attributes.percentageStep,
   mediaTitle: attributes.mediaTitle,
   mediaArtist: attributes.mediaArtist,
   mediaAlbum: attributes.mediaAlbum,
   mediaSource: attributes.mediaSource,
+  sources: attributes.sources,
   volume: attributes.volume,
   isMuted: attributes.isMuted,
   mediaDuration: attributes.mediaDuration,
@@ -86,6 +89,10 @@ const toAttributes = (domain: string, attributes: SmartHomeEntityAttributes): Ha
   mediaPositionUpdatedAt: attributes.mediaPositionUpdatedAt,
   batteryLevel: attributes.batteryLevel,
   options: attributes.options,
+  optionLabels: attributes.optionLabels,
+  min: attributes.min,
+  max: attributes.max,
+  step: attributes.step,
   humidity: attributes.humidity,
   windSpeed: attributes.windSpeed,
   windSpeedUnit: attributes.windSpeedUnit,
@@ -109,7 +116,12 @@ const toAreaKey = (integrationId: string, areaId: string | null) => {
   return createAreaKey(integrationId, areaId);
 };
 
-const toSmartHomeEntity = (integrationId: string, entity: SmartHomeEntity, history: HaEntity["history"]): HaEntity => {
+interface EntityHistory {
+  values: NonNullable<HaEntity["history"]>;
+  times: number[];
+}
+
+const toSmartHomeEntity = (integrationId: string, entity: SmartHomeEntity, history: EntityHistory | null): HaEntity => {
   const { domain, readOnly } = toSmartHomeDomain(entity.domain);
   return {
     id: entity.id,
@@ -122,9 +134,11 @@ const toSmartHomeEntity = (integrationId: string, entity: SmartHomeEntity, histo
     unit: entity.unit,
     lastChanged: entity.lastChanged,
     attributes: toAttributes(entity.domain, entity.attributes),
-    history,
+    history: history?.values ?? null,
+    historyTimes: history?.times ?? null,
     sourceDomain: entity.domain,
     sourceAreaId: entity.areaId,
+    device: entity.device ?? null,
     readOnly,
   };
 };
@@ -157,6 +171,8 @@ type IntentKey =
   | "targetHumidity"
   | "position"
   | "volume"
+  | "muted"
+  | "source"
   | "percentage"
   | "media"
   | "trigger";
@@ -199,8 +215,15 @@ const reaches =
 
 const createIntent = (action: HaAction, optimistic: SmartHomeEntity): Intent => {
   switch (action.type) {
-    case "toggle":
     case "turnOn":
+      if (optimistic.domain === "media_player") {
+        return {
+          keys: ["state"],
+          matches: (confirmed) => !["off", "unknown", "unavailable"].includes(confirmed.state),
+        };
+      }
+      return { keys: ["state"], matches: stateIn(optimistic.state) };
+    case "toggle":
     case "turnOff":
     case "mediaPlayPause":
       return { keys: ["state"], matches: stateIn(optimistic.state) };
@@ -287,9 +310,17 @@ const createIntent = (action: HaAction, optimistic: SmartHomeEntity): Intent => 
       };
     case "setVolume":
       return { keys: ["volume"], matches: reaches((entity) => entity.attributes.volume, action.value, 0.011) };
+    case "setMuted":
+      return { keys: ["muted"], matches: (entity) => entity.attributes.isMuted === action.value };
+    case "selectSource":
+      return { keys: ["source"], matches: (entity) => entity.attributes.mediaSource === action.value };
     case "setHvacMode":
     case "selectOption":
       return { keys: ["state"], matches: stateIn(action.value) };
+    case "setValue": {
+      const tolerance = (optimistic.attributes.step ?? 0) / 2;
+      return { keys: ["state"], matches: (confirmed) => Math.abs(Number(confirmed.state) - action.value) <= tolerance };
+    }
     case "setPresetMode":
       return { keys: ["presetMode"], matches: (confirmed) => confirmed.attributes.presetMode === action.value };
     case "lock":
@@ -679,7 +710,7 @@ const getActionStore = (integrationId: string) => {
 
 interface CachedEntity {
   source: SmartHomeEntity;
-  history: HaEntity["history"] | undefined;
+  history: EntityHistory | undefined;
   forecast: EntityForecast | undefined;
   value: HaEntity;
 }
@@ -691,7 +722,7 @@ interface EntityForecast {
 
 class LiveSmartHomeSource implements SmartHomeEntitySource {
   private confirmed = new Map<string, SmartHomeEntity>();
-  private history = new Map<string, NonNullable<HaEntity["history"]>>();
+  private history = new Map<string, EntityHistory>();
   private forecasts = new Map<string, EntityForecast>();
   private cache = new Map<string, CachedEntity>();
   private listeners = new Set<() => void>();
@@ -767,7 +798,10 @@ class LiveSmartHomeSource implements SmartHomeEntitySource {
     this.history = new Map(
       series
         .filter((entry) => entry.points.length > 1)
-        .map((entry) => [entry.entityId, entry.points.map((point) => point.value)]),
+        .map((entry) => [
+          entry.entityId,
+          { values: entry.points.map((point) => point.value), times: entry.points.map((point) => point.time) },
+        ]),
     );
     this.publish();
   }
@@ -835,6 +869,10 @@ export interface SmartHomeLiveStatus {
 }
 
 const LiveStatusContext = createContext<SmartHomeLiveStatus | null>(null);
+// The integration the shown entities come from, for controls that talk to it directly (camera live views).
+const IntegrationIdContext = createContext<string | null>(null);
+
+export const useSmartHomeIntegrationId = () => useContext(IntegrationIdContext);
 
 export const useSmartHomeLiveStatus = () => useContext(LiveStatusContext);
 
@@ -849,13 +887,15 @@ const toSelection = (
 ): LiveSelection | null => {
   const entityIds = new Set<string>();
   const areaIds = new Set<string>();
+  const deviceIds = new Set<string>();
   const blocks = blockIds.flatMap((id) => parseBlockId(id) ?? []).filter((block) => block.source === integrationId);
   for (const block of blocks) {
     if (block.kind === "entity" && ENTITY_ID_PATTERN.test(block.entityId)) entityIds.add(block.entityId);
     if (block.kind === "areas") block.areaIds.forEach((areaId) => areaIds.add(areaId));
+    if (block.kind === "device") deviceIds.add(block.deviceId);
   }
   const exclusions = [...new Set(excludedEntityIds)].toSorted();
-  if (entityIds.size > 200 || areaIds.size > 50 || exclusions.length > 400) return null;
+  if (entityIds.size > 200 || areaIds.size > 50 || deviceIds.size > 100 || exclusions.length > 400) return null;
   const domains = new Set(roomDomains);
   if (domains.has("input_select")) domains.add("select");
   if (domains.has("button")) domains.add("input_button");
@@ -869,6 +909,7 @@ const toSelection = (
   return {
     entityIds: [...entityIds].toSorted(),
     areaIds: [...areaIds].toSorted(),
+    deviceIds: [...deviceIds].toSorted(),
     domains: [...domains].toSorted(),
     excludedEntityIds: exclusions,
   };
@@ -933,26 +974,35 @@ interface LiveSnapshotProps {
   integrationId: string;
   selection: LiveSelection;
   source: LiveSmartHomeSource;
+  historyEntityIds?: readonly string[];
   children: ReactNode;
 }
 
-function LiveSnapshot({ integrationId, selection, source, children }: LiveSnapshotProps) {
+function LiveSnapshot({ integrationId, selection, source, historyEntityIds, children }: LiveSnapshotProps) {
   const t = useI18n("widget.smartHome-controls.live");
   const utils = clientApi.useUtils();
   const { mutateAsync } = clientApi.widget.smartHome.executeAction.useMutation();
   const { mutateAsync: mutateProtectedAsync, reset: resetProtected } =
     clientApi.widget.smartHome.executeProtectedAction.useMutation({ gcTime: 0 });
   const snapshot = useSmartHomeSnapshot(integrationId, selection, { live: true });
-  const historyKey = (snapshot.data?.entities ?? [])
-    .filter(isHistoryCandidate)
-    .map((entity) => entity.id)
-    .toSorted()
-    .slice(0, HISTORY_LIMIT)
-    .join(",");
-  const historyIds = useMemo(() => historyKey.split(",").filter(Boolean), [historyKey]);
-  const history = clientApi.widget.smartHome.history.useQuery(
-    { integrationId, entityIds: historyIds, hours: 24, samples: 32 },
-    { enabled: historyIds.length > 0, staleTime: 300_000, refetchInterval: 300_000, refetchOnWindowFocus: false },
+  // Without an explicit list every measured sensor gets a trend; a custom layout asks only for its graphs.
+  const loaded = snapshot.data?.entities ?? [];
+  const loadedIds = new Set(loaded.map((entity) => entity.id));
+  const historyIds = historyEntityIds
+    ? historyEntityIds.filter((id) => loadedIds.has(id))
+    : loaded
+        .filter(isHistoryCandidate)
+        .slice(0, HISTORY_LIMIT)
+        .map((entity) => entity.id);
+  const history = clientApi.useQueries(
+    (api) =>
+      splitToChunksWithNItems(historyIds.toSorted(), HISTORY_LIMIT).map((entityIds) =>
+        api.widget.smartHome.history(
+          { integrationId, entityIds, hours: 24, samples: 32 },
+          { staleTime: 300_000, refetchInterval: 300_000, refetchOnWindowFocus: false },
+        ),
+      ),
+    { combine: (queries) => queries.flatMap((query) => query.data ?? []) },
   );
 
   useEffect(() => {
@@ -981,8 +1031,8 @@ function LiveSnapshot({ integrationId, selection, source, children }: LiveSnapsh
   }, [snapshot.data, source]);
 
   useEffect(() => {
-    source.setHistory(history.data ?? []);
-  }, [history.data, source]);
+    source.setHistory(history);
+  }, [history, source]);
 
   let status: SmartHomeLiveStatus["status"] = "loading";
   let message: string | undefined;
@@ -1022,6 +1072,8 @@ interface SmartHomeLiveProviderProps {
   blockIds: readonly string[];
   roomDomains: readonly string[];
   excludedEntityIds: readonly string[];
+  /** Limits history to these entities; omitted, every measured sensor gets history. */
+  historyEntityIds?: readonly string[];
   children: ReactNode;
 }
 
@@ -1030,6 +1082,7 @@ export function SmartHomeLiveProvider({
   blockIds,
   roomDomains,
   excludedEntityIds,
+  historyEntityIds,
   children,
 }: SmartHomeLiveProviderProps) {
   const t = useI18n("widget.smartHome-controls.live");
@@ -1049,7 +1102,9 @@ export function SmartHomeLiveProvider({
     [integrationId, blockIds, roomDomains, excludedEntityIds, catalogEntities],
   );
   const hasSelection =
-    catalogReady && selection !== null && (selection.entityIds.length > 0 || selection.areaIds.length > 0);
+    catalogReady &&
+    selection !== null &&
+    (selection.entityIds.length > 0 || selection.areaIds.length > 0 || selection.deviceIds.length > 0);
   const inactiveStatus = useMemo<SmartHomeLiveStatus>(() => {
     if (!catalogReady) {
       if (catalog.status === "error")
@@ -1066,13 +1121,20 @@ export function SmartHomeLiveProvider({
   }, [source, hasSelection]);
 
   return (
-    <SmartHomeSourceProvider source={source}>
-      {hasSelection && selection && (
-        <LiveSnapshot integrationId={integrationId} selection={selection} source={source}>
-          {children}
-        </LiveSnapshot>
-      )}
-      {!hasSelection && <LiveStatusContext.Provider value={inactiveStatus}>{children}</LiveStatusContext.Provider>}
-    </SmartHomeSourceProvider>
+    <IntegrationIdContext.Provider value={integrationId}>
+      <SmartHomeSourceProvider source={source}>
+        {hasSelection && selection && (
+          <LiveSnapshot
+            integrationId={integrationId}
+            selection={selection}
+            source={source}
+            historyEntityIds={historyEntityIds}
+          >
+            {children}
+          </LiveSnapshot>
+        )}
+        {!hasSelection && <LiveStatusContext.Provider value={inactiveStatus}>{children}</LiveStatusContext.Provider>}
+      </SmartHomeSourceProvider>
+    </IntegrationIdContext.Provider>
   );
 }

@@ -15,6 +15,7 @@ export const integrationSecretKindObject = {
   tokenId: { isPublic: true, multiline: false },
   realm: { isPublic: true, multiline: false },
   personalAccessToken: { isPublic: false, multiline: false },
+  fenrusDashboardToken: { isPublic: false, multiline: false },
   topic: { isPublic: true, multiline: false },
   opnsenseApiKey: { isPublic: false, multiline: false },
   opnsenseApiSecret: { isPublic: false, multiline: false },
@@ -285,9 +286,18 @@ export const integrationDefs = {
   },
 
   fileflows: {
-    httpAuth: { type: "adapter" },
+    httpAuth: {
+      type: "modes",
+      modes: [
+        {
+          when: ["fenrusDashboardToken"],
+          auth: { type: "apiKeyHeader", name: "X-Webhook-Token", secretKind: "fenrusDashboardToken" },
+        },
+        { when: [], auth: { type: "none" } },
+      ],
+    },
     name: "FileFlows",
-    secretKinds: [[]],
+    secretKinds: [["fenrusDashboardToken"], []],
     iconUrl: "https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons@master/svg/fileflows.svg",
     category: ["miscellaneous"],
     documentationSlug: "fileflows",
@@ -322,6 +332,16 @@ export const integrationDefs = {
     category: ["miscellaneous"],
     documentationSlug: "spoolman",
     defaultPort: 7912,
+  },
+
+  freshrss: {
+    httpAuth: { type: "adapter" },
+    name: "FreshRSS",
+    secretKinds: [["username", "password"]],
+    iconUrl: "https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons@master/svg/freshrss.svg",
+    category: ["miscellaneous"],
+    documentationSlug: "freshrss",
+    defaultPort: 80,
   },
 
   miniflux: {
@@ -1065,6 +1085,22 @@ export const integrationDefs = {
     iconUrl: "https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons@master/svg/whats-up-docker.svg",
     category: ["healthMonitoring"],
     documentationSlug: "whats-up-docker",
+    defaultPort: 3000,
+    apiKeySettingsPath: "/profile",
+  },
+  dockhand: {
+    httpAuth: {
+      type: "modes",
+      modes: [
+        { when: ["apiKey"], auth: { type: "bearer", secretKind: "apiKey" } },
+        { when: [], auth: { type: "none" } },
+      ],
+    },
+    name: "Dockhand",
+    secretKinds: [["apiKey"], []],
+    iconUrl: "https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons@master/png/dockhand.png",
+    category: ["miscellaneous", "notifications"],
+    documentationSlug: "dockhand",
     defaultPort: 3000,
     apiKeySettingsPath: "/profile",
   },

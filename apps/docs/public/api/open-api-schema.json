@@ -2097,6 +2097,19 @@
                       "minimum": 0,
                       "maximum": 100
                     },
+                    "containerOpacity": {
+                      "anyOf": [
+                        {
+                          "type": "integer",
+                          "minimum": 0,
+                          "maximum": 100
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ],
+                      "description": "Container background and border opacity in percent; null follows item opacity"
+                    },
                     "customCss": {
                       "type": "string",
                       "maxLength": 16384
@@ -2147,6 +2160,7 @@
                     "primaryColor",
                     "secondaryColor",
                     "opacity",
+                    "containerOpacity",
                     "customCss",
                     "iconColor",
                     "itemRadius",
@@ -2321,6 +2335,19 @@
                     "type": "number",
                     "minimum": 0,
                     "maximum": 100
+                  },
+                  "containerOpacity": {
+                    "anyOf": [
+                      {
+                        "type": "integer",
+                        "minimum": 0,
+                        "maximum": 100
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ],
+                    "description": "Container background and border opacity in percent; null follows item opacity"
                   },
                   "customCss": {
                     "type": "string",
@@ -3109,6 +3136,7 @@
                           "type": "string",
                           "enum": [
                             "stats",
+                            "metricGraph",
                             "clock",
                             "weather",
                             "airQuality",
@@ -3373,6 +3401,7 @@
                     "type": "string",
                     "enum": [
                       "stats",
+                      "metricGraph",
                       "clock",
                       "weather",
                       "airQuality",
@@ -5149,6 +5178,7 @@
                                       "type": "string",
                                       "enum": [
                                         "stats",
+                                        "metricGraph",
                                         "clock",
                                         "weather",
                                         "airQuality",
@@ -5370,6 +5400,7 @@
                                       "type": "string",
                                       "enum": [
                                         "stats",
+                                        "metricGraph",
                                         "clock",
                                         "weather",
                                         "airQuality",
@@ -5591,6 +5622,7 @@
                                       "type": "string",
                                       "enum": [
                                         "stats",
+                                        "metricGraph",
                                         "clock",
                                         "weather",
                                         "airQuality",
@@ -7138,6 +7170,7 @@
                                           "type": "string",
                                           "enum": [
                                             "stats",
+                                            "metricGraph",
                                             "clock",
                                             "weather",
                                             "airQuality",
@@ -7360,6 +7393,7 @@
                                           "type": "string",
                                           "enum": [
                                             "stats",
+                                            "metricGraph",
                                             "clock",
                                             "weather",
                                             "airQuality",
@@ -7582,6 +7616,7 @@
                                           "type": "string",
                                           "enum": [
                                             "stats",
+                                            "metricGraph",
                                             "clock",
                                             "weather",
                                             "airQuality",
@@ -7957,6 +7992,7 @@
                                           "type": "string",
                                           "enum": [
                                             "stats",
+                                            "metricGraph",
                                             "clock",
                                             "weather",
                                             "airQuality",
@@ -8179,6 +8215,7 @@
                                           "type": "string",
                                           "enum": [
                                             "stats",
+                                            "metricGraph",
                                             "clock",
                                             "weather",
                                             "airQuality",
@@ -8401,6 +8438,7 @@
                                           "type": "string",
                                           "enum": [
                                             "stats",
+                                            "metricGraph",
                                             "clock",
                                             "weather",
                                             "airQuality",
@@ -9178,6 +9216,7 @@
                       "trilium",
                       "tandoor",
                       "spoolman",
+                      "freshrss",
                       "miniflux",
                       "maintainerr",
                       "linkwarden",
@@ -9246,6 +9285,7 @@
                       "archiveTeamWarrior",
                       "wazuh",
                       "wud",
+                      "dockhand",
                       "llamacpp",
                       "mock"
                     ]
@@ -9359,6 +9399,7 @@
                             "trilium",
                             "tandoor",
                             "spoolman",
+                            "freshrss",
                             "miniflux",
                             "maintainerr",
                             "linkwarden",
@@ -9427,6 +9468,7 @@
                             "archiveTeamWarrior",
                             "wazuh",
                             "wud",
+                            "dockhand",
                             "llamacpp",
                             "mock"
                           ]
@@ -10064,6 +10106,7 @@
                               "type": "string",
                               "enum": [
                                 "stats",
+                                "metricGraph",
                                 "clock",
                                 "weather",
                                 "airQuality",
@@ -10293,6 +10336,7 @@
                               "type": "string",
                               "enum": [
                                 "stats",
+                                "metricGraph",
                                 "clock",
                                 "weather",
                                 "airQuality",
@@ -10522,6 +10566,7 @@
                               "type": "string",
                               "enum": [
                                 "stats",
+                                "metricGraph",
                                 "clock",
                                 "weather",
                                 "airQuality",

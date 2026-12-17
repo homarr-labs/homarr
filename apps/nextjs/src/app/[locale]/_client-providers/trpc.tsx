@@ -198,7 +198,9 @@ const ScopedTRPCReactProvider = ({ children, demoReadOnly }: PropsWithChildren<{
         splitLink({
           condition: ({ type }) => type === "subscription",
           true: splitLink({
-            condition: ({ path }) => path === "widget.beszel.subscribeSystemStats",
+            // Served by the Next.js server itself: camera sessions run where the integrations' connections live.
+            condition: ({ path }) =>
+              path === "widget.beszel.subscribeSystemStats" || path === "widget.smartHome.cameraWebRtc",
             true: httpSubscriptionLink({
               url: getTrpcUrl(),
               transformer: superjson,
@@ -232,8 +234,19 @@ const ScopedTRPCReactProvider = ({ children, demoReadOnly }: PropsWithChildren<{
                 headers: createHeadersCallbackForSource("nextjs-react (form-data)"),
               }),
               false: splitLink({
-                // Release batches can exceed the URL limit even as a single operation.
-                condition: ({ path }) => path === "widget.releases.getLatest",
+                // One fleet query can exceed the URL limit before tRPC has a chance to split a batch.
+                condition: ({ path, input }) => {
+                  if (path === "widget.releases.getLatest") return true;
+                  if (path === "integration.byIds") return Array.isArray(input) && input.length > 1;
+                  if (path !== "widget.healthMonitoring.getSystemHealthStatus") return false;
+                  return (
+                    typeof input === "object" &&
+                    input !== null &&
+                    "integrationIds" in input &&
+                    Array.isArray(input.integrationIds) &&
+                    input.integrationIds.length > 1
+                  );
+                },
                 true: httpBatchStreamLink({
                   transformer: superjson,
                   url: getTrpcUrl(),

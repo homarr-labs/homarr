@@ -255,7 +255,7 @@ function jsonErrorResponse(status: number, body: Record<string, string>, extraHe
 const getOAuthChallenge = (req: NextRequest) => {
   const baseUrl = getMcpBaseUrl(req.headers);
   const resourcePath = removeTrailingSlash(new URL(req.url).pathname);
-  return `Bearer resource_metadata="${baseUrl}/.well-known/oauth-protected-resource${resourcePath}", scope="mcp:tools:read"`;
+  return `Bearer resource_metadata="${baseUrl}/.well-known/oauth-protected-resource${resourcePath}", scope="mcp:tools"`;
 };
 
 export const handleMcpRequest = async (req: NextRequest) => {

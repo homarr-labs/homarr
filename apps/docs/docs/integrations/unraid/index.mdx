@@ -11,6 +11,7 @@ import { IntegrationSecrets } from "@site/src/components/integrations/secrets";
 import { unraidIntegration } from ".";
 import { systemResourcesWidget } from "@site/docs/widgets/system-resources";
 import { healthMonitoringWidget } from "@site/docs/widgets/health-monitoring";
+import { beszelSystemTableWidget } from "@site/docs/widgets/beszel-system-table";
 
 import imgManagement from "./imgs/unraid-management.png";
 import imgCreateApiKey from "./imgs/unraid-create-api-key.png";
@@ -21,7 +22,9 @@ import imgSelectApikeyPreset from "./imgs/unraid-select-api-key-preset.png";
 
 ### Widgets & Capabilities
 
-<IntegrationCapabilites items={[{ widget: healthMonitoringWidget }, { widget: systemResourcesWidget }]} />
+<IntegrationCapabilites
+  items={[{ widget: healthMonitoringWidget }, { widget: systemResourcesWidget }, { widget: beszelSystemTableWidget }]}
+/>
 
 CPU usage is averaged across logical processors, including SMT threads.
 

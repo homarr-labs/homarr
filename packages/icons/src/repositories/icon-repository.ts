@@ -1,5 +1,7 @@
 import { parse } from "node:path";
 
+import { fetchWithTrustedCertificatesAsync } from "@homarr/core/infrastructure/http";
+import { withTimeoutAsync } from "@homarr/core/infrastructure/http/timeout";
 import { createLogger } from "@homarr/core/infrastructure/logs";
 import { ErrorWithMetadata } from "@homarr/core/infrastructure/logs/error";
 
@@ -8,6 +10,7 @@ import type { RepositoryIcon } from "../types/repository-icon";
 import type { RepositoryIconGroup } from "../types/repository-icon-group";
 
 const logger = createLogger({ module: "iconRepository" });
+const catalogDownloadTimeoutMs = 120_000;
 
 export abstract class IconRepository {
   protected readonly allowedImageFileTypes = [".png", ".svg", ".jpeg"];
@@ -21,19 +24,28 @@ export abstract class IconRepository {
     public readonly repositoryBlobUrlTemplate?: string,
   ) {}
 
-  public async getAllIconsAsync(): Promise<RepositoryIconGroup> {
+  public async getAllIconsAsync(etag?: string): Promise<RepositoryIconGroup> {
     try {
-      return await this.getAllIconsInternalAsync();
+      return await this.getAllIconsInternalAsync(etag);
     } catch (err) {
       logger.error(
         new ErrorWithMetadata("Unable to request icons from repository", { slug: this.slug }, { cause: err }),
       );
       return {
-        success: false,
-        icons: [],
+        status: "failed",
         slug: this.slug,
       };
     }
+  }
+
+  protected async fetchIndexAsync(url: URL, etag?: string) {
+    const downloadSignal = AbortSignal.timeout(catalogDownloadTimeoutMs);
+    return await withTimeoutAsync((headersSignal) =>
+      fetchWithTrustedCertificatesAsync(url, {
+        signal: AbortSignal.any([headersSignal, downloadSignal]),
+        headers: etag === undefined ? undefined : { "If-None-Match": etag },
+      }),
+    );
   }
 
   protected createIcon(path: string, sizeInBytes: number | undefined, checksum: string): RepositoryIcon | null {
@@ -52,5 +64,5 @@ export abstract class IconRepository {
     };
   }
 
-  protected abstract getAllIconsInternalAsync(): Promise<RepositoryIconGroup>;
+  protected abstract getAllIconsInternalAsync(etag?: string): Promise<RepositoryIconGroup>;
 }

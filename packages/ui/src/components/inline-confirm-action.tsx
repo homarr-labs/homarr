@@ -2,9 +2,11 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import type { ReactNode, TouchEventHandler } from "react";
-import { ActionIcon, Button, Menu } from "@mantine/core";
-import type { ActionIconProps, ButtonProps, ElementProps, MenuItemProps } from "@mantine/core";
+import { ActionIcon, Button, Menu, Tooltip } from "@mantine/core";
+import type { ActionIconProps, ButtonProps, ElementProps, MenuItemProps, TooltipProps } from "@mantine/core";
 import { IconCheck } from "@tabler/icons-react";
+
+import { useI18n } from "@homarr/translation/client";
 
 const confirmationTimeout = 4_000;
 
@@ -152,6 +154,7 @@ type InlineConfirmActionIconProps = Omit<ActionIconProps, "children" | "disabled
     children: ReactNode;
     confirmationAriaLabel?: string;
     confirmationChildren?: ReactNode;
+    idleTooltip?: Pick<TooltipProps, "label" | "openDelay">;
     loading?: boolean;
     title?: string;
   };
@@ -161,15 +164,18 @@ export const InlineConfirmActionIcon = ({
   confirmLabel,
   confirmationAriaLabel,
   confirmationChildren,
+  idleTooltip,
   onConfirm,
   disabled,
   pending,
   loading,
   timeout,
   variant,
+  title,
   "aria-label": ariaLabel,
   ...props
 }: InlineConfirmActionIconProps) => {
+  const t = useI18n("common.action");
   const action = useInlineConfirmAction({ confirmLabel, onConfirm, disabled, pending: pending || loading, timeout });
   const nextAriaLabel = action.confirming
     ? (confirmationAriaLabel ?? (typeof confirmLabel === "string" ? confirmLabel : ariaLabel))
@@ -181,19 +187,28 @@ export const InlineConfirmActionIcon = ({
 
   return (
     <>
-      <ActionIcon
-        {...props}
-        ref={action.actionRef}
-        variant={nextVariant}
-        disabled={disabled || pending || action.submitting}
-        loading={loading || action.submitting}
-        onClick={() => void action.handleClick().catch(() => undefined)}
-        onBlur={action.handleBlur}
-        aria-label={nextAriaLabel}
-        data-confirming={action.confirming || undefined}
+      <Tooltip
+        label={action.confirming || !idleTooltip ? t("confirmAgain") : idleTooltip.label}
+        openDelay={idleTooltip?.openDelay}
+        opened={action.confirming || undefined}
+        events={{ hover: Boolean(idleTooltip), focus: false, touch: false }}
+        withArrow={action.confirming}
       >
-        {nextChildren}
-      </ActionIcon>
+        <ActionIcon
+          {...props}
+          ref={action.actionRef}
+          variant={nextVariant}
+          disabled={disabled || pending || action.submitting}
+          loading={loading || action.submitting}
+          onClick={() => void action.handleClick().catch(() => undefined)}
+          onBlur={action.handleBlur}
+          aria-label={nextAriaLabel}
+          data-confirming={action.confirming || undefined}
+          title={action.confirming ? undefined : title}
+        >
+          {nextChildren}
+        </ActionIcon>
+      </Tooltip>
       <span aria-live="polite" style={visuallyHidden}>
         {action.confirming ? confirmLabel : null}
       </span>

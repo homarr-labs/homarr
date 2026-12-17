@@ -61,6 +61,8 @@ export interface SmartHomeEntityAttributes {
   repeat?: string;
   batteryLevel?: number;
   options?: string[];
+  /** Display names of `options` (and of an enum sensor's states) when the server names them, e.g. Homey's "Standard" for "2". */
+  optionLabels?: Record<string, string>;
   min?: number;
   max?: number;
   step?: number;
@@ -93,11 +95,21 @@ export interface SmartHomeEntityAttributes {
   pictureUrl?: string;
 }
 
+export interface SmartHomeEntityDevice {
+  id: string;
+  name: string;
+  /** Name of the entity within its device, or null when the entity represents the device itself. */
+  entityName: string | null;
+  /** Manufacturer and model when the smart home server knows them. */
+  model?: string | null;
+}
+
 export interface SmartHomeEntity {
   id: string;
   domain: string;
   name: string;
   areaId: string | null;
+  device?: SmartHomeEntityDevice | null;
   state: string;
   icon: string | null;
   deviceClass: string | null;
@@ -134,13 +146,25 @@ export interface SmartHomeCatalogEntity {
   domain: string;
   name: string;
   areaId: string | null;
+  deviceId?: string | null;
   icon: string | null;
   deviceClass: string | null;
+  /** The unit of the entity's state, e.g. "%"; tells which views fit it before its state is loaded. */
+  unit?: string | null;
   hidden: boolean;
+}
+
+export interface SmartHomeCatalogDevice {
+  id: string;
+  name: string;
+  areaId: string | null;
+  /** Manufacturer and model when the smart home server knows them, e.g. "Shelly Plus 2PM". */
+  model?: string | null;
 }
 
 export interface SmartHomeCatalog {
   entities: SmartHomeCatalogEntity[];
+  devices?: SmartHomeCatalogDevice[];
   areas: SmartHomeArea[];
   floors: SmartHomeFloor[];
 }
@@ -148,6 +172,8 @@ export interface SmartHomeCatalog {
 export interface SmartHomeEntitySelection {
   entityIds?: string[];
   areaIds?: string[];
+  /** Every visible entity of these devices, regardless of the domain filter that applies to rooms. */
+  deviceIds?: string[];
   domains?: string[];
   excludedEntityIds?: string[];
 }
@@ -179,6 +205,28 @@ export interface SmartHomeHistorySeries {
   entityId: string;
   points: SmartHomeHistoryPoint[];
 }
+
+/**
+ * A live camera stream the browser can play. HLS URLs from Home Assistant carry their own short-lived access token;
+ * WebRTC (Homey) is negotiated through Homarr, which passes the browser's offer on and returns the answer. No other
+ * credential reaches the browser either way.
+ */
+export interface SmartHomeIceServer {
+  urls: string | string[];
+  username?: string;
+  credential?: string;
+}
+
+export type SmartHomeCameraStream =
+  | { kind: "hls"; url: string }
+  /** The browser negotiates a WebRTC session through Homarr; ICE servers the integration recommends, if any. */
+  | { kind: "webrtc"; iceServers?: SmartHomeIceServer[] };
+
+/** What a camera's WebRTC session reports back while it is set up: the answer, extra candidates, or why it failed. */
+export type SmartHomeWebRtcMessage =
+  | { type: "answer"; sdp: string }
+  | { type: "candidate"; candidate: string; sdpMid?: string | null; sdpMLineIndex?: number | null }
+  | { type: "error"; message: string };
 
 export interface SmartHomeEntityPatch {
   changed: SmartHomeEntity[];

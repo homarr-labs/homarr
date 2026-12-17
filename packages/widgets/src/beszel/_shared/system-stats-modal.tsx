@@ -6,6 +6,7 @@ import { SegmentedControl, Stack } from "@mantine/core";
 import type { BeszelTimePeriod } from "@homarr/definitions/beszel";
 import { beszelTimePeriodSchema, defaultBeszelTimePeriod } from "@homarr/definitions/beszel";
 import { createModal } from "@homarr/modals";
+import { useI18n } from "@homarr/translation/client";
 
 import { beszelCompactTimePeriodOptions } from "./options";
 import { BeszelStatsView } from "./stats-view";
@@ -30,6 +31,7 @@ interface BeszelSystemStatsModalProps {
 }
 
 export const BeszelSystemStatsModal = createModal<BeszelSystemStatsModalProps>(({ innerProps }) => {
+  const t = useI18n("widget.beszelSystemStats");
   const [timePeriod, setTimePeriod] = useState<BeszelTimePeriod>(defaultBeszelTimePeriod);
 
   return (
@@ -42,6 +44,7 @@ export const BeszelSystemStatsModal = createModal<BeszelSystemStatsModalProps>((
           if (period.success) setTimePeriod(period.data);
         }}
         data={beszelCompactTimePeriodOptions}
+        aria-label={t("option.timePeriod.label")}
       />
       <BeszelStatsView
         integrationIds={[innerProps.integrationId]}

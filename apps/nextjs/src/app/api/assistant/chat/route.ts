@@ -1315,7 +1315,7 @@ export async function POST(request: Request) {
           provider: configuration.provider,
           modelId,
           errorType: getAssistantLogErrorType(error),
-          ...getAssistantProviderErrorLogMetadata(error),
+          ...getAssistantProviderErrorLogMetadata(error, configuration.provider === "homarr"),
         });
       },
       onFinish: async () => {
@@ -1438,7 +1438,7 @@ export async function POST(request: Request) {
   } catch (error) {
     logger.error("Assistant response could not start", {
       errorType: getAssistantLogErrorType(error),
-      ...getAssistantProviderErrorLogMetadata(error),
+      ...getAssistantProviderErrorLogMetadata(error, configuration.provider === "homarr"),
     });
     return Response.json(
       {

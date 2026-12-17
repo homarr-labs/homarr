@@ -12,15 +12,18 @@ import { createWidgetRefreshIntervalOptions } from "../refresh-interval";
 const columnsList = [
   "name",
   "state",
+  "health",
   "cpuUsage",
   "memoryUsage",
 ] as const satisfies (keyof RouterOutputs["docker"]["getContainers"]["containers"][number])[];
 
-const allColumnsList = ["name", "state", "host", "cpuUsage", "memoryUsage", "actions"] as const;
+const compactColumns = ["name", "state", "host", "cpuUsage", "memoryUsage", "actions"] as const;
+const allColumnsList = [...compactColumns, "health"] as const;
 
 const columnTranslationKeyMap = {
   name: "common.field.name",
   state: "common.field.state",
+  health: "docker.field.health.label",
   host: "docker.field.host.label",
   memoryUsage: "docker.field.stats.memory.label",
   actions: "common.field.actions",
@@ -49,7 +52,7 @@ export const { definition, componentLoader } = createWidgetDefinition("dockerCon
           },
         }),
         columns: factory.multiSelect({
-          defaultValue: [...allColumnsList],
+          defaultValue: [...compactColumns],
           options: allColumnsList.map((value) => ({
             value,
             label: (t) => {
@@ -67,7 +70,7 @@ export const { definition, componentLoader } = createWidgetDefinition("dockerCon
           options: columnsList.map((value) => ({
             value,
             label: (t) => {
-              if (value === "name" || value === "state") return t(columnTranslationKeyMap[value]);
+              if (value === "name" || value === "state" || value === "health") return t(columnTranslationKeyMap[value]);
               return t(`widget.dockerContainers.option.defaultSort.option.${value}`);
             },
           })),

@@ -1,42 +1,29 @@
 ---
 name: mantine-ui
-description: Build, change, or review Homarr application UI using Mantine component discovery, current documentation, built-in props, and the Styles API. Use for component selection, layout, responsive behavior, and styling changes.
+description: Build or review Homarr application UI. Discover Mantine components, verify their installed APIs, and use built-in props and the Styles API.
 ---
 
 # Mantine UI
 
-## Discover and read before editing
+## Discover the right component
 
-1. Check the owning workspace's Mantine dependencies and existing `packages/ui` components. The live docs may describe a newer release; confirm the chosen API exists in the installed version.
-2. At the start of a UI task, call this plugin's Mantine MCP server's `list_items({"kind":"component","limit":500})` to discover the available components across Core and extensions. Use `package`, `category`, or `query` filters to narrow the catalog, and `search_docs` for the behavior you need. Check hooks when they can replace custom interaction or state code.
-3. **Always call `get_item_doc` for each component or hook you introduce, change, or review, before implementing it or drawing review conclusions.** Reuse documents already fetched during the task. For component styling, request `full: true` so you read the props and complete Styles API, including inner selectors and public CSS variables; an outline alone is insufficient. `get_item_props` and `get_api` supplement this lookup.
+1. Check the owning workspace's Mantine version and search `packages/ui` for a shared primitive. The docs server is pinned independently in the plugin's `mcp.json`. Confirm that the chosen prop, hook, selector, or variable exists in the app's installed version.
+2. Use the Mantine MCP `list_items` catalog for component discovery. Start with `kind: "component"` and use package, category, or query filters as useful. Check existing hooks when they can supply the interaction.
+3. Call `get_item_doc` for each component or hook introduced, changed, or reviewed before implementing or drawing conclusions. Reuse previously fetched docs for the same API. Use `full: true` for styling and read `styles-style-props` and `styles-styles-api` when working on overrides. Component prop and API lookups supplement the full docs.
 
-For example:
+If the MCP docs are unavailable, use the component's official LLM Markdown page. Find it through the result's `llmUrl` or the [Mantine documentation index](https://mantine.dev/llms.txt). Report the unavailable lookup and verify the installed API.
 
-```json
-{ "name": "Heatmap", "full": true }
-```
+## Style the owning component
 
-When working on styling, also consult `get_item_doc` for `styles-style-props` and `styles-styles-api`. The default response is an outline; fetch the relevant `section` or use `full: true`.
+Use the first level that expresses the behavior:
 
-## Prefer Mantine's styling features
+1. Component props and variants, including a polymorphic `component` prop when only the rendered element changes.
+2. Layout and responsive style props on `Group`, `Stack`, `Flex`, `Grid`, `SimpleGrid`, or `Box`. Use the app theme's spacing, sizes, and color tokens.
+3. The Styles API's documented inner selectors and public CSS variables through `styles` and `vars`.
+4. A CSS module through `classNames` for selectors or responsive rules that the preceding options cannot express. Use selector specificity for an intentional override on the same element. Production CSS order can differ from local development.
 
-Choose the first option that expresses the requirement:
+## Check the interaction
 
-1. **Component props:** use the documented `size`, `variant`, `color`, `radius`, `orientation`, `fullWidth`, `withBorder`, `shadow`, and similar props. Reuse built-in controls before constructing a custom equivalent, and use the polymorphic `component` prop when only the rendered element needs to change.
-2. **Layout and style props:** use `Group`, `Stack`, `Flex`, `Grid`, `SimpleGrid`, and `Box`, with spacing, sizing, alignment, and responsive props. Use theme tokens and public CSS variables for values that should follow Homarr's theme.
-3. **Styles API:** target documented inner selectors with `styles` and public component CSS variables with `vars`. Keep overrides on the owning component so shared editors retain one styling implementation. Preserve the theme and unrelated screens during a focused change.
-4. **CSS modules through `classNames`:** use these for pseudo-classes, nested selectors, or responsive rules that the component and style props cannot express. The `styles` prop accepts flat inline styles, not nested selectors or media queries. Keep only the CSS needed for that remaining behavior.
+Verify the normal entry point and shared callers the change touches. For dialogs, check keyboard focus when they close. For hover-only controls, check touch and keyboard separately. Keep localized accessible labels separate from programmatic selectors.
 
-Before finishing a UI change, account for every new CSS rule against these options, remove superseded rules, and verify shared callers and the intended responsive widths.
-
-## Official Markdown fallback
-
-Use the MCP server first. If its tools are unavailable or a request fails, read the corresponding official LLM Markdown document and report the tool failure briefly. Prefer the returned item's `llmUrl`, the page's LLM documentation link, or the [documentation index](https://mantine.dev/llms.txt) to find the exact URL.
-
-For example:
-
-- Component page: <https://mantine.dev/charts/heatmap/>
-- Full LLM documentation, including props and Styles API: <https://mantine.dev/llms/charts-heatmap.md>
-
-Fetch the pages needed for the task instead of loading `llms-full.txt`. See [Mantine with LLMs](https://mantine.dev/guides/llms/) for the official MCP and documentation workflow.
+For user-visible work, follow `docs/agents/local-development.md` in the Homarr checkout to capture the same interaction on the unchanged base and the PR head.

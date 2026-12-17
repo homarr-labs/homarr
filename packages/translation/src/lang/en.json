@@ -850,7 +850,7 @@
   },
   "tips": {
     "dismiss": "Dismiss tip",
-    "multiSelectApps": "Tip: Hold Ctrl / ⌘ to select multiple apps at once"
+    "multiSelectApps": "Ctrl / ⌘ + click selects multiple items. On the keyboard, focus an item and press Ctrl / ⌘ + Space."
   },
   "customWidget": {
     "secretEntry": {
@@ -1481,7 +1481,8 @@
             "message": "The integration was successfully saved"
           },
           "error": {
-            "message": "The integration could not be saved"
+            "message": "The integration could not be saved",
+            "missingSecret": "Enter the credentials for this URL and try again."
           }
         },
         "app": {
@@ -1807,6 +1808,7 @@
         "tooltip": "This required secret has not been set yet"
       },
       "secureNotice": "This secret cannot be retrieved after creation",
+      "fenrusDashboardNotice": "In FileFlows, enable Config → General → Fenrus Dashboard Endpoint and copy its token. Use the FileFlows base URL above.",
       "reset": {
         "title": "Reset secret",
         "message": "Are you sure you want to reset this secret?"
@@ -1844,6 +1846,10 @@
         "personalAccessToken": {
           "label": "Personal Access Token",
           "newLabel": "New Personal Access Token"
+        },
+        "fenrusDashboardToken": {
+          "label": "Fenrus dashboard token",
+          "newLabel": "New Fenrus dashboard token"
         },
         "topic": {
           "label": "Topic",
@@ -1959,6 +1965,15 @@
     }
   },
   "common": {
+    "tablerIconPicker": {
+      "auto": "Auto",
+      "chosen": "Icon: {name}",
+      "search": "Search icons",
+      "category": "Category",
+      "allCategories": "All categories",
+      "count": "{count, plural, one {# icon} other {# icons}}",
+      "none": "No icons found"
+    },
     "success": "Success",
     "beta": "Beta",
     "error": "Error",
@@ -1981,6 +1996,7 @@
       "discard": "Discard",
       "close": "Close",
       "confirm": "Confirm",
+      "confirmAgain": "Click again to confirm",
       "continue": "Continue",
       "previous": "Previous",
       "next": "Next",
@@ -2506,6 +2522,7 @@
       "moveTo": "Move selected items",
       "clear": "Clear selection",
       "clearShortcut": "Clear selection (Escape)",
+      "keyboardToggle": "Press Control or Command plus Space to add or remove this item from the selection.",
       "saveErrorTitle": "Unable to update items",
       "saveErrorMessage": "The changes could not be saved. The board was refreshed.",
       "moveUnavailableTitle": "Unable to move selected items",
@@ -2899,6 +2916,10 @@
       "option": {
         "showToggleAllButtons": {
           "label": "Show Toggle All Buttons"
+        },
+        "fillAvailableSpace": {
+          "label": "Fill available space",
+          "description": "Stretch the controls and their buttons to fill the widget."
         }
       },
       "error": {
@@ -3241,12 +3262,26 @@
         },
         "isBedrockServer": {
           "label": "Bedrock server"
+        },
+        "provider": {
+          "label": "Status provider",
+          "description": "The public API that checks the server"
+        },
+        "showDetails": {
+          "label": "Show version, latency and MOTD"
+        },
+        "showHistory": {
+          "label": "Show player history",
+          "description": "Average players over the last 24 hours"
         }
       },
       "status": {
         "online": "Online",
-        "offline": "Offline"
-      }
+        "offline": "Offline",
+        "stale": "Could not refresh. Showing the last known status."
+      },
+      "latencyHint": "Latency is measured from the status provider, not from your network",
+      "history": "Average players over the last 24 hours"
     },
     "timetable": {
       "name": "Timetable",
@@ -3465,6 +3500,16 @@
       "name": "Smart home controls",
       "description": "Monitor and control smart home rooms and entities",
       "option": {
+        "layoutMode": {
+          "label": "Layout",
+          "option": {
+            "automatic": "Automatic",
+            "custom": "Custom layout"
+          }
+        },
+        "customLayout": {
+          "label": "Custom layout"
+        },
         "presentation": {
           "label": "Style",
           "option": {
@@ -3474,7 +3519,7 @@
         },
         "title": {
           "label": "Title",
-          "description": "Leave empty to use the room name"
+          "description": "Leave empty to hide the widget heading"
         },
         "blocks": {
           "label": "Blocks",
@@ -3486,8 +3531,28 @@
         },
         "excludedEntityIds": {
           "label": "Hidden entities",
-          "description": "Never shown inside room blocks",
+          "description": "Never shown inside room or device blocks",
           "placeholder": "Search entities"
+        },
+        "groupByDevice": {
+          "label": "Group by device",
+          "description": "Show one card or row per device with its readings"
+        },
+        "readingOrder": {
+          "label": "Device value order",
+          "description": "Which values a device tile shows first, and keeps when space runs out",
+          "option": {
+            "automatic": "Automatic (controls and key values first)",
+            "manual": "Manual (order of the selected entities)"
+          }
+        },
+        "showDeviceKeyValue": {
+          "label": "Show key value in header",
+          "description": "Repeat a device's main measurement next to its state, e.g. the power of a plug"
+        },
+        "showDeviceGraph": {
+          "label": "Show trend graph",
+          "description": "Draw the last 24 hours of a device's key measurement behind its values"
         },
         "showSummary": {
           "label": "Show summary"
@@ -3531,6 +3596,7 @@
         "button": "Buttons",
         "input_boolean": "Toggle helpers",
         "input_select": "Dropdown helpers",
+        "number": "Numbers",
         "person": "People",
         "binary_sensor": "Binary sensors",
         "sensor": "Sensors",
@@ -3542,6 +3608,13 @@
         "add": {
           "rooms": "Rooms",
           "entity": "Entity",
+          "device": "Device",
+          "deviceLabel": "Device to add",
+          "devicePlaceholder": "Search devices",
+          "noDevices": "No devices found",
+          "duplicateDevice": "This device is already a block",
+          "deviceName": "Name on the card",
+          "deviceEntities": "Show",
           "roomsLabel": "Rooms to add",
           "roomsPlaceholder": "Search rooms or floors",
           "entityLabel": "Entity to add",
@@ -3554,6 +3627,7 @@
         "kind": {
           "entity": "Entity",
           "room": "Room",
+          "device": "Device",
           "mergedRooms": "Merged rooms",
           "unknown": "Unknown block"
         },
@@ -3577,6 +3651,242 @@
         },
         "otherSource": "These blocks belong to another integration. Choose rooms from the selected integration."
       },
+      "number": {
+        "decrease": "Decrease {name}",
+        "increase": "Increase {name}"
+      },
+      "camera": {
+        "live": "Live",
+        "connecting": "Connecting…",
+        "reconnecting": "Reconnecting…"
+      },
+      "layout": {
+        "missing": "Not available",
+        "emptyCard": "No elements yet",
+        "empty": "This layout has no cards yet",
+        "emptyEditing": "Open the layout editor to add cards",
+        "summary": "{cards} cards · {elements} elements",
+        "edit": "Edit layout",
+        "needsIntegration": "Choose an integration first",
+        "editor": {
+          "title": "Edit layout",
+          "addCard": "Add card",
+          "templateDevice": "Device for a template",
+          "addTemplate": "Add from template",
+          "clear": "Empty layout",
+          "preset": {
+            "plug": "Smart plug",
+            "fan": "Fan",
+            "climate": "Room climate",
+            "printer": "3D printer",
+            "overview": "Device overview"
+          },
+          "canvasEmpty": "Add a card, or pick a device and add it from a template",
+          "previewHint": "Shown at the widget's size ({width} × {height} px). The layout always fills the widget.",
+          "noSelection": "Select a card to change its name and elements. Move cards by the grip on top, drag elements within or between cards, and resize both from their corner.",
+          "untitledCard": "Untitled card",
+          "resize": "Resize card {name}",
+          "moveElement": "Move {name}",
+          "numberedCard": "Card {number}",
+          "moveToCard": "Move to card",
+          "insert": "Add to the layout",
+          "insertElement": "Add {view}",
+          "selectCardFirst": "Select a card first, or drag the element onto one.",
+          "card": "Card",
+          "cardActions": "Card actions",
+          "elementOfCard": "{view} · {card}",
+          "elementStyle": "Style",
+          "styleLikeCard": "Like the card",
+          "addEntity": "Add an entity…",
+          "advancedOptions": "Advanced options",
+          "chooseEntity": "Choose an entity",
+          "moveCard": "Move card {name}",
+          "resizeElement": "Resize {name}",
+          "cardTitle": "Card name",
+          "elements": "Elements",
+          "addElement": "Add element",
+          "onCard": "On this card",
+          "elementLabel": "Label",
+          "view": "Shown as",
+          "showLabel": "Show label",
+          "showIcon": "Show icon",
+          "icon": "Icon",
+          "iconReset": "Use the entity's icon",
+          "viewGroups": {
+            "controls": "Controls",
+            "readings": "Readings"
+          },
+          "views": {
+            "control": "Labeled slider",
+            "tile": "Large control",
+            "slider": "Slider",
+            "pill": "Vertical slider",
+            "button": "Button",
+            "camera": "Camera",
+            "value": "Value",
+            "group": "Combined value",
+            "chip": "Chip",
+            "row": "Row",
+            "graph": "Graph",
+            "status": "Status",
+            "battery": "Battery",
+            "progress": "Progress bar",
+            "heading": "Heading",
+            "divider": "Divider",
+            "spacer": "Spacer"
+          },
+          "removeElement": "Remove element",
+          "removeCard": "Remove card",
+          "missingEntity": "Entity not found",
+          "sectionParts": "Show",
+          "parts": {
+            "icon": "Icon",
+            "cover": "Cover",
+            "artist": "Artist",
+            "progress": "Time bar",
+            "skip": "Previous and next",
+            "volume": "Volume",
+            "power": "Power button",
+            "currentTemperature": "Current temperature",
+            "stepper": "Plus and minus buttons",
+            "modes": "Mode buttons",
+            "status": "Live status"
+          },
+          "missingEntityHint": "It no longer exists or was renamed. Pick the entity this element should show.",
+          "elementEntity": "Entity",
+          "cardColors": "Colors",
+          "colorsNeutral": "Neutral",
+          "colorsState": "By device",
+          "accent": "Card color",
+          "readOnly": "Read only",
+          "readOnlyHint": "Shows the entity without letting anyone control it here",
+          "readOnlyCardHint": "Nothing on this card can be controlled",
+          "duplicate": "Duplicate",
+          "duplicateCard": "Duplicate card",
+          "saveTemplate": "Save as template",
+          "templateName": "Template name",
+          "save": "Save",
+          "cancel": "Cancel",
+          "myTemplates": "My templates",
+          "deleteTemplate": "Delete template {name}",
+          "undo": "Undo",
+          "redo": "Redo",
+          "share": "Share",
+          "shareHint": "Copy or download this layout, including saved templates, to use it in another widget.",
+          "copied": "Copied",
+          "copyLayout": "Copy layout",
+          "download": "Download",
+          "importLayout": "Import layout",
+          "importPlaceholder": "Paste a copied layout",
+          "notApplied": "Not applied",
+          "noRoom": "There is no free space in the widget for this card and its elements.",
+          "cardTooSmall": "Its elements would not fit the card at this size.",
+          "invalidPlacement": "Check the layout for overlapping items, duplicate IDs, or items outside their grid.",
+          "importInvalid": "This is not a smart home layout.",
+          "importApply": "Import and replace",
+          "color": "Color",
+          "noColor": "No color",
+          "colorSaturation": "Saturation",
+          "colorHue": "Hue",
+          "colorAlpha": "Transparency",
+          "colorFormat": "Color format",
+          "customColor": "Custom",
+          "colors": {
+            "primary": "Primary",
+            "secondary": "Secondary",
+            "red": "Red",
+            "orange": "Orange",
+            "yellow": "Yellow",
+            "green": "Green",
+            "teal": "Teal",
+            "blue": "Blue",
+            "violet": "Violet",
+            "pink": "Pink",
+            "gray": "Gray"
+          },
+          "rulesHint": "The first matching rule colors the value. Numbers compare as numbers, text only with = and ≠.",
+          "ruleOperator": "Comparison",
+          "ruleValue": "Value",
+          "removeRule": "Remove rule",
+          "addRule": "Add rule",
+          "groupEntities": "Entities",
+          "groupEntitiesHint": "Combined into one value",
+          "aggregate": "Combine as",
+          "aggregates": {
+            "sum": "Sum",
+            "avg": "Average",
+            "min": "Minimum",
+            "max": "Maximum",
+            "on": "Number that are on"
+          },
+          "sectionGraph": "Graph",
+          "graphRange": "Time range",
+          "ranges": {
+            "1": "1 h",
+            "6": "6 h",
+            "24": "24 h",
+            "168": "7 days"
+          },
+          "graphLines": "Lines",
+          "showMinMax": "Show minimum, average and maximum",
+          "graphScale": "Scale",
+          "graphScaleHint": "Empty follows the values",
+          "graphScaleMin": "From",
+          "graphScaleMax": "To",
+          "cameraLive": "Live view",
+          "cameraLiveHint": "Streams while the camera is on screen, when the integration supports it (Home Assistant, Homey); otherwise the snapshot shows",
+          "sectionFormat": "Number format",
+          "decimals": "Decimals",
+          "auto": "Auto",
+          "factor": "Multiply by",
+          "unit": "Unit",
+          "sectionRules": "Color rules",
+          "sectionVisibility": "Visibility and control",
+          "condition": "Only show when",
+          "conditionEntity": "Entity",
+          "conditionOwnEntity": "This element's entity",
+          "conditionValue": "Value, e.g. on or 25",
+          "conditionCollapse": "Free its space while hidden",
+          "conditionCollapseHint": "Rows with only hidden elements shrink away; the card's other rows grow into them",
+          "headingText": "Text",
+          "align": "Alignment",
+          "alignAuto": "Auto",
+          "alignStart": "Left",
+          "alignCenter": "Center",
+          "alignEnd": "Right"
+        }
+      },
+      "device": {
+        "device": "Device",
+        "onThisDevice": "On this device",
+        "showDetails": "{name}, {state}, show details",
+        "run": "Run {name}",
+        "step": "{name}: level {level} of {steps}",
+        "turnOff": "Turn {name} off",
+        "online": "Online",
+        "offline": "Offline since {time}",
+        "battery": "Battery {level}%",
+        "batteryLow": "Battery low ({level}%)",
+        "batteryWarning": "Battery low",
+        "slider": {
+          "brightness": "Brightness",
+          "speed": "Speed",
+          "position": "Position"
+        },
+        "toggle": "Toggle {name}",
+        "turnOff": "Turn {name} off",
+        "media": {
+          "previous": "Previous track on {name}",
+          "next": "Next track on {name}",
+          "play": "Play {name}",
+          "pause": "Pause {name}",
+          "volume": "{name} volume"
+        },
+        "decrease": "Decrease {name}",
+        "increase": "Increase {name}",
+        "more": "{count} more",
+        "moreDetails": "{count} more, show device details"
+      },
       "live": {
         "loading": "Loading smart home states",
         "error": "Could not load smart home states",
@@ -3594,6 +3904,15 @@
         "empty": "No blocks yet",
         "add": "Add block",
         "close": "Close block editor"
+      },
+      "media": {
+        "controls": "{name} controls",
+        "turnOn": "Turn on {name}",
+        "turnOff": "Turn off {name}",
+        "mute": "Mute {name}",
+        "unmute": "Unmute {name}",
+        "input": "{name} input",
+        "inputPlaceholder": "Input"
       }
     },
     "smartHome-executeAutomation": {
@@ -3896,6 +4215,67 @@
         "cluster": "Cluster"
       },
       "option": {
+        "visibleStorageVolumes": {
+          "description": "Choose the OpenMediaVault and Synology volumes to monitor, or leave empty to show all. Other providers always show all reported volumes."
+        },
+        "sources": {
+          "selectAll": "Select all sources",
+          "clear": "Clear selection",
+          "search": "Find a source",
+          "more": "Show {count} more",
+          "collapse": "Show fewer"
+        },
+        "presentation": {
+          "label": "System layout",
+          "description": "History charts start with readings received while the board is open. Small tiles show the readings as a list.",
+          "adaptive": "Automatic",
+          "list": "List",
+          "table": "Table",
+          "cards": "Cards",
+          "history": "History chart"
+        },
+        "healthFilter": {
+          "label": "Show systems"
+        },
+        "systemSort": {
+          "label": "System order",
+          "configured": "Integration order",
+          "name": "Name (A–Z)",
+          "attention": "Needs attention first",
+          "cpu": "Highest CPU usage",
+          "memory": "Highest memory usage",
+          "storage": "Fullest storage",
+          "provider": "Integration type"
+        },
+        "density": {
+          "label": "System density",
+          "auto": "Automatic",
+          "compact": "Compact",
+          "comfortable": "Comfortable"
+        },
+        "metricOrder": {
+          "label": "Dashboard metrics",
+          "add": "Add a metric",
+          "automatic": "Automatic · {metrics}",
+          "customize": "Customize automatic metrics",
+          "reset": "Use automatic metrics",
+          "reorder": "Reorder {name}",
+          "position": "Position of {name}",
+          "remove": "Remove metric",
+          "removeNamed": "Remove {name}"
+        },
+        "historyWindow": {
+          "label": "Default history window"
+        },
+        "cpuThreshold": {
+          "label": "CPU attention threshold (%)"
+        },
+        "memoryThreshold": {
+          "label": "Memory attention threshold (%)"
+        },
+        "storageThreshold": {
+          "label": "Storage attention threshold (%)"
+        },
         "fahrenheit": {
           "label": "CPU Temp in Fahrenheit"
         },
@@ -3926,7 +4306,9 @@
           "label": "Visible cluster sections"
         },
         "sectionIndicatorRequirement": {
-          "label": "Section indicator requirement"
+          "label": "Section indicator requirement",
+          "all": "All active",
+          "any": "Any active"
         }
       },
       "popover": {
@@ -3999,6 +4381,132 @@
             "node": "Node"
           }
         }
+      },
+      "rework": {
+        "systems": "Systems",
+        "sources": "{count} sources",
+        "selectSystem": "Select {name}",
+        "unavailable": "Unavailable",
+        "unavailableDescription": "This source is unavailable. Check its connection and permissions.",
+        "stale": "Last known reading · {time}",
+        "recentActivity": "Recent activity",
+        "observedHistory": "Observed while this board is open",
+        "historyWindow": "History window",
+        "history5m": "5 min",
+        "history15m": "15 min",
+        "waitingHistory": "Collecting samples…",
+        "historyIntervalTooLong": "The refresh interval is {seconds} seconds. Choose a longer history window or shorten the widget’s refresh interval to see a trend.",
+        "cpu": "CPU",
+        "memory": "Memory",
+        "memoryUsed": "Memory used",
+        "memoryAvailable": "Available",
+        "cpuTemperature": "CPU temperature",
+        "network": "Network",
+        "download": "Download",
+        "upload": "Upload",
+        "storage": "Storage",
+        "capacity": "Capacity",
+        "diskHealth": "Disk health",
+        "poolHealth": "Pool health",
+        "volumeHealth": "Volume health",
+        "name": "Name",
+        "temperature": "Temperature",
+        "healthy": "Healthy",
+        "attention": "Needs attention",
+        "unknown": "Not reported",
+        "storageSpace": "{used} used · {free} free",
+        "capacityUnknown": "Capacity not reported",
+        "graphics": "Graphics",
+        "gpuUsage": "GPU usage",
+        "gpuMemory": "GPU memory",
+        "gpuTemperature": "GPU temperature",
+        "fanSpeed": "{value} RPM",
+        "uptime": "Uptime",
+        "uptimeDays": "{days}d {hours}h",
+        "uptimeHours": "{hours}h {minutes}m",
+        "uptimeMinutes": "{minutes}m",
+        "processor": "Processor",
+        "version": "Version",
+        "loadAverage": "Load average · 1 / 5 / 15 min",
+        "reboot": "Restart required",
+        "updates": "{count, plural, one {# update available} other {# updates available}}",
+        "diskIssues": "{count, plural, one {# storage warning} other {# storage warnings}}",
+        "noMetrics": "No selected metrics are available for this system.",
+        "saveFailed": "Could not save preferences",
+        "saveFailedMessage": "Your changes could not be saved. Please try again.",
+        "clusterResources": "Cluster resources",
+        "resourceStatus": "Status",
+        "clusterUnavailable": "This cluster could not be reached. Check its connection and permissions.",
+        "clusterRetry": "Retry",
+        "clusterStorage": "Storage capacity",
+        "clusterCores": "{count, plural, one {# core} other {# cores}}",
+        "clusterActive": "{active} / {total} active",
+        "noClusterResources": "No resources in this section.",
+        "resourceNetwork": "Network counters",
+        "resourceDiskIO": "Disk counters",
+        "nodeUptime": "Longest node uptime",
+        "inspectResource": "Inspect {name}",
+        "received": "Received",
+        "sent": "Sent",
+        "read": "Read",
+        "written": "Written",
+        "refreshFailed": "Unable to refresh. Showing last known readings.",
+        "cpuAverage": "Average CPU · 1 / 5 / 15 min",
+        "columns": "Columns",
+        "moveColumnEarlier": "Move {name} earlier",
+        "moveColumnLater": "Move {name} later",
+        "narrowColumn": "Make {name} narrower",
+        "widenColumn": "Make {name} wider",
+        "columnWidth": "{width} px",
+        "automaticWidth": "Automatic width",
+        "resetLayout": "Reset layout",
+        "thisSession": "This session",
+        "volumeCount": "{count, plural, one {# volume} other {# volumes}}",
+        "gpuCount": "{count, plural, one {# GPU} other {# GPUs}}",
+        "system": "System",
+        "inspectSystem": "Inspect {name}",
+        "attentionCount": "{count, plural, one {# needs attention} other {# need attention}}",
+        "allSystems": "All systems",
+        "filterSystems": "Filter systems",
+        "noAttention": "No systems need attention.",
+        "inspectHint": "Select a system for details",
+        "pageRange": "{first}–{last} of {total}",
+        "previousPage": "Previous systems",
+        "nextPage": "Next systems",
+        "mostUsedVolume": "Most used volume",
+        "details": "Details",
+        "highStorage": "{count, plural, one {High storage usage} other {High usage on # volumes}}",
+        "highCpu": "High CPU usage",
+        "highMemory": "High memory usage",
+        "freeSpace": "{value} free",
+        "closeSystemDetails": "Close system details",
+        "staleShort": "Stale",
+        "historyMetric": "Chart metric",
+        "resourceOverview": "Overview",
+        "resourcePlacement": "Placement",
+        "resourcePage": "{first}–{last} of {total}",
+        "resourcePrevious": "Previous resources",
+        "resourceNext": "Next resources",
+        "systemInfo": "Info",
+        "systemSections": "System details",
+        "previousItems": "Previous page",
+        "nextItems": "Next page",
+        "unavailableHistory": "Source unavailable · Showing last known readings.",
+        "advancedCompare": "Compare",
+        "advancedHistory": "History",
+        "advancedViews": "Analysis views",
+        "advancedSort": "Order systems",
+        "advancedWidgetOrder": "Widget order",
+        "advancedInspect": "Inspect a system",
+        "advancedNoHistory": "No observed readings for this metric.",
+        "advancedNoStorage": "No storage information is available.",
+        "clusterWorkloads": "Workloads",
+        "clusterNodeComparison": "Node comparison",
+        "clusterOfflineNodes": "{count, plural, one {# node offline} other {# nodes offline}}",
+        "clusterWorkloadCount": "{active} / {total} running",
+        "clusterAllWorkloads": "All workloads",
+        "clusterStorageRisk": "Highest storage usage first",
+        "clusterInspectNode": "Inspect a node"
       }
     },
     "dockerContainers": {
@@ -5274,7 +5782,7 @@
         },
         "descriptionMaxLength": {
           "label": "Description max length",
-          "description": "Maximum number of characters to keep from the feed description"
+          "description": "Maximum number of characters to keep from each post’s description"
         },
         "maximumAmountPosts": {
           "label": "Amount posts limit"
@@ -5679,7 +6187,9 @@
       "refreshNotificationsFailed": "Could not refresh notifications",
       "refreshNotificationsFailedMessage": "The notifications may have been deleted, but the list could not be refreshed. Refresh the list to see the latest state.",
       "deleteFailed": "Could not delete notification",
-      "deleteFailedMessage": "The notification could not be deleted. Please try again."
+      "deleteFailedMessage": "The notification could not be deleted. Please try again.",
+      "refreshFailed": "Could not refresh notifications",
+      "refreshFailedMessage": "The notifications could not be refreshed. Please try again."
     },
     "speedtestTracker": {
       "name": "Speedtest Tracker",
@@ -5715,6 +6225,40 @@
       "ok": "OK",
       "fail": "Fail",
       "noSectionsEnabled": "Enable at least one section in widget options.",
+      "state": {
+        "running": "Test running",
+        "failed": "Last test failed",
+        "healthy": "Healthy",
+        "unhealthy": "Unhealthy",
+        "unknown": "Unknown"
+      },
+      "status": {
+        "completed": "Completed",
+        "failed": "Failed",
+        "skipped": "Skipped",
+        "running": "Running"
+      },
+      "range": {
+        "day": "24 hours",
+        "week": "7 days"
+      },
+      "summary": {
+        "min": "Min",
+        "average": "Avg",
+        "max": "Max"
+      },
+      "jitter": "Jitter",
+      "packetLoss": "Packet loss",
+      "history": "History",
+      "lastHours": "Last {count} hours",
+      "lastTests": "Last {count} tests",
+      "lastTest": "Last test {time}",
+      "testsInRange": "{count} tests, {failed} failed",
+      "noTestsInRange": "No tests in this range",
+      "server": "Server",
+      "isp": "ISP",
+      "viewResult": "View result",
+      "time": "Time",
       "error": {
         "internalServerError": "Failed to fetch speedtest data"
       }
@@ -5978,8 +6522,6 @@
       "card": {
         "memory": "MEM",
         "network": "NET",
-        "up": "UP",
-        "down": "DOWN",
         "memoryTooltip": "{used} / {available} ({percent}%)"
       }
     },
@@ -6069,8 +6611,19 @@
       }
     },
     "beszelSystemTable": {
-      "name": "Beszel Systems (Table)",
-      "description": "Table view of all Beszel-monitored systems with sortable columns and status indicators",
+      "name": "System info (table)",
+      "description": "System information with sortable columns and status indicators",
+      "columnSettings": {
+        "open": "Column settings",
+        "position": "Position {position} of {total}",
+        "width": "Width {width}",
+        "moveEarlier": "Move {column} earlier",
+        "moveLater": "Move {column} later",
+        "narrower": "Make {column} narrower",
+        "wider": "Make {column} wider",
+        "moved": "{column} moved to position {position} of {total}",
+        "resized": "{column} width {width}"
+      },
       "option": {
         "fahrenheit": {
           "label": "Temperature in Fahrenheit"
@@ -6264,6 +6817,12 @@
     "beszel": {
       "error": {
         "internalServerError": "Unable to connect to Beszel. Check your integration settings."
+      },
+      "status": {
+        "up": "Up",
+        "down": "Down",
+        "paused": "Paused",
+        "pending": "Pending"
       },
       "empty": {
         "noSystems": "No systems found"
@@ -6460,6 +7019,61 @@
       "plain": "Remove card backgrounds",
       "resetView": "Reset view",
       "allHidden": "All metrics are hidden in this view. Use Customize this view to restore them."
+    },
+    "metricGraph": {
+      "name": "Metric graph",
+      "description": "Graph up to four values from your integrations, such as sensors or statistics, over time.",
+      "empty": "Open widget settings, select integrations, then add up to four values.",
+      "editorHelp": "Add up to four values from the integrations selected for this widget.",
+      "source": "Integration",
+      "type": {
+        "label": "Value type",
+        "stats": "Statistic",
+        "smartHome": "Sensor"
+      },
+      "metric": "Value",
+      "noMetrics": "No numeric values available for this integration",
+      "add": "Add value",
+      "label": "Custom label",
+      "color": "Color",
+      "moveUp": "Move up",
+      "moveDown": "Move down",
+      "remove": "Remove value",
+      "unavailable": "Unavailable",
+      "median": "Ø {value}",
+      "fetchFailed": "Unable to retrieve values",
+      "collecting": "Collecting history…",
+      "option": {
+        "entries": {
+          "label": "Values"
+        },
+        "layout": {
+          "label": "Layout",
+          "option": {
+            "cards": "One card per value",
+            "combined": "One shared graph"
+          }
+        },
+        "cardLayout": {
+          "label": "Card layout",
+          "description": "Arrange the cards when each value has its own graph."
+        },
+        "timeRange": {
+          "label": "Time range",
+          "option": {
+            "15m": "15 minutes",
+            "1h": "1 hour",
+            "6h": "6 hours",
+            "24h": "24 hours"
+          }
+        },
+        "hasShadow": {
+          "label": "Enable chart shading"
+        },
+        "labelDisplayMode": {
+          "label": "Label display mode"
+        }
+      }
     },
     "wazuh": {
       "name": "Wazuh",
@@ -6991,7 +7605,11 @@
         "label": "Secondary color"
       },
       "opacity": {
-        "label": "Opacity"
+        "label": "Item opacity"
+      },
+      "containerOpacity": {
+        "label": "Container opacity",
+        "inherit": "Match item opacity"
       },
       "iconColor": {
         "label": "Icon color"
@@ -8311,6 +8929,16 @@
       "totalMemory": "Total Mem: {memory}"
     },
     "field": {
+      "health": {
+        "label": "Health check",
+        "option": {
+          "none": "No health check",
+          "starting": "Starting",
+          "healthy": "Healthy",
+          "unhealthy": "Unhealthy",
+          "unknown": "Unavailable"
+        }
+      },
       "state": {
         "option": {
           "created": "Created",

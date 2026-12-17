@@ -39,6 +39,7 @@ export const assistantBoardSettingsChangesSchema = z
     primaryColor: boardColorSchema.nullable().optional(),
     secondaryColor: boardColorSchema.nullable().optional(),
     opacity: z.number().min(0).max(100).optional(),
+    containerOpacity: z.number().int().min(0).max(100).nullable().optional(),
     customCss: z
       .string()
       .max(16_384)
