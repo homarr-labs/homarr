@@ -72,7 +72,9 @@ Integration-backed widgets require use access to each newly selected integration
 on every layout, and caps width to the available columns.
 
 `board.updateItemLayout` (`PATCH /api/boards/{boardId}/items/{itemId}/layouts/{layoutId}`) moves or resizes one item in
-one layout without replacing the board. It cannot move the item outside its section or overlap another item/container.
+one layout without replacing the board. The item stays in its section and on its card. In a plain section, other
+items and containers block the move. In a deck, items on different cards can share cells. Items on the same card
+cannot overlap, and nested containers block moves only on the first card.
 
 ## Root CA automation
 

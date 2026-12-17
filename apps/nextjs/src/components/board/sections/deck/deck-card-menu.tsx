@@ -34,10 +34,10 @@ import { selectDeckCard } from "./deck-card-selection";
 import { useDeckCardTitle } from "./use-deck-card-title";
 import classes from "./deck.module.css";
 
-const useDeckChange = (sectionId: string) => {
+export const useDeckActions = (sectionId: string) => {
   const { updateBoard } = useUpdateBoard();
   const t = useI18n("section.container.deck.error");
-  return (change: Exclude<DeckChange, { type: "assign" | "restore" }>) => {
+  const applyChange = (change: Exclude<DeckChange, { type: "assign" | "restore" }>) => {
     let accepted = false;
     updateBoard((previous) => {
       const next = updateContainerDeck(previous, sectionId, change);
@@ -47,15 +47,13 @@ const useDeckChange = (sectionId: string) => {
     if (!accepted) showErrorNotification({ title: t("title"), message: t(change.type) });
     return accepted;
   };
-};
 
-export const useAddDeckCard = (sectionId: string) => {
-  const applyChange = useDeckChange(sectionId);
-  return () => {
+  const addCard = () => {
     const card = { id: createId(), title: "" };
     if (applyChange({ type: "add", card, firstCard: { id: createId(), title: "" } }))
       selectDeckCard(sectionId, card.id);
   };
+  return { applyChange, addCard };
 };
 
 const renameSchema = z.object({ title: deckCardSchema.shape.title });
@@ -104,8 +102,7 @@ export const DeckCardMenu = ({ section, deck, cardIndex, label, children }: Deck
   const trigger = useRef<HTMLButtonElement>(null);
   const restoreFocus = () => requestAnimationFrame(() => trigger.current?.focus());
   const getTitle = useDeckCardTitle();
-  const applyChange = useDeckChange(section.id);
-  const addCard = useAddDeckCard(section.id);
+  const { applyChange, addCard } = useDeckActions(section.id);
   const openEditModal = useOpenContainerEditModal(section, { deckOnly: true, onClose: restoreFocus });
   const { openModal: openRenameModal } = useModalAction(DeckCardRenameModal);
   const { openModal: openItemSelectModal } = useModalAction(ItemSelectModal);

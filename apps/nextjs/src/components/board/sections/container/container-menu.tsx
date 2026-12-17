@@ -11,7 +11,7 @@ import { InlineConfirmMenuItem } from "@homarr/ui";
 
 import type { ContainerSectionItem } from "~/app/[locale]/boards/_types";
 import { useOpenItemMoveModal } from "../../items/item-move-modal";
-import { useAddDeckCard } from "../deck/deck-card-menu";
+import { useDeckActions } from "../deck/deck-card-menu";
 import { useContainerActions } from "./container-actions";
 import { useOpenContainerEditModal } from "./use-open-container-edit-modal";
 import classes from "./container-menu.module.css";
@@ -29,7 +29,7 @@ export const BoardContainerEditBar = ({ section, placement, depth }: ContainerEd
   const openEditModal = useOpenContainerEditModal(section, {
     onClose: () => requestAnimationFrame(() => trigger.current?.focus()),
   });
-  const addDeckCard = useAddDeckCard(section.id);
+  const { applyChange, addCard } = useDeckActions(section.id);
   const openMoveModal = useOpenItemMoveModal();
   const { removeContainer } = useContainerActions();
   const [isEditMode] = useEditMode();
@@ -37,6 +37,8 @@ export const BoardContainerEditBar = ({ section, placement, depth }: ContainerEd
   if (!isEditMode) return null;
 
   const label = section.options.title.trim() || tContainer("untitled");
+  const { smart } = section.options;
+  const restoreDeck = smart && !smart.enabled && smart.states.length > 0;
 
   return (
     <div
@@ -69,8 +71,11 @@ export const BoardContainerEditBar = ({ section, placement, depth }: ContainerEd
             <Menu.Item leftSection={<IconPencil size={16} />} onClick={openEditModal}>
               {tItem("action.edit")}
             </Menu.Item>
-            <Menu.Item leftSection={<IconCards size={16} />} onClick={() => addDeckCard()}>
-              {tContainer("deck.add")}
+            <Menu.Item
+              leftSection={<IconCards size={16} />}
+              onClick={restoreDeck ? () => applyChange({ type: "enable" }) : addCard}
+            >
+              {tContainer(restoreDeck ? "deck.enable" : "deck.add")}
             </Menu.Item>
             <Menu.Item
               leftSection={<IconArrowsMove size={16} />}

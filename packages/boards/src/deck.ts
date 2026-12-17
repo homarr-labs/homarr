@@ -1,5 +1,6 @@
 import type { ContainerDeckOptions } from "@homarr/validation/container-deck";
 import {
+  canonicalizeDeckCards,
   containerDeckOptionsSchema,
   deckCardItemLimit,
   deckCardLimit,
@@ -37,6 +38,7 @@ export interface PlacedEntry {
 }
 
 export type DeckChange =
+  | { type: "enable" }
   | { type: "add"; card: { id: string; title: string }; firstCard?: { id: string; title: string } }
   | { type: "rename"; cardId: string; title: string }
   | { type: "remove"; cardId: string }
@@ -166,11 +168,16 @@ export const resolveDeckPlacement = (
   return { status: "card", cardId: card.id, itemIds, holdsContainers: card.holdsContainers };
 };
 
+type SavedCard = Pick<DeckCard, "id" | "title" | "itemIds">;
+
+export const getDeckCardsForEdit = (board: Board, sectionId: string): readonly SavedCard[] =>
+  getContainerDeck(board, sectionId)?.cards ?? findContainer(board, sectionId)?.options.smart?.states ?? [];
+
 const applyChange = (
-  cards: readonly DeckCard[],
+  cards: readonly SavedCard[],
   memberIds: readonly string[],
-  change: DeckChange,
-): readonly Pick<DeckCard, "id" | "title" | "itemIds">[] | null => {
+  change: Exclude<DeckChange, { type: "enable" }>,
+): readonly SavedCard[] | null => {
   const index = cards.findIndex(({ id }) => "cardId" in change && id === change.cardId);
   switch (change.type) {
     case "add": {
@@ -264,7 +271,16 @@ export const updateContainerDeck = (board: Board, sectionId: string, change: Dec
   const section = findContainer(board, sectionId);
   if (!section) return board;
   const memberIds = getMemberIds(board, sectionId);
-  const current = getContainerDeck(board, sectionId)?.cards ?? [];
+  const { smart } = section.options;
+  if (change.type === "enable") {
+    if (!smart || smart.enabled || smart.states.length === 0) return board;
+    const states = canonicalizeDeckCards(smart.states, memberIds);
+    const parsed = containerDeckOptionsSchema.safeParse({ ...smart, enabled: true, states });
+    if (!parsed.success) return board;
+    return withDeckOptions(board, sectionId, parsed.data);
+  }
+  const current = getDeckCardsForEdit(board, sectionId);
+  if (current.length && !smart?.enabled && change.type !== "restore") return board;
   const cards = applyChange(current, memberIds, change);
   if (!cards) return board;
   const firstCard = cards[0];
@@ -277,11 +293,11 @@ export const updateContainerDeck = (board: Board, sectionId: string, change: Dec
     return board;
   }
   const parsed = containerDeckOptionsSchema.safeParse({
-    ...section.options.smart,
-    enabled: cards.length > 0,
+    ...smart,
+    enabled: change.type === "restore" ? smart?.enabled : cards.length > 0,
     states: keepStoredCardFlags(
       cards.map(({ id, title, itemIds }) => ({ id, title, itemIds: itemIds.slice(0, deckCardItemLimit) })),
-      section.options.smart?.states ?? [],
+      smart?.states ?? [],
     ),
   });
   if (!parsed.success) return board;
@@ -291,8 +307,9 @@ export const updateContainerDeck = (board: Board, sectionId: string, change: Dec
 export const pruneContainerDecks = (board: Board): Board => {
   let next = board;
   for (const section of board.sections) {
-    const stored = getStoredDeck(section);
-    if (!stored) continue;
+    if (section.kind !== "container") continue;
+    const stored = section.options.smart;
+    if (!stored?.states.length) continue;
     const states = pruneDeckCards(stored.states, getMemberIds(board, section.id));
     if (states.every((card, index) => card.itemIds.length === stored.states[index]?.itemIds.length)) continue;
     next = withDeckOptions(next, section.id, { ...stored, states });

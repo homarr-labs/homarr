@@ -2456,6 +2456,7 @@
         "next": "Show the next card in {name}",
         "menu": "Options for {title} in {name}",
         "add": "Add card",
+        "enable": "Restore deck",
         "rename": "Rename card",
         "moveEarlier": "Move card earlier",
         "moveLater": "Move card later",
@@ -2470,6 +2471,7 @@
         "error": {
           "title": "Unable to change the deck",
           "add": "A deck holds up to 32 cards, and a container with more than 128 items cannot become a deck.",
+          "enable": "The saved cards don’t have enough room. Move some widgets out of this container in every layout, then try again.",
           "rename": "The card could not be renamed.",
           "remove": "Move or remove this card's items before removing it. Containers inside the deck stay on the first card and must not overlap its items.",
           "reorder": "The card could not be moved. Containers inside the deck stay on the first card and must not overlap its items.",
