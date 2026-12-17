@@ -154,7 +154,7 @@ export const BoardSelectionToolbar = () => {
       withBorder
       shadow="xl"
       radius="xl"
-      p="xs"
+      px={{ base: 8, xs: "sm" }}
       position={{ bottom: 28, left: 0, right: 0 }}
       zIndex={1000}
       aria-label={tSelection("summary", { count: sortedSelectedItems.length })}
@@ -172,7 +172,7 @@ export const BoardSelectionToolbar = () => {
         timingFunction: "cubic-bezier(0.4, 0, 0.2, 1)",
       }}
     >
-      <Group gap="xs" wrap="nowrap">
+      <Group gap="xs" justify="center" maw="100%">
         {/* Avatar Group with HoverCard Popover showing all items */}
         <HoverCard position="top" withArrow shadow="xl" radius="md" openDelay={100} closeDelay={200} withinPortal>
           <HoverCard.Target>
@@ -243,10 +243,10 @@ export const BoardSelectionToolbar = () => {
           </HoverCard.Dropdown>
         </HoverCard>
 
-        <ActionBar.Divider />
+        <ActionBar.Divider visibleFrom="xs" />
 
         {/* Actions */}
-        <Group gap="xs" wrap="nowrap" style={{ flexShrink: 0 }}>
+        <Group gap="xs" justify="center" maw="100%">
           <Button
             size="xs"
             variant="light"
@@ -257,7 +257,7 @@ export const BoardSelectionToolbar = () => {
             {t("common.action.copy")}
           </Button>
 
-          <Tooltip label={tSelection("pasteShortcut")} withArrow>
+          <Tooltip label={tSelection("pasteShortcut")} withArrow withinPortal={false}>
             <Button
               size="xs"
               variant="light"
@@ -268,9 +268,11 @@ export const BoardSelectionToolbar = () => {
               {tSelection("paste")}
             </Button>
           </Tooltip>
+        </Group>
 
+        <Group gap="xs" justify="center" maw="100%">
           {(placementOptions.length > 1 || tabTargets.length > 0) && (
-            <Menu position="top" withArrow shadow="md">
+            <Menu position="top" withArrow shadow="md" withinPortal={false}>
               <Menu.Target>
                 <Button size="xs" variant="light" color="primaryColor" leftSection={<IconFolderShare size={15} />}>
                   {tSelection("move")}
@@ -323,7 +325,7 @@ export const BoardSelectionToolbar = () => {
             {t("common.action.delete")}
           </Button>
 
-          <Tooltip label={tSelection("clearShortcut")} withArrow>
+          <Tooltip label={tSelection("clearShortcut")} withArrow withinPortal={false}>
             <ActionBar.CloseButton size="sm" variant="subtle" aria-label={tSelection("clear")} />
           </Tooltip>
         </Group>
