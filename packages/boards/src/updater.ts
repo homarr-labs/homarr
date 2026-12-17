@@ -22,6 +22,8 @@ import { pruneContainerDecks } from "./deck";
 
 export { getReconciledDraft } from "./board-revision";
 
+export const getBoardSaveBaseline = (board: Board) => getBoardRevision(board).saved.board;
+
 type Board = RouterOutputs["board"]["getHomeBoard"];
 type BoardIdentity = Pick<Board, "id" | "name">;
 type UpdateCallback = (previous: Board) => Board | null;

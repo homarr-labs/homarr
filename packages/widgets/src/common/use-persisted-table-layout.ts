@@ -9,7 +9,7 @@ import { useDataTableColumns } from "mantine-datatable";
 import { clientApi } from "@homarr/api/client";
 import { useSession } from "@homarr/auth/client";
 import type { Board } from "@homarr/boards/layout-data";
-import { getReconciledDraft } from "@homarr/boards/updater";
+import { getBoardSaveBaseline } from "@homarr/boards/updater";
 import { createId, isRecord } from "@homarr/common";
 import { showErrorNotification } from "@homarr/notifications";
 import { useI18n } from "@homarr/translation/client";
@@ -27,6 +27,11 @@ type LayoutPatch = (base: TableLayout) => TableLayoutOptions;
 interface TableLayoutSave {
   apply: LayoutPatch;
   result: Promise<TableLayout>;
+}
+
+interface ConfirmedLayout {
+  options: Record<string, unknown>;
+  patch: TableLayoutOptions;
 }
 
 interface PendingTableLayout {
@@ -65,7 +70,7 @@ interface UsePersistedTableLayoutProps<T> {
 
 const layoutSaveDelay = 350;
 const queryIds = new WeakMap<object, string>();
-const confirmedLayouts = new WeakMap<object, { key: string; patch: TableLayoutOptions }>();
+const confirmedLayouts = new WeakMap<Board, Map<string, ConfirmedLayout>>();
 const tableSaves = new Map<string, TableLayoutSave[]>();
 const listeners = new Set<() => void>();
 
@@ -88,15 +93,20 @@ const getQueryId = (query: object) => {
   return id;
 };
 
-const getConfirmedLayout = (options: object, key?: string) => {
-  const confirmed = confirmedLayouts.get(options);
-  if (confirmed && confirmed.key === key) return confirmed.patch;
+const getConfirmedLayout = (board: Board, options: Record<string, unknown>, key: string) => {
+  const confirmed = confirmedLayouts.get(getBoardSaveBaseline(board))?.get(key);
+  if (!confirmed) return;
+  const patch = { ...confirmed.patch };
+  for (const field of ["columnOrder", "columnWidths"] as const) {
+    if (confirmed.options[field] !== options[field]) delete patch[field];
+  }
+  return patch;
 };
 
-const getLayout = (options: Record<string, unknown>, key: string): TableLayout => ({
+const getLayout = (options: Record<string, unknown>, confirmed?: TableLayoutOptions): TableLayout => ({
   columnOrder: typeof options.columnOrder === "string" ? options.columnOrder : "",
   columnWidths: typeof options.columnWidths === "string" ? options.columnWidths : "",
-  ...getConfirmedLayout(options, key),
+  ...confirmed,
 });
 
 export const useTableLayoutPersistence = ({
@@ -130,47 +140,44 @@ export const useTableLayoutPersistence = ({
     saveKey = JSON.stringify([getQueryId(query ?? client), session?.user.id, boardId, itemId, instanceId]);
   }
   const readOptions = useCallback(() => {
-    if (!query || client.getQueryCache().get(queryHash) !== query) return;
+    if (!saveKey || !query || client.getQueryCache().get(queryHash) !== query) return;
     const current = query.state.data;
     if (!current || current.id !== boardId || current.name !== name) return;
     const cached = current.items.find((candidate) => candidate.id === itemId);
-    if (cached && cached.instanceId === instanceId) return cached.options;
-  }, [boardId, client, instanceId, itemId, name, query, queryHash]);
+    if (!cached || cached.instanceId !== instanceId) return;
+    return { board: current, options: cached.options, confirmed: getConfirmedLayout(current, cached.options, saveKey) };
+  }, [boardId, client, instanceId, itemId, name, query, queryHash, saveKey]);
   const readLayout = useCallback(() => {
-    const options = readOptions();
-    if (options && saveKey) return getLayout(options, saveKey);
-  }, [readOptions, saveKey]);
+    const cached = readOptions();
+    if (cached) return getLayout(cached.options, cached.confirmed);
+  }, [readOptions]);
   const onLayoutChange = useCallback(
     async (newOptions: TableLayoutOptions, base?: TableLayout) => {
       if (!saveKey || !boardId || !itemId || !base || instanceId === undefined) {
         setOptions({ newOptions });
         return;
       }
-      const before = query?.state.data;
-      const previous = readOptions();
       await saveItemOptions({ boardId, itemId, newOptions, expectedLayout: { ...base, instanceId } });
-      const options = readOptions();
-      if (!options) return;
-      const current = getLayout(options, saveKey);
-      const patch: TableLayoutOptions = {};
-      const confirmed = previous && getConfirmedLayout(previous, saveKey);
+      const cached = readOptions();
+      if (!cached) return;
+      const current = getLayout(cached.options, cached.confirmed);
+      const patch = { ...cached.confirmed };
       for (const field of ["columnOrder", "columnWidths"] as const) {
-        if (newOptions[field] !== undefined) {
-          if (current[field] === base[field]) patch[field] = newOptions[field];
-        } else if (
-          confirmed?.[field] !== undefined &&
-          previous?.[field] === options[field] &&
-          before &&
-          getReconciledDraft(before) === query?.state.data
-        ) {
-          patch[field] = confirmed[field];
-        }
+        if (newOptions[field] !== undefined && current[field] === base[field]) patch[field] = newOptions[field];
       }
-      if (Object.keys(patch).length) confirmedLayouts.set(options, { key: saveKey, patch });
+      const baseline = getBoardSaveBaseline(cached.board);
+      if (!Object.keys(patch).length) {
+        confirmedLayouts.get(baseline)?.delete(saveKey);
+        return;
+      }
+      const layouts = confirmedLayouts.get(baseline) ?? new Map<string, ConfirmedLayout>();
+      layouts.set(saveKey, { options: cached.options, patch });
+      confirmedLayouts.set(baseline, layouts);
     },
-    [boardId, instanceId, itemId, query, readOptions, saveItemOptions, saveKey, setOptions],
+    [boardId, instanceId, itemId, readOptions, saveItemOptions, saveKey, setOptions],
   );
-  const confirmedLayout = item && getConfirmedLayout(item.options, saveKey);
+  let confirmedLayout: TableLayoutOptions | undefined;
+  if (board && item && saveKey) confirmedLayout = getConfirmedLayout(board, item.options, saveKey);
   return { onLayoutChange, saveKey, readLayout, confirmedLayout };
 };
 
