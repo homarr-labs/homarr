@@ -5,6 +5,7 @@ import type { OnboardingStep } from "@homarr/definitions";
 export interface OnboardingEnvironment {
   version: string;
   currentStep: OnboardingStep;
+  setupRecovery?: "alreadyComplete" | "unconfirmed" | number;
   databaseDriver: "sqlite" | "postgresql";
   externalAuthEnabled: boolean;
   dockerConfigured: boolean;

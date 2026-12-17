@@ -8,7 +8,7 @@ import { createId, FlattenError } from "@homarr/common";
 import { encryptSecret } from "@homarr/common/server";
 import { createLogger } from "@homarr/core/infrastructure/logs";
 import { ErrorWithMetadata } from "@homarr/core/infrastructure/logs/error";
-import { handleTransactionsAsync, eq, inArray, like, or } from "@homarr/db";
+import { and, eq, handleTransactionsAsync, inArray, like, lt, or } from "@homarr/db";
 import { getServerSettingByKeyAsync } from "@homarr/db/queries";
 import {
   apps,
@@ -52,6 +52,8 @@ import { getOnboardingOrFallbackAsync, nextOnboardingStepAsync } from "./onboard
 import { probeRuntimeCapabilitiesAsync } from "./capability-probes";
 
 const logger = createLogger({ module: "onboardRouter" });
+const setupLockKey = "__onboarding_setup_lock";
+const setupLockTtlMs = 5 * 60 * 1000;
 
 class OnboardingConnectionError extends FlattenError {}
 
@@ -343,7 +345,41 @@ export const onboardRouter = createTRPCRouter({
   completeSetup: onboardingProcedure
     .requiresStep("setup")
     .input(onboardingCompleteSetupSchema)
+    .use(async ({ ctx, next }) => {
+      const now = Date.now();
+      const expiresAt = new Date(now + setupLockTtlMs).toISOString();
+      const value = `${expiresAt}:${createId()}`;
+      const [lock] = await ctx.db
+        .insert(serverSettings)
+        .values({ settingKey: setupLockKey, value })
+        .onConflictDoUpdate({
+          target: serverSettings.settingKey,
+          set: { value },
+          setWhere: lt(serverSettings.value, new Date(now).toISOString()),
+        })
+        .returning({ key: serverSettings.settingKey });
+      if (!lock) {
+        throw new TRPCError({ code: "TOO_MANY_REQUESTS", message: "Onboarding setup is already in progress." });
+      }
+
+      const setupLock = and(eq(serverSettings.settingKey, setupLockKey), eq(serverSettings.value, value));
+      const result = await next({ ctx: { setupLock } });
+      if (!result.ok) {
+        await ctx.db
+          .delete(serverSettings)
+          .where(setupLock)
+          .catch((cause: unknown) => {
+            logger.warn(new ErrorWithMetadata("Unable to release onboarding setup lock", {}, { cause }));
+          });
+      }
+      return result;
+    })
     .mutation(async ({ ctx, input }) => {
+      const { current } = await getOnboardingOrFallbackAsync(ctx.db);
+      if (current !== "setup") {
+        throw new TRPCError({ code: "CONFLICT", message: "Onboarding setup was already completed." });
+      }
+
       const boardList = await ctx.db.query.boards.findMany({
         with: {
           sections: { with: { layouts: true } },
@@ -427,7 +463,7 @@ export const onboardRouter = createTRPCRouter({
         });
       }
 
-      await Promise.all(
+      const connectionChecks = await Promise.allSettled(
         input.integrations.map(async (integration) => {
           const result = await testConnectionAsync({
             id: stableOnboardingId("integration", integration.sourceId),
@@ -457,6 +493,8 @@ export const onboardRouter = createTRPCRouter({
           }
         }),
       );
+      const failure = connectionChecks.find((check) => check.status === "rejected");
+      if (failure) throw failure.reason;
 
       const plannedIntegrationIds = input.integrations.map((integration) =>
         stableOnboardingId("integration", integration.sourceId),
@@ -1054,6 +1092,10 @@ export const onboardRouter = createTRPCRouter({
       await handleTransactionsAsync(ctx.db, {
         async handleAsync(db, schema) {
           await db.transaction(async (transaction) => {
+            const lock = await transaction.delete(schema.serverSettings).where(ctx.setupLock);
+            if (lock.rowCount !== 1) {
+              throw new TRPCError({ code: "CONFLICT", message: "Another request took over onboarding setup." });
+            }
             const transitionResult = await transaction
               .update(schema.onboarding)
               .set({ previousStep: "setup", step: "finish" })
@@ -1143,6 +1185,10 @@ export const onboardRouter = createTRPCRouter({
         },
         handleSync(db) {
           db.transaction((transaction) => {
+            const lock = transaction.delete(serverSettings).where(ctx.setupLock).run();
+            if (lock.changes !== 1) {
+              throw new TRPCError({ code: "CONFLICT", message: "Another request took over onboarding setup." });
+            }
             const transitionResult = transaction
               .update(onboarding)
               .set({ previousStep: "setup", step: "finish" })

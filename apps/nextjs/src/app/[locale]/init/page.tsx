@@ -18,12 +18,23 @@ import { env } from "~/env";
 import { getPackageVersion } from "~/versions/package-reader";
 import { AssistantConfiguration } from "../manage/assistant/_components/assistant-configuration";
 
-export default async function InitPage() {
-  const [state, session, requestHeaders, firstUser] = await Promise.all([
+interface InitPageProps {
+  searchParams: Promise<{ setupRecovery?: string | string[] }>;
+}
+
+const parseSetupRecovery = (value: string | string[] | undefined) => {
+  if (value === "alreadyComplete" || value === "unconfirmed") return value;
+  if (typeof value !== "string" || !/^[1-9]\d{0,3}$/.test(value)) return undefined;
+  return Number(value);
+};
+
+export default async function InitPage({ searchParams }: InitPageProps) {
+  const [state, session, requestHeaders, firstUser, query] = await Promise.all([
     db.query.onboarding.findFirst(),
     auth(),
     headers(),
     db.query.users.findFirst({ columns: { id: true } }),
+    searchParams,
   ]);
   const canConfigurePrivileged = session?.user.permissions.includes("admin") ?? false;
   const onboardingClaim = getOnboardingClaimTokenFromCookieHeader(requestHeaders.get("cookie"));
@@ -59,6 +70,7 @@ export default async function InitPage() {
       environment={{
         version: getPackageVersion(),
         currentStep,
+        setupRecovery: parseSetupRecovery(query.setupRecovery),
         databaseDriver,
         externalAuthEnabled: isProviderEnabled("ldap") || isProviderEnabled("oidc"),
         dockerConfigured: canReadSetupContext && dockerEnv.ENABLE_DOCKER,
