@@ -328,4 +328,5 @@ interface DockerContainer {
   iconUrl: string | null;
   cpuUsage: number;
   memoryUsage: number;
+  memoryLimit: number;
 }

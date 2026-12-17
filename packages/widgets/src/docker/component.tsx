@@ -213,7 +213,7 @@ const createColumns = (
     render: (container) => {
       const memoryUsage = safeValue(container.memoryUsage);
       return (
-        <Text size="xs" c={memoryUsageColor(memoryUsage, container.state)}>
+        <Text size="xs" c={memoryUsageColor(memoryUsage, safeValue(container.memoryLimit), container.state)}>
           {formatBytes(memoryUsage)}
         </Text>
       );

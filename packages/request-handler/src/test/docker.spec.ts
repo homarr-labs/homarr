@@ -6,6 +6,7 @@ import { DockerSingleton } from "@homarr/docker";
 
 import {
   calculateCpuUsage,
+  calculateMemoryLimit,
   calculateMemoryUsage,
   clearCpuUsageCountersCacheForTesting,
   dockerContainersRequestHandler,
@@ -152,6 +153,28 @@ describe("calculateMemoryUsage", () => {
   test("should return raw usage when memory_stats.stats is undefined", () => {
     const stats = createStats({ memory_stats: { usage: 512 } });
     expect(calculateMemoryUsage(stats)).toBe(512);
+  });
+});
+
+describe("calculateMemoryLimit", () => {
+  test("should return the reported limit", () => {
+    const stats = createStats({ memory_stats: { usage: 1000, limit: 64_000 } });
+    expect(calculateMemoryLimit(stats)).toBe(64_000);
+  });
+
+  test("should return 0 when memory_stats is undefined (Podman)", () => {
+    const stats = createStats({ memory_stats: undefined });
+    expect(calculateMemoryLimit(stats)).toBe(0);
+  });
+
+  test("should return 0 when limit is undefined", () => {
+    const stats = createStats({ memory_stats: { usage: 1000 } });
+    expect(calculateMemoryLimit(stats)).toBe(0);
+  });
+
+  test("should return 0 when limit is 0", () => {
+    const stats = createStats({ memory_stats: { usage: 1000, limit: 0 } });
+    expect(calculateMemoryLimit(stats)).toBe(0);
   });
 });
 
@@ -310,7 +333,9 @@ describe("getContainersWithStatsAsync", () => {
       const result = await resultPromise;
 
       expect(observedSignal?.aborted).toBe(true);
-      expect(result.containers).toEqual([expect.objectContaining({ id: "container-1", cpuUsage: 0, memoryUsage: 0 })]);
+      expect(result.containers).toEqual([
+        expect.objectContaining({ id: "container-1", cpuUsage: 0, memoryUsage: 0, memoryLimit: 0 }),
+      ]);
       expect(result.endpoints).toEqual([expect.objectContaining({ id: "healthy", status: "degraded" })]);
     } finally {
       vi.useRealTimers();
