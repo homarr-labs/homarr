@@ -9,7 +9,7 @@ import { clientApi } from "@homarr/api/client";
 import { useIntegrationsWithInteractAccess } from "@homarr/auth/client";
 import { showErrorNotification } from "@homarr/notifications";
 import { useOptionalBoard } from "@homarr/boards/context";
-import { useTimeAgo } from "@homarr/common";
+import { isRecord, useTimeAgo } from "@homarr/common";
 import { useI18n } from "@homarr/translation/client";
 import { iconSizes, InlineConfirmButton } from "@homarr/ui";
 import { MAX_BULK_NOTIFICATIONS } from "@homarr/validation/widgets/notifications";
@@ -151,6 +151,12 @@ export default function NotificationsWidget({
         ),
       );
       const busy = results.some((result) => result.status === "fulfilled" && result.value.busy);
+      const unconfirmed = results.some((result) => {
+        if (result.status !== "rejected") return false;
+        const error: unknown = result.reason;
+        if (!isRecord(error) || !isRecord(error.data)) return false;
+        return error.data.code === "BAD_GATEWAY" || error.data.code === "TIMEOUT";
+      });
       const hasDeleteFailures =
         busy || results.some((result) => result.status === "rejected" || result.value.hasFailures);
       try {
@@ -170,10 +176,10 @@ export default function NotificationsWidget({
         return;
       }
       if (hasDeleteFailures) {
-        showErrorNotification({
-          title: t("deleteAllFailed"),
-          message: busy ? t("deleteAllBusyMessage") : t("deleteAllFailedMessage"),
-        });
+        let message = t("deleteAllFailedMessage");
+        if (busy) message = t("deleteAllBusyMessage");
+        if (unconfirmed) message = t("deleteAllUnconfirmedMessage");
+        showErrorNotification({ title: t("deleteAllFailed"), message });
       }
     } finally {
       setIsDeletingAll(false);

@@ -53,6 +53,18 @@ const checkSourceRevision = (integration: Parameters<typeof getSourceRevision>[0
 
 const notificationId = z.string().min(1).max(512);
 const isGotifyId = (id: string) => /^[1-9]\d{0,19}$/.test(id);
+const isConfirmedRefusal = (kind: "gotify" | "homeAssistant", error: unknown) => {
+  const cause = error instanceof Error ? error.cause : undefined;
+  if (kind === "homeAssistant")
+    return error instanceof HomeAssistantCommandError || cause instanceof HomeAssistantCommandError;
+  const response = error instanceof ResponseError ? error : cause;
+  return (
+    response instanceof ResponseError &&
+    response.statusCode >= 400 &&
+    response.statusCode < 500 &&
+    response.statusCode !== 408
+  );
+};
 const deleteProcedure = protectedProcedure.concat(
   createOneIntegrationMiddleware("interact", "gotify", "homeAssistant"),
 );
@@ -125,6 +137,7 @@ export const notificationsRouter = createTRPCRouter({
       const token = await lock.acquireAsync(BULK_DELETE_LOCK_SECONDS);
       if (!token) return { busy: true, hasFailures: false };
       let hasFailures = false;
+      let hasUnconfirmedDeletion = false;
       try {
         if (ctx.integration.kind === "gotify") {
           await recheckAccessAsync();
@@ -156,14 +169,13 @@ export const notificationsRouter = createTRPCRouter({
             const results = await Promise.allSettled(
               targets.map(({ id }) => integration.deleteNotificationAsync(id, deadline, dispatcher)),
             );
-            checkDeadline();
             for (const result of results) {
               if (result.status === "fulfilled") continue;
               hasFailures = true;
-              const error: unknown = result.reason;
-              const cause = error instanceof Error ? error.cause : undefined;
-              if (ctx.integration.kind === "homeAssistant" && cause instanceof HomeAssistantCommandError) continue;
-              if (ctx.integration.kind === "gotify" && cause instanceof ResponseError) continue;
+              if (!isConfirmedRefusal(ctx.integration.kind, result.reason)) hasUnconfirmedDeletion = true;
+            }
+            checkDeadline();
+            if (hasUnconfirmedDeletion) {
               throw new TRPCError({ code: "BAD_GATEWAY", message: "Notification deletion could not be confirmed." });
             }
           } finally {
@@ -171,9 +183,11 @@ export const notificationsRouter = createTRPCRouter({
           }
         }
       } finally {
-        await notificationsRequestHandler
-          .invalidateCacheAsync([ctx.integration.id])
-          .finally(() => lock.releaseAsync(token));
+        try {
+          await notificationsRequestHandler.invalidateCacheAsync([ctx.integration.id]);
+        } finally {
+          if (!hasUnconfirmedDeletion) await lock.releaseAsync(token);
+        }
       }
       return { busy: false, hasFailures };
     }),

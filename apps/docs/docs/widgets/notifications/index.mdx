@@ -55,7 +55,9 @@ message from Gotify for all clients. Home Assistant exposes persistent notificat
 **Delete all** applies only to the listed Gotify and Home Assistant messages you can remove. On short tiles, scroll
 past the messages to find it. Check the count and sources before confirming. Bulk deletion requires a signed-in
 session. Homarr can send requests for up to 30 seconds after confirmation, even if you close the tab or sign out.
-Requests already sent can still complete. If the operation times out, refresh and check what remains before retrying.
+If the service stops replying during deletion, Homarr stops sending new requests and blocks another bulk deletion
+for up to 90 seconds from the start. Requests already sent can still finish, even after a refresh or after the wait
+ends. Check the service before trying again.
 
 Homarr skips Home Assistant messages that changed since confirmation. If an automation reuses an ID between
 Homarr's last check and the dismissal, Home Assistant can dismiss the replacement because it accepts only the ID.
