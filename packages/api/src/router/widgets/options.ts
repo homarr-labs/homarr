@@ -24,6 +24,7 @@ const itemOptionsSchema = z.object({
   newOptions: z.record(z.string(), z.unknown()),
   expectedInstanceId: z.string().nullish(),
   expectedContent: z.string().nullish(),
+  expectedPreferences: z.record(z.string(), z.unknown()).optional(),
   expectedLayout: z
     .object({ instanceId: z.string().nullable(), columnOrder: z.string(), columnWidths: z.string() })
     .optional(),
@@ -59,6 +60,24 @@ interface SaveItemOptions {
 
 const tableKinds: WidgetKind[] = ["beszelSystemTable", "dockerContainers", "downloads", "healthMonitoring", "wazuh"];
 
+function getRetryFields(input: SaveItemOptions["input"], kind: WidgetKind) {
+  const { newOptions, expectedPreferences, expectedInstanceId } = input;
+  const keys = Object.keys(newOptions);
+  if (expectedPreferences && expectedInstanceId !== undefined && kind === "releases" && keys.length === 2) {
+    if (Array.isArray(newOptions.collapsedSections) && Array.isArray(newOptions.expandedSections)) {
+      return [...keys, "sections"];
+    }
+  }
+  const [key] = keys;
+  if (!key || keys.length !== 1 || typeof newOptions[key] !== "string") return;
+  if (input.expectedLayout && tableKinds.includes(kind) && (key === "columnWidths" || key === "columnOrder")) {
+    return keys;
+  }
+  if (expectedInstanceId === undefined) return;
+  if (kind === "wazuh" && key === "view") return [key, "visibleViews"];
+  if (expectedPreferences && kind === "beszelSystemStats" && (key === "systemId" || key === "timePeriod")) return keys;
+}
+
 async function saveItemOptionsAsync(args: SaveItemOptions, guarded = false) {
   const { ctx, input } = args;
   const initial = await prepareItemOptionsAsync(args);
@@ -66,18 +85,11 @@ async function saveItemOptionsAsync(args: SaveItemOptions, guarded = false) {
     await updateStoredItemOptionsAsync(ctx.db, initial.item, initial.updatedOptions);
   } catch (error) {
     if (!guarded || !(error instanceof TRPCError) || error.code !== "CONFLICT") throw error;
-    const [key, other] = Object.keys(input.newOptions);
-    if (!key || other !== undefined || typeof input.newOptions[key] !== "string") throw error;
-    const isLayout =
-      input.expectedLayout &&
-      tableKinds.includes(initial.item.kind) &&
-      (key === "columnWidths" || key === "columnOrder");
-    const isView = initial.item.kind === "wazuh" && key === "view" && input.expectedInstanceId !== undefined;
-    if (!isLayout && !isView) throw error;
+    const fields = getRetryFields(input, initial.item.kind);
+    if (!fields) throw error;
 
     const latest = await prepareItemOptionsAsync(args, initial.item.kind);
-    if (!isDeepStrictEqual(initial.previousOptions[key], latest.previousOptions[key])) throw error;
-    if (isView && !isDeepStrictEqual(initial.previousOptions.visibleViews, latest.previousOptions.visibleViews))
+    if (fields.some((key) => !isDeepStrictEqual(initial.previousOptions[key], latest.previousOptions[key])))
       throw error;
     await updateStoredItemOptionsAsync(ctx.db, latest.item, latest.updatedOptions);
   }
@@ -104,6 +116,13 @@ async function prepareItemOptionsAsync({ ctx, input }: SaveItemOptions, expected
     throw new TRPCError({ code: "CONFLICT", message: "Widget was replaced; read it again" });
   }
   const previousOptions = parse<Record<string, unknown>>(item.options);
+  const { expectedPreferences } = input;
+  if (
+    expectedPreferences &&
+    Object.keys(input.newOptions).some((key) => !isDeepStrictEqual(previousOptions[key], expectedPreferences[key]))
+  ) {
+    throw new TRPCError({ code: "CONFLICT", message: "Widget preferences changed; read them again" });
+  }
   if (input.expectedContent !== undefined) {
     const stored = typeof previousOptions.content === "string" ? previousOptions.content : null;
     if (item.kind !== "notebook" || (stored !== input.expectedContent && stored !== input.newOptions.content)) {

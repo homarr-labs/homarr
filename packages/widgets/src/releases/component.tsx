@@ -14,11 +14,7 @@ import {
 } from "@tabler/icons-react";
 import { useFormatter } from "next-intl";
 
-import { clientApi } from "@homarr/api/client";
-import { useSession } from "@homarr/auth/client";
-import { constructBoardPermissions } from "@homarr/auth/shared";
 import { useRequiredBoard } from "@homarr/boards/context";
-import { showErrorNotification } from "@homarr/notifications";
 import { useI18n } from "@homarr/translation/client";
 import { zoomCompensatedSize } from "@homarr/ui";
 
@@ -26,6 +22,7 @@ import { WidgetEmptyState } from "../common/empty-state";
 import { IntegrationErrorIndicator } from "../common/integration-error-indicator";
 import { WidgetQueryLoadingState } from "../common/query-state-indicator";
 import { useWidgetNow } from "../common/use-widget-now";
+import { useWidgetPreferences } from "../common/use-widget-preferences";
 import type { WidgetComponentProps } from "../definition";
 import classes from "./component.module.css";
 import { countIssueEntries, getLatestEntry, groupEntries, sectionByKind, summarizeChangelog } from "./display";
@@ -121,8 +118,6 @@ export default function ReleasesWidget({
 }: WidgetComponentProps<"releases">) {
   const t = useI18n("widget.releases");
   const board = useRequiredBoard();
-  const { data: session } = useSession();
-  const hasChangeAccess = constructBoardPermissions(board, session ?? null).hasChangeAccess;
   const { entries, isInitialLoading, isFetching, serviceVersionsQuery, markViewed, markAllViewed } = useReleaseEntries({
     options,
     itemId,
@@ -157,7 +152,6 @@ export default function ReleasesWidget({
       setOptions={setOptions}
       boardId={boardId}
       itemId={itemId}
-      hasChangeAccess={hasChangeAccess}
     />
   );
 }
@@ -181,7 +175,6 @@ interface ReleasesInboxProps {
   setOptions: WidgetComponentProps<"releases">["setOptions"];
   boardId: string | undefined;
   itemId: string | undefined;
-  hasChangeAccess: boolean;
 }
 
 const ReleasesInbox = ({
@@ -196,25 +189,27 @@ const ReleasesInbox = ({
   layout,
   summary,
   sections,
-  collapsedSections,
-  expandedSections,
+  collapsedSections: savedCollapsed,
+  expandedSections: savedExpanded,
   showChangelogPreview,
   groupReleases,
   setOptions,
   boardId,
   itemId,
-  hasChangeAccess,
 }: ReleasesInboxProps) => {
   const t = useI18n("widget.releases");
   const formatter = useFormatter();
   const board = useRequiredBoard();
-  const savePendingRef = useRef(false);
-  const { mutate: saveCollapsedSections } = clientApi.widget.options.saveItemOptions.useMutation({
-    onError: () =>
-      showErrorNotification({
-        title: t("error.collapsedSaveTitle"),
-        message: t("error.collapsedSaveMessage"),
-      }),
+  const {
+    options: { collapsedSections, expandedSections },
+    isPending,
+    save,
+  } = useWidgetPreferences({
+    boardId,
+    itemId,
+    options: { collapsedSections: savedCollapsed, expandedSections: savedExpanded },
+    setOptions,
+    saveError: { title: t("error.collapsedSaveTitle"), message: t("error.collapsedSaveMessage") },
   });
   const now = useWidgetNow();
   const rootRef = useRef<HTMLDivElement>(null);
@@ -254,40 +249,16 @@ const ReleasesInbox = ({
     sectionOpen[key] ??
     (expandedSections.includes(key) || (!collapsedSections.includes(key) && (density === "regular" || key === "new")));
   const toggleSection = (key: ReleaseSectionKey) => {
-    if (savePendingRef.current) return;
+    if (isPending) return;
     const nextOpen = !isOpen(key);
-    const previousOpen = sectionOpen[key];
-    setSectionOpen((previous) => ({ ...previous, [key]: nextOpen }));
+    setSectionOpen((previous) => ({ ...previous, [key]: undefined }));
 
     const nextCollapsed = collapsedSections.filter((section) => section !== key);
     const nextExpanded = expandedSections.filter((section) => section !== key);
     if (nextOpen) nextExpanded.push(key);
     else nextCollapsed.push(key);
 
-    const newOptions = { collapsedSections: nextCollapsed, expandedSections: nextExpanded };
-    setOptions({ newOptions });
-    if (!hasChangeAccess || !boardId || !itemId) return;
-
-    savePendingRef.current = true;
-    saveCollapsedSections(
-      { boardId, itemId, newOptions },
-      {
-        onError: () => {
-          setSectionOpen((current) => {
-            if (previousOpen === undefined) {
-              const next = { ...current };
-              delete next[key];
-              return next;
-            }
-            return { ...current, [key]: previousOpen };
-          });
-          setOptions({ newOptions: { collapsedSections, expandedSections } });
-        },
-        onSettled: () => {
-          savePendingRef.current = false;
-        },
-      },
-    );
+    save({ collapsedSections: nextCollapsed, expandedSections: nextExpanded });
   };
 
   useEffect(() => {

@@ -2,7 +2,7 @@
 
 import { useLayoutEffect } from "react";
 import type { MutationCache, Query } from "@tanstack/react-query";
-import { matchMutation, replaceEqualDeep, useQueryClient } from "@tanstack/react-query";
+import { matchMutation, replaceEqualDeep, useMutationState, useQueryClient } from "@tanstack/react-query";
 import { getMutationKey, getQueryKey } from "@trpc/react-query";
 
 import type { RouterInputs } from "@homarr/api";
@@ -15,6 +15,7 @@ interface PendingWidgetSave {
   query: Query<Board>;
   saved: BoardRevision["saved"];
   confirming?: Board;
+  preferenceUserId?: string;
   itemId: string;
   instanceId: string | null | undefined;
   options: Record<string, unknown>;
@@ -41,6 +42,34 @@ export const getPendingWidgetSave = (mutation: object, saved: BoardRevision["sav
   const pending = pendingWidgetSaves.get(mutation);
   if (pending && (pending.saved === saved || pending.confirming === saved.board || pending.query === query))
     return pending;
+};
+
+const matchesOriginalOptions = (
+  item: Board["items"][number],
+  source: PendingWidgetSave,
+  patch: Record<string, unknown>,
+) => Object.keys(patch).every((key) => replaceEqualDeep(item.options[key], source.options[key]) === item.options[key]);
+
+export const usePendingWidgetPreferences = (board: Board | null, itemId?: string, userId?: string) => {
+  const client = useQueryClient();
+  const pending = useMutationState({
+    filters: { mutationKey: getMutationKey(clientApi.widget.options.saveGuardedItemOptions), status: "pending" },
+    select: (mutation) => mutation,
+  });
+  if (!board || !itemId || !userId || !pending.length) return;
+  const item = board.items.find((candidate) => candidate.id === itemId);
+  if (!item) return;
+  for (const mutation of pending) {
+    const source = pendingWidgetSaves.get(mutation);
+    if (source?.preferenceUserId !== userId || source.itemId !== itemId || source.instanceId !== item.instanceId)
+      continue;
+    if (source.query.state.data !== board || client.getQueryCache().get(source.query.queryHash) !== source.query)
+      continue;
+    const input = mutation.state.variables;
+    if (!isRecord(input) || !isRecord(input.newOptions)) continue;
+    if (!matchesOriginalOptions(item, source, input.newOptions)) return {};
+    return input.newOptions;
+  }
 };
 
 export const getReconciledDraft = (board: Board) => reconciledDrafts.get(board)?.current ?? board;
@@ -254,6 +283,8 @@ export const useTrackWidgetSaves = ({ id, name }: Board) => {
         pendingWidgetSaves.set(mutation, {
           query,
           saved: revision.saved,
+          preferenceUserId:
+            typeof mutation.meta?.preferenceUserId === "string" ? mutation.meta.preferenceUserId : undefined,
           itemId: item.id,
           instanceId: item.instanceId,
           options: item.options,
@@ -269,8 +300,8 @@ export const useTrackWidgetSaves = ({ id, name }: Board) => {
       if (source.saved !== revision.saved) {
         if (item.kind === "notebook" && Object.hasOwn(patch, "content")) {
           if (source.confirming !== revision.saved.board) return;
-          source.options = item.options;
-        } else if (Object.keys(patch).some((key) => item.options[key] !== source.options[key])) return;
+        } else if (!matchesOriginalOptions(item, source, patch)) return;
+        source.options = item.options;
       }
       const next = confirmWidgetSave(client.getMutationCache(), board, source, patch);
       if (!next) return;
