@@ -69,8 +69,10 @@ Nested Containers always stay on the first card. If you can’t move another car
 its widgets would overlap a nested Container in any layout. Decks use the same height for all cards, so
 **Shrink to fit content** is unavailable.
 
-To return to a plain Container, move the widgets you want to keep onto one card. Remove the empty cards, then
-choose **Turn off deck** on the remaining card.
+To return to a plain Container, keep one card and empty the others. A card holds up to 128 widgets. If they
+don’t all fit, select the extra widgets and choose **Move → Main canvas** or another Container with room.
+Check each layout: a card stays in use while any layout still has a widget on it. Choose **Remove card** for
+each empty card, then **Turn off deck** on the last card and save the board.
 
 If several Homarr instances share a database, upgrade all of them before creating decks. Saving a board through
 an older instance erases card assignments and settings, even if you only edit another widget. Before downgrading,
