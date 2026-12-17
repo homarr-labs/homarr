@@ -279,38 +279,46 @@ export const BoardSelectionToolbar = () => {
                 </Button>
               </Menu.Target>
               <Menu.Dropdown>
-                <Menu.Label>{tSelection("moveTo")}</Menu.Label>
-                {placementOptions.map((opt) => (
-                  <Menu.Item
-                    key={opt.value}
-                    disabled={opt.maxRowCount === undefined}
-                    onClick={() =>
-                      moveSelectedItemsToSection(opt.destination ?? { sectionId: opt.value }, opt.maxRowCount)
-                    }
-                  >
-                    {opt.label}
-                  </Menu.Item>
-                ))}
-                {tabTargets.length > 0 && (
-                  <>
-                    <Menu.Divider />
-                    <Menu.Label>{tSelection("moveToTab")}</Menu.Label>
-                    {tabTargets.map((tab, index) => (
-                      <Menu.Item
-                        key={tab.id}
-                        leftSection={<IconFolderSymlink size={15} />}
-                        rightSection={
-                          <Text size="xs" c="dimmed">
-                            {index + 1}
-                          </Text>
-                        }
-                        onClick={() => moveSelectedItemsToTab(tab.id)}
-                      >
-                        {getTabLabel(tab)}
-                      </Menu.Item>
-                    ))}
-                  </>
-                )}
+                <ScrollArea.Autosize
+                  mah="min(24rem, 60dvh)"
+                  type="auto"
+                  scrollbars="y"
+                  offsetScrollbars="present"
+                  overscrollBehavior="contain"
+                >
+                  <Menu.Label>{tSelection("moveTo")}</Menu.Label>
+                  {placementOptions.map((opt) => (
+                    <Menu.Item
+                      key={opt.value}
+                      disabled={opt.maxRowCount === undefined}
+                      onClick={() =>
+                        moveSelectedItemsToSection(opt.destination ?? { sectionId: opt.value }, opt.maxRowCount)
+                      }
+                    >
+                      {opt.label}
+                    </Menu.Item>
+                  ))}
+                  {tabTargets.length > 0 && (
+                    <>
+                      <Menu.Divider />
+                      <Menu.Label>{tSelection("moveToTab")}</Menu.Label>
+                      {tabTargets.map((tab, index) => (
+                        <Menu.Item
+                          key={tab.id}
+                          leftSection={<IconFolderSymlink size={15} />}
+                          rightSection={
+                            <Text size="xs" c="dimmed">
+                              {index + 1}
+                            </Text>
+                          }
+                          onClick={() => moveSelectedItemsToTab(tab.id)}
+                        >
+                          {getTabLabel(tab)}
+                        </Menu.Item>
+                      ))}
+                    </>
+                  )}
+                </ScrollArea.Autosize>
               </Menu.Dropdown>
             </Menu>
           )}
