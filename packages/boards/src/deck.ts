@@ -215,6 +215,8 @@ const applyChange = (
       return next;
     }
     case "restore": {
+      const cardIds = new Set(cards.map(({ id }) => id));
+      if (change.cards.some(({ cardId }) => !cardIds.has(cardId))) return null;
       const restoring = new Set(change.cards.flatMap(({ itemIds }) => itemIds));
       const next = cards.map((card) => ({
         ...card,

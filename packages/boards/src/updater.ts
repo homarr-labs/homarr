@@ -15,7 +15,7 @@ export { getReconciledDraft } from "./board-revision";
 
 type Board = RouterOutputs["board"]["getHomeBoard"];
 type BoardIdentity = Pick<Board, "id" | "name">;
-type UpdateCallback = (previous: Board) => Board;
+type UpdateCallback = (previous: Board) => Board | null;
 
 export class BoardSaveConflictError extends Error {}
 
@@ -84,7 +84,9 @@ const useBoardUpdater = ({ id, name }: BoardIdentity) => {
       utils.board.getBoardByName.setData({ name }, (previous) => {
         if (!previous || previous.id !== id || previous.name !== name) return undefined;
         const current = getReconciledDraft(previous);
-        const updatedBoard = pruneContainerDecks(updater(current));
+        const updated = updater(current);
+        if (!updated) return undefined;
+        const updatedBoard = pruneContainerDecks(updated);
         if (updatedBoard.id !== id || updatedBoard.name !== name) return undefined;
         draft = replaceEqualDeep(current, updatedBoard);
         if (source && draft === current) return undefined;

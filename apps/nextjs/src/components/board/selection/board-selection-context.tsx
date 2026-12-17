@@ -68,12 +68,10 @@ const restoreRemovedItems = (
       .filter((membership) => membership.sectionId === sectionId && membership.itemIds.length > 0)
       .map(({ cardId, itemIds }) => ({ cardId, itemIds }));
     if (cards.length === 0) continue;
+    const restored = updateContainerDeck(next, sectionId, { type: "restore", cards });
+    if (restored === next) return null;
+    next = restored;
     const restoredIds = new Set(cards.flatMap(({ itemIds }) => itemIds));
-    if (getDeckCardsForEdit(next, sectionId).length) {
-      const restored = updateContainerDeck(next, sectionId, { type: "restore", cards });
-      if (restored === next) return null;
-      next = restored;
-    }
     if (!getContainerDeck(next, sectionId)) {
       const packed = packContainerItems(next, sectionId, [...restoredIds], { boundByContent: true });
       if (!packed) return null;
@@ -145,7 +143,7 @@ export const BoardSelectionProvider = ({ children }: PropsWithChildren) => {
   }, [board.id, board.name, isEditMode]);
 
   const persistBoard = useCallback(
-    (updater: (previous: typeof board) => typeof board) => {
+    (updater: (previous: Board) => Board | null) => {
       const session = editSession.current;
       const keepDraftOnError = session?.boardId === board.id && session.boardName === board.name;
       return updateAndPersistBoard(updater, {
@@ -359,15 +357,11 @@ export const BoardSelectionProvider = ({ children }: PropsWithChildren) => {
             variant="subtle"
             size="compact-xs"
             onClick={() => {
-              let didRestore = false;
-              persistBoard((previous) => {
-                const next = restoreRemovedItems(previous, removedItems, removedMemberships);
-                if (!next) return previous;
-                didRestore = true;
-                return next;
-              });
               notifications.hide(notificationId);
-              if (!didRestore) {
+              const restored = persistBoard((previous) =>
+                restoreRemovedItems(previous, removedItems, removedMemberships),
+              );
+              if (!restored) {
                 showErrorNotification({ title: tCommon("error"), message: tDeckError("restore") });
               }
             }}
