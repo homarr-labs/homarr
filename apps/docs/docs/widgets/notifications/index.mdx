@@ -53,6 +53,9 @@ it waits for the next fresh check. A notification dismissed before that check ma
 If an integration returns more than 5,000 notifications at once,
 Homarr tracks the rest approximately and may miss a replacement or update.
 
+If the database clock moves backward, alerts can pause until it catches up. To restart sooner, reload the page
+and select **Enable and test sound** again. Messages already present on reload won’t chime.
+
 ### Message formatting and deletion
 
 Automatic formatting follows Gotify's `extras["client::display"].contentType`: `text/markdown` renders Markdown,
