@@ -1,5 +1,5 @@
 import { TRPCError } from "@trpc/server";
-import superjson from "superjson";
+import * as superjson from "superjson";
 import { z } from "zod/v4";
 
 import type { Session } from "@homarr/auth";
@@ -3467,22 +3467,24 @@ const getEffectiveSectionPlacements = (
 };
 
 const getDeckMemberIds = (
-  items: readonly { id: string; layouts: readonly { sectionId: string }[] }[],
+  boardItems: readonly { id: string; layouts: readonly { sectionId: string }[] }[],
   sectionId: string,
 ) => [
-  ...new Set(items.filter((item) => item.layouts.some((layout) => layout.sectionId === sectionId)).map(({ id }) => id)),
+  ...new Set(
+    boardItems.filter((item) => item.layouts.some((layout) => layout.sectionId === sectionId)).map(({ id }) => id),
+  ),
 ];
 
 const getDeckCardOfItem = (
   section: { id: string; kind: string; options: string | null },
-  items: readonly PlacedItem[],
+  boardItems: readonly PlacedItem[],
   itemId: string,
 ) => {
   if (section.kind !== "container" || !section.options) return null;
   const parsed = containerSectionOptionsSchema.safeParse(superjson.parse(section.options));
   const deck = parsed.success ? parsed.data.smart : undefined;
   if (!deck?.enabled || deck.states.length === 0) return null;
-  const cards = resolveDeckCards(deck.states, getDeckMemberIds(items, section.id));
+  const cards = resolveDeckCards(deck.states, getDeckMemberIds(boardItems, section.id));
   const index = cards.findIndex(({ itemIds }) => itemIds.includes(itemId));
   return { itemIds: cards[index]?.itemIds ?? [], holdsContainers: index === 0 };
 };
