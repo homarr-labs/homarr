@@ -257,6 +257,7 @@ export function SystemInfoTable({
       }),
   });
   const persistLayout = useTableLayoutPersistence({
+    board,
     boardId,
     hasChangeAccess,
     itemId,

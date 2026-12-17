@@ -15,6 +15,7 @@ import {
   getReconciledDraft,
   inheritBoardRevision,
   matchesWidgetSaves,
+  reconcileCreatedItems,
 } from "./board-revision";
 import { useRequiredBoard } from "./context";
 import { pruneContainerDecks } from "./deck";
@@ -73,11 +74,16 @@ export const useBoardSaveOptions = (id: string) => {
         items: board.items,
         sections: board.sections,
         expectedRevision,
+        includeCreatedItems: true,
       });
       if (saved) {
         revision.saved.current = saved.contentRevision;
         revision.saved.board = board;
         delete revision.updates;
+        if (!saved.createdItems) return;
+        const latest = utils.board.getBoardByName.getData({ name: board.name });
+        const next = reconcileCreatedItems(client.getMutationCache(), board, latest, saved.createdItems);
+        if (next && next !== latest) utils.board.getBoardByName.setData({ name: board.name }, next);
       }
     };
 

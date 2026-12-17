@@ -162,6 +162,7 @@ export function WazuhAgentsView({
     onError: () => showErrorNotification({ title: t("layoutSaveTitle"), message: t("layoutSaveMessage") }),
   });
   const persistLayout = useTableLayoutPersistence({
+    board,
     boardId,
     hasChangeAccess,
     itemId,

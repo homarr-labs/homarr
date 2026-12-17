@@ -385,6 +385,7 @@ export default function DockerWidget({
       }),
   });
   const persistLayout = useTableLayoutPersistence({
+    board,
     boardId,
     hasChangeAccess,
     itemId,

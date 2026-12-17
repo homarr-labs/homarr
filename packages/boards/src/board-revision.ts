@@ -1,6 +1,7 @@
 "use client";
 
 import { useLayoutEffect } from "react";
+import type { MutationCache } from "@tanstack/react-query";
 import { matchMutation, replaceEqualDeep, useQueryClient } from "@tanstack/react-query";
 import { getMutationKey, getQueryKey } from "@trpc/react-query";
 
@@ -13,6 +14,7 @@ interface PendingWidgetSave {
   query: object;
   saved: BoardRevision["saved"];
   itemId: string;
+  instanceId: string | null | undefined;
   options: Record<string, unknown>;
   earlierSaves: WeakSet<Board>;
   undoItems?: Board["items"];
@@ -48,12 +50,49 @@ export const inheritBoardRevision = (previous: Board, draft: Board) => {
   revisionByDraft.set(draft, revision);
 };
 
+const setReconciledDraft = (board: Board, next: Board) => {
+  const snapshot = reconciledDrafts.get(board) ?? { current: board };
+  snapshot.current = next;
+  reconciledDrafts.set(board, snapshot);
+  reconciledDrafts.set(next, snapshot);
+  revisionByDraft.set(next, getBoardRevision(board));
+};
+
+const getSavingDrafts = (cache: MutationCache, saved: BoardRevision["saved"]) =>
+  cache
+    .findAll({ mutationKey: getMutationKey(clientApi.board.saveBoard), exact: true, status: "pending" })
+    .flatMap((active) => [active.state.variables, active.meta?.rollbackBoard])
+    .filter((value): value is Board => isRecord(value) && revisionByDraft.get(value)?.saved === saved);
+
+export const reconcileCreatedItems = (
+  cache: MutationCache,
+  submitted: Board,
+  latest: Board | undefined,
+  created: { id: string; instanceId: string }[],
+) => {
+  const { saved } = getBoardRevision(submitted);
+  const instances = new Map(created.map(({ id, instanceId }) => [id, instanceId]));
+  const drafts = new Set([submitted, ...getSavingDrafts(cache, saved)]);
+  if (latest && getBoardRevision(latest).saved === saved) drafts.add(latest);
+  for (const board of drafts) {
+    const draft = getReconciledDraft(board);
+    const items = draft.items.map((item) => {
+      const instanceId = instances.get(item.id);
+      if (!instanceId || instanceId === item.instanceId) return item;
+      return { ...item, instanceId };
+    });
+    if (items.some((item, index) => item !== draft.items[index])) setReconciledDraft(board, { ...draft, items });
+  }
+  saved.board = getReconciledDraft(submitted);
+  if (latest && drafts.has(latest)) return getReconciledDraft(latest);
+};
+
 const reconcileWidgetSave = (board: Board, source: PendingWidgetSave, patch: Record<string, unknown>) => {
   const draft = getReconciledDraft(board);
   const index = draft.items.findIndex((item) => item.id === source.itemId);
   const removedIndex = source.undoItems?.findIndex((item) => item.id === source.itemId) ?? -1;
   const item = draft.items[index] ?? source.undoItems?.[removedIndex];
-  if (!item) return;
+  if (!item || item.instanceId !== source.instanceId) return;
   const previous = getBoardRevision(board).updates?.get(item.id);
   const missing = Object.entries(patch).filter(([key, value]) => {
     if (item.options[key] === value) return false;
@@ -68,18 +107,13 @@ const reconcileWidgetSave = (board: Board, source: PendingWidgetSave, patch: Rec
     source.undoItems[removedIndex] = updated;
     return;
   }
-  const next = { ...draft, items: draft.items.with(index, updated) };
-  const snapshot = reconciledDrafts.get(board) ?? { current: board };
-  snapshot.current = next;
-  reconciledDrafts.set(board, snapshot);
-  reconciledDrafts.set(next, snapshot);
+  setReconciledDraft(board, { ...draft, items: draft.items.with(index, updated) });
 };
 
 export const useTrackWidgetSaves = ({ id, name }: Board) => {
   const utils = clientApi.useUtils();
   const client = useQueryClient();
   useLayoutEffect(() => {
-    const save = getMutationKey(clientApi.board.saveBoard);
     const queryKey = getQueryKey(clientApi.board.getBoardByName, { name }, "query");
     const options = getMutationKey(clientApi.widget.options.saveItemOptions);
     const notebook = getMutationKey(clientApi.widget.notebook.updateContent);
@@ -102,21 +136,18 @@ export const useTrackWidgetSaves = ({ id, name }: Board) => {
       if (!query || board?.id !== id) return;
       const revision = getBoardRevision(board);
       const draft = getReconciledDraft(board);
-      const saving = client
-        .getMutationCache()
-        .findAll({ mutationKey: save, exact: true, status: "pending" })
-        .flatMap((active) => [active.state.variables, active.meta?.rollbackBoard])
-        .filter((value): value is Board => isRecord(value) && revisionByDraft.get(value)?.saved === revision.saved);
+      const saving = getSavingDrafts(client.getMutationCache(), revision.saved);
       if (type === "pending") {
         void utils.board.getBoardByName.cancel({ name });
         const item =
           draft.items.find((candidate) => candidate.id === input.itemId) ??
           revision.saved.board.items.find((candidate) => candidate.id === input.itemId);
-        if (item) {
+        if (item && (!isRecord(input.expectedLayout) || input.expectedLayout.instanceId === item.instanceId)) {
           pendingWidgetSaves.set(mutation, {
             query,
             saved: revision.saved,
             itemId: item.id,
+            instanceId: item.instanceId,
             options: item.options,
             earlierSaves: new WeakSet(saving),
           });
@@ -126,10 +157,11 @@ export const useTrackWidgetSaves = ({ id, name }: Board) => {
       const source = pendingWidgetSaves.get(mutation);
       pendingWidgetSaves.delete(mutation);
       if (type === "error" || source?.query !== query) return;
+      const item = revision.saved.board.items.find((candidate) => candidate.id === source.itemId);
+      if (!item || item.instanceId !== source.instanceId) return;
       if (source.saved !== revision.saved) {
         if (!isRecord(input.newOptions)) return;
-        const item = revision.saved.board.items.find((candidate) => candidate.id === source.itemId);
-        if (!item || Object.keys(patch).some((key) => item.options[key] !== source.options[key])) return;
+        if (Object.keys(patch).some((key) => item.options[key] !== source.options[key])) return;
       }
       const updates = new Map(revision.updates);
       updates.set(input.itemId, { ...updates.get(input.itemId), ...patch });

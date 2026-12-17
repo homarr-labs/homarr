@@ -22,6 +22,7 @@ export const duplicateItemCallback =
     if (!itemToDuplicate) return previous;
 
     const clonedItem = structuredClone(itemToDuplicate);
+    delete clonedItem.instanceId;
     const id = createId();
     const cardBySection = new Map<string, string>();
     const clonedLayouts: ItemLayout[] = [];

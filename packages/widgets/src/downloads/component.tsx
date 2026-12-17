@@ -362,6 +362,7 @@ export default function DownloadClientsWidget({
     onError: () => showErrorNotification({ title: t("errors.actionFailed"), message: t("errors.actionFailedMessage") }),
   });
   const persistOption = useTableLayoutPersistence({
+    board,
     boardId,
     hasChangeAccess,
     itemId,
