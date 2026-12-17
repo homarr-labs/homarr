@@ -25,7 +25,8 @@ type NotebookProps = WidgetComponentProps<"notebook">;
 interface NotebookEdit {
   Editor: typeof NotebookEditorComponent;
   status: "editing" | "saving" | "failed";
-  content?: string;
+  content: string;
+  expectedContent: string | null;
 }
 
 type NotebookChange = NotebookEdit | { status: "checking"; content: string } | { status: "checkFailed" };
@@ -69,7 +70,8 @@ export default function NotebookWidget(props: NotebookProps) {
   const { queryHash } = client.defaultQueryOptions({ queryKey });
   const query = client.getQueryCache().get<typeof board>(queryHash);
   const { boardId, itemId } = props;
-  const instanceId = board.items.find((item) => item.id === itemId && item.kind === "notebook")?.instanceId;
+  const item = board.items.find((candidate) => candidate.id === itemId && candidate.kind === "notebook");
+  const instanceId = item?.instanceId;
   if (boardId && (board.id !== boardId || query?.state.data?.id !== boardId || instanceId === undefined)) {
     return <NotebookReadMode {...props} />;
   }
@@ -83,16 +85,27 @@ export default function NotebookWidget(props: NotebookProps) {
     userId: session?.user.id,
   });
   const isCurrent = () => client.getQueryCache().get(queryHash) === query;
-  return <NotebookSession {...props} key={scope} scope={scope} instanceId={instanceId} isCurrent={isCurrent} />;
+  const storedContent = typeof item?.options.content === "string" ? item.options.content : null;
+  return (
+    <NotebookSession
+      {...props}
+      key={scope}
+      scope={scope}
+      instanceId={instanceId}
+      storedContent={storedContent}
+      isCurrent={isCurrent}
+    />
+  );
 }
 
 interface NotebookSessionProps extends NotebookProps {
   scope: string;
   instanceId: string | null | undefined;
+  storedContent: string | null;
   isCurrent: () => boolean;
 }
 
-function NotebookSession({ scope, instanceId, isCurrent, ...props }: NotebookSessionProps) {
+function NotebookSession({ scope, instanceId, storedContent, isCurrent, ...props }: NotebookSessionProps) {
   const { widgetStateRef, boardId, itemId, setOptions } = props;
   const [draft] = useState(() => {
     const stored = widgetStateRef?.current?.notebookDraft;
@@ -126,7 +139,12 @@ function NotebookSession({ scope, instanceId, isCurrent, ...props }: NotebookSes
       try {
         const module = await import("./notebook");
         if (!isMountedRef.current) return;
-        draft.set({ Editor: module.Notebook, status: "editing" });
+        draft.set({
+          Editor: module.Notebook,
+          status: "editing",
+          content: props.options.content,
+          expectedContent: storedContent,
+        });
       } catch (error) {
         if (!isMountedRef.current) return;
         showErrorNotification({ message: error instanceof Error ? error.message : String(error) });
@@ -135,7 +153,7 @@ function NotebookSession({ scope, instanceId, isCurrent, ...props }: NotebookSes
         if (isMountedRef.current) setIsLoadingEditor(false);
       }
     })();
-  }, [draft]);
+  }, [draft, props.options.content, storedContent]);
 
   const retain = (next: NotebookChange) => {
     if (widgetStateRef && boardId && itemId) {
@@ -163,7 +181,14 @@ function NotebookSession({ scope, instanceId, isCurrent, ...props }: NotebookSes
     else retain({ status: "checking", content });
     try {
       if (boardId && itemId && instanceId !== undefined) {
-        await mutateAsync({ boardId, itemId, expectedInstanceId: instanceId, newOptions: { content } });
+        const expectedContent = edit && "Editor" in edit ? edit.expectedContent : storedContent;
+        await mutateAsync({
+          boardId,
+          itemId,
+          expectedInstanceId: instanceId,
+          expectedContent,
+          newOptions: { content },
+        });
       } else {
         setOptions({ newOptions: { content } });
       }
@@ -200,7 +225,7 @@ function NotebookSession({ scope, instanceId, isCurrent, ...props }: NotebookSes
   return (
     <edit.Editor
       {...props}
-      content={edit.content ?? props.options.content}
+      content={edit.content}
       isSaving={edit.status === "saving"}
       saveFailed={edit.status === "failed"}
       onChange={change}

@@ -23,6 +23,7 @@ const itemOptionsSchema = z.object({
   boardId: z.string(),
   newOptions: z.record(z.string(), z.unknown()),
   expectedInstanceId: z.string().nullish(),
+  expectedContent: z.string().nullish(),
   expectedLayout: z
     .object({ instanceId: z.string().nullable(), columnOrder: z.string(), columnWidths: z.string() })
     .optional(),
@@ -100,6 +101,12 @@ async function prepareItemOptionsAsync({ ctx, input }: SaveItemOptions, expected
     throw new TRPCError({ code: "CONFLICT", message: "Widget was replaced; read it again" });
   }
   const previousOptions = parse<Record<string, unknown>>(item.options);
+  if (input.expectedContent !== undefined) {
+    const stored = typeof previousOptions.content === "string" ? previousOptions.content : null;
+    if (item.kind !== "notebook" || (stored !== input.expectedContent && stored !== input.newOptions.content)) {
+      throw new TRPCError({ code: "CONFLICT", message: "Notebook content changed; read it again" });
+    }
+  }
   if (input.expectedLayout) {
     if (input.expectedLayout.instanceId !== item.instanceId || (expectedKind && item.kind !== expectedKind)) {
       throw new TRPCError({ code: "CONFLICT", message: "Table was replaced; read it again" });
