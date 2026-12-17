@@ -58,6 +58,21 @@ will remain when released.
 Dragging an item onto another item of the same size swaps their positions. Displaced items snap directly to their
 previewed positions without a movement animation and stay there when you release the pointer.
 
+#### Decks
+
+In edit mode, choose **Add card** from a Container’s menu to turn it into a deck. Your existing items stay on the
+first card, and the new card opens empty. Use the footer to switch cards or open **Deck settings** to rotate them
+on a timer. Switching cards keeps your selection, so **Delete** and **Cut** ask for confirmation if any selected
+widgets are hidden.
+
+Nested Containers always stay on the first card. If you can’t move another card into first place, check whether
+its widgets would overlap a nested Container in any layout. Decks use the same height for all cards, so
+**Shrink to fit content** is unavailable.
+
+To return to a plain Container, move the widgets you want to keep onto one card. Remove the empty cards, then
+choose **Turn off deck** on the remaining card. Do this before editing the board in an older version of Homarr
+that doesn’t support decks, or widgets from different cards may overlap.
+
 #### Auto-expand when active
 
 A Container can watch one widget inside it and only take up space while that widget has something to show. Turn on
