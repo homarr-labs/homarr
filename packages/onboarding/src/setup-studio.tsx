@@ -62,7 +62,7 @@ import {
   IconX,
 } from "@tabler/icons-react";
 
-import { clientApi } from "@homarr/api/client";
+import { clientApi, fetchApi } from "@homarr/api/client";
 import type { RouterOutputs } from "@homarr/api";
 import { revalidatePathActionAsync } from "@homarr/common/client";
 import type {
@@ -207,7 +207,20 @@ export const SetupStudio = ({ environment, assistantConfiguration }: OnboardingS
     refetchOnWindowFocus: false,
   });
   const complete = clientApi.onboard.completeSetup.useMutation({
-    onError(error) {
+    async onError(error) {
+      if (!error.data || error.data.code === "FORBIDDEN" || error.data.code === "CONFLICT") {
+        const step = await fetchApi.onboard.currentStep
+          .query(undefined, { signal: AbortSignal.timeout(5000) })
+          .catch(() => null);
+        if (step?.current === "finish") {
+          window.location.reload();
+          return;
+        }
+      }
+
+      sounds.error();
+      setApplyProgress(0);
+      setIsApplying(false);
       const failure = error.data?.error;
       const draft = drafts.find((candidate) => candidate.id === failure?.failedIntegrationSourceId);
       if (draft) {
@@ -404,26 +417,24 @@ export const SetupStudio = ({ environment, assistantConfiguration }: OnboardingS
       selectSection("review");
       return;
     }
-    setIsApplying(true);
-    setApplyProgress(5);
     setBoardValidationAttempted(true);
-    try {
-      if (!selectedBoardId && environment.availableBoards.length > 0) {
-        setActiveSection("board");
-        throw new Error(t("board.targetRequired"));
-      }
-      if (!boardName.trim()) {
-        setActiveSection("board");
-        throw new Error(t("board.nameDescription"));
-      }
-      const draftsToApply = drafts.filter(isIntegrationDraftComplete);
-      const appsToCreate = discoveredApps.filter((app) => selectedAppIds.includes(app.sourceId));
+    if ((!selectedBoardId && environment.availableBoards.length > 0) || !boardName.trim()) {
+      setActiveSection("board");
+      sounds.error();
+      return;
+    }
 
-      setApplyMessage(t("review.progress.applying"));
-      setApplyProgress(20);
-      await new Promise((resolve) => setTimeout(resolve, 300));
-      const selectedSourceIds = new Set(draftsToApply.flatMap((draft) => (draft.sourceId ? [draft.sourceId] : [])));
-      const completion = await complete.mutateAsync({
+    setIsApplying(true);
+    const draftsToApply = drafts.filter(isIntegrationDraftComplete);
+    const appsToCreate = discoveredApps.filter((app) => selectedAppIds.includes(app.sourceId));
+
+    setApplyMessage(t("review.progress.applying"));
+    setApplyProgress(20);
+    await new Promise((resolve) => setTimeout(resolve, 300));
+    const selectedSourceIds = new Set(draftsToApply.flatMap((draft) => (draft.sourceId ? [draft.sourceId] : [])));
+    let completion: RouterOutputs["onboard"]["completeSetup"];
+    try {
+      completion = await complete.mutateAsync({
         server: {
           defaultLocale: selectedLocale,
           defaultColorScheme: colorScheme as ColorScheme,
@@ -495,25 +506,24 @@ export const SetupStudio = ({ environment, assistantConfiguration }: OnboardingS
           ),
         ],
       });
-      const dockerWarningCount =
-        completion.docker.missingSourceIds.length +
-        completion.docker.ignoredSourceIds.length +
-        completion.docker.skippedWidgets.length;
-      if (dockerWarningCount > 0) {
-        sounds.warning();
-        showWarningNotification({
-          title: t("review.dockerWarningTitle"),
-          message: t("review.dockerWarningDescription", { count: dockerWarningCount }),
-        });
-      } else sounds.success();
-      setApplyMessage(t("review.progress.done"));
-      setApplyProgress(100);
-      await revalidatePathActionAsync("/init");
     } catch {
-      sounds.error();
-      setApplyProgress(0);
-      setIsApplying(false);
+      return;
     }
+
+    const dockerWarningCount =
+      completion.docker.missingSourceIds.length +
+      completion.docker.ignoredSourceIds.length +
+      completion.docker.skippedWidgets.length;
+    if (dockerWarningCount > 0) {
+      sounds.warning();
+      showWarningNotification({
+        title: t("review.dockerWarningTitle"),
+        message: t("review.dockerWarningDescription", { count: dockerWarningCount }),
+      });
+    } else sounds.success();
+    setApplyMessage(t("review.progress.done"));
+    setApplyProgress(100);
+    await revalidatePathActionAsync("/init").catch(() => window.location.reload());
   };
 
   const sectionProps: StudioSectionProps = {
