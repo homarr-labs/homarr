@@ -21,22 +21,43 @@ const mocks = vi.hoisted(() => ({
 const queryKey = (input: { integrationIds: string[] }) =>
   createTrpcQueryKey("widget.notifications.getNotifications", input);
 
+const notificationTime = new Date("2026-12-11T10:00:00.000Z");
 const createNotificationData = (gotifyIds = ["gotify-message"]) => [
   {
-    integration: { id: "gotify", name: "Gotify", kind: "gotify", updatedAt: new Date(), sourceRevision: "rev1" },
-    data: gotifyIds.map((id) => ({ id, title: id, body: id, time: new Date(), href: null, sourceRevision: "rev1" })),
+    integration: { id: "gotify", name: "Gotify", kind: "gotify", updatedAt: notificationTime, sourceRevision: "rev1" },
+    data: gotifyIds.map((id) => ({ id, title: id, body: id, time: notificationTime, href: null })),
   },
   {
-    integration: { id: "home-assistant", name: "Home Assistant", kind: "homeAssistant", updatedAt: new Date(), sourceRevision: "rev2" },
-    data: [{ id: "ha-message", title: "HA message", body: "HA message", time: new Date(), href: null, sourceRevision: "rev2" }],
+    integration: {
+      id: "home-assistant",
+      name: "Home Assistant",
+      kind: "homeAssistant",
+      updatedAt: notificationTime,
+      sourceRevision: "rev2",
+    },
+    data: [{ id: "ha-message", title: "HA message", body: "HA message", time: notificationTime, href: null }],
   },
   {
-    integration: { id: "restricted-gotify", name: "Restricted Gotify", kind: "gotify", updatedAt: new Date(), sourceRevision: "rev3" },
-    data: [{ id: "restricted-message", title: "Restricted", body: "Restricted", time: new Date(), href: null, sourceRevision: "rev3" }],
+    integration: {
+      id: "restricted-gotify",
+      name: "Restricted Gotify",
+      kind: "gotify",
+      updatedAt: notificationTime,
+      sourceRevision: "rev3",
+    },
+    data: [{ id: "restricted-message", title: "Restricted", body: "Restricted", time: notificationTime, href: null }],
   },
   {
-    integration: { id: "unsupported", name: "Unsupported", kind: "mock", updatedAt: new Date(), sourceRevision: "rev4" },
-    data: [{ id: "unsupported-message", title: "Unsupported", body: "Unsupported", time: new Date(), href: null, sourceRevision: "rev4" }],
+    integration: {
+      id: "unsupported",
+      name: "Unsupported",
+      kind: "mock",
+      updatedAt: notificationTime,
+      sourceRevision: "rev4",
+    },
+    data: [
+      { id: "unsupported-message", title: "Unsupported", body: "Unsupported", time: notificationTime, href: null },
+    ],
   },
 ];
 
@@ -44,12 +65,19 @@ vi.mock("@homarr/api/client", () => ({
   clientApi: {
     widget: {
       notifications: {
-        getNotifications: { useQuery: () => ({ data: createNotificationData(), isPending: false, isFetching: false }) },
-        deleteNotification: { useMutation: () => ({ isPending: false, mutate: mocks.deleteNotification, mutateAsync: mocks.deleteNotification }) },
+        getNotifications: { useQuery: () => ({ data: notificationData, isPending: false, isFetching: false }) },
+        deleteNotification: { useMutation: () => ({ isPending: false, mutate: vi.fn() }) },
       },
     },
     useUtils: () => ({
-      client: { widget: { notifications: { getNotifications: { query: mocks.refreshNotificationsQuery } } } },
+      client: {
+        widget: {
+          notifications: {
+            getNotifications: { query: mocks.refreshNotificationsQuery },
+            deleteNotification: { mutate: mocks.deleteNotification },
+          },
+        },
+      },
       widget: {
         notifications: {
           getNotifications: {
@@ -67,13 +95,16 @@ vi.mock("@homarr/auth/client", () => ({
 }));
 
 vi.mock("@homarr/notifications", () => ({ showErrorNotification: mocks.showErrorNotification }));
-vi.mock("@homarr/translation/client", () => ({ useI18n: () => (key: string, values?: Record<string, string>) => {
-  if (key === "deleteAllConfirmationMessage" && values) {
-    return `Click again to delete ${values.count} notifications across ${values.integrations}`;
-  }
-  return key;
-}}));
+vi.mock("@homarr/translation/client", () => ({
+  useI18n: () => (key: string, values?: Record<string, string | number>) => {
+    if (key === "deleteAllConfirmationMessage" && values) {
+      return `Click again to delete ${values.count} notifications across ${values.integrations}`;
+    }
+    return key;
+  },
+}));
 
+let notificationData = createNotificationData();
 const widgetProps: WidgetComponentProps<"notifications"> = {
   options: { hideLogos: false, messageFormat: "auto" },
   integrationIds: ["gotify", "home-assistant"],
@@ -92,6 +123,7 @@ describe("NotificationsWidget bulk deletion", () => {
 
   beforeEach(() => {
     vi.clearAllMocks();
+    notificationData = createNotificationData();
     vi.stubGlobal("IS_REACT_ACT_ENVIRONMENT", true);
     vi.stubGlobal(
       "ResizeObserver",
@@ -195,7 +227,11 @@ describe("NotificationsWidget bulk deletion", () => {
     });
 
     expect(mocks.invalidateNotifications).toHaveBeenCalledOnce();
-    expect(mocks.invalidateNotifications).toHaveBeenCalledWith({}, {}, { throwOnError: true });
+    expect(mocks.invalidateNotifications).toHaveBeenCalledWith(
+      {},
+      { predicate: expect.any(Function) },
+      { throwOnError: true },
+    );
     expect(mocks.showErrorNotification).toHaveBeenCalledOnce();
     expect(mocks.showErrorNotification).toHaveBeenCalledWith({
       title: "deleteAllFailed",
@@ -225,12 +261,43 @@ describe("NotificationsWidget bulk deletion", () => {
     });
 
     expect(mocks.deleteNotification).toHaveBeenCalledTimes(2);
-    expect(mocks.invalidateNotifications).toHaveBeenCalledWith({}, {}, { throwOnError: true });
+    expect(mocks.invalidateNotifications).toHaveBeenCalledWith(
+      {},
+      { predicate: expect.any(Function) },
+      { throwOnError: true },
+    );
     expect(mocks.showErrorNotification).toHaveBeenCalledOnce();
     expect(mocks.showErrorNotification).toHaveBeenCalledWith({
       title: "refreshNotificationsFailed",
       message: "refreshNotificationsFailedMessage",
     });
+  });
+
+  test("clears confirmation when the notification scope changes", async () => {
+    await renderWidget();
+
+    const bulkButton = host.querySelector<HTMLButtonElement>('button[aria-label="deleteAllButton"]');
+    expect(bulkButton).not.toBeNull();
+    if (!bulkButton) throw new Error("Bulk delete button was not rendered");
+
+    await act(() => bulkButton.click());
+
+    const originalNotifications = notificationData;
+    notificationData = createNotificationData(["gotify-message", "new-gotify-message"]);
+    await renderWidget();
+
+    notificationData = originalNotifications;
+    await renderWidget();
+
+    const freshBulkButton = host.querySelector<HTMLButtonElement>('button[aria-label="deleteAllButton"]');
+    expect(freshBulkButton).not.toBeNull();
+    if (!freshBulkButton) throw new Error("Bulk delete button was not reset after the scope changed");
+    await act(() => freshBulkButton.click());
+
+    expect(mocks.deleteNotification).not.toHaveBeenCalled();
+    expect(
+      host.querySelector('button[aria-label="Click again to delete 2 notifications across Gotify, Home Assistant"]'),
+    ).not.toBeNull();
   });
 });
 

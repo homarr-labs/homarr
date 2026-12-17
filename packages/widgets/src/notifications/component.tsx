@@ -9,7 +9,7 @@ import { clientApi } from "@homarr/api/client";
 import { useIntegrationsWithInteractAccess } from "@homarr/auth/client";
 import { showErrorNotification } from "@homarr/notifications";
 import { useOptionalBoard } from "@homarr/boards/context";
-import { useTimeAgo } from "@homarr/common";
+import { splitToChunksWithNItems, useTimeAgo } from "@homarr/common";
 import { useI18n } from "@homarr/translation/client";
 import { iconSizes, InlineConfirmButton } from "@homarr/ui";
 
@@ -48,8 +48,10 @@ export default function NotificationsWidget({
     onSuccess: () => utils.widget.notifications.getNotifications.invalidate(),
     onError: () => showErrorNotification({ title: t("deleteFailed"), message: t("deleteFailedMessage") }),
   });
+  const isDeleting = isDeletingAll || deleteNotification.isPending;
+  const actionsBlocked = isDeleting || notificationsQuery.isFetching || notificationsQuery.isError;
   const refreshNotifications = async () => {
-    if (notificationsQuery.isFetching || deleteNotification.isPending) return;
+    if (notificationsQuery.isFetching || isDeleting) return;
     const { queryKey } = utils.widget.notifications.getNotifications.queryOptions(notificationsQueryInput);
     try {
       await queryClient.fetchQuery({
@@ -98,32 +100,45 @@ export default function NotificationsWidget({
             integrationId: integration.integration.id,
             integrationKind: integration.integration.kind,
             sourceRevision: integration.integration.sourceRevision,
+            canDelete:
+              (integration.integration.kind === "gotify" || integration.integration.kind === "homeAssistant") &&
+              interactIntegrations.some(({ id }) => id === integration.integration.id),
           })),
         )
         .sort((entryA, entryB) => entryB.time.getTime() - entryA.time.getTime()),
-    [notificationIntegrations],
+    [notificationIntegrations, interactIntegrations],
   );
   const deletableNotifications = sortedNotifications.filter(
-    (notification) =>
-      (notification.integrationKind === "gotify" || notification.integrationKind === "homeAssistant") &&
-      notification.sourceRevision !== undefined &&
-      notification.sourceRevision !== null &&
-      interactIntegrations.some(({ id }) => id === notification.integrationId),
+    (notification) => notification.canDelete && notification.sourceRevision,
   );
-  const bulkDeleteKey = JSON.stringify(deletableNotifications.map(({ integrationId, id }) => [integrationId, id]));
+  const bulkDeleteKey = JSON.stringify(
+    deletableNotifications.map(({ integrationId, id, sourceRevision, time }) => [
+      integrationId,
+      id,
+      sourceRevision,
+      time,
+    ]),
+  );
   const bulkDeleteConfirmationMessage = t("deleteAllConfirmationMessage", {
-    count: String(deletableNotifications.length),
+    count: deletableNotifications.length,
     integrations: [...new Set(deletableNotifications.map(({ integrationName }) => integrationName))].join(", "),
   });
   const deleteAllNotifications = async () => {
     setIsDeletingAll(true);
     try {
-      const results = await Promise.allSettled(
-        deletableNotifications.map(({ integrationId, id: notificationId, sourceRevision }) =>
-          deleteNotification.mutateAsync({ integrationId, notificationId, sourceRevision }),
-        ),
-      );
-      const hasDeleteFailures = results.some((result) => result.status === "rejected");
+      let hasDeleteFailures = false;
+      for (const batch of splitToChunksWithNItems(deletableNotifications, 4)) {
+        const results = await Promise.allSettled(
+          batch.map(({ integrationId, id: notificationId, sourceRevision }) =>
+            utils.client.widget.notifications.deleteNotification.mutate({
+              integrationId,
+              notificationId,
+              sourceRevision,
+            }),
+          ),
+        );
+        if (results.some((result) => result.status === "rejected")) hasDeleteFailures = true;
+      }
       if (hasDeleteFailures) {
         showErrorNotification({
           title: t("deleteAllFailed"),
@@ -131,7 +146,15 @@ export default function NotificationsWidget({
         });
       }
       try {
-        await utils.widget.notifications.getNotifications.invalidate({}, {}, { throwOnError: true });
+        const affectedIds = new Set(deletableNotifications.map(({ integrationId }) => integrationId));
+        await utils.widget.notifications.getNotifications.invalidate(
+          {},
+          {
+            predicate: ({ queryKey }) =>
+              queryKey[1]?.input?.integrationIds?.some((id) => id !== undefined && affectedIds.has(id)) ?? false,
+          },
+          { throwOnError: true },
+        );
       } catch {
         if (!hasDeleteFailures) {
           showErrorNotification({
@@ -143,9 +166,6 @@ export default function NotificationsWidget({
     } finally {
       setIsDeletingAll(false);
     }
-  };
-  const deleteOneNotification = (integrationId: string, notificationId: string, sourceRevision?: string) => {
-    deleteNotification.mutate({ integrationId, notificationId, sourceRevision });
   };
   const failedIntegrations = notificationIntegrations.filter(
     (integration): integration is typeof integration & { error: string } => Boolean(integration.error),
@@ -176,7 +196,7 @@ export default function NotificationsWidget({
       aria-label={tCommon("action.refresh")}
       title={tCommon("action.refresh")}
       loading={notificationsQuery.isFetching}
-      disabled={deleteNotification.isPending}
+      disabled={isDeleting}
       onClick={() => void refreshNotifications()}
     >
       <IconRefresh style={iconSizes.md} />
@@ -186,8 +206,8 @@ export default function NotificationsWidget({
   return (
     <ScrollArea className="scroll-area-w100" w="100%" h="100%" p={isDense ? 4 : "xs"}>
       <Stack w="100%" gap={isAdvanced ? "xs" : "sm"}>
-        <Group justify="flex-end" gap="xs" wrap="wrap" preventGrowOverflow={false}>
-          {deletableNotifications.length > 0 && (
+        {deletableNotifications.length > 0 && (
+          <Group justify="flex-end">
             <InlineConfirmButton
               key={bulkDeleteKey}
               size="compact-xs"
@@ -198,16 +218,16 @@ export default function NotificationsWidget({
                 root: { height: "auto", maxWidth: "100%" },
                 label: { whiteSpace: "normal" },
               }}
-               title={bulkDeleteConfirmationMessage}
-               loading={isDeletingAll}
-               pending={deleteNotification.isPending || notificationsQuery.isFetching || notificationsQuery.isError}
-               confirmLabel={bulkDeleteConfirmationMessage}
-               onConfirm={deleteAllNotifications}
+              title={bulkDeleteConfirmationMessage}
+              loading={isDeletingAll}
+              pending={actionsBlocked}
+              confirmLabel={bulkDeleteConfirmationMessage}
+              onConfirm={deleteAllNotifications}
             >
               {t("deleteAllButton")}
             </InlineConfirmButton>
-          )}
-        </Group>
+          </Group>
+        )}
         {sortedNotifications.length === 0 && <Group justify="flex-end">{refreshButton}</Group>}
         {failedIntegrations.length > 0 && (
           <Group gap={4} wrap="wrap">
@@ -298,27 +318,19 @@ export default function NotificationsWidget({
                           <IconExternalLink style={iconSizes.md} />
                         </ActionIcon>
                       )}
-                      {(notification.integrationKind === "gotify" ||
-                        notification.integrationKind === "homeAssistant") &&
-                        interactIntegrations.some(({ id }) => id === notification.integrationId) && (
+                      {notification.canDelete && (
                         <ActionIcon
                           variant="subtle"
                           color="red"
                           aria-label={actionLabel}
                           title={actionLabel}
-                          disabled={
-                            deleteNotification.isPending ||
-                            isDeletingAll ||
-                            notificationsQuery.isFetching ||
-                            notificationsQuery.isError ||
-                            !notification.sourceRevision
-                          }
+                          disabled={actionsBlocked || !notification.sourceRevision}
                           onClick={() =>
-                            deleteOneNotification(
-                              notification.integrationId,
-                              notification.id,
-                              notification.sourceRevision,
-                            )
+                            deleteNotification.mutate({
+                              integrationId: notification.integrationId,
+                              notificationId: notification.id,
+                              sourceRevision: notification.sourceRevision,
+                            })
                           }
                         >
                           <IconTrash style={iconSizes.md} />
