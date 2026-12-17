@@ -15,7 +15,7 @@ export const notificationsRequestHandler = createIntegrationRequestHandler<
   cacheVersion: "v3",
   async requestAsync(integration, _options, signal) {
     const integrationInstance = await createIntegrationAsync(integration);
-    const readStartedAtMs = await getStatementTimeMsAsync(db).catch(() => undefined);
+    const readStartedAtMs = await getStatementTimeMsAsync(db, signal).catch(() => undefined);
     signal.throwIfAborted();
     return { notifications: await integrationInstance.getNotificationsAsync(), readStartedAtMs };
   },
