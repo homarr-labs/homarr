@@ -1,8 +1,9 @@
-import SuperJSON from "superjson";
+import { parse, stringify } from "superjson";
 
 import { createDemoBoardWritePlanAsync } from "./demo-board/seed";
 
-import { createId, generateResponsiveGridFor, objectKeys } from "@homarr/common";
+import { createId, objectKeys } from "@homarr/common";
+import type { GridAlgorithmItem } from "@homarr/common";
 import { BUNDLED_CUSTOM_WIDGETS, customWidgetDefinitionSchema } from "@homarr/custom-widgets/core";
 import {
   assistantProviderPresets,
@@ -15,13 +16,17 @@ import {
   integrationDefs,
   integrationKinds,
   normalizeBoardLayoutRoles,
+  projectRootSections,
 } from "@homarr/definitions";
 import type { IntegrationKind } from "@homarr/definitions";
 import { defaultServerSettings, defaultServerSettingsKeys } from "@homarr/server-settings";
+import { createDeckLayerResolver } from "@homarr/validation/container-deck";
+import { boardGridCoordinateLimit } from "@homarr/validation/shared";
 
 import type { Database, InferInsertModel, SQL } from "..";
 import { eq, executeWritePlanAsync, inArray } from "..";
-import { getMaxGroupPositionAsync, placeAllWidgetsAsync } from "../queries";
+import type { BoardWithLayoutPositions } from "../queries";
+import { getMaxGroupPositionAsync, placeAllWidgetsAsync, writeBoardPlacementsAsync } from "../queries";
 import {
   getServerSettingByKeyAsync,
   insertServerSettingByKeyAsync,
@@ -97,210 +102,158 @@ const seedAssistantConfigurationAsync = async (db: Database) => {
 };
 
 export const seedProtectedBoardLayoutsAsync = async (db: Database, boardId?: string) => {
-  const dbBoards = await db.query.boards.findMany({
-    where: boardId ? eq(boards.id, boardId) : undefined,
-    with: {
-      layouts: true,
-      items: { with: { layouts: true } },
-      sections: { with: { layouts: true } },
-    },
-  });
-
-  for (const board of dbBoards) {
-    if (board.layouts.length === 0) {
-      await db.insert(layouts).values([
-        {
-          id: createId(),
-          name: "Mobile",
-          columnCount: 3,
-          breakpoint: 0,
-          role: "mobile",
-          boardId: board.id,
-        },
-        {
-          id: createId(),
-          name: "Base",
-          columnCount: 10,
-          breakpoint: 768,
-          role: "base",
-          boardId: board.id,
-        },
-      ]);
-      continue;
-    }
-
-    if (board.layouts.length === 1) {
-      const [baseLayout] = board.layouts;
-      if (!baseLayout) continue;
-
-      const mobileLayout = {
-        id: createId(),
-        name: "Mobile",
-        columnCount: 3,
-        breakpoint: 0,
-        role: "mobile" as const,
-        boardId: board.id,
-      };
-
-      await db.update(layouts).set({ role: "base", breakpoint: 768 }).where(eq(layouts.id, baseLayout.id));
-      await db.insert(layouts).values(mobileLayout);
-      await insertMissingProjectedPositionsAsync(
-        db,
-        board,
-        { ...baseLayout, role: "base", breakpoint: 768 },
-        mobileLayout,
-      );
-      continue;
-    }
-
-    const normalizedLayouts = normalizeBoardLayoutRoles(board.layouts);
-    const alreadyNormalized = normalizedLayouts.every((layout) => {
-      const previousLayout = board.layouts.find((candidate) => candidate.id === layout.id);
-      return layout.breakpoint === previousLayout?.breakpoint && previousLayout.role === layout.role;
-    });
-
-    if (!alreadyNormalized) {
-      for (const layout of normalizedLayouts) {
-        await db
-          .update(layouts)
-          .set({ breakpoint: layout.breakpoint, role: layout.role })
-          .where(eq(layouts.id, layout.id));
-      }
-    }
-
-    const mobileLayout = normalizedLayouts.find((layout) => layout.role === "mobile");
-    const baseLayout = normalizedLayouts.find((layout) => layout.role === "base");
-    if (mobileLayout && baseLayout) {
-      await insertMissingProjectedPositionsAsync(
-        db,
-        board,
-        { ...baseLayout, role: "base" },
-        { ...mobileLayout, role: "mobile" },
-      );
-    }
+  const targets = boardId ? [{ id: boardId }] : await db.select({ id: boards.id }).from(boards);
+  for (const { id } of targets) {
+    await writeBoardPlacementsAsync(db, id, (board) => getProtectedLayoutWrites(db, board));
   }
 };
 
-interface BoardWithLayoutPositions {
-  items: Array<{
-    id: string;
-    layouts: Array<{
-      layoutId: string;
-      sectionId: string;
-      width: number;
-      height: number;
-      xOffset: number;
-      yOffset: number;
-    }>;
-  }>;
-  sections: Array<{
-    id: string;
-    kind: string;
-    layouts: Array<{
-      layoutId: string;
-      parentSectionId: string | null;
-      width: number;
-      height: number;
-      xOffset: number;
-      yOffset: number;
-    }>;
-  }>;
-}
+const getProtectedLayoutWrites = (db: Database, board: BoardWithLayoutPositions): SQL[] => {
+  const writes: SQL[] = [];
+  if (board.layouts.length < 2) {
+    const mobile = {
+      id: createId(),
+      name: "Mobile",
+      columnCount: 3,
+      breakpoint: 0,
+      role: "mobile" as const,
+      boardId: board.id,
+    };
+    const [base] = board.layouts;
+    if (!base) {
+      return [
+        db
+          .insert(layouts)
+          .values([
+            mobile,
+            { id: createId(), name: "Base", columnCount: 10, breakpoint: 768, role: "base", boardId: board.id },
+          ])
+          .getSQL(),
+      ];
+    }
 
-const insertMissingProjectedPositionsAsync = async (
+    writes.push(db.update(layouts).set({ role: "base", breakpoint: 768 }).where(eq(layouts.id, base.id)).getSQL());
+    writes.push(db.insert(layouts).values(mobile).getSQL());
+    writes.push(...getMissingPositionWrites(db, board, { ...base, role: "base" }, mobile));
+    return writes;
+  }
+
+  const normalized = normalizeBoardLayoutRoles(board.layouts);
+  for (const { id, role, breakpoint } of normalized) {
+    const previous = board.layouts.find((layout) => layout.id === id);
+    if (previous?.role === role && previous.breakpoint === breakpoint) continue;
+    writes.push(db.update(layouts).set({ role, breakpoint }).where(eq(layouts.id, id)).getSQL());
+  }
+  const mobile = normalized.find((layout) => layout.role === "mobile");
+  const base = normalized.find((layout) => layout.role === "base");
+  if (mobile && base) writes.push(...getMissingPositionWrites(db, board, base, mobile));
+  return writes;
+};
+
+const getLayoutElements = (board: BoardWithLayoutPositions, layoutId: string): GridAlgorithmItem[] => [
+  ...board.items.flatMap((item) =>
+    item.layouts
+      .filter((layout) => layout.layoutId === layoutId)
+      .map((layout) => ({
+        ...layout,
+        id: item.id,
+        type: "item" as const,
+      })),
+  ),
+  ...board.sections.flatMap((section) => {
+    if (section.kind !== "container") return [];
+    const layout = section.layouts.find((position) => position.layoutId === layoutId);
+    if (!layout?.parentSectionId) return [];
+    return [{ ...layout, id: section.id, type: "section" as const, sectionId: layout.parentSectionId }];
+  }),
+];
+
+const fitProjectedPosition = (element: GridAlgorithmItem, columns: number, occupied: GridAlgorithmItem[]) => {
+  const width = Math.min(element.width, columns);
+  const { height } = element;
+  const fits = (x: number, y: number) =>
+    x + width <= columns &&
+    y <= boardGridCoordinateLimit &&
+    !occupied.some(
+      (other) =>
+        x < other.xOffset + other.width &&
+        x + width > other.xOffset &&
+        y < other.yOffset + other.height &&
+        y + height > other.yOffset,
+    );
+  if (fits(element.xOffset, element.yOffset)) return { ...element, width };
+
+  const rows = new Set([0, ...occupied.map((other) => other.yOffset + other.height)]);
+  for (const yOffset of [...rows].toSorted((a, b) => a - b)) {
+    for (let xOffset = 0; xOffset + width <= columns; xOffset++) {
+      if (fits(xOffset, yOffset)) return { ...element, width, xOffset, yOffset };
+    }
+  }
+  return null;
+};
+
+const getMissingPositionWrites = (
   db: Database,
   board: BoardWithLayoutPositions,
-  sourceLayout: InferInsertModel<typeof layouts>,
-  targetLayout: InferInsertModel<typeof layouts>,
-) => {
-  const elements = [
-    ...board.items.flatMap((item) => {
-      const layout = item.layouts.find((itemLayout) => itemLayout.layoutId === sourceLayout.id);
-      return layout
-        ? [
-            {
-              id: item.id,
-              type: "item" as const,
-              width: layout.width,
-              height: layout.height,
-              xOffset: layout.xOffset,
-              yOffset: layout.yOffset,
-              sectionId: layout.sectionId,
-            },
-          ]
-        : [];
-    }),
-    ...board.sections.flatMap((section) => {
-      if (section.kind !== "container") return [];
-      const layout = section.layouts.find((sectionLayout) => sectionLayout.layoutId === sourceLayout.id);
-      return layout?.parentSectionId
-        ? [
-            {
-              id: section.id,
-              type: "section" as const,
-              width: layout.width,
-              height: layout.height,
-              xOffset: layout.xOffset,
-              yOffset: layout.yOffset,
-              sectionId: layout.parentSectionId,
-            },
-          ]
-        : [];
-    }),
-  ];
+  source: InferInsertModel<typeof layouts>,
+  target: InferInsertModel<typeof layouts>,
+): SQL[] => {
+  const elements = getLayoutElements(board, source.id);
+  const retained = getLayoutElements(board, target.id);
+  const placedItems = new Set(retained.filter((element) => element.type === "item").map(({ id }) => id));
+  const widths = new Map<string, number>();
+  for (const section of board.sections) {
+    if (section.kind === "empty") {
+      widths.set(section.id, target.columnCount);
+      continue;
+    }
+    const layout = section.layouts.find((position) => position.layoutId === target.id);
+    if (layout) widths.set(section.id, layout.width);
+  }
+  const placed = { item: placedItems, section: widths };
+  if (elements.every((element) => placed[element.type].has(element.id))) return [];
 
-  const projectedElements = board.sections
-    .filter((section) => section.kind === "empty")
-    .flatMap(
-      (section) =>
-        generateResponsiveGridFor({
-          items: elements,
-          previousWidth: sourceLayout.columnCount,
-          width: targetLayout.columnCount,
-          sectionId: section.id,
-        }).items,
-    );
+  const deckSections = board.sections.map(({ id, kind, options }) => {
+    if (kind !== "container" || !options) return { id, kind };
+    try {
+      return { id, kind, options: parse<unknown>(options) };
+    } catch {
+      return { id, kind };
+    }
+  });
+  const getLayer = createDeckLayerResolver(deckSections, board.items, [...elements, ...retained]);
+  const projected = projectRootSections({ sections: board.sections, elements, source, target, getLayer });
+  if (!projected) return [];
 
-  const existingItemIds = new Set(
-    board.items
-      .filter((item) => item.layouts.some((layout) => layout.layoutId === targetLayout.id))
-      .map((item) => item.id),
-  );
-  const itemPositions = projectedElements
-    .filter((element) => element.type === "item" && !existingItemIds.has(element.id))
-    .map(
-      (element): InferInsertModel<typeof itemLayouts> => ({
-        itemId: element.id,
-        layoutId: targetLayout.id,
-        sectionId: element.sectionId,
-        width: element.width,
-        height: element.height,
-        xOffset: element.xOffset,
-        yOffset: element.yOffset,
-      }),
-    );
+  const group = (element: GridAlgorithmItem) => JSON.stringify([element.sectionId, getLayer?.(element)]);
+  const occupied = Map.groupBy(retained, group);
+  const itemPositions: InferInsertModel<typeof itemLayouts>[] = [];
+  const sectionPositions: InferInsertModel<typeof sectionLayouts>[] = [];
+  for (const element of projected.toReversed()) {
+    if (placed[element.type].has(element.id)) continue;
+    const columns = widths.get(element.sectionId);
+    if (!columns) continue;
+    const layer = group(element);
+    const occupants = occupied.get(layer) ?? [];
+    const position = fitProjectedPosition(element, columns, occupants);
+    if (!position) continue;
+    occupants.push(position);
+    occupied.set(layer, occupants);
 
-  const existingSectionIds = new Set(
-    board.sections
-      .filter((section) => section.layouts.some((layout) => layout.layoutId === targetLayout.id))
-      .map((section) => section.id),
-  );
-  const sectionPositions = projectedElements
-    .filter((element) => element.type === "section" && !existingSectionIds.has(element.id))
-    .map(
-      (element): InferInsertModel<typeof sectionLayouts> => ({
-        sectionId: element.id,
-        layoutId: targetLayout.id,
-        parentSectionId: element.sectionId,
-        width: element.width,
-        height: element.height,
-        xOffset: element.xOffset,
-        yOffset: element.yOffset,
-      }),
-    );
-
-  if (itemPositions.length > 0) await db.insert(itemLayouts).values(itemPositions);
-  if (sectionPositions.length > 0) await db.insert(sectionLayouts).values(sectionPositions);
+    const { id, sectionId, xOffset, yOffset, width, height } = position;
+    const geometry = { layoutId: target.id, xOffset, yOffset, width, height };
+    if (element.type === "item") {
+      placedItems.add(id);
+      itemPositions.push({ ...geometry, itemId: id, sectionId });
+    } else {
+      widths.set(id, width);
+      sectionPositions.push({ ...geometry, sectionId: id, parentSectionId: sectionId });
+    }
+  }
+  const writes: SQL[] = [];
+  if (itemPositions.length > 0) writes.push(db.insert(itemLayouts).values(itemPositions).getSQL());
+  if (sectionPositions.length > 0) writes.push(db.insert(sectionLayouts).values(sectionPositions).getSQL());
+  return writes;
 };
 
 const seedEveryoneGroupAsync = async (db: Database) => {
@@ -731,9 +684,9 @@ const seedDefaultCustomWidgetsAsync = async (db: Database) => {
       name: definition.name,
       description: definition.description ?? null,
       iconUrl: definition.iconUrl ?? null,
-      sources: SuperJSON.stringify(definition.sources),
-      requests: SuperJSON.stringify(definition.requests),
-      options: SuperJSON.stringify(definition.options),
+      sources: stringify(definition.sources),
+      requests: stringify(definition.requests),
+      options: stringify(definition.options),
       template: definition.template,
       enabled: false,
       creatorId: null,
