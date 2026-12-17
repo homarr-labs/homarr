@@ -3484,7 +3484,7 @@
         },
         "responses": {
           "200": {
-            "description": "Returns the new contentRevision when expectedRevision is supplied. Otherwise the response body is empty.",
+            "description": "With expectedRevision, the JSON response must include the new contentRevision. Otherwise the response body is empty (zero bytes), which some clients represent as {}.",
             "content": {
               "application/json": {
                 "schema": {
@@ -3494,9 +3494,6 @@
                       "type": "string"
                     }
                   },
-                  "required": [
-                    "contentRevision"
-                  ],
                   "additionalProperties": false
                 }
               }

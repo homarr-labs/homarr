@@ -54,6 +54,11 @@ export const openApiDocument = (base: string) => {
     const operation = document.paths?.[path]?.get;
     if (operation) operation.security = [{}, { apikey: [] }];
   }
+  const boardSave = document.paths?.["/api/boards/{id}/content"]?.put?.responses?.[200];
+  if (boardSave && "content" in boardSave) {
+    const schema = boardSave.content?.["application/json"]?.schema;
+    if (schema && "required" in schema) delete schema.required;
+  }
   // Exactly one selector is valid; generated samples otherwise fill all three.
   const integrationBody = document.paths?.["/api/integrations/request"]?.post?.requestBody;
   if (integrationBody && "content" in integrationBody) {
