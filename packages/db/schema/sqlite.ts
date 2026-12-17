@@ -294,6 +294,15 @@ export const boards = sqliteTable("board", {
   disableStatus: int({ mode: "boolean" }).default(false).notNull(),
 });
 
+export const boardSaveReceipts = sqliteTable("board_save_receipt", {
+  boardId: text()
+    .notNull()
+    .primaryKey()
+    .references(() => boards.id, { onDelete: "cascade" }),
+  requestHash: text().notNull(),
+  result: text().notNull(),
+});
+
 export const boardUserPermissions = sqliteTable(
   "boardUserPermission",
   {

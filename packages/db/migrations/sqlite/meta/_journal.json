@@ -414,6 +414,13 @@
       "when": 1797528685397,
       "tag": "0058_item_instance_id",
       "breakpoints": true
+    },
+    {
+      "idx": 59,
+      "version": "6",
+      "when": 1797530928327,
+      "tag": "0059_board_save_receipt",
+      "breakpoints": true
     }
   ]
 }

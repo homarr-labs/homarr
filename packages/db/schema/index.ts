@@ -21,6 +21,7 @@ export const {
   assistantThreads,
   apps,
   boardGroupPermissions,
+  boardSaveReceipts,
   boardUserPermissions,
   boards,
   groupMembers,

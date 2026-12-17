@@ -1,7 +1,7 @@
 import type { AdapterAccount } from "@auth/core/adapters";
 import type { MantineSize } from "@mantine/core";
 import type { DayOfWeek } from "@mantine/dates";
-import { relations } from "drizzle-orm";
+import { relations, sql } from "drizzle-orm";
 import type { AnyPgColumn } from "drizzle-orm/pg-core";
 import {
   boolean,
@@ -309,6 +309,15 @@ export const boards = pgTable("board", {
   disableStatus: boolean().default(false).notNull(),
 });
 
+export const boardSaveReceipts = pgTable("board_save_receipt", {
+  boardId: text()
+    .notNull()
+    .primaryKey()
+    .references(() => boards.id, { onDelete: "cascade" }),
+  requestHash: text().notNull(),
+  result: text().notNull(),
+});
+
 export const boardUserPermissions = pgTable(
   "boardUserPermission",
   {
@@ -439,7 +448,9 @@ export const sectionCollapseStates = pgTable(
 
 export const items = pgTable("item", {
   id: varchar({ length: 64 }).notNull().primaryKey(),
-  instanceId: text().$defaultFn(createId),
+  instanceId: text()
+    .default(sql`gen_random_uuid()::text`)
+    .$defaultFn(createId),
   boardId: varchar({ length: 64 })
     .notNull()
     .references(() => boards.id, { onDelete: "cascade" }),
