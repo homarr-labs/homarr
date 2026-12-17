@@ -139,12 +139,6 @@ export default function NotificationsWidget({
         );
         if (results.some((result) => result.status === "rejected")) hasDeleteFailures = true;
       }
-      if (hasDeleteFailures) {
-        showErrorNotification({
-          title: t("deleteAllFailed"),
-          message: t("deleteAllFailedMessage"),
-        });
-      }
       try {
         const affectedIds = new Set(deletableNotifications.map(({ integrationId }) => integrationId));
         await utils.widget.notifications.getNotifications.invalidate(
@@ -156,12 +150,17 @@ export default function NotificationsWidget({
           { throwOnError: true },
         );
       } catch {
-        if (!hasDeleteFailures) {
-          showErrorNotification({
-            title: t("refreshNotificationsFailed"),
-            message: t("refreshNotificationsFailedMessage"),
-          });
-        }
+        showErrorNotification({
+          title: t("refreshNotificationsFailed"),
+          message: hasDeleteFailures ? t("deleteAndRefreshFailedMessage") : t("refreshNotificationsFailedMessage"),
+        });
+        return;
+      }
+      if (hasDeleteFailures) {
+        showErrorNotification({
+          title: t("deleteAllFailed"),
+          message: t("deleteAllFailedMessage"),
+        });
       }
     } finally {
       setIsDeletingAll(false);
@@ -188,6 +187,29 @@ export default function NotificationsWidget({
   });
   const columns = isAdvanced && width >= 720 ? 2 : 1;
   const spacing = !isAdvanced || isRoomy ? "sm" : "xs";
+  const isShort = responsiveHeight < 120;
+  const bulkDeleteButton = deletableNotifications.length > 0 && (
+    <Group justify="flex-end">
+      <InlineConfirmButton
+        key={bulkDeleteKey}
+        size="compact-xs"
+        variant="subtle"
+        color="red"
+        leftSection={<IconTrash style={iconSizes.md} />}
+        styles={{
+          root: { height: "auto", maxWidth: "100%" },
+          label: { whiteSpace: "normal", overflowWrap: "anywhere" },
+        }}
+        title={bulkDeleteConfirmationMessage}
+        loading={isDeletingAll}
+        pending={actionsBlocked}
+        confirmLabel={bulkDeleteConfirmationMessage}
+        onConfirm={deleteAllNotifications}
+      >
+        {t("deleteAllButton")}
+      </InlineConfirmButton>
+    </Group>
+  );
   const refreshButton = (
     <ActionIcon
       size="sm"
@@ -206,28 +228,7 @@ export default function NotificationsWidget({
   return (
     <ScrollArea className="scroll-area-w100" w="100%" h="100%" p={isDense ? 4 : "xs"}>
       <Stack w="100%" gap={isAdvanced ? "xs" : "sm"}>
-        {deletableNotifications.length > 0 && (
-          <Group justify="flex-end">
-            <InlineConfirmButton
-              key={bulkDeleteKey}
-              size="compact-xs"
-              variant="subtle"
-              color="red"
-              leftSection={<IconTrash style={iconSizes.md} />}
-              styles={{
-                root: { height: "auto", maxWidth: "100%" },
-                label: { whiteSpace: "normal" },
-              }}
-              title={bulkDeleteConfirmationMessage}
-              loading={isDeletingAll}
-              pending={actionsBlocked}
-              confirmLabel={bulkDeleteConfirmationMessage}
-              onConfirm={deleteAllNotifications}
-            >
-              {t("deleteAllButton")}
-            </InlineConfirmButton>
-          </Group>
-        )}
+        {!isShort && bulkDeleteButton}
         {sortedNotifications.length === 0 && <Group justify="flex-end">{refreshButton}</Group>}
         {failedIntegrations.length > 0 && (
           <Group gap={4} wrap="wrap">
@@ -349,6 +350,7 @@ export default function NotificationsWidget({
             </Text>
           </Flex>
         )}
+        {isShort && bulkDeleteButton}
       </Stack>
     </ScrollArea>
   );
