@@ -7,8 +7,11 @@ import { usePathname } from "next/navigation";
 import type { RouterOutputs } from "@homarr/api";
 import { clientApi } from "@homarr/api/client";
 
+import { useTrackWidgetSaves } from "./board-revision";
 import { useEditMode } from "./edit-mode";
 import { boardViewportWidthCookieName, getLayoutIdForViewportWidth } from "./layout-selection";
+
+export { usePendingWidgetPreferences, useVerifyNotebookSave } from "./board-revision";
 
 type Board = RouterOutputs["board"]["getBoardByName"];
 
@@ -72,10 +75,12 @@ export const BoardProvider = ({
   layoutOverrideId?: string | null;
 }>) => {
   const [isEditMode] = useEditMode();
+  useTrackWidgetSaves(initialBoard);
   const { data } = clientApi.board.getBoardByName.useQuery(
     { name: initialBoard.name },
     {
       initialData: initialBoard,
+      structuralSharing: false,
       // The route already fetched this board, so keep it fresh long enough to
       // avoid an immediate duplicate request while still surfacing remote edits
       // when a user later returns to the board.

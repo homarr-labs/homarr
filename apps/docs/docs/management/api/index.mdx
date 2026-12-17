@@ -12,8 +12,11 @@ The in-app reference loads its schema from `/api/openapi?format=scalar` on your 
 
 REST exposes selected existing Homarr controls. Use tRPC for advanced operations; both accept the `ApiKey` header.
 `PUT /api/boards/{id}/content` uses the dashboard editor's complete `sections` and `items` arrays. Omitted entries are
-removed, so read the current content through tRPC `board.getBoardByName` before editing it. Widget movement and
-resizing can instead use the existing item-layout endpoint.
+removed, so read the current content through tRPC `board.getBoardByName` before editing it. To avoid overwriting
+someone else's edits, pass the board's `contentRevision` as `expectedRevision`. This is required if the board has
+any deck cards before or after the change, even in disabled decks. A successful guarded save returns the new
+`contentRevision`. On a conflict, reload the board and reapply your edits before retrying. To move or resize one widget,
+use the item-layout endpoint instead.
 
 Use `GET /api/users/preferences` and `PATCH /api/users/preferences` to read or change preferences. Send only changed
 values: `{ "colorScheme": "light" }` or `{ "headerPreferences": { "visible": false } }`. Omitted values stay unchanged;
@@ -69,7 +72,9 @@ Integration-backed widgets require use access to each newly selected integration
 on every layout, and caps width to the available columns.
 
 `board.updateItemLayout` (`PATCH /api/boards/{boardId}/items/{itemId}/layouts/{layoutId}`) moves or resizes one item in
-one layout without replacing the board. It cannot move the item outside its section or overlap another item/container.
+one layout without replacing the board. The item stays in its section and on its card. In a plain section, other
+items and containers block the move. In a deck, items on different cards can share cells. Items on the same card
+cannot overlap, and nested containers block moves only on the first card.
 
 ## Root CA automation
 

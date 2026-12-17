@@ -33,7 +33,7 @@ interface DragState {
 
 export const EmptyCellLayer = ({ occupancy, onRowCountChange, rowProjection }: EmptyCellLayerProps) => {
   const t = useI18n();
-  const { sectionId, columnCount, rowCount, maxRowCount, placements } = occupancy;
+  const { sectionId, cardId, layoutId, columnCount, rowCount, maxRowCount, placements } = occupancy;
   const layerRef = useRef<HTMLFieldSetElement>(null);
   const [drag, setDrag] = useState<DragState | null>(null);
   const dragRef = useRef<DragState | null>(null);
@@ -94,9 +94,10 @@ export const EmptyCellLayer = ({ occupancy, onRowCountChange, rowProjection }: E
     () => () => {
       cleanupRef.current?.();
       dragRef.current = null;
+      setDrag(null);
       onRowCountChange(0);
     },
-    [columnCount, maxRowCount, onRowCountChange, sectionId],
+    [cardId, columnCount, layoutId, maxRowCount, onRowCountChange, sectionId],
   );
 
   const handlePointerDown = (event: React.PointerEvent<HTMLButtonElement>, cell: CellPoint) => {
@@ -165,7 +166,8 @@ export const EmptyCellLayer = ({ occupancy, onRowCountChange, rowProjection }: E
       dragRef.current = null;
       setDrag(null);
       onRowCountChange(0);
-      if (current && !getAddInPlaceState().session) addInPlaceActions.startCreate(sectionId, current.rect);
+      if (current && !getAddInPlaceState().session)
+        addInPlaceActions.startCreate({ sectionId, cardId, layoutId }, current.rect);
     };
 
     const handleCancel = () => {
@@ -226,7 +228,8 @@ export const EmptyCellLayer = ({ occupancy, onRowCountChange, rowProjection }: E
         const itemProps = getItemProps({
           index,
           onClick: (event) => {
-            if (event.detail === 0) addInPlaceActions.startCreate(sectionId, { x: cell.x, y: cell.y, w: 1, h: 1 });
+            if (event.detail === 0)
+              addInPlaceActions.startCreate({ sectionId, cardId, layoutId }, { x: cell.x, y: cell.y, w: 1, h: 1 });
           },
         });
         return (

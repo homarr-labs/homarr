@@ -19,6 +19,12 @@ Boards can be public or restricted to users and groups.
 Create, duplicate, open, and delete boards under **Management → Boards**. Press `Shift+C` from a board to open the
 board switcher.
 
+Before upgrading, pause board edits and API writes. [Back up the database](/docs/management/backup) and keep
+that copy for rollback. Take older instances out of service and upgrade every instance sharing the database.
+**Copy unsaved edits from old tabs, reload the board and reapply your changes.**
+Don’t retry **Save** from an old tab. It sends no board revision, so the upgraded server rejects the save on
+boards with cards but can still overwrite another editor’s changes on boards without cards.
+
 ## Initial loading
 
 Homarr starts supported widgets' initial data queries together on the server after resolving the board and its initial
@@ -58,6 +64,37 @@ will remain when released.
 Dragging an item onto another item of the same size swaps their positions. Displaced items snap directly to their
 previewed positions without a movement animation and stay there when you release the pointer.
 
+#### Decks
+
+In edit mode, choose **Add card** from a Container’s menu to turn it into a deck. Your existing items stay on the
+first card, and the new card opens empty. Use the footer to switch cards or open **Deck settings** to rotate them
+on a timer. Switching cards keeps your selection, so **Delete** and **Cut** ask for confirmation if any selected
+widgets are hidden.
+
+If you used Smart Containers in an earlier development build, **Timed**, **Smart** and **Hybrid** now rotate
+cards on a timer. Activity no longer selects a card. You can turn off rotation in **Deck settings**.
+
+If the API disabled a deck but kept its cards, choose **Restore deck** in the Container’s menu to use those cards
+again. This keeps their names, order and widget assignments. Restore the deck before removing its cards for a downgrade.
+
+Nested Containers always stay on the first card. If you can’t move another card into first place, check whether
+its widgets would overlap a nested Container in any layout. Decks use the same height for all cards, so
+**Shrink to fit content** is unavailable.
+
+To return to a plain Container, keep one card and empty the others. A card holds up to 128 widgets. If they
+don’t all fit, select the extra widgets and choose **Move → Main canvas** or another Container with room.
+Check each layout: a card stays in use while any layout still has a widget on it. Choose **Remove card** for
+each empty card, then **Turn off deck** on the last card and save the board.
+
+**If the upgrade fails**, keep older instances offline and recover with a version that supports decks. Saving a
+board through an older instance can erase card assignments and settings, even on disabled decks. Restarting the
+newer version won’t restore them. To recover lost cards, restore a backup that still contains them on the newer version.
+
+**Before downgrading**, pause other writes and back up the database. On the newer version, convert every deck
+to a plain Container as described above, including disabled decks. Save and check each layout before starting
+the older version. If you can’t convert the decks, stop all instances and restore a backup from before you
+created them. Restoring the database discards **all changes since that backup**, including changes to other boards.
+
 #### Auto-expand when active
 
 A Container can watch one widget inside it and only take up space while that widget has something to show. Turn on
@@ -86,6 +123,10 @@ with enabled sidebars shown beside the main canvas.
 
 Enter edit mode from the board header to add, move, resize, configure, or remove content. Save the board to persist the
 layout.
+
+If the connection drops while saving, keep the editor open. When you reconnect, choose **Save** again. Homarr checks
+whether the previous save succeeded before saving your latest edits. If another editor changed the board, note your
+unsaved changes before reloading and reapplying them.
 
 Dismissing the setup checklist is remembered per board in the current browser, independently of board contents.
 Clearing browser site data restores it; dismissal does not sync across browsers.

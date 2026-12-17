@@ -57,6 +57,7 @@ describe("item move targets", () => {
         leftRail: "Left dashboard rail",
         rightRail: "Right dashboard rail",
         numbered: (name, index) => `${name}, destination ${index}`,
+        deckCard: (container, cardIndex) => `${container} card ${cardIndex + 1}`,
         located: (name, location, index) => `${name}, ${location}, destination ${index}`,
       },
     );
@@ -114,6 +115,7 @@ describe("item move targets", () => {
         leftRail: "Left",
         rightRail: "Right",
         numbered: (name, index) => `${name} ${index}`,
+        deckCard: (container, cardIndex) => `${container} card ${cardIndex + 1}`,
         located: (name, location, index) => `${name} ${location} ${index}`,
       },
     );

@@ -2757,7 +2757,7 @@
       "put": {
         "operationId": "boardRouter-saveBoard",
         "summary": "Save dashboard content",
-        "description": "Save the editor's complete sections and items arrays, including widget options and placements. Omitted items and sections are removed. Placements must fit their parent section's columns in each layout. Requires modify access; Custom Widget placement changes require admin access.",
+        "description": "Save the editor's complete sections and items arrays, including widget options and placements. Omitted items and sections are removed. Pass the original contentRevision as expectedRevision to reject stale edits and receive the new contentRevision. This is required if the stored or submitted board contains any deck cards, even in disabled decks. Preserve options.smart on existing decks or explicitly set enabled to false to turn them off. Placements must fit their parent section's columns in each layout. A container with options.smart.enabled and at least one card in options.smart.states is a deck (with no cards it behaves as a plain container): each item belongs to the card in options.smart.states[].itemIds, items on different cards may share cells, card item IDs that are not placed in that container are dropped, and placed items missing from every card join the first card with room, trying cards without the legacy enabled: false flag before those with it; a save that leaves more than 128 items on one card is rejected. Requires modify access; Custom Widget placement changes require admin access.",
         "tags": [
           "boards"
         ],
@@ -2837,21 +2837,6 @@
                               "const": "container"
                             },
                             "options": {
-                              "default": {
-                                "title": "",
-                                "customCssClasses": [],
-                                "borderColor": "",
-                                "showLabel": true,
-                                "collapsible": false,
-                                "showOpenAll": false,
-                                "scrollable": false,
-                                "autoExpand": {
-                                  "enabled": false,
-                                  "itemId": null,
-                                  "inactiveDisplay": "collapsed",
-                                  "fitToContent": false
-                                }
-                              },
                               "type": "object",
                               "properties": {
                                 "title": {
@@ -2885,6 +2870,104 @@
                                 "scrollable": {
                                   "default": false,
                                   "type": "boolean"
+                                },
+                                "smart": {
+                                  "type": "object",
+                                  "properties": {
+                                    "enabled": {
+                                      "default": false,
+                                      "type": "boolean"
+                                    },
+                                    "rotate": {
+                                      "default": false,
+                                      "type": "boolean"
+                                    },
+                                    "intervalSeconds": {
+                                      "default": 10,
+                                      "type": "integer",
+                                      "minimum": 3,
+                                      "maximum": 3600
+                                    },
+                                    "pauseOnHover": {
+                                      "default": true,
+                                      "type": "boolean"
+                                    },
+                                    "resumeAfterSeconds": {
+                                      "default": 20,
+                                      "type": "integer",
+                                      "minimum": 0,
+                                      "maximum": 3600
+                                    },
+                                    "firstCard": {
+                                      "default": "first",
+                                      "type": "string",
+                                      "enum": [
+                                        "first",
+                                        "lastViewed",
+                                        "random"
+                                      ]
+                                    },
+                                    "transition": {
+                                      "default": "roll",
+                                      "type": "string",
+                                      "enum": [
+                                        "roll",
+                                        "fade",
+                                        "none"
+                                      ]
+                                    },
+                                    "indicator": {
+                                      "default": "fill",
+                                      "type": "string",
+                                      "enum": [
+                                        "fill",
+                                        "dots",
+                                        "count",
+                                        "bar",
+                                        "none"
+                                      ]
+                                    },
+                                    "showTitle": {
+                                      "default": true,
+                                      "type": "boolean"
+                                    },
+                                    "states": {
+                                      "default": [],
+                                      "maxItems": 32,
+                                      "type": "array",
+                                      "items": {
+                                        "type": "object",
+                                        "properties": {
+                                          "id": {
+                                            "type": "string",
+                                            "minLength": 1,
+                                            "maxLength": 128
+                                          },
+                                          "title": {
+                                            "default": "",
+                                            "description": "At most 64 characters after trimming leading and trailing whitespace.",
+                                            "type": "string"
+                                          },
+                                          "itemIds": {
+                                            "default": [],
+                                            "maxItems": 128,
+                                            "type": "array",
+                                            "items": {
+                                              "type": "string",
+                                              "minLength": 1,
+                                              "maxLength": 128
+                                            }
+                                          },
+                                          "enabled": {
+                                            "type": "boolean"
+                                          }
+                                        },
+                                        "required": [
+                                          "id"
+                                        ]
+                                      }
+                                    }
+                                  }
                                 },
                                 "autoExpand": {
                                   "default": {
@@ -2986,21 +3069,6 @@
                               "const": "dynamic"
                             },
                             "options": {
-                              "default": {
-                                "title": "",
-                                "customCssClasses": [],
-                                "borderColor": "",
-                                "showLabel": true,
-                                "collapsible": false,
-                                "showOpenAll": false,
-                                "scrollable": false,
-                                "autoExpand": {
-                                  "enabled": false,
-                                  "itemId": null,
-                                  "inactiveDisplay": "collapsed",
-                                  "fitToContent": false
-                                }
-                              },
                               "type": "object",
                               "properties": {
                                 "title": {
@@ -3034,6 +3102,104 @@
                                 "scrollable": {
                                   "default": false,
                                   "type": "boolean"
+                                },
+                                "smart": {
+                                  "type": "object",
+                                  "properties": {
+                                    "enabled": {
+                                      "default": false,
+                                      "type": "boolean"
+                                    },
+                                    "rotate": {
+                                      "default": false,
+                                      "type": "boolean"
+                                    },
+                                    "intervalSeconds": {
+                                      "default": 10,
+                                      "type": "integer",
+                                      "minimum": 3,
+                                      "maximum": 3600
+                                    },
+                                    "pauseOnHover": {
+                                      "default": true,
+                                      "type": "boolean"
+                                    },
+                                    "resumeAfterSeconds": {
+                                      "default": 20,
+                                      "type": "integer",
+                                      "minimum": 0,
+                                      "maximum": 3600
+                                    },
+                                    "firstCard": {
+                                      "default": "first",
+                                      "type": "string",
+                                      "enum": [
+                                        "first",
+                                        "lastViewed",
+                                        "random"
+                                      ]
+                                    },
+                                    "transition": {
+                                      "default": "roll",
+                                      "type": "string",
+                                      "enum": [
+                                        "roll",
+                                        "fade",
+                                        "none"
+                                      ]
+                                    },
+                                    "indicator": {
+                                      "default": "fill",
+                                      "type": "string",
+                                      "enum": [
+                                        "fill",
+                                        "dots",
+                                        "count",
+                                        "bar",
+                                        "none"
+                                      ]
+                                    },
+                                    "showTitle": {
+                                      "default": true,
+                                      "type": "boolean"
+                                    },
+                                    "states": {
+                                      "default": [],
+                                      "maxItems": 32,
+                                      "type": "array",
+                                      "items": {
+                                        "type": "object",
+                                        "properties": {
+                                          "id": {
+                                            "type": "string",
+                                            "minLength": 1,
+                                            "maxLength": 128
+                                          },
+                                          "title": {
+                                            "default": "",
+                                            "description": "At most 64 characters after trimming leading and trailing whitespace.",
+                                            "type": "string"
+                                          },
+                                          "itemIds": {
+                                            "default": [],
+                                            "maxItems": 128,
+                                            "type": "array",
+                                            "items": {
+                                              "type": "string",
+                                              "minLength": 1,
+                                              "maxLength": 128
+                                            }
+                                          },
+                                          "enabled": {
+                                            "type": "boolean"
+                                          }
+                                        },
+                                        "required": [
+                                          "id"
+                                        ]
+                                      }
+                                    }
+                                  }
                                 },
                                 "autoExpand": {
                                   "default": {
@@ -3301,6 +3467,21 @@
                         "advancedOptions"
                       ]
                     }
+                  },
+                  "expectedRevision": {
+                    "type": "string",
+                    "minLength": 64,
+                    "maxLength": 64
+                  },
+                  "saveId": {
+                    "description": "Unique ID for recovering a guarded editor save after a lost response.",
+                    "type": "string",
+                    "minLength": 24,
+                    "maxLength": 24
+                  },
+                  "includeCreatedItems": {
+                    "description": "With expectedRevision, return IDs and instance IDs for newly inserted widgets.",
+                    "type": "boolean"
                   }
                 },
                 "required": [
@@ -3313,10 +3494,42 @@
         },
         "responses": {
           "200": {
-            "description": "Successful response",
+            "description": "With expectedRevision, the JSON response must include the new contentRevision. Set includeCreatedItems to also receive createdItems when widgets are inserted. Without expectedRevision, the response body is empty (zero bytes), which some clients represent as {}.",
             "content": {
               "application/json": {
-                "schema": {}
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "contentRevision": {
+                      "type": "string"
+                    },
+                    "createdItems": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "type": "string"
+                          },
+                          "instanceId": {
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "id",
+                          "instanceId"
+                        ],
+                        "additionalProperties": false
+                      }
+                    }
+                  },
+                  "additionalProperties": false,
+                  "dependentRequired": {
+                    "createdItems": [
+                      "contentRevision"
+                    ]
+                  }
+                }
               }
             }
           },
@@ -3356,6 +3569,16 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/error.NOT_FOUND"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/error.CONFLICT"
                 }
               }
             }
@@ -3581,7 +3804,7 @@
       "patch": {
         "operationId": "boardRouter-updateItemLayout",
         "summary": "Move or resize one board item",
-        "description": "Update one item's position and size in one existing layout without replacing the board. Requires modify access. The item stays in its current section; out-of-bounds and overlapping placements are rejected.",
+        "description": "Update one item's position and size in one existing layout without replacing the board. Requires modify access. The item stays in its current section and deck card. Out-of-bounds placements are rejected. In a plain section, overlap with any other item or container is rejected. In a deck, only items on the same card block the move, and nested containers block it only for items on the first card, because nested containers belong to the first card.",
         "tags": [
           "boards"
         ],
@@ -9933,6 +10156,50 @@
         "example": {
           "code": "INTERNAL_SERVER_ERROR",
           "message": "Internal server error",
+          "issues": []
+        }
+      },
+      "error.CONFLICT": {
+        "type": "object",
+        "properties": {
+          "message": {
+            "type": "string",
+            "description": "The error message",
+            "example": "Conflict"
+          },
+          "code": {
+            "type": "string",
+            "description": "The error code",
+            "example": "CONFLICT"
+          },
+          "issues": {
+            "description": "An array of issues that were responsible for the error",
+            "example": [],
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "message": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "message"
+              ],
+              "additionalProperties": false
+            }
+          }
+        },
+        "required": [
+          "message",
+          "code"
+        ],
+        "additionalProperties": false,
+        "title": "Conflict error (409)",
+        "description": "The error information",
+        "example": {
+          "code": "CONFLICT",
+          "message": "Conflict",
           "issues": []
         }
       },

@@ -377,18 +377,12 @@ export default function DockerWidget({
     [data?.endpoints, handleAddToHomarr, handleContainerAction, handleOpenLogs],
   );
 
-  const { mutate: saveItemOptions } = clientApi.widget.options.saveItemOptions.useMutation({
-    onError: () =>
-      showErrorNotification({
-        title: tWidget("error.layoutSaveTitle"),
-        message: tWidget("error.layoutSaveMessage"),
-      }),
-  });
   const persistLayout = useTableLayoutPersistence({
+    board,
     boardId,
     hasChangeAccess,
     itemId,
-    saveItemOptions,
+    saveError: { title: tWidget("error.layoutSaveTitle"), message: tWidget("error.layoutSaveMessage") },
     setOptions,
   });
 
@@ -438,7 +432,7 @@ export default function DockerWidget({
     columnWidths: options.columnWidths,
     itemId,
     storeKeyPrefix: "docker-containers",
-    onLayoutChange: persistLayout,
+    ...persistLayout,
   });
 
   const [contextMenu, setContextMenu] = useState<ContextMenuState | null>(null);

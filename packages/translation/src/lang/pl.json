@@ -7150,7 +7150,7 @@
           "description": "Sprawdź logi Homarr po więcej informacji."
         },
         "viewSaveTitle": "Nie udało się zapisać wybranej zakładki",
-        "viewSaveMessage": "Zakładka jest obecnie wyświetlana, ale po ponownym załadowaniu pulpitu wybór zostanie zresetowany."
+        "viewSaveMessage": "Nadal wybrana jest poprzednia zakładka. Spróbuj ponownie."
       },
       "range": {
         "1h": "1 godz.",

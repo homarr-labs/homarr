@@ -2,9 +2,11 @@
 
 import { useCallback } from "react";
 
+import { getContainerDeck, resolveDeckPlacement } from "@homarr/boards/deck";
 import { useUpdateBoard } from "@homarr/boards/updater";
 
 import type { Board } from "~/app/[locale]/boards/_types";
+import { assignDeckCard, getPlacementKey } from "~/components/board/items/actions/assign-deck-card";
 import type { GridPlacement } from "~/components/board/layout";
 
 export interface SectionGridPlacement extends GridPlacement {
@@ -16,6 +18,7 @@ export interface SectionGridPlacement extends GridPlacement {
 export interface CommitSectionGridInput {
   layoutId: string;
   sectionId: string;
+  cardId?: string;
   placements: readonly SectionGridPlacement[];
 }
 
@@ -93,8 +96,54 @@ export const commitSectionGridsCallback =
       return { ...innerSection, layouts };
     });
 
-    return hasChanges ? { ...previous, items, sections } : previous;
+    const placed = hasChanges ? { ...previous, items, sections } : previous;
+    return assignDeckCards(previous, placed, snapshots) ?? previous;
   };
+
+const assignDeckCards = (previous: Board, next: Board, snapshots: readonly CommitSectionGridInput[]) => {
+  let board = next;
+  for (const { layoutId, sectionId, cardId, placements } of snapshots) {
+    const deck = getContainerDeck(previous, sectionId);
+    if (!deck) {
+      if (cardId) return null;
+      continue;
+    }
+    const container = previous.sections.find((section) => section.id === sectionId);
+    if (container?.kind !== "container" || !container.layouts.some((layout) => layout.layoutId === layoutId)) {
+      return null;
+    }
+    if (cardId && !deck.cards.some(({ id }) => id === cardId)) return null;
+    const containerEnters = placements.some(
+      ({ id, type }) =>
+        type === "section" &&
+        resolveDeckPlacement(previous, { sectionId, cardId, layoutId }, { id, type }).status === "rejected",
+    );
+    if (containerEnters) return null;
+    const cardOfItem = new Map(deck.cards.flatMap((card) => card.itemIds.map((itemId) => [itemId, card.id] as const)));
+    const entering = placements
+      .filter(({ id, type }) => {
+        if (type !== "item") return false;
+        if (!cardId) return !cardOfItem.has(id);
+        return cardOfItem.get(id) !== cardId;
+      })
+      .map(({ id }) => id);
+    if (entering.length === 0) continue;
+    if (!cardId) return null;
+    const placed = new Set(
+      snapshots
+        .filter((snapshot) => snapshot.sectionId === sectionId && snapshot.cardId === cardId)
+        .flatMap((snapshot) =>
+          snapshot.placements
+            .filter(({ type }) => type === "item")
+            .map(({ id }) => getPlacementKey(snapshot.layoutId, id)),
+        ),
+    );
+    const assigned = assignDeckCard(board, sectionId, cardId, entering, placed);
+    if (!assigned) return null;
+    board = assigned;
+  }
+  return board;
+};
 
 export const useGridLayoutActions = () => {
   const { updateBoard } = useUpdateBoard();

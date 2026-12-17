@@ -20,13 +20,11 @@ import {
 } from "lucide-react";
 import clsx from "clsx";
 
-import { clientApi } from "@homarr/api/client";
 import { useSession } from "@homarr/auth/client";
 import { zoomCompensatedSize } from "@homarr/ui";
 import { constructBoardPermissions } from "@homarr/auth/shared";
 import { useOptionalBoard } from "@homarr/boards/context";
 import { invariantTechnicalLabels } from "@homarr/definitions";
-import { showErrorNotification } from "@homarr/notifications";
 import { useByteFormatter } from "@homarr/settings";
 import { useI18n } from "@homarr/translation/client";
 
@@ -248,19 +246,13 @@ export function SystemInfoTable({
     [options, width, isAdvanced],
   );
 
-  const { mutate: saveItemOptions } = clientApi.widget.options.saveItemOptions.useMutation({
-    scope: { id: `beszel-table-layout:${boardId ?? "preview"}:${itemId ?? "preview"}` },
-    onError: () =>
-      showErrorNotification({
-        title: t("error.layoutSaveTitle"),
-        message: t("error.layoutSaveMessage"),
-      }),
-  });
   const persistLayout = useTableLayoutPersistence({
+    board,
     boardId,
     hasChangeAccess,
     itemId,
-    saveItemOptions,
+    scope: { id: `beszel-table-layout:${boardId ?? "preview"}:${itemId ?? "preview"}` },
+    saveError: { title: t("error.layoutSaveTitle"), message: t("error.layoutSaveMessage") },
     setOptions,
   });
 
@@ -674,7 +666,7 @@ export function SystemInfoTable({
       columnWidths: options.columnWidths,
       itemId,
       storeKeyPrefix: "beszel-system-table",
-      onLayoutChange: persistLayout,
+      ...persistLayout,
     });
 
   const handleRowClick = useCallback(

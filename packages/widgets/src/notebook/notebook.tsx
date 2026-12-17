@@ -1,7 +1,6 @@
 "use client";
 
-import type { MouseEvent as ReactMouseEvent } from "react";
-import { useCallback, useEffect, useId, useRef, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import {
   ActionIcon,
   Button,
@@ -21,7 +20,6 @@ import {
   IconCheck,
   IconCircleOff,
   IconDeviceFloppy,
-  IconEdit,
   IconHighlight,
   IconIndentDecrease,
   IconIndentIncrease,
@@ -42,6 +40,7 @@ import { Table } from "@tiptap/extension-table";
 import { TableCell } from "@tiptap/extension-table-cell";
 import { TableHeader } from "@tiptap/extension-table-header";
 import { TableRow } from "@tiptap/extension-table-row";
+import { TaskItem } from "@tiptap/extension-task-item";
 import { TaskList } from "@tiptap/extension-task-list";
 import { TextAlign } from "@tiptap/extension-text-align";
 import { TextStyle } from "@tiptap/extension-text-style";
@@ -49,7 +48,7 @@ import { useEditor } from "@tiptap/react";
 import { BubbleMenu } from "@tiptap/react/menus";
 import { StarterKit } from "@tiptap/starter-kit";
 
-import { clientApi } from "@homarr/api/client";
+import { hotkeys } from "@homarr/definitions";
 import { useForm } from "@homarr/form";
 import { useI18n } from "@homarr/translation/client";
 import type { TablerIcon } from "@homarr/ui";
@@ -57,7 +56,6 @@ import { InlineConfirmActionIcon } from "@homarr/ui";
 
 import type { WidgetComponentProps } from "../definition";
 import actionTargetClasses from "../common/action-target.module.css";
-import { createReadOnlyTaskItemTransaction, ReadOnlyTaskItem } from "./read-only-task-item";
 import { getNotebookDisplay } from "./display";
 import { getNotebookSurface, NotebookSurface, NotebookFooter } from "./surface";
 import { isSupportedAspectRatioValue } from "./sanitize-content";
@@ -65,11 +63,6 @@ import { NotebookTextDirection, setTextDirection } from "./text-direction";
 
 import "@mantine/tiptap/styles.css";
 import "./notebook.css";
-
-import { useSession } from "@homarr/auth/client";
-import { constructBoardPermissions } from "@homarr/auth/shared";
-import { useRequiredBoard } from "@homarr/boards/context";
-import { hotkeys } from "@homarr/definitions";
 
 const iconProps = {
   size: 30,
@@ -99,73 +92,35 @@ export const notebookImage = Image.extend({
   },
 }).configure({ inline: true });
 
+interface NotebookEditorProps extends Pick<
+  WidgetComponentProps<"notebook">,
+  "options" | "width" | "height" | "displayScale" | "displayMode"
+> {
+  content: string;
+  isSaving: boolean;
+  saveFailed: boolean;
+  onChange: (content: string) => void;
+  onSave: (content: string) => Promise<void>;
+  onCancel: () => void;
+}
+
 export function Notebook({
   options,
-  setOptions,
-  isEditMode,
-  boardId,
-  itemId,
+  content,
+  isSaving,
+  saveFailed,
+  onChange,
+  onSave,
+  onCancel,
   width,
   height,
   displayScale = 1,
   displayMode = "compact",
-  autoEdit = false,
-}: WidgetComponentProps<"notebook"> & { autoEdit?: boolean }) {
-  const [content, setContent] = useState(options.content);
-  const previousContentRef = useRef(options.content);
-  const [saveError, setSaveError] = useState<string | null>(null);
-
-  const board = useRequiredBoard();
-  const { data: session } = useSession();
-  const { hasChangeAccess } = constructBoardPermissions(board, session);
-
-  const canChange = !isEditMode && hasChangeAccess;
-  const [isEditing, setIsEditing] = useState(autoEdit);
-  const canChangeRef = useRef(canChange);
-  const allowReadOnlyCheckRef = useRef(options.allowReadOnlyCheck);
-  const savingRef = useRef(false);
-  const readOnlyCheckEventName = `homarr:notebook-read-only-check:${useId()}`;
-
-  useEffect(() => {
-    allowReadOnlyCheckRef.current = options.allowReadOnlyCheck;
-  }, [options.allowReadOnlyCheck]);
-
+}: NotebookEditorProps) {
   const { primaryColor } = useMantineTheme();
-  const { mutateAsync, isPending: isSaving } = clientApi.widget.notebook.updateContent.useMutation({
-    scope: { id: `notebook-content:${boardId ?? "preview"}:${itemId ?? "preview"}` },
-  });
-
-  useEffect(() => {
-    canChangeRef.current = canChange && !isSaving;
-  }, [canChange, isSaving]);
-
   const tControls = useI18n("widget.notebook.controls");
   const t = useI18n("widget.notebook");
   const tCommon = useI18n("common");
-
-  const handleContentUpdate = useCallback(
-    async (contentUpdate: string) => {
-      savingRef.current = true;
-      canChangeRef.current = false;
-      setSaveError(null);
-
-      try {
-        if (boardId && itemId) {
-          await mutateAsync({ boardId, itemId, content: contentUpdate });
-        }
-        previousContentRef.current = contentUpdate;
-        setOptions({ newOptions: { content: contentUpdate } });
-        return true;
-      } catch {
-        setSaveError(t("saveFailed"));
-        return false;
-      } finally {
-        savingRef.current = false;
-        canChangeRef.current = canChange;
-      }
-    },
-    [boardId, canChange, itemId, mutateAsync, setOptions, t],
-  );
 
   const editor = useEditor(
     {
@@ -218,22 +173,7 @@ export function Notebook({
         }),
         TableHeader,
         TableRow,
-        ReadOnlyTaskItem.configure({
-          nested: true,
-          onReadOnlyChecked: () => {
-            if (!allowReadOnlyCheckRef.current) return false;
-            if (!canChangeRef.current) return false;
-            return true;
-          },
-          onReadOnlyCheckedAtPosition: (position, checked) => {
-            if (!allowReadOnlyCheckRef.current) return;
-            if (!canChangeRef.current) return;
-            const event = new CustomEvent(readOnlyCheckEventName, {
-              detail: { position, checked },
-            });
-            dispatchEvent(event);
-          },
-        }),
+        TaskItem.configure({ nested: true }),
         TaskList.configure({ itemTypeName: "taskItem" }),
         TextAlign.configure({ types: ["heading", "paragraph"] }),
         NotebookTextDirection,
@@ -242,97 +182,20 @@ export function Notebook({
       shouldRerenderOnTransaction: true,
       immediatelyRender: false,
       content,
-      onUpdate: ({ editor }) => {
-        setContent(editor.getHTML());
-      },
-      onCreate: ({ editor }) => {
-        editor.setEditable(isEditing);
-      },
+      editable: !isSaving,
+      onUpdate: ({ editor: current }) => onChange(current.getHTML()),
     },
     [],
   );
 
-  const handleOnReadOnlyCheck = useCallback(
-    (event: Event) => {
-      if (!allowReadOnlyCheckRef.current) return;
-      if (!editor) return;
-      const { detail } = event as CustomEvent<{ position: number; checked: boolean }>;
-      const transaction = createReadOnlyTaskItemTransaction(editor.state, detail.position, detail.checked);
-      if (!transaction) return;
-
-      editor.view.dispatch(transaction);
-      const nextContent = editor.getHTML();
-      setContent(nextContent);
-      void handleContentUpdate(nextContent).then((wasSaved) => {
-        if (wasSaved) return;
-        setContent(previousContentRef.current);
-        editor.commands.setContent(previousContentRef.current);
-      });
-    },
-    [editor, handleContentUpdate],
-  );
-
   useEffect(() => {
-    addEventListener(readOnlyCheckEventName, handleOnReadOnlyCheck);
-    return () => removeEventListener(readOnlyCheckEventName, handleOnReadOnlyCheck);
-  }, [handleOnReadOnlyCheck, readOnlyCheckEventName]);
+    editor?.setEditable(!isSaving, false);
+  }, [editor, isSaving]);
 
-  useEffect(() => {
-    if (isEditing || !editor || options.content === previousContentRef.current) return;
-    previousContentRef.current = options.content;
-    setContent(options.content);
-    editor.commands.setContent(options.content);
-  }, [editor, isEditing, options.content]);
-
-  const handleEditCancelCallback = useCallback(() => {
-    if (savingRef.current) return true;
-    if (!editor) return false;
-    editor.setEditable(false);
-
-    setContent(previousContentRef.current);
-    editor.commands.setContent(previousContentRef.current);
-
-    return false;
-  }, [editor]);
-
-  const handleEditCancel = useCallback(() => {
-    if (savingRef.current) return;
-    setIsEditing(handleEditCancelCallback);
-  }, [setIsEditing, handleEditCancelCallback]);
-
-  const handleEditToggle = useCallback(async () => {
-    if (!editor || savingRef.current) return;
-    if (!isEditing) {
-      setSaveError(null);
-      editor.setEditable(true);
-      setIsEditing(true);
-      return;
-    }
-
-    editor.setEditable(false);
-    const wasSaved = await handleContentUpdate(content);
-    if (!wasSaved) {
-      editor.setEditable(true);
-      return;
-    }
-    editor.setEditable(false);
-    setIsEditing(false);
-  }, [content, editor, handleContentUpdate, isEditing]);
-
-  const handleDoubleClick = useCallback(
-    (event: ReactMouseEvent<HTMLDivElement>) => {
-      if (!canChange || isEditing || savingRef.current) return;
-      // Ignore double-clicks bubbling up from interactive controls (e.g. the
-      // edit/save ActionIcon), which would otherwise toggle edit mode twice.
-      if (event.target instanceof Element && event.target.closest("button, a")) {
-        return;
-      }
-      setSaveError(null);
-      editor?.setEditable(true);
-      setIsEditing(true);
-    },
-    [canChange, editor, isEditing],
-  );
+  const handleSave = () => {
+    if (!editor || isSaving) return;
+    void onSave(editor.getHTML());
+  };
 
   const { renderedWidth, renderedHeight, compactSurface, compact } = getNotebookSurface({
     width,
@@ -343,7 +206,7 @@ export function Notebook({
   const display = getNotebookDisplay({
     height: renderedHeight,
     isAdvanced: displayMode === "advanced",
-    isEditing,
+    isEditing: true,
     isSaving,
     showToolbar: options.showToolbar,
   });
@@ -353,14 +216,12 @@ export function Notebook({
   if (showDocumentStats) documentText = editor?.getText().trim() ?? "";
 
   return (
-    <NotebookSurface compact={compact} onDoubleClick={handleDoubleClick}>
+    <NotebookSurface compact={compact}>
       <RichTextEditor
         p={0}
         mt={0}
         h="auto"
-        onKeyDown={
-          isEditing && !isSaving ? getHotkeyHandler([[hotkeys.saveNotebook, () => void handleEditToggle()]]) : undefined
-        }
+        onKeyDown={getHotkeyHandler([[hotkeys.saveNotebook, handleSave]])}
         editor={editor}
         labels={{
           detailsControlLabel: tControls("details"),
@@ -517,7 +378,7 @@ export function Notebook({
             <RichTextEditor.Redo />
           </RichTextEditor.ControlsGroup>
         </RichTextEditor.Toolbar>
-        {editor && isEditing && !isSaving && (
+        {editor && !isSaving && (
           <BubbleMenu editor={editor}>
             <RichTextEditor.ControlsGroup>
               <RichTextEditor.Bold title={tControls("bold")} />
@@ -545,43 +406,43 @@ export function Notebook({
           <RichTextEditor.Content />
         </ScrollArea>
       </RichTextEditor>
-      <NotebookFooter saveError={saveError} showDocumentStats={showDocumentStats} text={documentText} />
-      {canChange && (
-        <Stack pos="absolute" top={7} right={7} gap={7} style={{ zIndex: 1 }}>
-          <ActionIcon
-            className={`homarr-notebook-action ${actionTargetClasses.root}`}
-            data-visible={isEditing || undefined}
-            title={isEditing ? tCommon("action.save") : tCommon("action.edit")}
-            aria-label={isEditing ? tCommon("action.save") : tCommon("action.edit")}
-            color={primaryColor}
-            variant="light"
-            size={30}
-            loading={isSaving}
-            disabled={isSaving}
-            onClick={() => void handleEditToggle()}
-          >
-            {isEditing ? <IconDeviceFloppy {...iconProps} /> : <IconEdit {...iconProps} />}
-          </ActionIcon>
-          {isEditing && (
-            <InlineConfirmActionIcon
-              className={`homarr-notebook-action ${actionTargetClasses.root}`}
-              data-visible
-              title={tCommon("action.cancel")}
-              aria-label={tCommon("action.cancel")}
-              confirmLabel={t("dismiss.message")}
-              confirmationAriaLabel={t("dismiss.action.discard")}
-              confirmationChildren={<IconCheck {...iconProps} />}
-              onConfirm={handleEditCancel}
-              color={primaryColor}
-              variant="light"
-              size={30}
-              disabled={isSaving}
-            >
-              <IconX {...iconProps} />
-            </InlineConfirmActionIcon>
-          )}
-        </Stack>
-      )}
+      <NotebookFooter
+        saveError={saveFailed ? t("saveFailed") : null}
+        showDocumentStats={showDocumentStats}
+        text={documentText}
+      />
+      <Stack pos="absolute" top={7} right={7} gap={7} style={{ zIndex: 1 }}>
+        <ActionIcon
+          className={`homarr-notebook-action ${actionTargetClasses.root}`}
+          data-visible
+          title={tCommon("action.save")}
+          aria-label={tCommon("action.save")}
+          color={primaryColor}
+          variant="light"
+          size={30}
+          loading={isSaving}
+          disabled={isSaving || !editor}
+          onClick={handleSave}
+        >
+          <IconDeviceFloppy {...iconProps} />
+        </ActionIcon>
+        <InlineConfirmActionIcon
+          className={`homarr-notebook-action ${actionTargetClasses.root}`}
+          data-visible
+          title={tCommon("action.cancel")}
+          aria-label={tCommon("action.cancel")}
+          confirmLabel={t("dismiss.message")}
+          confirmationAriaLabel={t("dismiss.action.discard")}
+          confirmationChildren={<IconCheck {...iconProps} />}
+          onConfirm={onCancel}
+          color={primaryColor}
+          variant="light"
+          size={30}
+          disabled={isSaving}
+        >
+          <IconX {...iconProps} />
+        </InlineConfirmActionIcon>
+      </Stack>
     </NotebookSurface>
   );
 }

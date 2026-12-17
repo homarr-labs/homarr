@@ -12,6 +12,7 @@ import { SpotlightProvider } from "@homarr/spotlight";
 // are saved through the header's setOptions callback, never board mutations.
 const headerWidgetBoard: RouterOutputs["board"]["getBoardByName"] = {
   id: "",
+  contentRevision: "",
   name: "header",
   creatorId: null,
   creator: null,

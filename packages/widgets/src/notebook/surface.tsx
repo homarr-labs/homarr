@@ -28,7 +28,7 @@ export const NotebookSurface = ({
   children,
 }: PropsWithChildren<{
   compact: boolean;
-  onDoubleClick: ComponentProps<"div">["onDoubleClick"];
+  onDoubleClick?: ComponentProps<"div">["onDoubleClick"];
 }>) => (
   <Box
     className="homarr-notebook"
@@ -43,15 +43,18 @@ export const NotebookSurface = ({
 
 export const NotebookFooter = ({
   saveError,
+  refreshFailed = false,
   showDocumentStats,
   text,
 }: {
   saveError: string | null;
+  refreshFailed?: boolean;
   showDocumentStats: boolean;
   text: string;
 }) => {
   const t = useI18n("widget.notebook");
-  if (!saveError && !showDocumentStats) return null;
+  const message = refreshFailed ? t("refreshFailed") : saveError;
+  if (!message && !showDocumentStats) return null;
   const trimmed = text.trim();
   const stats = { characters: trimmed.length, words: trimmed.length === 0 ? 0 : trimmed.split(/\s+/).length };
   return (
@@ -61,16 +64,16 @@ export const NotebookFooter = ({
       gap="xs"
       px={8}
       pb={4}
-      style={{ flex: "0 0 auto", pointerEvents: saveError ? undefined : "none" }}
+      style={{ flex: "0 0 auto", pointerEvents: message ? undefined : "none" }}
     >
-      {saveError && (
-        <Tooltip label={saveError} multiline>
-          <Text size="xs" c="red" lineClamp={1} maw={320} tabIndex={0} aria-label={`${t("saveFailed")}. ${saveError}`}>
-            {t("saveFailed")}
+      {message && (
+        <Tooltip label={message} multiline>
+          <Text component="output" size="xs" c={refreshFailed ? "orange" : "red"} lineClamp={2} maw={320} tabIndex={0}>
+            {message}
           </Text>
         </Tooltip>
       )}
-      {showDocumentStats && (
+      {showDocumentStats && !refreshFailed && (
         <Text size="xs" c="light-dark(var(--mantine-color-gray-7), var(--mantine-color-dark-1))">
           {t("documentStats", stats)}
         </Text>

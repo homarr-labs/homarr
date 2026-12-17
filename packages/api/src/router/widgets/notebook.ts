@@ -1,5 +1,5 @@
 import { TRPCError } from "@trpc/server";
-import SuperJSON from "superjson";
+import { parse } from "superjson";
 import { z } from "zod/v4";
 
 import { eq } from "@homarr/db";
@@ -7,6 +7,7 @@ import { boards, items } from "@homarr/db/schema";
 
 import { createTRPCRouter, protectedProcedure } from "../../trpc";
 import { throwIfActionForbiddenAsync } from "../board/board-access";
+import { updateStoredItemOptionsAsync } from "../board/item-options";
 
 export const notebookRouter = createTRPCRouter({
   updateContent: protectedProcedure
@@ -31,11 +32,8 @@ export const notebookRouter = createTRPCRouter({
         });
       }
 
-      const options = SuperJSON.parse<{ content: string }>(item.options);
+      const options = parse<{ content: string }>(item.options);
       options.content = input.content;
-      await ctx.db
-        .update(items)
-        .set({ options: SuperJSON.stringify(options) })
-        .where(eq(items.id, input.itemId));
+      await updateStoredItemOptionsAsync(ctx.db, item, options);
     }),
 });

@@ -1,4 +1,9 @@
+import { getContainerDeck, getDeckCardOfEntry } from "@homarr/boards/deck";
+import { deckCardItemLimit } from "@homarr/validation/container-deck";
+
 import type { Board, ContainerSection } from "~/app/[locale]/boards/_types";
+import { getDeckRowLimit, getPlacementKey } from "~/components/board/items/actions/assign-deck-card";
+import { getLayoutRowCount } from "~/components/board/layout";
 import { resolvePinnedGridCollisions } from "~/components/board/sections/grid/dnd";
 import {
   getSectionGridColumnCount,
@@ -114,29 +119,36 @@ const isValidFlattenDestination = (
 const resolveFlattenedLayouts = (board: Board, removed: ContainerSection, original: Board): Board => {
   const resolvedByLayoutAndId = new Map<string, SectionGridPlacement>();
 
-  for (const removedLayout of removed.layouts) {
-    const movedIds = [
-      ...original.items.flatMap((item) => {
-        const layout = item.layouts.find((candidate) => candidate.layoutId === removedLayout.layoutId);
-        return layout?.sectionId === removed.id ? [item.id] : [];
-      }),
-      ...original.sections.flatMap((section) => {
-        if (section.kind !== "container") return [];
-        const layout = section.layouts.find((candidate) => candidate.layoutId === removedLayout.layoutId);
-        return layout?.parentSectionId === removed.id ? [section.id] : [];
-      }),
-    ];
-    const columnCount = getSectionGridColumnCount(board, removedLayout.layoutId, removedLayout.parentSectionId);
+  for (const { layoutId, parentSectionId } of removed.layouts) {
+    const moved = getSectionGridPlacements(original, layoutId, removed.id);
+    if (moved.length === 0) continue;
+    const columnCount = getSectionGridColumnCount(board, layoutId, parentSectionId);
     if (!columnCount) continue;
-    const placements = getSectionGridPlacements(board, removedLayout.layoutId, removedLayout.parentSectionId);
-    const movedIdSet = new Set(movedIds);
-    const pinned = placements
-      .filter((placement) => movedIdSet.has(placement.id))
-      .toSorted((first, second) => first.y - second.y || first.x - second.x || first.id.localeCompare(second.id))[0];
-    if (!pinned) continue;
 
-    for (const placement of resolvePinnedGridCollisions(placements, pinned, columnCount)) {
-      resolvedByLayoutAndId.set(`${removedLayout.layoutId}:${placement.id}`, placement);
+    const deck = getContainerDeck(board, parentSectionId);
+    let maxRowCount: number | undefined;
+    if (deck) {
+      const parent = board.sections.find((section) => section.id === parentSectionId);
+      if (parent?.kind !== "container") return original;
+      const layout = parent.layouts.find((candidate) => candidate.layoutId === layoutId);
+      if (!layout || deck.cards.some((card) => card.itemIds.length > deckCardItemLimit)) return original;
+      maxRowCount = getDeckRowLimit(parent, layout);
+    }
+
+    const movedIds = new Set(moved.map(({ id }) => id));
+    const cardIds = new Set(moved.map((entry) => getDeckCardOfEntry(board, parentSectionId, entry)?.id));
+    for (const cardId of cardIds) {
+      const placements = getSectionGridPlacements(board, layoutId, parentSectionId, cardId);
+      const pinned = placements
+        .filter((placement) => movedIds.has(placement.id))
+        .toSorted((first, second) => first.y - second.y || first.x - second.x || first.id.localeCompare(second.id))[0];
+      if (!pinned) continue;
+
+      const resolved = resolvePinnedGridCollisions(placements, pinned, columnCount);
+      if (maxRowCount !== undefined && getLayoutRowCount(resolved) > maxRowCount) return original;
+      for (const placement of resolved) {
+        resolvedByLayoutAndId.set(getPlacementKey(layoutId, placement.id), placement);
+      }
     }
   }
 
@@ -146,7 +158,7 @@ const resolveFlattenedLayouts = (board: Board, removed: ContainerSection, origin
     items: board.items.map((item) => ({
       ...item,
       layouts: item.layouts.map((layout) => {
-        const placement = resolvedByLayoutAndId.get(`${layout.layoutId}:${item.id}`);
+        const placement = resolvedByLayoutAndId.get(getPlacementKey(layout.layoutId, item.id));
         return placement?.type === "item"
           ? {
               ...layout,
@@ -164,7 +176,7 @@ const resolveFlattenedLayouts = (board: Board, removed: ContainerSection, origin
         : {
             ...section,
             layouts: section.layouts.map((layout) => {
-              const placement = resolvedByLayoutAndId.get(`${layout.layoutId}:${section.id}`);
+              const placement = resolvedByLayoutAndId.get(getPlacementKey(layout.layoutId, section.id));
               return placement?.type === "section"
                 ? {
                     ...layout,

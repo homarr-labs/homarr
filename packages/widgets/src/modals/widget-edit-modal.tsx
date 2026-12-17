@@ -86,7 +86,7 @@ export interface WidgetEditModalProps<TSort extends WidgetKind> {
   kind: TSort;
   definition: WidgetDefinition;
   value: WidgetEditModalState;
-  onSuccessfulEdit: (value: WidgetEditModalState, size?: WidgetEditModalSize) => void;
+  onSuccessfulEdit: (value: WidgetEditModalState, size?: WidgetEditModalSize) => boolean | void;
   integrationData: IntegrationSelectOption[];
   integrationSupport: boolean;
   settings: SettingsContextProps;
@@ -470,8 +470,8 @@ export const WidgetEditModal = createModal<WidgetEditModalProps<WidgetKind>>(({ 
           }
         }
 
-        innerProps.onSuccessfulEdit(normalizeWidgetEditorState(values), previewSize ?? undefined);
-        actions.closeModal();
+        const saved = innerProps.onSuccessfulEdit(normalizeWidgetEditorState(values), previewSize ?? undefined);
+        if (saved !== false) actions.closeModal();
       } finally {
         setIsSubmitting(false);
       }

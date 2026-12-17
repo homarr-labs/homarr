@@ -1,17 +1,19 @@
 import type { CSSProperties } from "react";
+import { useRef } from "react";
 import { Button, Menu } from "@mantine/core";
-import { IconArrowsMove, IconLayoutKanban, IconPencil, IconTrash } from "@tabler/icons-react";
+import { IconArrowsMove, IconCards, IconLayoutKanban, IconPencil, IconTrash } from "@tabler/icons-react";
 import combineClasses from "clsx";
 
 import { useEditMode } from "@homarr/boards/edit-mode";
-import { useModalAction } from "@homarr/modals";
+import { showErrorNotification } from "@homarr/notifications";
 import { useI18n } from "@homarr/translation/client";
 import { InlineConfirmMenuItem } from "@homarr/ui";
 
 import type { ContainerSectionItem } from "~/app/[locale]/boards/_types";
 import { useOpenItemMoveModal } from "../../items/item-move-modal";
+import { useDeckActions } from "../deck/deck-card-menu";
 import { useContainerActions } from "./container-actions";
-import { ContainerEditModal } from "./container-edit-modal";
+import { useOpenContainerEditModal } from "./use-open-container-edit-modal";
 import classes from "./container-menu.module.css";
 
 interface ContainerEditBarProps {
@@ -23,22 +25,20 @@ interface ContainerEditBarProps {
 export const BoardContainerEditBar = ({ section, placement, depth }: ContainerEditBarProps) => {
   const tContainer = useI18n("section.container");
   const tItem = useI18n("item");
-  const { openModal } = useModalAction(ContainerEditModal);
+  const trigger = useRef<HTMLButtonElement>(null);
+  const openEditModal = useOpenContainerEditModal(section, {
+    onClose: () => requestAnimationFrame(() => trigger.current?.focus()),
+  });
+  const { applyChange, addCard } = useDeckActions(section.id);
   const openMoveModal = useOpenItemMoveModal();
-  const { updateContainer, removeContainer } = useContainerActions();
+  const { removeContainer } = useContainerActions();
   const [isEditMode] = useEditMode();
 
   if (!isEditMode) return null;
 
   const label = section.options.title.trim() || tContainer("untitled");
-
-  const openEditModal = () => {
-    openModal({
-      sectionId: section.id,
-      value: section.options,
-      onSuccessfulEdit: (newOptions) => updateContainer({ containerId: section.id, newOptions }),
-    });
-  };
+  const { smart } = section.options;
+  const restoreDeck = smart && !smart.enabled && smart.states.length > 0;
 
   return (
     <div
@@ -55,6 +55,7 @@ export const BoardContainerEditBar = ({ section, placement, depth }: ContainerEd
         <Menu withinPortal position="bottom-end">
           <Menu.Target>
             <Button
+              ref={trigger}
               size="compact-xs"
               variant="subtle"
               color="blue"
@@ -71,6 +72,12 @@ export const BoardContainerEditBar = ({ section, placement, depth }: ContainerEd
               {tItem("action.edit")}
             </Menu.Item>
             <Menu.Item
+              leftSection={<IconCards size={16} />}
+              onClick={restoreDeck ? () => applyChange({ type: "enable" }) : addCard}
+            >
+              {tContainer(restoreDeck ? "deck.enable" : "deck.add")}
+            </Menu.Item>
+            <Menu.Item
               leftSection={<IconArrowsMove size={16} />}
               onClick={() => openMoveModal({ entry: section, sourceSectionId: section.parentSectionId })}
             >
@@ -81,7 +88,11 @@ export const BoardContainerEditBar = ({ section, placement, depth }: ContainerEd
               color="red"
               confirmLabel={tContainer("remove.message")}
               leftSection={<IconTrash size={16} />}
-              onConfirm={() => removeContainer({ id: section.id })}
+              onConfirm={() => {
+                if (!removeContainer({ id: section.id })) {
+                  showErrorNotification({ title: tContainer("action.remove"), message: tContainer("remove.blocked") });
+                }
+              }}
             >
               {tContainer("action.remove")}
             </InlineConfirmMenuItem>

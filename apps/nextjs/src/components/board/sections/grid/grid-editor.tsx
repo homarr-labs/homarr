@@ -33,9 +33,11 @@ import type {
   DragStartEvent,
 } from "@dnd-kit/react";
 import { DragDropProvider, DragOverlay, useDragDropManager, useDraggable, useDroppable } from "@dnd-kit/react";
+import { useCallbackRef } from "@mantine/hooks";
 import { IconGripHorizontal, IconGripVertical } from "@tabler/icons-react";
 
 import { useCurrentLayout, useRequiredBoard } from "@homarr/boards/context";
+import { resolveDeckPlacement } from "@homarr/boards/deck";
 import { getWidgetName } from "@homarr/definitions";
 import { useI18n } from "@homarr/translation/client";
 
@@ -88,6 +90,7 @@ interface GridTargetData {
 
 interface RegisteredGrid {
   id: string;
+  cardId?: string;
   columnCount: number;
   maxRowCount: number | null;
   parentGridId: string | null;
@@ -102,6 +105,8 @@ interface RegisteredGrid {
 
 interface ActiveTransaction {
   transaction: GridTransaction<SectionGridPlacement>;
+  layoutId: string;
+  cardIds: ReadonlyMap<string, string | undefined>;
   label: string;
   mode: "drag" | "resize";
   valid: boolean;
@@ -195,9 +200,11 @@ export const BoardGridEditorProvider = ({ children }: PropsWithChildren) => {
         interactionStore.publish(null);
         return;
       }
+      const active = activeRef.current;
       const snapshots = interaction.state.grids.map((grid) => ({
-        layoutId: currentLayoutId,
+        layoutId: active?.layoutId ?? currentLayoutId,
         sectionId: grid.id,
+        cardId: active ? active.cardIds.get(grid.id) : gridsRef.current.get(grid.id)?.cardId,
         placements: grid.placements,
       }));
       const previewBoard = commitSectionGridsCallback(snapshots)(board);
@@ -237,12 +244,18 @@ export const BoardGridEditorProvider = ({ children }: PropsWithChildren) => {
     return clearInteraction;
   }, [board.items, board.sections, clearInteraction, currentLayoutId]);
 
-  const registerGrid = useCallback((grid: RegisteredGrid) => {
-    gridsRef.current.set(grid.id, grid);
-    return () => {
-      if (gridsRef.current.get(grid.id) === grid) gridsRef.current.delete(grid.id);
-    };
-  }, []);
+  const clearActiveInteraction = useCallbackRef(clearInteraction);
+  const registerGrid = useCallback(
+    (grid: RegisteredGrid) => {
+      const active = activeRef.current;
+      if (active?.cardIds.has(grid.id) && active.cardIds.get(grid.id) !== grid.cardId) clearActiveInteraction();
+      gridsRef.current.set(grid.id, grid);
+      return () => {
+        if (gridsRef.current.get(grid.id) === grid) gridsRef.current.delete(grid.id);
+      };
+    },
+    [clearActiveInteraction],
+  );
 
   const getCurrentState = useCallback(
     (): TransactionalGridState<SectionGridPlacement> => ({
@@ -280,9 +293,13 @@ export const BoardGridEditorProvider = ({ children }: PropsWithChildren) => {
       const target = gridsRef.current.get(targetGridId);
       if (!data || !target || !isDropTargetEligible(source, targetGridId)) return false;
       if (data.placement.w > target.columnCount) return false;
-      return target.maxRowCount === null || data.placement.h <= target.maxRowCount;
+      if (target.maxRowCount !== null && data.placement.h > target.maxRowCount) return false;
+      if (target.cardId === undefined) return true;
+      const destination = { sectionId: targetGridId, cardId: target.cardId, layoutId: currentLayoutId };
+      const entry = { id: data.placement.id, type: data.placement.type };
+      return resolveDeckPlacement(board, destination, entry).status !== "rejected";
     },
-    [isDropTargetEligible],
+    [board, currentLayoutId, isDropTargetEligible],
   );
 
   const beginTransaction = useCallback(
@@ -298,6 +315,8 @@ export const BoardGridEditorProvider = ({ children }: PropsWithChildren) => {
         const transaction = beginGridTransaction(getCurrentState(), { activeId, sourceGridId });
         activeRef.current = {
           transaction,
+          layoutId: currentLayoutId,
+          cardIds: new Map([...gridsRef.current].map(([gridId, grid]) => [gridId, grid.cardId])),
           label,
           mode,
           valid: mode === "resize",
@@ -325,7 +344,7 @@ export const BoardGridEditorProvider = ({ children }: PropsWithChildren) => {
         return false;
       }
     },
-    [announce, clearInteraction, getCurrentState, publishInteraction, t],
+    [announce, clearInteraction, currentLayoutId, getCurrentState, publishInteraction, t],
   );
 
   const updateDragPreview = useCallback(
@@ -471,8 +490,9 @@ export const BoardGridEditorProvider = ({ children }: PropsWithChildren) => {
         renderedPreview ? { ...active.transaction, preview: renderedPreview } : active.transaction,
       );
       const snapshots: CommitSectionGridInput[] = state.grids.map((grid) => ({
-        layoutId: currentLayoutId,
+        layoutId: active.layoutId,
         sectionId: grid.id,
+        cardId: active.cardIds.get(grid.id),
         placements: grid.placements,
       }));
       const hasChanges = commitSectionGrids(snapshots);
@@ -497,7 +517,7 @@ export const BoardGridEditorProvider = ({ children }: PropsWithChildren) => {
       // the board-change layout effect clears it, so displaced items never flash at their old positions.
       activeRef.current = null;
     },
-    [announce, clearInteraction, commitSectionGrids, currentLayoutId, t],
+    [announce, clearInteraction, commitSectionGrids, t],
   );
 
   const cancelActiveInteraction = useCallback(() => {
@@ -821,6 +841,7 @@ const GridCollisionSynchronizer = ({ previewRevision }: { previewRevision: numbe
 /** A section-local dnd-kit canvas registered with the board transaction. */
 export default function GridEditor({
   sectionId,
+  cardId,
   columnCount,
   rowCount,
   maxRowCount,
@@ -889,6 +910,7 @@ export default function GridEditor({
     if (!element) return;
     return registerGrid({
       id: sectionId,
+      cardId,
       columnCount,
       maxRowCount,
       parentGridId,
@@ -901,6 +923,7 @@ export default function GridEditor({
       element,
     });
   }, [
+    cardId,
     columnCount,
     depth,
     maxRowCount,
@@ -968,6 +991,7 @@ export default function GridEditor({
       {hasInPlaceEditor && (
         <AddInPlaceGridLayer
           sectionId={sectionId}
+          cardId={cardId}
           columnCount={columnCount}
           rowCount={rowCount}
           maxRowCount={maxRowCount}
@@ -1108,13 +1132,17 @@ const GridResizeHandles = ({
     placement: SectionGridPlacement;
   } | null>(null);
   const escapeListenerRef = useRef<((event: KeyboardEvent) => void) | null>(null);
+  const cancelActiveResize = useCallbackRef(cancelResize);
 
   useEffect(
     () => () => {
       const listener = escapeListenerRef.current;
       if (listener) window.removeEventListener("keydown", listener, { capture: true });
+      if (!pointerStartRef.current) return;
+      pointerStartRef.current = null;
+      cancelActiveResize();
     },
-    [],
+    [cancelActiveResize],
   );
 
   const start = (direction: GridResizeDirection) =>

@@ -525,8 +525,6 @@ const InnerContent = memo(function InnerContent({ item, definition, Component, .
   const [isEditMode] = useEditMode();
   const options = reduceWidgetOptionsWithDefinition(definition, settings, item.options);
   const { removeItem, updateItemOptions } = useItemActions();
-  const updateOptions = ({ newOptions }: { newOptions: Record<string, unknown> }) =>
-    updateItemOptions({ itemId: item.id, newOptions });
   const widgetSupportsIntegrations =
     "supportedIntegrations" in definition && (definition.supportedIntegrations?.length ?? 0) >= 1;
   const queryClient = useQueryClient();
@@ -574,14 +572,7 @@ const InnerContent = memo(function InnerContent({ item, definition, Component, .
               boardId={board.id}
               itemId={item.id}
               removeItem={() => removeItem({ itemId: item.id })}
-              setOptions={(partialNewOptions) =>
-                updateOptions({
-                  newOptions: {
-                    ...options,
-                    ...partialNewOptions.newOptions,
-                  },
-                })
-              }
+              setOptions={({ newOptions }) => updateItemOptions({ itemId: item.id, newOptions, patchFrom: board })}
               {...dimensions}
             />
           </div>
