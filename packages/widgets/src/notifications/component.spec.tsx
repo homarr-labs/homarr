@@ -234,11 +234,7 @@ describe("NotificationsWidget bulk deletion", () => {
     });
 
     expect(mocks.invalidateNotifications).toHaveBeenCalledOnce();
-    expect(mocks.invalidateNotifications).toHaveBeenCalledWith(
-      {},
-      { predicate: expect.any(Function) },
-      { throwOnError: true },
-    );
+    expect(mocks.invalidateNotifications).toHaveBeenCalledWith(undefined, undefined, { throwOnError: true });
     expect(mocks.showErrorNotification).toHaveBeenCalledOnce();
     expect(mocks.showErrorNotification).toHaveBeenCalledWith({
       title: "deleteAllFailed",
@@ -268,11 +264,7 @@ describe("NotificationsWidget bulk deletion", () => {
     });
 
     expect(mocks.deleteNotifications).toHaveBeenCalledTimes(2);
-    expect(mocks.invalidateNotifications).toHaveBeenCalledWith(
-      {},
-      { predicate: expect.any(Function) },
-      { throwOnError: true },
-    );
+    expect(mocks.invalidateNotifications).toHaveBeenCalledWith(undefined, undefined, { throwOnError: true });
     expect(mocks.showErrorNotification).toHaveBeenCalledOnce();
     expect(mocks.showErrorNotification).toHaveBeenCalledWith({
       title: "refreshNotificationsFailed",

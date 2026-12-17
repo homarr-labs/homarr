@@ -163,14 +163,7 @@ export default function NotificationsWidget({
       const hasDeleteFailures =
         busy || results.some((result) => result.status === "rejected" || result.value.hasFailures);
       try {
-        await utils.widget.notifications.getNotifications.invalidate(
-          {},
-          {
-            predicate: ({ queryKey }) =>
-              queryKey[1]?.input?.integrationIds?.some((id) => id !== undefined && affectedSources.has(id)) ?? false,
-          },
-          { throwOnError: true },
-        );
+        await utils.widget.notifications.getNotifications.invalidate(undefined, undefined, { throwOnError: true });
       } catch {
         showErrorNotification({
           title: t("refreshNotificationsFailed"),

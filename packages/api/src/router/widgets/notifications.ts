@@ -2,13 +2,14 @@ import { TRPCError } from "@trpc/server";
 import { z } from "zod/v4";
 
 import { getCurrentUserPermissionsAsync } from "@homarr/auth/server";
-import { removeTrailingSlash, splitToChunksWithNItems } from "@homarr/common";
+import { createId, removeTrailingSlash, splitToChunksWithNItems } from "@homarr/common";
 import { createKeyedFingerprint, ResponseError } from "@homarr/common/server";
 import { createCertificateAgentAsync } from "@homarr/core/infrastructure/http";
 import type { Notification } from "@homarr/integrations";
 import { createIntegrationAsync } from "@homarr/integrations/factory";
 import { HomeAssistantCommandError } from "@homarr/integrations/home-assistant/errors";
 import {
+  createGetSetChannel,
   createLockChannel,
   getIntegrationCacheGenerationAsync,
   prepareIntegrationResponseCacheAsync,
@@ -51,18 +52,38 @@ const getCollectionKey = (integration: NotificationIntegration) => {
   return createKeyedFingerprint(JSON.stringify([kind, endpoint, username]));
 };
 
-const getCollectionCacheId = (integration: NotificationIntegration) => `notifications:${getCollectionKey(integration)}`;
+const getCollectionCacheId = (collectionKey: string) => `notifications:${collectionKey}`;
+const getBulkReadKey = (collectionKey: string) => `notifications:bulk-read:${collectionKey}`;
 
-const getNotificationHandlerAsync = async (integration: NotificationIntegration) => {
+const readNotificationsAsync = async (
+  integration: NotificationIntegration,
+  options: typeof normalReadOptions | typeof forcedRefreshOptions,
+) => {
   if (integration.kind !== "homeAssistant" && integration.kind !== "gotify") {
-    return notificationsRequestHandler.handler(integration, {});
+    return await notificationsRequestHandler.handler(integration, {}).getDataAsync(options);
   }
-  const generation = await getIntegrationCacheGenerationAsync(getCollectionCacheId(integration), { fresh: true });
-  return notificationsRequestHandler.handler(integration, { collectionGeneration: generation.value });
+  const collectionKey = getCollectionKey(integration);
+  const bulkRead = createGetSetChannel<string>(getBulkReadKey(collectionKey), {
+    useBoundedCacheClient: true,
+  });
+  const [generation, bulkGeneration] = await Promise.all([
+    getIntegrationCacheGenerationAsync(getCollectionCacheId(collectionKey), { fresh: true }),
+    bulkRead.getAsync().catch(() => undefined),
+  ]);
+  if (bulkGeneration === "pending" || (bulkGeneration === undefined && generation.isShared)) {
+    return await notificationsRequestHandler
+      .handler(integration, { collectionGeneration: "pending" })
+      .getDataAsync({ maxAgeMs: 0 });
+  }
+  const collectionGeneration = `${generation.value}:${bulkGeneration ?? ""}`;
+  return await notificationsRequestHandler.handler(integration, { collectionGeneration }).getDataAsync(options);
 };
 
 const invalidateNotificationsAsync = (integration: NotificationIntegration) =>
-  notificationsRequestHandler.invalidateCacheAsync([integration.id, getCollectionCacheId(integration)]);
+  notificationsRequestHandler.invalidateCacheAsync([
+    integration.id,
+    getCollectionCacheId(getCollectionKey(integration)),
+  ]);
 
 const checkSourceRevision = (integration: NotificationIntegration, expected: string) => {
   if (expected !== getSourceRevision(integration)) {
@@ -152,23 +173,27 @@ export const notificationsRouter = createTRPCRouter({
         checkDeadline();
       };
       await prepareIntegrationResponseCacheAsync();
-      const lock = createLockChannel(`notifications:delete:${getCollectionKey(ctx.integration)}`, {
+      const collectionKey = getCollectionKey(ctx.integration);
+      const lock = createLockChannel(`notifications:delete:${collectionKey}`, {
         useBoundedCacheClient: true,
       });
       const token = await lock.acquireAsync(BULK_DELETE_LOCK_SECONDS);
       if (!token) return { busy: true, hasFailures: false };
+      const setBulkReadGenerationAsync = (value: string) =>
+        lock.setIfOwnedAsync(token, getBulkReadKey(collectionKey), value, BULK_DELETE_LOCK_SECONDS * 1000);
       let hasFailures = false;
       let hasUnconfirmedDeletion = false;
       try {
         if (ctx.integration.kind === "gotify") {
           await recheckAccessAsync();
-          const handler = await getNotificationHandlerAsync(ctx.integration);
+          const handler = notificationsRequestHandler.handler(ctx.integration, {});
           const { data, retryAt } = await handler.getDataAsync({ maxAgeMs: 0 });
           const listedIds = new Set(data.map(({ id }) => id));
           if (retryAt !== undefined || notifications.some(({ id }) => !listedIds.has(id))) {
             throw new TRPCError({ code: "CONFLICT", message: "Gotify messages changed. Refresh before deleting." });
           }
         }
+        if (!(await setBulkReadGenerationAsync("pending"))) throw new TRPCError({ code: "CONFLICT" });
         for (const batch of splitToChunksWithNItems(notifications, 4)) {
           checkDeadline();
           let targets = batch;
@@ -205,6 +230,7 @@ export const notificationsRouter = createTRPCRouter({
       } finally {
         try {
           await invalidateNotificationsAsync(ctx.integration);
+          if (!hasUnconfirmedDeletion) await setBulkReadGenerationAsync(createId());
         } finally {
           if (!hasUnconfirmedDeletion) await lock.releaseAsync(token);
         }
@@ -218,8 +244,8 @@ export const notificationsRouter = createTRPCRouter({
       return await settleIntegrationQueries(
         ctx.integrations,
         async (integration) => {
-          const handler = await getNotificationHandlerAsync(integration);
-          const { data, timestamp, retryAt } = await handler.getDataAsync(
+          const { data, timestamp, retryAt } = await readNotificationsAsync(
+            integration,
             input.forceRefresh ? forcedRefreshOptions : normalReadOptions,
           );
 
