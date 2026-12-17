@@ -19,10 +19,10 @@ Boards can be public or restricted to users and groups.
 Create, duplicate, open, and delete boards under **Management → Boards**. Press `Shift+C` from a board to open the
 board switcher.
 
-If several Homarr instances share a database, pause board edits and API writes before upgrading. Take older
-instances out of service, upgrade every instance and reload open tabs before editing any board. Older writers
-can overwrite another editor’s changes, even on boards without decks. If Save fails during the upgrade, keep
-your draft open and retry once all instances are up to date. If the board changed, copy your edits before reloading.
+Before upgrading, pause board edits and API writes. Take older instances out of service and upgrade every
+instance sharing the database. **Copy unsaved edits from old tabs, reload the board and reapply your changes.**
+Don’t retry **Save** from an old tab. It sends no board revision, so the upgraded server rejects the save on
+boards with cards but can still overwrite another editor’s changes on boards without cards.
 
 ## Initial loading
 
@@ -85,8 +85,14 @@ don’t all fit, select the extra widgets and choose **Move → Main canvas** or
 Check each layout: a card stays in use while any layout still has a widget on it. Choose **Remove card** for
 each empty card, then **Turn off deck** on the last card and save the board.
 
-Saving a board through an older instance erases card assignments and settings, even if you only edit another widget.
-Before downgrading, back up the database and turn off all decks, or restore a backup from before you created them.
+**If the upgrade fails**, keep older instances offline and recover with a version that supports decks. Saving a
+board through an older instance can erase card assignments and settings, even on disabled decks. Restarting the
+newer version won’t restore them. To recover lost cards, restore a backup that still contains them on the newer version.
+
+**Before downgrading**, pause other writes and back up the database. On the newer version, convert every deck
+to a plain Container as described above, including disabled decks. Save and check each layout before starting
+the older version. If you can’t convert the decks, stop all instances and restore a backup from before you
+created them. Restoring the database discards **all changes since that backup**, including changes to other boards.
 
 #### Auto-expand when active
 
