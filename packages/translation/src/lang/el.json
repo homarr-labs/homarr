@@ -1477,11 +1477,13 @@
       "edit": {
         "title": "Επεξεργασία ενσωμάτωσης {name}",
         "notification": {
+          "cacheRefreshFailed": "",
           "success": {
             "message": "Η ενσωμάτωση αποθηκεύτηκε επιτυχώς"
           },
           "error": {
             "message": "Δεν ήταν δυνατή η αποθήκευση της ενσωμάτωσης",
+            "conflict": "",
             "missingSecret": ""
           }
         },
@@ -1620,6 +1622,10 @@
         "authorization": {
           "title": "Σφάλμα εξουσιοδότησης",
           "description": "Το αίτημα δεν ήταν εξουσιοδοτημένο. Βεβαιωθείτε ότι τα διαπιστευτήρια είναι σωστά και έχουν ρυθμιστεί με επαρκή δικαιώματα."
+        },
+        "credentialVerificationUnavailable": {
+          "title": "",
+          "description": ""
         },
         "statusCode": {
           "title": "Σφάλμα απόκρισης",
@@ -1818,6 +1824,7 @@
         "title": "",
         "message": ""
       },
+      "apiKeyOverHttp": "",
       "noSecretsRequired": {
         "segmentTitle": "Χωρίς μυστικά",
         "text": "Δεν απαιτούνται μυστικά για αυτήν την ενσωμάτωση"

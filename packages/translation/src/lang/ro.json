@@ -1477,11 +1477,13 @@
       "edit": {
         "title": "Editare integrare {name}",
         "notification": {
+          "cacheRefreshFailed": "",
           "success": {
             "message": "Integrarea a fost salvată cu succes"
           },
           "error": {
             "message": "Integrarea nu a putut fi salvată",
+            "conflict": "",
             "missingSecret": ""
           }
         },
@@ -1620,6 +1622,10 @@
         "authorization": {
           "title": "Eroare de autorizare",
           "description": "Solicitarea nu a fost autorizată. Verificați dacă acreditările sunt corecte și le aveți configurate cu suficiente permisiuni."
+        },
+        "credentialVerificationUnavailable": {
+          "title": "",
+          "description": ""
         },
         "statusCode": {
           "title": "Eroare de răspuns",
@@ -1818,6 +1824,7 @@
         "title": "",
         "message": ""
       },
+      "apiKeyOverHttp": "",
       "noSecretsRequired": {
         "segmentTitle": "Fără secrete",
         "text": "Nu sunt necesare secrete pentru această integrare"

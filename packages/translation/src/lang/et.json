@@ -1477,11 +1477,13 @@
       "edit": {
         "title": "Muuda {name} integratsiooni",
         "notification": {
+          "cacheRefreshFailed": "",
           "success": {
             "message": "Integratsioon edukalt salvestatud"
           },
           "error": {
             "message": "Integratsiooni ei saanud salvestada",
+            "conflict": "",
             "missingSecret": ""
           }
         },
@@ -1620,6 +1622,10 @@
         "authorization": {
           "title": "Autoriseerimisviga",
           "description": "Päring ei olnud autoriseeritud. Kontrolli, et mandaadid oleksid õiged ja piisavate õigustega seadistatud."
+        },
+        "credentialVerificationUnavailable": {
+          "title": "",
+          "description": ""
         },
         "statusCode": {
           "title": "Vastuse viga",
@@ -1818,6 +1824,7 @@
         "title": "",
         "message": ""
       },
+      "apiKeyOverHttp": "",
       "noSecretsRequired": {
         "segmentTitle": "Saladusi pole",
         "text": "Selle integratsiooni jaoks pole saladusi vaja"

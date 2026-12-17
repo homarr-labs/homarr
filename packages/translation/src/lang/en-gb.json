@@ -1477,11 +1477,13 @@
       "edit": {
         "title": "Edit {name} integration",
         "notification": {
+          "cacheRefreshFailed": "",
           "success": {
             "message": "The integration was successfully saved"
           },
           "error": {
             "message": "The integration was unable to be saved",
+            "conflict": "",
             "missingSecret": ""
           }
         },
@@ -1620,6 +1622,10 @@
         "authorization": {
           "title": "Authorisation error",
           "description": "The request was not authorised. Please verify that the credentials are correct and you have them configured with enough permissions."
+        },
+        "credentialVerificationUnavailable": {
+          "title": "",
+          "description": ""
         },
         "statusCode": {
           "title": "Response error",
@@ -1818,6 +1824,7 @@
         "title": "",
         "message": ""
       },
+      "apiKeyOverHttp": "",
       "noSecretsRequired": {
         "segmentTitle": "No secrets",
         "text": "There are no secrets required for this integration to work"

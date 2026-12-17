@@ -1477,11 +1477,13 @@
       "edit": {
         "title": "Rediģēt {name} integrāciju",
         "notification": {
+          "cacheRefreshFailed": "",
           "success": {
             "message": "Integrācija tika veiksmīgi saglabāta"
           },
           "error": {
             "message": "Integrāciju nevarēja saglabāt",
+            "conflict": "",
             "missingSecret": ""
           }
         },
@@ -1620,6 +1622,10 @@
         "authorization": {
           "title": "Autorizācijas kļūda",
           "description": "Pieprasījums netika autorizēts. Lūdzu, pārbaudiet, vai akreditācijas dati ir pareizi un konfigurēti ar pietiekamām atļaujām."
+        },
+        "credentialVerificationUnavailable": {
+          "title": "",
+          "description": ""
         },
         "statusCode": {
           "title": "Atbildes kļūda",
@@ -1818,6 +1824,7 @@
         "title": "",
         "message": ""
       },
+      "apiKeyOverHttp": "",
       "noSecretsRequired": {
         "segmentTitle": "Nav noslēpumu",
         "text": "Šai integrācijai nav nepieciešami noslēpumi"

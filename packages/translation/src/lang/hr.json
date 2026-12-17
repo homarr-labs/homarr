@@ -1477,11 +1477,13 @@
       "edit": {
         "title": "Uredi {name} integraciju",
         "notification": {
+          "cacheRefreshFailed": "",
           "success": {
             "message": "Integracija je uspješno spremljena"
           },
           "error": {
             "message": "Integraciju nije moguće spremiti",
+            "conflict": "",
             "missingSecret": ""
           }
         },
@@ -1620,6 +1622,10 @@
         "authorization": {
           "title": "Pogreška autorizacije",
           "description": "Zahtjev nije autoriziran. Provjerite jesu li vjerodajnice točne i konfigurirane s dovoljnim dozvolama."
+        },
+        "credentialVerificationUnavailable": {
+          "title": "",
+          "description": ""
         },
         "statusCode": {
           "title": "Pogreška odgovora",
@@ -1818,6 +1824,7 @@
         "title": "",
         "message": ""
       },
+      "apiKeyOverHttp": "",
       "noSecretsRequired": {
         "segmentTitle": "Nema tajni",
         "text": "Za ovu integraciju nisu potrebne tajne"

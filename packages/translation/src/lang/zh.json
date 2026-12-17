@@ -1477,11 +1477,13 @@
       "edit": {
         "title": "編輯 {name} 集成",
         "notification": {
+          "cacheRefreshFailed": "",
           "success": {
             "message": "集成已儲存成功"
           },
           "error": {
             "message": "集成無法被儲存",
+            "conflict": "",
             "missingSecret": ""
           }
         },
@@ -1620,6 +1622,10 @@
         "authorization": {
           "title": "授權錯誤",
           "description": "要求未獲授權。請確認認證資料是否正確，且已具備足夠的權限。"
+        },
+        "credentialVerificationUnavailable": {
+          "title": "",
+          "description": ""
         },
         "statusCode": {
           "title": "回應錯誤",
@@ -1818,6 +1824,7 @@
         "title": "",
         "message": ""
       },
+      "apiKeyOverHttp": "",
       "noSecretsRequired": {
         "segmentTitle": "無密鑰",
         "text": "此集成無需密鑰"

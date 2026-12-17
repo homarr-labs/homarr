@@ -1477,11 +1477,13 @@
       "edit": {
         "title": "Modifica integrazione {name}",
         "notification": {
+          "cacheRefreshFailed": "",
           "success": {
             "message": "L'integrazione è stata salvata correttamente"
           },
           "error": {
             "message": "Non è stato possibile salvare l'integrazione",
+            "conflict": "",
             "missingSecret": ""
           }
         },
@@ -1620,6 +1622,10 @@
         "authorization": {
           "title": "Errore di autorizzazione",
           "description": "La richiesta non è stata autorizzata. Verifica che le credenziali siano corrette e che tu le abbia configurate con i permessi necessari."
+        },
+        "credentialVerificationUnavailable": {
+          "title": "",
+          "description": ""
         },
         "statusCode": {
           "title": "Errore di risposta",
@@ -1818,6 +1824,7 @@
         "title": "Rimuovi segreto",
         "message": "Vuoi davvero rimuovere questo segreto memorizzato?"
       },
+      "apiKeyOverHttp": "",
       "noSecretsRequired": {
         "segmentTitle": "Nessun segreto",
         "text": "Nessun segreto richiesto per questa integrazione"

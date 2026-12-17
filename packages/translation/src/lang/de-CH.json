@@ -1477,11 +1477,13 @@
       "edit": {
         "title": "Integration {name} bearbeite",
         "notification": {
+          "cacheRefreshFailed": "",
           "success": {
             "message": "D Integration isch erfougrich gspichert worde"
           },
           "error": {
             "message": "D Integration het nöd chönne gspichert werde",
+            "conflict": "",
             "missingSecret": ""
           }
         },
@@ -1620,6 +1622,10 @@
         "authorization": {
           "title": "Autorisierungsfehler",
           "description": "Die Anfrage wurde nicht autorisiert. Bitte überprüfen Sie, ob die Anmeldedaten korrekt sind und mit ausreichenden Berechtigungen konfiguriert wurden."
+        },
+        "credentialVerificationUnavailable": {
+          "title": "",
+          "description": ""
         },
         "statusCode": {
           "title": "Antwortfehler",
@@ -1818,6 +1824,7 @@
         "title": "",
         "message": ""
       },
+      "apiKeyOverHttp": "",
       "noSecretsRequired": {
         "segmentTitle": "Keni Gheimnis",
         "text": "Für die Integration bruchts keni Gheimniss"

@@ -1477,11 +1477,13 @@
       "edit": {
         "title": "Rediger {name} integrasjon",
         "notification": {
+          "cacheRefreshFailed": "",
           "success": {
             "message": "Integrasjonen ble lagret"
           },
           "error": {
             "message": "Integrasjonen kunne ikke lagres",
+            "conflict": "",
             "missingSecret": ""
           }
         },
@@ -1620,6 +1622,10 @@
         "authorization": {
           "title": "Autorisasjonsfeil",
           "description": "Forespørselen var ikke autorisert. Kontroller at legitimasjonen er riktig og har tilstrekkelige rettigheter."
+        },
+        "credentialVerificationUnavailable": {
+          "title": "",
+          "description": ""
         },
         "statusCode": {
           "title": "Responsfeil",
@@ -1818,6 +1824,7 @@
         "title": "",
         "message": ""
       },
+      "apiKeyOverHttp": "",
       "noSecretsRequired": {
         "segmentTitle": "Ingen hemmeligheter",
         "text": "Ingen hemmeligheter kreves for denne integrasjonen"

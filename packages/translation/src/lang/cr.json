@@ -1477,11 +1477,13 @@
       "edit": {
         "title": "crwdns350:0{name}crwdne350:0",
         "notification": {
+          "cacheRefreshFailed": "crwdns14199:0crwdne14199:0",
           "success": {
             "message": "crwdns354:0crwdne354:0"
           },
           "error": {
             "message": "crwdns358:0crwdne358:0",
+            "conflict": "crwdns14201:0crwdne14201:0",
             "missingSecret": "crwdns13813:0crwdne13813:0"
           }
         },
@@ -1620,6 +1622,10 @@
         "authorization": {
           "title": "crwdns3282:0crwdne3282:0",
           "description": "crwdns3284:0crwdne3284:0"
+        },
+        "credentialVerificationUnavailable": {
+          "title": "crwdns14203:0crwdne14203:0",
+          "description": "crwdns14205:0crwdne14205:0"
         },
         "statusCode": {
           "title": "crwdns3286:0crwdne3286:0",
@@ -1818,6 +1824,7 @@
         "title": "crwdns12109:0crwdne12109:0",
         "message": "crwdns12111:0crwdne12111:0"
       },
+      "apiKeyOverHttp": "crwdns14207:0crwdne14207:0",
       "noSecretsRequired": {
         "segmentTitle": "crwdns458:0crwdne458:0",
         "text": "crwdns460:0crwdne460:0"

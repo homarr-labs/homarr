@@ -1477,11 +1477,13 @@
       "edit": {
         "title": "Редактирование интеграции {name}",
         "notification": {
+          "cacheRefreshFailed": "",
           "success": {
             "message": "Интеграция успешно сохранена"
           },
           "error": {
             "message": "Не удалось сохранить интеграцию",
+            "conflict": "",
             "missingSecret": ""
           }
         },
@@ -1620,6 +1622,10 @@
         "authorization": {
           "title": "Ошибка авторизации",
           "description": "Запрос не был авторизован. Убедитесь, что учётные данные верны и имеют достаточные права доступа."
+        },
+        "credentialVerificationUnavailable": {
+          "title": "",
+          "description": ""
         },
         "statusCode": {
           "title": "Ошибка ответа",
@@ -1818,6 +1824,7 @@
         "title": "Удалить данные авторизации",
         "message": "Вы уверены, что хотите удалить эти сохранённые данные авторизации?"
       },
+      "apiKeyOverHttp": "",
       "noSecretsRequired": {
         "segmentTitle": "Без авторизации",
         "text": "Для этой интеграции не требуются данные авторизации"

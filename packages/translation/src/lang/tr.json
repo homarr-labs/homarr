@@ -1477,11 +1477,13 @@
       "edit": {
         "title": "{name} entegrasyonu düzenle",
         "notification": {
+          "cacheRefreshFailed": "",
           "success": {
             "message": "Entegrasyon başarıyla kaydedildi"
           },
           "error": {
             "message": "Entegrasyon kaydedilemedi",
+            "conflict": "",
             "missingSecret": ""
           }
         },
@@ -1620,6 +1622,10 @@
         "authorization": {
           "title": "Yetkilendirme hatası",
           "description": "İstek yetkilendirilemedi. Lütfen kimlik bilgilerinin doğru olduğunu ve yeterli izinlerle yapılandırıldığını doğrulayın."
+        },
+        "credentialVerificationUnavailable": {
+          "title": "",
+          "description": ""
         },
         "statusCode": {
           "title": "Yanıt hatası",
@@ -1818,6 +1824,7 @@
         "title": "",
         "message": ""
       },
+      "apiKeyOverHttp": "",
       "noSecretsRequired": {
         "segmentTitle": "Gizli Anahtar Yok",
         "text": "Bu entegrasyon için gizli anahtar gerekmiyor"

@@ -1477,11 +1477,13 @@
       "edit": {
         "title": "Edytuj integrację z {name}",
         "notification": {
+          "cacheRefreshFailed": "",
           "success": {
             "message": "Integracja została pomyślnie zapisana"
           },
           "error": {
             "message": "Integracja nie mogła zostać zapisana",
+            "conflict": "",
             "missingSecret": ""
           }
         },
@@ -1620,6 +1622,10 @@
         "authorization": {
           "title": "Błąd autoryzacji",
           "description": "Zapytanie nie zostało autoryzowane. Sprawdź, czy dane uwierzytelniające są poprawne i czy mają odpowiednie uprawnienia."
+        },
+        "credentialVerificationUnavailable": {
+          "title": "",
+          "description": ""
         },
         "statusCode": {
           "title": "Błąd odpowiedzi",
@@ -1818,6 +1824,7 @@
         "title": "Usuń sekret",
         "message": "Czy na pewno chcesz usunąć zapisany sekret?"
       },
+      "apiKeyOverHttp": "",
       "noSecretsRequired": {
         "segmentTitle": "Brak sekretów",
         "text": "Dla tej integracji nie są wymagane żadne sekrety"

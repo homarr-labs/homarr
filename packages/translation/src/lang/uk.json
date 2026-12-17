@@ -1477,11 +1477,13 @@
       "edit": {
         "title": "Редагування інтеграцію {name}",
         "notification": {
+          "cacheRefreshFailed": "",
           "success": {
             "message": "Інтеграція успішно збережена"
           },
           "error": {
             "message": "Не вдалося зберегти інтеграцію",
+            "conflict": "",
             "missingSecret": ""
           }
         },
@@ -1620,6 +1622,10 @@
         "authorization": {
           "title": "Помилка авторизації",
           "description": "Запит не авторизовано. Перевірте правильність облікових даних та їх налаштування з достатніми правами."
+        },
+        "credentialVerificationUnavailable": {
+          "title": "",
+          "description": ""
         },
         "statusCode": {
           "title": "Помилка відповіді",
@@ -1818,6 +1824,7 @@
         "title": "",
         "message": ""
       },
+      "apiKeyOverHttp": "",
       "noSecretsRequired": {
         "segmentTitle": "Немає секретів",
         "text": "Для цієї інтеграції не потрібні секрети"

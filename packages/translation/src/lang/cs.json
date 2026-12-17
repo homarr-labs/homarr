@@ -1477,11 +1477,13 @@
       "edit": {
         "title": "Upravit integraci {name}",
         "notification": {
+          "cacheRefreshFailed": "",
           "success": {
             "message": "Integrace byla úspěšně uložena"
           },
           "error": {
             "message": "Integraci se nepodařilo uložit",
+            "conflict": "",
             "missingSecret": ""
           }
         },
@@ -1620,6 +1622,10 @@
         "authorization": {
           "title": "Chyba autorizace",
           "description": "Požadavek nebyl autorizován. Ověřte, že jsou přihlašovací údaje správné a že jsou nakonfigurovány s dostatečnými oprávněními."
+        },
+        "credentialVerificationUnavailable": {
+          "title": "",
+          "description": ""
         },
         "statusCode": {
           "title": "Chyba odpovědi",
@@ -1818,6 +1824,7 @@
         "title": "",
         "message": ""
       },
+      "apiKeyOverHttp": "",
       "noSecretsRequired": {
         "segmentTitle": "Žádné tajné klíče",
         "text": "Pro tuto integraci nejsou vyžadovány žádné tajné klíče"

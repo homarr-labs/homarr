@@ -1477,11 +1477,13 @@
       "edit": {
         "title": "Chỉnh sửa tích hợp {name}",
         "notification": {
+          "cacheRefreshFailed": "",
           "success": {
             "message": "Tích hợp đã được lưu thành công"
           },
           "error": {
             "message": "Không thể lưu tích hợp",
+            "conflict": "",
             "missingSecret": ""
           }
         },
@@ -1620,6 +1622,10 @@
         "authorization": {
           "title": "Lỗi ủy quyền",
           "description": "Yêu cầu không được ủy quyền. Vui lòng xác minh thông tin đăng nhập chính xác và đã được cấu hình với đủ quyền."
+        },
+        "credentialVerificationUnavailable": {
+          "title": "",
+          "description": ""
         },
         "statusCode": {
           "title": "Lỗi phản hồi",
@@ -1818,6 +1824,7 @@
         "title": "",
         "message": ""
       },
+      "apiKeyOverHttp": "",
       "noSecretsRequired": {
         "segmentTitle": "Không có bí mật",
         "text": "Tích hợp này không yêu cầu bí mật"
