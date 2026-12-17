@@ -13,9 +13,21 @@ interface TableLayoutOptions extends Record<string, unknown> {
 
 export type TableLayoutChange = "columnOrder" | "columnWidths";
 
+type TableLayout = Required<TableLayoutOptions>;
+type LayoutPatch = (base: TableLayout) => TableLayoutOptions;
+
+interface TableLayoutSave {
+  itemId: string | undefined;
+  apply: LayoutPatch;
+  result: Promise<TableLayout>;
+}
+
 interface PendingTableLayout {
   changes: Set<TableLayoutChange>;
-  layout: TableLayoutOptions;
+  initial: TableLayout;
+  previous?: Promise<TableLayout>;
+  apply: LayoutPatch;
+  itemId: string | undefined;
   onLayoutChange: (layout: TableLayoutOptions) => void | Promise<void>;
   storeKey: string;
 }
@@ -24,7 +36,7 @@ interface UseTableLayoutPersistenceProps {
   boardId: string | undefined;
   hasChangeAccess: boolean;
   itemId: string | undefined;
-  saveItemOptions: (input: { boardId: string; itemId: string; newOptions: TableLayoutOptions }) => void;
+  saveItemOptions: (input: { boardId: string; itemId: string; newOptions: TableLayoutOptions }) => Promise<void>;
   setOptions: (input: { newOptions: TableLayoutOptions }) => void;
 }
 
@@ -49,8 +61,8 @@ export const useTableLayoutPersistence = ({
 }: UseTableLayoutPersistenceProps) =>
   useCallback(
     (newOptions: TableLayoutOptions) => {
+      if (hasChangeAccess && boardId && itemId) return saveItemOptions({ boardId, itemId, newOptions });
       setOptions({ newOptions });
-      if (hasChangeAccess && boardId && itemId) saveItemOptions({ boardId, itemId, newOptions });
     },
     [boardId, hasChangeAccess, itemId, saveItemOptions, setOptions],
   );
@@ -108,18 +120,19 @@ export const usePersistedTableLayout = <T>({
   storeKeyPrefix,
   onLayoutChange,
 }: UsePersistedTableLayoutProps<T>) => {
-  const [saving, setSaving] = useState<PendingTableLayout[]>([]);
+  const [saving, setSaving] = useState<TableLayoutSave[]>([]);
   const [editingKey, setEditingKey] = useState<string>();
   const visibleAccessors = useMemo(() => columns.map(({ accessor }) => String(accessor)), [columns]);
   const storeKey = `${storeKeyPrefix}-${itemId ?? "preview"}-${[...visibleAccessors].toSorted().join(",")}`;
   const editing = editingKey === storeKey;
-  let columnOrder = persistedOrder;
-  let columnWidths = persistedWidths;
-  for (const pending of saving) {
-    if (pending.storeKey !== storeKey) continue;
-    columnOrder = pending.layout.columnOrder ?? columnOrder;
-    columnWidths = pending.layout.columnWidths ?? columnWidths;
+  let projected = { columnOrder: persistedOrder, columnWidths: persistedWidths };
+  let previous: Promise<TableLayout> | undefined;
+  for (const save of saving) {
+    if (save.itemId !== itemId) continue;
+    projected = { ...projected, ...save.apply(projected) };
+    previous = save.result;
   }
+  const { columnOrder, columnWidths } = projected;
   const savedOrder = useMemo(() => parseColumnOrder(columnOrder, columnAccessors), [columnAccessors, columnOrder]);
   const savedWidths = useMemo(() => parseColumnWidths(columnWidths, columnAccessors), [columnAccessors, columnWidths]);
   const visibleAccessorSet = useMemo(() => new Set(visibleAccessors), [visibleAccessors]);
@@ -188,29 +201,6 @@ export const usePersistedTableLayout = <T>({
     syncedLayoutKey,
   ]);
 
-  const layout = useMemo(() => {
-    const newLayout: TableLayoutOptions = {};
-    const fullOrder = [...savedOrder, ...columnAccessors.filter((accessor) => !savedOrder.includes(accessor))];
-    const reorderedVisibleColumns = [...columnsOrder];
-    const mergedOrder = fullOrder.map((accessor) =>
-      visibleAccessorSet.has(accessor) ? (reorderedVisibleColumns.shift() ?? accessor) : accessor,
-    );
-    if (JSON.stringify(mergedOrder) !== JSON.stringify(fullOrder)) newLayout.columnOrder = JSON.stringify(mergedOrder);
-
-    const widthMap: Record<string, number> = { ...savedWidths };
-    let widthsChanged = false;
-    for (const column of columns) {
-      const accessor = String(column.accessor);
-      const width = toPixelWidth(currentWidths[accessor]);
-      const defaultWidth = toPixelWidth(column.width);
-      if ((width ?? defaultWidth) !== (savedWidths[accessor] ?? defaultWidth)) widthsChanged = true;
-      if (width === undefined) delete widthMap[accessor];
-      else widthMap[accessor] = width;
-    }
-    if (widthsChanged) newLayout.columnWidths = JSON.stringify(widthMap);
-    return newLayout;
-  }, [columnAccessors, columns, columnsOrder, currentWidths, savedOrder, savedWidths, visibleAccessorSet]);
-
   const pendingLayout = useRef<PendingTableLayout | undefined>(undefined);
   const saveTimeout = useRef<number | undefined>(undefined);
   const flushPendingLayout = useCallback(() => {
@@ -220,17 +210,21 @@ export const usePersistedTableLayout = <T>({
     saveTimeout.current = undefined;
     if (!pending) return;
     setEditingKey(undefined);
-    if (Object.keys(pending.layout).length === 0) return;
-    const saved = pending.onLayoutChange(pending.layout);
-    if (!saved) return;
-    setSaving((current) => [...current, pending]);
-    const finish = () => {
-      setSaving((current) => current.filter((entry) => entry !== pending));
+    const save = async () => {
+      const base = pending.previous ? await pending.previous : pending.initial;
+      const patch = pending.apply(base);
+      if (Object.keys(patch).length === 0) return base;
+      try {
+        await pending.onLayoutChange(patch);
+        return { ...base, ...patch };
+      } catch {
+        setSyncedLayoutKey(undefined);
+        return base;
+      }
     };
-    void saved.then(finish, () => {
-      restoringLayoutKey.current = undefined;
-      finish();
-    });
+    const entry = { itemId: pending.itemId, apply: pending.apply, result: save() };
+    setSaving((current) => [...current, entry]);
+    void entry.result.then(() => setSaving((current) => current.filter((active) => active !== entry)));
   }, []);
   useEffect(() => {
     if (pendingLayout.current && pendingLayout.current.storeKey !== storeKey) flushPendingLayout();
@@ -239,25 +233,52 @@ export const usePersistedTableLayout = <T>({
   const updatePendingLayout = useCallback(() => {
     const pending = pendingLayout.current;
     if (!pending || pending.storeKey !== storeKey) return;
-    const nextLayout: TableLayoutOptions = {};
-    for (const change of pending.changes) {
-      const value = layout[change];
-      if (value !== undefined) nextLayout[change] = value;
+    const widths: Record<string, number | undefined> = {};
+    if (pending.changes.has("columnWidths")) {
+      const initial = parseColumnWidths(pending.initial.columnWidths, columnAccessors);
+      for (const column of columns) {
+        const key = String(column.accessor);
+        const width = toPixelWidth(currentWidths[key]);
+        const fallback = toPixelWidth(column.width);
+        if ((width ?? fallback) !== (initial[key] ?? fallback)) widths[key] = width;
+      }
     }
-    pending.layout = nextLayout;
-  }, [layout, storeKey]);
+    const reorder = pending.changes.has("columnOrder");
+    pending.apply = (base) => {
+      const patch: TableLayoutOptions = {};
+      if (reorder) {
+        const order = parseColumnOrder(base.columnOrder, columnAccessors);
+        const full = [...order, ...columnAccessors.filter((accessor) => !order.includes(accessor))];
+        const visible = [...columnsOrder];
+        const merged = full.map((key) => (visibleAccessorSet.has(key) ? (visible.shift() ?? key) : key));
+        if (merged.some((key, index) => key !== full[index])) patch.columnOrder = JSON.stringify(merged);
+      }
+      if (Object.keys(widths).length) {
+        patch.columnWidths = JSON.stringify({ ...parseColumnWidths(base.columnWidths, columnAccessors), ...widths });
+      }
+      return patch;
+    };
+  }, [columnAccessors, columns, columnsOrder, currentWidths, storeKey, visibleAccessorSet]);
   useEffect(updatePendingLayout, [updatePendingLayout]);
   const onColumnLayoutChange = useCallback(
     (change: TableLayoutChange) => {
       if (pendingLayout.current && pendingLayout.current.storeKey !== storeKey) flushPendingLayout();
-      pendingLayout.current ??= { changes: new Set(), layout: {}, onLayoutChange, storeKey };
+      pendingLayout.current ??= {
+        changes: new Set(),
+        initial: { columnOrder, columnWidths },
+        previous,
+        apply: () => ({}),
+        itemId,
+        onLayoutChange,
+        storeKey,
+      };
       setEditingKey(storeKey);
       pendingLayout.current.changes.add(change);
       updatePendingLayout();
       window.clearTimeout(saveTimeout.current);
       saveTimeout.current = window.setTimeout(flushPendingLayout, layoutSaveDelay);
     },
-    [flushPendingLayout, onLayoutChange, storeKey, updatePendingLayout],
+    [columnOrder, columnWidths, flushPendingLayout, itemId, onLayoutChange, previous, storeKey, updatePendingLayout],
   );
 
   if (!editing && syncedLayoutKey !== layoutKey)

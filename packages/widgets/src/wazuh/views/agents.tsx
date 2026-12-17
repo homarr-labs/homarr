@@ -27,7 +27,7 @@ import type { TablerIcon } from "@homarr/ui";
 import { WidgetEmptyState } from "../../common/empty-state";
 import { HomarrDataTable } from "../../common/homarr-data-table";
 import { getUsableWidgetQueryData, isInitialWidgetQueryPending } from "../../common/query-state";
-import { usePersistedTableLayout } from "../../common/use-persisted-table-layout";
+import { usePersistedTableLayout, useTableLayoutPersistence } from "../../common/use-persisted-table-layout";
 import { useWidgetNow } from "../../common/use-widget-now";
 import type { WazuhViewProps } from "../view-props";
 import { getWazuhOptionsScope } from "../views";
@@ -160,6 +160,13 @@ export function WazuhAgentsView({
   const { mutateAsync: saveItemOptions } = clientApi.widget.options.saveItemOptions.useMutation({
     scope: getWazuhOptionsScope(boardId, itemId),
     onError: () => showErrorNotification({ title: t("layoutSaveTitle"), message: t("layoutSaveMessage") }),
+  });
+  const persistLayout = useTableLayoutPersistence({
+    boardId,
+    hasChangeAccess,
+    itemId,
+    saveItemOptions,
+    setOptions,
   });
 
   const showIp = width >= 380;
@@ -305,13 +312,7 @@ export function WazuhAgentsView({
     columnWidths: options.columnWidths,
     itemId,
     storeKeyPrefix: "wazuh-agents",
-    onLayoutChange: (newOptions) => {
-      if (!hasChangeAccess || !boardId || !itemId) {
-        setOptions({ newOptions });
-        return;
-      }
-      return saveItemOptions({ boardId, itemId, newOptions });
-    },
+    onLayoutChange: persistLayout,
   });
 
   const compact = height < 170 || width < 260;
