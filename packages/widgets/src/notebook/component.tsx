@@ -8,7 +8,7 @@ import { getQueryKey } from "@trpc/react-query";
 import { clientApi } from "@homarr/api/client";
 import { useSession } from "@homarr/auth/client";
 import { constructBoardPermissions } from "@homarr/auth/shared";
-import { useRequiredBoard } from "@homarr/boards/context";
+import { useRequiredBoard, useVerifyNotebookSave } from "@homarr/boards/context";
 import { createId } from "@homarr/common";
 import { showErrorNotification } from "@homarr/notifications";
 
@@ -98,10 +98,12 @@ function NotebookSession({ scope, instanceId, isCurrent, ...props }: NotebookSes
     return new NotebookDraft(scope);
   });
   const edit = useSyncExternalStore(draft.subscribe, draft.getSnapshot, draft.getSnapshot);
+  const verifyNotebookSave = useVerifyNotebookSave();
   const { mutateAsync, reset } = clientApi.widget.options.saveGuardedItemOptions.useMutation({
     scope: { id: `notebook-content:${boardId ?? "preview"}:${itemId ?? "preview"}` },
     gcTime: 0,
     networkMode: "always",
+    onSuccess: (_, input) => verifyNotebookSave(input),
   });
   const [isLoadingEditor, setIsLoadingEditor] = useState(false);
   const pendingRef = useRef(false);

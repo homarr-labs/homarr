@@ -1,18 +1,20 @@
 "use client";
 
 import { useLayoutEffect } from "react";
-import type { MutationCache } from "@tanstack/react-query";
+import type { MutationCache, Query } from "@tanstack/react-query";
 import { matchMutation, replaceEqualDeep, useQueryClient } from "@tanstack/react-query";
 import { getMutationKey, getQueryKey } from "@trpc/react-query";
 
+import type { RouterInputs } from "@homarr/api";
 import { clientApi } from "@homarr/api/client";
 import { isRecord } from "@homarr/common";
 
 import type { Board } from "./layout-data";
 
 interface PendingWidgetSave {
-  query: object;
+  query: Query<Board>;
   saved: BoardRevision["saved"];
+  confirming?: Board;
   itemId: string;
   instanceId: string | null | undefined;
   options: Record<string, unknown>;
@@ -37,7 +39,8 @@ const pendingWidgetSaves = new WeakMap<object, PendingWidgetSave>();
 
 export const getPendingWidgetSave = (mutation: object, saved: BoardRevision["saved"], query?: object) => {
   const pending = pendingWidgetSaves.get(mutation);
-  if (pending && (pending.saved === saved || pending.query === query)) return pending;
+  if (pending && (pending.saved === saved || pending.confirming === saved.board || pending.query === query))
+    return pending;
 };
 
 export const getReconciledDraft = (board: Board) => reconciledDrafts.get(board)?.current ?? board;
@@ -144,6 +147,42 @@ const confirmWidgetSave = (
   if (next !== before) return next;
 };
 
+export const useVerifyNotebookSave = () => {
+  const utils = clientApi.useUtils();
+  const client = useQueryClient();
+  return async (input: RouterInputs["widget"]["options"]["saveGuardedItemOptions"]) => {
+    const mutation = client.getMutationCache().find({
+      status: "pending",
+      predicate: (candidate) => candidate.state.variables === input,
+    });
+    const source = mutation && pendingWidgetSaves.get(mutation);
+    const board = source?.query.state.data;
+    if (!source || board?.id !== input.boardId || client.getQueryCache().get(source.query.queryHash) !== source.query)
+      return;
+    const { saved } = getBoardRevision(board);
+    if (source.saved === saved) return;
+    const item = saved.board.items.find((candidate) => candidate.id === source.itemId);
+    if (
+      item?.kind !== "notebook" ||
+      item.instanceId !== source.instanceId ||
+      item.options.content === input.newOptions.content
+    )
+      return;
+
+    source.confirming = saved.board;
+    const current = await utils.client.board.getBoardByName.query({ name: board.name });
+    const note = current.items.find((candidate) => candidate.id === source.itemId);
+    if (
+      current.id !== board.id ||
+      note?.kind !== "notebook" ||
+      note.instanceId !== item.instanceId ||
+      note.options.content !== input.newOptions.content
+    ) {
+      delete source.confirming;
+    }
+  };
+};
+
 export const useTrackWidgetSaves = ({ id, name }: Board) => {
   const utils = clientApi.useUtils();
   const client = useQueryClient();
@@ -197,32 +236,17 @@ export const useTrackWidgetSaves = ({ id, name }: Board) => {
       if (type === "error" || source?.query !== query) return;
       const item = revision.saved.board.items.find((candidate) => candidate.id === source.itemId);
       if (!item || item.instanceId !== source.instanceId) return;
-      const publish = (target: Board, pending: PendingWidgetSave) => {
-        const next = confirmWidgetSave(client.getMutationCache(), target, pending, patch);
-        if (!next) return;
-        void utils.board.getBoardByName.cancel({ name });
-        utils.board.getBoardByName.setData({ name }, next);
-      };
-      if (source.saved === revision.saved) return publish(board, source);
-      if (!isRecord(input.newOptions)) return;
-      if (item.kind === "notebook" && Object.hasOwn(patch, "content")) {
-        if (item.options.content === patch.content) return;
-        const baseline = revision.saved.board;
-        const verifyNoteAsync = async () => {
-          const current = await utils.client.board.getBoardByName.query({ name }).catch(() => undefined);
-          if (current?.id !== id || client.getQueryCache().get(query.queryHash) !== query) return;
-          const note = current.items.find((candidate) => candidate.id === item.id);
-          if (!note || note.instanceId !== item.instanceId || note.options.content !== patch.content) return;
-          const latest = query.state.data;
-          if (!latest || getBoardRevision(latest) !== revision || revision.saved.board !== baseline) return;
-          if (!source.undoItems && !latest.items.some((candidate) => candidate.id === item.id)) return;
-          publish(latest, { ...source, options: item.options });
-        };
-        void verifyNoteAsync();
-        return;
+      if (source.saved !== revision.saved) {
+        if (!isRecord(input.newOptions)) return;
+        if (item.kind === "notebook" && Object.hasOwn(patch, "content")) {
+          if (source.confirming !== revision.saved.board) return;
+          source.options = item.options;
+        } else if (Object.keys(patch).some((key) => item.options[key] !== source.options[key])) return;
       }
-      if (Object.keys(patch).some((key) => item.options[key] !== source.options[key])) return;
-      publish(board, source);
+      const next = confirmWidgetSave(client.getMutationCache(), board, source, patch);
+      if (!next) return;
+      if (!source.confirming) void utils.board.getBoardByName.cancel({ name });
+      utils.board.getBoardByName.setData({ name }, next);
     });
   }, [client, id, name, utils]);
 };

@@ -11,6 +11,8 @@ import { useTrackWidgetSaves } from "./board-revision";
 import { useEditMode } from "./edit-mode";
 import { boardViewportWidthCookieName, getLayoutIdForViewportWidth } from "./layout-selection";
 
+export { useVerifyNotebookSave } from "./board-revision";
+
 type Board = RouterOutputs["board"]["getBoardByName"];
 
 interface BoardContextValue {
