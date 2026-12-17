@@ -193,7 +193,7 @@ export default function NotificationsWidget({
       <InlineConfirmButton
         key={bulkDeleteKey}
         size="compact-xs"
-        mih={isShort ? "2.5rem" : undefined}
+        mih={isShort ? "3.5em" : undefined}
         variant="subtle"
         color="red"
         leftSection={<IconTrash style={iconSizes.md} />}
