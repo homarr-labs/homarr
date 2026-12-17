@@ -78,11 +78,18 @@ export const notificationsRouter = createTRPCRouter({
       if (ctx.session.apiKey) {
         throw new TRPCError({ code: "FORBIDDEN", message: "Bulk deletion requires a signed-in user session." });
       }
-      const remainingSessionMs = Date.parse(ctx.session.expires) - Date.now();
+      const sessionExpiresAt = Date.parse(ctx.session.expires);
+      const remainingSessionMs = sessionExpiresAt - Date.now();
       if (!Number.isFinite(remainingSessionMs) || remainingSessionMs <= 0) {
         throw new TRPCError({ code: "UNAUTHORIZED" });
       }
       const deadline = AbortSignal.timeout(Math.min(BULK_DELETE_TIMEOUT_MS, remainingSessionMs));
+      const checkDeadline = () => {
+        if (Date.now() >= sessionExpiresAt) throw new TRPCError({ code: "UNAUTHORIZED" });
+        if (deadline.aborted) {
+          throw new TRPCError({ code: "TIMEOUT", message: "Bulk deletion timed out. Refresh before retrying." });
+        }
+      };
       checkSourceRevision(ctx.integration, input.sourceRevision);
       const { notifications } = input;
       if (new Set(notifications.map(({ id }) => id)).size !== notifications.length) {
@@ -93,7 +100,7 @@ export const notificationsRouter = createTRPCRouter({
       }
       const integration = await createIntegrationAsync(ctx.integration);
       const recheckAccessAsync = async () => {
-        deadline.throwIfAborted();
+        checkDeadline();
         const { user } = ctx.session;
         const permissions = await getCurrentUserPermissionsAsync(ctx.db, user.id);
         const session = { ...ctx.session, user: { ...user, permissions } };
@@ -101,15 +108,15 @@ export const notificationsRouter = createTRPCRouter({
           ctx.integration.kind,
         ]);
         checkSourceRevision(current, input.sourceRevision);
+        checkDeadline();
       };
       const lock = createLockChannel(`notifications:delete:${ctx.integration.id}`, { useBoundedCacheClient: true });
       const token = await lock.acquireAsync(BULK_DELETE_LOCK_SECONDS);
       if (!token) return { busy: true, hasFailures: false };
       let hasFailures = false;
       try {
-        for (const [index, batch] of splitToChunksWithNItems(notifications, 4).entries()) {
-          if (index > 0) await recheckAccessAsync();
-          deadline.throwIfAborted();
+        for (const batch of splitToChunksWithNItems(notifications, 4)) {
+          await recheckAccessAsync();
           let targets = batch;
           if (ctx.integration.kind === "homeAssistant") {
             const current = await integration.getNotificationsAsync();
@@ -119,7 +126,6 @@ export const notificationsRouter = createTRPCRouter({
             if (targets.length === 0) continue;
             await recheckAccessAsync();
           }
-          deadline.throwIfAborted();
           const results = await Promise.allSettled(
             targets.map(({ id }) => integration.deleteNotificationAsync(id, deadline)),
           );
