@@ -124,6 +124,13 @@ const forecastResultSchema = z.object({
 
 export { SmartHomeActionNotSupportedError, SmartHomeEntityNotFoundError } from "./homeassistant-errors";
 
+const dismissNotificationCommand = (id: string) => ({
+  type: "call_service",
+  domain: "persistent_notification",
+  service: "dismiss",
+  service_data: { notification_id: id },
+});
+
 export class HomeAssistantIntegration
   extends Integration
   implements
@@ -151,7 +158,8 @@ export class HomeAssistantIntegration
     const result = await this.getConnection().sendAsync({ type: "persistent_notification/get" });
     return persistentNotificationsSchema.parse(result).map((notification) => ({
       id: notification.notification_id,
-      time: notification.created_at,
+      revision: createKeyedFingerprint(JSON.stringify(notification)),
+      time: new Date(notification.created_at),
       title: notification.title?.trim() || "Home Assistant",
       body: notification.message,
       contentType: "text/markdown",
@@ -159,13 +167,13 @@ export class HomeAssistantIntegration
     }));
   }
 
-  public async deleteNotificationAsync(id: string): Promise<void> {
-    await this.getConnection().sendAsync({
-      type: "call_service",
-      domain: "persistent_notification",
-      service: "dismiss",
-      service_data: { notification_id: id },
-    });
+  public async deleteNotificationAsync(id: string, signal?: AbortSignal): Promise<void> {
+    await this.getConnection().sendAsync(dismissNotificationCommand(id), signal);
+  }
+
+  public async prepareNotificationDeletionAsync(signal: AbortSignal) {
+    const send = await this.getConnection().prepareBatchAsync(signal);
+    return (id: string) => send(dismissNotificationCommand(id));
   }
 
   public async getSnapshotAsync(selection: SmartHomeEntitySelection): Promise<SmartHomeSnapshot> {

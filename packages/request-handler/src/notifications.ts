@@ -7,7 +7,7 @@ import { createIntegrationRequestHandler } from "./lib/integration-request-handl
 export const notificationsRequestHandler = createIntegrationRequestHandler<
   Notification[],
   IntegrationKindByCategory<"notifications">,
-  Record<string, never>
+  { collectionGeneration?: string }
 >({
   cacheNamespace: "notifications:list",
   async requestAsync(integration) {
