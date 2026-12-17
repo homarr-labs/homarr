@@ -1,4 +1,5 @@
-import { getContainerDeck, updateContainerDeck } from "@homarr/boards/deck";
+import type { DeckRect as Rect } from "@homarr/boards/deck";
+import { doDeckRectsOverlap, getContainerDeck, updateContainerDeck } from "@homarr/boards/deck";
 import { boardGridCoordinateLimit } from "@homarr/validation/shared";
 
 import type { Board, ContainerSection } from "~/app/[locale]/boards/_types";
@@ -6,23 +7,10 @@ import { getFirstEmptyPosition } from "./empty-position";
 import type { DeckCardScope } from "./section-elements";
 import { getSectionElements } from "./section-elements";
 
-interface Rect {
-  xOffset: number;
-  yOffset: number;
-  width: number;
-  height: number;
-}
-
 interface Mover {
   id: string;
   rect: Rect;
 }
-
-const overlaps = (a: Rect, b: Rect) =>
-  a.xOffset < b.xOffset + b.width &&
-  a.xOffset + a.width > b.xOffset &&
-  a.yOffset < b.yOffset + b.height &&
-  a.yOffset + a.height > b.yOffset;
 
 export const getDeckRowLimit = (container: ContainerSection, containerLayout: { height: number }) => {
   if (container.options.scrollable) return boardGridCoordinateLimit;
@@ -49,7 +37,7 @@ const packMovers = (
       keepPositions &&
       candidate.xOffset + width <= area.width &&
       fitsRows(candidate) &&
-      !occupied.some((element) => overlaps(element, candidate));
+      !occupied.some((element) => doDeckRectsOverlap(element, candidate));
     let spot: Rect | undefined = candidate;
     if (!fitsInPlace) {
       const position = getFirstEmptyPosition(occupied, area.width, area.height, { width, height: rect.height });

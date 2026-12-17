@@ -44,17 +44,10 @@ export type DeckChange =
   | { type: "reorder"; cardId: string; toIndex: number }
   | { type: "restore"; cards: readonly { cardId: string; itemIds: readonly string[] }[] };
 
-export type DeckPlacementRejection =
-  | "missingSection"
-  | "missingLayout"
-  | "missingCard"
-  | "cardFull"
-  | "containerInDeck";
-
 export type DeckPlacement =
   | { status: "section" }
   | { status: "card"; cardId: string; itemIds: readonly string[]; holdsContainers: boolean }
-  | { status: "rejected"; reason: DeckPlacementRejection };
+  | { status: "rejected" };
 
 export interface DestinationOption {
   key: string;
@@ -145,11 +138,10 @@ export const resolveDeckPlacement = (
   destination: ItemDestination,
   entry?: PlacedEntry | readonly PlacedEntry[],
 ): DeckPlacement => {
-  const section = board.sections.find(({ id }) => id === destination.sectionId);
-  const deck = section && getContainerDeck(board, section.id);
+  const deck = getContainerDeck(board, destination.sectionId);
   if (!deck) {
     if (destination.cardId === undefined) return { status: "section" };
-    return { status: "rejected", reason: section ? "missingCard" : "missingSection" };
+    return { status: "rejected" };
   }
   const { layoutId } = destination;
   if (
@@ -157,20 +149,20 @@ export const resolveDeckPlacement = (
     (!board.layouts.some(({ id }) => id === layoutId) ||
       !findContainer(board, deck.sectionId)?.layouts.some((layout) => layout.layoutId === layoutId))
   ) {
-    return { status: "rejected", reason: "missingLayout" };
+    return { status: "rejected" };
   }
   const card = deck.cards.find(({ id }) => id === destination.cardId);
-  if (!card) return { status: "rejected", reason: "missingCard" };
+  if (!card) return { status: "rejected" };
   const entries = toEntries(entry);
   const entersAsContainer = entries.some(
     ({ id, type }) => type === "section" && (!card.holdsContainers || !isNestedIn(board, deck.sectionId, id, layoutId)),
   );
-  if (entersAsContainer) return { status: "rejected", reason: "containerInDeck" };
+  if (entersAsContainer) return { status: "rejected" };
   const movingItemIds = new Set(entries.filter(({ type }) => type === "item").map(({ id }) => id));
   const itemIds = card.itemIds.filter((id) => !movingItemIds.has(id));
   let addedCount = movingItemIds.size;
   if (entry === undefined) addedCount = 1;
-  if (itemIds.length + addedCount > deckCardItemLimit) return { status: "rejected", reason: "cardFull" };
+  if (itemIds.length + addedCount > deckCardItemLimit) return { status: "rejected" };
   return { status: "card", cardId: card.id, itemIds, holdsContainers: card.holdsContainers };
 };
 
@@ -239,14 +231,14 @@ const withDeckOptions = (board: Board, sectionId: string, smart: ContainerDeckOp
   ),
 });
 
-interface Rect {
+export interface DeckRect {
   xOffset: number;
   yOffset: number;
   width: number;
   height: number;
 }
 
-const overlaps = (a: Rect, b: Rect) =>
+export const doDeckRectsOverlap = (a: DeckRect, b: DeckRect) =>
   a.xOffset < b.xOffset + b.width &&
   a.xOffset + a.width > b.xOffset &&
   a.yOffset < b.yOffset + b.height &&
@@ -263,7 +255,7 @@ const collidesWithNestedContainers = (board: Board, sectionId: string, itemIds: 
       item.layouts.some(
         (layout) =>
           layout.sectionId === sectionId &&
-          nested.some((container) => container.layoutId === layout.layoutId && overlaps(layout, container)),
+          nested.some((container) => container.layoutId === layout.layoutId && doDeckRectsOverlap(layout, container)),
       ),
   );
 };

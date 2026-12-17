@@ -34,10 +34,10 @@ import { selectDeckCard } from "./deck-card-selection";
 import { useDeckCardTitle } from "./use-deck-card-title";
 import classes from "./deck.module.css";
 
-export const useDeckChange = (sectionId: string) => {
+const useDeckChange = (sectionId: string) => {
   const { updateBoard } = useUpdateBoard();
   const t = useI18n("section.container.deck.error");
-  return (change: Exclude<DeckChange, { type: "assign" }>) => {
+  return (change: Exclude<DeckChange, { type: "assign" | "restore" }>) => {
     let accepted = false;
     updateBoard((previous) => {
       const next = updateContainerDeck(previous, sectionId, change);
