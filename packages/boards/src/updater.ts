@@ -67,25 +67,32 @@ export const useBoardSaveOptions = (id: string) => {
     const saveAsync = async (draft: Board) => {
       const revision = getBoardRevision(draft);
       const board = getReconciledDraft(draft);
-      let expectedRevision = revision.saved.current;
       if (revision.updates) {
         const current = await utils.client.board.getBoardByName.query({ name: board.name });
-        if (!matchesWidgetSaves(revision, current)) throw new BoardSaveConflictError();
-        expectedRevision = current.contentRevision;
+        if (
+          getBoardRevision(draft) !== revision ||
+          current.lastEditorRevision !== revision.saved.lastEditorRevision ||
+          !matchesWidgetSaves(revision, current)
+        ) {
+          throw new BoardSaveConflictError();
+        }
+        revision.saved.current = current.contentRevision;
+        revision.saved.board = current;
+        delete revision.updates;
       }
       const input = {
         id: board.id,
         items: board.items,
         sections: board.sections,
-        expectedRevision,
+        expectedRevision: revision.saved.current,
         includeCreatedItems: true,
         saveId: createId(),
       };
       const acknowledge = (saved: NonNullable<RouterOutputs["board"]["saveBoard"]>) => {
         delete revision.saved.recover;
         revision.saved.current = saved.contentRevision;
+        revision.saved.lastEditorRevision = saved.contentRevision;
         revision.saved.board = board;
-        delete revision.updates;
         if (!saved.createdItems) return;
         const latest = utils.board.getBoardByName.getData({ name: board.name });
         const next = reconcileCreatedItems(client.getMutationCache(), board, latest, saved.createdItems);
@@ -96,7 +103,7 @@ export const useBoardSaveOptions = (id: string) => {
         saved = await utils.client.board.saveBoard.mutate(input);
       } catch (error) {
         if (isRefusedSave(error)) throw error;
-        revision.saved.recover = async () => {
+        revision.saved.recover = async (retryingDraft) => {
           const result = await utils.client.board.recoverBoardSave.mutate(input).catch((failure: unknown) => {
             if (!isRefusedSave(failure)) throw failure;
             delete revision.saved.recover;
@@ -104,15 +111,20 @@ export const useBoardSaveOptions = (id: string) => {
           });
           if (!result) return false;
           if ("changed" in result) {
-            const confirmed = getBoardRevision(draft);
-            if (!confirmed.updates) return false;
+            const confirmed = getBoardRevision(retryingDraft);
+            if (confirmed.saved !== revision.saved || !confirmed.updates) throw new BoardSaveConflictError();
             const current = await utils.client.board.getBoardByName.query({ name: board.name });
-            if (!matchesWidgetSaves(confirmed, current, board, result.createdItems)) return false;
+            if (
+              current.lastEditorRevision !== result.contentRevision ||
+              !matchesWidgetSaves(getBoardRevision(retryingDraft), current, board, result.createdItems)
+            ) {
+              throw new BoardSaveConflictError();
+            }
           }
           acknowledge(result);
           return true;
         };
-        if (await revision.saved.recover().catch(() => false)) return;
+        if (await revision.saved.recover(draft).catch(() => false)) return;
         throw error;
       }
       if (saved) acknowledge(saved);
@@ -123,12 +135,12 @@ export const useBoardSaveOptions = (id: string) => {
       scope: { id: `board-save:${id}` },
       mutationFn: async (draft: Board) => {
         const revision = getBoardRevision(draft);
-        if (revision.saved.recover) await revision.saved.recover();
+        if (revision.saved.recover) await revision.saved.recover(draft);
         try {
           await saveAsync(draft);
         } catch (error) {
           if (!isSaveConflict(error)) throw error;
-          if (revision.saved.recover && (await revision.saved.recover())) return saveAsync(draft);
+          if (revision.saved.recover && (await revision.saved.recover(draft))) return saveAsync(draft);
           if (getBoardRevision(draft) === revision) await waitForWidgetSaveAsync(client.getMutationCache(), draft);
           const confirmed = getBoardRevision(draft);
           const current = utils.board.getBoardByName.getData({ name: draft.name });

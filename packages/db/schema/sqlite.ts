@@ -879,6 +879,7 @@ export const integrationSecretRelations = relations(integrationSecrets, ({ one }
 }));
 
 export const boardRelations = relations(boards, ({ many, one }) => ({
+  saveReceipt: one(boardSaveReceipts, { fields: [boards.id], references: [boardSaveReceipts.boardId] }),
   sections: many(sections),
   items: many(items),
   creator: one(users, {

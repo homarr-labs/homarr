@@ -21,7 +21,13 @@ interface PendingWidgetSave {
 }
 
 interface BoardRevision {
-  saved: { current: string; board: Board; edits: number; recover?: () => Promise<boolean> };
+  saved: {
+    current: string;
+    lastEditorRevision?: string;
+    board: Board;
+    edits: number;
+    recover?: (draft: Board) => Promise<boolean>;
+  };
   updates?: Map<string, Record<string, unknown>>;
 }
 
@@ -39,7 +45,9 @@ export const getReconciledDraft = (board: Board) => reconciledDrafts.get(board)?
 export const getBoardRevision = (board: Board): BoardRevision => {
   const revision = revisionByDraft.get(board);
   if (revision) return revision;
-  const initial: BoardRevision = { saved: { current: board.contentRevision, board, edits: 0 } };
+  const initial: BoardRevision = {
+    saved: { current: board.contentRevision, lastEditorRevision: board.lastEditorRevision, board, edits: 0 },
+  };
   revisionByDraft.set(board, initial);
   return initial;
 };

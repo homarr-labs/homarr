@@ -117,6 +117,8 @@ const boardSaveResultSchema = z.object({
   contentRevision: z.string(),
   createdItems: z.array(z.object({ id: z.string(), instanceId: z.string() })).optional(),
 });
+const parseBoardSaveReceipt = (receipt: { result: string }) => boardSaveResultSchema.parse(JSON.parse(receipt.result));
+
 const getBoardSaveHash = (userId: string, input: z.infer<typeof boardSaveSchema>) =>
   createHash("sha256")
     .update(superjson.stringify([userId, input]))
@@ -1757,15 +1759,9 @@ export const boardRouter = createTRPCRouter({
   recoverBoardSave: protectedProcedure.input(boardSaveSchema).mutation(async ({ input, ctx }) => {
     await throwIfActionForbiddenAsync(ctx, eq(boards.id, input.id), "modify");
     if (!input.saveId || !input.expectedRevision) return null;
-    const receipt = await ctx.db.query.boardSaveReceipts.findFirst({
-      where: and(
-        eq(boardSaveReceipts.boardId, input.id),
-        eq(boardSaveReceipts.requestHash, getBoardSaveHash(ctx.session.user.id, input)),
-      ),
-    });
-    if (!receipt) return null;
-    const saved = boardSaveResultSchema.parse(JSON.parse(receipt.result));
     const current = await ctx.db.query.boards.findFirst(getBoardSnapshotQuery(input.id));
+    if (current?.saveReceipt?.requestHash !== getBoardSaveHash(ctx.session.user.id, input)) return null;
+    const saved = parseBoardSaveReceipt(current.saveReceipt);
     if (getBoardContentRevision(current) !== saved.contentRevision) return { ...saved, changed: true };
     return saved;
   }),
@@ -1801,11 +1797,18 @@ export const boardRouter = createTRPCRouter({
           message: "Reload the board and pass its contentRevision as expectedRevision when saving deck cards.",
         });
       }
-      if (input.expectedRevision && input.expectedRevision !== getBoardContentRevision(snapshot)) {
-        throw boardSaveConflict();
+      const requestHash = input.saveId && input.expectedRevision && getBoardSaveHash(ctx.session.user.id, input);
+      if (input.expectedRevision) {
+        const current = getBoardContentRevision(snapshot);
+        if (input.expectedRevision !== current) {
+          if (requestHash && requestHash === snapshot.saveReceipt?.requestHash) {
+            const previous = parseBoardSaveReceipt(snapshot.saveReceipt);
+            if (previous.contentRevision === current) return previous;
+          }
+          throw boardSaveConflict();
+        }
       }
 
-      const requestHash = input.saveId && input.expectedRevision && getBoardSaveHash(ctx.session.user.id, input);
       let saved: { contentRevision: string } | undefined;
       let createdItems: { id: string; instanceId: string }[] | undefined;
       await serializeBoardItemPlacementAsync(input.id, async () => {
@@ -2074,7 +2077,7 @@ export const boardRouter = createTRPCRouter({
               }
               if (input.expectedRevision) {
                 const current = await transaction.query.boards.findFirst(getBoardSnapshotQuery(input.id));
-                saved = { contentRevision: getBoardContentRevision(current) };
+                saved = { contentRevision: getBoardContentRevision(current, requestHash) };
                 const receipt = getReceipt(saved);
                 if (receipt) {
                   await transaction
@@ -2269,7 +2272,7 @@ export const boardRouter = createTRPCRouter({
               }
               if (input.expectedRevision) {
                 const current = transaction.query.boards.findFirst(getBoardSnapshotQuery(input.id)).sync();
-                saved = { contentRevision: getBoardContentRevision(current) };
+                saved = { contentRevision: getBoardContentRevision(current, requestHash) };
                 const receipt = getReceipt(saved);
                 if (receipt) {
                   transaction
@@ -3225,6 +3228,7 @@ const getBoardSnapshotQuery = (boardId: string) => ({
   where: eq(boards.id, boardId),
   columns: { id: true as const },
   with: {
+    saveReceipt: { columns: { requestHash: true as const, result: true as const } },
     layouts: { orderBy: asc(layouts.id) },
     sections: { with: { layouts: { orderBy: asc(sectionLayouts.layoutId) } } },
     items: {
@@ -3271,9 +3275,10 @@ const haveSameSnapshotRows = <T extends { id: string }>(
 
 const defaultAdvancedOptions = superjson.stringify(itemAdvancedOptionsSchema.parse({}));
 
-const getBoardContentRevision = (board: BoardSnapshot | undefined) => {
+const getBoardContentRevision = (board: BoardSnapshot | undefined, requestHash = board?.saveReceipt?.requestHash) => {
   if (!board) throw boardSaveConflict();
   const hash = createHash("sha256").update(JSON.stringify(board.id));
+  if (requestHash) hash.update(requestHash);
   const addRows = (rows: unknown[]) => {
     for (const row of rows.map((value) => JSON.stringify(value)).toSorted()) hash.update(row);
   };
@@ -3299,6 +3304,7 @@ const boardSaveConflict = () =>
 const assertBoardCurrent = (snapshot: BoardWriteSnapshot, current: BoardSnapshot | undefined) => {
   if (
     current &&
+    snapshot.saveReceipt?.requestHash === current.saveReceipt?.requestHash &&
     isDeepStrictEqual(snapshot.layouts, current.layouts) &&
     haveSameSnapshotRows(snapshot.sections, current.sections) &&
     haveSameSnapshotRows(snapshot.items, current.items, (previous, item) => {
@@ -3375,6 +3381,7 @@ const getFullBoardWithWhereAsync = async (
   const board = await db.query.boards.findFirst({
     where,
     with: {
+      saveReceipt: { columns: { requestHash: true, result: true } },
       creator: {
         columns: {
           id: true,
@@ -3425,7 +3432,10 @@ const getFullBoardWithWhereAsync = async (
     return getFullBoardWithWhereAsync(db, where, userId, false);
   }
 
-  return { ...board, ...parseBoardContent(board), contentRevision: getBoardContentRevision(board) };
+  const { saveReceipt, ...publicBoard } = board;
+  const editor: { lastEditorRevision?: string } = {};
+  if (saveReceipt) editor.lastEditorRevision = parseBoardSaveReceipt(saveReceipt).contentRevision;
+  return { ...publicBoard, ...parseBoardContent(board), ...editor, contentRevision: getBoardContentRevision(board) };
 };
 
 type StoredBoardSection = BoardSnapshot["sections"][number] & { collapseStates?: { collapsed: boolean }[] };
