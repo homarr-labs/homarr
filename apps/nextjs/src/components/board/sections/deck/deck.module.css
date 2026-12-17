@@ -34,6 +34,7 @@
   display: flex;
   justify-content: center;
   align-items: center;
+  margin-inline: var(--deck-inset);
   padding-inline: min(calc(2px * var(--board-canvas-ui-scale, 1)), 5%);
   overflow: hidden;
   touch-action: none;
@@ -43,6 +44,19 @@
   border-block-start: 1px solid var(--deck-border);
   border-end-start-radius: calc(var(--paper-radius, var(--mantine-radius-md)) - var(--deck-inset));
   border-end-end-radius: calc(var(--paper-radius, var(--mantine-radius-md)) - var(--deck-inset));
+}
+
+.footer[data-editing] {
+  --resize-space: clamp(0px, 100% - var(--deck-control-size), 6.25rem);
+  margin-left: calc(var(--resize-space) * 0.7);
+  margin-right: calc(var(--resize-space) * 0.3);
+  padding-inline: 0;
+}
+
+:has(> [data-grid-item-content] > [data-board-container-collapsed="false"] > [data-board-container-body] > .deck)
+  ~ [data-grid-resize-handle="s"] {
+  left: calc(var(--board-grid-item-inset) + 3rem);
+  bottom: calc(var(--board-grid-item-inset) + 0.25rem);
 }
 
 .footer[data-dragging] {

@@ -229,9 +229,9 @@ export const ContainerDeckView = ({ section, deck, label, collapsed, renderCard 
         pos="relative"
         flex="none"
         h="var(--deck-footer-height)"
-        mx="var(--deck-inset)"
         mb="var(--deck-inset)"
         data-deck-footer
+        data-editing={isEditMode || undefined}
         data-grid-no-drag
         data-dragging={swipe.offset === null ? undefined : true}
         data-compact={compact || undefined}
