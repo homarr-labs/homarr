@@ -217,6 +217,7 @@
         "dockerWarningTitle": "Sommige Docker labels zijn gewijzigd tijdens installatie",
         "dockerWarningDescription": "{count, plural, one {# geselecteerde Docker resultaat kon niet worden toegepast omdat de service is veranderd, gericht tegen een ander bord, of omdat de widget niet compatibel was} other {# de geselecteerde Docker resultaten konden niet worden toegepast omdat de diensten zijn veranderd, gericht op een ander board, of omdat de widgets niet compatibel waren}}",
         "errorTitle": "Bord kon niet worden gebouwd",
+        "inProgress": "",
         "progress": {
           "applying": "Verbindingen testen en je bord bouwen",
           "done": "Jouw bord is klaar"
@@ -225,6 +226,11 @@
       "finish": {
         "title": "Je eerste bord is klaar.",
         "description": "Homarr heeft de stukken die u selecteerde verbonden en de rest bewerkbaar gehouden. Open nu het bord; de korte in-product rondleiding laat zien dat je de bewerkingsmodus, widgets, lay-outs en zoekopdrachten aanpast.",
+        "recoveredTitle": "",
+        "alreadyComplete": "",
+        "unconfirmed": "",
+        "checkBoard": "",
+        "openSavedBoard": "",
         "openBoard": "Mijn bord openen",
         "manageTitle": "Beheren",
         "manageDescription": "Afstemming van apps, integraties, borden, gebruikers en serverinstellingen.",

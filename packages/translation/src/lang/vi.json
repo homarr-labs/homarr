@@ -217,6 +217,7 @@
         "dockerWarningTitle": "Một số nhãn Docker đã thay đổi trong quá trình thiết lập",
         "dockerWarningDescription": "{count, plural, other {Không thể áp dụng # kết quả Docker đã chọn vì các dịch vụ đã thay đổi, nhắm đến bảng khác hoặc tiện ích không tương thích}}.",
         "errorTitle": "Không thể xây dựng bảng",
+        "inProgress": "",
         "progress": {
           "applying": "Đang kiểm tra kết nối và xây dựng bảng của bạn",
           "done": "Bảng của bạn đã sẵn sàng"
@@ -225,6 +226,11 @@
       "finish": {
         "title": "Bảng đầu tiên của bạn đã sẵn sàng.",
         "description": "Homarr đã kết nối các thành phần bạn chọn và vẫn cho phép chỉnh sửa phần còn lại. Mở bảng ngay; chuyến tham quan ngắn trong ứng dụng có thể hướng dẫn bạn về chế độ chỉnh sửa, tiện ích, bố cục và tìm kiếm.",
+        "recoveredTitle": "",
+        "alreadyComplete": "",
+        "unconfirmed": "",
+        "checkBoard": "",
+        "openSavedBoard": "",
         "openBoard": "Mở bảng của tôi",
         "manageTitle": "Quản lý",
         "manageDescription": "Tinh chỉnh ứng dụng, tích hợp, bảng, người dùng và cài đặt máy chủ.",

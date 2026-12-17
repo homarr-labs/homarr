@@ -217,6 +217,7 @@
         "dockerWarningTitle": "設定期間部分 Docker 標籤已變更",
         "dockerWarningDescription": "{count, plural, other {# 個選取的 Docker 結果無法套用，因為其服務已變更、指定了其他面板，或其小工具不相容。}}。",
         "errorTitle": "無法建立面板",
+        "inProgress": "",
         "progress": {
           "applying": "正在測試連線並建立您的面板",
           "done": "您的面板已準備就緒"
@@ -225,6 +226,11 @@
       "finish": {
         "title": "您的第一個面板已準備就緒。",
         "description": "Homarr 已連線您選取的元件，並保留其餘內容供您編輯。現在開啟面板；產品內的簡短導覽可向您展示編輯模式、小工具、版面配置和搜尋功能。",
+        "recoveredTitle": "",
+        "alreadyComplete": "",
+        "unconfirmed": "",
+        "checkBoard": "",
+        "openSavedBoard": "",
         "openBoard": "開啟我的面板",
         "manageTitle": "管理",
         "manageDescription": "微調應用程式、整合、面板、使用者和伺服器設定。",

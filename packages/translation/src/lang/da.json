@@ -217,6 +217,7 @@
         "dockerWarningTitle": "Nogle Docker-etiketter ændret under opsætning",
         "dockerWarningDescription": "{count, plural, one {# valgt Docker resultat kunne ikke anvendes fordi tjenesten ændres, målrettet en anden tavle, eller dens widget var inkompatibel} other {# valgte Docker resultater kunne ikke anvendes fordi tjenester ændret, målrettet en anden tavle, eller deres widgets var inkompatible}}.",
         "errorTitle": "Board kunne ikke bygges",
+        "inProgress": "",
         "progress": {
           "applying": "Test forbindelser og bygge dit bord",
           "done": "Din tavle er klar"
@@ -225,6 +226,11 @@
       "finish": {
         "title": "Din første tavle er klar.",
         "description": "Homarr tilsluttet de stykker, du valgte, og holdt resten redigerbare. Åbn tavlen nu; den korte i-produkt tur kan vise dig redigeringstilstand, widgets, layouts, og søgning.",
+        "recoveredTitle": "",
+        "alreadyComplete": "",
+        "unconfirmed": "",
+        "checkBoard": "",
+        "openSavedBoard": "",
         "openBoard": "Åbn min tavle",
         "manageTitle": "Administrer",
         "manageDescription": "Finjusterer apps, integrationer, tavler, brugere og serverindstillinger.",

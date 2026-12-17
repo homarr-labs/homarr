@@ -217,6 +217,7 @@
         "dockerWarningTitle": "Algunas etiquetas Docker cambiaron durante la configuración",
         "dockerWarningDescription": "{count, plural, one {# resultado Docker seleccionado no se pudo aplicar porque su servicio cambió, apuntó a otro foro, o su widget era incompatible} other {# los resultados seleccionados de Docker no pudieron ser aplicados porque los servicios cambiados, dirigidos a otro foro, o sus widgets eran incompatibles}}",
         "errorTitle": "No se pudo construir el tablero",
+        "inProgress": "",
         "progress": {
           "applying": "Probando conexiones y construyendo tu tablero",
           "done": "Tu tablero está listo"
@@ -225,6 +226,11 @@
       "finish": {
         "title": "Tu primer tablero está listo.",
         "description": "Homarr conectó las piezas que seleccionó y mantuvo el resto editable. Abra el tablero ahora; el tour breve en el producto puede mostrarle el modo de edición, los widgets, los diseños y la búsqueda.",
+        "recoveredTitle": "",
+        "alreadyComplete": "",
+        "unconfirmed": "",
+        "checkBoard": "",
+        "openSavedBoard": "",
         "openBoard": "Abrir mi tablero",
         "manageTitle": "Administrar",
         "manageDescription": "Ajustar aplicaciones, integraciones, tableros, usuarios y ajustes del servidor.",

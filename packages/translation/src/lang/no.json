@@ -217,6 +217,7 @@
         "dockerWarningTitle": "Noen Docker-etiketter endret under oppsett",
         "dockerWarningDescription": "{count, plural, one {# valgte Docker-resultat kunne ikke brukes fordi tjenesten ble endret, målrettet en annen tavle eller dens widget var inkompatibelt} other {# valgte Docker-resultater kunne ikke brukes fordi tjenester er endret, målrettet et annet tavle, eller deres widgets var inkompatible til}}",
         "errorTitle": "Kan ikke bygge tavle",
+        "inProgress": "",
         "progress": {
           "applying": "Teste forbindelser og bygge din tavle",
           "done": "Tavlen er klar"
@@ -225,6 +226,11 @@
       "finish": {
         "title": "Den første tavlen din er klar.",
         "description": "Homarr koblet sammen de valgte delene og holdt resten redigerbaren. Åpne tavlen nå; korte i produktomvisning kan vise deg redigeringsmodus, widgets, oppsett og søk.",
+        "recoveredTitle": "",
+        "alreadyComplete": "",
+        "unconfirmed": "",
+        "checkBoard": "",
+        "openSavedBoard": "",
         "openBoard": "Åpne tavlen min",
         "manageTitle": "Administrer",
         "manageDescription": "Finale apper, integreringer, tavler, brukere og serverinnstillinger.",

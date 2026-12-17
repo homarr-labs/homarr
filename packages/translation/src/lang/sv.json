@@ -217,6 +217,7 @@
         "dockerWarningTitle": "Vissa Docker-etiketter har ändrats under installationen",
         "dockerWarningDescription": "{count, plural, one {# valda Docker resultat kunde inte tillämpas eftersom dess tjänst ändrades, riktade en annan tavla, eller dess widget var inkompatibel} other {# valda Docker resultat kunde inte tillämpas eftersom tjänster ändras, riktade en annan tavla, eller deras widgets var inkompatibla}}.",
         "errorTitle": "Tavlan kunde inte byggas",
+        "inProgress": "",
         "progress": {
           "applying": "Testa anslutningar och bygg ditt kort",
           "done": "Din tavla är redo"
@@ -225,6 +226,11 @@
       "finish": {
         "title": "Din första tavla är klar.",
         "description": "Homarr kopplade bitarna du valt och höll resten redigerbar. Öppna tavlan nu; den korta in-product tour kan visa dig redigeringsläge, widgets, layouter och sökning.",
+        "recoveredTitle": "",
+        "alreadyComplete": "",
+        "unconfirmed": "",
+        "checkBoard": "",
+        "openSavedBoard": "",
         "openBoard": "Öppna min tavla",
         "manageTitle": "Hantera",
         "manageDescription": "Finjustera appar, integrationer, tavlor, användare och serverinställningar.",

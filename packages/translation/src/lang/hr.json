@@ -217,6 +217,7 @@
         "dockerWarningTitle": "Neke su se Docker oznake promijenile tijekom postavljanja",
         "dockerWarningDescription": "{count, plural, one {# odabrani Docker rezultat nije moguće primijeniti jer se njegova usluga promijenila, ciljala je drugu ploču ili je njezin widget bio nekompatibilan} few {# odabrana Docker rezultata nije moguće primijeniti jer su se njihove usluge promijenile, ciljale su druge ploče ili su njihovi widgeti bili nekompatibilni} other {# odabranih Docker rezultata nije moguće primijeniti jer su se njihove usluge promijenile, ciljale su druge ploče ili su njihovi widgeti bili nekompatibilni}}.",
         "errorTitle": "Ploču nije moguće izraditi",
+        "inProgress": "",
         "progress": {
           "applying": "Provjera veza i izrada ploče",
           "done": "Vaša je ploča spremna"
@@ -225,6 +226,11 @@
       "finish": {
         "title": "Vaša je prva ploča spremna.",
         "description": "Homarr je povezao odabrane dijelove, a ostalo je ostavio uredivim. Sada otvorite ploču; kratki obilazak proizvoda može vam pokazati način uređivanja, widgete, rasporede i pretraživanje.",
+        "recoveredTitle": "",
+        "alreadyComplete": "",
+        "unconfirmed": "",
+        "checkBoard": "",
+        "openSavedBoard": "",
         "openBoard": "Otvori moju ploču",
         "manageTitle": "Upravljati",
         "manageDescription": "Doradite aplikacije, integracije, ploče, korisnike i postavke poslužitelja.",

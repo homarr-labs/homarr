@@ -217,6 +217,7 @@
         "dockerWarningTitle": "Alguns rótulos do Docker alterados durante a configuração",
         "dockerWarningDescription": "{count, plural, one {# resultado selecionado do Docker não pôde ser aplicado porque seu serviço mudou, visando outro board, ou seu widget era incompatível} other {# resultados do Docker selecionados não puderam ser aplicados porque os serviços mudaram, apontaram outro tabuleiro ou seus widgets eram incompatíveis}}",
         "errorTitle": "Quadro não pode ser construído",
+        "inProgress": "",
         "progress": {
           "applying": "Testando conexões e construindo sua placa",
           "done": "Seu quadro está pronto"
@@ -225,6 +226,11 @@
       "finish": {
         "title": "Seu primeiro quadro está pronto.",
         "description": "Homarr conectou as partes que você selecionou e manteve as restantes editáveis. Abra o quadro agora; o pequeno tour dentro do produto pode mostrar a você modo de edição, widgets, layouts e pesquisa.",
+        "recoveredTitle": "",
+        "alreadyComplete": "",
+        "unconfirmed": "",
+        "checkBoard": "",
+        "openSavedBoard": "",
         "openBoard": "Abrir meu board",
         "manageTitle": "Gerenciar",
         "manageDescription": "Ajuste fino de aplicativos, integrações, quadros, usuários e configurações do servidor.",

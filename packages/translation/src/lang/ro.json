@@ -217,6 +217,7 @@
         "dockerWarningTitle": "Unele etichete Docker au fost modificate în timpul configurării",
         "dockerWarningDescription": "{count, plural, one {# rezultatul selectat Docker nu a putut fi aplicat deoarece serviciul său a fost modificat, a fost direcționat o altă secţiune, sau widget-ul său a fost incompatibil} other {# rezultatele selectate Docker nu au putut fi aplicate deoarece serviciile schimbate, o altă secţiune vizată sau widget-urile lor au fost incompatibile}}",
         "errorTitle": "Secţiunea nu a putut fi construită",
+        "inProgress": "",
         "progress": {
           "applying": "Testarea conexiunilor și construirea forumului",
           "done": "Secţiunea dumneavoastră este gata"
@@ -225,6 +226,11 @@
       "finish": {
         "title": "Prima ta secţiune este gata.",
         "description": "Homarr a conectat piesele pe care le-ați selectat și a păstrat restul editabil. Deschideți tabla acum; turul scurt al produsului vă poate arăta modul de editare, widget-uri, layout-uri și căutare.",
+        "recoveredTitle": "",
+        "alreadyComplete": "",
+        "unconfirmed": "",
+        "checkBoard": "",
+        "openSavedBoard": "",
         "openBoard": "Deschide tabla",
         "manageTitle": "Gestionați",
         "manageDescription": "Reglaţi fin aplicaţii, integrări, secţiuni, utilizatori şi setările de server.",

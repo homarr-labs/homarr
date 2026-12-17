@@ -217,6 +217,7 @@
         "dockerWarningTitle": "Some Docker labels changed during setup",
         "dockerWarningDescription": "{count, plural, one {# selected Docker result could not be applied because its service changed, targeted another board or its widget was incompatible} other {# selected Docker results could not be applied because services changed, targeted another board or their widgets were incompatible}}.",
         "errorTitle": "Board could not be built",
+        "inProgress": "",
         "progress": {
           "applying": "Testing connections and building your board",
           "done": "Your board is ready"
@@ -225,6 +226,11 @@
       "finish": {
         "title": "Your first board is ready.",
         "description": "Homarr connected the pieces you selected and kept the rest editable. Open the board now; the short in-product tour can show you edit mode, widgets, layouts and search.",
+        "recoveredTitle": "",
+        "alreadyComplete": "",
+        "unconfirmed": "",
+        "checkBoard": "",
+        "openSavedBoard": "",
         "openBoard": "Open my board",
         "manageTitle": "Manage",
         "manageDescription": "Fine-tune apps, integrations, boards, users and server settings.",

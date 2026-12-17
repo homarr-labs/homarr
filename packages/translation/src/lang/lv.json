@@ -217,6 +217,7 @@
         "dockerWarningTitle": "Iestatīšanas laikā mainījās daži Docker apzīmējumi",
         "dockerWarningDescription": "{count, plural, zero {# atlasīto Docker rezultātu nevarēja lietot, jo pakalpojums mainījās, bija paredzēts citai tāfelei vai tā logrīks nebija saderīgs} one {# atlasīto Docker rezultātu nevarēja lietot, jo pakalpojums mainījās, bija paredzēts citai tāfelei vai tā logrīks nebija saderīgs} other {# atlasītos Docker rezultātus nevarēja lietot, jo pakalpojumi mainījās, bija paredzēti citai tāfelei vai to logrīki nebija saderīgi}}.",
         "errorTitle": "Tāfeli neizdevās izveidot",
+        "inProgress": "",
         "progress": {
           "applying": "Savienojumu pārbaude un tāfeles izveide",
           "done": "Jūsu tāfele ir gatava"
@@ -225,6 +226,11 @@
       "finish": {
         "title": "Jūsu pirmā tāfele ir gatava.",
         "description": "Homarr savienoja jūsu atlasītos elementus un pārējos atstāja rediģējamus. Atveriet tāfeli tūlīt; īsā iebūvētā ekskursija var parādīt rediģēšanas režīmu, logrīkus, izkārtojumus un meklēšanu.",
+        "recoveredTitle": "",
+        "alreadyComplete": "",
+        "unconfirmed": "",
+        "checkBoard": "",
+        "openSavedBoard": "",
         "openBoard": "Atvērt manu tāfeli",
         "manageTitle": "Pārvaldīt",
         "manageDescription": "Precīzi pielāgojiet lietotnes, integrācijas, tāfeles, lietotājus un servera iestatījumus.",

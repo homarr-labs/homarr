@@ -217,6 +217,7 @@
         "dockerWarningTitle": "Kurulum sırasında bazı Docker etiketleri değişti",
         "dockerWarningDescription": "{count, plural, one {# seçili Docker sonucu, hizmeti değiştiği, başka bir panoyu hedeflediği veya widget'ı uyumsuz olduğu için uygulanamadı} other {# seçili Docker sonucu, hizmetler değiştiği, başka panoları hedeflediği veya widget'ları uyumsuz olduğu için uygulanamadı}}.",
         "errorTitle": "Pano oluşturulamadı",
+        "inProgress": "",
         "progress": {
           "applying": "Bağlantılar test ediliyor ve panonuz oluşturuluyor",
           "done": "Panonuz hazır"
@@ -225,6 +226,11 @@
       "finish": {
         "title": "İlk panonuz hazır.",
         "description": "Homarr, seçtiğiniz bileşenleri bağladı ve geri kalanını düzenlenebilir tuttu. Panoyu şimdi açın; kısa ürün içi tur, düzenleme modunu, widget'ları, düzenleri ve aramayı gösterebilir.",
+        "recoveredTitle": "",
+        "alreadyComplete": "",
+        "unconfirmed": "",
+        "checkBoard": "",
+        "openSavedBoard": "",
         "openBoard": "Panomu aç",
         "manageTitle": "Yönet",
         "manageDescription": "Uygulamaları, entegrasyonları, panoları, kullanıcıları ve sunucu ayarlarını ince ayarlayın.",

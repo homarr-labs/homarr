@@ -217,6 +217,7 @@
         "dockerWarningTitle": "设置过程中部分 Docker 标签发生了变化",
         "dockerWarningDescription": "{count, plural, one {# 个所选 Docker 结果无法应用，因为其服务已变化、指向了另一个看板，或其小部件不兼容} other {# 个所选 Docker 结果无法应用，因为服务已变化、指向了另一个看板，或其小部件不兼容}}",
         "errorTitle": "无法构建看板",
+        "inProgress": "",
         "progress": {
           "applying": "正在测试连接并构建您的看板",
           "done": "您的看板已就绪"
@@ -225,6 +226,11 @@
       "finish": {
         "title": "您的第一个看板已就绪。",
         "description": "已将您选择的组件连接到一起，其余内容保持可编辑。现在打开看板，产品内简短的导览会向您展示编辑模式、小部件等。",
+        "recoveredTitle": "",
+        "alreadyComplete": "",
+        "unconfirmed": "",
+        "checkBoard": "",
+        "openSavedBoard": "",
         "openBoard": "打开我的看板",
         "manageTitle": "管理",
         "manageDescription": "微调应用、集成、看板、用户和服务器设置。",

@@ -217,6 +217,7 @@
         "dockerWarningTitle": "Mõned Dockeri sildid muutusid seadistamise ajal",
         "dockerWarningDescription": "{count, plural, one {Valitud Dockeri tulemust ei saanud rakendada, sest selle teenus muutus, see oli suunatud teisele paneelile või vidin ei ühildunud} other {Valitud Dockeri tulemusi ei saanud rakendada, sest teenused muutusid, need olid suunatud teistele paneelidele või vidinad ei ühildunud}}.",
         "errorTitle": "Paneeli ei saanud luua",
+        "inProgress": "",
         "progress": {
           "applying": "Ühenduste testimine ja paneeli loomine",
           "done": "Teie paneel on valmis"
@@ -225,6 +226,11 @@
       "finish": {
         "title": "Teie esimene paneel on valmis.",
         "description": "Homarr ühendas teie valitud osad ja jättis ülejäänu muudetavaks. Avage paneel kohe; lühike rakendusesisene tuur näitab teile redigeerimisrežiimi, vidinaid, paigutusi ja otsingut.",
+        "recoveredTitle": "",
+        "alreadyComplete": "",
+        "unconfirmed": "",
+        "checkBoard": "",
+        "openSavedBoard": "",
         "openBoard": "Ava minu paneel",
         "manageTitle": "Halda",
         "manageDescription": "Viimistlege rakendusi, integratsioone, paneele, kasutajaid ja serveri seadeid.",

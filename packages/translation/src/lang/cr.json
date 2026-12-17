@@ -217,6 +217,7 @@
         "dockerWarningTitle": "crwdns6619:0crwdne6619:0",
         "dockerWarningDescription": "crwdns6621:0count={count}crwdne6621:0",
         "errorTitle": "crwdns6623:0crwdne6623:0",
+        "inProgress": "crwdns14233:0crwdne14233:0",
         "progress": {
           "applying": "crwdns6625:0crwdne6625:0",
           "done": "crwdns6627:0crwdne6627:0"
@@ -224,7 +225,12 @@
       },
       "finish": {
         "title": "crwdns6629:0crwdne6629:0",
-        "description": "crwdns6631:0crwdne6631:0",
+        "description": "crwdns14235:0crwdne14235:0",
+        "recoveredTitle": "crwdns14237:0crwdne14237:0",
+        "alreadyComplete": "crwdns14239:0crwdne14239:0",
+        "unconfirmed": "crwdns14241:0crwdne14241:0",
+        "checkBoard": "crwdns14243:0crwdne14243:0",
+        "openSavedBoard": "crwdns14245:0crwdne14245:0",
         "openBoard": "crwdns6633:0crwdne6633:0",
         "manageTitle": "crwdns6635:0crwdne6635:0",
         "manageDescription": "crwdns6637:0crwdne6637:0",
