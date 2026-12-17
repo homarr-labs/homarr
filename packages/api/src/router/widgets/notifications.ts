@@ -246,7 +246,7 @@ export const notificationsRouter = createTRPCRouter({
       return { busy: false, hasFailures };
     }),
   getNotifications: publicProcedure
-    .concat(createManyWidgetIntegrationMiddleware("query", "notifications"))
+    .concat(createManyWidgetIntegrationMiddleware("query", "notifications", { includeReadTime: true }))
     .input(z.object({ forceRefresh: z.boolean().optional() }))
     .query(async ({ ctx, input }) => {
       return await settleIntegrationQueries(
@@ -263,9 +263,13 @@ export const notificationsRouter = createTRPCRouter({
               name: integration.name,
               kind: integration.kind,
               updatedAt: timestamp,
+              readStartedAtMs: data.readStartedAtMs,
+              readStartUpperBoundMs: data.readStartUpperBoundMs,
+              sourceReadStartedAtMs:
+                "sourceReadStartedAtMs" in integration ? Number(integration.sourceReadStartedAtMs) : undefined,
               sourceRevision: retryAt === undefined ? getSourceRevision(integration) : undefined,
             },
-            data,
+            data: data.notifications,
             error: retryAt === undefined ? undefined : PUBLIC_INTEGRATION_ERROR,
           };
         },
@@ -276,6 +280,9 @@ export const notificationsRouter = createTRPCRouter({
               name: integration.name,
               kind: integration.kind,
               updatedAt: new Date(0),
+              readStartedAtMs: undefined,
+              readStartUpperBoundMs: undefined,
+              sourceReadStartedAtMs: undefined,
               sourceRevision: undefined,
             },
             data: [] as Notification[],

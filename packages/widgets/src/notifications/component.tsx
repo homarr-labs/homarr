@@ -1,8 +1,9 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { ActionIcon, Avatar, Badge, Card, Flex, Group, ScrollArea, SimpleGrid, Stack, Text } from "@mantine/core";
-import { IconClock, IconExternalLink, IconRefresh, IconTrash } from "@tabler/icons-react";
+import { useShallowEffect } from "@mantine/hooks";
+import { IconClock, IconExternalLink, IconRefresh, IconTrash, IconVolume } from "@tabler/icons-react";
 import { isCancelledError, useQueryClient } from "@tanstack/react-query";
 
 import { clientApi } from "@homarr/api/client";
@@ -19,6 +20,11 @@ import { getUsableWidgetQueryData } from "../common/query-state";
 import type { WidgetComponentProps } from "../definition";
 import { useWidgetRuntimeActions } from "../runtime-hooks";
 import { NotificationBody } from "./notification-body";
+import {
+  enableAndTestNotificationSound,
+  subscribeToNotificationSound,
+  updateNotificationSound,
+} from "./notification-sound";
 import { getNotificationDisplay } from "./display";
 import classes from "./component.module.css";
 
@@ -27,15 +33,30 @@ export default function NotificationsWidget({
   integrationIds,
   width,
   height,
+  isPreview,
   displayMode,
   displayScale = 1,
   widgetRuntimeRef,
 }: WidgetComponentProps<"notifications">) {
+  const soundEnabled = options.playSound && !isPreview;
   const notificationsQueryInput = { integrationIds };
-  const notificationsQuery = clientApi.widget.notifications.getNotifications.useQuery(notificationsQueryInput);
+  const notificationsQuery = clientApi.widget.notifications.getNotifications.useQuery(notificationsQueryInput, {
+    refetchIntervalInBackground: soundEnabled,
+  });
   const notificationData = getUsableWidgetQueryData(notificationsQuery);
   const notificationIntegrations = useMemo(() => notificationData ?? [], [notificationData]);
   const { isPending } = notificationsQuery;
+
+  const soundIntegrationIds = soundEnabled ? integrationIds.toSorted() : [];
+  useShallowEffect(() => {
+    if (soundIntegrationIds.length === 0) return;
+    return subscribeToNotificationSound(soundIntegrationIds);
+  }, [soundIntegrationIds]);
+
+  useEffect(() => {
+    if (!soundEnabled || notificationsQuery.isError) return;
+    updateNotificationSound(notificationIntegrations);
+  }, [soundEnabled, notificationsQuery.isError, notificationIntegrations]);
 
   const t = useI18n("widget.notifications");
   const tCommon = useI18n("common");
@@ -78,7 +99,22 @@ export default function NotificationsWidget({
                 error: entry.error,
               };
             }
-            if (previousEntry.integration.updatedAt > entry.integration.updatedAt) return previousEntry;
+            const prior = previousEntry.integration;
+            const next = entry.integration;
+            if (prior.sourceRevision !== next.sourceRevision) {
+              if (
+                prior.sourceReadStartedAtMs !== undefined &&
+                next.sourceReadStartedAtMs !== undefined &&
+                prior.sourceReadStartedAtMs > next.sourceReadStartedAtMs
+              )
+                return previousEntry;
+              return entry;
+            }
+            if (prior.readStartedAtMs !== undefined && next.readStartUpperBoundMs !== undefined) {
+              if (prior.readStartedAtMs > next.readStartUpperBoundMs) return previousEntry;
+              return entry;
+            }
+            if (prior.updatedAt > next.updatedAt) return previousEntry;
             return entry;
           });
         },
@@ -233,26 +269,41 @@ export default function NotificationsWidget({
       </InlineConfirmButton>
     </Group>
   );
-  const refreshButton = (
-    <ActionIcon
-      size="sm"
-      variant="subtle"
-      color="gray"
-      aria-label={tCommon("action.refresh")}
-      title={tCommon("action.refresh")}
-      loading={notificationsQuery.isFetching}
-      disabled={isDeleting}
-      onClick={() => void refreshNotifications()}
-    >
-      <IconRefresh style={iconSizes.md} />
-    </ActionIcon>
+  const hasNotifications = sortedNotifications.length > 0;
+  const widgetControls = (
+    <Flex direction={hasNotifications ? "column" : "row"} justify="flex-end" gap={4}>
+      <ActionIcon
+        size="sm"
+        variant="subtle"
+        color="gray"
+        aria-label={tCommon("action.refresh")}
+        title={tCommon("action.refresh")}
+        loading={notificationsQuery.isFetching}
+        disabled={isDeleting}
+        onClick={() => void refreshNotifications()}
+      >
+        <IconRefresh style={iconSizes.md} />
+      </ActionIcon>
+      {options.playSound && (
+        <ActionIcon
+          size="sm"
+          variant="subtle"
+          aria-label={t("enableAndTestSound")}
+          title={t("enableAndTestSound")}
+          disabled={isPreview}
+          onClick={() => void enableAndTestNotificationSound().catch((error: unknown) => console.error(error))}
+        >
+          <IconVolume style={iconSizes.md} />
+        </ActionIcon>
+      )}
+    </Flex>
   );
 
   return (
     <ScrollArea className="scroll-area-w100" w="100%" h="100%" p={isDense ? 4 : "xs"}>
       <Stack w="100%" gap={isAdvanced ? "xs" : "sm"}>
         {!isShort && bulkDeleteButton}
-        {sortedNotifications.length === 0 && <Group justify="flex-end">{refreshButton}</Group>}
+        {!hasNotifications && widgetControls}
         {failedIntegrations.length > 0 && (
           <Group gap={4} wrap="wrap">
             {failedIntegrations.map((integration) => (
@@ -268,7 +319,7 @@ export default function NotificationsWidget({
               {tCommon("action.loading")}
             </Text>
           </Flex>
-        ) : sortedNotifications.length > 0 ? (
+        ) : hasNotifications ? (
           <SimpleGrid cols={columns} spacing={spacing} verticalSpacing={spacing}>
             {sortedNotifications.map((notification, index) => {
               const href = getSafeApplicationUrl(notification.href);
@@ -326,7 +377,7 @@ export default function NotificationsWidget({
                         dense={isDense}
                       />
                     </Flex>
-                    {index === Math.min(columns, sortedNotifications.length) - 1 && refreshButton}
+                    {index === Math.min(columns, sortedNotifications.length) - 1 && widgetControls}
                     <Stack gap={4}>
                       {href && (
                         <ActionIcon

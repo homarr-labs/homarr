@@ -40,6 +40,22 @@ available service icons.
 
 <AddingWidget />
 
+### Sound alerts
+
+Sound is off by default. Turn on **Play sound for new notifications** and save the widget. The editor preview stays
+silent. Select **Enable and test sound** in the widget to allow audio in this browser tab. Repeat this step after
+reloading the page.
+
+The first load is silent. Widgets in the same tab share one chime for a new notification from the same integration.
+Separate tabs can each chime. With sound turned on, the widget keeps checking for messages in the background,
+but your browser may delay those checks. If Homarr can’t tell which of two overlapping refreshes is newer,
+it waits for the next fresh check. A notification dismissed before that check may stay silent.
+If an integration returns more than 5,000 notifications at once,
+Homarr tracks the rest approximately and may miss a replacement or update.
+
+If the database clock moves backward, alerts can pause until it catches up. To restart sooner, reload the page
+and select **Enable and test sound** again. Messages already present on reload won’t chime.
+
 ### Message formatting and deletion
 
 Automatic formatting follows Gotify's `extras["client::display"].contentType`: `text/markdown` renders Markdown,

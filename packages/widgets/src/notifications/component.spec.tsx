@@ -116,7 +116,7 @@ vi.mock("@homarr/translation/client", () => ({
 
 let notificationData = createNotificationData();
 const widgetProps: WidgetComponentProps<"notifications"> = {
-  options: { hideLogos: false, messageFormat: "auto" },
+  options: { hideLogos: false, playSound: false, messageFormat: "auto" },
   integrationIds: ["gotify", "home-assistant"],
   itemId: undefined,
   boardId: undefined,
