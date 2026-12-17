@@ -45,7 +45,7 @@ vi.mock("@homarr/api/client", () => ({
     widget: {
       notifications: {
         getNotifications: { useQuery: () => ({ data: createNotificationData(), isPending: false, isFetching: false }) },
-        deleteNotification: { useMutation: () => ({ isPending: false, mutate: mocks.deleteNotification }) },
+        deleteNotification: { useMutation: () => ({ isPending: false, mutate: mocks.deleteNotification, mutateAsync: mocks.deleteNotification }) },
       },
     },
     useUtils: () => ({

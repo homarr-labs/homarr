@@ -106,6 +106,8 @@ export default function NotificationsWidget({
   const deletableNotifications = sortedNotifications.filter(
     (notification) =>
       (notification.integrationKind === "gotify" || notification.integrationKind === "homeAssistant") &&
+      notification.sourceRevision !== undefined &&
+      notification.sourceRevision !== null &&
       interactIntegrations.some(({ id }) => id === notification.integrationId),
   );
   const bulkDeleteKey = JSON.stringify(deletableNotifications.map(({ integrationId, id }) => [integrationId, id]));
@@ -118,7 +120,7 @@ export default function NotificationsWidget({
     try {
       const results = await Promise.allSettled(
         deletableNotifications.map(({ integrationId, id: notificationId, sourceRevision }) =>
-          deleteNotification.mutate({ integrationId, notificationId, sourceRevision }),
+          deleteNotification.mutateAsync({ integrationId, notificationId, sourceRevision }),
         ),
       );
       const hasDeleteFailures = results.some((result) => result.status === "rejected");
@@ -196,11 +198,11 @@ export default function NotificationsWidget({
                 root: { height: "auto", maxWidth: "100%" },
                 label: { whiteSpace: "normal" },
               }}
-              title={bulkDeleteConfirmationMessage}
-              loading={isDeletingAll}
-              pending={deleteNotification.isPending || notificationsQuery.isFetching}
-              confirmLabel={bulkDeleteConfirmationMessage}
-              onConfirm={deleteAllNotifications}
+               title={bulkDeleteConfirmationMessage}
+               loading={isDeletingAll}
+               pending={deleteNotification.isPending || notificationsQuery.isFetching || notificationsQuery.isError}
+               confirmLabel={bulkDeleteConfirmationMessage}
+               onConfirm={deleteAllNotifications}
             >
               {t("deleteAllButton")}
             </InlineConfirmButton>
