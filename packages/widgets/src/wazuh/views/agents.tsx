@@ -20,7 +20,6 @@ import { useSession } from "@homarr/auth/client";
 import { constructBoardPermissions } from "@homarr/auth/shared";
 import { useOptionalBoard } from "@homarr/boards/context";
 import type { WazuhAgent } from "@homarr/integrations/types";
-import { showErrorNotification } from "@homarr/notifications";
 import { useCurrentIntlLocale, useI18n } from "@homarr/translation/client";
 import type { TablerIcon } from "@homarr/ui";
 
@@ -157,16 +156,13 @@ export function WazuhAgentsView({
   const board = useOptionalBoard();
   const { data: session } = useSession();
   const hasChangeAccess = board ? constructBoardPermissions(board, session).hasChangeAccess : false;
-  const { mutateAsync: saveItemOptions } = clientApi.widget.options.saveGuardedItemOptions.useMutation({
-    scope: getWazuhOptionsScope(boardId, itemId),
-    onError: () => showErrorNotification({ title: t("layoutSaveTitle"), message: t("layoutSaveMessage") }),
-  });
   const persistLayout = useTableLayoutPersistence({
     board,
     boardId,
     hasChangeAccess,
     itemId,
-    saveItemOptions,
+    scope: getWazuhOptionsScope(boardId, itemId),
+    saveError: { title: t("layoutSaveTitle"), message: t("layoutSaveMessage") },
     setOptions,
   });
 

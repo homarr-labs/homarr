@@ -5,10 +5,11 @@ import { notifyManager } from "@tanstack/react-query";
 import type { DataTableColumn } from "mantine-datatable";
 import { useDataTableColumns } from "mantine-datatable";
 
-import type { RouterInputs } from "@homarr/api";
 import { clientApi } from "@homarr/api/client";
 import type { Board } from "@homarr/boards/layout-data";
 import { isRecord } from "@homarr/common";
+import { showErrorNotification } from "@homarr/notifications";
+import { useI18n } from "@homarr/translation/client";
 
 interface TableLayoutOptions extends Record<string, unknown> {
   columnOrder?: string;
@@ -41,7 +42,8 @@ interface UseTableLayoutPersistenceProps {
   boardId: string | undefined;
   hasChangeAccess: boolean;
   itemId: string | undefined;
-  saveItemOptions: (input: RouterInputs["widget"]["options"]["saveGuardedItemOptions"]) => Promise<void>;
+  scope?: { id: string };
+  saveError: { title: string; message: string };
   setOptions: (input: { newOptions: TableLayoutOptions }) => void;
 }
 
@@ -77,10 +79,20 @@ export const useTableLayoutPersistence = ({
   boardId,
   hasChangeAccess,
   itemId,
-  saveItemOptions,
+  scope,
+  saveError,
   setOptions,
 }: UseTableLayoutPersistenceProps) => {
   const utils = clientApi.useUtils();
+  const tCommon = useI18n("common");
+  const { mutateAsync: saveItemOptions } = clientApi.widget.options.saveGuardedItemOptions.useMutation({
+    scope,
+    onError: (error) => {
+      let message = saveError.message;
+      if (error.data?.code === "CONFLICT") message = tCommon("notification.update.boardConflict");
+      showErrorNotification({ title: saveError.title, message });
+    },
+  });
   const name = board?.name;
   const instanceId = board?.items.find((item) => item.id === itemId)?.instanceId;
   const readLayout = useCallback(() => {

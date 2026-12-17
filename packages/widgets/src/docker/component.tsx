@@ -377,19 +377,12 @@ export default function DockerWidget({
     [data?.endpoints, handleAddToHomarr, handleContainerAction, handleOpenLogs],
   );
 
-  const { mutateAsync: saveItemOptions } = clientApi.widget.options.saveGuardedItemOptions.useMutation({
-    onError: () =>
-      showErrorNotification({
-        title: tWidget("error.layoutSaveTitle"),
-        message: tWidget("error.layoutSaveMessage"),
-      }),
-  });
   const persistLayout = useTableLayoutPersistence({
     board,
     boardId,
     hasChangeAccess,
     itemId,
-    saveItemOptions,
+    saveError: { title: tWidget("error.layoutSaveTitle"), message: tWidget("error.layoutSaveMessage") },
     setOptions,
   });
 

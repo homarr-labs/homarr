@@ -77,7 +77,9 @@ async function saveItemOptionsAsync({
       throw new TRPCError({ code: "CONFLICT", message: "Table was replaced; read it again" });
     }
     for (const key of ["columnOrder", "columnWidths"] as const) {
-      if (Object.hasOwn(input.newOptions, key) && (previousOptions[key] ?? "") !== input.expectedLayout[key]) {
+      if (!Object.hasOwn(input.newOptions, key)) continue;
+      const stored = typeof previousOptions[key] === "string" ? previousOptions[key] : "";
+      if (stored !== input.expectedLayout[key]) {
         throw new TRPCError({ code: "CONFLICT", message: "Table layout changed; read it again" });
       }
     }
