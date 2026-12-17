@@ -1907,14 +1907,15 @@ export const boardRouter = createTRPCRouter({
               }
 
               for (const item of updatedItems) {
-                await transaction
+                const result = await transaction
                   .update(schema.items)
                   .set({
                     kind: item.kind,
                     options: superjson.stringify(item.options),
                     advancedOptions: superjson.stringify(item.advancedOptions),
                   })
-                  .where(eq(schema.items.id, item.id));
+                  .where(and(eq(schema.items.boardId, dbBoard.id), eq(schema.items.id, item.id)));
+                throwIfBoardItemMissing(result.rowCount);
 
                 for (const itemSectionLayout of item.layouts) {
                   await transaction
@@ -2105,15 +2106,16 @@ export const boardRouter = createTRPCRouter({
               }
 
               for (const item of updatedItems) {
-                transaction
+                const result = transaction
                   .update(items)
                   .set({
                     kind: item.kind,
                     options: superjson.stringify(item.options),
                     advancedOptions: superjson.stringify(item.advancedOptions),
                   })
-                  .where(eq(items.id, item.id))
+                  .where(and(eq(items.boardId, dbBoard.id), eq(items.id, item.id)))
                   .run();
+                throwIfBoardItemMissing(result.changes);
 
                 for (const itemSectionLayout of item.layouts) {
                   transaction
@@ -2784,6 +2786,14 @@ type SubmittedSection = z.infer<typeof sectionSchema>;
 const getStoredSectionName = (section: SubmittedSection) => {
   if (section.kind !== "empty") return null;
   return section.name;
+};
+
+const throwIfBoardItemMissing = (updatedRows: number | null) => {
+  if (updatedRows === 1) return;
+  throw new TRPCError({
+    code: "CONFLICT",
+    message: "An item was removed from this board. Reload the board before saving.",
+  });
 };
 
 const throwIfBoardTabsInvalid = (submittedSections: readonly SubmittedSection[]) => {
