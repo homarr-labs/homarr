@@ -293,7 +293,7 @@ const searchAccessibleBoardsAsync = async (
   }));
 };
 
-export const boardRouter = createTRPCRouter({
+const boardManagementProcedures = {
   exists: permissionRequiredProcedure
     .requiresPermission("board-create")
     .input(z.string())
@@ -1756,6 +1756,14 @@ export const boardRouter = createTRPCRouter({
         })
         .where(eq(boards.id, input.id));
     }),
+  saveEditorBoard: protectedProcedure
+    .input(boardSaveSchema.required({ expectedRevision: true, saveId: true }))
+    .output(boardSaveResultSchema)
+    .mutation(async ({ ctx, input }) => {
+      const saved = await saveBoardAsync(ctx, input);
+      if (!saved) throw new TRPCError({ code: "INTERNAL_SERVER_ERROR", message: "Missing board save result" });
+      return saved;
+    }),
   recoverBoardSave: protectedProcedure.input(boardSaveSchema).mutation(async ({ input, ctx }) => {
     await throwIfActionForbiddenAsync(ctx, eq(boards.id, input.id), "modify");
     if (!input.saveId || !input.expectedRevision) return null;
@@ -1787,508 +1795,511 @@ export const boardRouter = createTRPCRouter({
     })
     .input(boardSaveSchema)
     .output(boardSaveResultSchema.optional())
-    .mutation(async ({ input, ctx }) => {
-      await throwIfActionForbiddenAsync(ctx, eq(boards.id, input.id), "modify");
+    .mutation(({ input, ctx }) => saveBoardAsync(ctx, input)),
+};
 
-      const { board: dbBoard, snapshot } = await getBoardForWriteAsync(ctx.db, input.id, "content");
-      if (!input.expectedRevision && (dbBoard.sections.some(hasDeckCards) || input.sections.some(hasDeckCards))) {
+async function saveBoardAsync(ctx: { db: Database; session: Session }, input: z.infer<typeof boardSaveSchema>) {
+  await throwIfActionForbiddenAsync(ctx, eq(boards.id, input.id), "modify");
+
+  const { board: dbBoard, snapshot } = await getBoardForWriteAsync(ctx.db, input.id, "content");
+  if (!input.expectedRevision && (dbBoard.sections.some(hasDeckCards) || input.sections.some(hasDeckCards))) {
+    throw new TRPCError({
+      code: "CONFLICT",
+      message: "Reload the board and pass its contentRevision as expectedRevision when saving deck cards.",
+    });
+  }
+  const requestHash = input.saveId && input.expectedRevision && getBoardSaveHash(ctx.session.user.id, input);
+  if (input.expectedRevision) {
+    const current = getBoardContentRevision(snapshot);
+    if (input.expectedRevision !== current) {
+      if (requestHash && requestHash === snapshot.saveReceipt?.requestHash) {
+        const previous = parseBoardSaveReceipt(snapshot.saveReceipt);
+        if (previous.contentRevision === current) return previous;
+      }
+      throw boardSaveConflict();
+    }
+  }
+
+  let saved: { contentRevision: string } | undefined;
+  let createdItems: { id: string; instanceId: string }[] | undefined;
+  await serializeBoardItemPlacementAsync(input.id, async () => {
+    throwIfBoardLayoutBoundsInvalid(getBoardLayoutBoundsIssue({ ...input, layouts: dbBoard.layouts }));
+    throwIfBoardTabsInvalid(input.sections);
+    await validateWidgetConfigurationsAsync(ctx, input.items, dbBoard.items);
+    throwIfCustomWidgetPlacementChangeForbidden({
+      isAdmin: ctx.session.user.permissions.includes("admin"),
+      submittedItems: input.items,
+      storedItems: dbBoard.items,
+    });
+
+    const storedItems = new Map(dbBoard.items.map((item) => [item.id, item]));
+    for (const item of input.items) {
+      if (item.kind === "app") item.options = normalizeAppWidgetOptions(item.options);
+      if (item.kind !== "timetable") continue;
+      const previousItem = storedItems.get(item.id);
+      let previousOptions: Record<string, unknown> | undefined;
+      if (previousItem?.kind === "timetable") previousOptions = previousItem.options;
+      await validateTimetableOptionsChangeAsync(item.options, previousOptions);
+    }
+
+    const effectiveItems = getEffectiveItemPlacements(input.items, dbBoard.items);
+    const repeatedItemIds = getRepeatedIds(input.items);
+    const storedSections = new Map(dbBoard.sections.map((section) => [section.id, section]));
+    for (const section of input.sections) {
+      const smart = section.kind === "container" ? section.options.smart : undefined;
+      if (!smart?.enabled || smart.states.length === 0) {
+        if (smart) smart.states = pruneDeckCards(smart.states, getDeckMemberIds(effectiveItems, section.id));
+        const stored = storedSections.get(section.id);
+        if (stored?.kind !== "container") continue;
+        const deck = stored.options.smart;
+        if (!deck?.enabled || deck.states.length === 0) continue;
+        if (!smart) {
+          throw new TRPCError({
+            code: "CONFLICT",
+            message: `Missing deck settings for container "${section.id}". Reload the board before saving.`,
+          });
+        }
+        throwIfNewDeckCardOverlap(section.id, [], { effectiveItems, input, dbBoard });
+        continue;
+      }
+      const memberIds = getDeckMemberIds(effectiveItems, section.id);
+      const repeatedItemId = memberIds.find((itemId) => repeatedItemIds.has(itemId));
+      if (repeatedItemId) {
         throw new TRPCError({
-          code: "CONFLICT",
-          message: "Reload the board and pass its contentRevision as expectedRevision when saving deck cards.",
+          code: "BAD_REQUEST",
+          message: `Item "${repeatedItemId}" is submitted more than once and placed in deck "${section.id}"`,
         });
       }
-      const requestHash = input.saveId && input.expectedRevision && getBoardSaveHash(ctx.session.user.id, input);
-      if (input.expectedRevision) {
-        const current = getBoardContentRevision(snapshot);
-        if (input.expectedRevision !== current) {
-          if (requestHash && requestHash === snapshot.saveReceipt?.requestHash) {
-            const previous = parseBoardSaveReceipt(snapshot.saveReceipt);
-            if (previous.contentRevision === current) return previous;
-          }
-          throw boardSaveConflict();
-        }
-      }
-
-      let saved: { contentRevision: string } | undefined;
-      let createdItems: { id: string; instanceId: string }[] | undefined;
-      await serializeBoardItemPlacementAsync(input.id, async () => {
-        throwIfBoardLayoutBoundsInvalid(getBoardLayoutBoundsIssue({ ...input, layouts: dbBoard.layouts }));
-        throwIfBoardTabsInvalid(input.sections);
-        await validateWidgetConfigurationsAsync(ctx, input.items, dbBoard.items);
-        throwIfCustomWidgetPlacementChangeForbidden({
-          isAdmin: ctx.session.user.permissions.includes("admin"),
-          submittedItems: input.items,
-          storedItems: dbBoard.items,
+      const states = canonicalizeDeckCards(smart.states, memberIds);
+      const canonical = containerDeckOptionsSchema.safeParse({ ...smart, states });
+      if (!canonical.success) {
+        throw new TRPCError({
+          code: "BAD_REQUEST",
+          message: getDeckSaveError(section.id, states, canonical.error),
         });
+      }
+      smart.states = canonical.data.states;
+      throwIfNewDeckCardOverlap(section.id, smart.states, { effectiveItems, input, dbBoard });
+    }
 
-        const storedItems = new Map(dbBoard.items.map((item) => [item.id, item]));
-        for (const item of input.items) {
-          if (item.kind === "app") item.options = normalizeAppWidgetOptions(item.options);
-          if (item.kind !== "timetable") continue;
-          const previousItem = storedItems.get(item.id);
-          let previousOptions: Record<string, unknown> | undefined;
-          if (previousItem?.kind === "timetable") previousOptions = previousItem.options;
-          await validateTimetableOptionsChangeAsync(item.options, previousOptions);
-        }
+    const submittedItemIds = new Set(input.items.map(({ id }) => id));
+    const submittedSectionIds = new Set(input.sections.map(({ id }) => id));
+    const addedItems = input.items.filter(({ id }) => !storedItems.has(id));
+    const itemRows = addedItems.map((item) => ({
+      id: item.id,
+      instanceId: createId(),
+      kind: item.kind,
+      options: superjson.stringify(item.options),
+      advancedOptions: superjson.stringify(item.advancedOptions),
+      boardId: dbBoard.id,
+    }));
+    if (input.includeCreatedItems && itemRows.length > 0) {
+      createdItems = itemRows.map(({ id, instanceId }) => ({ id, instanceId }));
+    }
+    const getReceipt = (result: { contentRevision: string }) => {
+      if (!requestHash) return;
+      return { boardId: input.id, requestHash, result: JSON.stringify({ ...result, createdItems }) };
+    };
+    const addedSections = input.sections.filter(({ id }) => !storedSections.has(id));
+    const updatedItems = input.items.filter(({ id }) => storedItems.has(id));
+    const getItemUpdate = (item: (typeof updatedItems)[number]) => ({
+      kind: item.kind,
+      instanceId: storedItems.get(item.id)?.kind === item.kind ? undefined : createId(),
+      options: superjson.stringify(item.options),
+      advancedOptions: superjson.stringify(item.advancedOptions),
+    });
+    const updatedSections = input.sections.filter(({ id }) => storedSections.has(id));
+    const removedItems = dbBoard.items.filter(({ id }) => !submittedItemIds.has(id));
+    const removedSections = dbBoard.sections.filter(({ id }) => !submittedSectionIds.has(id));
 
-        const effectiveItems = getEffectiveItemPlacements(input.items, dbBoard.items);
-        const repeatedItemIds = getRepeatedIds(input.items);
-        const storedSections = new Map(dbBoard.sections.map((section) => [section.id, section]));
-        for (const section of input.sections) {
-          const smart = section.kind === "container" ? section.options.smart : undefined;
-          if (!smart?.enabled || smart.states.length === 0) {
-            if (smart) smart.states = pruneDeckCards(smart.states, getDeckMemberIds(effectiveItems, section.id));
-            const stored = storedSections.get(section.id);
-            if (stored?.kind !== "container") continue;
-            const deck = stored.options.smart;
-            if (!deck?.enabled || deck.states.length === 0) continue;
-            if (!smart) {
-              throw new TRPCError({
-                code: "CONFLICT",
-                message: `Missing deck settings for container "${section.id}". Reload the board before saving.`,
-              });
+    await handleTransactionsAsync(ctx.db, {
+      async handleAsync(db, schema) {
+        await writeBoardSnapshotAsync(db, snapshot, async (transaction) => {
+          if (addedSections.length > 0) {
+            await transaction.insert(schema.sections).values(
+              addedSections.map((section) => ({
+                id: section.id,
+                kind: section.kind,
+                yOffset: section.kind === "empty" ? section.yOffset : null,
+                xOffset: section.kind === "empty" ? section.xOffset : null,
+                options: section.kind === "empty" ? emptySuperJSON : superjson.stringify(section.options),
+                name: getStoredSectionName(section) ?? null,
+                boardId: dbBoard.id,
+              })),
+            );
+
+            const sectionLayoutsToInsert = addedSections
+              .filter((section) => section.kind === "container")
+              .flatMap((section) =>
+                section.layouts.map(
+                  (sectionLayout): InferInsertModel<typeof schema.sectionLayouts> => ({
+                    layoutId: sectionLayout.layoutId,
+                    sectionId: section.id,
+                    parentSectionId: sectionLayout.parentSectionId,
+                    height: sectionLayout.height,
+                    width: sectionLayout.width,
+                    xOffset: sectionLayout.xOffset,
+                    yOffset: sectionLayout.yOffset,
+                  }),
+                ),
+              );
+
+            if (sectionLayoutsToInsert.length > 0) {
+              await transaction.insert(schema.sectionLayouts).values(sectionLayoutsToInsert);
             }
-            throwIfNewDeckCardOverlap(section.id, [], { effectiveItems, input, dbBoard });
-            continue;
           }
-          const memberIds = getDeckMemberIds(effectiveItems, section.id);
-          const repeatedItemId = memberIds.find((itemId) => repeatedItemIds.has(itemId));
-          if (repeatedItemId) {
-            throw new TRPCError({
-              code: "BAD_REQUEST",
-              message: `Item "${repeatedItemId}" is submitted more than once and placed in deck "${section.id}"`,
-            });
+
+          if (addedItems.length > 0) {
+            await transaction.insert(schema.items).values(itemRows);
+            await transaction.insert(schema.itemLayouts).values(
+              addedItems.flatMap((item) =>
+                item.layouts.map(
+                  (layoutSection): InferInsertModel<typeof schema.itemLayouts> => ({
+                    layoutId: layoutSection.layoutId,
+                    sectionId: layoutSection.sectionId,
+                    itemId: item.id,
+                    height: layoutSection.height,
+                    width: layoutSection.width,
+                    xOffset: layoutSection.xOffset,
+                    yOffset: layoutSection.yOffset,
+                  }),
+                ),
+              ),
+            );
           }
-          const states = canonicalizeDeckCards(smart.states, memberIds);
-          const canonical = containerDeckOptionsSchema.safeParse({ ...smart, states });
-          if (!canonical.success) {
-            throw new TRPCError({
-              code: "BAD_REQUEST",
-              message: getDeckSaveError(section.id, states, canonical.error),
-            });
-          }
-          smart.states = canonical.data.states;
-          throwIfNewDeckCardOverlap(section.id, smart.states, { effectiveItems, input, dbBoard });
-        }
 
-        const submittedItemIds = new Set(input.items.map(({ id }) => id));
-        const submittedSectionIds = new Set(input.sections.map(({ id }) => id));
-        const addedItems = input.items.filter(({ id }) => !storedItems.has(id));
-        const itemRows = addedItems.map((item) => ({
-          id: item.id,
-          instanceId: createId(),
-          kind: item.kind,
-          options: superjson.stringify(item.options),
-          advancedOptions: superjson.stringify(item.advancedOptions),
-          boardId: dbBoard.id,
-        }));
-        if (input.includeCreatedItems && itemRows.length > 0) {
-          createdItems = itemRows.map(({ id, instanceId }) => ({ id, instanceId }));
-        }
-        const getReceipt = (result: { contentRevision: string }) => {
-          if (!requestHash) return;
-          return { boardId: input.id, requestHash, result: JSON.stringify({ ...result, createdItems }) };
-        };
-        const addedSections = input.sections.filter(({ id }) => !storedSections.has(id));
-        const updatedItems = input.items.filter(({ id }) => storedItems.has(id));
-        const getItemUpdate = (item: (typeof updatedItems)[number]) => ({
-          kind: item.kind,
-          instanceId: storedItems.get(item.id)?.kind === item.kind ? undefined : createId(),
-          options: superjson.stringify(item.options),
-          advancedOptions: superjson.stringify(item.advancedOptions),
-        });
-        const updatedSections = input.sections.filter(({ id }) => storedSections.has(id));
-        const removedItems = dbBoard.items.filter(({ id }) => !submittedItemIds.has(id));
-        const removedSections = dbBoard.sections.filter(({ id }) => !submittedSectionIds.has(id));
-
-        await handleTransactionsAsync(ctx.db, {
-          async handleAsync(db, schema) {
-            await writeBoardSnapshotAsync(db, snapshot, async (transaction) => {
-              if (addedSections.length > 0) {
-                await transaction.insert(schema.sections).values(
-                  addedSections.map((section) => ({
-                    id: section.id,
-                    kind: section.kind,
-                    yOffset: section.kind === "empty" ? section.yOffset : null,
-                    xOffset: section.kind === "empty" ? section.xOffset : null,
-                    options: section.kind === "empty" ? emptySuperJSON : superjson.stringify(section.options),
-                    name: getStoredSectionName(section) ?? null,
-                    boardId: dbBoard.id,
-                  })),
-                );
-
-                const sectionLayoutsToInsert = addedSections
-                  .filter((section) => section.kind === "container")
-                  .flatMap((section) =>
-                    section.layouts.map(
-                      (sectionLayout): InferInsertModel<typeof schema.sectionLayouts> => ({
-                        layoutId: sectionLayout.layoutId,
-                        sectionId: section.id,
-                        parentSectionId: sectionLayout.parentSectionId,
-                        height: sectionLayout.height,
-                        width: sectionLayout.width,
-                        xOffset: sectionLayout.xOffset,
-                        yOffset: sectionLayout.yOffset,
-                      }),
-                    ),
-                  );
-
-                if (sectionLayoutsToInsert.length > 0) {
-                  await transaction.insert(schema.sectionLayouts).values(sectionLayoutsToInsert);
-                }
-              }
-
-              if (addedItems.length > 0) {
-                await transaction.insert(schema.items).values(itemRows);
-                await transaction.insert(schema.itemLayouts).values(
-                  addedItems.flatMap((item) =>
-                    item.layouts.map(
-                      (layoutSection): InferInsertModel<typeof schema.itemLayouts> => ({
-                        layoutId: layoutSection.layoutId,
-                        sectionId: layoutSection.sectionId,
-                        itemId: item.id,
-                        height: layoutSection.height,
-                        width: layoutSection.width,
-                        xOffset: layoutSection.xOffset,
-                        yOffset: layoutSection.yOffset,
-                      }),
-                    ),
-                  ),
-                );
-              }
-
-              const inputIntegrationRelations = input.items.flatMap(({ integrationIds, id: itemId }) =>
-                integrationIds.map((integrationId) => ({
-                  integrationId,
-                  itemId,
-                })),
-              );
-              const dbIntegrationRelations = dbBoard.items.flatMap(({ integrationIds, id: itemId }) =>
-                integrationIds.map((integrationId) => ({
-                  integrationId,
-                  itemId,
-                })),
-              );
-              const addedIntegrationRelations = inputIntegrationRelations.filter(
-                (inputRelation) =>
-                  !dbIntegrationRelations.some(
-                    (dbRelation) =>
-                      dbRelation.itemId === inputRelation.itemId &&
-                      dbRelation.integrationId === inputRelation.integrationId,
-                  ),
-              );
-
-              if (addedIntegrationRelations.length > 0) {
-                await transaction.insert(schema.integrationItems).values(
-                  addedIntegrationRelations.map((relation) => ({
-                    itemId: relation.itemId,
-                    integrationId: relation.integrationId,
-                  })),
-                );
-              }
-
-              for (const item of updatedItems) {
-                const result = await transaction
-                  .update(schema.items)
-                  .set(getItemUpdate(item))
-                  .where(and(eq(schema.items.boardId, dbBoard.id), eq(schema.items.id, item.id)));
-                throwIfBoardItemMissing(result.rowCount);
-
-                for (const itemSectionLayout of item.layouts) {
-                  await transaction
-                    .update(schema.itemLayouts)
-                    .set({
-                      height: itemSectionLayout.height,
-                      width: itemSectionLayout.width,
-                      xOffset: itemSectionLayout.xOffset,
-                      yOffset: itemSectionLayout.yOffset,
-                      sectionId: itemSectionLayout.sectionId,
-                    })
-                    .where(
-                      and(
-                        eq(schema.itemLayouts.itemId, item.id),
-                        eq(schema.itemLayouts.layoutId, itemSectionLayout.layoutId),
-                      ),
-                    );
-                }
-              }
-
-              for (const section of updatedSections) {
-                await transaction
-                  .update(schema.sections)
-                  .set({
-                    yOffset: section.kind === "empty" ? section.yOffset : null,
-                    xOffset: section.kind === "empty" ? section.xOffset : null,
-                    options: section.kind === "empty" ? emptySuperJSON : superjson.stringify(section.options),
-                    name: getStoredSectionName(section),
-                  })
-                  .where(eq(schema.sections.id, section.id));
-
-                if (section.kind !== "container") continue;
-
-                for (const sectionLayout of section.layouts) {
-                  await transaction
-                    .update(schema.sectionLayouts)
-                    .set({
-                      height: sectionLayout.height,
-                      width: sectionLayout.width,
-                      xOffset: sectionLayout.xOffset,
-                      yOffset: sectionLayout.yOffset,
-                      parentSectionId: sectionLayout.parentSectionId,
-                    })
-                    .where(
-                      and(
-                        eq(schema.sectionLayouts.sectionId, section.id),
-                        eq(schema.sectionLayouts.layoutId, sectionLayout.layoutId),
-                      ),
-                    );
-                }
-              }
-
-              const removedIntegrationRelations = dbIntegrationRelations.filter(
+          const inputIntegrationRelations = input.items.flatMap(({ integrationIds, id: itemId }) =>
+            integrationIds.map((integrationId) => ({
+              integrationId,
+              itemId,
+            })),
+          );
+          const dbIntegrationRelations = dbBoard.items.flatMap(({ integrationIds, id: itemId }) =>
+            integrationIds.map((integrationId) => ({
+              integrationId,
+              itemId,
+            })),
+          );
+          const addedIntegrationRelations = inputIntegrationRelations.filter(
+            (inputRelation) =>
+              !dbIntegrationRelations.some(
                 (dbRelation) =>
-                  !inputIntegrationRelations.some(
-                    (inputRelation) =>
-                      dbRelation.itemId === inputRelation.itemId &&
-                      dbRelation.integrationId === inputRelation.integrationId,
+                  dbRelation.itemId === inputRelation.itemId &&
+                  dbRelation.integrationId === inputRelation.integrationId,
+              ),
+          );
+
+          if (addedIntegrationRelations.length > 0) {
+            await transaction.insert(schema.integrationItems).values(
+              addedIntegrationRelations.map((relation) => ({
+                itemId: relation.itemId,
+                integrationId: relation.integrationId,
+              })),
+            );
+          }
+
+          for (const item of updatedItems) {
+            const result = await transaction
+              .update(schema.items)
+              .set(getItemUpdate(item))
+              .where(and(eq(schema.items.boardId, dbBoard.id), eq(schema.items.id, item.id)));
+            throwIfBoardItemMissing(result.rowCount);
+
+            for (const itemSectionLayout of item.layouts) {
+              await transaction
+                .update(schema.itemLayouts)
+                .set({
+                  height: itemSectionLayout.height,
+                  width: itemSectionLayout.width,
+                  xOffset: itemSectionLayout.xOffset,
+                  yOffset: itemSectionLayout.yOffset,
+                  sectionId: itemSectionLayout.sectionId,
+                })
+                .where(
+                  and(
+                    eq(schema.itemLayouts.itemId, item.id),
+                    eq(schema.itemLayouts.layoutId, itemSectionLayout.layoutId),
                   ),
-              );
+                );
+            }
+          }
 
-              for (const relation of removedIntegrationRelations) {
-                await transaction
-                  .delete(schema.integrationItems)
-                  .where(
-                    and(
-                      eq(integrationItems.itemId, relation.itemId),
-                      eq(integrationItems.integrationId, relation.integrationId),
-                    ),
-                  );
-              }
+          for (const section of updatedSections) {
+            await transaction
+              .update(schema.sections)
+              .set({
+                yOffset: section.kind === "empty" ? section.yOffset : null,
+                xOffset: section.kind === "empty" ? section.xOffset : null,
+                options: section.kind === "empty" ? emptySuperJSON : superjson.stringify(section.options),
+                name: getStoredSectionName(section),
+              })
+              .where(eq(schema.sections.id, section.id));
 
-              const itemIds = removedItems.map((item) => item.id);
-              if (itemIds.length > 0) {
-                await transaction.delete(schema.items).where(inArray(schema.items.id, itemIds));
-              }
+            if (section.kind !== "container") continue;
 
-              const sectionIds = removedSections.map((section) => section.id);
+            for (const sectionLayout of section.layouts) {
+              await transaction
+                .update(schema.sectionLayouts)
+                .set({
+                  height: sectionLayout.height,
+                  width: sectionLayout.width,
+                  xOffset: sectionLayout.xOffset,
+                  yOffset: sectionLayout.yOffset,
+                  parentSectionId: sectionLayout.parentSectionId,
+                })
+                .where(
+                  and(
+                    eq(schema.sectionLayouts.sectionId, section.id),
+                    eq(schema.sectionLayouts.layoutId, sectionLayout.layoutId),
+                  ),
+                );
+            }
+          }
 
-              if (sectionIds.length > 0) {
-                await transaction.delete(schema.sections).where(inArray(schema.sections.id, sectionIds));
-              }
-              if (input.expectedRevision) {
-                const current = await transaction.query.boards.findFirst(getBoardSnapshotQuery(input.id));
-                saved = { contentRevision: getBoardContentRevision(current, requestHash) };
-                const receipt = getReceipt(saved);
-                if (receipt) {
-                  await transaction
-                    .insert(schema.boardSaveReceipts)
-                    .values(receipt)
-                    .onConflictDoUpdate({ target: schema.boardSaveReceipts.boardId, set: receipt });
-                }
-              }
-            });
-          },
-          handleSync(db) {
-            writeBoardSnapshot(db, snapshot, (transaction) => {
-              if (addedSections.length > 0) {
-                transaction
-                  .insert(sections)
-                  .values(
-                    addedSections.map((section) => ({
-                      id: section.id,
-                      kind: section.kind,
-                      yOffset: section.kind === "empty" ? section.yOffset : null,
-                      xOffset: section.kind === "empty" ? section.xOffset : null,
-                      options: section.kind === "empty" ? emptySuperJSON : superjson.stringify(section.options),
-                      name: getStoredSectionName(section) ?? null,
-                      boardId: dbBoard.id,
-                    })),
-                  )
-                  .run();
-
-                const sectionLayoutsToInsert = addedSections
-                  .filter((section) => section.kind === "container")
-                  .flatMap((section) =>
-                    section.layouts.map(
-                      (sectionLayout): InferInsertModel<typeof sectionLayouts> => ({
-                        layoutId: sectionLayout.layoutId,
-                        sectionId: section.id,
-                        parentSectionId: sectionLayout.parentSectionId,
-                        height: sectionLayout.height,
-                        width: sectionLayout.width,
-                        xOffset: sectionLayout.xOffset,
-                        yOffset: sectionLayout.yOffset,
-                      }),
-                    ),
-                  );
-
-                if (sectionLayoutsToInsert.length > 0) {
-                  transaction.insert(sectionLayouts).values(sectionLayoutsToInsert).run();
-                }
-              }
-
-              if (addedItems.length > 0) {
-                transaction.insert(items).values(itemRows).run();
-                transaction
-                  .insert(itemLayouts)
-                  .values(
-                    addedItems.flatMap((item) =>
-                      item.layouts.map(
-                        (layoutSection): InferInsertModel<typeof itemLayouts> => ({
-                          layoutId: layoutSection.layoutId,
-                          sectionId: layoutSection.sectionId,
-                          itemId: item.id,
-                          height: layoutSection.height,
-                          width: layoutSection.width,
-                          xOffset: layoutSection.xOffset,
-                          yOffset: layoutSection.yOffset,
-                        }),
-                      ),
-                    ),
-                  )
-                  .run();
-              }
-
-              const inputIntegrationRelations = input.items.flatMap(({ integrationIds, id: itemId }) =>
-                integrationIds.map((integrationId) => ({
-                  integrationId,
-                  itemId,
-                })),
-              );
-              const dbIntegrationRelations = dbBoard.items.flatMap(({ integrationIds, id: itemId }) =>
-                integrationIds.map((integrationId) => ({
-                  integrationId,
-                  itemId,
-                })),
-              );
-              const addedIntegrationRelations = inputIntegrationRelations.filter(
+          const removedIntegrationRelations = dbIntegrationRelations.filter(
+            (dbRelation) =>
+              !inputIntegrationRelations.some(
                 (inputRelation) =>
-                  !dbIntegrationRelations.some(
-                    (dbRelation) =>
-                      dbRelation.itemId === inputRelation.itemId &&
-                      dbRelation.integrationId === inputRelation.integrationId,
-                  ),
+                  dbRelation.itemId === inputRelation.itemId &&
+                  dbRelation.integrationId === inputRelation.integrationId,
+              ),
+          );
+
+          for (const relation of removedIntegrationRelations) {
+            await transaction
+              .delete(schema.integrationItems)
+              .where(
+                and(
+                  eq(integrationItems.itemId, relation.itemId),
+                  eq(integrationItems.integrationId, relation.integrationId),
+                ),
               );
+          }
 
-              if (addedIntegrationRelations.length > 0) {
-                transaction
-                  .insert(integrationItems)
-                  .values(
-                    addedIntegrationRelations.map((relation) => ({
-                      itemId: relation.itemId,
-                      integrationId: relation.integrationId,
-                    })),
-                  )
-                  .run();
-              }
+          const itemIds = removedItems.map((item) => item.id);
+          if (itemIds.length > 0) {
+            await transaction.delete(schema.items).where(inArray(schema.items.id, itemIds));
+          }
 
-              for (const item of updatedItems) {
-                const result = transaction
-                  .update(items)
-                  .set(getItemUpdate(item))
-                  .where(and(eq(items.boardId, dbBoard.id), eq(items.id, item.id)))
-                  .run();
-                throwIfBoardItemMissing(result.changes);
+          const sectionIds = removedSections.map((section) => section.id);
 
-                for (const itemSectionLayout of item.layouts) {
-                  transaction
-                    .update(itemLayouts)
-                    .set({
-                      height: itemSectionLayout.height,
-                      width: itemSectionLayout.width,
-                      xOffset: itemSectionLayout.xOffset,
-                      yOffset: itemSectionLayout.yOffset,
-                      sectionId: itemSectionLayout.sectionId,
-                    })
-                    .where(and(eq(itemLayouts.itemId, item.id), eq(itemLayouts.layoutId, itemSectionLayout.layoutId)))
-                    .run();
-                }
-              }
-
-              for (const section of updatedSections) {
-                transaction
-                  .update(sections)
-                  .set({
-                    yOffset: section.kind === "empty" ? section.yOffset : null,
-                    xOffset: section.kind === "empty" ? section.xOffset : null,
-                    options: section.kind === "empty" ? emptySuperJSON : superjson.stringify(section.options),
-                    name: getStoredSectionName(section),
-                  })
-                  .where(eq(sections.id, section.id))
-                  .run();
-
-                if (section.kind !== "container") continue;
-
-                for (const sectionLayout of section.layouts) {
-                  transaction
-                    .update(sectionLayouts)
-                    .set({
-                      height: sectionLayout.height,
-                      width: sectionLayout.width,
-                      xOffset: sectionLayout.xOffset,
-                      yOffset: sectionLayout.yOffset,
-                      parentSectionId: sectionLayout.parentSectionId,
-                    })
-                    .where(
-                      and(
-                        eq(sectionLayouts.sectionId, section.id),
-                        eq(sectionLayouts.layoutId, sectionLayout.layoutId),
-                      ),
-                    )
-                    .run();
-                }
-              }
-
-              const removedIntegrationRelations = dbIntegrationRelations.filter(
-                (dbRelation) =>
-                  !inputIntegrationRelations.some(
-                    (inputRelation) =>
-                      dbRelation.itemId === inputRelation.itemId &&
-                      dbRelation.integrationId === inputRelation.integrationId,
-                  ),
-              );
-
-              for (const relation of removedIntegrationRelations) {
-                transaction
-                  .delete(integrationItems)
-                  .where(
-                    and(
-                      eq(integrationItems.itemId, relation.itemId),
-                      eq(integrationItems.integrationId, relation.integrationId),
-                    ),
-                  )
-                  .run();
-              }
-
-              const itemIds = removedItems.map((item) => item.id);
-              if (itemIds.length > 0) {
-                transaction.delete(items).where(inArray(items.id, itemIds)).run();
-              }
-
-              const sectionIds = removedSections.map((section) => section.id);
-
-              if (sectionIds.length > 0) {
-                transaction.delete(sections).where(inArray(sections.id, sectionIds)).run();
-              }
-              if (input.expectedRevision) {
-                const current = transaction.query.boards.findFirst(getBoardSnapshotQuery(input.id)).sync();
-                saved = { contentRevision: getBoardContentRevision(current, requestHash) };
-                const receipt = getReceipt(saved);
-                if (receipt) {
-                  transaction
-                    .insert(boardSaveReceipts)
-                    .values(receipt)
-                    .onConflictDoUpdate({ target: boardSaveReceipts.boardId, set: receipt })
-                    .run();
-                }
-              }
-            });
-          },
+          if (sectionIds.length > 0) {
+            await transaction.delete(schema.sections).where(inArray(schema.sections.id, sectionIds));
+          }
+          if (input.expectedRevision) {
+            const current = await transaction.query.boards.findFirst(getBoardSnapshotQuery(input.id));
+            saved = { contentRevision: getBoardContentRevision(current, requestHash) };
+            const receipt = getReceipt(saved);
+            if (receipt) {
+              await transaction
+                .insert(schema.boardSaveReceipts)
+                .values(receipt)
+                .onConflictDoUpdate({ target: schema.boardSaveReceipts.boardId, set: receipt });
+            }
+          }
         });
-      });
-      if (saved && createdItems) return { ...saved, createdItems };
-      return saved;
-    }),
+      },
+      handleSync(db) {
+        writeBoardSnapshot(db, snapshot, (transaction) => {
+          if (addedSections.length > 0) {
+            transaction
+              .insert(sections)
+              .values(
+                addedSections.map((section) => ({
+                  id: section.id,
+                  kind: section.kind,
+                  yOffset: section.kind === "empty" ? section.yOffset : null,
+                  xOffset: section.kind === "empty" ? section.xOffset : null,
+                  options: section.kind === "empty" ? emptySuperJSON : superjson.stringify(section.options),
+                  name: getStoredSectionName(section) ?? null,
+                  boardId: dbBoard.id,
+                })),
+              )
+              .run();
+
+            const sectionLayoutsToInsert = addedSections
+              .filter((section) => section.kind === "container")
+              .flatMap((section) =>
+                section.layouts.map(
+                  (sectionLayout): InferInsertModel<typeof sectionLayouts> => ({
+                    layoutId: sectionLayout.layoutId,
+                    sectionId: section.id,
+                    parentSectionId: sectionLayout.parentSectionId,
+                    height: sectionLayout.height,
+                    width: sectionLayout.width,
+                    xOffset: sectionLayout.xOffset,
+                    yOffset: sectionLayout.yOffset,
+                  }),
+                ),
+              );
+
+            if (sectionLayoutsToInsert.length > 0) {
+              transaction.insert(sectionLayouts).values(sectionLayoutsToInsert).run();
+            }
+          }
+
+          if (addedItems.length > 0) {
+            transaction.insert(items).values(itemRows).run();
+            transaction
+              .insert(itemLayouts)
+              .values(
+                addedItems.flatMap((item) =>
+                  item.layouts.map(
+                    (layoutSection): InferInsertModel<typeof itemLayouts> => ({
+                      layoutId: layoutSection.layoutId,
+                      sectionId: layoutSection.sectionId,
+                      itemId: item.id,
+                      height: layoutSection.height,
+                      width: layoutSection.width,
+                      xOffset: layoutSection.xOffset,
+                      yOffset: layoutSection.yOffset,
+                    }),
+                  ),
+                ),
+              )
+              .run();
+          }
+
+          const inputIntegrationRelations = input.items.flatMap(({ integrationIds, id: itemId }) =>
+            integrationIds.map((integrationId) => ({
+              integrationId,
+              itemId,
+            })),
+          );
+          const dbIntegrationRelations = dbBoard.items.flatMap(({ integrationIds, id: itemId }) =>
+            integrationIds.map((integrationId) => ({
+              integrationId,
+              itemId,
+            })),
+          );
+          const addedIntegrationRelations = inputIntegrationRelations.filter(
+            (inputRelation) =>
+              !dbIntegrationRelations.some(
+                (dbRelation) =>
+                  dbRelation.itemId === inputRelation.itemId &&
+                  dbRelation.integrationId === inputRelation.integrationId,
+              ),
+          );
+
+          if (addedIntegrationRelations.length > 0) {
+            transaction
+              .insert(integrationItems)
+              .values(
+                addedIntegrationRelations.map((relation) => ({
+                  itemId: relation.itemId,
+                  integrationId: relation.integrationId,
+                })),
+              )
+              .run();
+          }
+
+          for (const item of updatedItems) {
+            const result = transaction
+              .update(items)
+              .set(getItemUpdate(item))
+              .where(and(eq(items.boardId, dbBoard.id), eq(items.id, item.id)))
+              .run();
+            throwIfBoardItemMissing(result.changes);
+
+            for (const itemSectionLayout of item.layouts) {
+              transaction
+                .update(itemLayouts)
+                .set({
+                  height: itemSectionLayout.height,
+                  width: itemSectionLayout.width,
+                  xOffset: itemSectionLayout.xOffset,
+                  yOffset: itemSectionLayout.yOffset,
+                  sectionId: itemSectionLayout.sectionId,
+                })
+                .where(and(eq(itemLayouts.itemId, item.id), eq(itemLayouts.layoutId, itemSectionLayout.layoutId)))
+                .run();
+            }
+          }
+
+          for (const section of updatedSections) {
+            transaction
+              .update(sections)
+              .set({
+                yOffset: section.kind === "empty" ? section.yOffset : null,
+                xOffset: section.kind === "empty" ? section.xOffset : null,
+                options: section.kind === "empty" ? emptySuperJSON : superjson.stringify(section.options),
+                name: getStoredSectionName(section),
+              })
+              .where(eq(sections.id, section.id))
+              .run();
+
+            if (section.kind !== "container") continue;
+
+            for (const sectionLayout of section.layouts) {
+              transaction
+                .update(sectionLayouts)
+                .set({
+                  height: sectionLayout.height,
+                  width: sectionLayout.width,
+                  xOffset: sectionLayout.xOffset,
+                  yOffset: sectionLayout.yOffset,
+                  parentSectionId: sectionLayout.parentSectionId,
+                })
+                .where(
+                  and(eq(sectionLayouts.sectionId, section.id), eq(sectionLayouts.layoutId, sectionLayout.layoutId)),
+                )
+                .run();
+            }
+          }
+
+          const removedIntegrationRelations = dbIntegrationRelations.filter(
+            (dbRelation) =>
+              !inputIntegrationRelations.some(
+                (inputRelation) =>
+                  dbRelation.itemId === inputRelation.itemId &&
+                  dbRelation.integrationId === inputRelation.integrationId,
+              ),
+          );
+
+          for (const relation of removedIntegrationRelations) {
+            transaction
+              .delete(integrationItems)
+              .where(
+                and(
+                  eq(integrationItems.itemId, relation.itemId),
+                  eq(integrationItems.integrationId, relation.integrationId),
+                ),
+              )
+              .run();
+          }
+
+          const itemIds = removedItems.map((item) => item.id);
+          if (itemIds.length > 0) {
+            transaction.delete(items).where(inArray(items.id, itemIds)).run();
+          }
+
+          const sectionIds = removedSections.map((section) => section.id);
+
+          if (sectionIds.length > 0) {
+            transaction.delete(sections).where(inArray(sections.id, sectionIds)).run();
+          }
+          if (input.expectedRevision) {
+            const current = transaction.query.boards.findFirst(getBoardSnapshotQuery(input.id)).sync();
+            saved = { contentRevision: getBoardContentRevision(current, requestHash) };
+            const receipt = getReceipt(saved);
+            if (receipt) {
+              transaction
+                .insert(boardSaveReceipts)
+                .values(receipt)
+                .onConflictDoUpdate({ target: boardSaveReceipts.boardId, set: receipt })
+                .run();
+            }
+          }
+        });
+      },
+    });
+  });
+  if (saved && createdItems) return { ...saved, createdItems };
+  return saved;
+}
+
+export const boardRouter = createTRPCRouter({
+  ...boardManagementProcedures,
   getBoardPermissions: protectedProcedure.input(byIdSchema).query(async ({ input, ctx }) => {
     await throwIfActionForbiddenAsync(ctx, eq(boards.id, input.id), "full");
 

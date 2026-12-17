@@ -70,7 +70,7 @@ export default function WazuhWidget(props: WidgetComponentProps<"wazuh">) {
     mutateAsync: saveItemOptions,
     isPending,
     variables,
-  } = clientApi.widget.options.saveItemOptions.useMutation({
+  } = clientApi.widget.options.saveGuardedItemOptions.useMutation({
     scope: getWazuhOptionsScope(boardId, itemId),
   });
 

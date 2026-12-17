@@ -41,7 +41,7 @@ interface UseTableLayoutPersistenceProps {
   boardId: string | undefined;
   hasChangeAccess: boolean;
   itemId: string | undefined;
-  saveItemOptions: (input: RouterInputs["widget"]["options"]["saveItemOptions"]) => Promise<void>;
+  saveItemOptions: (input: RouterInputs["widget"]["options"]["saveGuardedItemOptions"]) => Promise<void>;
   setOptions: (input: { newOptions: TableLayoutOptions }) => void;
 }
 

@@ -19,6 +19,11 @@ Boards can be public or restricted to users and groups.
 Create, duplicate, open, and delete boards under **Management → Boards**. Press `Shift+C` from a board to open the
 board switcher.
 
+If several Homarr instances share a database, pause board edits and API writes before upgrading. Take older
+instances out of service, upgrade every instance and reload open tabs before editing any board. Older writers
+can overwrite another editor’s changes, even on boards without decks. If Save fails during the upgrade, keep
+your draft open and retry once all instances are up to date. If the board changed, copy your edits before reloading.
+
 ## Initial loading
 
 Homarr starts supported widgets' initial data queries together on the server after resolving the board and its initial
@@ -80,9 +85,8 @@ don’t all fit, select the extra widgets and choose **Move → Main canvas** or
 Check each layout: a card stays in use while any layout still has a widget on it. Choose **Remove card** for
 each empty card, then **Turn off deck** on the last card and save the board.
 
-If several Homarr instances share a database, upgrade all of them before creating decks. Saving a board through
-an older instance erases card assignments and settings, even if you only edit another widget. Before downgrading,
-back up the database and turn off all decks, or restore a backup from before you created them.
+Saving a board through an older instance erases card assignments and settings, even if you only edit another widget.
+Before downgrading, back up the database and turn off all decks, or restore a backup from before you created them.
 
 #### Auto-expand when active
 

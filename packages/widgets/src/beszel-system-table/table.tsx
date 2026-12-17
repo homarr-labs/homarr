@@ -248,7 +248,7 @@ export function SystemInfoTable({
     [options, width, isAdvanced],
   );
 
-  const { mutateAsync: saveItemOptions } = clientApi.widget.options.saveItemOptions.useMutation({
+  const { mutateAsync: saveItemOptions } = clientApi.widget.options.saveGuardedItemOptions.useMutation({
     scope: { id: `beszel-table-layout:${boardId ?? "preview"}:${itemId ?? "preview"}` },
     onError: () =>
       showErrorNotification({

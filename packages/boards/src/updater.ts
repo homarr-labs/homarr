@@ -28,6 +28,8 @@ type UpdateCallback = (previous: Board) => Board | null;
 
 export class BoardSaveConflictError extends Error {}
 
+const isBoardRevision = (value: unknown) => typeof value === "string" && value.length === 64;
+
 const isSaveConflict = (error: unknown) =>
   error instanceof BoardSaveConflictError ||
   (isRecord(error) && isRecord(error.data) && error.data.code === "CONFLICT");
@@ -67,10 +69,12 @@ export const useBoardSaveOptions = (id: string) => {
     const saveAsync = async (draft: Board) => {
       const revision = getBoardRevision(draft);
       const board = getReconciledDraft(draft);
+      if (!isBoardRevision(revision.saved.current)) throw new BoardSaveConflictError();
       if (revision.updates) {
         const current = await utils.client.board.getBoardByName.query({ name: board.name });
         if (
           getBoardRevision(draft) !== revision ||
+          !isBoardRevision(current.contentRevision) ||
           current.lastEditorRevision !== revision.saved.lastEditorRevision ||
           !matchesWidgetSaves(revision, current)
         ) {
@@ -88,7 +92,7 @@ export const useBoardSaveOptions = (id: string) => {
         includeCreatedItems: true,
         saveId: createId(),
       };
-      const acknowledge = (saved: NonNullable<RouterOutputs["board"]["saveBoard"]>) => {
+      const acknowledge = (saved: RouterOutputs["board"]["saveEditorBoard"]) => {
         delete revision.saved.recover;
         revision.saved.current = saved.contentRevision;
         revision.saved.lastEditorRevision = saved.contentRevision;
@@ -98,9 +102,10 @@ export const useBoardSaveOptions = (id: string) => {
         const next = reconcileCreatedItems(client.getMutationCache(), board, latest, saved.createdItems);
         if (next && next !== latest) utils.board.getBoardByName.setData({ name: board.name }, next);
       };
-      let saved: RouterOutputs["board"]["saveBoard"];
+      let saved: RouterOutputs["board"]["saveEditorBoard"];
       try {
-        saved = await utils.client.board.saveBoard.mutate(input);
+        saved = await utils.client.board.saveEditorBoard.mutate(input);
+        if (!isBoardRevision(saved?.contentRevision)) throw new Error("Missing board save revision");
       } catch (error) {
         if (isRefusedSave(error)) throw error;
         revision.saved.recover = async (retryingDraft) => {
@@ -109,12 +114,13 @@ export const useBoardSaveOptions = (id: string) => {
             delete revision.saved.recover;
             return null;
           });
-          if (!result) return false;
+          if (!result || !isBoardRevision(result.contentRevision)) return false;
           if ("changed" in result) {
             const confirmed = getBoardRevision(retryingDraft);
             if (confirmed.saved !== revision.saved || !confirmed.updates) throw new BoardSaveConflictError();
             const current = await utils.client.board.getBoardByName.query({ name: board.name });
             if (
+              !isBoardRevision(current.contentRevision) ||
               current.lastEditorRevision !== result.contentRevision ||
               !matchesWidgetSaves(getBoardRevision(retryingDraft), current, board, result.createdItems)
             ) {
@@ -127,11 +133,11 @@ export const useBoardSaveOptions = (id: string) => {
         if (await revision.saved.recover(draft).catch(() => false)) return;
         throw error;
       }
-      if (saved) acknowledge(saved);
+      acknowledge(saved);
     };
 
     return {
-      mutationKey: getMutationKey(clientApi.board.saveBoard),
+      mutationKey: getMutationKey(clientApi.board.saveEditorBoard),
       scope: { id: `board-save:${id}` },
       mutationFn: async (draft: Board) => {
         const revision = getBoardRevision(draft);

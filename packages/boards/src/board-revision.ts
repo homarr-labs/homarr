@@ -68,7 +68,7 @@ const setReconciledDraft = (board: Board, next: Board) => {
 
 const getSavingDrafts = (cache: MutationCache, saved: BoardRevision["saved"]) =>
   cache
-    .findAll({ mutationKey: getMutationKey(clientApi.board.saveBoard), exact: true, status: "pending" })
+    .findAll({ mutationKey: getMutationKey(clientApi.board.saveEditorBoard), exact: true, status: "pending" })
     .flatMap((active) => [active.state.variables, active.meta?.rollbackBoard])
     .filter((value): value is Board => isRecord(value) && revisionByDraft.get(value)?.saved === saved);
 
@@ -130,6 +130,7 @@ export const useTrackWidgetSaves = ({ id, name }: Board) => {
   useLayoutEffect(() => {
     const queryKey = getQueryKey(clientApi.board.getBoardByName, { name }, "query");
     const options = getMutationKey(clientApi.widget.options.saveItemOptions);
+    const guardedOptions = getMutationKey(clientApi.widget.options.saveGuardedItemOptions);
     const notebook = getMutationKey(clientApi.widget.notebook.updateContent);
     return client.getMutationCache().subscribe((event) => {
       if (event.type !== "updated") return;
@@ -139,7 +140,11 @@ export const useTrackWidgetSaves = ({ id, name }: Board) => {
       const input: unknown = mutation.state.variables;
       if (!isRecord(input) || input.boardId !== id || typeof input.itemId !== "string") return;
       let patch: Record<string, unknown>;
-      if (matchMutation({ mutationKey: options, exact: true }, mutation) && isRecord(input.newOptions)) {
+      if (
+        isRecord(input.newOptions) &&
+        (matchMutation({ mutationKey: options, exact: true }, mutation) ||
+          matchMutation({ mutationKey: guardedOptions, exact: true }, mutation))
+      ) {
         patch = input.newOptions;
       } else if (matchMutation({ mutationKey: notebook, exact: true }, mutation) && typeof input.content === "string") {
         patch = { content: input.content };

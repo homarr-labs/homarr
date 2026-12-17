@@ -157,7 +157,7 @@ export function WazuhAgentsView({
   const board = useOptionalBoard();
   const { data: session } = useSession();
   const hasChangeAccess = board ? constructBoardPermissions(board, session).hasChangeAccess : false;
-  const { mutateAsync: saveItemOptions } = clientApi.widget.options.saveItemOptions.useMutation({
+  const { mutateAsync: saveItemOptions } = clientApi.widget.options.saveGuardedItemOptions.useMutation({
     scope: getWazuhOptionsScope(boardId, itemId),
     onError: () => showErrorNotification({ title: t("layoutSaveTitle"), message: t("layoutSaveMessage") }),
   });

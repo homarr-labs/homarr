@@ -377,7 +377,7 @@ export default function DockerWidget({
     [data?.endpoints, handleAddToHomarr, handleContainerAction, handleOpenLogs],
   );
 
-  const { mutateAsync: saveItemOptions } = clientApi.widget.options.saveItemOptions.useMutation({
+  const { mutateAsync: saveItemOptions } = clientApi.widget.options.saveGuardedItemOptions.useMutation({
     onError: () =>
       showErrorNotification({
         title: tWidget("error.layoutSaveTitle"),
