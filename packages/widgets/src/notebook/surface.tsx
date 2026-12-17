@@ -28,7 +28,7 @@ export const NotebookSurface = ({
   children,
 }: PropsWithChildren<{
   compact: boolean;
-  onDoubleClick: ComponentProps<"div">["onDoubleClick"];
+  onDoubleClick?: ComponentProps<"div">["onDoubleClick"];
 }>) => (
   <Box
     className="homarr-notebook"

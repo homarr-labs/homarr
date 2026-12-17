@@ -1,20 +1,108 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from "react";
+import dynamic from "next/dynamic";
+import { useQueryClient } from "@tanstack/react-query";
+import { getQueryKey } from "@trpc/react-query";
 
+import { clientApi } from "@homarr/api/client";
+import { useSession } from "@homarr/auth/client";
+import { constructBoardPermissions } from "@homarr/auth/shared";
+import { useRequiredBoard } from "@homarr/boards/context";
+import { createId } from "@homarr/common";
 import { showErrorNotification } from "@homarr/notifications";
 
 import type { WidgetComponentProps } from "../definition";
 import type { Notebook as NotebookEditorComponent } from "./notebook";
-import dynamic from "next/dynamic";
 
 const loadReadMode = () => import("./read-mode").then((module) => module.NotebookReadMode);
 // Visible widget preloading should also start the read view's browser chunk.
 if (typeof window !== "undefined") void loadReadMode().catch(() => undefined);
 const NotebookReadMode = dynamic(loadReadMode, { ssr: false });
 
-export default function NotebookWidget(props: WidgetComponentProps<"notebook">) {
-  const [editor, setEditor] = useState<typeof NotebookEditorComponent | null>(null);
+type NotebookProps = WidgetComponentProps<"notebook">;
+
+interface NotebookEdit {
+  Editor: typeof NotebookEditorComponent;
+  status: "editing" | "saving" | "failed";
+  content?: string;
+}
+
+const scopeIds = new WeakMap<object, string>();
+const getScopeId = (source: object) => {
+  const existing = scopeIds.get(source);
+  if (existing) return existing;
+  const id = createId();
+  scopeIds.set(source, id);
+  return id;
+};
+
+class NotebookDraft {
+  private readonly listeners = new Set<() => void>();
+  private edit: NotebookEdit | null = null;
+
+  constructor(readonly scope: string) {}
+
+  subscribe = (listener: () => void) => {
+    this.listeners.add(listener);
+    return () => this.listeners.delete(listener);
+  };
+
+  getSnapshot = () => this.edit;
+
+  set(edit: NotebookEdit | null) {
+    this.edit = edit;
+    for (const listener of this.listeners) listener();
+  }
+}
+
+export default function NotebookWidget(props: NotebookProps) {
+  const board = useRequiredBoard();
+  const { data: session } = useSession();
+  const client = useQueryClient();
+  const { hasChangeAccess } = constructBoardPermissions(board, session);
+  if (props.isEditMode || !hasChangeAccess) return <NotebookReadMode {...props} />;
+
+  const queryKey = getQueryKey(clientApi.board.getBoardByName, { name: board.name }, "query");
+  const { queryHash } = client.defaultQueryOptions({ queryKey });
+  const query = client.getQueryCache().get<typeof board>(queryHash);
+  const { boardId, itemId } = props;
+  const instanceId = board.items.find((item) => item.id === itemId && item.kind === "notebook")?.instanceId;
+  if (boardId && (board.id !== boardId || query?.state.data?.id !== boardId || instanceId === undefined)) {
+    return <NotebookReadMode {...props} />;
+  }
+
+  const scope = JSON.stringify({
+    client: getScopeId(client),
+    query: boardId && query && getScopeId(query),
+    boardId,
+    itemId,
+    instanceId,
+    userId: session?.user.id,
+  });
+  const isCurrent = () => client.getQueryCache().get(queryHash) === query;
+  return <NotebookSession {...props} key={scope} scope={scope} instanceId={instanceId} isCurrent={isCurrent} />;
+}
+
+interface NotebookSessionProps extends NotebookProps {
+  scope: string;
+  instanceId: string | null | undefined;
+  isCurrent: () => boolean;
+}
+
+function NotebookSession({ scope, instanceId, isCurrent, ...props }: NotebookSessionProps) {
+  const { widgetStateRef, boardId, itemId, setOptions } = props;
+  const [draft] = useState(() => {
+    const stored = widgetStateRef?.current?.notebookDraft;
+    if (stored instanceof NotebookDraft && stored.scope === scope) return stored;
+    return new NotebookDraft(scope);
+  });
+  const edit = useSyncExternalStore(draft.subscribe, draft.getSnapshot, draft.getSnapshot);
+  const { mutateAsync, reset } = clientApi.widget.options.saveGuardedItemOptions.useMutation({
+    scope: { id: `notebook-content:${boardId ?? "preview"}:${itemId ?? "preview"}` },
+    gcTime: 0,
+    networkMode: "always",
+  });
   const [isLoadingEditor, setIsLoadingEditor] = useState(false);
   const pendingRef = useRef(false);
   const isMountedRef = useRef(true);
@@ -33,24 +121,71 @@ export default function NotebookWidget(props: WidgetComponentProps<"notebook">) 
     void (async () => {
       try {
         const module = await import("./notebook");
-        const Component = module.Notebook;
         if (!isMountedRef.current) return;
-        pendingRef.current = false;
-        setIsLoadingEditor(false);
-        setEditor(() => Component);
+        draft.set({ Editor: module.Notebook, status: "editing" });
       } catch (error) {
         if (!isMountedRef.current) return;
-        pendingRef.current = false;
-        setIsLoadingEditor(false);
         showErrorNotification({ message: error instanceof Error ? error.message : String(error) });
+      } finally {
+        pendingRef.current = false;
+        if (isMountedRef.current) setIsLoadingEditor(false);
       }
     })();
-  }, []);
+  }, [draft]);
 
-  if (editor) {
-    const Editor = editor;
-    return <Editor {...props} autoEdit />;
+  if (!edit) {
+    return <NotebookReadMode {...props} isLoadingEditor={isLoadingEditor} onRequestEdit={handleRequestEdit} />;
   }
 
-  return <NotebookReadMode {...props} isLoadingEditor={isLoadingEditor} onRequestEdit={handleRequestEdit} />;
+  const retain = (next: NotebookEdit) => {
+    if (widgetStateRef && boardId && itemId) {
+      widgetStateRef.current ??= {};
+      widgetStateRef.current.notebookDraft = draft;
+    }
+    draft.set(next);
+  };
+
+  const close = () => {
+    if (widgetStateRef?.current?.notebookDraft === draft) delete widgetStateRef.current.notebookDraft;
+    draft.set(null);
+  };
+
+  const change = (content: string) => {
+    const current = draft.getSnapshot();
+    if (!isMountedRef.current || !current || current.status === "saving") return;
+    retain({ ...current, content });
+  };
+
+  const save = async (content: string) => {
+    if (!isMountedRef.current || draft.getSnapshot() !== edit || edit.status === "saving") return;
+    if (boardId && !isCurrent()) {
+      retain({ ...edit, status: "failed", content });
+      return;
+    }
+    retain({ ...edit, status: "saving", content });
+    try {
+      if (boardId && itemId && instanceId !== undefined) {
+        await mutateAsync({ boardId, itemId, expectedInstanceId: instanceId, newOptions: { content } });
+      } else {
+        setOptions({ newOptions: { content } });
+      }
+      close();
+    } catch {
+      draft.set({ ...edit, content, status: "failed" });
+    } finally {
+      reset();
+    }
+  };
+
+  return (
+    <edit.Editor
+      {...props}
+      content={edit.content ?? props.options.content}
+      isSaving={edit.status === "saving"}
+      saveFailed={edit.status === "failed"}
+      onChange={change}
+      onSave={save}
+      onCancel={close}
+    />
+  );
 }

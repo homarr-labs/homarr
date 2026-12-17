@@ -6,9 +6,6 @@ import { ActionIcon, Box, ScrollArea, Stack, Typography, useMantineTheme } from 
 import { IconEdit } from "@tabler/icons-react";
 
 import { clientApi } from "@homarr/api/client";
-import { useSession } from "@homarr/auth/client";
-import { constructBoardPermissions } from "@homarr/auth/shared";
-import { useRequiredBoard } from "@homarr/boards/context";
 import { useI18n } from "@homarr/translation/client";
 
 import actionTargetClasses from "../common/action-target.module.css";
@@ -28,7 +25,6 @@ const applyTaskInteractivity = (container: HTMLDivElement, enabled: boolean) => 
 export const NotebookReadMode = ({
   options,
   setOptions,
-  isEditMode,
   boardId,
   itemId,
   width,
@@ -37,15 +33,12 @@ export const NotebookReadMode = ({
   displayMode = "compact",
   onRequestEdit,
   isLoadingEditor = false,
-}: WidgetComponentProps<"notebook"> & { onRequestEdit: () => void; isLoadingEditor?: boolean }) => {
-  const board = useRequiredBoard();
-  const { data: session } = useSession();
-  const { hasChangeAccess } = constructBoardPermissions(board, session);
+}: WidgetComponentProps<"notebook"> & { onRequestEdit?: () => void; isLoadingEditor?: boolean }) => {
   const { primaryColor } = useMantineTheme();
   const t = useI18n("widget.notebook");
   const tCommon = useI18n("common");
 
-  const canChange = !isEditMode && hasChangeAccess;
+  const canChange = onRequestEdit !== undefined;
   const canCheck = canChange && options.allowReadOnlyCheck && !isLoadingEditor;
 
   const contentRef = useRef<HTMLDivElement>(null);
@@ -160,7 +153,7 @@ export const NotebookReadMode = ({
   const editBlocked = pendingTaskCommit || isSaving || isLoadingEditor;
   const handleRequestEdit = useCallback(() => {
     if (savingRef.current || pendingTaskCommit || isSaving || isLoadingEditor) return;
-    onRequestEdit();
+    onRequestEdit?.();
   }, [isLoadingEditor, isSaving, onRequestEdit, pendingTaskCommit]);
 
   const handleDoubleClick = useCallback(
