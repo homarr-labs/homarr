@@ -160,13 +160,16 @@ export class HomeAssistantIntegration
     }));
   }
 
-  public async deleteNotificationAsync(id: string): Promise<void> {
-    await this.getConnection().sendAsync({
-      type: "call_service",
-      domain: "persistent_notification",
-      service: "dismiss",
-      service_data: { notification_id: id },
-    });
+  public async deleteNotificationAsync(id: string, signal?: AbortSignal): Promise<void> {
+    await this.getConnection().sendAsync(
+      {
+        type: "call_service",
+        domain: "persistent_notification",
+        service: "dismiss",
+        service_data: { notification_id: id },
+      },
+      signal,
+    );
   }
 
   public async getSnapshotAsync(selection: SmartHomeEntitySelection): Promise<SmartHomeSnapshot> {

@@ -6184,7 +6184,7 @@
       "deleteAllConfirmationMessage": "Click again to delete {count, plural, one {# notification} other {# notifications}} across {integrations}{homeAssistant, select, true {. Home Assistant may dismiss a newer message with the same ID.} other {}}",
       "deleteAllBusyMessage": "Another deletion is in progress. Refresh the list when it finishes to see what remains.",
       "deleteAllFailed": "Could not delete notifications",
-      "deleteAllFailedMessage": "Some notifications changed or could not be deleted. Review the list before trying again.",
+      "deleteAllFailedMessage": "Some notifications changed or their deletion could not be confirmed. Refresh and review the list before trying again.",
       "deleteAndRefreshFailedMessage": "Some deletions failed and the list may still show deleted notifications. Refresh the list before trying again.",
       "refreshNotificationsFailed": "Could not refresh notifications",
       "refreshNotificationsFailedMessage": "The notifications may have been deleted, but the list could not be refreshed. Refresh the list to see the latest state.",

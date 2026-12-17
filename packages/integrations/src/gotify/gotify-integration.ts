@@ -68,10 +68,11 @@ export class GotifyIntegration extends Integration implements INotificationsInte
     }
   }
 
-  public async deleteNotificationAsync(id: string): Promise<void> {
+  public async deleteNotificationAsync(id: string, signal?: AbortSignal): Promise<void> {
     const response = await fetchWithTrustedCertificatesAsync(this.url(`/message/${encodeURIComponent(id)}`), {
       method: "DELETE",
       headers: this.getHeaders(),
+      signal,
     });
     if (!response.ok) throw new ResponseError(response);
   }

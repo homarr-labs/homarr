@@ -4,7 +4,6 @@ import { z } from "zod/v4";
 import { getCurrentUserPermissionsAsync } from "@homarr/auth/server";
 import { splitToChunksWithNItems } from "@homarr/common";
 import { createKeyedFingerprint } from "@homarr/common/server";
-import { withHttpRequestSignalAsync } from "@homarr/core/infrastructure/http";
 import type { Notification } from "@homarr/integrations";
 import { createIntegrationAsync } from "@homarr/integrations/factory";
 import { createLockChannel } from "@homarr/redis";
@@ -76,6 +75,14 @@ export const notificationsRouter = createTRPCRouter({
       }),
     )
     .mutation(async ({ ctx, input }) => {
+      if (ctx.session.apiKey) {
+        throw new TRPCError({ code: "FORBIDDEN", message: "Bulk deletion requires a signed-in user session." });
+      }
+      const remainingSessionMs = Date.parse(ctx.session.expires) - Date.now();
+      if (!Number.isFinite(remainingSessionMs) || remainingSessionMs <= 0) {
+        throw new TRPCError({ code: "UNAUTHORIZED" });
+      }
+      const deadline = AbortSignal.timeout(Math.min(BULK_DELETE_TIMEOUT_MS, remainingSessionMs));
       checkSourceRevision(ctx.integration, input.sourceRevision);
       const { notifications } = input;
       if (new Set(notifications.map(({ id }) => id)).size !== notifications.length) {
@@ -85,36 +92,36 @@ export const notificationsRouter = createTRPCRouter({
         throw new TRPCError({ code: "BAD_REQUEST", message: "Invalid Gotify notification ID" });
       }
       const integration = await createIntegrationAsync(ctx.integration);
+      const recheckAccessAsync = async () => {
+        deadline.throwIfAborted();
+        const { user } = ctx.session;
+        const permissions = await getCurrentUserPermissionsAsync(ctx.db, user.id);
+        const session = { ...ctx.session, user: { ...user, permissions } };
+        const current = await getIntegrationForActionAsync({ db: ctx.db, session }, ctx.integration.id, "interact", [
+          ctx.integration.kind,
+        ]);
+        checkSourceRevision(current, input.sourceRevision);
+      };
       const lock = createLockChannel(`notifications:delete:${ctx.integration.id}`, { useBoundedCacheClient: true });
       const token = await lock.acquireAsync(BULK_DELETE_LOCK_SECONDS);
       if (!token) return { busy: true, hasFailures: false };
-      const deadline = AbortSignal.timeout(BULK_DELETE_TIMEOUT_MS);
       let hasFailures = false;
       try {
         for (const [index, batch] of splitToChunksWithNItems(notifications, 4).entries()) {
+          if (index > 0) await recheckAccessAsync();
           deadline.throwIfAborted();
-          if (index > 0) {
-            const { user } = ctx.session;
-            const permissions = await getCurrentUserPermissionsAsync(ctx.db, user.id);
-            const session = { ...ctx.session, user: { ...user, permissions } };
-            const current = await getIntegrationForActionAsync(
-              { db: ctx.db, session },
-              ctx.integration.id,
-              "interact",
-              [ctx.integration.kind],
-            );
-            checkSourceRevision(current, input.sourceRevision);
-            deadline.throwIfAborted();
-          }
           let targets = batch;
           if (ctx.integration.kind === "homeAssistant") {
             const current = await integration.getNotificationsAsync();
             const revisions = new Map(current.map(({ id, revision }) => [id, revision]));
             targets = batch.filter(({ id, revision }) => revision !== undefined && revisions.get(id) === revision);
             if (targets.length !== batch.length) hasFailures = true;
+            if (targets.length === 0) continue;
+            await recheckAccessAsync();
           }
-          const results = await withHttpRequestSignalAsync(deadline, () =>
-            Promise.allSettled(targets.map(({ id }) => integration.deleteNotificationAsync(id))),
+          deadline.throwIfAborted();
+          const results = await Promise.allSettled(
+            targets.map(({ id }) => integration.deleteNotificationAsync(id, deadline)),
           );
           if (results.some((result) => result.status === "rejected")) hasFailures = true;
         }

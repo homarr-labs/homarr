@@ -118,9 +118,14 @@ export class HomeAssistantConnection {
 
   private constructor(private readonly options: HomeAssistantConnectionOptions) {}
 
-  public async sendAsync<T = unknown>(message: { type: string } & Record<string, unknown>): Promise<T> {
+  public async sendAsync<T = unknown>(
+    message: { type: string } & Record<string, unknown>,
+    signal?: AbortSignal,
+  ): Promise<T> {
+    signal?.throwIfAborted();
     this.touch();
     const socket = await this.getSocketAsync();
+    signal?.throwIfAborted();
     if (this.closed) throw connectionClosedError();
     const id = this.nextId++;
     return await new Promise<T>((resolve, reject) => {
