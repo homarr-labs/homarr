@@ -1,3 +1,5 @@
+import { isDeepStrictEqual } from "node:util";
+
 import { TRPCError } from "@trpc/server";
 import * as superjson from "superjson";
 import { z } from "zod/v4";
@@ -8,11 +10,12 @@ import { createId, getLayoutResizeSource, isRecord, serializeLayoutResizeSource 
 import type { GridAlgorithmItem } from "@homarr/common";
 import type { DeviceType } from "@homarr/common/server";
 import { createLogger } from "@homarr/core/infrastructure/logs";
-import type { Database, InferInsertModel, InferSelectModel, SQL } from "@homarr/db";
+import type { Database, HomarrDatabasePostgresql, InferInsertModel, InferSelectModel, SQL } from "@homarr/db";
 import { and, asc, eq, gt, gte, handleTransactionsAsync, inArray, isNull, like, lt, not, or, sql } from "@homarr/db";
 import { createDbInsertCollectionWithoutTransaction } from "@homarr/db/collection";
 import { seedProtectedBoardLayoutsAsync } from "@homarr/db/migrations/seed";
-import { getServerSettingByKeyAsync } from "@homarr/db/queries";
+import type { BoardWithLayoutPositions } from "@homarr/db/queries";
+import { getServerSettingByKeyAsync, lockBoardAsync, writeBoardPlacementsAsync } from "@homarr/db/queries";
 import {
   boardGroupPermissions,
   boards,
@@ -1321,7 +1324,7 @@ export const boardRouter = createTRPCRouter({
         );
         await ensureGutterRootSectionsAsync(ctx.db, input.id, requiredGutterRoots);
 
-        const board = await getFullBoardWithWhereAsync(ctx.db, eq(boards.id, input.id), ctx.session.user.id);
+        const { board, snapshot } = await getBoardForWriteAsync(ctx.db, input.id, "layouts");
         const existingLayoutsById = new Map(board.layouts.map((layout) => [layout.id, layout]));
         const submittedLayoutIds = new Set(input.layouts.map(({ id }) => id));
         const addedLayouts = input.layouts.filter(({ id }) => !existingLayoutsById.has(id));
@@ -1448,10 +1451,11 @@ export const boardRouter = createTRPCRouter({
         }
 
         const removedLayoutIds = removedLayouts.map((layout) => layout.id);
+        const deckUpdates = getDeckUpdatesAfterLayoutRemoval(snapshot, removedLayoutIds);
 
         await handleTransactionsAsync(ctx.db, {
           async handleAsync(db, schema) {
-            await db.transaction(async (transaction) => {
+            await writeBoardSnapshotAsync(db, snapshot, async (transaction) => {
               if (layoutsToInsert.length > 0) await transaction.insert(schema.layouts).values(layoutsToInsert);
               if (itemSectionLayoutsToInsert.length > 0) {
                 await transaction.insert(schema.itemLayouts).values(itemSectionLayoutsToInsert);
@@ -1510,10 +1514,13 @@ export const boardRouter = createTRPCRouter({
               if (removedLayoutIds.length > 0) {
                 await transaction.delete(schema.layouts).where(inArray(schema.layouts.id, removedLayoutIds));
               }
+              for (const { id, options } of deckUpdates) {
+                await transaction.update(schema.sections).set({ options }).where(eq(schema.sections.id, id));
+              }
             });
           },
           handleSync(db) {
-            db.transaction((transaction) => {
+            writeBoardSnapshot(db, snapshot, (transaction) => {
               if (layoutsToInsert.length > 0) transaction.insert(layouts).values(layoutsToInsert).run();
               if (itemSectionLayoutsToInsert.length > 0) {
                 transaction.insert(itemLayouts).values(itemSectionLayoutsToInsert).run();
@@ -1569,6 +1576,9 @@ export const boardRouter = createTRPCRouter({
               }
               if (removedLayoutIds.length > 0)
                 transaction.delete(layouts).where(inArray(layouts.id, removedLayoutIds)).run();
+              for (const { id, options } of deckUpdates) {
+                transaction.update(sections).set({ options }).where(eq(sections.id, id)).run();
+              }
             });
           },
         });
@@ -1605,7 +1615,7 @@ export const boardRouter = createTRPCRouter({
       await throwIfActionForbiddenAsync(ctx, eq(boards.id, input.boardId), "modify");
 
       await serializeBoardItemPlacementAsync(input.boardId, async () => {
-        const board = await getFullBoardWithWhereAsync(ctx.db, eq(boards.id, input.boardId), ctx.session.user.id);
+        const { board, snapshot } = await getBoardForWriteAsync(ctx.db, input.boardId, "layouts");
         const targetLayout = board.layouts.find((layout) => layout.id === input.layoutId);
         const baseLayout = board.layouts.find((layout) => layout.role === "base");
 
@@ -1617,6 +1627,7 @@ export const boardRouter = createTRPCRouter({
           throw new TRPCError({ code: "BAD_REQUEST", message: "The Base layout cannot be reset" });
         }
 
+        const deckUpdates = getDeckUpdatesAfterLayoutRemoval(snapshot, [targetLayout.id]);
         const projectedLayout = getUpdatedBoardLayout(board, {
           previous: {
             layoutId: baseLayout.id,
@@ -1634,7 +1645,7 @@ export const boardRouter = createTRPCRouter({
 
         await handleTransactionsAsync(ctx.db, {
           async handleAsync(db, schema) {
-            await db.transaction(async (transaction) => {
+            await writeBoardSnapshotAsync(db, snapshot, async (transaction) => {
               await transaction
                 .update(schema.layouts)
                 .set({ resizeSource: null })
@@ -1649,10 +1660,13 @@ export const boardRouter = createTRPCRouter({
               if (projectedLayout.sectionLayouts.length > 0) {
                 await transaction.insert(schema.sectionLayouts).values(projectedLayout.sectionLayouts);
               }
+              for (const { id, options } of deckUpdates) {
+                await transaction.update(schema.sections).set({ options }).where(eq(schema.sections.id, id));
+              }
             });
           },
           handleSync(db) {
-            db.transaction((transaction) => {
+            writeBoardSnapshot(db, snapshot, (transaction) => {
               transaction.update(layouts).set({ resizeSource: null }).where(eq(layouts.id, targetLayout.id)).run();
               transaction.delete(itemLayouts).where(eq(itemLayouts.layoutId, targetLayout.id)).run();
               transaction.delete(sectionLayouts).where(eq(sectionLayouts.layoutId, targetLayout.id)).run();
@@ -1661,6 +1675,9 @@ export const boardRouter = createTRPCRouter({
               }
               if (projectedLayout.sectionLayouts.length > 0) {
                 transaction.insert(sectionLayouts).values(projectedLayout.sectionLayouts).run();
+              }
+              for (const { id, options } of deckUpdates) {
+                transaction.update(sections).set({ options }).where(eq(sections.id, id)).run();
               }
             });
           },
@@ -1743,7 +1760,7 @@ export const boardRouter = createTRPCRouter({
       await throwIfActionForbiddenAsync(ctx, eq(boards.id, input.id), "modify");
 
       await serializeBoardItemPlacementAsync(input.id, async () => {
-        const dbBoard = await getFullBoardWithWhereAsync(ctx.db, eq(boards.id, input.id), ctx.session.user.id);
+        const { board: dbBoard, snapshot } = await getBoardForWriteAsync(ctx.db, input.id, "content");
         throwIfBoardLayoutBoundsInvalid(getBoardLayoutBoundsIssue({ ...input, layouts: dbBoard.layouts }));
         throwIfBoardTabsInvalid(input.sections);
         await validateWidgetConfigurationsAsync(ctx, input.items, dbBoard.items);
@@ -1814,7 +1831,7 @@ export const boardRouter = createTRPCRouter({
 
         await handleTransactionsAsync(ctx.db, {
           async handleAsync(db, schema) {
-            await db.transaction(async (transaction) => {
+            await writeBoardSnapshotAsync(db, snapshot, async (transaction) => {
               if (addedSections.length > 0) {
                 await transaction.insert(schema.sections).values(
                   addedSections.map((section) => ({
@@ -2001,7 +2018,7 @@ export const boardRouter = createTRPCRouter({
             });
           },
           handleSync(db) {
-            db.transaction((transaction) => {
+            writeBoardSnapshot(db, snapshot, (transaction) => {
               if (addedSections.length > 0) {
                 transaction
                   .insert(sections)
@@ -2392,20 +2409,8 @@ export const boardRouter = createTRPCRouter({
         await validateTimetableOptionsChangeAsync(input.options);
       }
 
-      return await serializeBoardItemPlacementAsync(input.boardId, async () => {
-        const board = await ctx.db.query.boards.findFirst({
-          where: eq(boards.id, input.boardId),
-          with: {
-            sections: { with: { layouts: true } },
-            layouts: true,
-            items: { with: { layouts: true } },
-          },
-        });
-
-        if (!board) {
-          throw new TRPCError({ code: "NOT_FOUND", message: "Board not found" });
-        }
-
+      const itemId = createId();
+      await writeItemPlacementAsync(ctx.db, input.boardId, (board) => {
         const emptySection = board.sections
           .filter((section) => section.kind === "empty" && getRootSectionLane(section.xOffset) === "main")
           .toSorted(
@@ -2417,7 +2422,6 @@ export const boardRouter = createTRPCRouter({
           throw new TRPCError({ code: "BAD_REQUEST", message: "Board has no main section to place items in" });
         }
 
-        const itemId = createId();
         const defaultSize = input.size ?? widgetDefaultSizes[input.kind as WidgetKind] ?? { width: 1, height: 1 };
         const layoutRows: (typeof itemLayouts.$inferInsert)[] = board.layouts.map((layout) => {
           const columnCount = getBoardLaneColumnCount(layout, getRootSectionLane(emptySection.xOffset));
@@ -2461,22 +2465,30 @@ export const boardRouter = createTRPCRouter({
           );
         }
 
-        await ctx.db.insert(items).values({
-          id: itemId,
-          boardId: input.boardId,
-          kind: input.kind,
-          options: superjson.stringify(input.options),
-          advancedOptions: emptySuperJSON,
-        });
-        if (layoutRows.length > 0) await ctx.db.insert(itemLayouts).values(layoutRows);
+        const writes = [
+          ctx.db
+            .insert(items)
+            .values({
+              id: itemId,
+              boardId: input.boardId,
+              kind: input.kind,
+              options: superjson.stringify(input.options),
+              advancedOptions: emptySuperJSON,
+            })
+            .getSQL(),
+        ];
+        if (layoutRows.length > 0) writes.push(ctx.db.insert(itemLayouts).values(layoutRows).getSQL());
         if (input.integrationIds.length > 0) {
-          await ctx.db
-            .insert(integrationItems)
-            .values(input.integrationIds.map((integrationId) => ({ itemId, integrationId })));
+          writes.push(
+            ctx.db
+              .insert(integrationItems)
+              .values(input.integrationIds.map((integrationId) => ({ itemId, integrationId })))
+              .getSQL(),
+          );
         }
-
-        return { itemId };
+        return writes;
       });
+      return { itemId };
     }),
   getItems: publicProcedure
     .meta({
@@ -2577,9 +2589,11 @@ export const boardRouter = createTRPCRouter({
       return await serializeBoardItemPlacementAsync(input.boardId, async () => {
         const itemWhere = and(eq(items.boardId, input.boardId), eq(items.id, input.itemId));
         const containerWhere = and(eq(sections.boardId, input.boardId), eq(sections.kind, "container"));
+        const keepItem = (itemId: string) => itemId !== input.itemId;
         await handleTransactionsAsync(ctx.db, {
           async handleAsync(db, schema) {
             await db.transaction(async (transaction) => {
+              await lockBoardAsync(transaction, input.boardId);
               const result = await transaction.delete(schema.items).where(itemWhere);
               if (!result.rowCount) throw new TRPCError({ code: "NOT_FOUND", message: "Item not found on this board" });
               const containers = await transaction
@@ -2587,7 +2601,7 @@ export const boardRouter = createTRPCRouter({
                 .from(schema.sections)
                 .where(containerWhere)
                 .for("update");
-              for (const { id, options } of getDeckUpdatesAfterItemDelete(containers, input.itemId)) {
+              for (const { id, options } of getDeckUpdates(containers, keepItem)) {
                 await transaction.update(schema.sections).set({ options }).where(eq(schema.sections.id, id));
               }
             });
@@ -2601,7 +2615,7 @@ export const boardRouter = createTRPCRouter({
                 .from(sections)
                 .where(containerWhere)
                 .all();
-              for (const { id, options } of getDeckUpdatesAfterItemDelete(containers, input.itemId)) {
+              for (const { id, options } of getDeckUpdates(containers, keepItem)) {
                 transaction.update(sections).set({ options }).where(eq(sections.id, id)).run();
               }
             });
@@ -2632,19 +2646,7 @@ export const boardRouter = createTRPCRouter({
     .mutation(async ({ ctx, input }) => {
       await throwIfActionForbiddenAsync(ctx, eq(boards.id, input.boardId), "modify");
 
-      return await serializeBoardItemPlacementAsync(input.boardId, async () => {
-        const board = await ctx.db.query.boards.findFirst({
-          where: eq(boards.id, input.boardId),
-          with: {
-            layouts: true,
-            sections: { with: { layouts: true } },
-            items: { with: { layouts: true } },
-          },
-        });
-        if (!board) {
-          throw new TRPCError({ code: "NOT_FOUND", message: "Board not found" });
-        }
-
+      await writeItemPlacementAsync(ctx.db, input.boardId, (board) => {
         const layout = board.layouts.find((candidate) => candidate.id === input.layoutId);
         const item = board.items.find((candidate) => candidate.id === input.itemId);
         const itemLayout = item?.layouts.find((candidate) => candidate.layoutId === input.layoutId);
@@ -2679,7 +2681,7 @@ export const boardRouter = createTRPCRouter({
           throw new TRPCError({ code: "CONFLICT", message: "Item layout overlaps another item or section" });
         }
 
-        await ctx.db
+        const update = ctx.db
           .update(itemLayouts)
           .set({
             xOffset: input.xOffset,
@@ -2695,8 +2697,9 @@ export const boardRouter = createTRPCRouter({
             ),
           );
 
-        return input;
+        return [update.getSQL()];
       });
+      return input;
     }),
 });
 
@@ -2985,11 +2988,7 @@ const ensureGutterRootSectionsAsync = async (db: Database, boardId: string, lane
   await handleTransactionsAsync(db, {
     async handleAsync(database, schema) {
       await database.transaction(async (transaction) => {
-        await transaction
-          .select({ id: schema.boards.id })
-          .from(schema.boards)
-          .where(eq(schema.boards.id, boardId))
-          .for("update");
+        await lockBoardAsync(transaction, boardId);
 
         const existingRoots = await transaction
           .select({ xOffset: schema.sections.xOffset })
@@ -3149,6 +3148,115 @@ const getAccessibleBoardsWhere = (canViewAll: boolean | undefined, userId: strin
         boardIds.length > 0 ? inArray(boards.id, boardIds) : undefined,
       );
 
+const repairBoardLayoutsAsync = (db: Database, boardId: string) => {
+  const pending = protectedLayoutRepairPromises.get(boardId);
+  if (pending) return pending;
+  const repair = seedProtectedBoardLayoutsAsync(db, boardId).finally(() => {
+    protectedLayoutRepairPromises.delete(boardId);
+  });
+  protectedLayoutRepairPromises.set(boardId, repair);
+  return repair;
+};
+
+const getBoardSnapshotQuery = (boardId: string) => ({
+  where: eq(boards.id, boardId),
+  columns: { id: true as const },
+  with: {
+    layouts: { orderBy: asc(layouts.id) },
+    sections: { with: { layouts: { orderBy: asc(sectionLayouts.layoutId) } } },
+    items: {
+      with: {
+        layouts: { orderBy: [asc(itemLayouts.layoutId), asc(itemLayouts.sectionId)] },
+        integrations: { columns: { integrationId: true as const }, orderBy: asc(integrationItems.integrationId) },
+      },
+    },
+  },
+});
+
+const readBoardSnapshotAsync = async (db: Database, boardId: string) => {
+  const query = getBoardSnapshotQuery(boardId);
+  let snapshot = await db.query.boards.findFirst(query);
+  if (snapshot && boardLayoutsNeedRepair(snapshot.layouts)) {
+    await repairBoardLayoutsAsync(db, boardId);
+    snapshot = await db.query.boards.findFirst(query);
+  }
+  if (!snapshot) throw new TRPCError({ code: "NOT_FOUND", message: "Board not found" });
+  return snapshot;
+};
+
+type BoardSnapshot = Awaited<ReturnType<typeof readBoardSnapshotAsync>>;
+type BoardWriteSnapshot = BoardSnapshot & { scope: "layouts" | "content" };
+
+const getBoardForWriteAsync = async (db: Database, boardId: string, scope: BoardWriteSnapshot["scope"]) => {
+  const snapshot = await readBoardSnapshotAsync(db, boardId);
+  return { snapshot: { ...snapshot, scope }, board: parseBoardContent(snapshot) };
+};
+
+const haveSameSnapshotRows = <T extends { id: string }>(
+  previous: T[],
+  current: T[],
+  matches: (left: T, right: T) => boolean = isDeepStrictEqual,
+) => {
+  if (previous.length !== current.length) return false;
+  const byId = new Map<string, T>();
+  for (const row of previous) byId.set(row.id, row);
+  return current.every((row) => {
+    const stored = byId.get(row.id);
+    return stored !== undefined && matches(stored, row);
+  });
+};
+
+const assertBoardCurrent = (snapshot: BoardWriteSnapshot, current: BoardSnapshot | undefined) => {
+  if (
+    current &&
+    isDeepStrictEqual(snapshot.layouts, current.layouts) &&
+    haveSameSnapshotRows(snapshot.sections, current.sections) &&
+    haveSameSnapshotRows(snapshot.items, current.items, (previous, item) => {
+      if (snapshot.scope === "layouts") return isDeepStrictEqual(previous.layouts, item.layouts);
+      return isDeepStrictEqual(previous, item);
+    })
+  )
+    return;
+  throw new TRPCError({ code: "CONFLICT", message: "Board changed during the save. Reload the board before saving." });
+};
+
+const writeBoardSnapshotAsync = async (
+  db: HomarrDatabasePostgresql,
+  snapshot: BoardWriteSnapshot,
+  write: (transaction: HomarrDatabasePostgresql) => Promise<void>,
+) => {
+  await db.transaction(async (transaction) => {
+    await lockBoardAsync(transaction, snapshot.id);
+    assertBoardCurrent(snapshot, await transaction.query.boards.findFirst(getBoardSnapshotQuery(snapshot.id)));
+    await write(transaction);
+  });
+};
+
+const writeBoardSnapshot = (
+  db: Pick<Database, "transaction">,
+  snapshot: BoardWriteSnapshot,
+  write: (transaction: Pick<Database, "insert" | "update" | "delete">) => void,
+) => {
+  db.transaction(
+    (transaction) => {
+      assertBoardCurrent(snapshot, transaction.query.boards.findFirst(getBoardSnapshotQuery(snapshot.id)).sync());
+      write(transaction);
+    },
+    { behavior: "immediate" },
+  );
+};
+
+const writeItemPlacementAsync = async (
+  db: Database,
+  boardId: string,
+  prepare: (board: BoardWithLayoutPositions) => SQL[],
+) => {
+  await serializeBoardItemPlacementAsync(boardId, async () => {
+    const updated = await writeBoardPlacementsAsync(db, boardId, prepare);
+    if (!updated) throw new TRPCError({ code: "NOT_FOUND", message: "Board not found" });
+  });
+};
+
 const getFullBoardWithWhereAsync = async (
   db: Database,
   where: SQL<unknown>,
@@ -3210,29 +3318,26 @@ const getFullBoardWithWhereAsync = async (
   }
 
   if (repairProtectedLayouts && boardLayoutsNeedRepair(board.layouts)) {
-    let repairPromise = protectedLayoutRepairPromises.get(board.id);
-    if (!repairPromise) {
-      repairPromise = seedProtectedBoardLayoutsAsync(db, board.id).finally(() => {
-        protectedLayoutRepairPromises.delete(board.id);
-      });
-      protectedLayoutRepairPromises.set(board.id, repairPromise);
-    }
-    await repairPromise;
+    await repairBoardLayoutsAsync(db, board.id);
     return getFullBoardWithWhereAsync(db, where, userId, false);
   }
 
-  const { sections, items, layouts, ...otherBoardProperties } = board;
+  return { ...board, ...parseBoardContent(board) };
+};
 
+type StoredBoardSection = BoardSnapshot["sections"][number] & { collapseStates?: { collapsed: boolean }[] };
+
+const parseBoardContent = (board: BoardSnapshot) => {
   return {
-    ...otherBoardProperties,
-    layouts: layouts
+    id: board.id,
+    layouts: board.layouts
       .map(({ boardId: _, resizeSource, ...layout }) => {
         const result: typeof layout & { resizeSource?: string | null } = layout;
         if (resizeSource) result.resizeSource = resizeSource;
         return result;
       })
       .toSorted((layoutA, layoutB) => layoutA.breakpoint - layoutB.breakpoint),
-    sections: sections.map(({ collapseStates, ...section }) =>
+    sections: board.sections.map(({ collapseStates, ...section }: StoredBoardSection) =>
       parseSection({
         ...section,
         xOffset: section.xOffset,
@@ -3246,10 +3351,10 @@ const getFullBoardWithWhereAsync = async (
           parentSectionId: layout.parentSectionId,
           layoutId: layout.layoutId,
         })),
-        collapsed: collapseStates.at(0)?.collapsed ?? false,
+        collapsed: collapseStates?.at(0)?.collapsed ?? false,
       }),
     ),
-    items: items
+    items: board.items
       .map(({ integrations: itemIntegrations, ...item }) =>
         parseItem({
           ...item,
@@ -3261,7 +3366,7 @@ const getFullBoardWithWhereAsync = async (
             layoutId: layout.layoutId,
             sectionId: layout.sectionId,
           })),
-          integrationIds: itemIntegrations.map((item) => item.integrationId),
+          integrationIds: itemIntegrations.map((relation) => relation.integrationId),
           advancedOptions: superjson.parse<BoardItemAdvancedOptions>(item.advancedOptions),
           options: superjson.parse<Record<string, unknown>>(item.options),
         }),
@@ -3321,14 +3426,34 @@ const remapStoredDeckItems = (options: string, itemMap: ReadonlyMap<string, stri
   return superjson.stringify({ ...parsed, smart: { ...deck.data, states: remapDeckCards(deck.data.states, itemMap) } });
 };
 
-const getDeckUpdatesAfterItemDelete = (containers: readonly { id: string; options: string | null }[], itemId: string) =>
+const getDeckUpdatesAfterLayoutRemoval = (snapshot: BoardSnapshot, layoutIds: readonly string[]) => {
+  if (layoutIds.length === 0) return [];
+  const removed = new Set(layoutIds);
+  const retainedSections = new Map(
+    snapshot.items.map((item) => [
+      item.id,
+      new Set(item.layouts.filter((layout) => !removed.has(layout.layoutId)).map((layout) => layout.sectionId)),
+    ]),
+  );
+  return getDeckUpdates(
+    snapshot.sections.filter((section) => section.kind === "container"),
+    (itemId, sectionId) => retainedSections.get(itemId)?.has(sectionId) ?? false,
+  );
+};
+
+const getDeckUpdates = (
+  containers: readonly { id: string; options: string | null }[],
+  keepItem: (itemId: string, sectionId: string) => boolean,
+) =>
   containers.flatMap(({ id, options }) => {
     const parsed = readSectionOptions(options);
     if (!isRecord(parsed) || !isRecord(parsed.smart) || !Array.isArray(parsed.smart.states)) return [];
     let changed = false;
     for (const card of parsed.smart.states) {
-      if (!isRecord(card) || !Array.isArray(card.itemIds) || !card.itemIds.includes(itemId)) continue;
-      card.itemIds = card.itemIds.filter((memberId) => memberId !== itemId);
+      if (!isRecord(card) || !Array.isArray(card.itemIds)) continue;
+      const retained = card.itemIds.filter((itemId) => typeof itemId !== "string" || keepItem(itemId, id));
+      if (retained.length === card.itemIds.length) continue;
+      card.itemIds = retained;
       changed = true;
     }
     if (!changed) return [];
