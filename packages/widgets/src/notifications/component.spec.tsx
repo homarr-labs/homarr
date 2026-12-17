@@ -242,7 +242,7 @@ describe("NotificationsWidget bulk deletion", () => {
     expect(mocks.showErrorNotification).toHaveBeenCalledOnce();
     expect(mocks.showErrorNotification).toHaveBeenCalledWith({
       title: "deleteAllFailed",
-      message: "deleteAllFailedMessage",
+      message: "deleteAllUnconfirmedMessage",
     });
   });
 

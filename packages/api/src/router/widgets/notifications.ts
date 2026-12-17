@@ -8,7 +8,11 @@ import { createCertificateAgentAsync } from "@homarr/core/infrastructure/http";
 import type { Notification } from "@homarr/integrations";
 import { createIntegrationAsync } from "@homarr/integrations/factory";
 import { HomeAssistantCommandError } from "@homarr/integrations/home-assistant/errors";
-import { createLockChannel, prepareIntegrationResponseCacheAsync } from "@homarr/redis";
+import {
+  createLockChannel,
+  getIntegrationCacheGenerationAsync,
+  prepareIntegrationResponseCacheAsync,
+} from "@homarr/redis";
 import { getIntegrationCacheIdentity } from "@homarr/request-handler/lib/integration-request-handler";
 import { notificationsRequestHandler } from "@homarr/request-handler/notifications";
 import { MAX_BULK_NOTIFICATIONS } from "@homarr/validation/widgets/notifications";
@@ -34,18 +38,33 @@ const forcedRefreshOptions = {
   retryDelayMs: FORCED_REFRESH_MIN_INTERVAL_MS,
 };
 
-const getSourceRevision = (integration: Parameters<typeof notificationsRequestHandler.handler>[0]) =>
+type NotificationIntegration = Parameters<typeof notificationsRequestHandler.handler>[0];
+
+const getSourceRevision = (integration: NotificationIntegration) =>
   createKeyedFingerprint(`notifications:${getIntegrationCacheIdentity({ integration, options: {} })}`);
 
-const getCollectionLockKey = (integration: Parameters<typeof getSourceRevision>[0]) => {
+const getCollectionKey = (integration: NotificationIntegration) => {
   const { kind, decryptedSecrets } = integration;
   const url = new URL(integration.url);
   const endpoint = url.origin + removeTrailingSlash(url.pathname);
   const username = kind === "gotify" ? decryptedSecrets.find((secret) => secret.kind === "username")?.value : undefined;
-  return `notifications:delete:${createKeyedFingerprint(JSON.stringify([kind, endpoint, username]))}`;
+  return createKeyedFingerprint(JSON.stringify([kind, endpoint, username]));
 };
 
-const checkSourceRevision = (integration: Parameters<typeof getSourceRevision>[0], expected: string) => {
+const getCollectionCacheId = (integration: NotificationIntegration) => `notifications:${getCollectionKey(integration)}`;
+
+const getNotificationHandlerAsync = async (integration: NotificationIntegration) => {
+  if (integration.kind !== "homeAssistant" && integration.kind !== "gotify") {
+    return notificationsRequestHandler.handler(integration, {});
+  }
+  const generation = await getIntegrationCacheGenerationAsync(getCollectionCacheId(integration), { fresh: true });
+  return notificationsRequestHandler.handler(integration, { collectionGeneration: generation.value });
+};
+
+const invalidateNotificationsAsync = (integration: NotificationIntegration) =>
+  notificationsRequestHandler.invalidateCacheAsync([integration.id, getCollectionCacheId(integration)]);
+
+const checkSourceRevision = (integration: NotificationIntegration, expected: string) => {
   if (expected !== getSourceRevision(integration)) {
     throw new TRPCError({ code: "CONFLICT", message: "Notification source changed. Refresh before deleting." });
   }
@@ -84,7 +103,7 @@ export const notificationsRouter = createTRPCRouter({
       if (input.sourceRevision !== undefined) checkSourceRevision(ctx.integration, input.sourceRevision);
       const integration = await createIntegrationAsync(ctx.integration);
       await integration.deleteNotificationAsync(input.notificationId);
-      await notificationsRequestHandler.invalidateCacheAsync([ctx.integration.id]);
+      await invalidateNotificationsAsync(ctx.integration);
     }),
   deleteNotifications: deleteProcedure
     .input(
@@ -133,7 +152,9 @@ export const notificationsRouter = createTRPCRouter({
         checkDeadline();
       };
       await prepareIntegrationResponseCacheAsync();
-      const lock = createLockChannel(getCollectionLockKey(ctx.integration), { useBoundedCacheClient: true });
+      const lock = createLockChannel(`notifications:delete:${getCollectionKey(ctx.integration)}`, {
+        useBoundedCacheClient: true,
+      });
       const token = await lock.acquireAsync(BULK_DELETE_LOCK_SECONDS);
       if (!token) return { busy: true, hasFailures: false };
       let hasFailures = false;
@@ -141,9 +162,8 @@ export const notificationsRouter = createTRPCRouter({
       try {
         if (ctx.integration.kind === "gotify") {
           await recheckAccessAsync();
-          const { data, retryAt } = await notificationsRequestHandler
-            .handler(ctx.integration, {})
-            .getDataAsync({ maxAgeMs: 0 });
+          const handler = await getNotificationHandlerAsync(ctx.integration);
+          const { data, retryAt } = await handler.getDataAsync({ maxAgeMs: 0 });
           const listedIds = new Set(data.map(({ id }) => id));
           if (retryAt !== undefined || notifications.some(({ id }) => !listedIds.has(id))) {
             throw new TRPCError({ code: "CONFLICT", message: "Gotify messages changed. Refresh before deleting." });
@@ -174,17 +194,17 @@ export const notificationsRouter = createTRPCRouter({
               hasFailures = true;
               if (!isConfirmedRefusal(ctx.integration.kind, result.reason)) hasUnconfirmedDeletion = true;
             }
-            checkDeadline();
             if (hasUnconfirmedDeletion) {
               throw new TRPCError({ code: "BAD_GATEWAY", message: "Notification deletion could not be confirmed." });
             }
+            checkDeadline();
           } finally {
             await dispatcher?.destroy();
           }
         }
       } finally {
         try {
-          await notificationsRequestHandler.invalidateCacheAsync([ctx.integration.id]);
+          await invalidateNotificationsAsync(ctx.integration);
         } finally {
           if (!hasUnconfirmedDeletion) await lock.releaseAsync(token);
         }
@@ -198,9 +218,10 @@ export const notificationsRouter = createTRPCRouter({
       return await settleIntegrationQueries(
         ctx.integrations,
         async (integration) => {
-          const { data, timestamp, retryAt } = await notificationsRequestHandler
-            .handler(integration, {})
-            .getDataAsync(input.forceRefresh ? forcedRefreshOptions : normalReadOptions);
+          const handler = await getNotificationHandlerAsync(integration);
+          const { data, timestamp, retryAt } = await handler.getDataAsync(
+            input.forceRefresh ? forcedRefreshOptions : normalReadOptions,
+          );
 
           return {
             integration: {

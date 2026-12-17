@@ -154,8 +154,11 @@ export default function NotificationsWidget({
       const unconfirmed = results.some((result) => {
         if (result.status !== "rejected") return false;
         const error: unknown = result.reason;
-        if (!isRecord(error) || !isRecord(error.data)) return false;
-        return error.data.code === "BAD_GATEWAY" || error.data.code === "TIMEOUT";
+        if (!isRecord(error) || !isRecord(error.data)) return true;
+        const { code } = error.data;
+        return (
+          typeof code !== "string" || code === "BAD_GATEWAY" || code === "TIMEOUT" || code === "INTERNAL_SERVER_ERROR"
+        );
       });
       const hasDeleteFailures =
         busy || results.some((result) => result.status === "rejected" || result.value.hasFailures);
