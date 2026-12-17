@@ -2089,6 +2089,7 @@
       },
       "update": {
         "success": "변경 사항 적용 완료",
+        "boardConflict": "",
         "error": "변경 사항 적용 실패"
       },
       "transfer": {
@@ -2168,7 +2169,9 @@
           "invalidFileName": "잘못된 파일명",
           "fileTooLarge": "파일이 너무 큽니다. 최대 크기는 {maxSize}입니다",
           "invalidConfiguration": "잘못된 설정",
-          "groupNameTaken": "이미 사용 중인 그룹 이름"
+          "groupNameTaken": "이미 사용 중인 그룹 이름",
+          "deckCardIdsUnique": "",
+          "deckItemOnOneCard": ""
         }
       }
     },
@@ -2439,10 +2442,98 @@
         }
       },
       "remove": {
-        "message": "이 컨테이너를 제거하시겠습니까? 콘텐츠가 주변 영역으로 이동합니다."
+        "message": "이 컨테이너를 제거하시겠습니까? 콘텐츠가 주변 영역으로 이동합니다.",
+        "blocked": ""
       },
       "editBar": {
         "edit": "편집"
+      },
+      "deck": {
+        "roleDescription": "",
+        "choose": "",
+        "pause": "",
+        "resume": "",
+        "empty": "",
+        "renameHint": "",
+        "region": "",
+        "shortPosition": "",
+        "cardTitle": "카드 {index}",
+        "previous": "",
+        "next": "",
+        "menu": "",
+        "add": "카드 추가",
+        "enable": "",
+        "rename": "",
+        "moveEarlier": "",
+        "moveLater": "",
+        "settings": "",
+        "remove": "카드 제거",
+        "confirmRemove": "",
+        "confirmTurnOff": "",
+        "removeBlocked": "",
+        "turnOff": "",
+        "target": "",
+        "currentCard": "",
+        "error": {
+          "title": "",
+          "add": "",
+          "enable": "",
+          "rename": "",
+          "remove": "",
+          "reorder": "",
+          "restore": "",
+          "duplicate": ""
+        },
+        "fitToContentUnavailable": "",
+        "field": {
+          "title": "카드 이름"
+        },
+        "option": {
+          "title": "",
+          "rotate": {
+            "label": "",
+            "description": ""
+          },
+          "intervalSeconds": {
+            "label": ""
+          },
+          "pauseOnHover": {
+            "label": ""
+          },
+          "resumeAfterSeconds": {
+            "label": "",
+            "description": ""
+          },
+          "firstCard": {
+            "label": "",
+            "option": {
+              "first": "",
+              "lastViewed": "",
+              "random": ""
+            }
+          },
+          "transition": {
+            "label": "",
+            "option": {
+              "roll": "",
+              "fade": "",
+              "none": "없음"
+            }
+          },
+          "indicator": {
+            "label": "",
+            "option": {
+              "fill": "",
+              "dots": "",
+              "count": "수량",
+              "bar": "",
+              "none": "없음"
+            }
+          },
+          "showTitle": {
+            "label": ""
+          }
+        }
       }
     }
   },
@@ -2482,7 +2573,8 @@
         "description": "위젯을 표시할 위치를 선택하세요. 나중에 이동할 수 있습니다.",
         "mainCanvas": "기본 캔버스",
         "leftRail": "왼쪽 레일",
-        "rightRail": "오른쪽 레일"
+        "rightRail": "오른쪽 레일",
+        "unavailable": ""
       },
       "connectionStatus": {
         "ready": "준비됨",
@@ -2531,6 +2623,10 @@
       "pasteInvalid": "클립보드에 유효한 Homarr 보드 항목이 없습니다.",
       "pasteUnavailable": "복사한 항목이 이 보드에 맞지 않습니다.",
       "removed": "{count, plural, other {항목 #개 제거됨}}",
+      "confirmDelete": "",
+      "confirmCut": "",
+      "hiddenLocations": "",
+      "cut": "",
       "move": "이동",
       "moveTo": "선택한 항목 이동",
       "clear": "선택 해제",
@@ -2538,6 +2634,7 @@
       "keyboardToggle": "",
       "saveErrorTitle": "항목을 업데이트할 수 없음",
       "saveErrorMessage": "변경 사항을 저장할 수 없습니다. 보드가 새로 고쳐졌습니다.",
+      "draftSaveError": "",
       "moveUnavailableTitle": "선택한 항목을 이동할 수 없음",
       "moveUnavailableMessage": "대상에 선택한 항목 전체를 배치할 공간이 부족합니다.",
       "moveToTab": "탭으로 이동",
@@ -2546,6 +2643,7 @@
     "moveResize": {
       "title": "항목 이동 / 크기변경",
       "sizeOverlap": "이 크기는 다른 컨테이너와 겹칩니다. 크기를 줄이거나 위치를 바꿔 공간을 확보하세요.",
+      "rejected": "",
       "entryLabel": "{name}, 열 {column}, 행 {row}",
       "target": {
         "numbered": "{name}, 대상 {index}",
@@ -3397,6 +3495,7 @@
         }
       },
       "saveFailed": "메모를 저장할 수 없습니다",
+      "refreshFailed": "",
       "documentStats": "{words, plural, other {단어 #개}} · {characters, plural, other {문자 #개}}"
     },
     "anchorNote": {
@@ -7207,6 +7306,8 @@
       "agents": {
         "title": "에이전트",
         "total": "에이전트 {count}개",
+        "layoutSaveTitle": "",
+        "layoutSaveMessage": "",
         "status": {
           "active": "활성",
           "disconnected": "연결 끊김",

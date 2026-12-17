@@ -2089,6 +2089,7 @@
       },
       "update": {
         "success": "Endringer fullført",
+        "boardConflict": "",
         "error": "Kunne ikke fullføre endringer"
       },
       "transfer": {
@@ -2168,7 +2169,9 @@
           "invalidFileName": "Ugyldig filnavn",
           "fileTooLarge": "Filen er for stor, maks størrelse er {maxSize}",
           "invalidConfiguration": "Ugyldig konfigurasjon",
-          "groupNameTaken": "Gruppenavn allerede tatt"
+          "groupNameTaken": "Gruppenavn allerede tatt",
+          "deckCardIdsUnique": "",
+          "deckItemOnOneCard": ""
         }
       }
     },
@@ -2439,10 +2442,98 @@
         }
       },
       "remove": {
-        "message": "Fjern denne beholderen? Innholdet flytter seg inn i området rundt."
+        "message": "Fjern denne beholderen? Innholdet flytter seg inn i området rundt.",
+        "blocked": ""
       },
       "editBar": {
         "edit": "Rediger"
+      },
+      "deck": {
+        "roleDescription": "",
+        "choose": "",
+        "pause": "",
+        "resume": "",
+        "empty": "",
+        "renameHint": "",
+        "region": "",
+        "shortPosition": "",
+        "cardTitle": "",
+        "previous": "",
+        "next": "",
+        "menu": "",
+        "add": "",
+        "enable": "",
+        "rename": "",
+        "moveEarlier": "",
+        "moveLater": "",
+        "settings": "",
+        "remove": "",
+        "confirmRemove": "",
+        "confirmTurnOff": "",
+        "removeBlocked": "",
+        "turnOff": "",
+        "target": "",
+        "currentCard": "",
+        "error": {
+          "title": "",
+          "add": "",
+          "enable": "",
+          "rename": "",
+          "remove": "",
+          "reorder": "",
+          "restore": "",
+          "duplicate": ""
+        },
+        "fitToContentUnavailable": "",
+        "field": {
+          "title": ""
+        },
+        "option": {
+          "title": "",
+          "rotate": {
+            "label": "",
+            "description": ""
+          },
+          "intervalSeconds": {
+            "label": ""
+          },
+          "pauseOnHover": {
+            "label": ""
+          },
+          "resumeAfterSeconds": {
+            "label": "",
+            "description": ""
+          },
+          "firstCard": {
+            "label": "",
+            "option": {
+              "first": "",
+              "lastViewed": "",
+              "random": ""
+            }
+          },
+          "transition": {
+            "label": "",
+            "option": {
+              "roll": "",
+              "fade": "",
+              "none": "Ingen"
+            }
+          },
+          "indicator": {
+            "label": "",
+            "option": {
+              "fill": "",
+              "dots": "",
+              "count": "Antall",
+              "bar": "",
+              "none": "Ingen"
+            }
+          },
+          "showTitle": {
+            "label": ""
+          }
+        }
       }
     }
   },
@@ -2482,7 +2573,8 @@
         "description": "Velg hvor widgeten skal vises. Du kan fremdeles flytte den senere.",
         "mainCanvas": "Hovedlerret",
         "leftRail": "Venstre togspor",
-        "rightRail": "Høyre togspor"
+        "rightRail": "Høyre togspor",
+        "unavailable": ""
       },
       "connectionStatus": {
         "ready": "Klar",
@@ -2531,6 +2623,10 @@
       "pasteInvalid": "Utklippstavlen inneholder ikke gyldige Homarr tavleelementer.",
       "pasteUnavailable": "De kopierte elementene passer ikke på denne tavlen.",
       "removed": "{count, plural, one {# element fjernet} other {# elementer fjernet}}",
+      "confirmDelete": "",
+      "confirmCut": "",
+      "hiddenLocations": "",
+      "cut": "",
       "move": "Flytt",
       "moveTo": "Flytt valgte elementer",
       "clear": "Tøm valg",
@@ -2538,6 +2634,7 @@
       "keyboardToggle": "",
       "saveErrorTitle": "Kan ikke oppdatere elementer",
       "saveErrorMessage": "Endringene kunne ikke lagres. Tavlen ble oppdatert.",
+      "draftSaveError": "",
       "moveUnavailableTitle": "Kan ikke flytte valgte elementer",
       "moveUnavailableMessage": "Målet har ikke nok plass til hele utvalget.",
       "moveToTab": "",
@@ -2546,6 +2643,7 @@
     "moveResize": {
       "title": "Flytt / endre størrelse på element",
       "sizeOverlap": "",
+      "rejected": "",
       "entryLabel": "{name}, kolonne {column}, rad {row}",
       "target": {
         "numbered": "{name}, destinasjon {index}",
@@ -3397,6 +3495,7 @@
         }
       },
       "saveFailed": "Kan ikke lagre notat",
+      "refreshFailed": "",
       "documentStats": "{words, plural, one {# ord} other {# ord}} · {characters, plural, one {# tegn} other {# tegn}}"
     },
     "anchorNote": {
@@ -7207,6 +7306,8 @@
       "agents": {
         "title": "Agenter",
         "total": "{count} agenter",
+        "layoutSaveTitle": "",
+        "layoutSaveMessage": "",
         "status": {
           "active": "Aktiv",
           "disconnected": "Frakoblet",

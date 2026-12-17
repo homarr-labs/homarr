@@ -2089,6 +2089,7 @@
       },
       "update": {
         "success": "Modifiche applicate con successo",
+        "boardConflict": "",
         "error": "Impossibile applicare le modifiche"
       },
       "transfer": {
@@ -2168,7 +2169,9 @@
           "invalidFileName": "Nome file non valido",
           "fileTooLarge": "Il file è troppo grande, la dimensione massima è {maxSize}",
           "invalidConfiguration": "Configurazione non valida",
-          "groupNameTaken": "Nome gruppo già preso"
+          "groupNameTaken": "Nome gruppo già preso",
+          "deckCardIdsUnique": "",
+          "deckItemOnOneCard": ""
         }
       }
     },
@@ -2439,10 +2442,98 @@
         }
       },
       "remove": {
-        "message": "Rimuovere questo contenitore? Il suo contenuto si sposterà nell'area circostante."
+        "message": "Rimuovere questo contenitore? Il suo contenuto si sposterà nell'area circostante.",
+        "blocked": ""
       },
       "editBar": {
         "edit": "Modifica"
+      },
+      "deck": {
+        "roleDescription": "",
+        "choose": "",
+        "pause": "",
+        "resume": "",
+        "empty": "",
+        "renameHint": "",
+        "region": "",
+        "shortPosition": "",
+        "cardTitle": "Scheda {index}",
+        "previous": "",
+        "next": "",
+        "menu": "",
+        "add": "Aggiungi scheda",
+        "enable": "",
+        "rename": "",
+        "moveEarlier": "",
+        "moveLater": "",
+        "settings": "",
+        "remove": "Rimuovi scheda",
+        "confirmRemove": "",
+        "confirmTurnOff": "",
+        "removeBlocked": "",
+        "turnOff": "",
+        "target": "",
+        "currentCard": "",
+        "error": {
+          "title": "",
+          "add": "",
+          "enable": "",
+          "rename": "",
+          "remove": "",
+          "reorder": "",
+          "restore": "",
+          "duplicate": ""
+        },
+        "fitToContentUnavailable": "",
+        "field": {
+          "title": "Nome della scheda"
+        },
+        "option": {
+          "title": "",
+          "rotate": {
+            "label": "",
+            "description": ""
+          },
+          "intervalSeconds": {
+            "label": ""
+          },
+          "pauseOnHover": {
+            "label": ""
+          },
+          "resumeAfterSeconds": {
+            "label": "",
+            "description": ""
+          },
+          "firstCard": {
+            "label": "",
+            "option": {
+              "first": "",
+              "lastViewed": "",
+              "random": ""
+            }
+          },
+          "transition": {
+            "label": "",
+            "option": {
+              "roll": "",
+              "fade": "",
+              "none": "Nessuno"
+            }
+          },
+          "indicator": {
+            "label": "",
+            "option": {
+              "fill": "",
+              "dots": "",
+              "count": "Conteggio",
+              "bar": "",
+              "none": "Nessuno"
+            }
+          },
+          "showTitle": {
+            "label": ""
+          }
+        }
       }
     }
   },
@@ -2482,7 +2573,8 @@
         "description": "Scegli dove dovrebbe apparire il widget. Puoi comunque spostarlo più tardi.",
         "mainCanvas": "Tela principale",
         "leftRail": "Corrimano sinistro",
-        "rightRail": "Ferrovia destra"
+        "rightRail": "Ferrovia destra",
+        "unavailable": ""
       },
       "connectionStatus": {
         "ready": "Pronto",
@@ -2531,6 +2623,10 @@
       "pasteInvalid": "Gli appunti non contengono elementi Homarr validi",
       "pasteUnavailable": "Gli oggetti copiati non si adattano a questa scheda.",
       "removed": "{count, plural, one {# elemento rimosso} other {# elementi rimossi}}",
+      "confirmDelete": "",
+      "confirmCut": "",
+      "hiddenLocations": "",
+      "cut": "",
       "move": "Sposta",
       "moveTo": "Sposta gli elementi selezionati",
       "clear": "Cancella selezione",
@@ -2538,6 +2634,7 @@
       "keyboardToggle": "",
       "saveErrorTitle": "Impossibile aggiornare gli elementi",
       "saveErrorMessage": "Le modifiche non possono essere salvate. La scheda è stata aggiornata.",
+      "draftSaveError": "",
       "moveUnavailableTitle": "Impossibile spostare gli elementi selezionati",
       "moveUnavailableMessage": "La destinazione non ha abbastanza spazio per tutta la selezione.",
       "moveToTab": "Sposta nel tab",
@@ -2546,6 +2643,7 @@
     "moveResize": {
       "title": "Sposta / ridimensiona elemento",
       "sizeOverlap": "Questa dimensione si sovrappone a un altro contenitore. Riduci la dimensione o cambia la posizione per fare spazio.",
+      "rejected": "",
       "entryLabel": "{name}, colonna {column}, riga {row}",
       "target": {
         "numbered": "{name}, destinazione {index}",
@@ -3397,6 +3495,7 @@
         }
       },
       "saveFailed": "Impossibile salvare la nota",
+      "refreshFailed": "",
       "documentStats": "{words, plural, one {# parola} other {# parole}} · {characters, plural, one {# carattere} other {# caratteri}}"
     },
     "anchorNote": {
@@ -7207,6 +7306,8 @@
       "agents": {
         "title": "Agenti",
         "total": "{count} agenti",
+        "layoutSaveTitle": "",
+        "layoutSaveMessage": "",
         "status": {
           "active": "Attivo",
           "disconnected": "Disconnesso",

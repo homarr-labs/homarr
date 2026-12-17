@@ -2089,6 +2089,7 @@
       },
       "update": {
         "success": "Alterações aplicadas com sucesso",
+        "boardConflict": "",
         "error": "Não foi possível aplicar as alterações"
       },
       "transfer": {
@@ -2168,7 +2169,9 @@
           "invalidFileName": "Nome de arquivo inválido",
           "fileTooLarge": "O arquivo é muito grande, o tamanho máximo é {maxSize}",
           "invalidConfiguration": "Configuração inválida",
-          "groupNameTaken": "Nome de grupo já em uso"
+          "groupNameTaken": "Nome de grupo já em uso",
+          "deckCardIdsUnique": "",
+          "deckItemOnOneCard": ""
         }
       }
     },
@@ -2439,10 +2442,98 @@
         }
       },
       "remove": {
-        "message": "Remover este container? Seu conteúdo se moverá para a área ao redor."
+        "message": "Remover este container? Seu conteúdo se moverá para a área ao redor.",
+        "blocked": ""
       },
       "editBar": {
         "edit": "Editar"
+      },
+      "deck": {
+        "roleDescription": "",
+        "choose": "",
+        "pause": "",
+        "resume": "",
+        "empty": "",
+        "renameHint": "",
+        "region": "",
+        "shortPosition": "",
+        "cardTitle": "",
+        "previous": "",
+        "next": "",
+        "menu": "",
+        "add": "",
+        "enable": "",
+        "rename": "",
+        "moveEarlier": "",
+        "moveLater": "",
+        "settings": "",
+        "remove": "",
+        "confirmRemove": "",
+        "confirmTurnOff": "",
+        "removeBlocked": "",
+        "turnOff": "",
+        "target": "",
+        "currentCard": "",
+        "error": {
+          "title": "",
+          "add": "",
+          "enable": "",
+          "rename": "",
+          "remove": "",
+          "reorder": "",
+          "restore": "",
+          "duplicate": ""
+        },
+        "fitToContentUnavailable": "",
+        "field": {
+          "title": ""
+        },
+        "option": {
+          "title": "",
+          "rotate": {
+            "label": "",
+            "description": ""
+          },
+          "intervalSeconds": {
+            "label": ""
+          },
+          "pauseOnHover": {
+            "label": ""
+          },
+          "resumeAfterSeconds": {
+            "label": "",
+            "description": ""
+          },
+          "firstCard": {
+            "label": "",
+            "option": {
+              "first": "",
+              "lastViewed": "",
+              "random": ""
+            }
+          },
+          "transition": {
+            "label": "",
+            "option": {
+              "roll": "",
+              "fade": "",
+              "none": "Nenhum(a)"
+            }
+          },
+          "indicator": {
+            "label": "",
+            "option": {
+              "fill": "",
+              "dots": "",
+              "count": "",
+              "bar": "",
+              "none": "Nenhum(a)"
+            }
+          },
+          "showTitle": {
+            "label": ""
+          }
+        }
       }
     }
   },
@@ -2482,7 +2573,8 @@
         "description": "Escolha onde o widget deve aparecer. Você ainda pode movê-lo mais tarde.",
         "mainCanvas": "Tela principal",
         "leftRail": "Trilho esquerdo",
-        "rightRail": "Trilho direito"
+        "rightRail": "Trilho direito",
+        "unavailable": ""
       },
       "connectionStatus": {
         "ready": "Pronto",
@@ -2531,6 +2623,10 @@
       "pasteInvalid": "A área de transferência não contém itens válidos do quadro Homarr.",
       "pasteUnavailable": "Os itens copiados não cabem neste tabuleiro.",
       "removed": "{count, plural, one {# item removido} other {# itens removidos}}",
+      "confirmDelete": "",
+      "confirmCut": "",
+      "hiddenLocations": "",
+      "cut": "",
       "move": "Mover-se",
       "moveTo": "Mover itens selecionados",
       "clear": "Limpar seleção",
@@ -2538,6 +2634,7 @@
       "keyboardToggle": "",
       "saveErrorTitle": "Não é possível atualizar itens",
       "saveErrorMessage": "As alterações não puderam ser salvas. O board foi atualizado.",
+      "draftSaveError": "",
       "moveUnavailableTitle": "Não é possível mover os itens selecionados",
       "moveUnavailableMessage": "O destino não tem espaço suficiente para toda a seleção.",
       "moveToTab": "",
@@ -2546,6 +2643,7 @@
     "moveResize": {
       "title": "Mover / redimensionar item",
       "sizeOverlap": "",
+      "rejected": "",
       "entryLabel": "{name}, coluna {column}, linha {row}",
       "target": {
         "numbered": "{name}, destino {index}",
@@ -3397,6 +3495,7 @@
         }
       },
       "saveFailed": "Não é possível salvar nota",
+      "refreshFailed": "",
       "documentStats": "{words, plural, one {# palavra} other {# palavras}} · {characters, plural, one {# caracteres} other {# caracteres}}"
     },
     "anchorNote": {
@@ -7207,6 +7306,8 @@
       "agents": {
         "title": "agentes",
         "total": "{count} agentes",
+        "layoutSaveTitle": "",
+        "layoutSaveMessage": "",
         "status": {
           "active": "Ativo",
           "disconnected": "Desconectado",

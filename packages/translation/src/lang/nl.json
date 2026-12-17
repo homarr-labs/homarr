@@ -2089,6 +2089,7 @@
       },
       "update": {
         "success": "Wijzigingen succesvol toegepast",
+        "boardConflict": "",
         "error": "Kan wijzigingen niet toepassen"
       },
       "transfer": {
@@ -2168,7 +2169,9 @@
           "invalidFileName": "Ongeldige bestandsnaam",
           "fileTooLarge": "Bestand is te groot, maximale grootte is {maxSize}",
           "invalidConfiguration": "Ongeldige configuratie",
-          "groupNameTaken": "Groepsnaam al in gebruik"
+          "groupNameTaken": "Groepsnaam al in gebruik",
+          "deckCardIdsUnique": "",
+          "deckItemOnOneCard": ""
         }
       }
     },
@@ -2439,10 +2442,98 @@
         }
       },
       "remove": {
-        "message": "Deze container verwijderen? De inhoud zal naar het omliggende gebied gaan."
+        "message": "Deze container verwijderen? De inhoud zal naar het omliggende gebied gaan.",
+        "blocked": ""
       },
       "editBar": {
         "edit": "Bewerken"
+      },
+      "deck": {
+        "roleDescription": "",
+        "choose": "",
+        "pause": "",
+        "resume": "",
+        "empty": "",
+        "renameHint": "",
+        "region": "",
+        "shortPosition": "",
+        "cardTitle": "",
+        "previous": "",
+        "next": "",
+        "menu": "",
+        "add": "",
+        "enable": "",
+        "rename": "",
+        "moveEarlier": "",
+        "moveLater": "",
+        "settings": "",
+        "remove": "",
+        "confirmRemove": "",
+        "confirmTurnOff": "",
+        "removeBlocked": "",
+        "turnOff": "",
+        "target": "",
+        "currentCard": "",
+        "error": {
+          "title": "",
+          "add": "",
+          "enable": "",
+          "rename": "",
+          "remove": "",
+          "reorder": "",
+          "restore": "",
+          "duplicate": ""
+        },
+        "fitToContentUnavailable": "",
+        "field": {
+          "title": ""
+        },
+        "option": {
+          "title": "",
+          "rotate": {
+            "label": "",
+            "description": ""
+          },
+          "intervalSeconds": {
+            "label": ""
+          },
+          "pauseOnHover": {
+            "label": ""
+          },
+          "resumeAfterSeconds": {
+            "label": "",
+            "description": ""
+          },
+          "firstCard": {
+            "label": "",
+            "option": {
+              "first": "",
+              "lastViewed": "",
+              "random": ""
+            }
+          },
+          "transition": {
+            "label": "",
+            "option": {
+              "roll": "",
+              "fade": "",
+              "none": "Geen"
+            }
+          },
+          "indicator": {
+            "label": "",
+            "option": {
+              "fill": "",
+              "dots": "",
+              "count": "",
+              "bar": "",
+              "none": "Geen"
+            }
+          },
+          "showTitle": {
+            "label": ""
+          }
+        }
       }
     }
   },
@@ -2482,7 +2573,8 @@
         "description": "Kies waar de widget moet verschijnen. U kunt hem later nog verplaatsen.",
         "mainCanvas": "Hoofd canvas",
         "leftRail": "Linker spoor",
-        "rightRail": "Rechter spoor"
+        "rightRail": "Rechter spoor",
+        "unavailable": ""
       },
       "connectionStatus": {
         "ready": "Gereed",
@@ -2531,6 +2623,10 @@
       "pasteInvalid": "Het klembord bevat geen geldige Homarr-bord.",
       "pasteUnavailable": "De gekopieerde items passen niet op dit bord.",
       "removed": "{count, plural, one {# item is verwijderd} other {# items zijn verwijderd}}",
+      "confirmDelete": "",
+      "confirmCut": "",
+      "hiddenLocations": "",
+      "cut": "",
       "move": "Verplaatsen",
       "moveTo": "Geselecteerde items verplaatsen",
       "clear": "Selectie wissen",
@@ -2538,6 +2634,7 @@
       "keyboardToggle": "",
       "saveErrorTitle": "Kan items niet bijwerken",
       "saveErrorMessage": "De wijzigingen konden niet worden opgeslagen. Het bord is vernieuwd.",
+      "draftSaveError": "",
       "moveUnavailableTitle": "Kan geselecteerde items niet verplaatsen",
       "moveUnavailableMessage": "De bestemming heeft niet genoeg ruimte voor de hele selectie.",
       "moveToTab": "",
@@ -2546,6 +2643,7 @@
     "moveResize": {
       "title": "Item verplaatsen / formaat wijzigen",
       "sizeOverlap": "",
+      "rejected": "",
       "entryLabel": "{name}, kolom {column}, rij {row}",
       "target": {
         "numbered": "{name}, bestemming {index}",
@@ -3397,6 +3495,7 @@
         }
       },
       "saveFailed": "Kan notitie niet opslaan",
+      "refreshFailed": "",
       "documentStats": "{words, plural, one {# woord} other {# woorden}} {characters, plural, one {# karakter} other {# letter}}"
     },
     "anchorNote": {
@@ -7207,6 +7306,8 @@
       "agents": {
         "title": "Agenten",
         "total": "",
+        "layoutSaveTitle": "",
+        "layoutSaveMessage": "",
         "status": {
           "active": "Actief",
           "disconnected": "Verbinding verbroken",

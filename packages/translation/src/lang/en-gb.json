@@ -2089,6 +2089,7 @@
       },
       "update": {
         "success": "Changed were successfully applied",
+        "boardConflict": "",
         "error": "Changes were unable to be applied"
       },
       "transfer": {
@@ -2168,7 +2169,9 @@
           "invalidFileName": "Invalid file name provided",
           "fileTooLarge": "The file is too large, the maximum size is {maxSize}",
           "invalidConfiguration": "Configuration is invalid",
-          "groupNameTaken": "An existing group already has this name"
+          "groupNameTaken": "An existing group already has this name",
+          "deckCardIdsUnique": "",
+          "deckItemOnOneCard": ""
         }
       }
     },
@@ -2439,10 +2442,98 @@
         }
       },
       "remove": {
-        "message": "Remove this container? Its contents will move into the surrounding area."
+        "message": "Remove this container? Its contents will move into the surrounding area.",
+        "blocked": ""
       },
       "editBar": {
         "edit": "Edit"
+      },
+      "deck": {
+        "roleDescription": "",
+        "choose": "",
+        "pause": "",
+        "resume": "",
+        "empty": "",
+        "renameHint": "",
+        "region": "",
+        "shortPosition": "",
+        "cardTitle": "",
+        "previous": "",
+        "next": "",
+        "menu": "",
+        "add": "",
+        "enable": "",
+        "rename": "",
+        "moveEarlier": "",
+        "moveLater": "",
+        "settings": "",
+        "remove": "",
+        "confirmRemove": "",
+        "confirmTurnOff": "",
+        "removeBlocked": "",
+        "turnOff": "",
+        "target": "",
+        "currentCard": "",
+        "error": {
+          "title": "",
+          "add": "",
+          "enable": "",
+          "rename": "",
+          "remove": "",
+          "reorder": "",
+          "restore": "",
+          "duplicate": ""
+        },
+        "fitToContentUnavailable": "",
+        "field": {
+          "title": ""
+        },
+        "option": {
+          "title": "",
+          "rotate": {
+            "label": "",
+            "description": ""
+          },
+          "intervalSeconds": {
+            "label": ""
+          },
+          "pauseOnHover": {
+            "label": ""
+          },
+          "resumeAfterSeconds": {
+            "label": "",
+            "description": ""
+          },
+          "firstCard": {
+            "label": "",
+            "option": {
+              "first": "",
+              "lastViewed": "",
+              "random": ""
+            }
+          },
+          "transition": {
+            "label": "",
+            "option": {
+              "roll": "",
+              "fade": "",
+              "none": "None"
+            }
+          },
+          "indicator": {
+            "label": "",
+            "option": {
+              "fill": "",
+              "dots": "",
+              "count": "",
+              "bar": "",
+              "none": "None"
+            }
+          },
+          "showTitle": {
+            "label": ""
+          }
+        }
       }
     }
   },
@@ -2482,7 +2573,8 @@
         "description": "Choose where the widget should appear. You can still move it later.",
         "mainCanvas": "Main canvas",
         "leftRail": "Left rail",
-        "rightRail": "Right rail"
+        "rightRail": "Right rail",
+        "unavailable": ""
       },
       "connectionStatus": {
         "ready": "Ready",
@@ -2531,6 +2623,10 @@
       "pasteInvalid": "The clipboard does not contain valid Homarr board items.",
       "pasteUnavailable": "The copied items do not fit on this board.",
       "removed": "{count, plural, one {# item removed} other {# items removed}}",
+      "confirmDelete": "",
+      "confirmCut": "",
+      "hiddenLocations": "",
+      "cut": "",
       "move": "Move",
       "moveTo": "Move selected items",
       "clear": "Clear selection",
@@ -2538,6 +2634,7 @@
       "keyboardToggle": "",
       "saveErrorTitle": "Unable to update items",
       "saveErrorMessage": "The changes could not be saved. The board was refreshed.",
+      "draftSaveError": "",
       "moveUnavailableTitle": "Unable to move selected items",
       "moveUnavailableMessage": "The destination does not have enough room for the entire selection.",
       "moveToTab": "",
@@ -2546,6 +2643,7 @@
     "moveResize": {
       "title": "Move / resize item",
       "sizeOverlap": "",
+      "rejected": "",
       "entryLabel": "{name}, column {column}, row {row}",
       "target": {
         "numbered": "{name}, destination {index}",
@@ -3397,6 +3495,7 @@
         }
       },
       "saveFailed": "Unable to save note",
+      "refreshFailed": "",
       "documentStats": "{words, plural, one {# word} other {# words}} · {characters, plural, one {# character} other {# characters}}"
     },
     "anchorNote": {
@@ -7207,6 +7306,8 @@
       "agents": {
         "title": "",
         "total": "",
+        "layoutSaveTitle": "",
+        "layoutSaveMessage": "",
         "status": {
           "active": "",
           "disconnected": "Disconnected",

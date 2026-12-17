@@ -2089,6 +2089,7 @@
       },
       "update": {
         "success": "Değişiklikler başarıyla uygulandı",
+        "boardConflict": "",
         "error": "Değişiklikler uygulanamıyor"
       },
       "transfer": {
@@ -2168,7 +2169,9 @@
           "invalidFileName": "Geçersiz dosya adı",
           "fileTooLarge": "Dosya çok büyük, azami boyut {maxSize}",
           "invalidConfiguration": "Geçersiz yapılandırma",
-          "groupNameTaken": "Grup adı zaten alınmış"
+          "groupNameTaken": "Grup adı zaten alınmış",
+          "deckCardIdsUnique": "",
+          "deckItemOnOneCard": ""
         }
       }
     },
@@ -2439,10 +2442,98 @@
         }
       },
       "remove": {
-        "message": "Bu konteyner kaldırılsın mı? İçeriği çevresindeki alana taşınacak."
+        "message": "Bu konteyner kaldırılsın mı? İçeriği çevresindeki alana taşınacak.",
+        "blocked": ""
       },
       "editBar": {
         "edit": "Düzenle"
+      },
+      "deck": {
+        "roleDescription": "",
+        "choose": "",
+        "pause": "",
+        "resume": "",
+        "empty": "",
+        "renameHint": "",
+        "region": "",
+        "shortPosition": "",
+        "cardTitle": "",
+        "previous": "",
+        "next": "",
+        "menu": "",
+        "add": "",
+        "enable": "",
+        "rename": "",
+        "moveEarlier": "",
+        "moveLater": "",
+        "settings": "",
+        "remove": "",
+        "confirmRemove": "",
+        "confirmTurnOff": "",
+        "removeBlocked": "",
+        "turnOff": "",
+        "target": "",
+        "currentCard": "",
+        "error": {
+          "title": "",
+          "add": "",
+          "enable": "",
+          "rename": "",
+          "remove": "",
+          "reorder": "",
+          "restore": "",
+          "duplicate": ""
+        },
+        "fitToContentUnavailable": "",
+        "field": {
+          "title": ""
+        },
+        "option": {
+          "title": "",
+          "rotate": {
+            "label": "",
+            "description": ""
+          },
+          "intervalSeconds": {
+            "label": ""
+          },
+          "pauseOnHover": {
+            "label": ""
+          },
+          "resumeAfterSeconds": {
+            "label": "",
+            "description": ""
+          },
+          "firstCard": {
+            "label": "",
+            "option": {
+              "first": "",
+              "lastViewed": "",
+              "random": ""
+            }
+          },
+          "transition": {
+            "label": "",
+            "option": {
+              "roll": "",
+              "fade": "",
+              "none": "Yok"
+            }
+          },
+          "indicator": {
+            "label": "",
+            "option": {
+              "fill": "",
+              "dots": "",
+              "count": "Sayı",
+              "bar": "",
+              "none": "Yok"
+            }
+          },
+          "showTitle": {
+            "label": ""
+          }
+        }
       }
     }
   },
@@ -2482,7 +2573,8 @@
         "description": "Widget'ın görünmesi gereken yeri seçin. Daha sonra yine taşıyabilirsiniz.",
         "mainCanvas": "Ana tuval",
         "leftRail": "Sol kenar çubuğu",
-        "rightRail": "Sağ kenar çubuğu"
+        "rightRail": "Sağ kenar çubuğu",
+        "unavailable": ""
       },
       "connectionStatus": {
         "ready": "Hazır",
@@ -2531,6 +2623,10 @@
       "pasteInvalid": "Panoda geçerli Homarr panel öğeleri yok.",
       "pasteUnavailable": "Kopyalanan öğeler bu panele sığmıyor.",
       "removed": "{count, plural, one {# öğe kaldırıldı} other {# öğe kaldırıldı}}",
+      "confirmDelete": "",
+      "confirmCut": "",
+      "hiddenLocations": "",
+      "cut": "",
       "move": "Taşı",
       "moveTo": "Seçilen öğeleri taşı",
       "clear": "Seçimi temizle",
@@ -2538,6 +2634,7 @@
       "keyboardToggle": "",
       "saveErrorTitle": "Öğeler güncellenemiyor",
       "saveErrorMessage": "Değişiklikler kaydedilemedi. Panel yenilendi.",
+      "draftSaveError": "",
       "moveUnavailableTitle": "Seçilen öğeler taşınamıyor",
       "moveUnavailableMessage": "Hedefte seçimin tamamı için yeterli alan yok.",
       "moveToTab": "",
@@ -2546,6 +2643,7 @@
     "moveResize": {
       "title": "Öğeyi Taşı / Yeniden Boyutlandır",
       "sizeOverlap": "",
+      "rejected": "",
       "entryLabel": "{name}, sütun {column}, satır {row}",
       "target": {
         "numbered": "{name}, hedef {index}",
@@ -3397,6 +3495,7 @@
         }
       },
       "saveFailed": "Not kaydedilemedi",
+      "refreshFailed": "",
       "documentStats": "{words, plural, one {# kelime} other {# kelime}} · {characters, plural, one {# karakter} other {# karakter}}"
     },
     "anchorNote": {
@@ -7207,6 +7306,8 @@
       "agents": {
         "title": "",
         "total": "",
+        "layoutSaveTitle": "",
+        "layoutSaveMessage": "",
         "status": {
           "active": "Aktif",
           "disconnected": "Bağlantısı kesildi",

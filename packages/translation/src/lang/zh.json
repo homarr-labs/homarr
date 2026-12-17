@@ -2089,6 +2089,7 @@
       },
       "update": {
         "success": "應用變更成功",
+        "boardConflict": "",
         "error": "無法應用變更"
       },
       "transfer": {
@@ -2168,7 +2169,9 @@
           "invalidFileName": "無效的檔案名稱",
           "fileTooLarge": "檔案太大，最大大小為 {maxSize}",
           "invalidConfiguration": "無效設定",
-          "groupNameTaken": "用戶組名稱已存在"
+          "groupNameTaken": "用戶組名稱已存在",
+          "deckCardIdsUnique": "",
+          "deckItemOnOneCard": ""
         }
       }
     },
@@ -2439,10 +2442,98 @@
         }
       },
       "remove": {
-        "message": "要移除此容器嗎？其內容將移至周圍區域。"
+        "message": "要移除此容器嗎？其內容將移至周圍區域。",
+        "blocked": ""
       },
       "editBar": {
         "edit": "編輯"
+      },
+      "deck": {
+        "roleDescription": "",
+        "choose": "",
+        "pause": "",
+        "resume": "",
+        "empty": "",
+        "renameHint": "",
+        "region": "",
+        "shortPosition": "",
+        "cardTitle": "",
+        "previous": "",
+        "next": "",
+        "menu": "",
+        "add": "",
+        "enable": "",
+        "rename": "",
+        "moveEarlier": "",
+        "moveLater": "",
+        "settings": "",
+        "remove": "",
+        "confirmRemove": "",
+        "confirmTurnOff": "",
+        "removeBlocked": "",
+        "turnOff": "",
+        "target": "",
+        "currentCard": "",
+        "error": {
+          "title": "",
+          "add": "",
+          "enable": "",
+          "rename": "",
+          "remove": "",
+          "reorder": "",
+          "restore": "",
+          "duplicate": ""
+        },
+        "fitToContentUnavailable": "",
+        "field": {
+          "title": ""
+        },
+        "option": {
+          "title": "",
+          "rotate": {
+            "label": "",
+            "description": ""
+          },
+          "intervalSeconds": {
+            "label": ""
+          },
+          "pauseOnHover": {
+            "label": ""
+          },
+          "resumeAfterSeconds": {
+            "label": "",
+            "description": ""
+          },
+          "firstCard": {
+            "label": "",
+            "option": {
+              "first": "",
+              "lastViewed": "",
+              "random": ""
+            }
+          },
+          "transition": {
+            "label": "",
+            "option": {
+              "roll": "",
+              "fade": "",
+              "none": "無"
+            }
+          },
+          "indicator": {
+            "label": "",
+            "option": {
+              "fill": "",
+              "dots": "",
+              "count": "",
+              "bar": "",
+              "none": "無"
+            }
+          },
+          "showTitle": {
+            "label": ""
+          }
+        }
       }
     }
   },
@@ -2482,7 +2573,8 @@
         "description": "選擇小工具應顯示的位置。之後仍可移動。",
         "mainCanvas": "主要畫布",
         "leftRail": "左側欄",
-        "rightRail": "右側欄"
+        "rightRail": "右側欄",
+        "unavailable": ""
       },
       "connectionStatus": {
         "ready": "準備",
@@ -2531,6 +2623,10 @@
       "pasteInvalid": "剪貼簿不包含有效的 Homarr 面板項目。",
       "pasteUnavailable": "已複製的項目無法放入此面板。",
       "removed": "{count, plural, other {已移除 # 個項目}}",
+      "confirmDelete": "",
+      "confirmCut": "",
+      "hiddenLocations": "",
+      "cut": "",
       "move": "移動",
       "moveTo": "移動所選項目",
       "clear": "清除選取項目",
@@ -2538,6 +2634,7 @@
       "keyboardToggle": "",
       "saveErrorTitle": "無法更新項目",
       "saveErrorMessage": "無法儲存變更。面板已重新整理。",
+      "draftSaveError": "",
       "moveUnavailableTitle": "無法移動所選項目",
       "moveUnavailableMessage": "目的地沒有足夠空間容納整個選取範圍。",
       "moveToTab": "",
@@ -2546,6 +2643,7 @@
     "moveResize": {
       "title": "移動 / 調整大小項目",
       "sizeOverlap": "",
+      "rejected": "",
       "entryLabel": "{name}，第 {column} 欄、第 {row} 列",
       "target": {
         "numbered": "{name}，目的地 {index}",
@@ -3397,6 +3495,7 @@
         }
       },
       "saveFailed": "無法儲存筆記",
+      "refreshFailed": "",
       "documentStats": "{words, plural, other {# 個字詞}} · {characters, plural, other {# 個字元}}"
     },
     "anchorNote": {
@@ -7207,6 +7306,8 @@
       "agents": {
         "title": "",
         "total": "",
+        "layoutSaveTitle": "",
+        "layoutSaveMessage": "",
         "status": {
           "active": "活動中",
           "disconnected": "斷線",

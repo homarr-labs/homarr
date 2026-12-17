@@ -2089,6 +2089,7 @@
       },
       "update": {
         "success": "Οι αλλαγές εφαρμόστηκαν επιτυχώς",
+        "boardConflict": "",
         "error": "Δεν ήταν δυνατή η εφαρμογή των αλλαγών"
       },
       "transfer": {
@@ -2168,7 +2169,9 @@
           "invalidFileName": "Μη έγκυρο όνομα αρχείου",
           "fileTooLarge": "Το αρχείο είναι πολύ μεγάλο, το μέγιστο μέγεθος είναι {maxSize}",
           "invalidConfiguration": "Μη έγκυρη διαμόρφωση",
-          "groupNameTaken": "Το όνομα της ομάδας χρησιμοποιείται ήδη"
+          "groupNameTaken": "Το όνομα της ομάδας χρησιμοποιείται ήδη",
+          "deckCardIdsUnique": "",
+          "deckItemOnOneCard": ""
         }
       }
     },
@@ -2439,10 +2442,98 @@
         }
       },
       "remove": {
-        "message": "Αφαιρέστε αυτό το εμπορευματοκιβώτιο? Το περιεχόμενό του θα κινηθεί στη γύρω περιοχή."
+        "message": "Αφαιρέστε αυτό το εμπορευματοκιβώτιο? Το περιεχόμενό του θα κινηθεί στη γύρω περιοχή.",
+        "blocked": ""
       },
       "editBar": {
         "edit": "Επεξεργασία"
+      },
+      "deck": {
+        "roleDescription": "",
+        "choose": "",
+        "pause": "",
+        "resume": "",
+        "empty": "",
+        "renameHint": "",
+        "region": "",
+        "shortPosition": "",
+        "cardTitle": "",
+        "previous": "",
+        "next": "",
+        "menu": "",
+        "add": "",
+        "enable": "",
+        "rename": "",
+        "moveEarlier": "",
+        "moveLater": "",
+        "settings": "",
+        "remove": "",
+        "confirmRemove": "",
+        "confirmTurnOff": "",
+        "removeBlocked": "",
+        "turnOff": "",
+        "target": "",
+        "currentCard": "",
+        "error": {
+          "title": "",
+          "add": "",
+          "enable": "",
+          "rename": "",
+          "remove": "",
+          "reorder": "",
+          "restore": "",
+          "duplicate": ""
+        },
+        "fitToContentUnavailable": "",
+        "field": {
+          "title": ""
+        },
+        "option": {
+          "title": "",
+          "rotate": {
+            "label": "",
+            "description": ""
+          },
+          "intervalSeconds": {
+            "label": ""
+          },
+          "pauseOnHover": {
+            "label": ""
+          },
+          "resumeAfterSeconds": {
+            "label": "",
+            "description": ""
+          },
+          "firstCard": {
+            "label": "",
+            "option": {
+              "first": "",
+              "lastViewed": "",
+              "random": ""
+            }
+          },
+          "transition": {
+            "label": "",
+            "option": {
+              "roll": "",
+              "fade": "",
+              "none": ""
+            }
+          },
+          "indicator": {
+            "label": "",
+            "option": {
+              "fill": "",
+              "dots": "",
+              "count": "",
+              "bar": "",
+              "none": ""
+            }
+          },
+          "showTitle": {
+            "label": ""
+          }
+        }
       }
     }
   },
@@ -2482,7 +2573,8 @@
         "description": "Επιλέξτε που θα εμφανίζεται το γραφικό συστατικό. Μπορείτε ακόμα να το μετακινήσετε αργότερα.",
         "mainCanvas": "Κύριος καμβάς",
         "leftRail": "Αριστερή ράγα",
-        "rightRail": "Δεξιά σιδηροτροχιά"
+        "rightRail": "Δεξιά σιδηροτροχιά",
+        "unavailable": ""
       },
       "connectionStatus": {
         "ready": "Έτοιμο",
@@ -2531,6 +2623,10 @@
       "pasteInvalid": "Το πρόχειρο δεν περιέχει έγκυρα αντικείμενα της πλακέτας Homarr.",
       "pasteUnavailable": "Τα αντιγραμμένα στοιχεία δεν ταιριάζουν σε αυτόν τον πίνακα.",
       "removed": "{count, plural, one {# στοιχείο αφαιρέθηκε} other {# στοιχεία αφαιρέθηκαν}}",
+      "confirmDelete": "",
+      "confirmCut": "",
+      "hiddenLocations": "",
+      "cut": "",
       "move": "Μετακίνηση",
       "moveTo": "Μετακίνηση των επιλεγμένων αντικειμένων",
       "clear": "Καθαρισμός επιλογής",
@@ -2538,6 +2634,7 @@
       "keyboardToggle": "",
       "saveErrorTitle": "Δεν είναι δυνατή η ενημέρωση στοιχείων",
       "saveErrorMessage": "Δεν ήταν δυνατή η αποθήκευση των αλλαγών. Ο πίνακας ανανεώθηκε.",
+      "draftSaveError": "",
       "moveUnavailableTitle": "Δεν είναι δυνατή η μετακίνηση των επιλεγμένων στοιχείων",
       "moveUnavailableMessage": "Ο προορισμός δεν έχει αρκετό χώρο για ολόκληρη την επιλογή.",
       "moveToTab": "",
@@ -2546,6 +2643,7 @@
     "moveResize": {
       "title": "Μετακίνηση / αλλαγή μεγέθους",
       "sizeOverlap": "",
+      "rejected": "",
       "entryLabel": "{name}, στήλη {column}, σειρά {row}",
       "target": {
         "numbered": "{name}, προορισμός {index}",
@@ -3397,6 +3495,7 @@
         }
       },
       "saveFailed": "Αδυναμία αποθήκευσης της σημείωσης",
+      "refreshFailed": "",
       "documentStats": "{words, plural, one {# λέξη} other {# λέξεις}} · {characters, plural, one {# χαρακτήρας} other {# χαρακτήρες}}"
     },
     "anchorNote": {
@@ -7207,6 +7306,8 @@
       "agents": {
         "title": "Πράκτορες",
         "total": "",
+        "layoutSaveTitle": "",
+        "layoutSaveMessage": "",
         "status": {
           "active": "Ενεργό",
           "disconnected": "Αποσυνδέθηκε",

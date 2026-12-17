@@ -2089,6 +2089,7 @@
       },
       "update": {
         "success": "変更は正常に適用されました",
+        "boardConflict": "",
         "error": "変更を適用できません"
       },
       "transfer": {
@@ -2168,7 +2169,9 @@
           "invalidFileName": "無効なファイル名です",
           "fileTooLarge": "ファイルが大きすぎます。最大サイズは {maxSize} です",
           "invalidConfiguration": "無効な設定",
-          "groupNameTaken": "グループ名は、既に使用されています"
+          "groupNameTaken": "グループ名は、既に使用されています",
+          "deckCardIdsUnique": "",
+          "deckItemOnOneCard": ""
         }
       }
     },
@@ -2439,10 +2442,98 @@
         }
       },
       "remove": {
-        "message": "このコンテナを削除しますか？その内容は周囲に移動します。"
+        "message": "このコンテナを削除しますか？その内容は周囲に移動します。",
+        "blocked": ""
       },
       "editBar": {
         "edit": "編集"
+      },
+      "deck": {
+        "roleDescription": "",
+        "choose": "",
+        "pause": "",
+        "resume": "",
+        "empty": "",
+        "renameHint": "",
+        "region": "",
+        "shortPosition": "",
+        "cardTitle": "",
+        "previous": "",
+        "next": "",
+        "menu": "",
+        "add": "",
+        "enable": "",
+        "rename": "",
+        "moveEarlier": "",
+        "moveLater": "",
+        "settings": "",
+        "remove": "",
+        "confirmRemove": "",
+        "confirmTurnOff": "",
+        "removeBlocked": "",
+        "turnOff": "",
+        "target": "",
+        "currentCard": "",
+        "error": {
+          "title": "",
+          "add": "",
+          "enable": "",
+          "rename": "",
+          "remove": "",
+          "reorder": "",
+          "restore": "",
+          "duplicate": ""
+        },
+        "fitToContentUnavailable": "",
+        "field": {
+          "title": ""
+        },
+        "option": {
+          "title": "",
+          "rotate": {
+            "label": "",
+            "description": ""
+          },
+          "intervalSeconds": {
+            "label": ""
+          },
+          "pauseOnHover": {
+            "label": ""
+          },
+          "resumeAfterSeconds": {
+            "label": "",
+            "description": ""
+          },
+          "firstCard": {
+            "label": "",
+            "option": {
+              "first": "",
+              "lastViewed": "",
+              "random": ""
+            }
+          },
+          "transition": {
+            "label": "",
+            "option": {
+              "roll": "",
+              "fade": "",
+              "none": "なし"
+            }
+          },
+          "indicator": {
+            "label": "",
+            "option": {
+              "fill": "",
+              "dots": "",
+              "count": "",
+              "bar": "",
+              "none": "なし"
+            }
+          },
+          "showTitle": {
+            "label": ""
+          }
+        }
       }
     }
   },
@@ -2482,7 +2573,8 @@
         "description": "ウィジェットを表示する場所を選択します。後で移動できます。",
         "mainCanvas": "メインキャンバス（キャンバス）",
         "leftRail": "レール（左）",
-        "rightRail": ""
+        "rightRail": "",
+        "unavailable": ""
       },
       "connectionStatus": {
         "ready": "準備完了",
@@ -2531,6 +2623,10 @@
       "pasteInvalid": "クリップボードに有効なHomarrボードアイテムが含まれていません。",
       "pasteUnavailable": "コピーされたアイテムはこのボードに収まりません。",
       "removed": "{count, plural, other {# 件の項目を削除しました}}",
+      "confirmDelete": "",
+      "confirmCut": "",
+      "hiddenLocations": "",
+      "cut": "",
       "move": "移動",
       "moveTo": "選択したアイテムを移動",
       "clear": "選択をクリア",
@@ -2538,6 +2634,7 @@
       "keyboardToggle": "",
       "saveErrorTitle": "アイテムを更新できません",
       "saveErrorMessage": "変更を保存できませんでした。ボードが更新されました。",
+      "draftSaveError": "",
       "moveUnavailableTitle": "選択したアイテムを移動できません",
       "moveUnavailableMessage": "宛先には、選択範囲全体のための十分なスペースがありません。",
       "moveToTab": "",
@@ -2546,6 +2643,7 @@
     "moveResize": {
       "title": "アイテムの移動/サイズ変更",
       "sizeOverlap": "",
+      "rejected": "",
       "entryLabel": "{name}, 列 {column}, 行 {row}",
       "target": {
         "numbered": "{name}, 宛先 {index}",
@@ -3397,6 +3495,7 @@
         }
       },
       "saveFailed": "メモを保存できません",
+      "refreshFailed": "",
       "documentStats": "{words, plural, one {# 単語} other {# 単語}} · {characters, plural, one {# 文字} other {# 文字}}"
     },
     "anchorNote": {
@@ -7207,6 +7306,8 @@
       "agents": {
         "title": "エージェント",
         "total": "{count} エージェント",
+        "layoutSaveTitle": "",
+        "layoutSaveMessage": "",
         "status": {
           "active": "活動中",
           "disconnected": "切断されました",

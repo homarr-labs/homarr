@@ -2089,6 +2089,7 @@
       },
       "update": {
         "success": "Změny byly úspěšně aplikovány",
+        "boardConflict": "",
         "error": "Nepodařilo se uložit změny"
       },
       "transfer": {
@@ -2168,7 +2169,9 @@
           "invalidFileName": "Neplatný název souboru",
           "fileTooLarge": "Soubor je příliš velký, maximální velikost je {maxSize}",
           "invalidConfiguration": "Neplatná konfigurace",
-          "groupNameTaken": "Název skupiny je již používán"
+          "groupNameTaken": "Název skupiny je již používán",
+          "deckCardIdsUnique": "",
+          "deckItemOnOneCard": ""
         }
       }
     },
@@ -2439,10 +2442,98 @@
         }
       },
       "remove": {
-        "message": "Odstranit tento kontejner? Jeho obsah se přesune do okolí."
+        "message": "Odstranit tento kontejner? Jeho obsah se přesune do okolí.",
+        "blocked": ""
       },
       "editBar": {
         "edit": "Upravit"
+      },
+      "deck": {
+        "roleDescription": "",
+        "choose": "",
+        "pause": "",
+        "resume": "",
+        "empty": "",
+        "renameHint": "",
+        "region": "",
+        "shortPosition": "",
+        "cardTitle": "",
+        "previous": "",
+        "next": "",
+        "menu": "",
+        "add": "",
+        "enable": "",
+        "rename": "",
+        "moveEarlier": "",
+        "moveLater": "",
+        "settings": "",
+        "remove": "",
+        "confirmRemove": "",
+        "confirmTurnOff": "",
+        "removeBlocked": "",
+        "turnOff": "",
+        "target": "",
+        "currentCard": "",
+        "error": {
+          "title": "",
+          "add": "",
+          "enable": "",
+          "rename": "",
+          "remove": "",
+          "reorder": "",
+          "restore": "",
+          "duplicate": ""
+        },
+        "fitToContentUnavailable": "",
+        "field": {
+          "title": ""
+        },
+        "option": {
+          "title": "",
+          "rotate": {
+            "label": "",
+            "description": ""
+          },
+          "intervalSeconds": {
+            "label": ""
+          },
+          "pauseOnHover": {
+            "label": ""
+          },
+          "resumeAfterSeconds": {
+            "label": "",
+            "description": ""
+          },
+          "firstCard": {
+            "label": "",
+            "option": {
+              "first": "",
+              "lastViewed": "",
+              "random": ""
+            }
+          },
+          "transition": {
+            "label": "",
+            "option": {
+              "roll": "",
+              "fade": "",
+              "none": ""
+            }
+          },
+          "indicator": {
+            "label": "",
+            "option": {
+              "fill": "",
+              "dots": "",
+              "count": "",
+              "bar": "",
+              "none": ""
+            }
+          },
+          "showTitle": {
+            "label": ""
+          }
+        }
       }
     }
   },
@@ -2482,7 +2573,8 @@
         "description": "Vyberte, kde se má zobrazit widget. Stále ji můžete přesunout později.",
         "mainCanvas": "Hlavní plátno",
         "leftRail": "Levá kolejnice",
-        "rightRail": "Pravá kolejnice"
+        "rightRail": "Pravá kolejnice",
+        "unavailable": ""
       },
       "connectionStatus": {
         "ready": "Připraveno",
@@ -2531,6 +2623,10 @@
       "pasteInvalid": "Schránka neobsahuje platné položky Homarr desky.",
       "pasteUnavailable": "Kopírované položky se nevešou do této tabulky.",
       "removed": "{count, plural, one {# položka odstraněna} other {# položek odebráno}}",
+      "confirmDelete": "",
+      "confirmCut": "",
+      "hiddenLocations": "",
+      "cut": "",
       "move": "Přesunout",
       "moveTo": "Přesunout vybrané položky",
       "clear": "Vymazat výběr",
@@ -2538,6 +2634,7 @@
       "keyboardToggle": "",
       "saveErrorTitle": "Položky nelze aktualizovat",
       "saveErrorMessage": "Změny nelze uložit. Tabule byla obnovena.",
+      "draftSaveError": "",
       "moveUnavailableTitle": "Nelze přesunout vybrané položky",
       "moveUnavailableMessage": "Cíl nemá dostatek místa pro celý výběr.",
       "moveToTab": "",
@@ -2546,6 +2643,7 @@
     "moveResize": {
       "title": "Přesunout / změnit velikost",
       "sizeOverlap": "",
+      "rejected": "",
       "entryLabel": "{name}, sloupec {column}, řádek {row}",
       "target": {
         "numbered": "{name}, cíl {index}",
@@ -3397,6 +3495,7 @@
         }
       },
       "saveFailed": "Nelze uložit poznámku",
+      "refreshFailed": "",
       "documentStats": "{words, plural, one {# Slovo} other {# words}} · {characters, plural, one {# znak} other {# znaků}}"
     },
     "anchorNote": {
@@ -7207,6 +7306,8 @@
       "agents": {
         "title": "Agenti",
         "total": "{count} agenti",
+        "layoutSaveTitle": "",
+        "layoutSaveMessage": "",
         "status": {
           "active": "Aktivní",
           "disconnected": "Odpojeno",

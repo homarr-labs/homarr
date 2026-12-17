@@ -2089,6 +2089,7 @@
       },
       "update": {
         "success": "Modificări aplicate cu succes",
+        "boardConflict": "",
         "error": "Imposibil de aplicat modificările"
       },
       "transfer": {
@@ -2168,7 +2169,9 @@
           "invalidFileName": "Nume fișier nevalid",
           "fileTooLarge": "Fișierul este prea mare, dimensiunea maximă este {maxSize}",
           "invalidConfiguration": "Configurație nevalidă",
-          "groupNameTaken": "Numele grupului este deja luat"
+          "groupNameTaken": "Numele grupului este deja luat",
+          "deckCardIdsUnique": "",
+          "deckItemOnOneCard": ""
         }
       }
     },
@@ -2439,10 +2442,98 @@
         }
       },
       "remove": {
-        "message": "Eliminați acest container? Conținutul său se va muta în zona înconjurătoare."
+        "message": "Eliminați acest container? Conținutul său se va muta în zona înconjurătoare.",
+        "blocked": ""
       },
       "editBar": {
         "edit": "Editare"
+      },
+      "deck": {
+        "roleDescription": "",
+        "choose": "",
+        "pause": "",
+        "resume": "",
+        "empty": "",
+        "renameHint": "",
+        "region": "",
+        "shortPosition": "",
+        "cardTitle": "",
+        "previous": "",
+        "next": "",
+        "menu": "",
+        "add": "",
+        "enable": "",
+        "rename": "",
+        "moveEarlier": "",
+        "moveLater": "",
+        "settings": "",
+        "remove": "",
+        "confirmRemove": "",
+        "confirmTurnOff": "",
+        "removeBlocked": "",
+        "turnOff": "",
+        "target": "",
+        "currentCard": "",
+        "error": {
+          "title": "",
+          "add": "",
+          "enable": "",
+          "rename": "",
+          "remove": "",
+          "reorder": "",
+          "restore": "",
+          "duplicate": ""
+        },
+        "fitToContentUnavailable": "",
+        "field": {
+          "title": ""
+        },
+        "option": {
+          "title": "",
+          "rotate": {
+            "label": "",
+            "description": ""
+          },
+          "intervalSeconds": {
+            "label": ""
+          },
+          "pauseOnHover": {
+            "label": ""
+          },
+          "resumeAfterSeconds": {
+            "label": "",
+            "description": ""
+          },
+          "firstCard": {
+            "label": "",
+            "option": {
+              "first": "",
+              "lastViewed": "",
+              "random": ""
+            }
+          },
+          "transition": {
+            "label": "",
+            "option": {
+              "roll": "",
+              "fade": "",
+              "none": ""
+            }
+          },
+          "indicator": {
+            "label": "",
+            "option": {
+              "fill": "",
+              "dots": "",
+              "count": "",
+              "bar": "",
+              "none": ""
+            }
+          },
+          "showTitle": {
+            "label": ""
+          }
+        }
       }
     }
   },
@@ -2482,7 +2573,8 @@
         "description": "Alegeți unde ar trebui să apară widget-ul. Puteți să îl mutați în continuare mai târziu.",
         "mainCanvas": "Pânză principală",
         "leftRail": "Cale ferată stângă",
-        "rightRail": "Cale ferată dreaptă"
+        "rightRail": "Cale ferată dreaptă",
+        "unavailable": ""
       },
       "connectionStatus": {
         "ready": "Gata",
@@ -2531,6 +2623,10 @@
       "pasteInvalid": "Clipboard-ul nu conține elemente de bord valide Homarr.",
       "pasteUnavailable": "Elementele copiate nu se potrivesc pe această secţiune.",
       "removed": "{count, plural, one {# articol eliminat} other {# articole șterse}}",
+      "confirmDelete": "",
+      "confirmCut": "",
+      "hiddenLocations": "",
+      "cut": "",
       "move": "Mutare",
       "moveTo": "Mută elementele selectate",
       "clear": "Ștergeți selecția",
@@ -2538,6 +2634,7 @@
       "keyboardToggle": "",
       "saveErrorTitle": "Imposibil de actualizat elementele",
       "saveErrorMessage": "Modificările nu au putut fi salvate. Secţiunea a fost reîmprospătată.",
+      "draftSaveError": "",
       "moveUnavailableTitle": "Imposibil de mutat elementele selectate",
       "moveUnavailableMessage": "Destinația nu are suficient spațiu pentru întreaga selecție.",
       "moveToTab": "",
@@ -2546,6 +2643,7 @@
     "moveResize": {
       "title": "Mutare / redimensionare element",
       "sizeOverlap": "",
+      "rejected": "",
       "entryLabel": "{name}, coloana {column}, rând {row}",
       "target": {
         "numbered": "{name}, destinație {index}",
@@ -3397,6 +3495,7 @@
         }
       },
       "saveFailed": "Imposibil de salvat nota",
+      "refreshFailed": "",
       "documentStats": "{words, plural, one {# cuvânt} other {# cuvinte}} · {characters, plural, one {# caracter} other {# caractere}}"
     },
     "anchorNote": {
@@ -7207,6 +7306,8 @@
       "agents": {
         "title": "Agenți",
         "total": "{count} agenți",
+        "layoutSaveTitle": "",
+        "layoutSaveMessage": "",
         "status": {
           "active": "Activ",
           "disconnected": "Deconectat",

@@ -2089,6 +2089,7 @@
       },
       "update": {
         "success": "Изменения успешно применены",
+        "boardConflict": "",
         "error": "Не удалось применить изменения"
       },
       "transfer": {
@@ -2168,7 +2169,9 @@
           "invalidFileName": "Недопустимое имя файла",
           "fileTooLarge": "Файл слишком большой, максимальный размер {maxSize}",
           "invalidConfiguration": "Неверная конфигурация",
-          "groupNameTaken": "Имя группы уже занято"
+          "groupNameTaken": "Имя группы уже занято",
+          "deckCardIdsUnique": "",
+          "deckItemOnOneCard": ""
         }
       }
     },
@@ -2439,10 +2442,98 @@
         }
       },
       "remove": {
-        "message": "Удалить контейнер? Его содержимое перейдёт в окружающую область."
+        "message": "Удалить контейнер? Его содержимое перейдёт в окружающую область.",
+        "blocked": ""
       },
       "editBar": {
         "edit": "Редактировать"
+      },
+      "deck": {
+        "roleDescription": "",
+        "choose": "",
+        "pause": "",
+        "resume": "",
+        "empty": "",
+        "renameHint": "",
+        "region": "",
+        "shortPosition": "",
+        "cardTitle": "",
+        "previous": "",
+        "next": "",
+        "menu": "",
+        "add": "",
+        "enable": "",
+        "rename": "",
+        "moveEarlier": "",
+        "moveLater": "",
+        "settings": "",
+        "remove": "",
+        "confirmRemove": "",
+        "confirmTurnOff": "",
+        "removeBlocked": "",
+        "turnOff": "",
+        "target": "",
+        "currentCard": "",
+        "error": {
+          "title": "",
+          "add": "",
+          "enable": "",
+          "rename": "",
+          "remove": "",
+          "reorder": "",
+          "restore": "",
+          "duplicate": ""
+        },
+        "fitToContentUnavailable": "",
+        "field": {
+          "title": ""
+        },
+        "option": {
+          "title": "",
+          "rotate": {
+            "label": "",
+            "description": ""
+          },
+          "intervalSeconds": {
+            "label": ""
+          },
+          "pauseOnHover": {
+            "label": ""
+          },
+          "resumeAfterSeconds": {
+            "label": "",
+            "description": ""
+          },
+          "firstCard": {
+            "label": "",
+            "option": {
+              "first": "",
+              "lastViewed": "",
+              "random": ""
+            }
+          },
+          "transition": {
+            "label": "",
+            "option": {
+              "roll": "",
+              "fade": "",
+              "none": "Ничего"
+            }
+          },
+          "indicator": {
+            "label": "",
+            "option": {
+              "fill": "",
+              "dots": "",
+              "count": "Количество",
+              "bar": "",
+              "none": "Ничего"
+            }
+          },
+          "showTitle": {
+            "label": ""
+          }
+        }
       }
     }
   },
@@ -2482,7 +2573,8 @@
         "description": "Выберите, где виджет должен появиться. Вы можете переместить его позже.",
         "mainCanvas": "Основная область",
         "leftRail": "Левая боковая панель",
-        "rightRail": "Правая боковая панель"
+        "rightRail": "Правая боковая панель",
+        "unavailable": ""
       },
       "connectionStatus": {
         "ready": "Готов",
@@ -2531,6 +2623,10 @@
       "pasteInvalid": "В буфере обмена нет подходящих элементов панели Homarr.",
       "pasteUnavailable": "Скопированные элементы не помещаются на этой панели.",
       "removed": "{count, plural, one {Удалён # элемент} few {Удалено # элемента} many {Удалено # элементов} other {Удалено # элемента}}",
+      "confirmDelete": "",
+      "confirmCut": "",
+      "hiddenLocations": "",
+      "cut": "",
       "move": "Переместить",
       "moveTo": "Переместить выбранные элементы",
       "clear": "Снять выделение",
@@ -2538,6 +2634,7 @@
       "keyboardToggle": "",
       "saveErrorTitle": "Не удалось обновить элементы",
       "saveErrorMessage": "Не удалось сохранить изменения. Панель обновлена.",
+      "draftSaveError": "",
       "moveUnavailableTitle": "Не удалось переместить выбранные элементы",
       "moveUnavailableMessage": "Все выделенные элементы не помещаются в выбранное место.",
       "moveToTab": "",
@@ -2546,6 +2643,7 @@
     "moveResize": {
       "title": "Переместить / изменить размер элемента",
       "sizeOverlap": "",
+      "rejected": "",
       "entryLabel": "{name}, столбец {column}, ряд {row}",
       "target": {
         "numbered": "{name}, место {index}",
@@ -3397,6 +3495,7 @@
         }
       },
       "saveFailed": "Не удалось сохранить заметку",
+      "refreshFailed": "",
       "documentStats": "{words, plural, one {# слово} few {# слова} many {# слов} other {# слова}} · {characters, plural, one {# символ} few {# символа} many {# символов} other {# символа}}"
     },
     "anchorNote": {
@@ -7207,6 +7306,8 @@
       "agents": {
         "title": "Агенты",
         "total": "Агентов: {count}",
+        "layoutSaveTitle": "",
+        "layoutSaveMessage": "",
         "status": {
           "active": "Активно",
           "disconnected": "Отключено",

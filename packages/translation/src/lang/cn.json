@@ -2089,6 +2089,7 @@
       },
       "update": {
         "success": "成功应用更改",
+        "boardConflict": "",
         "error": "无法应用更改"
       },
       "transfer": {
@@ -2168,7 +2169,9 @@
           "invalidFileName": "文件名无效",
           "fileTooLarge": "文件太大，最大大小为 {maxSize}",
           "invalidConfiguration": "无效配置",
-          "groupNameTaken": "用户组名称已存在"
+          "groupNameTaken": "用户组名称已存在",
+          "deckCardIdsUnique": "",
+          "deckItemOnOneCard": ""
         }
       }
     },
@@ -2439,10 +2442,98 @@
         }
       },
       "remove": {
-        "message": "移除此容器？其中的内容将移入周围区域。"
+        "message": "移除此容器？其中的内容将移入周围区域。",
+        "blocked": ""
       },
       "editBar": {
         "edit": "编辑"
+      },
+      "deck": {
+        "roleDescription": "",
+        "choose": "",
+        "pause": "",
+        "resume": "",
+        "empty": "",
+        "renameHint": "",
+        "region": "",
+        "shortPosition": "",
+        "cardTitle": "卡片 {index}",
+        "previous": "",
+        "next": "",
+        "menu": "",
+        "add": "添加卡片",
+        "enable": "",
+        "rename": "",
+        "moveEarlier": "",
+        "moveLater": "",
+        "settings": "",
+        "remove": "移除卡片",
+        "confirmRemove": "",
+        "confirmTurnOff": "",
+        "removeBlocked": "",
+        "turnOff": "",
+        "target": "",
+        "currentCard": "",
+        "error": {
+          "title": "",
+          "add": "",
+          "enable": "",
+          "rename": "",
+          "remove": "",
+          "reorder": "",
+          "restore": "",
+          "duplicate": ""
+        },
+        "fitToContentUnavailable": "",
+        "field": {
+          "title": "卡片名称"
+        },
+        "option": {
+          "title": "",
+          "rotate": {
+            "label": "",
+            "description": ""
+          },
+          "intervalSeconds": {
+            "label": ""
+          },
+          "pauseOnHover": {
+            "label": ""
+          },
+          "resumeAfterSeconds": {
+            "label": "",
+            "description": ""
+          },
+          "firstCard": {
+            "label": "",
+            "option": {
+              "first": "",
+              "lastViewed": "",
+              "random": ""
+            }
+          },
+          "transition": {
+            "label": "",
+            "option": {
+              "roll": "",
+              "fade": "",
+              "none": "无"
+            }
+          },
+          "indicator": {
+            "label": "",
+            "option": {
+              "fill": "",
+              "dots": "",
+              "count": "数量",
+              "bar": "",
+              "none": "无"
+            }
+          },
+          "showTitle": {
+            "label": ""
+          }
+        }
       }
     }
   },
@@ -2482,7 +2573,8 @@
         "description": "选择小部件应显示的位置。您仍然可以稍后移动它。",
         "mainCanvas": "主画布",
         "leftRail": "左侧栏",
-        "rightRail": "右侧栏"
+        "rightRail": "右侧栏",
+        "unavailable": ""
       },
       "connectionStatus": {
         "ready": "就绪",
@@ -2531,6 +2623,10 @@
       "pasteInvalid": "剪贴板中没有有效的 Homarr 看板项目。",
       "pasteUnavailable": "复制的项目无法放入此看板。",
       "removed": "{count, plural, one {已移除 # 个项目} other {已移除 # 个项目}}",
+      "confirmDelete": "",
+      "confirmCut": "",
+      "hiddenLocations": "",
+      "cut": "",
       "move": "移动",
       "moveTo": "移动选中项目",
       "clear": "清除选择",
@@ -2538,6 +2634,7 @@
       "keyboardToggle": "",
       "saveErrorTitle": "无法更新项目",
       "saveErrorMessage": "无法保存更改。看板已刷新。",
+      "draftSaveError": "",
       "moveUnavailableTitle": "无法移动选中的项目",
       "moveUnavailableMessage": "目标位置没有足够空间容纳整个选择。",
       "moveToTab": "",
@@ -2546,6 +2643,7 @@
     "moveResize": {
       "title": "移动/调整项目大小",
       "sizeOverlap": "",
+      "rejected": "",
       "entryLabel": "{name}，第 {column} 列，第 {row} 行",
       "target": {
         "numbered": "{name}，目标 {index}",
@@ -3397,6 +3495,7 @@
         }
       },
       "saveFailed": "无法保存笔记",
+      "refreshFailed": "",
       "documentStats": "{words, plural, one {# 个词} other {# 个词}} · {characters, plural, one {# 个字符} other {# 个字符}}"
     },
     "anchorNote": {
@@ -7207,6 +7306,8 @@
       "agents": {
         "title": "代理",
         "total": "{count} 个代理",
+        "layoutSaveTitle": "",
+        "layoutSaveMessage": "",
         "status": {
           "active": "活跃",
           "disconnected": "已断开",

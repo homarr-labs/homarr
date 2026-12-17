@@ -2089,6 +2089,7 @@
       },
       "update": {
         "success": "Muudatused rakendati edukalt",
+        "boardConflict": "",
         "error": "Muudatusi ei saanud rakendada"
       },
       "transfer": {
@@ -2168,7 +2169,9 @@
           "invalidFileName": "Sobimatu failinimi",
           "fileTooLarge": "Fail on liiga suur, maksimaalne suurus on {maxSize}",
           "invalidConfiguration": "Vigane seadistus",
-          "groupNameTaken": "Rühma nimi on juba kasutusel"
+          "groupNameTaken": "Rühma nimi on juba kasutusel",
+          "deckCardIdsUnique": "",
+          "deckItemOnOneCard": ""
         }
       }
     },
@@ -2439,10 +2442,98 @@
         }
       },
       "remove": {
-        "message": "Kas eemaldada see konteiner? Selle sisu liigub ümbritsevasse alasse."
+        "message": "Kas eemaldada see konteiner? Selle sisu liigub ümbritsevasse alasse.",
+        "blocked": ""
       },
       "editBar": {
         "edit": ""
+      },
+      "deck": {
+        "roleDescription": "",
+        "choose": "",
+        "pause": "",
+        "resume": "",
+        "empty": "",
+        "renameHint": "",
+        "region": "",
+        "shortPosition": "",
+        "cardTitle": "",
+        "previous": "",
+        "next": "",
+        "menu": "",
+        "add": "",
+        "enable": "",
+        "rename": "",
+        "moveEarlier": "",
+        "moveLater": "",
+        "settings": "",
+        "remove": "",
+        "confirmRemove": "",
+        "confirmTurnOff": "",
+        "removeBlocked": "",
+        "turnOff": "",
+        "target": "",
+        "currentCard": "",
+        "error": {
+          "title": "",
+          "add": "",
+          "enable": "",
+          "rename": "",
+          "remove": "",
+          "reorder": "",
+          "restore": "",
+          "duplicate": ""
+        },
+        "fitToContentUnavailable": "",
+        "field": {
+          "title": ""
+        },
+        "option": {
+          "title": "",
+          "rotate": {
+            "label": "",
+            "description": ""
+          },
+          "intervalSeconds": {
+            "label": ""
+          },
+          "pauseOnHover": {
+            "label": ""
+          },
+          "resumeAfterSeconds": {
+            "label": "",
+            "description": ""
+          },
+          "firstCard": {
+            "label": "",
+            "option": {
+              "first": "",
+              "lastViewed": "",
+              "random": ""
+            }
+          },
+          "transition": {
+            "label": "",
+            "option": {
+              "roll": "",
+              "fade": "",
+              "none": "Pole"
+            }
+          },
+          "indicator": {
+            "label": "",
+            "option": {
+              "fill": "",
+              "dots": "",
+              "count": "",
+              "bar": "",
+              "none": "Pole"
+            }
+          },
+          "showTitle": {
+            "label": ""
+          }
+        }
       }
     }
   },
@@ -2482,7 +2573,8 @@
         "description": "Vali, kus vidin peaks asuma. Hiljem saad seda endiselt liigutada.",
         "mainCanvas": "Põhilõuend",
         "leftRail": "Vasak külgriba",
-        "rightRail": "Parem külgriba"
+        "rightRail": "Parem külgriba",
+        "unavailable": ""
       },
       "connectionStatus": {
         "ready": "Valmis",
@@ -2531,6 +2623,10 @@
       "pasteInvalid": "Lõikelaud ei sisalda kehtivaid Homarri paneeliüksusi.",
       "pasteUnavailable": "Kopeeritud üksused ei mahu sellele paneelile.",
       "removed": "{count, plural, one {# üksus eemaldati} other {# üksust eemaldati}}",
+      "confirmDelete": "",
+      "confirmCut": "",
+      "hiddenLocations": "",
+      "cut": "",
       "move": "Liiguta",
       "moveTo": "Liiguta valitud üksusi",
       "clear": "Tühjenda valik",
@@ -2538,6 +2634,7 @@
       "keyboardToggle": "",
       "saveErrorTitle": "Üksusi ei saanud uuendada",
       "saveErrorMessage": "Muudatusi ei saanud salvestada. Paneel värskendati.",
+      "draftSaveError": "",
       "moveUnavailableTitle": "Valitud üksusi ei saanud liigutada",
       "moveUnavailableMessage": "Sihtkohas pole kogu valiku jaoks piisavalt ruumi.",
       "moveToTab": "",
@@ -2546,6 +2643,7 @@
     "moveResize": {
       "title": "Liiguta / muuda suurust",
       "sizeOverlap": "",
+      "rejected": "",
       "entryLabel": "{name}, veerg {column}, rida {row}",
       "target": {
         "numbered": "{name}, sihtkoht {index}",
@@ -3397,6 +3495,7 @@
         }
       },
       "saveFailed": "Märkme salvestamine nurjus",
+      "refreshFailed": "",
       "documentStats": "{words, plural, one {# sõna} other {# sõna}} · {characters, plural, one {# märk} other {# märki}}"
     },
     "anchorNote": {
@@ -7207,6 +7306,8 @@
       "agents": {
         "title": "",
         "total": "",
+        "layoutSaveTitle": "",
+        "layoutSaveMessage": "",
         "status": {
           "active": "",
           "disconnected": "",

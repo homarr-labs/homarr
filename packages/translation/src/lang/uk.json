@@ -2089,6 +2089,7 @@
       },
       "update": {
         "success": "Зміни успішно застосовано",
+        "boardConflict": "",
         "error": "Не вдалося застосувати зміни"
       },
       "transfer": {
@@ -2168,7 +2169,9 @@
           "invalidFileName": "Невірна назва файлу",
           "fileTooLarge": "Файл завеликий, максимальний розмір становить {maxSize}",
           "invalidConfiguration": "Невірна конфігурація",
-          "groupNameTaken": "Назва групи вже зайнята"
+          "groupNameTaken": "Назва групи вже зайнята",
+          "deckCardIdsUnique": "",
+          "deckItemOnOneCard": ""
         }
       }
     },
@@ -2439,10 +2442,98 @@
         }
       },
       "remove": {
-        "message": "Видалити цей контейнер? Вміст буде переміщено в навколишню зону."
+        "message": "Видалити цей контейнер? Вміст буде переміщено в навколишню зону.",
+        "blocked": ""
       },
       "editBar": {
         "edit": "Редагувати"
+      },
+      "deck": {
+        "roleDescription": "",
+        "choose": "",
+        "pause": "",
+        "resume": "",
+        "empty": "",
+        "renameHint": "",
+        "region": "",
+        "shortPosition": "",
+        "cardTitle": "",
+        "previous": "",
+        "next": "",
+        "menu": "",
+        "add": "",
+        "enable": "",
+        "rename": "",
+        "moveEarlier": "",
+        "moveLater": "",
+        "settings": "",
+        "remove": "",
+        "confirmRemove": "",
+        "confirmTurnOff": "",
+        "removeBlocked": "",
+        "turnOff": "",
+        "target": "",
+        "currentCard": "",
+        "error": {
+          "title": "",
+          "add": "",
+          "enable": "",
+          "rename": "",
+          "remove": "",
+          "reorder": "",
+          "restore": "",
+          "duplicate": ""
+        },
+        "fitToContentUnavailable": "",
+        "field": {
+          "title": ""
+        },
+        "option": {
+          "title": "",
+          "rotate": {
+            "label": "",
+            "description": ""
+          },
+          "intervalSeconds": {
+            "label": ""
+          },
+          "pauseOnHover": {
+            "label": ""
+          },
+          "resumeAfterSeconds": {
+            "label": "",
+            "description": ""
+          },
+          "firstCard": {
+            "label": "",
+            "option": {
+              "first": "",
+              "lastViewed": "",
+              "random": ""
+            }
+          },
+          "transition": {
+            "label": "",
+            "option": {
+              "roll": "",
+              "fade": "",
+              "none": "Немає"
+            }
+          },
+          "indicator": {
+            "label": "",
+            "option": {
+              "fill": "",
+              "dots": "",
+              "count": "Кількість",
+              "bar": "",
+              "none": "Немає"
+            }
+          },
+          "showTitle": {
+            "label": ""
+          }
+        }
       }
     }
   },
@@ -2482,7 +2573,8 @@
         "description": "Виберіть, де з'явиться віджет. Ви можете перемістити його пізніше.",
         "mainCanvas": "Основне полотно",
         "leftRail": "Ліва рейка",
-        "rightRail": "Права рейка"
+        "rightRail": "Права рейка",
+        "unavailable": ""
       },
       "connectionStatus": {
         "ready": "Готово",
@@ -2531,6 +2623,10 @@
       "pasteInvalid": "Буфер обміну не містить дійсні елементи Домару.",
       "pasteUnavailable": "скопійовані елементи не вміщаються на цій дошці.",
       "removed": "{count, plural, one {# файл видалено} other {# елементів видалено}}",
+      "confirmDelete": "",
+      "confirmCut": "",
+      "hiddenLocations": "",
+      "cut": "",
       "move": "Пересунути",
       "moveTo": "Пересунути відмічене",
       "clear": "Очистити вибране",
@@ -2538,6 +2634,7 @@
       "keyboardToggle": "",
       "saveErrorTitle": "Не вдалося оновити елементи",
       "saveErrorMessage": "Зміни не вдалося зберегти. Дошка була оновлена.",
+      "draftSaveError": "",
       "moveUnavailableTitle": "Не вдалося перемістити вибрані елементи",
       "moveUnavailableMessage": "Призначення не має достатньо місця для усього виділення.",
       "moveToTab": "",
@@ -2546,6 +2643,7 @@
     "moveResize": {
       "title": "Перемістити/змінити розмір",
       "sizeOverlap": "",
+      "rejected": "",
       "entryLabel": "{name}, стовпець {column}, рядок {row}",
       "target": {
         "numbered": "{name}, призначення {index}",
@@ -3397,6 +3495,7 @@
         }
       },
       "saveFailed": "Не вдалося зберегти нотатку",
+      "refreshFailed": "",
       "documentStats": "{words, plural, one {# слова} other {# слова!}} · {characters, plural, one {# символ} other {# символів}}"
     },
     "anchorNote": {
@@ -7207,6 +7306,8 @@
       "agents": {
         "title": "Агенти",
         "total": "Агенти {count}",
+        "layoutSaveTitle": "",
+        "layoutSaveMessage": "",
         "status": {
           "active": "Активно",
           "disconnected": "Відключено",

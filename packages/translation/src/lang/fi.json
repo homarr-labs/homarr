@@ -2089,6 +2089,7 @@
       },
       "update": {
         "success": "",
+        "boardConflict": "",
         "error": "Muutoksia ei voitu ottaa käyttöön"
       },
       "transfer": {
@@ -2168,7 +2169,9 @@
           "invalidFileName": "",
           "fileTooLarge": "Tiedosto on liian suuri, enimmäiskoko on {maxSize}",
           "invalidConfiguration": "",
-          "groupNameTaken": ""
+          "groupNameTaken": "",
+          "deckCardIdsUnique": "",
+          "deckItemOnOneCard": ""
         }
       }
     },
@@ -2439,10 +2442,98 @@
         }
       },
       "remove": {
-        "message": "Poistetaanko tämä säiliö? Sen sisältö siirtyy ympäröivälle alueelle."
+        "message": "Poistetaanko tämä säiliö? Sen sisältö siirtyy ympäröivälle alueelle.",
+        "blocked": ""
       },
       "editBar": {
         "edit": "Muokkaa"
+      },
+      "deck": {
+        "roleDescription": "",
+        "choose": "",
+        "pause": "",
+        "resume": "",
+        "empty": "",
+        "renameHint": "",
+        "region": "",
+        "shortPosition": "",
+        "cardTitle": "",
+        "previous": "",
+        "next": "",
+        "menu": "",
+        "add": "",
+        "enable": "",
+        "rename": "",
+        "moveEarlier": "",
+        "moveLater": "",
+        "settings": "",
+        "remove": "",
+        "confirmRemove": "",
+        "confirmTurnOff": "",
+        "removeBlocked": "",
+        "turnOff": "",
+        "target": "",
+        "currentCard": "",
+        "error": {
+          "title": "",
+          "add": "",
+          "enable": "",
+          "rename": "",
+          "remove": "",
+          "reorder": "",
+          "restore": "",
+          "duplicate": ""
+        },
+        "fitToContentUnavailable": "",
+        "field": {
+          "title": ""
+        },
+        "option": {
+          "title": "",
+          "rotate": {
+            "label": "",
+            "description": ""
+          },
+          "intervalSeconds": {
+            "label": ""
+          },
+          "pauseOnHover": {
+            "label": ""
+          },
+          "resumeAfterSeconds": {
+            "label": "",
+            "description": ""
+          },
+          "firstCard": {
+            "label": "",
+            "option": {
+              "first": "",
+              "lastViewed": "",
+              "random": ""
+            }
+          },
+          "transition": {
+            "label": "",
+            "option": {
+              "roll": "",
+              "fade": "",
+              "none": "Ei mitään"
+            }
+          },
+          "indicator": {
+            "label": "",
+            "option": {
+              "fill": "",
+              "dots": "",
+              "count": "",
+              "bar": "",
+              "none": "Ei mitään"
+            }
+          },
+          "showTitle": {
+            "label": ""
+          }
+        }
       }
     }
   },
@@ -2482,7 +2573,8 @@
         "description": "Valitse missä widgetin pitäisi näkyä. Voit silti siirtää sitä myöhemmin.",
         "mainCanvas": "Pääkangas",
         "leftRail": "Vasen kisko",
-        "rightRail": "Oikea kisko"
+        "rightRail": "Oikea kisko",
+        "unavailable": ""
       },
       "connectionStatus": {
         "ready": "Valmis",
@@ -2531,6 +2623,10 @@
       "pasteInvalid": "Leikepöytä ei sisällä kelvollisia Homarr board kohteita.",
       "pasteUnavailable": "Kopioidut esineet eivät sovi tähän levyyn.",
       "removed": "{count, plural, one {# kohde poistettu} other {# kohdetta poistettu}}",
+      "confirmDelete": "",
+      "confirmCut": "",
+      "hiddenLocations": "",
+      "cut": "",
       "move": "Siirrä",
       "moveTo": "Siirrä valitut kohteet",
       "clear": "Tyhjennä valinta",
@@ -2538,6 +2634,7 @@
       "keyboardToggle": "",
       "saveErrorTitle": "Kohdetta ei voi päivittää",
       "saveErrorMessage": "Muutoksia ei voitu tallentaa. Lauta päivitettiin.",
+      "draftSaveError": "",
       "moveUnavailableTitle": "Valittuja kohteita ei voi siirtää",
       "moveUnavailableMessage": "Kohteessa ei ole tarpeeksi tilaa koko valinnalle.",
       "moveToTab": "",
@@ -2546,6 +2643,7 @@
     "moveResize": {
       "title": "",
       "sizeOverlap": "",
+      "rejected": "",
       "entryLabel": "{name}, sarake {column}, rivi {row}",
       "target": {
         "numbered": "{name}, kohde {index}",
@@ -3397,6 +3495,7 @@
         }
       },
       "saveFailed": "Merkintää ei voitu tallentaa",
+      "refreshFailed": "",
       "documentStats": "{words, plural, one {# sana} other {# sana}} · {characters, plural, one {# merkki} other {# merkkiä}}"
     },
     "anchorNote": {
@@ -7207,6 +7306,8 @@
       "agents": {
         "title": "Agentit",
         "total": "{count} agenttia",
+        "layoutSaveTitle": "",
+        "layoutSaveMessage": "",
         "status": {
           "active": "Aktiivinen",
           "disconnected": "Yhteys Katkaistu",

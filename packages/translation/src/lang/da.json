@@ -2089,6 +2089,7 @@
       },
       "update": {
         "success": "Ændringer blev anvendt",
+        "boardConflict": "",
         "error": "Kan ikke anvende ændringer"
       },
       "transfer": {
@@ -2168,7 +2169,9 @@
           "invalidFileName": "Ugyldigt filnavn",
           "fileTooLarge": "Filen er for stor, maksimal størrelse er {maxSize}",
           "invalidConfiguration": "Ugyldig konfiguration",
-          "groupNameTaken": "Gruppenavn allerede taget"
+          "groupNameTaken": "Gruppenavn allerede taget",
+          "deckCardIdsUnique": "",
+          "deckItemOnOneCard": ""
         }
       }
     },
@@ -2439,10 +2442,98 @@
         }
       },
       "remove": {
-        "message": "Fjern denne beholder? Indholdet vil bevæge sig ind i det omkringliggende område."
+        "message": "Fjern denne beholder? Indholdet vil bevæge sig ind i det omkringliggende område.",
+        "blocked": ""
       },
       "editBar": {
         "edit": "Rediger"
+      },
+      "deck": {
+        "roleDescription": "",
+        "choose": "",
+        "pause": "",
+        "resume": "",
+        "empty": "",
+        "renameHint": "",
+        "region": "",
+        "shortPosition": "",
+        "cardTitle": "",
+        "previous": "",
+        "next": "",
+        "menu": "",
+        "add": "",
+        "enable": "",
+        "rename": "",
+        "moveEarlier": "",
+        "moveLater": "",
+        "settings": "",
+        "remove": "",
+        "confirmRemove": "",
+        "confirmTurnOff": "",
+        "removeBlocked": "",
+        "turnOff": "",
+        "target": "",
+        "currentCard": "",
+        "error": {
+          "title": "",
+          "add": "",
+          "enable": "",
+          "rename": "",
+          "remove": "",
+          "reorder": "",
+          "restore": "",
+          "duplicate": ""
+        },
+        "fitToContentUnavailable": "",
+        "field": {
+          "title": ""
+        },
+        "option": {
+          "title": "",
+          "rotate": {
+            "label": "",
+            "description": ""
+          },
+          "intervalSeconds": {
+            "label": ""
+          },
+          "pauseOnHover": {
+            "label": ""
+          },
+          "resumeAfterSeconds": {
+            "label": "",
+            "description": ""
+          },
+          "firstCard": {
+            "label": "",
+            "option": {
+              "first": "",
+              "lastViewed": "",
+              "random": ""
+            }
+          },
+          "transition": {
+            "label": "",
+            "option": {
+              "roll": "",
+              "fade": "",
+              "none": "Ingen"
+            }
+          },
+          "indicator": {
+            "label": "",
+            "option": {
+              "fill": "",
+              "dots": "",
+              "count": "",
+              "bar": "",
+              "none": "Ingen"
+            }
+          },
+          "showTitle": {
+            "label": ""
+          }
+        }
       }
     }
   },
@@ -2482,7 +2573,8 @@
         "description": "Vælg hvor kontrollen skal vises. Du kan stadig flytte den senere.",
         "mainCanvas": "Hoved lærred",
         "leftRail": "Venstre jernbane",
-        "rightRail": "Højre jernbane"
+        "rightRail": "Højre jernbane",
+        "unavailable": ""
       },
       "connectionStatus": {
         "ready": "Klar",
@@ -2531,6 +2623,10 @@
       "pasteInvalid": "Udklipsholderen indeholder ikke gyldige Homarr board elementer.",
       "pasteUnavailable": "De kopierede elementer passer ikke på denne tavle.",
       "removed": "{count, plural, one {# element fjernet} other {# elementer fjernet}}",
+      "confirmDelete": "",
+      "confirmCut": "",
+      "hiddenLocations": "",
+      "cut": "",
       "move": "Flyt",
       "moveTo": "Flyt markerede elementer",
       "clear": "Ryd valg",
@@ -2538,6 +2634,7 @@
       "keyboardToggle": "",
       "saveErrorTitle": "Kan ikke opdatere elementer",
       "saveErrorMessage": "Ændringerne kunne ikke gemmes. Bestyrelsen blev genopfrisket.",
+      "draftSaveError": "",
       "moveUnavailableTitle": "Kan ikke flytte valgte elementer",
       "moveUnavailableMessage": "Destinationen har ikke nok plads til hele udvælgelsen.",
       "moveToTab": "",
@@ -2546,6 +2643,7 @@
     "moveResize": {
       "title": "Flyt / ændre størrelse af element",
       "sizeOverlap": "",
+      "rejected": "",
       "entryLabel": "{name}, kolonne {column}, række {row}",
       "target": {
         "numbered": "",
@@ -3397,6 +3495,7 @@
         }
       },
       "saveFailed": "Kan ikke gemme note",
+      "refreshFailed": "",
       "documentStats": "{words, plural, one {# ord} other {# ord}} · {characters, plural, one {# tegn} other {# tegn}}"
     },
     "anchorNote": {
@@ -7207,6 +7306,8 @@
       "agents": {
         "title": "Agenter",
         "total": "{count} agenser",
+        "layoutSaveTitle": "",
+        "layoutSaveMessage": "",
         "status": {
           "active": "Aktiv",
           "disconnected": "Afbrudt",
