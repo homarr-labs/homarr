@@ -35,9 +35,9 @@ const revisionByDraft = new WeakMap<object, BoardRevision>();
 const reconciledDrafts = new WeakMap<Board, { current: Board }>();
 const pendingWidgetSaves = new WeakMap<object, PendingWidgetSave>();
 
-export const getPendingWidgetSave = (mutation: object, saved: BoardRevision["saved"]) => {
+export const getPendingWidgetSave = (mutation: object, saved: BoardRevision["saved"], query?: object) => {
   const pending = pendingWidgetSaves.get(mutation);
-  if (pending?.saved === saved) return pending;
+  if (pending && (pending.saved === saved || pending.query === query)) return pending;
 };
 
 export const getReconciledDraft = (board: Board) => reconciledDrafts.get(board)?.current ?? board;
@@ -124,6 +124,26 @@ const reconcileWidgetSave = (board: Board, source: PendingWidgetSave, patch: Rec
   setReconciledDraft(board, { ...draft, items: draft.items.with(index, updated) });
 };
 
+const confirmWidgetSave = (
+  cache: MutationCache,
+  board: Board,
+  source: PendingWidgetSave,
+  patch: Record<string, unknown>,
+) => {
+  const { saved, updates: previous } = getBoardRevision(board);
+  const updates = new Map(previous);
+  updates.set(source.itemId, { ...updates.get(source.itemId), ...patch });
+  const confirmed = { saved, updates };
+  const before = getReconciledDraft(board);
+  for (const snapshot of new Set([...getSavingDrafts(cache, saved), board])) {
+    reconcileWidgetSave(snapshot, source, patch);
+    revisionByDraft.set(snapshot, confirmed);
+    revisionByDraft.set(getReconciledDraft(snapshot), confirmed);
+  }
+  const next = getReconciledDraft(board);
+  if (next !== before) return next;
+};
+
 export const useTrackWidgetSaves = ({ id, name }: Board) => {
   const utils = clientApi.useUtils();
   const client = useQueryClient();
@@ -155,7 +175,6 @@ export const useTrackWidgetSaves = ({ id, name }: Board) => {
       if (!query || board?.id !== id) return;
       const revision = getBoardRevision(board);
       const draft = getReconciledDraft(board);
-      const saving = getSavingDrafts(client.getMutationCache(), revision.saved);
       if (type === "pending") {
         void utils.board.getBoardByName.cancel({ name });
         const item =
@@ -169,7 +188,7 @@ export const useTrackWidgetSaves = ({ id, name }: Board) => {
           itemId: item.id,
           instanceId: item.instanceId,
           options: item.options,
-          earlierSaves: new WeakSet(saving),
+          earlierSaves: new WeakSet(getSavingDrafts(client.getMutationCache(), revision.saved)),
         });
         return;
       }
@@ -178,22 +197,32 @@ export const useTrackWidgetSaves = ({ id, name }: Board) => {
       if (type === "error" || source?.query !== query) return;
       const item = revision.saved.board.items.find((candidate) => candidate.id === source.itemId);
       if (!item || item.instanceId !== source.instanceId) return;
-      if (source.saved !== revision.saved) {
-        if (!isRecord(input.newOptions)) return;
-        if (Object.keys(patch).some((key) => item.options[key] !== source.options[key])) return;
+      const publish = (target: Board, pending: PendingWidgetSave) => {
+        const next = confirmWidgetSave(client.getMutationCache(), target, pending, patch);
+        if (!next) return;
+        void utils.board.getBoardByName.cancel({ name });
+        utils.board.getBoardByName.setData({ name }, next);
+      };
+      if (source.saved === revision.saved) return publish(board, source);
+      if (!isRecord(input.newOptions)) return;
+      if (item.kind === "notebook" && Object.hasOwn(patch, "content")) {
+        if (item.options.content === patch.content) return;
+        const baseline = revision.saved.board;
+        const verifyNoteAsync = async () => {
+          const current = await utils.client.board.getBoardByName.query({ name }).catch(() => undefined);
+          if (current?.id !== id || client.getQueryCache().get(query.queryHash) !== query) return;
+          const note = current.items.find((candidate) => candidate.id === item.id);
+          if (!note || note.instanceId !== item.instanceId || note.options.content !== patch.content) return;
+          const latest = query.state.data;
+          if (!latest || getBoardRevision(latest) !== revision || revision.saved.board !== baseline) return;
+          if (!source.undoItems && !latest.items.some((candidate) => candidate.id === item.id)) return;
+          publish(latest, { ...source, options: item.options });
+        };
+        void verifyNoteAsync();
+        return;
       }
-      const updates = new Map(revision.updates);
-      updates.set(input.itemId, { ...updates.get(input.itemId), ...patch });
-      const confirmed = { saved: revision.saved, updates };
-      for (const snapshot of new Set([...saving, board])) {
-        reconcileWidgetSave(snapshot, source, patch);
-        revisionByDraft.set(snapshot, confirmed);
-        revisionByDraft.set(getReconciledDraft(snapshot), confirmed);
-      }
-      const next = getReconciledDraft(board);
-      if (next === draft) return;
-      void utils.board.getBoardByName.cancel({ name });
-      utils.board.getBoardByName.setData({ name }, next);
+      if (Object.keys(patch).some((key) => item.options[key] !== source.options[key])) return;
+      publish(board, source);
     });
   }, [client, id, name, utils]);
 };

@@ -300,7 +300,7 @@ export const usePersistBoard = ({ id, name }: BoardIdentity) => {
     const items = board.items.filter((item) => ids.has(item.id));
     const { saved } = getBoardRevision(board);
     for (const mutation of queryClient.getMutationCache().findAll({ status: "pending" })) {
-      const save = getPendingWidgetSave(mutation, saved);
+      const save = getPendingWidgetSave(mutation, saved, query);
       if (save && ids.has(save.itemId)) save.undoItems = items;
     }
     return items;
