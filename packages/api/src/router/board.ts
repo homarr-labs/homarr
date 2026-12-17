@@ -1818,10 +1818,11 @@ export const boardRouter = createTRPCRouter({
           storedItems: dbBoard.items,
         });
 
+        const storedItems = new Map(dbBoard.items.map((item) => [item.id, item]));
         for (const item of input.items) {
           if (item.kind === "app") item.options = normalizeAppWidgetOptions(item.options);
           if (item.kind !== "timetable") continue;
-          const previousItem = dbBoard.items.find((dbItem) => dbItem.id === item.id);
+          const previousItem = storedItems.get(item.id);
           let previousOptions: Record<string, unknown> | undefined;
           if (previousItem?.kind === "timetable") previousOptions = previousItem.options;
           await validateTimetableOptionsChangeAsync(item.options, previousOptions);
@@ -1867,10 +1868,9 @@ export const boardRouter = createTRPCRouter({
           throwIfNewDeckCardOverlap(section.id, smart.states, { effectiveItems, input, dbBoard });
         }
 
-        const storedItemIds = new Set(dbBoard.items.map(({ id }) => id));
         const submittedItemIds = new Set(input.items.map(({ id }) => id));
         const submittedSectionIds = new Set(input.sections.map(({ id }) => id));
-        const addedItems = input.items.filter(({ id }) => !storedItemIds.has(id));
+        const addedItems = input.items.filter(({ id }) => !storedItems.has(id));
         const itemRows = addedItems.map((item) => ({
           id: item.id,
           instanceId: createId(),
@@ -1887,7 +1887,13 @@ export const boardRouter = createTRPCRouter({
           return { boardId: input.id, requestHash, result: JSON.stringify({ ...result, createdItems }) };
         };
         const addedSections = input.sections.filter(({ id }) => !storedSections.has(id));
-        const updatedItems = input.items.filter(({ id }) => storedItemIds.has(id));
+        const updatedItems = input.items.filter(({ id }) => storedItems.has(id));
+        const getItemUpdate = (item: (typeof updatedItems)[number]) => ({
+          kind: item.kind,
+          instanceId: storedItems.get(item.id)?.kind === item.kind ? undefined : createId(),
+          options: superjson.stringify(item.options),
+          advancedOptions: superjson.stringify(item.advancedOptions),
+        });
         const updatedSections = input.sections.filter(({ id }) => storedSections.has(id));
         const removedItems = dbBoard.items.filter(({ id }) => !submittedItemIds.has(id));
         const removedSections = dbBoard.sections.filter(({ id }) => !submittedSectionIds.has(id));
@@ -1981,11 +1987,7 @@ export const boardRouter = createTRPCRouter({
               for (const item of updatedItems) {
                 const result = await transaction
                   .update(schema.items)
-                  .set({
-                    kind: item.kind,
-                    options: superjson.stringify(item.options),
-                    advancedOptions: superjson.stringify(item.advancedOptions),
-                  })
+                  .set(getItemUpdate(item))
                   .where(and(eq(schema.items.boardId, dbBoard.id), eq(schema.items.id, item.id)));
                 throwIfBoardItemMissing(result.rowCount);
 
@@ -2180,11 +2182,7 @@ export const boardRouter = createTRPCRouter({
               for (const item of updatedItems) {
                 const result = transaction
                   .update(items)
-                  .set({
-                    kind: item.kind,
-                    options: superjson.stringify(item.options),
-                    advancedOptions: superjson.stringify(item.advancedOptions),
-                  })
+                  .set(getItemUpdate(item))
                   .where(and(eq(items.boardId, dbBoard.id), eq(items.id, item.id)))
                   .run();
                 throwIfBoardItemMissing(result.changes);
