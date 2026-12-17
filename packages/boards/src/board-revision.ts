@@ -142,16 +142,16 @@ export const useTrackWidgetSaves = ({ id, name }: Board) => {
         const item =
           draft.items.find((candidate) => candidate.id === input.itemId) ??
           revision.saved.board.items.find((candidate) => candidate.id === input.itemId);
-        if (item && (!isRecord(input.expectedLayout) || input.expectedLayout.instanceId === item.instanceId)) {
-          pendingWidgetSaves.set(mutation, {
-            query,
-            saved: revision.saved,
-            itemId: item.id,
-            instanceId: item.instanceId,
-            options: item.options,
-            earlierSaves: new WeakSet(saving),
-          });
-        }
+        if (!item || (input.expectedInstanceId !== undefined && input.expectedInstanceId !== item.instanceId)) return;
+        if (isRecord(input.expectedLayout) && input.expectedLayout.instanceId !== item.instanceId) return;
+        pendingWidgetSaves.set(mutation, {
+          query,
+          saved: revision.saved,
+          itemId: item.id,
+          instanceId: item.instanceId,
+          options: item.options,
+          earlierSaves: new WeakSet(saving),
+        });
         return;
       }
       const source = pendingWidgetSaves.get(mutation);

@@ -32,6 +32,7 @@ export const optionsRouter = createTRPCRouter({
         itemId: z.string(),
         boardId: z.string(),
         newOptions: z.record(z.string(), z.unknown()),
+        expectedInstanceId: z.string().nullish(),
         expectedLayout: z
           .object({ instanceId: z.string().nullable(), columnOrder: z.string(), columnWidths: z.string() })
           .optional(),
@@ -51,6 +52,9 @@ export const optionsRouter = createTRPCRouter({
         });
       }
 
+      if (input.expectedInstanceId !== undefined && input.expectedInstanceId !== item.instanceId) {
+        throw new TRPCError({ code: "CONFLICT", message: "Widget was replaced; read it again" });
+      }
       const previousOptions = parse<Record<string, unknown>>(item.options);
       if (input.expectedLayout) {
         if (input.expectedLayout.instanceId !== item.instanceId) {

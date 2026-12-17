@@ -62,6 +62,7 @@ export default function WazuhWidget(props: WidgetComponentProps<"wazuh">) {
   const { options, setOptions, boardId, itemId } = props;
   const t = useI18n("widget.wazuh");
   const board = useOptionalBoard();
+  const instanceId = board?.items.find((item) => item.id === itemId)?.instanceId;
   const { data: session } = useSession();
   const hasChangeAccess = board ? constructBoardPermissions(board, session).hasChangeAccess : false;
   const savePendingRef = useRef(false);
@@ -74,26 +75,27 @@ export default function WazuhWidget(props: WidgetComponentProps<"wazuh">) {
   });
 
   const visibleViews = getVisibleWazuhViews(options.visibleViews);
-  const view = resolveWazuhView(isPending ? variables.newOptions.view : options.view, visibleViews);
+  const pendingView = isPending && variables.expectedInstanceId === instanceId;
+  const view = resolveWazuhView(pendingView ? variables.newOptions.view : options.view, visibleViews);
 
   const handleViewChange = useCallback(
     async (value: string | null) => {
       if (!value || value === options.view || savePendingRef.current) return;
       const newOptions = { view: value as WazuhView };
-      if (!hasChangeAccess || !boardId || !itemId) {
+      if (!hasChangeAccess || !boardId || !itemId || instanceId === undefined) {
         setOptions({ newOptions });
         return;
       }
       savePendingRef.current = true;
       try {
-        await saveItemOptions({ boardId, itemId, newOptions });
+        await saveItemOptions({ boardId, itemId, expectedInstanceId: instanceId, newOptions });
       } catch {
         showErrorNotification({ title: t("error.viewSaveTitle"), message: t("error.viewSaveMessage") });
       } finally {
         savePendingRef.current = false;
       }
     },
-    [boardId, hasChangeAccess, itemId, options.view, saveItemOptions, setOptions, t],
+    [boardId, hasChangeAccess, instanceId, itemId, options.view, saveItemOptions, setOptions, t],
   );
 
   if (visibleViews.length <= 1) {
