@@ -1,13 +1,21 @@
 "use client";
 
 import { useCallback, useMemo } from "react";
+import type { MutationCache } from "@tanstack/react-query";
 import { MutationObserver, replaceEqualDeep, useQueryClient } from "@tanstack/react-query";
 import { getMutationKey, getQueryKey } from "@trpc/react-query";
 
 import type { RouterOutputs } from "@homarr/api";
 import { clientApi } from "@homarr/api/client";
+import { isRecord } from "@homarr/common";
 
-import { getBoardRevision, getReconciledDraft, inheritBoardRevision, matchesWidgetSaves } from "./board-revision";
+import {
+  getBoardRevision,
+  getPendingWidgetSave,
+  getReconciledDraft,
+  inheritBoardRevision,
+  matchesWidgetSaves,
+} from "./board-revision";
 import { useRequiredBoard } from "./context";
 import { pruneContainerDecks } from "./deck";
 
@@ -19,36 +27,85 @@ type UpdateCallback = (previous: Board) => Board | null;
 
 export class BoardSaveConflictError extends Error {}
 
+const isSaveConflict = (error: unknown) =>
+  error instanceof BoardSaveConflictError ||
+  (isRecord(error) && isRecord(error.data) && error.data.code === "CONFLICT");
+
+const waitForWidgetSaveAsync = (cache: MutationCache, draft: Board) => {
+  const { saved } = getBoardRevision(draft);
+  const active = new Set(
+    cache.findAll({
+      status: "pending",
+      predicate: (mutation) => !mutation.state.isPaused && !!getPendingWidgetSave(mutation, saved),
+    }),
+  );
+  if (!active.size) return;
+
+  return new Promise<void>((resolve) => {
+    const finish = () => {
+      clearTimeout(timeout);
+      unsubscribe();
+      resolve();
+    };
+    const timeout = setTimeout(finish, 3000);
+    const unsubscribe = cache.subscribe(({ type, mutation }) => {
+      if (!mutation || (type !== "removed" && mutation.state.status === "pending" && !mutation.state.isPaused)) return;
+      if (active.delete(mutation) && (mutation.state.status === "success" || !active.size)) finish();
+    });
+  });
+};
+
 export const useBoardSaveOptions = (id: string) => {
   const utils = clientApi.useUtils();
-  return useMemo(
-    () => ({
+  const client = useQueryClient();
+  return useMemo(() => {
+    const saveAsync = async (draft: Board) => {
+      const revision = getBoardRevision(draft);
+      const board = getReconciledDraft(draft);
+      let expectedRevision = revision.saved.current;
+      if (revision.updates) {
+        const current = await utils.client.board.getBoardByName.query({ name: board.name });
+        if (!matchesWidgetSaves(revision, current)) throw new BoardSaveConflictError();
+        expectedRevision = current.contentRevision;
+      }
+      const saved = await utils.client.board.saveBoard.mutate({
+        id: board.id,
+        items: board.items,
+        sections: board.sections,
+        expectedRevision,
+      });
+      if (saved) {
+        revision.saved.current = saved.contentRevision;
+        revision.saved.board = board;
+        delete revision.updates;
+      }
+    };
+
+    return {
       mutationKey: getMutationKey(clientApi.board.saveBoard),
       scope: { id: `board-save:${id}` },
       mutationFn: async (draft: Board) => {
         const revision = getBoardRevision(draft);
-        const board = getReconciledDraft(draft);
-        let expectedRevision = revision.saved.current;
-        if (revision.updates) {
-          const current = await utils.client.board.getBoardByName.query({ name: board.name });
-          if (!matchesWidgetSaves(revision, current)) throw new BoardSaveConflictError();
-          expectedRevision = current.contentRevision;
-        }
-        const saved = await utils.client.board.saveBoard.mutate({
-          id: board.id,
-          items: board.items,
-          sections: board.sections,
-          expectedRevision,
-        });
-        if (saved) {
-          revision.saved.current = saved.contentRevision;
-          revision.saved.board = board;
-          delete revision.updates;
+        try {
+          await saveAsync(draft);
+        } catch (error) {
+          if (!isSaveConflict(error)) throw error;
+          if (getBoardRevision(draft) === revision) await waitForWidgetSaveAsync(client.getMutationCache(), draft);
+          const confirmed = getBoardRevision(draft);
+          const current = utils.board.getBoardByName.getData({ name: draft.name });
+          if (
+            confirmed === revision ||
+            !confirmed.updates ||
+            !current ||
+            getBoardRevision(current).saved !== revision.saved
+          ) {
+            throw error;
+          }
+          await saveAsync(draft);
         }
       },
-    }),
-    [id, utils],
-  );
+    };
+  }, [client, id, utils]);
 };
 
 const useBoardUpdater = ({ id, name }: BoardIdentity) => {
@@ -183,9 +240,9 @@ export const usePersistBoard = ({ id, name }: BoardIdentity) => {
 
   const captureItemsForUndo = (board: Board, ids: ReadonlySet<string>) => {
     const items = board.items.filter((item) => ids.has(item.id));
-    const { pending } = getBoardRevision(board).saved;
+    const { saved } = getBoardRevision(board);
     for (const mutation of queryClient.getMutationCache().findAll({ status: "pending" })) {
-      const save = pending.get(mutation);
+      const save = getPendingWidgetSave(mutation, saved);
       if (save && ids.has(save.itemId)) save.undoItems = items;
     }
     return items;

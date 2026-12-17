@@ -2,7 +2,7 @@
 
 import { useLayoutEffect } from "react";
 import { matchMutation, replaceEqualDeep, useQueryClient } from "@tanstack/react-query";
-import { getMutationKey } from "@trpc/react-query";
+import { getMutationKey, getQueryKey } from "@trpc/react-query";
 
 import { clientApi } from "@homarr/api/client";
 import { isRecord } from "@homarr/common";
@@ -10,6 +10,8 @@ import { isRecord } from "@homarr/common";
 import type { Board } from "./layout-data";
 
 interface PendingWidgetSave {
+  query: object;
+  saved: BoardRevision["saved"];
   itemId: string;
   options: Record<string, unknown>;
   earlierSaves: WeakSet<Board>;
@@ -17,19 +19,25 @@ interface PendingWidgetSave {
 }
 
 interface BoardRevision {
-  saved: { current: string; board: Board; edits: number; pending: WeakMap<object, PendingWidgetSave> };
+  saved: { current: string; board: Board; edits: number };
   updates?: Map<string, Record<string, unknown>>;
 }
 
 const revisionByDraft = new WeakMap<object, BoardRevision>();
 const reconciledDrafts = new WeakMap<Board, { current: Board }>();
+const pendingWidgetSaves = new WeakMap<object, PendingWidgetSave>();
+
+export const getPendingWidgetSave = (mutation: object, saved: BoardRevision["saved"]) => {
+  const pending = pendingWidgetSaves.get(mutation);
+  if (pending?.saved === saved) return pending;
+};
 
 export const getReconciledDraft = (board: Board) => reconciledDrafts.get(board)?.current ?? board;
 
 export const getBoardRevision = (board: Board): BoardRevision => {
   const revision = revisionByDraft.get(board);
   if (revision) return revision;
-  const initial: BoardRevision = { saved: { current: board.contentRevision, board, edits: 0, pending: new WeakMap() } };
+  const initial: BoardRevision = { saved: { current: board.contentRevision, board, edits: 0 } };
   revisionByDraft.set(board, initial);
   return initial;
 };
@@ -72,6 +80,7 @@ export const useTrackWidgetSaves = ({ id, name }: Board) => {
   const client = useQueryClient();
   useLayoutEffect(() => {
     const save = getMutationKey(clientApi.board.saveBoard);
+    const queryKey = getQueryKey(clientApi.board.getBoardByName, { name }, "query");
     const options = getMutationKey(clientApi.widget.options.saveItemOptions);
     const notebook = getMutationKey(clientApi.widget.notebook.updateContent);
     return client.getMutationCache().subscribe((event) => {
@@ -88,26 +97,40 @@ export const useTrackWidgetSaves = ({ id, name }: Board) => {
         patch = { content: input.content };
       } else return;
 
-      const board = utils.board.getBoardByName.getData({ name });
-      if (board?.id !== id) return;
+      const query = client.getQueryCache().find<Board>({ queryKey, exact: true });
+      const board = query?.state.data;
+      if (!query || board?.id !== id) return;
       const revision = getBoardRevision(board);
       const draft = getReconciledDraft(board);
-      const { pending } = revision.saved;
       const saving = client
         .getMutationCache()
         .findAll({ mutationKey: save, exact: true, status: "pending" })
         .flatMap((active) => [active.state.variables, active.meta?.rollbackBoard])
         .filter((value): value is Board => isRecord(value) && revisionByDraft.get(value)?.saved === revision.saved);
       if (type === "pending") {
+        void utils.board.getBoardByName.cancel({ name });
         const item =
           draft.items.find((candidate) => candidate.id === input.itemId) ??
           revision.saved.board.items.find((candidate) => candidate.id === input.itemId);
-        if (item) pending.set(mutation, { itemId: item.id, options: item.options, earlierSaves: new WeakSet(saving) });
+        if (item) {
+          pendingWidgetSaves.set(mutation, {
+            query,
+            saved: revision.saved,
+            itemId: item.id,
+            options: item.options,
+            earlierSaves: new WeakSet(saving),
+          });
+        }
         return;
       }
-      const source = pending.get(mutation);
-      pending.delete(mutation);
-      if (!source || type === "error") return;
+      const source = pendingWidgetSaves.get(mutation);
+      pendingWidgetSaves.delete(mutation);
+      if (type === "error" || source?.query !== query) return;
+      if (source.saved !== revision.saved) {
+        if (!isRecord(input.newOptions)) return;
+        const item = revision.saved.board.items.find((candidate) => candidate.id === source.itemId);
+        if (!item || Object.keys(patch).some((key) => item.options[key] !== source.options[key])) return;
+      }
       const updates = new Map(revision.updates);
       updates.set(input.itemId, { ...updates.get(input.itemId), ...patch });
       const confirmed = { saved: revision.saved, updates };
