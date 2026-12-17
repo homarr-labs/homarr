@@ -4,7 +4,7 @@ import { z } from "zod/v4";
 
 import { createKeyedFingerprint } from "@homarr/common/server";
 import { getReleaseSourceFromDockerImage } from "@homarr/definitions";
-import type { ContainerState, DockerContainerTarget, Port } from "@homarr/docker";
+import type { ContainerHealth, ContainerState, DockerContainerTarget, Port } from "@homarr/docker";
 import { DockerSingleton } from "@homarr/docker";
 import {
   dockerContainersRequestHandler,
@@ -81,7 +81,7 @@ export const dockerRouter = createTRPCRouter({
       mcp: {
         enabled: true,
         description:
-          "List Docker containers with their state, image, CPU/memory usage, and ports. Optionally filter by endpoint IDs (omitted or empty means all endpoints) or set includeStats to false to skip per-container CPU/memory stats.",
+          "List Docker containers with their state, health, image, CPU/memory usage, memory limit, and ports. Omitted or empty endpoint IDs select all endpoints. Set includeStats to false to skip sampling and return zero for CPU usage, memory usage, and memory limit. Requires admin permission.",
       },
     })
     .concat(dockerMiddleware())
@@ -329,9 +329,11 @@ interface DockerContainer {
   id: string;
   host: string;
   state: ContainerState;
+  health?: ContainerHealth | null;
   image: string;
   ports: Port[] | undefined;
   iconUrl: string | null;
   cpuUsage: number;
   memoryUsage: number;
+  memoryLimit: number;
 }

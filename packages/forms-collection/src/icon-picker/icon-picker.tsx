@@ -1,7 +1,7 @@
 "use client";
 
 import type { FocusEventHandler, KeyboardEventHandler, ReactNode } from "react";
-import { startTransition, useEffect, useMemo, useState } from "react";
+import { startTransition, useCallback, useEffect, useMemo, useState } from "react";
 import {
   ActionIcon,
   Box,
@@ -57,7 +57,10 @@ interface IconPickerProps {
   withAsterisk?: boolean;
 }
 
-type PreviewState = "idle" | "loading" | "ready" | "error";
+interface DirectPreview {
+  url: string | null;
+  status: "loading" | "ready" | "error";
+}
 
 export const IconPicker = ({
   value: propsValue,
@@ -80,12 +83,15 @@ export const IconPicker = ({
   // website icon arrives. A position would then point at a different option than the
   // one the user actually highlighted.
   const [keyboardSelectedUrl, setKeyboardSelectedUrl] = useState<string | null>(null);
-  const [previewState, setPreviewState] = useState<PreviewState>("idle");
   const { data: session } = useSession();
   const tCommon = useI18n("common");
   const [debouncedDraft] = useDebouncedValue(draft, 150);
 
   const directUrl = isDirectImageUrl(draft) ? draft.trim() : null;
+  const [preview, setPreview] = useState<DirectPreview>({ url: directUrl, status: "loading" });
+  if (preview.url !== directUrl) {
+    setPreview({ url: directUrl, status: "loading" });
+  }
   const isCommittedValueDraft = debouncedDraft === (value ?? "");
   const searchText = directUrl !== null || isCommittedValueDraft ? "" : debouncedDraft.trim();
   const canUpload = session?.user.permissions.includes("media-upload") ?? false;
@@ -121,10 +127,6 @@ export const IconPicker = ({
     setDraft(value ?? "");
     setHasEdited(false);
   }, [value]);
-
-  useEffect(() => {
-    setPreviewState(directUrl ? "loading" : "idle");
-  }, [directUrl]);
 
   const sections = useMemo(
     () => arrangeIconPickerSections(query.data?.icons ?? [], searchText),
@@ -317,21 +319,49 @@ export const IconPicker = ({
     );
   };
 
+  const settlePreview = useCallback(
+    (status: "ready" | "error") => {
+      setPreview((current) => {
+        if (current.url !== directUrl || current.status === status) return current;
+        return { ...current, status };
+      });
+    },
+    [directUrl],
+  );
+
+  const settleCachedPreview = useCallback(
+    (image: HTMLImageElement | null) => {
+      // A saved image can finish loading before the input hydrates.
+      if (image?.complete) settlePreview(image.naturalWidth > 0 ? "ready" : "error");
+    },
+    [settlePreview],
+  );
+
   const leftSection = (() => {
-    if (directUrl && previewState === "loading") return <Loader size={15} />;
-    if (directUrl && previewState === "error") return <IconPhotoOff size={17} color="var(--mantine-color-red-6)" />;
-    if (shouldShowPreview(value)) {
+    if (directUrl) {
+      if (preview.status === "error") return <IconPhotoOff size={17} color="var(--mantine-color-red-6)" />;
+
+      // The input owns the preview so it can finish loading while the dropdown is closed.
       return (
-        <Image
-          src={value}
-          alt=""
-          w={22}
-          h={22}
-          fit="contain"
-          onLoad={() => directUrl && setPreviewState("ready")}
-          onError={() => directUrl && setPreviewState("error")}
-        />
+        <Box pos="relative" display="grid" style={{ placeItems: "center" }}>
+          {preview.status === "loading" && <Loader size={15} className={classes.previewLoader} />}
+          <Image
+            key={directUrl}
+            ref={settleCachedPreview}
+            src={directUrl}
+            alt=""
+            w={22}
+            h={22}
+            fit="contain"
+            style={{ visibility: preview.status === "loading" ? "hidden" : undefined }}
+            onLoad={() => settlePreview("ready")}
+            onError={() => settlePreview("error")}
+          />
+        </Box>
       );
+    }
+    if (shouldShowPreview(value)) {
+      return <Image src={value} alt="" w={22} h={22} fit="contain" />;
     }
     return <IconPhoto size={17} stroke={1.5} />;
   })();
@@ -448,29 +478,20 @@ export const IconPicker = ({
             <Paper p="sm" m="xs" className={classes.urlPreview}>
               <Group wrap="nowrap" align="center">
                 <Box className={classes.previewFrame}>
-                  {previewState === "loading" && <Loader size={18} className={classes.previewLoader} />}
-                  {previewState === "error" ? (
+                  {preview.status === "loading" && <Loader size={18} className={classes.previewLoader} />}
+                  {preview.status === "error" ? (
                     <ThemeIcon variant="light" color="red" size={40}>
                       <IconPhotoOff size={21} />
                     </ThemeIcon>
                   ) : (
-                    <Image
-                      src={directUrl}
-                      alt=""
-                      w={40}
-                      h={40}
-                      fit="contain"
-                      data-testid="direct-url-preview"
-                      onLoad={() => setPreviewState("ready")}
-                      onError={() => setPreviewState("error")}
-                    />
+                    <Image src={directUrl} alt="" w={40} h={40} fit="contain" data-testid="direct-url-preview" />
                   )}
                 </Box>
                 <Box flex={1} miw={0}>
                   <Text size="sm" fw={600}>
-                    {previewState === "error"
+                    {preview.status === "error"
                       ? tCommon("iconPicker.urlError")
-                      : previewState === "ready"
+                      : preview.status === "ready"
                         ? tCommon("iconPicker.urlReady")
                         : tCommon("iconPicker.urlLoading")}
                   </Text>
@@ -478,7 +499,7 @@ export const IconPicker = ({
                     {directUrl}
                   </Text>
                 </Box>
-                {previewState === "ready" && (
+                {preview.status === "ready" && (
                   <ThemeIcon variant="light" color="green" size="sm" aria-hidden>
                     <IconCheck size={14} />
                   </ThemeIcon>

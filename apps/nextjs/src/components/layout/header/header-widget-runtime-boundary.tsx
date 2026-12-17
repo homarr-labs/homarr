@@ -27,6 +27,7 @@ const headerWidgetBoard: RouterOutputs["board"]["getBoardByName"] = {
   primaryColor: null,
   secondaryColor: null,
   opacity: 100,
+  containerOpacity: null,
   customCss: "",
   iconColor: null,
   itemRadius: "md",

@@ -585,5 +585,6 @@ const createInventoryContainer = ({
   iconUrl: null,
   cpuUsage: 0,
   memoryUsage: 0,
+  memoryLimit: 0,
   ports: [{ IP: "0.0.0.0", PrivatePort: 8989, PublicPort: publicPort, Type: "tcp" }],
 });

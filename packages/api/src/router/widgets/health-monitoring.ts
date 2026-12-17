@@ -14,9 +14,32 @@ interface SystemHealthQueryResult {
   integrationId: string;
   integrationName: string;
   healthInfo: SystemHealthMonitoring | null;
-  updatedAt?: Date;
+  updatedAt: Date;
   error?: string;
 }
+
+const forLegacyWidget = (
+  health: SystemHealthMonitoring,
+  kind: (typeof healthMonitoringSystemIntegrationKinds)[number],
+) => {
+  let { cpuUtilization, memUsedInBytes, memAvailableInBytes } = health;
+  if (kind === "dashDot") {
+    cpuUtilization ??= 0;
+    if (memUsedInBytes === null && health.memTotalInBytes) {
+      memUsedInBytes = 0;
+      memAvailableInBytes = health.memTotalInBytes;
+    }
+  }
+  if (cpuUtilization === null || memUsedInBytes === null || memAvailableInBytes === null) return null;
+  if (memUsedInBytes + memAvailableInBytes <= 0) return null;
+  return {
+    ...health,
+    cpuUtilization,
+    memUsedInBytes,
+    memAvailableInBytes,
+    gpu: health.gpu.filter((gpu) => gpu.processorUtilization !== null && gpu.memoryUtilization !== null),
+  };
+};
 
 export const healthMonitoringRouter = createTRPCRouter({
   getSystemHealthStatus: publicProcedure
@@ -24,16 +47,19 @@ export const healthMonitoringRouter = createTRPCRouter({
       mcp: {
         enabled: true,
         description:
-          "Get system health status (CPU, memory, disk, network) from NAS/server monitoring integrations. REQUIRED: integrationIds (array of TrueNAS/Synology/Unraid/Glances/OpenMediaVault/DashDot integration IDs from integration_all)",
+          "Get CPU, memory, disk and network health for TrueNAS, Synology, Unraid, Glances, OpenMediaVault, DashDot or ReCasaOS. Pass integrationIds from integration_all. The caller needs query permission for each integration.",
       },
     })
     .input(
       z.object({
         refreshInterval: widgetRefreshIntervalSchema.default(10),
+        supportsNullableMetrics: z.boolean().optional(),
       }),
     )
     .concat(createManyIntegrationMiddleware("query", ...healthMonitoringSystemIntegrationKinds))
-    .query(async ({ ctx, input }) => {
+    .query(async ({ ctx, input, path }) => {
+      const isWidget = path.startsWith("widget.");
+      const legacyWidget = isWidget && !input.supportsNullableMetrics;
       return await settleIntegrationQueries<(typeof ctx.integrations)[number], SystemHealthQueryResult>(
         ctx.integrations,
         async (integration) => {
@@ -43,7 +69,7 @@ export const healthMonitoringRouter = createTRPCRouter({
           return {
             integrationId: integration.id,
             integrationName: integration.name,
-            healthInfo: data,
+            healthInfo: legacyWidget ? forLegacyWidget(data, integration.kind) : data,
             updatedAt: timestamp,
           };
         },
@@ -52,9 +78,10 @@ export const healthMonitoringRouter = createTRPCRouter({
             integrationId: integration.id,
             integrationName: integration.name,
             healthInfo: null,
+            updatedAt: new Date(),
             error: PUBLIC_INTEGRATION_ERROR,
           }),
-          throwOnAllFailures: true,
+          throwOnAllFailures: !isWidget || legacyWidget,
         },
       );
     }),

@@ -900,7 +900,7 @@
       "copyAiPrompt": "KI Prompt kopieren",
       "enable": "Aktivieren",
       "disable": "Deaktivieren",
-      "downloadSkill": "Eigene Widget-Fähigkeit anzeigen",
+      "downloadSkill": "Benutzerdefinierter Widget Skill anzeigen",
       "publishWorkshop": "Im Workshop veröffentlichen",
       "migrate": "Benutzerdefiniertes Widget migrieren",
       "configureSources": "Quellen konfigurieren",
@@ -1477,11 +1477,14 @@
       "edit": {
         "title": "{name} Integration bearbeiten",
         "notification": {
+          "cacheRefreshFailed": "",
           "success": {
             "message": "Die Integration wurde erfolgreich gespeichert"
           },
           "error": {
-            "message": "Die Integration konnte nicht gespeichert werden"
+            "message": "Die Integration konnte nicht gespeichert werden",
+            "conflict": "",
+            "missingSecret": ""
           }
         },
         "app": {
@@ -1619,6 +1622,10 @@
         "authorization": {
           "title": "Autorisierungsfehler",
           "description": "Die Anfrage wurde nicht autorisiert. Bitte überprüfen Sie, ob die Anmeldedaten korrekt sind und Sie diese mit den entsprechenden Berechtigungen konfiguriert haben."
+        },
+        "credentialVerificationUnavailable": {
+          "title": "",
+          "description": ""
         },
         "statusCode": {
           "title": "Antwort-Fehler",
@@ -1807,6 +1814,7 @@
         "tooltip": "Das erforderliche Secret wurde noch nicht festgelegt"
       },
       "secureNotice": "Das Secret kann nicht nach der Erstellung abgerufen werden",
+      "fenrusDashboardNotice": "",
       "reset": {
         "title": "Secret zurücksetzen",
         "message": "Bist du sicher, dass du dieses Secret zurücksetzen möchtest?"
@@ -1816,6 +1824,7 @@
         "title": "Geheimnis entfernen",
         "message": "Sind Sie sicher, dass Sie dieses gespeicherte Geheimnis entfernen möchten?"
       },
+      "apiKeyOverHttp": "",
       "noSecretsRequired": {
         "segmentTitle": "Keine Secrets",
         "text": "Kein Secret für diese Integration erforderlich"
@@ -1844,6 +1853,10 @@
         "personalAccessToken": {
           "label": "Persönlicher Zugangs-Token",
           "newLabel": "Neuer persönlicher Zugangs-Token"
+        },
+        "fenrusDashboardToken": {
+          "label": "",
+          "newLabel": ""
         },
         "topic": {
           "label": "Thema",
@@ -2516,6 +2529,7 @@
       "moveTo": "Ausgewählte Elemente verschieben",
       "clear": "Auswahl löschen",
       "clearShortcut": "Auswahl löschen (Escape)",
+      "keyboardToggle": "",
       "saveErrorTitle": "Artikel konnten nicht aktualisiert werden",
       "saveErrorMessage": "Die Änderungen konnten nicht gespeichert werden. Das Board wurde aktualisiert.",
       "moveUnavailableTitle": "Ausgewählte Elemente können nicht verschoben werden",
@@ -2909,6 +2923,10 @@
       "option": {
         "showToggleAllButtons": {
           "label": "Alle Schaltflächen anzeigen"
+        },
+        "fillAvailableSpace": {
+          "label": "",
+          "description": ""
         }
       },
       "error": {
@@ -3251,12 +3269,26 @@
         },
         "isBedrockServer": {
           "label": "Bedrock Server"
+        },
+        "provider": {
+          "label": "",
+          "description": ""
+        },
+        "showDetails": {
+          "label": ""
+        },
+        "showHistory": {
+          "label": "",
+          "description": ""
         }
       },
       "status": {
         "online": "Online",
-        "offline": "Offline"
-      }
+        "offline": "Offline",
+        "stale": ""
+      },
+      "latencyHint": "",
+      "history": ""
     },
     "timetable": {
       "name": "Zeitplan",
@@ -3494,7 +3526,7 @@
         },
         "title": {
           "label": "Titel",
-          "description": "Leer lassen, um den Raumnamen zu verwenden"
+          "description": "Leer lassen, um die Überschrift des Widgets auszublenden"
         },
         "blocks": {
           "label": "Blöcke",
@@ -4189,6 +4221,67 @@
         "cluster": "Gruppe"
       },
       "option": {
+        "visibleStorageVolumes": {
+          "description": ""
+        },
+        "sources": {
+          "selectAll": "",
+          "clear": "Auswahl löschen",
+          "search": "",
+          "more": "",
+          "collapse": ""
+        },
+        "presentation": {
+          "label": "",
+          "description": "",
+          "adaptive": "Automatisch",
+          "list": "Liste",
+          "table": "Tabelle",
+          "cards": "",
+          "history": ""
+        },
+        "healthFilter": {
+          "label": ""
+        },
+        "systemSort": {
+          "label": "",
+          "configured": "",
+          "name": "",
+          "attention": "",
+          "cpu": "",
+          "memory": "",
+          "storage": "",
+          "provider": "Integrationstyp"
+        },
+        "density": {
+          "label": "",
+          "auto": "Automatisch",
+          "compact": "Kompakt",
+          "comfortable": "Bequemer"
+        },
+        "metricOrder": {
+          "label": "",
+          "add": "",
+          "automatic": "",
+          "customize": "",
+          "reset": "",
+          "reorder": "{name} umsortieren",
+          "position": "",
+          "remove": "Metrik entfernen",
+          "removeNamed": "{name} entfernen"
+        },
+        "historyWindow": {
+          "label": ""
+        },
+        "cpuThreshold": {
+          "label": ""
+        },
+        "memoryThreshold": {
+          "label": ""
+        },
+        "storageThreshold": {
+          "label": ""
+        },
         "fahrenheit": {
           "label": "CPU-Temperatur in Fahrenheit"
         },
@@ -4219,7 +4312,9 @@
           "label": "Sichtbare Cluster-Abschnitte"
         },
         "sectionIndicatorRequirement": {
-          "label": "Anforderung der Sektionsindikatoren"
+          "label": "Anforderung der Sektionsindikatoren",
+          "all": "",
+          "any": ""
         }
       },
       "popover": {
@@ -4292,6 +4387,132 @@
             "node": "Node"
           }
         }
+      },
+      "rework": {
+        "systems": "",
+        "sources": "",
+        "selectSystem": "{name} auswählen",
+        "unavailable": "Nicht verfügbar",
+        "unavailableDescription": "",
+        "stale": "",
+        "recentActivity": "",
+        "observedHistory": "",
+        "historyWindow": "",
+        "history5m": "",
+        "history15m": "",
+        "waitingHistory": "",
+        "historyIntervalTooLong": "",
+        "cpu": "CPU",
+        "memory": "Arbeitsspeicher",
+        "memoryUsed": "",
+        "memoryAvailable": "Verfügbar",
+        "cpuTemperature": "CPU-Temperatur",
+        "network": "Netzwerk",
+        "download": "Download",
+        "upload": "Upload",
+        "storage": "Speicher",
+        "capacity": "Kapazität",
+        "diskHealth": "",
+        "poolHealth": "",
+        "volumeHealth": "",
+        "name": "Job Name",
+        "temperature": "Temperatur",
+        "healthy": "Gesund",
+        "attention": "Benötigt Aufmerksamkeit",
+        "unknown": "Nicht gemeldet",
+        "storageSpace": "",
+        "capacityUnknown": "",
+        "graphics": "",
+        "gpuUsage": "",
+        "gpuMemory": "",
+        "gpuTemperature": "",
+        "fanSpeed": "",
+        "uptime": "Verfügbarkeit",
+        "uptimeDays": "",
+        "uptimeHours": "",
+        "uptimeMinutes": "",
+        "processor": "",
+        "version": "Version",
+        "loadAverage": "",
+        "reboot": "",
+        "updates": "{count, plural, one {# Update verfügbar} other {# Updates verfügbar}}",
+        "diskIssues": "",
+        "noMetrics": "",
+        "saveFailed": "",
+        "saveFailedMessage": "",
+        "clusterResources": "",
+        "resourceStatus": "Status",
+        "clusterUnavailable": "",
+        "clusterRetry": "",
+        "clusterStorage": "",
+        "clusterCores": "",
+        "clusterActive": "",
+        "noClusterResources": "",
+        "resourceNetwork": "",
+        "resourceDiskIO": "",
+        "nodeUptime": "",
+        "inspectResource": "",
+        "received": "Empfangen",
+        "sent": "Gesendet",
+        "read": "Lesen",
+        "written": "",
+        "refreshFailed": "",
+        "cpuAverage": "",
+        "columns": "Spalten",
+        "moveColumnEarlier": "",
+        "moveColumnLater": "",
+        "narrowColumn": "",
+        "widenColumn": "",
+        "columnWidth": "",
+        "automaticWidth": "",
+        "resetLayout": "",
+        "thisSession": "",
+        "volumeCount": "",
+        "gpuCount": "",
+        "system": "System",
+        "inspectSystem": "",
+        "attentionCount": "",
+        "allSystems": "",
+        "filterSystems": "",
+        "noAttention": "",
+        "inspectHint": "",
+        "pageRange": "",
+        "previousPage": "",
+        "nextPage": "",
+        "mostUsedVolume": "",
+        "details": "Details",
+        "highStorage": "",
+        "highCpu": "",
+        "highMemory": "",
+        "freeSpace": "",
+        "closeSystemDetails": "",
+        "staleShort": "",
+        "historyMetric": "",
+        "resourceOverview": "",
+        "resourcePlacement": "",
+        "resourcePage": "",
+        "resourcePrevious": "",
+        "resourceNext": "",
+        "systemInfo": "Info",
+        "systemSections": "",
+        "previousItems": "",
+        "nextItems": "",
+        "unavailableHistory": "",
+        "advancedCompare": "",
+        "advancedHistory": "Verlauf",
+        "advancedViews": "",
+        "advancedSort": "",
+        "advancedWidgetOrder": "",
+        "advancedInspect": "",
+        "advancedNoHistory": "",
+        "advancedNoStorage": "",
+        "clusterWorkloads": "",
+        "clusterNodeComparison": "",
+        "clusterOfflineNodes": "",
+        "clusterWorkloadCount": "",
+        "clusterAllWorkloads": "",
+        "clusterStorageRisk": "",
+        "clusterInspectNode": ""
       }
     },
     "dockerContainers": {
@@ -5567,7 +5788,7 @@
         },
         "descriptionMaxLength": {
           "label": "Beschreibung max. Länge",
-          "description": "Maximale Anzahl an Zeichen, die von der Feed-Beschreibung entfernt werden sollen"
+          "description": "Maximale Anzahl der Zeichen, die pro Beitragsbeschreibung erhalten bleiben"
         },
         "maximumAmountPosts": {
           "label": "Limit für Beiträge"
@@ -5965,7 +6186,9 @@
       "deleteNotification": "Benachrichtigung von Gotify löschen",
       "dismissNotification": "",
       "deleteFailed": "Benachrichtigung konnte nicht gelöscht werden",
-      "deleteFailedMessage": "Die Benachrichtigung konnte nicht gelöscht werden. Bitte versuchen Sie es erneut."
+      "deleteFailedMessage": "Die Benachrichtigung konnte nicht gelöscht werden. Bitte versuchen Sie es erneut.",
+      "refreshFailed": "",
+      "refreshFailedMessage": ""
     },
     "speedtestTracker": {
       "name": "Speedtest Tracker",
@@ -6001,6 +6224,40 @@
       "ok": "Ok",
       "fail": "Fehlgeschlagen",
       "noSectionsEnabled": "Aktivieren Sie mindestens einen Abschnitt in den Widget Optionen.",
+      "state": {
+        "running": "",
+        "failed": "",
+        "healthy": "Gesund",
+        "unhealthy": "Fehlerhaft",
+        "unknown": "Unbekannt"
+      },
+      "status": {
+        "completed": "Abgeschlossen",
+        "failed": "Fehlgeschlagen",
+        "skipped": "",
+        "running": "Wird ausgeführt"
+      },
+      "range": {
+        "day": "",
+        "week": "7 tage"
+      },
+      "summary": {
+        "min": "Min",
+        "average": "",
+        "max": "Max"
+      },
+      "jitter": "",
+      "packetLoss": "",
+      "history": "Verlauf",
+      "lastHours": "",
+      "lastTests": "",
+      "lastTest": "",
+      "testsInRange": "",
+      "noTestsInRange": "",
+      "server": "",
+      "isp": "",
+      "viewResult": "",
+      "time": "Zeit",
       "error": {
         "internalServerError": "Fehler beim Abrufen der Speedtest Daten"
       }
@@ -6355,6 +6612,17 @@
     "beszelSystemTable": {
       "name": "Beszel Systeme (Tabelle)",
       "description": "Tabellenansicht aller Beszel-überwachten Systeme mit sortierbaren Spalten und Statusindikatoren",
+      "columnSettings": {
+        "open": "",
+        "position": "",
+        "width": "",
+        "moveEarlier": "",
+        "moveLater": "",
+        "narrower": "",
+        "wider": "",
+        "moved": "",
+        "resized": ""
+      },
       "option": {
         "fahrenheit": {
           "label": "Temperatur in Fahrenheit"
@@ -6548,6 +6816,12 @@
     "beszel": {
       "error": {
         "internalServerError": "Keine Verbindung zu Beszel möglich. Überprüfe deine Integrations-Einstellungen."
+      },
+      "status": {
+        "up": "Upload gesamt",
+        "down": "Download Geschwindigkeit",
+        "paused": "Pausiert",
+        "pending": "Ausstehend"
       },
       "empty": {
         "noSystems": "Keine Systeme gefunden"
@@ -7331,6 +7605,10 @@
       },
       "opacity": {
         "label": "Transparenz"
+      },
+      "containerOpacity": {
+        "label": "",
+        "inherit": ""
       },
       "iconColor": {
         "label": "Symbolfarbe"
@@ -8650,6 +8928,16 @@
       "totalMemory": ""
     },
     "field": {
+      "health": {
+        "label": "Gesundheitscheck",
+        "option": {
+          "none": "",
+          "starting": "Start",
+          "healthy": "Gesund",
+          "unhealthy": "Fehlerhaft",
+          "unknown": "Nicht verfügbar"
+        }
+      },
       "state": {
         "option": {
           "created": "Erstellt",

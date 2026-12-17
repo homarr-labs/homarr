@@ -67,7 +67,10 @@ export async function requestReleaseNotes({ apiKey, model, instructions, input, 
           schema: releaseNotesSchema,
         },
       },
-      provider: { require_parameters: true },
+      provider: {
+        require_parameters: true,
+        ...(model.startsWith("openai/") && !model.startsWith("openai/gpt-oss") && { only: ["openai"] }),
+      },
     }),
     signal,
   });

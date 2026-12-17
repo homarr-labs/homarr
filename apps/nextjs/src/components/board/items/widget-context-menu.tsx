@@ -40,8 +40,6 @@ import { ItemMenuDropdown } from "./item-menu-dropdown";
 import { LazyWidgetEditModal, preloadWidgetEditModal } from "./lazy-widget-edit-modal";
 import { matchesWidgetItemQuery } from "./widget-query-scope";
 
-type ToggleOption = [key: string, option: { type: string; skipContextMenu?: boolean }];
-
 interface WidgetContextMenuProps {
   item: SectionItem;
   definition: WidgetDefinition;
@@ -179,12 +177,13 @@ const WidgetContextMenuInner = ({
   );
 
   const toggleOptions = useMemo(() => {
-    if (!canConfigureWidget) return [];
-    const rawOptions = definition.createOptions(settings) as unknown as Record<string, ToggleOption[1]>;
-    return Object.entries(rawOptions).filter(
-      ([, option]) => option.type === "switch" && !option.skipContextMenu,
-    ) as ToggleOption[];
-  }, [canConfigureWidget, definition, settings]);
+    if (!canConfigureWidget || !menuOpened) return [];
+    return Object.entries(definition.createOptions(settings)).filter(([, option]) => {
+      if (option.type !== "switch") return false;
+      if (typeof option.skipContextMenu === "function") return !option.skipContextMenu(options);
+      return !option.skipContextMenu;
+    });
+  }, [canConfigureWidget, menuOpened, definition, settings, options]);
 
   const getWidgetContextActions = () =>
     definition.contextActions?.({
