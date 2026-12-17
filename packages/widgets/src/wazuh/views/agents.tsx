@@ -29,6 +29,7 @@ import { getUsableWidgetQueryData, isInitialWidgetQueryPending } from "../../com
 import { usePersistedTableLayout, useTableLayoutPersistence } from "../../common/use-persisted-table-layout";
 import { useWidgetNow } from "../../common/use-widget-now";
 import type { WazuhViewProps } from "../view-props";
+import { getWazuhOptionsScope } from "../views";
 import { WazuhChip } from "../_shared/badges";
 import { WazuhErrorState } from "../_shared/error-state";
 import { WazuhRelativeTime, WazuhPendingState, WazuhStatTile, WazuhWidgetFrame } from "../_shared/frame";
@@ -156,7 +157,7 @@ export function WazuhAgentsView({
   const { data: session } = useSession();
   const hasChangeAccess = board ? constructBoardPermissions(board, session).hasChangeAccess : false;
   const { mutate: saveItemOptions } = clientApi.widget.options.saveItemOptions.useMutation({
-    scope: { id: `wazuh-agents-layout:${boardId ?? "preview"}:${itemId ?? "preview"}` },
+    scope: getWazuhOptionsScope(boardId, itemId),
   });
   const persistLayout = useTableLayoutPersistence({
     boardId,

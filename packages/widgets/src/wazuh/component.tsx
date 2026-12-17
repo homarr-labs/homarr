@@ -25,7 +25,7 @@ import classes from "./component.module.css";
 
 import type { WidgetComponentProps } from "../definition";
 import type { WazuhView } from "./views";
-import { getVisibleWazuhViews, resolveWazuhView } from "./views";
+import { getVisibleWazuhViews, getWazuhOptionsScope, resolveWazuhView } from "./views";
 import { WazuhAgentsView } from "./views/agents";
 import { WazuhAlertsView } from "./views/alerts";
 import { WazuhAuthFailuresView } from "./views/auth-failures";
@@ -70,7 +70,7 @@ export default function WazuhWidget(props: WidgetComponentProps<"wazuh">) {
     isPending,
     variables,
   } = clientApi.widget.options.saveItemOptions.useMutation({
-    scope: { id: `wazuh-view:${boardId ?? "preview"}:${itemId ?? "preview"}` },
+    scope: getWazuhOptionsScope(boardId, itemId),
   });
 
   const visibleViews = getVisibleWazuhViews(options.visibleViews);

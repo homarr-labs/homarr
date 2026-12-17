@@ -12,6 +12,10 @@ export const wazuhViews = [
 ] as const;
 export type WazuhView = (typeof wazuhViews)[number];
 
+export const getWazuhOptionsScope = (boardId: string | undefined, itemId: string | undefined) => ({
+  id: `wazuh-options:${boardId ?? "preview"}:${itemId ?? "preview"}`,
+});
+
 const isWazuhView = (value: unknown): value is WazuhView =>
   typeof value === "string" && (wazuhViews as readonly string[]).includes(value);
 
