@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { Box, Center, Group, ScrollArea, SimpleGrid, Stack, Text } from "@mantine/core";
 
 import { clientApi } from "@homarr/api/client";
@@ -87,29 +87,27 @@ export default function SystemResources({
     { integrationIds, refreshInterval, supportsNullableMetrics: true },
     { refetchInterval: demoReadOnly ? false : refreshInterval * 1000 },
   );
-  const results = getUsableWidgetQueryData(healthQuery) ?? [];
+  const observations = getUsableWidgetQueryData(healthQuery);
+  const selectionKey = integrationIds.join("\u0000");
+  const [previous, setHistories] = useState<ResourceHistories>({ selectionKey, sources: {} });
+  const histories = updateResourceHistories(previous, selectionKey, observations, ADVANCED_HISTORY_SIZE);
+  if (histories !== previous) setHistories(histories);
+
+  const results = observations?.map((result) => histories.sources[result.integrationId]?.current ?? result) ?? [];
   const data = results.filter(
     (entry): entry is typeof entry & { healthInfo: NonNullable<typeof entry.healthInfo> } => entry.healthInfo !== null,
   );
-  const { data: observations, isPending } = healthQuery;
   const isAdvanced = displayMode === "advanced";
-  const selectionKey = integrationIds.join("\u0000");
-  const [histories, setHistories] = useState<ResourceHistories>({ selectionKey, sources: {} });
-  const historyByIntegration = histories.selectionKey === selectionKey ? histories.sources : {};
   const queryIndicators = (
     <Group gap={0}>
       <IntegrationErrorIndicator results={results} />
     </Group>
   );
 
-  useEffect(() => {
-    setHistories((previous) => updateResourceHistories(previous, selectionKey, observations, ADVANCED_HISTORY_SIZE));
-  }, [selectionKey, observations]);
-
   const panelColumns = isAdvanced && width >= 960 && data.length > 1 ? 2 : 1;
   const panelWidth = width / panelColumns;
   const renderCharts = (entry: (typeof data)[number], availableWidth: number, availableHeight: number) => {
-    const fullHistory = historyByIntegration[entry.integrationId]?.items ?? [toChartItem(entry.healthInfo)];
+    const fullHistory = histories.sources[entry.integrationId]?.items ?? [toChartItem(entry.healthInfo)];
     const history = isAdvanced ? fullHistory : fullHistory.slice(-COMPACT_HISTORY_SIZE);
 
     const { memAvailableInBytes, memUsedInBytes } = entry.healthInfo;
@@ -132,7 +130,7 @@ export default function SystemResources({
     );
   };
 
-  if (isPending) {
+  if (healthQuery.isPending) {
     return <WidgetQueryLoadingState />;
   }
 

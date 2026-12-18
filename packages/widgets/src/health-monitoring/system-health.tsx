@@ -39,19 +39,17 @@ export function SystemHealthMonitoring(
     { integrationIds: props.integrationIds, refreshInterval, supportsNullableMetrics: true },
     { refetchInterval: pollInterval },
   );
-  let { data, dataUpdatedAt: updatedAt } = healthQuery;
-  if (isTrpcForbiddenError(healthQuery.error)) {
-    data = undefined;
-    updatedAt = healthQuery.errorUpdatedAt;
-  }
-  const results = data ?? emptyResults;
-  const histories = useHealthHistory(results, updatedAt, props.widgetStateRef, refreshInterval);
+  const forbidden = isTrpcForbiddenError(healthQuery.error);
+  const results = forbidden ? emptyResults : healthQuery.data;
+  const observations = useHealthHistory(results, healthQuery.dataUpdatedAt, props.widgetStateRef, refreshInterval);
   const bounds = useHealthBounds(props.displayScale);
   const systems = useMemo(() => {
+    if (!results) return [];
     const byId = new Map(results.map((result) => [result.integrationId, result]));
     const kinds = new Map(props.integrations.map((integration) => [integration.id, integration.kind]));
     return props.integrationIds.flatMap<HealthSystem>((id) => {
-      const result = byId.get(id);
+      const source = observations[id];
+      const result = source?.current ?? byId.get(id);
       const kind = kinds.get(id);
       if (!result || !kind) return [];
       return [
@@ -63,14 +61,14 @@ export function SystemHealthMonitoring(
           updatedAt: result.updatedAt?.getTime(),
           refreshInterval,
           error: result.error,
-          history: histories[id] ?? [],
+          history: source?.items ?? [],
         },
       ];
     });
-  }, [results, props.integrationIds, props.integrations, histories, refreshInterval]);
+  }, [results, props.integrationIds, props.integrations, observations, refreshInterval]);
   if (isInitialWidgetQueryPending(healthQuery) && healthQuery.fetchStatus !== "paused")
     return <WidgetQueryLoadingState />;
-  if (!data) {
+  if (forbidden || !results) {
     return <HealthUnavailable query={healthQuery} isEditMode={props.isEditMode} />;
   }
   return (

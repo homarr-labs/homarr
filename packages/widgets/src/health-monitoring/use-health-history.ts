@@ -2,59 +2,38 @@
 
 import { useEffect, useState } from "react";
 
-import type { RouterOutputs } from "@homarr/api";
 import { isRecord } from "@homarr/common";
 
+import { reconcileSystemObservations } from "../common/system-observations";
+import type { SystemObservations, SystemResults } from "../common/system-observations";
 import type { WidgetComponentProps } from "../definition";
 import { appendHealthSample, createHealthSample } from "./model";
 import type { HealthSample } from "./model";
 
-type Results = RouterOutputs["widget"]["healthMonitoring"]["getSystemHealthStatus"];
-type Histories = Record<string, HealthSample[]>;
-
 export function useHealthHistory(
-  results: Results,
+  results: SystemResults | undefined,
   queryUpdatedAt: number,
   widgetStateRef: WidgetComponentProps<"healthMonitoring">["widgetStateRef"],
   refreshInterval: number,
 ) {
-  const [histories, setHistories] = useState<Histories>(() => {
-    const previous = widgetStateRef?.current?.healthMonitoringHistory;
-    if (isRecord(previous)) return previous as Histories;
+  const [previous, setObservations] = useState<SystemObservations<HealthSample>>(() => {
+    const stored = widgetStateRef?.current?.healthMonitoringObservations;
+    if (isRecord(stored)) return stored as SystemObservations<HealthSample>;
     return {};
   });
 
-  useEffect(() => {
-    // Pending source queries must not clear observations that still belong to the widget.
-    if (queryUpdatedAt <= 0) return;
-    const previous = widgetStateRef?.current?.healthMonitoringHistory;
-    let stored = histories;
-    if (isRecord(previous)) stored = previous as Histories;
-    const next: Histories = {};
-    for (const result of results) {
-      let timestamp = new Date(result.updatedAt).getTime();
-      if (!result.updatedAt && result.healthInfo === null) timestamp = queryUpdatedAt;
-      const history = stored[result.integrationId] ?? [];
-      if (!Number.isFinite(timestamp) || timestamp <= 0) {
-        next[result.integrationId] = history;
-        continue;
-      }
-      next[result.integrationId] = appendHealthSample(
-        history,
-        createHealthSample(timestamp, result.healthInfo),
-        refreshInterval,
-      );
-    }
-    const changed =
-      Object.keys(next).length !== Object.keys(histories).length ||
-      Object.keys(next).some((id) => next[id] !== histories[id]);
-    if (!changed) return;
-    if (widgetStateRef) {
-      widgetStateRef.current ??= {};
-      widgetStateRef.current.healthMonitoringHistory = next;
-    }
-    setHistories(next);
-  }, [results, queryUpdatedAt, widgetStateRef, histories, refreshInterval]);
+  const observations = reconcileSystemObservations(previous, results, (source, health, time) => {
+    const timestamp = time || queryUpdatedAt;
+    if (!Number.isFinite(timestamp) || timestamp <= 0) return;
+    return appendHealthSample(source?.items ?? [], createHealthSample(timestamp, health), refreshInterval);
+  });
+  if (observations !== previous) setObservations(observations);
 
-  return histories;
+  useEffect(() => {
+    if (!widgetStateRef) return;
+    widgetStateRef.current ??= {};
+    widgetStateRef.current.healthMonitoringObservations = observations;
+  }, [observations, widgetStateRef]);
+
+  return observations;
 }
