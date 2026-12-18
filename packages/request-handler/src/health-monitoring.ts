@@ -4,6 +4,8 @@ import type { ProxmoxClusterInfo, SystemHealthMonitoring } from "@homarr/integra
 
 import { createIntegrationRequestHandler } from "./lib/integration-request-handler";
 
+export { SampleRefreshError } from "./lib/request-handler";
+
 export const getHealthSampleOrder = () => performance.timeOrigin + performance.now();
 
 export const systemInfoRequestHandler = createIntegrationRequestHandler<

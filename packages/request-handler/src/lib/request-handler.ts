@@ -20,6 +20,15 @@ export interface CacheEntry<TData> {
   retryAt?: number;
 }
 
+export class SampleRefreshError extends Error {
+  constructor(
+    readonly supersededSample: { origin: number; order: number },
+    cause: unknown,
+  ) {
+    super("Failed to refresh cached sample", { cause });
+  }
+}
+
 export interface SharedCacheAdapter<TData> {
   generation: string;
   isShared: boolean;
@@ -438,6 +447,9 @@ export const createRequestHandler = <TData, TInput extends Record<string, unknow
             ) {
               storeInMemory(key, stale, requestGeneration);
               return { entry: stale, cacheHit: false };
+            }
+            if (options.getSampleOrder && stale?.sampleOrder !== undefined && stale.sampleOrigin !== undefined) {
+              throw new SampleRefreshError({ origin: stale.sampleOrigin, order: stale.sampleOrder }, error);
             }
             throw error;
           } finally {

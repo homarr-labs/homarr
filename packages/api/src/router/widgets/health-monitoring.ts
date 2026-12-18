@@ -6,6 +6,7 @@ import { healthMonitoringClusterIntegrationKinds, healthMonitoringSystemIntegrat
 import {
   clusterInfoRequestHandler,
   getHealthSampleOrder,
+  SampleRefreshError,
   systemInfoRequestHandler,
 } from "@homarr/request-handler/health-monitoring";
 import { widgetRefreshIntervalSchema } from "@homarr/validation/widget-refresh-interval";
@@ -21,6 +22,7 @@ interface SystemHealthQueryResult {
   updatedAt: Date;
   sampleOrder?: number;
   sampleOrigin?: number;
+  supersededSample?: SampleRefreshError["supersededSample"];
   servedAt?: number;
   error?: string;
 }
@@ -68,7 +70,10 @@ export const healthMonitoringRouter = createTRPCRouter({
       const isWidget = path.startsWith("widget.");
       const legacyWidget = isWidget && !input.supportsNullableMetrics;
       const includeSampleOrder = isWidget && !legacyWidget;
-      const failures = new Map<string, { updatedAt: Date; sampleOrder: number; sampleOrigin: number }>();
+      const failures = new Map<
+        string,
+        Pick<SystemHealthQueryResult, "updatedAt" | "sampleOrder" | "sampleOrigin" | "supersededSample">
+      >();
       const results = await settleIntegrationQueries<(typeof ctx.integrations)[number], SystemHealthQueryResult>(
         ctx.integrations,
         async (integration) => {
@@ -81,6 +86,7 @@ export const healthMonitoringRouter = createTRPCRouter({
                   updatedAt: new Date(),
                   sampleOrder: getHealthSampleOrder(),
                   sampleOrigin: performance.timeOrigin,
+                  ...(error instanceof SampleRefreshError && { supersededSample: error.supersededSample }),
                 });
               }
               throw error;

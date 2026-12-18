@@ -27,6 +27,8 @@ export type SystemObservations<T> = Record<string, SystemObservation<T>>;
 function isNewObservation<T>(prior: SystemObservation<T>, result: SystemResult, time: number, receivedAt: number) {
   const { current } = prior;
   if (result.sampleOrder !== undefined && current.sampleOrder !== undefined) {
+    const superseded = current.supersededSample;
+    if (superseded && result.sampleOrigin === superseded.origin && result.sampleOrder <= superseded.order) return false;
     if (
       result.sampleOrigin !== undefined &&
       current.sampleOrigin !== undefined &&
