@@ -64,7 +64,7 @@ export class RequestHandlerTimeoutError extends Error {
   }
 }
 
-class RequestHandlerOverloadedError extends Error {
+export class RequestHandlerOverloadedError extends Error {
   constructor() {
     super("Request handler concurrency limit exceeded");
     this.name = RequestHandlerOverloadedError.name;
@@ -500,7 +500,12 @@ export const createRequestHandler = <TData, TInput extends Record<string, unknow
               storeInMemory(key, stale, requestGeneration);
               return { entry: stale, cacheHit: false };
             }
-            if (options.getSampleOrder && stale?.sampleOrder !== undefined && stale.sampleOrigin !== undefined) {
+            if (
+              upstreamSettledAsync &&
+              options.getSampleOrder &&
+              stale?.sampleOrder !== undefined &&
+              stale.sampleOrigin !== undefined
+            ) {
               throw new SampleRefreshError({ origin: stale.sampleOrigin, order: stale.sampleOrder }, error);
             }
             throw error;

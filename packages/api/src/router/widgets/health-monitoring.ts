@@ -6,6 +6,7 @@ import { healthMonitoringClusterIntegrationKinds, healthMonitoringSystemIntegrat
 import {
   clusterInfoRequestHandler,
   getHealthSampleOrder,
+  RequestHandlerOverloadedError,
   SampleRefreshError,
   systemInfoRequestHandler,
 } from "@homarr/request-handler/health-monitoring";
@@ -23,6 +24,7 @@ interface SystemHealthQueryResult {
   sampleOrder?: number;
   sampleOrigin?: number;
   localFallback?: boolean;
+  deferred?: boolean;
   supersededSample?: SampleRefreshError["supersededSample"];
   servedAt?: number;
   error?: string;
@@ -73,7 +75,7 @@ export const healthMonitoringRouter = createTRPCRouter({
       const includeSampleOrder = isWidget && !legacyWidget;
       const failures = new Map<
         string,
-        Pick<SystemHealthQueryResult, "updatedAt" | "sampleOrder" | "sampleOrigin" | "servedAt" | "supersededSample">
+        Omit<SystemHealthQueryResult, "integrationId" | "integrationName" | "healthInfo">
       >();
       return settleIntegrationQueries<(typeof ctx.integrations)[number], SystemHealthQueryResult>(
         ctx.integrations,
@@ -82,7 +84,14 @@ export const healthMonitoringRouter = createTRPCRouter({
             .handler(integration, {})
             .getDataAsync({ maxAgeMs: input.refreshInterval * 1000, maxLocalAgeMs: includeSampleOrder ? 0 : undefined })
             .catch((error: unknown) => {
-              if (includeSampleOrder) {
+              if (!includeSampleOrder) throw error;
+              if (error instanceof RequestHandlerOverloadedError) {
+                failures.set(integration.id, {
+                  updatedAt: new Date(),
+                  deferred: true,
+                  error: "REQUEST_HANDLER_OVERLOADED",
+                });
+              } else {
                 const failedAt = getHealthSampleOrder();
                 failures.set(integration.id, {
                   updatedAt: new Date(),
@@ -108,8 +117,8 @@ export const healthMonitoringRouter = createTRPCRouter({
             integrationId: integration.id,
             integrationName: integration.name,
             healthInfo: null,
-            ...(failures.get(integration.id) ?? { updatedAt: new Date() }),
             error: PUBLIC_INTEGRATION_ERROR,
+            ...(failures.get(integration.id) ?? { updatedAt: new Date() }),
           }),
           throwOnAllFailures: !isWidget || legacyWidget,
         },

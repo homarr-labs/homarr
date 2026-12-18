@@ -8,6 +8,15 @@ type SystemResult = SystemResults[number];
 const deliveries = new WeakMap<SystemResults, number>();
 
 export function shareSystemResults(previous: unknown, incoming: unknown) {
+  if (Array.isArray(previous) && Array.isArray(incoming) && incoming.some((result: SystemResult) => result.deferred)) {
+    const retained = new Map(previous.map((result: SystemResult) => [result.integrationId, result]));
+    incoming = incoming.map((result: SystemResult) => {
+      if (!result.deferred) return result;
+      const prior = retained.get(result.integrationId);
+      if (!prior) return result;
+      return { ...result, healthInfo: prior.healthInfo, updatedAt: prior.updatedAt };
+    });
+  }
   const results = replaceEqualDeep(previous, incoming);
   if (Array.isArray(results) && !deliveries.has(results)) {
     deliveries.set(results, performance.timeOrigin + performance.now());
@@ -27,7 +36,9 @@ export type SystemObservations<T> = Record<string, SystemObservation<T>>;
 
 function isNewObservation<T>(prior: SystemObservation<T>, result: SystemResult, time: number, receivedAt: number) {
   const { current, supersededSample } = prior;
-  if (result.localFallback && result.sampleOrigin !== current.sampleOrigin) return false;
+  if (result.localFallback && result.sampleOrigin !== current.sampleOrigin) {
+    if (current.healthInfo !== null || !current.updatedAt || time <= current.updatedAt.getTime()) return false;
+  }
   if (
     supersededSample &&
     result.sampleOrigin === supersededSample.origin &&
@@ -73,9 +84,10 @@ export function reconcileSystemObservations<T>(
   for (const result of results) {
     const { integrationId, integrationName, healthInfo, updatedAt } = result;
     const prior = previous[integrationId];
+    if (prior) next[integrationId] = prior;
+    if (result.deferred) continue;
     const time = new Date(updatedAt ?? 0).getTime();
     if (prior) {
-      next[integrationId] = prior;
       if (updatedAt && prior.current === result) continue;
       if (prior.current.integrationName !== integrationName) {
         next[integrationId] = { ...prior, current: { ...prior.current, integrationName } };
