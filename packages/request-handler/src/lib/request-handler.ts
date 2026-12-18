@@ -317,7 +317,7 @@ export const createRequestHandler = <TData, TInput extends Record<string, unknow
         const inflightKey = `${requestGeneration}:${key}`;
         let cached: CacheEntry<TData> | undefined;
         while (true) {
-          cached = getFromMemory(key);
+          cached = sharedCache?.isShared && maxLocalAgeMs === 0 ? undefined : getFromMemory(key);
           if (
             cached &&
             sharedCache?.isShared &&
