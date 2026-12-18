@@ -12,13 +12,15 @@ const setupDraftSchema = z.object({
   analyticsEnabled: z.boolean(),
   locale: z.enum(supportedLanguages),
   themeId: z.enum(themeIds),
-  board: z.object({
-    id: z.string().nullable(),
-    name: z.string(),
-    columnCount: z.number().int().min(8).max(24),
-    leftSidebar: z.boolean(),
-    rightSidebar: z.boolean(),
-  }),
+  board: z
+    .object({
+      id: z.string().nullable(),
+      nameOverride: z.string().nullable(),
+      columnCount: z.number().int().min(8).max(24),
+      leftSidebar: z.boolean(),
+      rightSidebar: z.boolean(),
+    })
+    .nullable(),
 });
 
 type SetupDraft = z.infer<typeof setupDraftSchema>;
@@ -39,19 +41,21 @@ export const useSetupDraftValue = <K extends keyof SetupDraft>(name: K, defaultV
   });
 
 export const useSetupBoardDraft = ({ initialBoard, availableBoards }: OnboardingEnvironment) => {
+  const [draft, setDraft] = useSetupDraftValue("board", null);
   const target = initialBoard ?? (availableBoards.length === 1 ? availableBoards[0] : null);
+  const selected = availableBoards.find((candidate) => candidate.id === draft?.id);
   const defaults = {
     id: target?.id ?? null,
-    name: target?.name ?? "dashboard",
+    nameOverride: null,
     columnCount: 10,
     leftSidebar: false,
     rightSidebar: false,
   };
-  const [draft, setDraft] = useSetupDraftValue("board", defaults);
-  const available = draft.id === defaults.id || availableBoards.some((board) => board.id === draft.id);
-  const board = available ? draft : defaults;
-  const updateBoard = (changes: Partial<SetupDraft["board"]>) => setDraft({ ...board, ...changes });
-  return { board, updateBoard };
+  const board = draft && (selected || draft.id === defaults.id) ? draft : defaults;
+  const defaultName = selected?.name ?? target?.name ?? "dashboard";
+  const updateBoard = (changes: Partial<typeof board>) => setDraft({ ...board, ...changes });
+  const setBoardName = (name: string) => updateBoard({ nameOverride: name === defaultName ? null : name });
+  return { board, boardName: board.nameOverride ?? defaultName, setBoardName, updateBoard };
 };
 
 export const clearSetupDraft = () => {

@@ -186,8 +186,8 @@ export const SetupStudio = ({ environment, assistantConfiguration }: OnboardingS
   const [appUrlOverrides, setAppUrlOverrides] = useState<Record<string, string>>({});
   const hasSelectedServices =
     selectedKinds.length > 0 || selectedIntegrationSourceIds.length > 0 || selectedAppIds.length > 0;
-  const { board, updateBoard } = useSetupBoardDraft(environment);
-  const { id: selectedBoardId, name: boardName, columnCount, leftSidebar, rightSidebar } = board;
+  const { board, boardName, setBoardName, updateBoard } = useSetupBoardDraft(environment);
+  const { id: selectedBoardId, columnCount, leftSidebar, rightSidebar } = board;
   const [boardValidationAttempted, setBoardValidationAttempted] = useState(false);
   const applyLock = useRef(false);
   const [applyProgress, setApplyProgress] = useState(0);
@@ -603,14 +603,14 @@ export const SetupStudio = ({ environment, assistantConfiguration }: OnboardingS
       setSelectedAppIds(value);
     },
     boardName,
-    setBoardName: (name) => updateBoard({ name }),
+    setBoardName,
     selectedBoardId,
     boardValidationAttempted,
     setSelectedBoardId: (id) => {
       const target = environment.availableBoards.find((candidate) => candidate.id === id);
       if (!target) return;
       sounds.click();
-      updateBoard({ id: target.id, name: target.name });
+      updateBoard({ id: target.id, nameOverride: null });
     },
     themeId,
     setThemeId: (value) => {
