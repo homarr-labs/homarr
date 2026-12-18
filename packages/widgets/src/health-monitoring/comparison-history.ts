@@ -1,3 +1,4 @@
+import { toPreferredTemperature } from "../common/temperature";
 import { historyWindowSeconds } from "./display";
 import type { HealthOptions } from "./display";
 import { finiteReading } from "./model";
@@ -39,11 +40,11 @@ export function comparisonHistory(
         point = { time: sample.time, rawTime: new Date(sample.time).toISOString() };
         byTime.set(sample.time, point);
       }
-      let reading = finiteReading(sample[metric]);
-      if (reading !== null) {
-        readingCount++;
-        if (metric === "temperature" && fahrenheit) reading = reading * 1.8 + 32;
-      }
+      const reading =
+        metric === "temperature"
+          ? toPreferredTemperature(sample.temperature, fahrenheit)
+          : finiteReading(sample[metric]);
+      if (reading !== null) readingCount++;
       point[system.id] = reading;
     }
     mostReadings = Math.max(mostReadings, readingCount);

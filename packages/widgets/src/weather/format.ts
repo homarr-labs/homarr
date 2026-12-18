@@ -2,25 +2,19 @@ import type { RouterOutputs } from "@homarr/api";
 import { formatDuration, metricToImperial } from "@homarr/common";
 
 import { formatLocalizedDate, formatLocalizedTime } from "../common/locale";
+import { formatTemperatureFromCelsius, toPreferredTemperature } from "../common/temperature";
 
 export type WeatherData = NonNullable<RouterOutputs["widget"]["weather"]["atLocation"]>;
 export type DailyWeatherData = WeatherData["daily"][number];
 
-export const toPreferredTemperature = (value: number | null | undefined, isFahrenheit = false): number | null => {
-  if (value === null || value === undefined) return null;
-  if (isFahrenheit) return value * (9 / 5) + 32;
-  return value;
-};
+export const weatherTemperatureDecimals = (disableTemperatureDecimals: boolean) => (disableTemperatureDecimals ? 0 : 1);
 
 export const getPreferredUnit = (
   value: number | null | undefined,
   isFahrenheit = false,
   disableTemperatureDecimals = false,
-): string => {
-  const preferred = toPreferredTemperature(value, isFahrenheit);
-  if (preferred === null) return "?";
-  return `${preferred.toFixed(disableTemperatureDecimals ? 0 : 1)}°${isFahrenheit ? "F" : "C"}`;
-};
+): string =>
+  formatTemperatureFromCelsius(value, isFahrenheit, weatherTemperatureDecimals(disableTemperatureDecimals)) ?? "?";
 
 export const getPreferredWindSpeed = (value: number | null | undefined, useImperialSpeed = false): string => {
   if (value === null || value === undefined) return "?";
