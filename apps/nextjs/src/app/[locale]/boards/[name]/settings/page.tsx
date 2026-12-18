@@ -2,6 +2,7 @@ import { notFound } from "next/navigation";
 import { Container, Stack, Title } from "@mantine/core";
 import { TRPCError } from "@trpc/server";
 
+import { getBoardByNameAsync } from "@homarr/api/board-server";
 import { api } from "@homarr/api/server";
 import { capitalize } from "@homarr/common";
 import { db } from "@homarr/db";
@@ -17,19 +18,34 @@ interface Props {
   }>;
 }
 
-const getBoardAndPermissionsAsync = async (params: Awaited<Props["params"]>) => {
+const getBoardSettingsAsync = async (name: string) => {
   try {
-    const board = await api.board.getBoardByName({ name: params.name });
-    const { hasFullAccess } = await getBoardPermissionsAsync(board);
-    const permissions = hasFullAccess
-      ? await api.board.getBoardPermissions({ id: board.id })
-      : {
-          users: [],
-          groups: [],
-          inherited: [],
-        };
+    const board = await getBoardByNameAsync(name);
+    const { hasChangeAccess, hasFullAccess } = await getBoardPermissionsAsync(board);
+    if (!hasChangeAccess) {
+      notFound();
+    }
 
-    return { board, permissions };
+    if (!hasFullAccess) {
+      return {
+        board,
+        hasFullAccess,
+        permissions: { users: [], groups: [], inherited: [] },
+        isInstanceHomeBoard: false,
+      };
+    }
+
+    const [permissions, boardSettings] = await Promise.all([
+      api.board.getBoardPermissions({ id: board.id }),
+      getServerSettingByKeyAsync(db, "board"),
+    ]);
+
+    return {
+      board,
+      hasFullAccess,
+      permissions,
+      isInstanceHomeBoard: boardSettings.homeBoardId === board.id || boardSettings.mobileHomeBoardId === board.id,
+    };
   } catch (error) {
     // Ignore not found errors and redirect to 404
     // error is already logged in _layout-creator.tsx
@@ -42,15 +58,9 @@ const getBoardAndPermissionsAsync = async (params: Awaited<Props["params"]>) => 
 };
 
 export default async function BoardSettingsPage(props: Props) {
-  const params = await props.params;
-  const { board, permissions } = await getBoardAndPermissionsAsync(params);
-  const boardSettings = await getServerSettingByKeyAsync(db, "board");
-  const { hasFullAccess, hasChangeAccess } = await getBoardPermissionsAsync(board);
+  const { name } = await props.params;
+  const { board, permissions, hasFullAccess, isInstanceHomeBoard } = await getBoardSettingsAsync(name);
   const t = await getI18n("board.setting");
-
-  if (!hasChangeAccess) {
-    notFound();
-  }
 
   return (
     <Container size="xl" px={{ base: "md", md: "xl" }}>
@@ -60,7 +70,7 @@ export default async function BoardSettingsPage(props: Props) {
           board={board}
           permissions={permissions}
           hasFullAccess={hasFullAccess}
-          isInstanceHomeBoard={boardSettings.homeBoardId === board.id || boardSettings.mobileHomeBoardId === board.id}
+          isInstanceHomeBoard={isInstanceHomeBoard}
         />
       </Stack>
     </Container>
