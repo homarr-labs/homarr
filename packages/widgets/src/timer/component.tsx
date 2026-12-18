@@ -319,7 +319,7 @@ const CompactTimer = ({
         gridTemplate: isShort ? "1fr auto / minmax(0, 1fr) auto" : "auto 1fr auto / 1fr",
       }}
     >
-      <Group justify="space-between" gap="xs" wrap="nowrap" miw={0}>
+      <Group justify="space-between" gap="xs" wrap="nowrap" miw={0} style={{ overflow: "hidden" }}>
         <Badge variant="light" size="xs" maw="100%" aria-live="polite">
           {phaseLabel}
         </Badge>

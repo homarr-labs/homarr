@@ -28,8 +28,21 @@ export const CompactWeather = ({ displayScale, height, isEditMode, options, weat
   const t = useI18n("widget.weather");
   const tCommon = useI18n("common");
   const layout = useMemo(
-    () => getCompactWeatherLayout(width, height, options.hasForecast, options.forecastDayCount, displayScale),
-    [displayScale, height, options.forecastDayCount, options.hasForecast, width],
+    () =>
+      getCompactWeatherLayout(width, height, options.hasForecast, options.forecastDayCount, displayScale, {
+        city: options.showCity,
+        secondary: options.showHumidity || options.showCurrentWindSpeed,
+      }),
+    [
+      displayScale,
+      height,
+      options.forecastDayCount,
+      options.hasForecast,
+      options.showCity,
+      options.showCurrentWindSpeed,
+      options.showHumidity,
+      width,
+    ],
   );
   const today = weather.daily[0];
   const speedUnit = options.useImperialSpeed

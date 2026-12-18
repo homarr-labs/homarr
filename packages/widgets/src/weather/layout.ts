@@ -9,6 +9,30 @@ export interface CompactWeatherLayout {
   showSecondary: boolean;
 }
 
+const compactWeatherRowsHeight = 89;
+const compactWeatherRowHeight = 24.5;
+const compactWeatherForecastHeight = 63;
+const roomyWeatherExtraPadding = 12;
+
+const fitCompactWeatherRows = (
+  layout: CompactWeatherLayout,
+  displayedHeight: number,
+  hasForecast: boolean,
+  enabledRows: { city: boolean; secondary: boolean },
+): CompactWeatherLayout => {
+  let spareHeight = displayedHeight - compactWeatherRowsHeight;
+  if (layout.tier === "roomy") spareHeight -= roomyWeatherExtraPadding;
+  const fits = (rowHeight: number) => {
+    if (spareHeight < rowHeight) return false;
+    spareHeight -= rowHeight;
+    return true;
+  };
+  const showForecast = layout.forecastDays > 0 && fits(compactWeatherForecastHeight);
+  const showSecondary = layout.showSecondary && enabledRows.secondary && !hasForecast && fits(compactWeatherRowHeight);
+  const showCity = layout.showCity && enabledRows.city && fits(compactWeatherRowHeight);
+  return { ...layout, forecastDays: showForecast ? layout.forecastDays : 0, showCity, showSecondary };
+};
+
 const compactWeatherBreakpoints = [
   { tier: "roomy", minWidth: 500, minHeight: 280 },
   { tier: "standard", minWidth: 280, minHeight: 180 },
@@ -22,6 +46,7 @@ export const getCompactWeatherLayout = (
   hasForecast: boolean,
   configuredDays: number,
   displayScale = 1,
+  enabledRows = { city: true, secondary: true },
 ): CompactWeatherLayout => {
   const breakpoint = compactWeatherBreakpoints.find(
     ({ minHeight, minWidth }) => width >= minWidth && height >= minHeight,
@@ -41,26 +66,37 @@ export const getCompactWeatherLayout = (
     };
   }
 
+  const displayedHeight = height * displayScale;
   if (tier === "compact") {
-    return {
-      tier: "compact",
-      forecastDays: hasForecast ? Math.min(configuredDays, Math.max(1, Math.floor(width / 92))) : 0,
-      showCity: width >= 220,
-      showCondition: true,
-      showHighLow: true,
-      showSecondary: false,
-    };
+    return fitCompactWeatherRows(
+      {
+        tier: "compact",
+        forecastDays: hasForecast ? Math.min(configuredDays, Math.max(1, Math.floor(width / 92))) : 0,
+        showCity: width >= 220,
+        showCondition: true,
+        showHighLow: true,
+        showSecondary: false,
+      },
+      displayedHeight,
+      hasForecast,
+      enabledRows,
+    );
   }
 
   const availableForecastWidth = Math.max(0, width - 24);
-  return {
-    tier,
-    forecastDays: hasForecast ? Math.min(configuredDays, Math.max(1, Math.floor(availableForecastWidth / 64))) : 0,
-    showCity: true,
-    showCondition: true,
-    showHighLow: true,
-    showSecondary: true,
-  };
+  return fitCompactWeatherRows(
+    {
+      tier,
+      forecastDays: hasForecast ? Math.min(configuredDays, Math.max(1, Math.floor(availableForecastWidth / 64))) : 0,
+      showCity: true,
+      showCondition: true,
+      showHighLow: true,
+      showSecondary: true,
+    },
+    displayedHeight,
+    hasForecast,
+    enabledRows,
+  );
 };
 
 export const getAdvancedWeatherLayout = (width: number, height: number) => ({
