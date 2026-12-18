@@ -5,6 +5,7 @@ import { Button, Stack } from "@mantine/core";
 import type { z } from "zod/v4";
 
 import type { RouterOutputs } from "@homarr/api";
+import { clientApi } from "@homarr/api/client";
 import { useUpdateBoard } from "@homarr/boards/updater";
 import { objectEntries } from "@homarr/common";
 import { revalidatePathActionAsync } from "@homarr/common/client";
@@ -30,6 +31,7 @@ import { CustomCssSettingsContent } from "./_customCss";
 import { DangerZoneSettingsContent } from "./_danger";
 import { GeneralSettingsContent } from "./_general";
 import { LayoutSettingsContent } from "./_layout";
+import { getLayoutsToSave } from "./_layouts-to-save";
 import { useSaveLayoutsMutation, useSavePartialSettingsMutation } from "./_shared";
 
 const boardSettingsFormSchema = boardSavePartialSettingsSchema
@@ -82,6 +84,7 @@ export const BoardSettingsForm = ({
   const tSection = useI18n("board.setting.section");
   const { branding } = useSettings();
   const { updateBoard } = useUpdateBoard();
+  const utils = clientApi.useUtils();
   const savePartialSettings = useSavePartialSettingsMutation(board);
   const saveLayouts = useSaveLayoutsMutation(board);
 
@@ -127,7 +130,14 @@ export const BoardSettingsForm = ({
               );
             })
           : Promise.resolve(),
-        layoutsChanged ? saveLayouts.mutateAsync({ id: board.id, layouts }) : Promise.resolve(null),
+        layoutsChanged
+          ? utils.client.board.getBoardByName.query({ name: board.name }).then((storedBoard) =>
+              saveLayouts.mutateAsync({
+                id: board.id,
+                layouts: getLayoutsToSave(layouts, defaults.layouts, storedBoard.layouts),
+              }),
+            )
+          : Promise.resolve(null),
       ]);
       const canonicalValues = canonicalLayouts ? { ...values, layouts: canonicalLayouts } : values;
 
