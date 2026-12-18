@@ -100,7 +100,12 @@ export default function SystemResources({
   );
   if (histories !== previous) setHistories(histories);
 
-  const results = observations?.map((result) => histories.sources[result.integrationId]?.current ?? result) ?? [];
+  const results =
+    observations?.map((result) => {
+      const current = histories.sources[result.integrationId]?.current ?? result;
+      if (result.deferred) return { ...current, error: result.error };
+      return current;
+    }) ?? [];
   const data = results.filter(
     (entry): entry is typeof entry & { healthInfo: NonNullable<typeof entry.healthInfo> } => entry.healthInfo !== null,
   );

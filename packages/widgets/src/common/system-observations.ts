@@ -36,9 +36,6 @@ export type SystemObservations<T> = Record<string, SystemObservation<T>>;
 
 function isNewObservation<T>(prior: SystemObservation<T>, result: SystemResult, time: number, receivedAt: number) {
   const { current, supersededSample } = prior;
-  if (result.localFallback && result.sampleOrigin !== current.sampleOrigin) {
-    if (current.healthInfo !== null || !current.updatedAt || time <= current.updatedAt.getTime()) return false;
-  }
   if (
     supersededSample &&
     result.sampleOrigin === supersededSample.origin &&
@@ -52,8 +49,12 @@ function isNewObservation<T>(prior: SystemObservation<T>, result: SystemResult, 
       current.sampleOrigin !== undefined &&
       result.sampleOrigin !== current.sampleOrigin
     ) {
-      if (receivedAt < prior.receivedAt) return false;
-      if (result.servedAt !== undefined && result.servedAt < current.sampleOrder) return receivedAt > prior.receivedAt;
+      if (receivedAt <= prior.receivedAt) return false;
+      if (result.localFallback && (current.healthInfo !== null || result.sampleAgeMs === undefined)) return false;
+      if (result.sampleAgeMs !== undefined) {
+        const previousTime = prior.receivedAt - (current.sampleAgeMs ?? 0);
+        return result.sampleAgeMs >= 0 && receivedAt - result.sampleAgeMs > previousTime;
+      }
     }
     return result.sampleOrder > current.sampleOrder;
   }
@@ -84,17 +85,17 @@ export function reconcileSystemObservations<T>(
   for (const result of results) {
     const { integrationId, integrationName, healthInfo, updatedAt } = result;
     const prior = previous[integrationId];
-    if (prior) next[integrationId] = prior;
-    if (result.deferred) continue;
-    const time = new Date(updatedAt ?? 0).getTime();
     if (prior) {
+      next[integrationId] = prior;
       if (updatedAt && prior.current === result) continue;
       if (prior.current.integrationName !== integrationName) {
         next[integrationId] = { ...prior, current: { ...prior.current, integrationName } };
         changed = true;
       }
-      if (!isNewObservation(prior, result, time, receivedAt)) continue;
     }
+    if (result.deferred) continue;
+    const time = new Date(updatedAt ?? 0).getTime();
+    if (prior && !isNewObservation(prior, result, time, receivedAt)) continue;
     const failure = healthInfo === null;
     if (!Number.isFinite(time) || (!failure && time <= 0)) continue;
     let elapsed: number | undefined;

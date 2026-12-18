@@ -23,6 +23,7 @@ interface SystemHealthQueryResult {
   updatedAt: Date;
   sampleOrder?: number;
   sampleOrigin?: number;
+  sampleAgeMs?: number;
   localFallback?: boolean;
   deferred?: boolean;
   supersededSample?: SampleRefreshError["supersededSample"];
@@ -77,7 +78,7 @@ export const healthMonitoringRouter = createTRPCRouter({
         string,
         Omit<SystemHealthQueryResult, "integrationId" | "integrationName" | "healthInfo">
       >();
-      return settleIntegrationQueries<(typeof ctx.integrations)[number], SystemHealthQueryResult>(
+      const results = await settleIntegrationQueries<(typeof ctx.integrations)[number], SystemHealthQueryResult>(
         ctx.integrations,
         async (integration) => {
           const { data, timestamp, sampleOrder, sampleOrigin, localFallback } = await systemInfoRequestHandler
@@ -103,14 +104,19 @@ export const healthMonitoringRouter = createTRPCRouter({
               }
               throw error;
             });
-          return {
+          const result: SystemHealthQueryResult = {
             integrationId: integration.id,
             integrationName: integration.name,
             healthInfo: legacyWidget ? forLegacyWidget(data, integration.kind) : data,
             updatedAt: timestamp,
-            ...(includeSampleOrder && { sampleOrder, sampleOrigin, servedAt: getHealthSampleOrder() }),
-            ...(includeSampleOrder && localFallback && { localFallback }),
           };
+          if (!includeSampleOrder) return result;
+          result.sampleOrder = sampleOrder;
+          result.sampleOrigin = sampleOrigin;
+          result.servedAt = getHealthSampleOrder();
+          if (localFallback) result.localFallback = true;
+          if (sampleOrigin !== performance.timeOrigin) result.sampleAgeMs = Date.now() - timestamp.getTime();
+          return result;
         },
         {
           fallback: (integration) => ({
@@ -123,6 +129,14 @@ export const healthMonitoringRouter = createTRPCRouter({
           throwOnAllFailures: !isWidget || legacyWidget,
         },
       );
+      if (!includeSampleOrder) return results;
+      const sentAt = getHealthSampleOrder();
+      for (const result of results) {
+        if (result.sampleOrder === undefined || result.servedAt === undefined) continue;
+        const ageAtRead = result.sampleAgeMs ?? result.servedAt - result.sampleOrder;
+        result.sampleAgeMs = ageAtRead + (sentAt - result.servedAt);
+      }
+      return results;
     }),
   listStorageVolumes: publicProcedure
     .meta({
