@@ -710,9 +710,13 @@ const boardManagementProcedures = {
       const user = await ctx.db.query.users.findFirst({
         where: eq(users.id, ctx.session.user.id),
         columns: {
+          id: true,
           homeBoardId: true,
+          mobileHomeBoardId: true,
         },
       });
+      // Creation only sets the default Home board, even when requested from a mobile device.
+      const homeBoardId = await getHomeIdBoardAsync(ctx.db, user ?? null, undefined);
 
       const createBoardCollection = createDbInsertCollectionWithoutTransaction(["boards", "sections", "layouts"]);
 
@@ -754,8 +758,11 @@ const boardManagementProcedures = {
 
       await createBoardCollection.insertAllAsync(ctx.db);
 
-      if (!user?.homeBoardId) {
-        await ctx.db.update(users).set({ homeBoardId: boardId }).where(eq(users.id, ctx.session.user.id));
+      if (!homeBoardId) {
+        await ctx.db
+          .update(users)
+          .set({ homeBoardId: boardId })
+          .where(and(eq(users.id, ctx.session.user.id), isNull(users.homeBoardId)));
       }
 
       return { boardId, name: input.name, layoutId: baseLayoutId };
@@ -2803,7 +2810,7 @@ export const boardRouter = createTRPCRouter({
  */
 export const getHomeIdBoardAsync = async (
   db: Database,
-  user: InferSelectModel<typeof users> | null,
+  user: Pick<InferSelectModel<typeof users>, "id" | "homeBoardId" | "mobileHomeBoardId"> | null,
   deviceType: DeviceType,
 ) => {
   const settingKey = deviceType === "mobile" ? "mobileHomeBoardId" : "homeBoardId";
