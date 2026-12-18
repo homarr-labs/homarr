@@ -36,7 +36,7 @@ export function comparisonHistory(
       if (sample.time < cutoff || !Number.isFinite(sample.time)) continue;
       let point = byTime.get(sample.time);
       if (!point) {
-        point = { time: sample.time, rawTime: new Date(sample.time).toISOString() };
+        point = { time: sample.time, rawTime: new Date(sample.recordedAt ?? sample.time).toISOString() };
         byTime.set(sample.time, point);
       }
       let reading = finiteReading(sample[metric]);

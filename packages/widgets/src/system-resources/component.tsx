@@ -11,6 +11,7 @@ import { IntegrationErrorIndicator } from "../common/integration-error-indicator
 import { WidgetQueryLoadingState } from "../common/query-state-indicator";
 import type { WidgetComponentProps } from "../definition";
 import { getUsableWidgetQueryData } from "../common/query-state";
+import { shareSystemResults } from "../common/system-observations";
 import { useDemoReadOnly } from "../demo-read-only";
 import { getWidgetRefreshInterval } from "../refresh-interval";
 import { getNetworkHistory, toChartItem, updateResourceHistories } from "./history";
@@ -85,7 +86,7 @@ export default function SystemResources({
   const refreshInterval = getWidgetRefreshInterval(options, 10);
   const healthQuery = clientApi.widget.healthMonitoring.getSystemHealthStatus.useQuery(
     { integrationIds, refreshInterval, supportsNullableMetrics: true },
-    { refetchInterval: demoReadOnly ? false : refreshInterval * 1000 },
+    { refetchInterval: demoReadOnly ? false : refreshInterval * 1000, structuralSharing: shareSystemResults },
   );
   const observations = getUsableWidgetQueryData(healthQuery);
   const selectionKey = integrationIds.join("\u0000");

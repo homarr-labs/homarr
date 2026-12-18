@@ -14,6 +14,7 @@ import { WidgetEmptyState } from "../common/empty-state";
 import { IntegrationErrorIndicator } from "../common/integration-error-indicator";
 import { getUsableWidgetQueryData, isInitialWidgetQueryPending } from "../common/query-state";
 import { WidgetQueryLoadingState } from "../common/query-state-indicator";
+import { shareSystemResults } from "../common/system-observations";
 import type { WidgetComponentProps } from "../definition";
 import { useDemoReadOnly } from "../demo-read-only";
 import { filterStorageVolumes, storageDeviceNamesMatch } from "../filter-storage-volumes";
@@ -259,7 +260,7 @@ export default function SystemResources({
   const refreshInterval = getWidgetRefreshInterval(options, 10);
   const healthQuery = clientApi.widget.healthMonitoring.getSystemHealthStatus.useQuery(
     { integrationIds, refreshInterval, supportsNullableMetrics: true },
-    { refetchInterval: demoReadOnly ? false : refreshInterval * 1000 },
+    { refetchInterval: demoReadOnly ? false : refreshInterval * 1000, structuralSharing: shareSystemResults },
   );
   const results = getUsableWidgetQueryData(healthQuery) ?? [];
   const data = results.filter(

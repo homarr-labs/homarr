@@ -11,6 +11,7 @@ import {
 
 export interface HealthSample {
   time: number;
+  recordedAt?: number;
   unavailable: boolean;
   cpu: number | null;
   /** Used memory in bytes, independent of the installed memory capacity. */
@@ -309,6 +310,7 @@ export function appendHealthSample(
   // Keep an interruption between two real readings even inside one interval.
   if (
     previous &&
+    previous.recordedAt === undefined &&
     Math.floor(previous.time / 5000) === Math.floor(sample.time / 5000) &&
     sameAvailableReadings(previous, sample)
   ) {

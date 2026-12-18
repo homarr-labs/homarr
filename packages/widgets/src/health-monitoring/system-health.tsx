@@ -13,6 +13,7 @@ import { useDemoReadOnly } from "../demo-read-only";
 import type { WidgetComponentProps } from "../definition";
 import { isInitialWidgetQueryPending } from "../common/query-state";
 import { WidgetQueryLoadingState } from "../common/query-state-indicator";
+import { shareSystemResults } from "../common/system-observations";
 import { HealthUnavailable } from "./health-unavailable";
 import type { HealthSystem } from "./model";
 import { SystemHealthView } from "./system-view";
@@ -37,7 +38,7 @@ export function SystemHealthMonitoring(
   if (demoReadOnly) pollInterval = false;
   const healthQuery = clientApi.widget.healthMonitoring.getSystemHealthStatus.useQuery(
     { integrationIds: props.integrationIds, refreshInterval, supportsNullableMetrics: true },
-    { refetchInterval: pollInterval },
+    { refetchInterval: pollInterval, structuralSharing: shareSystemResults },
   );
   const forbidden = isTrpcForbiddenError(healthQuery.error);
   const results = forbidden ? emptyResults : healthQuery.data;

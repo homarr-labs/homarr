@@ -1,7 +1,19 @@
+import { replaceEqualDeep } from "@tanstack/react-query";
+
 import type { RouterOutputs } from "@homarr/api";
 
 export type SystemResults = RouterOutputs["widget"]["healthMonitoring"]["getSystemHealthStatus"];
 type SystemResult = SystemResults[number];
+
+const deliveries = new WeakMap<SystemResults, number>();
+
+export function shareSystemResults(previous: unknown, incoming: unknown) {
+  const results = replaceEqualDeep(previous, incoming);
+  if (Array.isArray(results) && !deliveries.has(results)) {
+    deliveries.set(results, performance.timeOrigin + performance.now());
+  }
+  return results;
+}
 
 interface SystemObservation<T> {
   current: SystemResult;
@@ -15,6 +27,10 @@ export type SystemObservations<T> = Record<string, SystemObservation<T>>;
 function isNewObservation<T>(prior: SystemObservation<T>, result: SystemResult, time: number, receivedAt: number) {
   const { current } = prior;
   if (result.sampleOrder !== undefined && current.sampleOrder !== undefined) {
+    if (result.serverClock && current.serverClock && result.serverClock.origin !== current.serverClock.origin) {
+      if (receivedAt < prior.receivedAt) return false;
+      if (result.serverClock.now < current.sampleOrder) return receivedAt > prior.receivedAt;
+    }
     return result.sampleOrder > current.sampleOrder;
   }
   if (receivedAt < prior.receivedAt) return false;
@@ -26,14 +42,16 @@ function isNewObservation<T>(prior: SystemObservation<T>, result: SystemResult, 
 export function reconcileSystemObservations<T>(
   previous: SystemObservations<T>,
   results: SystemResults | undefined,
-  receivedAt: number,
+  queryUpdatedAt: number,
   append: (
     source: SystemObservation<T> | undefined,
     health: SystemResult["healthInfo"],
     time: number,
+    elapsed: number | undefined,
   ) => T[] | undefined,
 ): SystemObservations<T> {
   if (!results) return previous;
+  const receivedAt = deliveries.get(results) ?? queryUpdatedAt;
   const next: SystemObservations<T> = {};
   let changed = false;
   for (const result of results) {
@@ -51,7 +69,12 @@ export function reconcileSystemObservations<T>(
     }
     const failure = healthInfo === null;
     if (!Number.isFinite(time) || (!failure && time <= 0)) continue;
-    const items = append(prior, healthInfo, time);
+    let elapsed: number | undefined;
+    if (prior?.current.sampleOrder !== undefined && result.sampleOrder !== undefined) {
+      elapsed = result.sampleOrder - prior.current.sampleOrder;
+      if (elapsed <= 0) elapsed = receivedAt - prior.receivedAt;
+    }
+    const items = append(prior, healthInfo, time, elapsed);
     if (!items || (items === prior?.items && (!failure || !updatedAt))) continue;
     next[integrationId] = {
       current: result,

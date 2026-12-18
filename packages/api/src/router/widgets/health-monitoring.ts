@@ -20,6 +20,7 @@ interface SystemHealthQueryResult {
   healthInfo: SystemHealthMonitoring | null;
   updatedAt: Date;
   sampleOrder?: number;
+  serverClock?: { origin: number; now: number };
   error?: string;
 }
 
@@ -67,7 +68,7 @@ export const healthMonitoringRouter = createTRPCRouter({
       const legacyWidget = isWidget && !input.supportsNullableMetrics;
       const includeSampleOrder = isWidget && !legacyWidget;
       const failures = new Map<string, { updatedAt: Date; sampleOrder: number }>();
-      return await settleIntegrationQueries<(typeof ctx.integrations)[number], SystemHealthQueryResult>(
+      const results = await settleIntegrationQueries<(typeof ctx.integrations)[number], SystemHealthQueryResult>(
         ctx.integrations,
         async (integration) => {
           const { data, timestamp, sampleOrder } = await systemInfoRequestHandler
@@ -98,6 +99,11 @@ export const healthMonitoringRouter = createTRPCRouter({
           throwOnAllFailures: !isWidget || legacyWidget,
         },
       );
+      if (includeSampleOrder) {
+        const serverClock = { origin: performance.timeOrigin, now: getHealthSampleOrder() };
+        for (const result of results) result.serverClock = serverClock;
+      }
+      return results;
     }),
   listStorageVolumes: publicProcedure
     .meta({

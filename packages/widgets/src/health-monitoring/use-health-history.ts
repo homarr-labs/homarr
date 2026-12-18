@@ -22,16 +22,27 @@ export function useHealthHistory(
     return {};
   });
 
-  const observations = reconcileSystemObservations(previous, results, queryUpdatedAt, (source, health, time) => {
-    const timestamp = time || queryUpdatedAt;
-    if (!Number.isFinite(timestamp) || timestamp <= 0) return;
-    let history = source?.items ?? [];
-    if (time > 0 && time <= (source?.lastReadingAt ?? 0)) {
+  const observations = reconcileSystemObservations(
+    previous,
+    results,
+    queryUpdatedAt,
+    (source, health, time, elapsed) => {
+      const timestamp = time || queryUpdatedAt;
+      if (!Number.isFinite(timestamp) || timestamp <= 0) return;
+      let history = source?.items ?? [];
       const last = history.at(-1);
-      history = history.filter((sample) => sample.time < time || (health && sample === last && sample.unavailable));
-    }
-    return appendHealthSample(history, createHealthSample(timestamp, health), refreshInterval);
-  });
+      if (last && timestamp <= last.time) {
+        const interval = elapsed && elapsed > 0 ? elapsed : refreshInterval * 1000;
+        const shift = last.time - timestamp + interval;
+        history = history.map((sample) => ({
+          ...sample,
+          recordedAt: sample.recordedAt ?? sample.time,
+          time: sample.time - shift,
+        }));
+      }
+      return appendHealthSample(history, createHealthSample(timestamp, health), refreshInterval);
+    },
+  );
   if (observations !== previous) setObservations(observations);
 
   useEffect(() => {
