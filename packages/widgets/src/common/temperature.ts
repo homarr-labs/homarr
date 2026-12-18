@@ -13,7 +13,9 @@ export function temperatureUnit(fahrenheit: boolean) {
 
 export function formatTemperatureValue(value: number | null, decimals: TemperatureDecimals, unit = "") {
   if (value === null || !Number.isFinite(value)) return null;
-  return `${value.toFixed(decimals)}${unit}`;
+  const formatted = value.toFixed(decimals);
+  if (Number(formatted) === 0) return `${(0).toFixed(decimals)}${unit}`;
+  return `${formatted}${unit}`;
 }
 
 export function formatTemperatureFromCelsius(
