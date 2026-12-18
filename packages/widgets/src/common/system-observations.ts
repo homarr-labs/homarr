@@ -17,6 +17,7 @@ export function shareSystemResults(previous: unknown, incoming: unknown) {
 
 interface SystemObservation<T> {
   current: SystemResult;
+  supersededSample: SystemResult["supersededSample"];
   lastReadingAt: number;
   receivedAt: number;
   items: T[];
@@ -25,10 +26,15 @@ interface SystemObservation<T> {
 export type SystemObservations<T> = Record<string, SystemObservation<T>>;
 
 function isNewObservation<T>(prior: SystemObservation<T>, result: SystemResult, time: number, receivedAt: number) {
-  const { current } = prior;
+  const { current, supersededSample } = prior;
+  if (
+    supersededSample &&
+    result.sampleOrigin === supersededSample.origin &&
+    result.sampleOrder !== undefined &&
+    result.sampleOrder <= supersededSample.order
+  )
+    return false;
   if (result.sampleOrder !== undefined && current.sampleOrder !== undefined) {
-    const superseded = current.supersededSample;
-    if (superseded && result.sampleOrigin === superseded.origin && result.sampleOrder <= superseded.order) return false;
     if (
       result.sampleOrigin !== undefined &&
       current.sampleOrigin !== undefined &&
@@ -41,7 +47,10 @@ function isNewObservation<T>(prior: SystemObservation<T>, result: SystemResult, 
   }
   if (receivedAt < prior.receivedAt) return false;
   if (result.healthInfo === null) return !result.updatedAt || receivedAt > prior.receivedAt;
-  if (current.healthInfo === null && current.updatedAt) return time > current.updatedAt.getTime();
+  if (current.healthInfo === null && current.updatedAt) {
+    if (current.sampleOrder !== undefined) return receivedAt > prior.receivedAt && time !== prior.lastReadingAt;
+    return time > current.updatedAt.getTime();
+  }
   return time > prior.lastReadingAt;
 }
 
@@ -84,6 +93,7 @@ export function reconcileSystemObservations<T>(
     if (!items || (items === prior?.items && (!failure || !updatedAt))) continue;
     next[integrationId] = {
       current: result,
+      supersededSample: result.supersededSample ?? prior?.supersededSample,
       lastReadingAt: failure ? (prior?.lastReadingAt ?? 0) : time,
       receivedAt,
       items,
