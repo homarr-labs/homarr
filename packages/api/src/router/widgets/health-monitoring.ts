@@ -22,6 +22,7 @@ interface SystemHealthQueryResult {
   updatedAt: Date;
   sampleOrder?: number;
   sampleOrigin?: number;
+  localFallback?: boolean;
   supersededSample?: SampleRefreshError["supersededSample"];
   servedAt?: number;
   error?: string;
@@ -77,7 +78,7 @@ export const healthMonitoringRouter = createTRPCRouter({
       return settleIntegrationQueries<(typeof ctx.integrations)[number], SystemHealthQueryResult>(
         ctx.integrations,
         async (integration) => {
-          const { data, timestamp, sampleOrder, sampleOrigin } = await systemInfoRequestHandler
+          const { data, timestamp, sampleOrder, sampleOrigin, localFallback } = await systemInfoRequestHandler
             .handler(integration, {})
             .getDataAsync({ maxAgeMs: input.refreshInterval * 1000, maxLocalAgeMs: includeSampleOrder ? 0 : undefined })
             .catch((error: unknown) => {
@@ -99,6 +100,7 @@ export const healthMonitoringRouter = createTRPCRouter({
             healthInfo: legacyWidget ? forLegacyWidget(data, integration.kind) : data,
             updatedAt: timestamp,
             ...(includeSampleOrder && { sampleOrder, sampleOrigin, servedAt: getHealthSampleOrder() }),
+            ...(includeSampleOrder && localFallback && { localFallback }),
           };
         },
         {

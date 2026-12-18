@@ -71,6 +71,16 @@ class RequestHandlerOverloadedError extends Error {
   }
 }
 
+const shareLookupAsync = <T>(pending: Map<string, Promise<T>>, key: string, lookupAsync: () => Promise<T>) => {
+  const existing = pending.get(key);
+  if (existing) return existing;
+  if (pending.size >= MAX_INFLIGHT_REQUESTS) throw new RequestHandlerOverloadedError();
+
+  const promise = lookupAsync().finally(() => pending.delete(key));
+  pending.set(key, promise);
+  return promise;
+};
+
 const throwIfDeadlineExceeded = (deadlineAt: number) => {
   if (Date.now() >= deadlineAt) throw new RequestHandlerTimeoutError();
 };
@@ -150,6 +160,10 @@ export const createRequestHandler = <TData, TInput extends Record<string, unknow
   type RequestResult = { entry: CacheEntry<TData>; cacheHit: boolean };
   const inflight = new Map<string, Promise<RequestResult>>();
   const sharedCacheResolutions = new Map<string, Promise<SharedCacheAdapter<TData>>>();
+  const sharedReads = new Map<
+    string,
+    Promise<{ adapter: SharedCacheAdapter<TData>; entry: CacheEntry<TData> | null | undefined }>
+  >();
   const upstreamSettlements = new Map<string, Promise<void>>();
   let expiryTimer: ReturnType<typeof setTimeout> | undefined;
   let expiryTimerAt: number | undefined;
@@ -218,21 +232,11 @@ export const createRequestHandler = <TData, TInput extends Record<string, unknow
   };
 
   const resolveSharedCacheAsync = (input: TInput, cacheIdentity: string, requestGeneration: number) => {
-    if (!options.getSharedCacheAsync) return undefined;
+    const { getSharedCacheAsync } = options;
+    if (!getSharedCacheAsync) return undefined;
 
     const resolutionKey = `${requestGeneration}:${cacheIdentity}`;
-    const existing = sharedCacheResolutions.get(resolutionKey);
-    if (existing) return existing;
-    if (sharedCacheResolutions.size >= MAX_INFLIGHT_REQUESTS) {
-      throw new RequestHandlerOverloadedError();
-    }
-
-    let promise: Promise<SharedCacheAdapter<TData>>;
-    promise = options.getSharedCacheAsync(input, cacheIdentity).finally(() => {
-      if (sharedCacheResolutions.get(resolutionKey) === promise) sharedCacheResolutions.delete(resolutionKey);
-    });
-    sharedCacheResolutions.set(resolutionKey, promise);
-    return promise;
+    return shareLookupAsync(sharedCacheResolutions, resolutionKey, () => getSharedCacheAsync(input, cacheIdentity));
   };
 
   const scheduleExpiry = (candidateExpiryAt?: number) => {
@@ -281,6 +285,7 @@ export const createRequestHandler = <TData, TInput extends Record<string, unknow
         timestamp: Date;
         sampleOrder?: number;
         sampleOrigin?: number;
+        localFallback?: boolean;
         expiresAt: number;
         retryAt?: number;
       }> {
@@ -297,7 +302,7 @@ export const createRequestHandler = <TData, TInput extends Record<string, unknow
           if (options.getSampleOrder && entry.sampleOrder !== undefined) {
             let age = now - createdAt;
             if (entry.sampleOrigin === performance.timeOrigin) age = options.getSampleOrder() - entry.sampleOrder;
-            if (age < 0 || age >= expiresAt - createdAt) return false;
+            return age >= 0 && age < expiresAt - createdAt;
           }
           return now < expiresAt;
         };
@@ -318,8 +323,24 @@ export const createRequestHandler = <TData, TInput extends Record<string, unknow
         const inflightKey = `${requestGeneration}:${key}`;
         let cached: CacheEntry<TData> | undefined;
         while (true) {
-          cached = preferShared && sharedCache?.isShared ? undefined : getFromMemory(key);
+          cached = undefined;
+          if (preferShared && sharedCache?.isShared) {
+            const adapter = sharedCache;
+            if (!inflight.has(inflightKey)) {
+              const read = await shareLookupAsync(sharedReads, inflightKey, async () => ({
+                adapter,
+                entry: await adapter.getAsync(),
+              }));
+              throwIfDeadlineExceeded(deadlineAt);
+              sharedCache = read.adapter;
+              if (sharedCache.isShared) cached = read.entry ?? undefined;
+            }
+          }
+          if (!preferShared || !sharedCache?.isShared) {
+            if (generation === requestGeneration) cached = getFromMemory(key);
+          }
           if (
+            !preferShared &&
             cached &&
             sharedCache?.isShared &&
             (cached.retryAt ||
@@ -329,7 +350,13 @@ export const createRequestHandler = <TData, TInput extends Record<string, unknow
             throwIfDeadlineExceeded(deadlineAt);
             if (latest && canReuse(latest)) return latest;
           }
-          if (cached && canReuse(cached)) return cached;
+          if (cached && canReuse(cached)) {
+            if (preferShared && sharedCache) {
+              if (!sharedCache.isShared) return { ...cached, localFallback: true };
+              storeInMemory(key, cached, requestGeneration);
+            }
+            return cached;
+          }
           const existing = inflight.get(inflightKey);
           if (!existing) break;
           const result = await existing;
@@ -345,21 +372,7 @@ export const createRequestHandler = <TData, TInput extends Record<string, unknow
           scheduleExpiry();
           cached = undefined;
         }
-        const readSharedAsync = async (adapter: SharedCacheAdapter<TData>) => {
-          const entry = await adapter.getAsync();
-          if (!preferShared) return entry;
-          throwIfDeadlineExceeded(deadlineAt);
-          if (!adapter.isShared) return getFromMemory(key);
-          return entry;
-        };
         if (upstreamSettlements.has(inflightKey) || inflight.size >= MAX_INFLIGHT_REQUESTS) {
-          if (preferShared && sharedCache?.isShared && cache.has(key)) {
-            const latest = await readSharedAsync(sharedCache);
-            if (latest && canReuse(latest)) {
-              storeInMemory(key, latest, requestGeneration);
-              return latest;
-            }
-          }
           if (options.fallbackToStaleOnError && cached) return cached;
           throw new RequestHandlerOverloadedError();
         }
@@ -380,8 +393,10 @@ export const createRequestHandler = <TData, TInput extends Record<string, unknow
           };
 
           if (sharedCache?.isShared) {
-            const hit = checkSharedEntry(await readSharedAsync(sharedCache));
-            if (hit) return hit;
+            if (!preferShared) {
+              const hit = checkSharedEntry(await sharedCache.getAsync());
+              if (hit) return hit;
+            }
 
             lockToken = await sharedCache.acquireRefreshLockAsync();
             if (lockToken === null) {

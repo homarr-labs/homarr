@@ -27,6 +27,7 @@ export type SystemObservations<T> = Record<string, SystemObservation<T>>;
 
 function isNewObservation<T>(prior: SystemObservation<T>, result: SystemResult, time: number, receivedAt: number) {
   const { current, supersededSample } = prior;
+  if (result.localFallback && result.sampleOrigin !== current.sampleOrigin) return false;
   if (
     supersededSample &&
     result.sampleOrigin === supersededSample.origin &&

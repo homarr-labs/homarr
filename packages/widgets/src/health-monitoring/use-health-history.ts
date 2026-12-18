@@ -10,17 +10,12 @@ import type { WidgetComponentProps } from "../definition";
 import { appendHealthSample, createHealthSample } from "./model";
 import type { HealthSample } from "./model";
 
-function shiftHistory(previous: SystemObservations<HealthSample>, shift: number) {
-  const shifted: SystemObservations<HealthSample> = {};
-  for (const [id, observation] of Object.entries(previous)) {
-    const items = observation.items.map((sample) => ({
-      ...sample,
-      recordedAt: sample.recordedAt ?? sample.time,
-      time: sample.time - shift,
-    }));
-    shifted[id] = { ...observation, items };
-  }
-  return shifted;
+function shiftSamples(items: HealthSample[], offset: number) {
+  return items.map((sample) => ({
+    ...sample,
+    recordedAt: sample.recordedAt ?? sample.time,
+    time: sample.time + offset,
+  }));
 }
 
 export function useHealthHistory(
@@ -41,7 +36,7 @@ export function useHealthHistory(
     reconcileSystemObservations(history, results, queryUpdatedAt, (source, health, time, elapsed) => {
       const timestamp = time || queryUpdatedAt;
       if (!Number.isFinite(timestamp) || timestamp <= 0) return;
-      const items = source?.items ?? [];
+      let items = source?.items ?? [];
       const last = items.at(-1);
       if (last && timestamp <= last.time) {
         latest ??= Math.max(...Object.values(previous).map((entry) => entry.items.at(-1)?.time ?? 0));
@@ -49,11 +44,21 @@ export function useHealthHistory(
         shift = Math.max(shift, Math.max(last.time + interval, latest + 1) - timestamp);
         return;
       }
+      if (last?.recordedAt !== undefined && elapsed && timestamp > last.recordedAt) {
+        const correction = Math.min(last.recordedAt, timestamp - elapsed) - last.time;
+        if (correction > 0) items = shiftSamples(items, correction);
+      }
       return appendHealthSample(items, createHealthSample(timestamp, health), refreshInterval);
     });
 
   let observations = reconcile(previous);
-  if (shift > 0) observations = reconcile(shiftHistory(previous, shift));
+  if (shift > 0) {
+    const shifted: SystemObservations<HealthSample> = {};
+    for (const [id, source] of Object.entries(previous)) {
+      shifted[id] = { ...source, items: shiftSamples(source.items, -shift) };
+    }
+    observations = reconcile(shifted);
+  }
   if (observations !== previous) setObservations(observations);
 
   useEffect(() => {
