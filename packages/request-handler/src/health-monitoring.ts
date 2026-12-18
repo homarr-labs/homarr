@@ -4,13 +4,16 @@ import type { ProxmoxClusterInfo, SystemHealthMonitoring } from "@homarr/integra
 
 import { createIntegrationRequestHandler } from "./lib/integration-request-handler";
 
+export const getHealthSampleOrder = () => performance.timeOrigin + performance.now();
+
 export const systemInfoRequestHandler = createIntegrationRequestHandler<
   SystemHealthMonitoring,
   Exclude<IntegrationKindByCategory<"healthMonitoring">, "proxmox" | "coolify" | "beszel" | "patchmon" | "wud">,
   Record<string, never>
 >({
   cacheNamespace: "health-monitoring:system-info",
-  cacheVersion: "normalized-load-v1",
+  cacheVersion: "ordered-samples-v2",
+  getSampleOrder: getHealthSampleOrder,
   async requestAsync(integration, _input) {
     const integrationInstance = await createIntegrationAsync(integration);
     return await integrationInstance.getSystemInfoAsync();

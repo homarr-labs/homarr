@@ -3,7 +3,11 @@ import { z } from "zod/v4";
 import { createIntegrationAsync } from "@homarr/integrations/factory";
 import type { SystemHealthMonitoring } from "@homarr/integrations";
 import { healthMonitoringClusterIntegrationKinds, healthMonitoringSystemIntegrationKinds } from "@homarr/definitions";
-import { clusterInfoRequestHandler, systemInfoRequestHandler } from "@homarr/request-handler/health-monitoring";
+import {
+  clusterInfoRequestHandler,
+  getHealthSampleOrder,
+  systemInfoRequestHandler,
+} from "@homarr/request-handler/health-monitoring";
 import { widgetRefreshIntervalSchema } from "@homarr/validation/widget-refresh-interval";
 
 import { createManyIntegrationMiddleware, createOneIntegrationMiddleware } from "../../middlewares/integration";
@@ -15,7 +19,7 @@ interface SystemHealthQueryResult {
   integrationName: string;
   healthInfo: SystemHealthMonitoring | null;
   updatedAt: Date;
-  sampledDuringPoll?: boolean;
+  sampleOrder?: number;
   error?: string;
 }
 
@@ -61,19 +65,26 @@ export const healthMonitoringRouter = createTRPCRouter({
     .query(async ({ ctx, input, path }) => {
       const isWidget = path.startsWith("widget.");
       const legacyWidget = isWidget && !input.supportsNullableMetrics;
-      const includeRefreshStatus = isWidget && !legacyWidget;
+      const includeSampleOrder = isWidget && !legacyWidget;
+      const failures = new Map<string, { updatedAt: Date; sampleOrder: number }>();
       return await settleIntegrationQueries<(typeof ctx.integrations)[number], SystemHealthQueryResult>(
         ctx.integrations,
         async (integration) => {
-          const { data, timestamp, refreshed } = await systemInfoRequestHandler
+          const { data, timestamp, sampleOrder } = await systemInfoRequestHandler
             .handler(integration, {})
-            .getDataAsync({ maxAgeMs: input.refreshInterval * 1000, includeRefreshStatus });
+            .getDataAsync({ maxAgeMs: input.refreshInterval * 1000 })
+            .catch((error: unknown) => {
+              if (includeSampleOrder) {
+                failures.set(integration.id, { updatedAt: new Date(), sampleOrder: getHealthSampleOrder() });
+              }
+              throw error;
+            });
           return {
             integrationId: integration.id,
             integrationName: integration.name,
             healthInfo: legacyWidget ? forLegacyWidget(data, integration.kind) : data,
             updatedAt: timestamp,
-            ...(includeRefreshStatus && { sampledDuringPoll: refreshed === true }),
+            ...(includeSampleOrder && { sampleOrder }),
           };
         },
         {
@@ -81,7 +92,7 @@ export const healthMonitoringRouter = createTRPCRouter({
             integrationId: integration.id,
             integrationName: integration.name,
             healthInfo: null,
-            updatedAt: new Date(),
+            ...(failures.get(integration.id) ?? { updatedAt: new Date() }),
             error: PUBLIC_INTEGRATION_ERROR,
           }),
           throwOnAllFailures: !isWidget || legacyWidget,

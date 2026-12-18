@@ -21,6 +21,7 @@ type IntegrationOfKind<TKind extends IntegrationKind> = Omit<Integration, "kind"
 interface Options<TData, TKind extends IntegrationKind, TInput extends Record<string, unknown>> {
   requestAsync: (integration: IntegrationOfKind<TKind>, input: TInput, signal: AbortSignal) => Promise<TData>;
   cacheTtlMs?: number;
+  getSampleOrder?: () => number;
   fallbackToStaleOnError?: boolean;
   mergeWithStale?: (data: TData, stale: Readonly<CacheEntry<TData>>) => TData;
   staleIfErrorTtlMs?: number;
@@ -89,6 +90,7 @@ export const createIntegrationRequestHandler = <
       await withHttpRequestSignalAsync(signal, () => options.requestAsync(integration, itemOptions, signal)),
     getCacheKey: getIntegrationCacheIdentity,
     cacheTtlMs: options.cacheTtlMs,
+    getSampleOrder: options.getSampleOrder,
     fallbackToStaleOnError: options.fallbackToStaleOnError,
     mergeWithStale: options.mergeWithStale,
     staleIfErrorTtlMs: options.staleIfErrorTtlMs,

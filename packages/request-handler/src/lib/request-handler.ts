@@ -2,6 +2,7 @@ interface Options<TData, TInput extends Record<string, unknown>> {
   requestAsync: (input: TInput, signal: AbortSignal) => Promise<TData>;
   getCacheKey?: (input: TInput) => string;
   cacheTtlMs?: number | ((data: TData) => number);
+  getSampleOrder?: () => number;
   fallbackToStaleOnError?: boolean;
   mergeWithStale?: (data: TData, stale: Readonly<CacheEntry<TData>>) => TData;
   staleIfErrorTtlMs?: number;
@@ -12,6 +13,7 @@ interface Options<TData, TInput extends Record<string, unknown>> {
 export interface CacheEntry<TData> {
   data: TData;
   timestamp: Date;
+  sampleOrder?: number;
   expiresAt: number;
   staleUntil: number;
   retryAt?: number;
@@ -135,7 +137,7 @@ export const createRequestHandler = <TData, TInput extends Record<string, unknow
   }
 
   const cache = new Map<string, CacheEntry<TData>>();
-  type RequestResult = { entry: CacheEntry<TData>; source: "cache" | "stale" | "upstream" };
+  type RequestResult = { entry: CacheEntry<TData>; cacheHit: boolean };
   const inflight = new Map<string, Promise<RequestResult>>();
   const sharedCacheResolutions = new Map<string, Promise<SharedCacheAdapter<TData>>>();
   const upstreamSettlements = new Map<string, Promise<void>>();
@@ -264,23 +266,13 @@ export const createRequestHandler = <TData, TInput extends Record<string, unknow
         maxAgeMs = Infinity,
         maxLocalAgeMs = Infinity,
         retryDelayMs = 0,
-        includeRefreshStatus = false,
-      }: {
-        maxAgeMs?: number;
-        maxLocalAgeMs?: number;
-        retryDelayMs?: number;
-        includeRefreshStatus?: boolean;
-      } = {}): Promise<{
+      }: { maxAgeMs?: number; maxLocalAgeMs?: number; retryDelayMs?: number } = {}): Promise<{
         data: TData;
         timestamp: Date;
+        sampleOrder?: number;
         expiresAt: number;
         retryAt?: number;
-        refreshed?: true;
       }> {
-        const toResponse = ({ entry, source }: RequestResult) => {
-          if (includeRefreshStatus && source === "upstream") return { ...entry, refreshed: true as const };
-          return entry;
-        };
         const deadlineAt = Date.now() + requestTimeoutMs;
         const ttl = options.cacheTtlMs ?? DEFAULT_TTL_MS;
         // A caller can require fresher data while sharing the same cache and refresh lock.
@@ -289,7 +281,13 @@ export const createRequestHandler = <TData, TInput extends Record<string, unknow
           if (retryDelayMs > 0 && entry.retryAt && now < entry.retryAt) {
             throw new Error("Early refresh temporarily unavailable");
           }
-          return now < Math.min(entry.expiresAt, entry.timestamp.getTime() + maxAgeMs);
+          const createdAt = entry.timestamp.getTime();
+          const expiresAt = Math.min(entry.expiresAt, createdAt + maxAgeMs);
+          if (options.getSampleOrder && entry.sampleOrder !== undefined) {
+            const age = options.getSampleOrder() - entry.sampleOrder;
+            if (age < 0 || age >= expiresAt - createdAt) return false;
+          }
+          return now < expiresAt;
         };
         const isCacheEnabled = typeof ttl === "function" || ttl > 0;
         const baseKey = options.getCacheKey?.(input) ?? JSON.stringify(input);
@@ -324,7 +322,7 @@ export const createRequestHandler = <TData, TInput extends Record<string, unknow
           const result = await existing;
           // Upstream refreshes and stale-on-error fallbacks remain shared. Cache hits
           // must satisfy the joining caller's freshness limit before being reused.
-          if (result.source !== "cache" || canReuse(result.entry)) return toResponse(result);
+          if (!result.cacheHit || canReuse(result.entry)) return result.entry;
           throwIfDeadlineExceeded(deadlineAt);
           if (inflight.get(inflightKey) === existing) inflight.delete(inflightKey);
         }
@@ -345,11 +343,11 @@ export const createRequestHandler = <TData, TInput extends Record<string, unknow
           let stale = cached;
           let lockToken: string | null | undefined;
 
-          const checkSharedEntry = (entry: CacheEntry<TData> | null | undefined): RequestResult | undefined => {
+          const checkSharedEntry = (entry: CacheEntry<TData> | null | undefined) => {
             if (!entry) return;
             if (canReuse(entry)) {
               storeInMemory(key, entry, requestGeneration);
-              return { entry, source: "cache" };
+              return { entry, cacheHit: true };
             }
             if (Date.now() < entry.staleUntil) stale = entry;
           };
@@ -369,7 +367,7 @@ export const createRequestHandler = <TData, TInput extends Record<string, unknow
                 if (refreshed) return refreshed;
                 if (Date.now() >= returnStaleAt && options.fallbackToStaleOnError && stale) {
                   storeInMemory(key, stale, requestGeneration);
-                  return { entry: stale, source: "stale" };
+                  return { entry: stale, cacheHit: false };
                 }
                 if (Date.now() >= retryLockAt) {
                   lockToken = await sharedCache.acquireRefreshLockAsync();
@@ -412,11 +410,12 @@ export const createRequestHandler = <TData, TInput extends Record<string, unknow
             const entry: CacheEntry<TData> = {
               data,
               timestamp: new Date(completedAt),
+              ...(options.getSampleOrder && { sampleOrder: options.getSampleOrder() }),
               expiresAt: completedAt + entryTtlMs,
               staleUntil: completedAt + entryTtlMs + staleIfErrorTtlMs,
             };
             if (entryTtlMs > 0) await storeAsync(entry);
-            return { entry, source: "upstream" };
+            return { entry, cacheHit: false };
           } catch (error) {
             if (retryDelayMs > 0 && !upstreamSettledAsync) throw error;
             if (retryDelayMs > 0 && stale && generation === requestGeneration) {
@@ -433,7 +432,7 @@ export const createRequestHandler = <TData, TInput extends Record<string, unknow
               generation === requestGeneration
             ) {
               storeInMemory(key, stale, requestGeneration);
-              return { entry: stale, source: "stale" };
+              return { entry: stale, cacheHit: false };
             }
             throw error;
           } finally {
@@ -465,7 +464,7 @@ export const createRequestHandler = <TData, TInput extends Record<string, unknow
           );
         };
         void promise.then(removeInflight, removeInflight);
-        return toResponse(await promise);
+        return (await promise).entry;
       },
     }),
   };
