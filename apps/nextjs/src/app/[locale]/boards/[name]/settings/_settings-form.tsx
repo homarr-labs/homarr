@@ -179,6 +179,19 @@ export const BoardSettingsForm = ({
     }
   };
 
+  const handleRemoveLayout = (index: number) => {
+    const layout = form.values.layouts[index];
+    if (!layout) return;
+    if (uncertainLayoutIds.includes(layout.id)) {
+      showErrorNotification({
+        title: t("notification.update.error"),
+        message: tSection("layout.responsive.confirmBeforeRemoval"),
+      });
+      return;
+    }
+    form.removeListItem("layouts", index);
+  };
+
   const handleDiscard = () => {
     form.clearErrors();
     setUncertainLayoutIds([]);
@@ -201,6 +214,7 @@ export const BoardSettingsForm = ({
             form={form}
             hasChanges={hasChanges}
             isSaving={isPending}
+            onRemoveLayout={handleRemoveLayout}
             saveSettingsAsync={() => saveSettingsAsync(form.values)}
           />
           <BackgroundSettingsContent form={form} />

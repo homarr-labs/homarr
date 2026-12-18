@@ -7780,6 +7780,7 @@
             "description": "Each layout keeps its own widget positions and sizes. Mobile and Base are always available; add custom layouts at any additional breakpoint.",
             "breakpointConflict": "“{layoutName}” already uses breakpoint {breakpoint}. Choose another breakpoint or reload to see the saved layout.",
             "unconfirmedSave": "We couldn’t confirm which layouts were saved. Copy your edits, then reload to check the saved layouts.",
+            "confirmBeforeRemoval": "The last save may still be in progress. Save again to confirm this layout before removing it.",
             "action": {
               "add": "Add layout"
             }

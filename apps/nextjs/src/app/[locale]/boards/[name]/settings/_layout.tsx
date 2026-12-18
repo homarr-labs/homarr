@@ -37,12 +37,20 @@ interface Props {
   form: UseFormReturnType<FormValues>;
   hasChanges: boolean;
   isSaving: boolean;
+  onRemoveLayout: (index: number) => void;
   saveSettingsAsync: () => Promise<FormValues | null>;
 }
 
 const layoutRoleOrder = { base: 0, custom: 1, mobile: 2 } as const;
 
-export const LayoutSettingsContent = ({ board, form, hasChanges, isSaving, saveSettingsAsync }: Props) => {
+export const LayoutSettingsContent = ({
+  board,
+  form,
+  hasChanges,
+  isSaving,
+  onRemoveLayout,
+  saveSettingsAsync,
+}: Props) => {
   const tBoard = useI18n("board");
   const tLayout = useI18n("layout");
   const tCommon = useI18n("common");
@@ -251,7 +259,7 @@ export const LayoutSettingsContent = ({ board, form, hasChanges, isSaving, saveS
                       variant="subtle"
                       color="red"
                       disabled={isSaving}
-                      onClick={() => form.removeListItem("layouts", index)}
+                      onClick={() => onRemoveLayout(index)}
                     >
                       {tCommon("action.remove")}
                     </Button>
