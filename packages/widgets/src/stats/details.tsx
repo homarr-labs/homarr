@@ -1,6 +1,7 @@
 import { Avatar, Group, Text } from "@mantine/core";
 
 import type { RouterOutputs } from "@homarr/api";
+import { useByteFormatter } from "@homarr/settings";
 import { useI18n } from "@homarr/translation/client";
 
 import { formatStatsValue } from "./format";
@@ -28,6 +29,7 @@ export function StatsDetails({
   refreshFailed?: boolean;
 }) {
   const t = useI18n("widget.stats");
+  const bytes = useByteFormatter();
   let metrics = catalog.metrics;
   if (selected) {
     metrics = [
@@ -63,7 +65,7 @@ export function StatsDetails({
       <dl className={classes.metrics}>
         {metrics.map((metric) => {
           let value = "—";
-          if (snapshot) value = formatStatsValue(snapshot.values[metric.key], metric.unit, compact);
+          if (snapshot) value = formatStatsValue(snapshot.values[metric.key], metric.unit, compact, bytes);
           if (unavailable) value = t("unavailable");
           return (
             <div key={metric.key} className={classes.metricRow} data-selected={metric.key === selected || undefined}>

@@ -1,7 +1,3 @@
-import type { StatsUnit } from "@homarr/integrations/stats";
-
-import { formatStatsValue } from "../stats/format";
-
 export interface MetricPoint {
   time: number;
   value: number | null;
@@ -16,23 +12,8 @@ export interface MetricSeries {
   points: MetricPoint[];
 }
 
-const statsUnits = new Set<string>([
-  "count",
-  "bytes",
-  "grams",
-  "percent",
-  "seconds",
-  "milliseconds",
-  "bytesPerSecond",
-  "celsius",
-  "watts",
-  "kilowattHours",
-]);
-const isStatsUnit = (unit: string): unit is StatsUnit => statsUnits.has(unit);
-
-export const formatMetricValue = (value: number | null | undefined, unit: string | null) => {
+export const formatSensorValue = (value: number | null | undefined, unit: string | null) => {
   if (value === null || value === undefined || !Number.isFinite(value)) return "—";
-  if (unit !== null && isStatsUnit(unit)) return formatStatsValue(value, unit, false);
   const formatted = new Intl.NumberFormat(undefined, { maximumFractionDigits: 2 }).format(value);
   return unit ? `${formatted} ${unit}` : formatted;
 };

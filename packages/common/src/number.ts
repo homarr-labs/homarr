@@ -29,6 +29,7 @@ export interface FormatBytesOptions {
    * "decimal" uses 1000 as the base and KB/MB/GB/TB suffixes. Defaults to "decimal".
    */
   unit?: ByteUnitSystem;
+  numberFormat?: Intl.NumberFormat;
 }
 
 const pickUnitIndex = (bytes: number, base: number, lastIndex: number): number => {
@@ -50,6 +51,12 @@ const pickRoundedUnitIndex = (value: number, base: number, lastIndex: number, fr
 };
 
 const sanitizeBytes = (bytes: number): number => (Number.isFinite(bytes) && bytes > 0 ? bytes : 0);
+
+const formatScaledBytes = (scaled: number, numberFormat?: Intl.NumberFormat) => {
+  const rounded = scaled.toFixed(1);
+  if (numberFormat) return numberFormat.format(Number(rounded));
+  return rounded;
+};
 
 const resolveUnitConfig = (options: FormatBytesOptions) => {
   const { unit = defaultByteUnitSystem } = options;
@@ -77,7 +84,7 @@ export const formatBytes = (bytes: number, options: FormatBytesOptions = {}): st
   const safe = sanitizeBytes(bytes);
   const index = pickRoundedUnitIndex(safe, base, units.length - 1, 1);
   const scaled = safe / base ** index;
-  return `${scaled.toFixed(1)} ${units[index]}`;
+  return `${formatScaledBytes(scaled, options.numberFormat)} ${units[index]}`;
 };
 
 /**
@@ -100,8 +107,8 @@ export const formatBytesPair = (
   const index = pickRoundedUnitIndex(Math.max(safeUsed, safeTotal), base, units.length - 1, 1);
   const suffix = units[index];
   return {
-    used: `${(safeUsed / base ** index).toFixed(1)} ${suffix}`,
-    total: `${(safeTotal / base ** index).toFixed(1)} ${suffix}`,
+    used: `${formatScaledBytes(safeUsed / base ** index, options.numberFormat)} ${suffix}`,
+    total: `${formatScaledBytes(safeTotal / base ** index, options.numberFormat)} ${suffix}`,
   };
 };
 

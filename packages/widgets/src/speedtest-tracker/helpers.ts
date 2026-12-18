@@ -44,6 +44,10 @@ export const getAvailableSpeedtestDashboards = (
     dashboard === null ? [] : [{ integrationId, integrationName, dashboard }],
   );
 
+type Bandwidth = SpeedtestTrackerStats["download"];
+
+const averageBits = (band: Bandwidth) => band.avg_bits ?? band.avg * 8;
+
 export const mergeStats = (
   statsA: SpeedtestTrackerDashboardData["stats"],
   statsB: SpeedtestTrackerDashboardData["stats"],
@@ -53,30 +57,20 @@ export const mergeStats = (
   const totalResults = statsA.total_results + statsB.total_results;
   const weightedAverage = (left: number, right: number) =>
     totalResults > 0 ? (left * statsA.total_results + right * statsB.total_results) / totalResults : (left + right) / 2;
+  const mergeBandwidth = (left: Bandwidth, right: Bandwidth) => ({
+    avg: weightedAverage(left.avg, right.avg),
+    avg_bits: weightedAverage(averageBits(left), averageBits(right)),
+    min: Math.min(left.min, right.min),
+    max: Math.max(left.max, right.max),
+  });
   return {
     ping: {
       avg: weightedAverage(statsA.ping.avg, statsB.ping.avg),
       min: Math.min(statsA.ping.min, statsB.ping.min),
       max: Math.max(statsA.ping.max, statsB.ping.max),
     },
-    download: {
-      avg: weightedAverage(statsA.download.avg, statsB.download.avg),
-      avg_bits:
-        statsA.download.avg_bits !== undefined && statsB.download.avg_bits !== undefined
-          ? weightedAverage(statsA.download.avg_bits, statsB.download.avg_bits)
-          : (statsA.download.avg_bits ?? statsB.download.avg_bits),
-      min: Math.min(statsA.download.min, statsB.download.min),
-      max: Math.max(statsA.download.max, statsB.download.max),
-    },
-    upload: {
-      avg: weightedAverage(statsA.upload.avg, statsB.upload.avg),
-      avg_bits:
-        statsA.upload.avg_bits !== undefined && statsB.upload.avg_bits !== undefined
-          ? weightedAverage(statsA.upload.avg_bits, statsB.upload.avg_bits)
-          : (statsA.upload.avg_bits ?? statsB.upload.avg_bits),
-      min: Math.min(statsA.upload.min, statsB.upload.min),
-      max: Math.max(statsA.upload.max, statsB.upload.max),
-    },
+    download: mergeBandwidth(statsA.download, statsB.download),
+    upload: mergeBandwidth(statsA.upload, statsB.upload),
     total_results: totalResults,
   };
 };
@@ -190,7 +184,4 @@ export const formatMilliseconds = (value: number | null | undefined): string =>
 export const formatPercent = (value: number | null | undefined): string =>
   value == null ? "—" : `${value.toFixed(1)} %`;
 
-export const formatStatsSpeed = (band: SpeedtestTrackerStats["download"]): string => {
-  if (band.avg_bits != null) return formatBitRate(band.avg_bits);
-  return formatBitRate(band.avg * 8);
-};
+export const formatStatsSpeed = (band: Bandwidth): string => formatBitRate(averageBits(band));

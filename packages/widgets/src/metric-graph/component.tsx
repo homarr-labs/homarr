@@ -7,6 +7,7 @@ import { useHover } from "@mantine/hooks";
 import { getQueryKey } from "@trpc/react-query";
 
 import { clientApi } from "@homarr/api/client";
+import { useByteFormatter } from "@homarr/settings";
 import { useI18n } from "@homarr/translation/client";
 import type { TablerIcon } from "@homarr/ui";
 
@@ -17,6 +18,7 @@ import { getWidgetRefreshInterval } from "../refresh-interval";
 import { useWidgetRuntimeQueries } from "../runtime-hooks";
 import { HistoryGraph } from "../common/history-graph";
 import type { HistoryGraphLine } from "../common/history-graph";
+import { formatStatsValue } from "../stats/format";
 import { ChartLayout } from "../system-resources/chart-layout";
 import { CommonChart } from "../system-resources/chart/common-chart";
 import { getEntrySeriesKey, metricGraphEntriesSchema, metricGraphTimeRanges } from "./config";
@@ -24,7 +26,7 @@ import type { MetricGraphEntry, MetricGraphTimeRange } from "./config";
 import {
   alignToGrid,
   fillEdges,
-  formatMetricValue,
+  formatSensorValue,
   getMedian,
   getScaleKey,
   getSeriesDomain,
@@ -44,6 +46,7 @@ interface ResolvedEntry {
   entry: MetricGraphEntry;
   series: MetricSeries | undefined;
   failed: boolean;
+  formatValue: (value: number | null | undefined) => string;
 }
 
 const timeFormatter = new Intl.DateTimeFormat(undefined, { hour: "2-digit", minute: "2-digit" });
@@ -63,6 +66,7 @@ export default function MetricGraphWidget({
   displayMode,
 }: WidgetComponentProps<"metricGraph">) {
   const t = useI18n("widget.metricGraph");
+  const bytes = useByteFormatter();
   const demoReadOnly = useDemoReadOnly();
   const advanced = displayMode === "advanced";
   const refreshInterval = getWidgetRefreshInterval(options, 30);
@@ -129,14 +133,27 @@ export default function MetricGraphWidget({
 
   if (entries.length === 0) return <WidgetEmptyState message={t("empty")} />;
 
-  const resolved: ResolvedEntry[] = entries.map((entry) => {
+  const resolved = entries.map((entry): ResolvedEntry => {
     const sourceGroups = entry.source === "stats" ? statsGroups : smartHomeGroups;
-    const sourceResults: { data?: { series: MetricSeries[] }; isError: boolean }[] =
-      entry.source === "stats" ? statsResults : smartHomeResults;
-    const result = sourceResults[sourceGroups.findIndex((group) => group.integrationId === entry.integrationId)];
-    const seriesKey = getEntrySeriesKey(entry);
-    const series = result?.data?.series.find((item) => item.key === seriesKey);
-    return { entry, series, failed: result?.isError === true };
+    const index = sourceGroups.findIndex((group) => group.integrationId === entry.integrationId);
+    if (entry.source === "stats") {
+      const result = statsResults[index];
+      const series = result?.data?.series.find((item) => item.key === entry.metric);
+      return {
+        entry,
+        series,
+        failed: result?.isError === true,
+        formatValue: (value) => formatStatsValue(value, series?.unit ?? "count", false, bytes),
+      };
+    }
+    const result = smartHomeResults[index];
+    const series = result?.data?.series.find((item) => item.key === entry.entityId);
+    return {
+      entry,
+      series,
+      failed: result?.isError === true,
+      formatValue: (value) => formatSensorValue(value, series?.unit ?? null),
+    };
   });
 
   const labelDisplayMode = options.labelDisplayMode;
@@ -212,7 +229,7 @@ const MetricCard = ({
   medianLabel,
   plain,
 }: ChartProps & { item: ResolvedEntry; plain: boolean }) => {
-  const { entry, series } = item;
+  const { entry, series, formatValue } = item;
   const points = series?.points ?? [];
   // Where each point sits by its time: a native history plus a live value at "now" is not evenly spaced.
   const first = points[0]?.time ?? 0;
@@ -225,8 +242,8 @@ const MetricCard = ({
     unit,
   );
   const median = getMedian(values);
-  let lastValue = formatMetricValue(getCurrent(item), unit);
-  if (median !== null) lastValue += ` (${medianLabel(formatMetricValue(median, unit))})`;
+  let lastValue = formatValue(getCurrent(item));
+  if (median !== null) lastValue += ` (${medianLabel(formatValue(median))})`;
   if (item.failed && !series) lastValue = fallbackLabel;
 
   return (
@@ -248,7 +265,7 @@ const MetricCard = ({
       tooltipLabel={(index) => {
         const point = points[index];
         if (!point) return lastValue;
-        return `${timeFormatter.format(point.time)} · ${formatMetricValue(point.value, unit)}`;
+        return `${timeFormatter.format(point.time)} · ${formatValue(point.value)}`;
       }}
     />
   );
@@ -304,7 +321,7 @@ const CombinedGraph = ({
     title: getTitle(line.item, fallbackLabel),
     current: getCurrent(line.item),
     median: getMedian(line.raw),
-    unit: line.unit,
+    formatValue: line.item.formatValue,
     raw: line.raw,
   }));
   // "Show only icon" keeps the colored dots and values but drops the names.
@@ -319,7 +336,7 @@ const CombinedGraph = ({
           label={legendLines.map((line) => line.title).join(", ")}
           variant={chartType}
           connectNulls
-          formatValue={(line, value) => formatMetricValue(value, line.unit ?? null)}
+          formatValue={(line, value) => legendLines.find(({ id }) => id === line.id)?.formatValue(value) ?? "—"}
           formatTime={(time) => timeFormatter.format(time)}
         />
       ) : null}
@@ -348,7 +365,7 @@ interface LegendLine {
   title: string;
   current: number | null;
   median: number | null;
-  unit: string | null;
+  formatValue: ResolvedEntry["formatValue"];
   raw: (number | null)[];
 }
 
@@ -375,11 +392,11 @@ const LegendRows = ({
         style={{ flex: "none" }}
       />
       <Text size="xs" fw={600} style={{ flex: "none", whiteSpace: "nowrap" }}>
-        {formatMetricValue(index === null ? line.current : line.raw[index], line.unit)}
+        {line.formatValue(index === null ? line.current : line.raw[index])}
       </Text>
       {index === null && medianLabel && line.median !== null && (
         <Text size="xs" c="dimmed" style={{ flex: "none", whiteSpace: "nowrap" }}>
-          ({medianLabel(formatMetricValue(line.median, line.unit))})
+          ({medianLabel(line.formatValue(line.median))})
         </Text>
       )}
       {showNames && (
