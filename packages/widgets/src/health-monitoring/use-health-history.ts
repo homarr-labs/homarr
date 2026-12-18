@@ -26,7 +26,10 @@ export function useHealthHistory(
     const timestamp = time || queryUpdatedAt;
     if (!Number.isFinite(timestamp) || timestamp <= 0) return;
     let history = source?.items ?? [];
-    if (time > 0 && time <= (source?.lastReadingAt ?? 0)) history = history.filter((sample) => sample.time < time);
+    if (time > 0 && time <= (source?.lastReadingAt ?? 0)) {
+      const last = history.at(-1);
+      history = history.filter((sample) => sample.time < time || (health && sample === last && sample.unavailable));
+    }
     return appendHealthSample(history, createHealthSample(timestamp, health), refreshInterval);
   });
   if (observations !== previous) setObservations(observations);

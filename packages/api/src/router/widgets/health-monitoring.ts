@@ -61,22 +61,19 @@ export const healthMonitoringRouter = createTRPCRouter({
     .query(async ({ ctx, input, path }) => {
       const isWidget = path.startsWith("widget.");
       const legacyWidget = isWidget && !input.supportsNullableMetrics;
+      const includeRefreshStatus = isWidget && !legacyWidget;
       return await settleIntegrationQueries<(typeof ctx.integrations)[number], SystemHealthQueryResult>(
         ctx.integrations,
         async (integration) => {
-          const pollStartedAt = Date.now();
-          const { data, timestamp } = await systemInfoRequestHandler
+          const { data, timestamp, refreshed } = await systemInfoRequestHandler
             .handler(integration, {})
-            .getDataAsync({ maxAgeMs: input.refreshInterval * 1000 });
+            .getDataAsync({ maxAgeMs: input.refreshInterval * 1000, includeRefreshStatus });
           return {
             integrationId: integration.id,
             integrationName: integration.name,
             healthInfo: legacyWidget ? forLegacyWidget(data, integration.kind) : data,
             updatedAt: timestamp,
-            ...(isWidget &&
-              !legacyWidget && {
-                sampledDuringPoll: timestamp.getTime() >= pollStartedAt && timestamp.getTime() <= Date.now(),
-              }),
+            ...(includeRefreshStatus && { sampledDuringPoll: refreshed === true }),
           };
         },
         {

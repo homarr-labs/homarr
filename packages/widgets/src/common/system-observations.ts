@@ -43,11 +43,10 @@ export function reconcileSystemObservations<T>(
     const undatedFailure = failure && !updatedAt;
     const newerResponse = Boolean(updatedAt) && receivedAt > (prior?.receivedAt ?? 0);
     const surfaced = failure && newerResponse;
+    const failedAt = prior?.current.healthInfo === null ? prior.current.updatedAt?.getTime() : undefined;
     const resumed =
-      newerResponse &&
-      prior?.current.healthInfo === null &&
-      (result.sampledDuringPoll ?? time > (prior.current.updatedAt?.getTime() ?? Number.POSITIVE_INFINITY));
-    if (!undatedFailure && !surfaced && !resumed && time <= lastReadingAt) continue;
+      newerResponse && !failure && failedAt !== undefined && (result.sampledDuringPoll ?? time > failedAt);
+    if (!undatedFailure && !surfaced && !resumed && time <= Math.max(lastReadingAt, failedAt ?? 0)) continue;
 
     const items = append(prior, healthInfo, time);
     if (!items || (items === prior?.items && !surfaced)) continue;
