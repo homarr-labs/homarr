@@ -168,8 +168,8 @@ export const SetupStudio = ({ environment, assistantConfiguration }: OnboardingS
   const [activeSection, setActiveSection] = useState<StudioSection>("essentials");
   const [incompleteConnectionConfirmationOpened, setIncompleteConnectionConfirmationOpened] = useState(false);
   const [sectionAfterSkipping, setSectionAfterSkipping] = useState<StudioSection>("board");
-  const [selectedLocale, setSelectedLocale] = useSetupDraftValue("locale", currentLocale);
-  const [themeId, setThemeId] = useSetupDraftValue("themeId", "default");
+  const [selectedLocale, setSelectedLocale, localeWriteFailed] = useSetupDraftValue("locale", currentLocale);
+  const [themeId, setThemeId, themeWriteFailed] = useSetupDraftValue("themeId", "default");
   const [serverOrigin, setServerOrigin] = useState(environment.serverOrigin);
   const [urlMode, setUrlMode] = useState<UrlTemplateMode>("hostPort");
   const [serverAddressEdited, setServerAddressEdited] = useState(false);
@@ -178,7 +178,7 @@ export const SetupStudio = ({ environment, assistantConfiguration }: OnboardingS
     normalizeServiceUrl(serverOrigin) !== null &&
     normalizeServiceUrl(buildIntegrationUrl("sonarr", serverOrigin, urlMode)) !== null;
   const serverAddressReviewed = serverAddressValid && (serverAddressEdited || serverAddressConfirmed);
-  const [analyticsEnabled, setAnalyticsEnabled] = useSetupDraftValue("analyticsEnabled", true);
+  const [analyticsEnabled, setAnalyticsEnabled, analyticsWriteFailed] = useSetupDraftValue("analyticsEnabled", true);
   const [selectedKinds, setSelectedKinds] = useState<IntegrationKind[]>([]);
   const [selectedIntegrationSourceIds, setSelectedIntegrationSourceIds] = useState<string[]>([]);
   const [drafts, setDrafts] = useState<IntegrationDraft[]>([]);
@@ -186,7 +186,8 @@ export const SetupStudio = ({ environment, assistantConfiguration }: OnboardingS
   const [appUrlOverrides, setAppUrlOverrides] = useState<Record<string, string>>({});
   const hasSelectedServices =
     selectedKinds.length > 0 || selectedIntegrationSourceIds.length > 0 || selectedAppIds.length > 0;
-  const { board, boardName, setBoardName, updateBoard } = useSetupBoardDraft(environment);
+  const { board, boardName, setBoardName, updateBoard, boardWriteFailed } = useSetupBoardDraft(environment);
+  const draftWriteFailed = localeWriteFailed || themeWriteFailed || analyticsWriteFailed || boardWriteFailed;
   const { id: selectedBoardId, columnCount, leftSidebar, rightSidebar } = board;
   const [boardValidationAttempted, setBoardValidationAttempted] = useState(false);
   const applyLock = useRef(false);
@@ -718,6 +719,11 @@ export const SetupStudio = ({ environment, assistantConfiguration }: OnboardingS
                 <StudioSectionContent section={activeSection} {...sectionProps} />
               </div>
 
+              {draftWriteFailed && (
+                <Alert color="orange" icon={<IconAlertCircle size={18} />} mt="md">
+                  {t("draftWriteFailed")}
+                </Alert>
+              )}
               <Group className={classes.stickyActions} justify="space-between" wrap="nowrap">
                 <Button
                   className={classes.backAction}

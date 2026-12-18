@@ -4,6 +4,7 @@
       "navigationLabel": "Onboarding sections",
       "back": "Back",
       "buildBoard": "Build my board",
+      "draftWriteFailed": "Your browser couldn’t save all your choices. Finish setup before reloading or closing this tab to keep them.",
       "common": {
         "unknownError": "Something went wrong. Your choices are still here; try again."
       },

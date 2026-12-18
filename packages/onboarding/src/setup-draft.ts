@@ -1,3 +1,4 @@
+import { useState } from "react";
 import { useSessionStorage } from "@mantine/hooks";
 import { z } from "zod/v4";
 
@@ -27,22 +28,34 @@ const setupDraftSchema = z.object({
 type SetupDraft = z.infer<typeof setupDraftSchema>;
 const fields: { [K in keyof SetupDraft]: z.ZodType<SetupDraft[K]> } = setupDraftSchema.shape;
 
-export const useSetupDraftValue = <K extends keyof SetupDraft>(name: K, defaultValue: SetupDraft[K]) =>
-  useSessionStorage<SetupDraft[K]>({
-    key: `${setupDraftKeyPrefix}${name}`,
+export const useSetupDraftValue = <K extends keyof SetupDraft>(name: K, defaultValue: SetupDraft[K]) => {
+  const key = `${setupDraftKeyPrefix}${name}`;
+  const [writeFailed, setWriteFailed] = useState(false);
+  const [value, setValue] = useSessionStorage<SetupDraft[K]>({
+    key,
     defaultValue,
-    deserialize: (value) => {
-      if (!value) return defaultValue;
+    deserialize: (stored) => {
+      if (!stored) return defaultValue;
       try {
-        return fields[name].parse(JSON.parse(value));
+        return fields[name].parse(JSON.parse(stored));
       } catch {
         return defaultValue;
       }
     },
   });
+  const updateValue = (next: SetupDraft[K]) => {
+    setValue(next);
+    try {
+      setWriteFailed(window.sessionStorage.getItem(key) !== JSON.stringify(next));
+    } catch {
+      setWriteFailed(true);
+    }
+  };
+  return [value, updateValue, writeFailed] as const;
+};
 
 export const useSetupBoardDraft = ({ initialBoard, availableBoards }: OnboardingEnvironment) => {
-  const [draft, setDraft] = useSetupDraftValue("board", null);
+  const [draft, setDraft, boardWriteFailed] = useSetupDraftValue("board", null);
   const target = initialBoard ?? (availableBoards.length === 1 ? availableBoards[0] : null);
   const selected = availableBoards.find((candidate) => draft?.explicitlySelected && candidate.id === draft.id);
   const defaults = {
@@ -57,7 +70,7 @@ export const useSetupBoardDraft = ({ initialBoard, availableBoards }: Onboarding
   const defaultName = selected?.name ?? target?.name ?? "dashboard";
   const updateBoard = (changes: Partial<typeof board>) => setDraft({ ...board, ...changes });
   const setBoardName = (name: string) => updateBoard({ nameOverride: name === defaultName ? null : name });
-  return { board, boardName: board.nameOverride ?? defaultName, setBoardName, updateBoard };
+  return { board, boardName: board.nameOverride ?? defaultName, setBoardName, updateBoard, boardWriteFailed };
 };
 
 export const clearSetupDraft = () => {
