@@ -335,26 +335,22 @@ export const createRequestHandler = <TData, TInput extends Record<string, unknow
 
         const key = `${sharedCache?.generation ?? "local"}:${baseKey}`;
         const inflightKey = `${requestGeneration}:${key}`;
+        const readSharedAsync = (adapter: SharedCacheAdapter<TData>) =>
+          shareLookupAsync(sharedReads, inflightKey, async () => ({ adapter, entry: await adapter.getAsync() }));
         let cached: CacheEntry<TData> | undefined;
         while (true) {
           cached = undefined;
-          if (preferShared && sharedCache?.isShared) {
-            const adapter = sharedCache;
-            if (!inflight.has(inflightKey)) {
-              const read = await shareLookupAsync(sharedReads, inflightKey, async () => ({
-                adapter,
-                entry: await adapter.getAsync(),
-              }));
-              throwIfDeadlineExceeded(deadlineAt);
-              if (!read) {
-                const local = getFromMemory(key);
-                if (generation === requestGeneration && local && canReuse(local))
-                  return { ...local, localFallback: true };
-                throw new RequestHandlerOverloadedError();
-              }
-              sharedCache = read.adapter;
-              if (sharedCache.isShared) cached = read.entry ?? undefined;
+          if (preferShared && sharedCache?.isShared && !inflight.has(inflightKey)) {
+            const read = await readSharedAsync(sharedCache);
+            throwIfDeadlineExceeded(deadlineAt);
+            if (!read) {
+              const local = getFromMemory(key);
+              if (generation === requestGeneration && local && canReuse(local))
+                return { ...local, localFallback: true };
+              throw new RequestHandlerOverloadedError();
             }
+            sharedCache = read.adapter;
+            if (sharedCache.isShared) cached = read.entry ?? undefined;
           }
           if (!preferShared || !sharedCache?.isShared) {
             if (generation === requestGeneration) cached = getFromMemory(key);
@@ -379,6 +375,11 @@ export const createRequestHandler = <TData, TInput extends Record<string, unknow
           }
           const existing = inflight.get(inflightKey);
           if (!existing) break;
+          if (!preferShared && options.getSampleOrder && sharedCache?.isShared) {
+            const read = await readSharedAsync(sharedCache);
+            throwIfDeadlineExceeded(deadlineAt);
+            if (read?.entry && canReuse(read.entry)) return read.entry;
+          }
           const result = await existing;
           // Upstream refreshes and stale-on-error fallbacks remain shared. Cache hits
           // must satisfy the joining caller's freshness limit before being reused.

@@ -8,6 +8,7 @@ import {
   getHealthSampleOrder,
   RequestHandlerOverloadedError,
   SampleRefreshError,
+  systemHealthCacheTtlMs,
   systemInfoRequestHandler,
 } from "@homarr/request-handler/health-monitoring";
 import { widgetRefreshIntervalSchema } from "@homarr/validation/widget-refresh-interval";
@@ -24,6 +25,7 @@ interface SystemHealthQueryResult {
   sampleOrder?: number;
   sampleOrigin?: number;
   sampleAgeMs?: number;
+  cacheLifetimeMs?: number;
   localFallback?: boolean;
   deferred?: boolean;
   supersededSample?: SampleRefreshError["supersededSample"];
@@ -100,6 +102,7 @@ export const healthMonitoringRouter = createTRPCRouter({
                   sampleOrder: failedAt,
                   sampleOrigin: performance.timeOrigin,
                   sampleOffsetMs: failedAt - startedAt,
+                  cacheLifetimeMs: systemHealthCacheTtlMs,
                   ...(error instanceof SampleRefreshError && { supersededSample: error.supersededSample }),
                 });
               }
@@ -117,9 +120,8 @@ export const healthMonitoringRouter = createTRPCRouter({
           if (localFallback) result.localFallback = true;
           if (sampleOrigin === performance.timeOrigin && sampleOrder !== undefined) {
             result.sampleOffsetMs = sampleOrder - startedAt;
-          } else {
-            const ageAtRead = Date.now() - timestamp.getTime();
-            result.sampleOffsetMs = getHealthSampleOrder() - startedAt - ageAtRead;
+          } else if (!localFallback) {
+            result.cacheLifetimeMs = systemHealthCacheTtlMs;
           }
           return result;
         },
