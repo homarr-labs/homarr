@@ -74,7 +74,7 @@ class RequestHandlerOverloadedError extends Error {
 const shareLookupAsync = <T>(pending: Map<string, Promise<T>>, key: string, lookupAsync: () => Promise<T>) => {
   const existing = pending.get(key);
   if (existing) return existing;
-  if (pending.size >= MAX_INFLIGHT_REQUESTS) throw new RequestHandlerOverloadedError();
+  if (pending.size >= MAX_INFLIGHT_REQUESTS) return undefined;
 
   const promise = lookupAsync().finally(() => pending.delete(key));
   pending.set(key, promise);
@@ -139,15 +139,6 @@ const startRefreshLockRenewal = <TData>(sharedCache: SharedCacheAdapter<TData>, 
   };
 };
 
-const evictExpired = <TData>(cache: Map<string, CacheEntry<TData>>) => {
-  const now = Date.now();
-  // forEach rather than a destructuring for..of: the destructuring allocates a [key, entry]
-  // pair per cached entry, and this runs over up to MAX_CACHE_SIZE entries.
-  cache.forEach((entry, key) => {
-    if (now >= entry.staleUntil) cache.delete(key);
-  });
-};
-
 export const createRequestHandler = <TData, TInput extends Record<string, unknown>>(
   options: Options<TData, TInput>,
 ) => {
@@ -169,21 +160,39 @@ export const createRequestHandler = <TData, TInput extends Record<string, unknow
   let expiryTimerAt: number | undefined;
   let generation = 0;
 
+  const cacheNow = options.getSampleOrder ?? (() => Date.now());
+  const memoryExpiry = (entry: CacheEntry<TData>, now: number) => {
+    if (!options.getSampleOrder) return entry.staleUntil;
+    if (entry.sampleOrigin === performance.timeOrigin && entry.sampleOrder !== undefined) {
+      return entry.sampleOrder + (entry.staleUntil - entry.timestamp.getTime());
+    }
+    return now + (entry.staleUntil - Date.now());
+  };
+
+  const evictExpired = () => {
+    const now = cacheNow();
+    cache.forEach((entry, key) => {
+      if (now >= memoryExpiry(entry, now)) cache.delete(key);
+    });
+  };
+
   const storeInMemory = (key: string, entry: CacheEntry<TData>, requestGeneration: number) => {
-    if (generation !== requestGeneration || Date.now() >= entry.staleUntil) return;
+    const now = cacheNow();
+    const expiresAt = memoryExpiry(entry, now);
+    if (generation !== requestGeneration || now >= expiresAt) return;
     // The expiry timer is armed no later than the earliest staleUntil in the cache (see
     // scheduleExpiry), so while it has not come due nothing in the cache can be expired
     // and evictExpired would only walk 1000 entries to prove it. The scan is kept for when
     // the timer is overdue: a busy event loop, or a shared entry whose deadline passed
     // between timer slots.
-    if (expiryTimerAt !== undefined && Date.now() >= expiryTimerAt) evictExpired(cache);
+    if (expiryTimerAt !== undefined && now >= expiryTimerAt) evictExpired();
     cache.delete(key);
     if (cache.size >= MAX_CACHE_SIZE) {
       const oldest = cache.keys().next().value;
       if (oldest !== undefined) cache.delete(oldest);
     }
     cache.set(key, entry);
-    scheduleExpiry(entry.staleUntil);
+    scheduleExpiry(expiresAt);
   };
 
   const getFromMemory = (key: string) => {
@@ -236,7 +245,11 @@ export const createRequestHandler = <TData, TInput extends Record<string, unknow
     if (!getSharedCacheAsync) return undefined;
 
     const resolutionKey = `${requestGeneration}:${cacheIdentity}`;
-    return shareLookupAsync(sharedCacheResolutions, resolutionKey, () => getSharedCacheAsync(input, cacheIdentity));
+    const pending = shareLookupAsync(sharedCacheResolutions, resolutionKey, () =>
+      getSharedCacheAsync(input, cacheIdentity),
+    );
+    if (!pending) throw new RequestHandlerOverloadedError();
+    return pending;
   };
 
   const scheduleExpiry = (candidateExpiryAt?: number) => {
@@ -250,8 +263,9 @@ export const createRequestHandler = <TData, TInput extends Record<string, unknow
     // array of every cached entry's deadline and then pushed it back through the arguments.
     let nextExpiryAt = candidateExpiryAt ?? Number.POSITIVE_INFINITY;
     if (candidateExpiryAt === undefined) {
+      const now = cacheNow();
       for (const entry of cache.values()) {
-        if (entry.staleUntil < nextExpiryAt) nextExpiryAt = entry.staleUntil;
+        nextExpiryAt = Math.min(nextExpiryAt, memoryExpiry(entry, now));
       }
     }
     expiryTimerAt = nextExpiryAt;
@@ -259,10 +273,10 @@ export const createRequestHandler = <TData, TInput extends Record<string, unknow
       () => {
         expiryTimer = undefined;
         expiryTimerAt = undefined;
-        evictExpired(cache);
+        evictExpired();
         scheduleExpiry();
       },
-      Math.max(0, nextExpiryAt - Date.now()),
+      Math.max(0, nextExpiryAt - cacheNow()),
     );
     expiryTimer.unref?.();
   };
@@ -291,6 +305,7 @@ export const createRequestHandler = <TData, TInput extends Record<string, unknow
       }> {
         const deadlineAt = Date.now() + requestTimeoutMs;
         const ttl = options.cacheTtlMs ?? DEFAULT_TTL_MS;
+        const preferShared = maxLocalAgeMs === 0;
         // A caller can require fresher data while sharing the same cache and refresh lock.
         const canReuse = (entry: CacheEntry<TData>) => {
           const now = Date.now();
@@ -299,14 +314,13 @@ export const createRequestHandler = <TData, TInput extends Record<string, unknow
           }
           const createdAt = entry.timestamp.getTime();
           const expiresAt = Math.min(entry.expiresAt, createdAt + maxAgeMs);
-          if (options.getSampleOrder && entry.sampleOrder !== undefined) {
+          if (preferShared && options.getSampleOrder && entry.sampleOrder !== undefined) {
             let age = now - createdAt;
             if (entry.sampleOrigin === performance.timeOrigin) age = options.getSampleOrder() - entry.sampleOrder;
             return age >= 0 && age < expiresAt - createdAt;
           }
           return now < expiresAt;
         };
-        const preferShared = maxLocalAgeMs === 0;
         const isCacheEnabled = typeof ttl === "function" || ttl > 0;
         const baseKey = options.getCacheKey?.(input) ?? JSON.stringify(input);
         const requestGeneration = generation;
@@ -332,6 +346,12 @@ export const createRequestHandler = <TData, TInput extends Record<string, unknow
                 entry: await adapter.getAsync(),
               }));
               throwIfDeadlineExceeded(deadlineAt);
+              if (!read) {
+                const local = getFromMemory(key);
+                if (generation === requestGeneration && local && canReuse(local))
+                  return { ...local, localFallback: true };
+                throw new RequestHandlerOverloadedError();
+              }
               sharedCache = read.adapter;
               if (sharedCache.isShared) cached = read.entry ?? undefined;
             }
@@ -367,7 +387,8 @@ export const createRequestHandler = <TData, TInput extends Record<string, unknow
           if (inflight.get(inflightKey) === existing) inflight.delete(inflightKey);
         }
 
-        if (cached && Date.now() >= cached.staleUntil) {
+        const now = cacheNow();
+        if (cached && now >= memoryExpiry(cached, now)) {
           cache.delete(key);
           scheduleExpiry();
           cached = undefined;
