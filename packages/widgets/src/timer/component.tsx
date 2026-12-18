@@ -6,6 +6,7 @@ import {
   ActionIcon,
   Alert,
   Badge,
+  Box,
   Group,
   Paper,
   Progress,
@@ -52,6 +53,7 @@ const completionSoundIntervalMs = 300;
 export default function TimerWidget({
   boardId,
   displayMode,
+  displayScale = 1,
   height,
   isEditMode,
   itemId,
@@ -255,7 +257,7 @@ export default function TimerWidget({
     width,
   };
 
-  if (displayMode !== "advanced") return <CompactTimer {...shared} />;
+  if (displayMode !== "advanced") return <CompactTimer {...shared} displayHeight={height * displayScale} />;
 
   return (
     <AdvancedTimer
@@ -283,64 +285,87 @@ interface TimerDisplayProps {
   width: number;
 }
 
+const compactTimerStackedHeight = 88;
+
 const CompactTimer = ({
   attentionStyle,
   disabled,
+  displayHeight,
   onReset,
   onToggleRunning,
   progress,
   remainingMs,
   runtime,
   width,
-}: TimerDisplayProps) => {
+}: TimerDisplayProps & { displayHeight: number }) => {
   const t = useI18n("widget.timer");
   const phaseLabel = getTimerPhaseLabel(runtime, t);
-  const showCompletedFocus = runtime.mode === "pomodoro" && runtime.completedFocusSessions > 0 && width >= 320;
+  const isStacked = displayHeight >= compactTimerStackedHeight;
+  const showCompletedFocus =
+    isStacked && runtime.mode === "pomodoro" && runtime.completedFocusSessions > 0 && width >= 320;
+  const badge = (
+    <Badge variant="light" size="xs" maw="100%" style={{ flexShrink: 1, minWidth: 0 }} aria-live="polite">
+      {phaseLabel}
+    </Badge>
+  );
+  const controls = (
+    <TimerControls
+      controlSize="sm"
+      disabled={disabled}
+      isRunning={runtime.status === "running"}
+      onReset={onReset}
+      onToggleRunning={onToggleRunning}
+    />
+  );
+  let progressFlex = "1 1 0";
+  if (isStacked) progressFlex = "1 0 calc(var(--mantine-spacing-xl) * 2)";
+  const progressBar = (
+    <Progress
+      style={{ flex: progressFlex, minWidth: 0 }}
+      value={progress}
+      size="sm"
+      aria-label={t("progress", { progress: Math.round(progress) })}
+    />
+  );
 
   return (
-    <Stack
-      h="100%"
-      w="100%"
-      gap={4}
-      px="xs"
-      py={4}
-      style={{ ...attentionStyle, overflow: "hidden", containerType: "inline-size" }}
-    >
-      <Group justify="space-between" gap="xs" wrap="nowrap" style={{ flexShrink: 0 }}>
-        <Badge variant="light" size="xs" maw="100%" aria-live="polite">
-          {phaseLabel}
-        </Badge>
-        {showCompletedFocus && (
-          <Text size="xs" c="dimmed" truncate style={{ minWidth: 0 }}>
-            {t("compact.completedFocus", { count: runtime.completedFocusSessions })}
-          </Text>
-        )}
-      </Group>
-      <Text
-        component="time"
-        fz="clamp(var(--mantine-font-size-lg), 32cqw, var(--mantine-h1-font-size))"
-        fw={700}
-        lh={1}
-        ta="center"
-        style={{ fontVariantNumeric: "tabular-nums", flex: 1, display: "grid", placeItems: "center", minHeight: 0 }}
-      >
-        {formatTimerDuration(remainingMs)}
-      </Text>
-      <Group gap={4} w="100%" style={{ flexShrink: 0 }}>
-        <TimerControls
-          controlSize="sm"
-          disabled={disabled}
-          isRunning={runtime.status === "running"}
-          onReset={onReset}
-          onToggleRunning={onToggleRunning}
-        />
-        <Progress
-          style={{ flex: "1 0 calc(var(--mantine-spacing-xl) * 2)", minWidth: 0 }}
-          value={progress}
-          size="sm"
-          aria-label={t("progress", { progress: Math.round(progress) })}
-        />
-      </Group>
+    <Stack h="100%" w="100%" gap={4} px="xs" py={4} style={{ ...attentionStyle, overflow: "hidden" }}>
+      {isStacked && (
+        <Group justify="space-between" gap="xs" wrap="nowrap" style={{ flexShrink: 0 }}>
+          {badge}
+          {showCompletedFocus && (
+            <Text size="xs" c="dimmed" truncate style={{ minWidth: 0 }}>
+              {t("compact.completedFocus", { count: runtime.completedFocusSessions })}
+            </Text>
+          )}
+        </Group>
+      )}
+      {!isStacked && (
+        <Group gap={4} wrap="nowrap" style={{ flexShrink: 0 }}>
+          {badge}
+          {progressBar}
+          {controls}
+        </Group>
+      )}
+      <Box style={{ flex: 1, minHeight: 0, containerType: "size" }}>
+        <Text
+          component="time"
+          fz="clamp(var(--mantine-font-size-lg), min(32cqw, 100cqh), var(--mantine-h1-font-size))"
+          fw={700}
+          lh={1}
+          ta="center"
+          h="100%"
+          style={{ fontVariantNumeric: "tabular-nums", display: "grid", placeItems: "center" }}
+        >
+          {formatTimerDuration(remainingMs)}
+        </Text>
+      </Box>
+      {isStacked && (
+        <Group gap={4} w="100%" style={{ flexShrink: 0 }}>
+          {controls}
+          {progressBar}
+        </Group>
+      )}
     </Stack>
   );
 };

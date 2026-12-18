@@ -9,10 +9,14 @@ export interface CompactWeatherLayout {
   showSecondary: boolean;
 }
 
+const compactWeatherMinHeight = 65;
+const compactWeatherRowHeight = 25;
+const compactWeatherForecastHeight = 64;
+
 const compactWeatherBreakpoints = [
   { tier: "roomy", minWidth: 500, minHeight: 280 },
-  { tier: "standard", minWidth: 280, minHeight: 180 },
-  { tier: "compact", minWidth: 160, minHeight: 120 },
+  { tier: "standard", minWidth: 280, minHeight: 140 },
+  { tier: "compact", minWidth: 140, minHeight: compactWeatherMinHeight },
   { tier: "micro", minWidth: 0, minHeight: 0 },
 ] as const satisfies readonly { tier: CompactWeatherTier; minWidth: number; minHeight: number }[];
 
@@ -38,25 +42,39 @@ export const getCompactWeatherLayout = (
     };
   }
 
-  if (tier === "compact") {
+  let fittingForecastDays = Math.floor(Math.max(0, width - 24) / 64);
+  if (tier === "compact") fittingForecastDays = Math.floor(width / 92);
+  const forecastDays = Math.min(configuredDays, Math.max(1, fittingForecastDays));
+
+  if (tier === "roomy") {
     return {
-      tier: "compact",
-      forecastDays: hasForecast ? Math.min(configuredDays, Math.max(1, Math.floor(width / 92))) : 0,
-      showCity: width >= 220,
+      tier,
+      forecastDays: hasForecast ? forecastDays : 0,
+      showCity: true,
       showCondition: true,
       showHighLow: true,
-      showSecondary: false,
+      showSecondary: true,
     };
   }
 
-  const availableForecastWidth = Math.max(0, width - 24);
+  let spareHeight = height - compactWeatherMinHeight;
+  const fits = (rowHeight: number) => {
+    if (spareHeight < rowHeight) return false;
+    spareHeight -= rowHeight;
+    return true;
+  };
+  const showCondition = fits(compactWeatherRowHeight);
+  const showForecast = hasForecast && fits(compactWeatherForecastHeight);
+  const showSecondary = tier === "standard" && !hasForecast && fits(compactWeatherRowHeight);
+  const showCity = (tier === "standard" || width >= 220) && fits(compactWeatherRowHeight);
+
   return {
     tier,
-    forecastDays: hasForecast ? Math.min(configuredDays, Math.max(1, Math.floor(availableForecastWidth / 64))) : 0,
-    showCity: true,
-    showCondition: true,
+    forecastDays: showForecast ? forecastDays : 0,
+    showCity,
+    showCondition,
     showHighLow: true,
-    showSecondary: true,
+    showSecondary,
   };
 };
 
