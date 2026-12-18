@@ -610,7 +610,7 @@ export const SetupStudio = ({ environment, assistantConfiguration }: OnboardingS
       const target = environment.availableBoards.find((candidate) => candidate.id === id);
       if (!target) return;
       sounds.click();
-      updateBoard({ id: target.id, nameOverride: null });
+      updateBoard({ id: target.id, explicitlySelected: true, nameOverride: null });
     },
     themeId,
     setThemeId: (value) => {

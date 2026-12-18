@@ -15,6 +15,7 @@ const setupDraftSchema = z.object({
   board: z
     .object({
       id: z.string().nullable(),
+      explicitlySelected: z.boolean(),
       nameOverride: z.string().nullable(),
       columnCount: z.number().int().min(8).max(24),
       leftSidebar: z.boolean(),
@@ -43,9 +44,10 @@ export const useSetupDraftValue = <K extends keyof SetupDraft>(name: K, defaultV
 export const useSetupBoardDraft = ({ initialBoard, availableBoards }: OnboardingEnvironment) => {
   const [draft, setDraft] = useSetupDraftValue("board", null);
   const target = initialBoard ?? (availableBoards.length === 1 ? availableBoards[0] : null);
-  const selected = availableBoards.find((candidate) => candidate.id === draft?.id);
+  const selected = availableBoards.find((candidate) => draft?.explicitlySelected && candidate.id === draft.id);
   const defaults = {
     id: target?.id ?? null,
+    explicitlySelected: false,
     nameOverride: null,
     columnCount: 10,
     leftSidebar: false,
