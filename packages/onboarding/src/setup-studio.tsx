@@ -100,6 +100,7 @@ import type { OnboardingStudioProps } from "./types";
 import { getBoardValidationErrors } from "./board-validation";
 import { OnboardingBackdrop } from "./onboarding-backdrop";
 import { OnboardingWordmark } from "./onboarding-wordmark";
+import { clearSetupDraft, useSetupDraftValue } from "./setup-draft";
 import { OnboardingFloatingControl, ServiceUrlTemplate } from "./service-url-template";
 import { useOnboardingSounds } from "./use-onboarding-sounds";
 import {
@@ -168,7 +169,7 @@ export const SetupStudio = ({ environment, assistantConfiguration }: OnboardingS
   const [incompleteConnectionConfirmationOpened, setIncompleteConnectionConfirmationOpened] = useState(false);
   const [sectionAfterSkipping, setSectionAfterSkipping] = useState<StudioSection>("board");
   const [selectedLocale, setSelectedLocale] = useState(currentLocale);
-  const [themeId, setThemeId] = useState<ThemeId>("default");
+  const [themeId, setThemeId] = useSetupDraftValue<ThemeId>("themeId", "default");
   const [serverOrigin, setServerOrigin] = useState(environment.serverOrigin);
   const [urlMode, setUrlMode] = useState<UrlTemplateMode>("hostPort");
   const [serverAddressEdited, setServerAddressEdited] = useState(false);
@@ -177,7 +178,7 @@ export const SetupStudio = ({ environment, assistantConfiguration }: OnboardingS
     normalizeServiceUrl(serverOrigin) !== null &&
     normalizeServiceUrl(buildIntegrationUrl("sonarr", serverOrigin, urlMode)) !== null;
   const serverAddressReviewed = serverAddressValid && (serverAddressEdited || serverAddressConfirmed);
-  const [analyticsEnabled, setAnalyticsEnabled] = useState(true);
+  const [analyticsEnabled, setAnalyticsEnabled] = useSetupDraftValue("analyticsEnabled", true);
   const [selectedKinds, setSelectedKinds] = useState<IntegrationKind[]>([]);
   const [selectedIntegrationSourceIds, setSelectedIntegrationSourceIds] = useState<string[]>([]);
   const [drafts, setDrafts] = useState<IntegrationDraft[]>([]);
@@ -187,11 +188,14 @@ export const SetupStudio = ({ environment, assistantConfiguration }: OnboardingS
     selectedKinds.length > 0 || selectedIntegrationSourceIds.length > 0 || selectedAppIds.length > 0;
   const initialBoard =
     environment.initialBoard ?? (environment.availableBoards.length === 1 ? environment.availableBoards[0] : null);
-  const [selectedBoardId, setSelectedBoardId] = useState<string | null>(initialBoard?.id ?? null);
-  const [boardName, setBoardName] = useState(initialBoard?.name ?? "dashboard");
-  const [columnCount, setColumnCount] = useState(10);
-  const [leftSidebar, setLeftSidebar] = useState(false);
-  const [rightSidebar, setRightSidebar] = useState(false);
+  const [draftBoardId, setSelectedBoardId] = useSetupDraftValue<string | null>("boardId", initialBoard?.id ?? null);
+  const selectedBoardId = environment.availableBoards.some((board) => board.id === draftBoardId)
+    ? draftBoardId
+    : (initialBoard?.id ?? null);
+  const [boardName, setBoardName] = useSetupDraftValue("boardName", initialBoard?.name ?? "dashboard");
+  const [columnCount, setColumnCount] = useSetupDraftValue("columnCount", 10);
+  const [leftSidebar, setLeftSidebar] = useSetupDraftValue("leftSidebar", false);
+  const [rightSidebar, setRightSidebar] = useSetupDraftValue("rightSidebar", false);
   const [boardValidationAttempted, setBoardValidationAttempted] = useState(false);
   const applyLock = useRef(false);
   const [applyProgress, setApplyProgress] = useState(0);
@@ -523,6 +527,7 @@ export const SetupStudio = ({ environment, assistantConfiguration }: OnboardingS
     } catch {
       return;
     }
+    clearSetupDraft();
 
     const dockerWarningCount =
       completion.docker.missingSourceIds.length +
