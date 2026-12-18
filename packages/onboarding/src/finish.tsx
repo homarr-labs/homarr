@@ -1,6 +1,7 @@
 "use client";
 
 import type { MouseEvent as ReactMouseEvent } from "react";
+import { useEffect } from "react";
 import { Alert, Button, Group, Paper, SimpleGrid, Stack, Text, ThemeIcon, Title } from "@mantine/core";
 import { IconArrowRight, IconBook2, IconSparkles, IconTool } from "@tabler/icons-react";
 
@@ -11,6 +12,7 @@ import { Link } from "@homarr/ui";
 import { celebrateWithConfetti } from "./confetti";
 import { OnboardingBackdrop } from "./onboarding-backdrop";
 import { OnboardingWordmark } from "./onboarding-wordmark";
+import { clearSetupDraft } from "./setup-draft";
 import type { OnboardingStudioProps } from "./types";
 import { useOnboardingSounds } from "./use-onboarding-sounds";
 import classes from "./onboarding-studio.module.css";
@@ -19,6 +21,7 @@ export const Finish = ({ environment }: OnboardingStudioProps) => {
   const t = useI18n("init.studio.finish");
   const tReview = useI18n("init.studio.review");
   const sounds = useOnboardingSounds();
+  useEffect(clearSetupDraft, []);
   const { setupRecovery } = environment;
   const recovered = typeof setupRecovery === "string";
   const board = environment.initialBoard ?? environment.availableBoards[0];
