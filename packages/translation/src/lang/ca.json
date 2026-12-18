@@ -4,6 +4,7 @@
       "navigationLabel": "Seccions d'inici",
       "back": "Enrere",
       "buildBoard": "Crea el meu tauler",
+      "draftWriteFailed": "",
       "common": {
         "unknownError": "Alguna cosa ha fallat. Les vostres opcions encara són aquí; torneu-ho a provar."
       },

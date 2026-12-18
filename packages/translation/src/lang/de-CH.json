@@ -4,6 +4,7 @@
       "navigationLabel": "Onboarding-Abschnitte",
       "back": "Zurück",
       "buildBoard": "Mein Board erstellen",
+      "draftWriteFailed": "",
       "common": {
         "unknownError": "Etwas ist schiefgelaufen. Deine Auswahl ist noch vorhanden. Versuche es erneut."
       },

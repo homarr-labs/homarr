@@ -4,6 +4,7 @@
       "navigationLabel": "Sissejuhatuse jaotised",
       "back": "Tagasi",
       "buildBoard": "Koosta minu paneel",
+      "draftWriteFailed": "",
       "common": {
         "unknownError": "Midagi läks valesti. Sinu valikud on endiselt alles; proovi uuesti."
       },

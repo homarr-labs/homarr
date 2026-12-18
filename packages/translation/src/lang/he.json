@@ -4,6 +4,7 @@
       "navigationLabel": "מקטעי הגדרה ראשונית",
       "back": "חזרה",
       "buildBoard": "בנה את הלוח שלי",
+      "draftWriteFailed": "",
       "common": {
         "unknownError": "משהו השתבש. הבחירות שלך עדיין כאן; נסה שוב."
       },

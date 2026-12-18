@@ -4,6 +4,7 @@
       "navigationLabel": "Kurulum bölümleri",
       "back": "Geri",
       "buildBoard": "Panomu oluşturun",
+      "draftWriteFailed": "",
       "common": {
         "unknownError": "Bir şeyler ters gitti. Seçimleriniz hâlâ burada; tekrar deneyin."
       },

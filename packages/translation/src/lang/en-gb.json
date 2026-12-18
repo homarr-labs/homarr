@@ -4,6 +4,7 @@
       "navigationLabel": "Getting started sections",
       "back": "Back",
       "buildBoard": "Create my board",
+      "draftWriteFailed": "",
       "common": {
         "unknownError": "Something went wrong. Your choices are still here; please try again."
       },

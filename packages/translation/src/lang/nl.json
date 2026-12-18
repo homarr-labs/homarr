@@ -4,6 +4,7 @@
       "navigationLabel": "Secties onboarding",
       "back": "Achterzijde",
       "buildBoard": "Bouw mijn bord",
+      "draftWriteFailed": "",
       "common": {
         "unknownError": "Er is iets fout gegaan. Uw keuzes zijn hier nog; probeer het opnieuw."
       },

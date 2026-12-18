@@ -4,6 +4,7 @@
       "navigationLabel": "Sekcie úvodného nastavenia",
       "back": "Späť",
       "buildBoard": "Vytvoriť moju tabuľu",
+      "draftWriteFailed": "",
       "common": {
         "unknownError": "Niečo sa pokazilo. Vaše voľby sú stále k dispozícii; skúste to znova."
       },

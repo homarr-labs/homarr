@@ -4,6 +4,7 @@
       "navigationLabel": "Pradinio nustatymo skiltys",
       "back": "Atgal",
       "buildBoard": "Sukurti mano lentą",
+      "draftWriteFailed": "",
       "common": {
         "unknownError": "Kažkas nepavyko. Jūsų pasirinkimai išsaugoti; bandykite dar kartą."
       },

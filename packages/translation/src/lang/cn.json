@@ -4,6 +4,7 @@
       "navigationLabel": "初始化向导分区",
       "back": "返回",
       "buildBoard": "构建我的看板",
+      "draftWriteFailed": "",
       "common": {
         "unknownError": "出错了。您所做的选择仍会保留，请重试。"
       },

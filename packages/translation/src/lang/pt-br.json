@@ -4,6 +4,7 @@
       "navigationLabel": "Seções de integração",
       "back": "Anterior",
       "buildBoard": "Construir minha placa",
+      "draftWriteFailed": "",
       "common": {
         "unknownError": "Algo deu errado. Suas escolhas ainda estão aqui; tente novamente."
       },

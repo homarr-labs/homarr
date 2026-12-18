@@ -4,6 +4,7 @@
       "navigationLabel": "Razdelki za uvajanje",
       "back": "Nazaj",
       "buildBoard": "Izdelaj mojo ploščo",
+      "draftWriteFailed": "",
       "common": {
         "unknownError": "Nekaj je šlo narobe. Vaše izbire so še vedno tukaj; poskusite znova."
       },

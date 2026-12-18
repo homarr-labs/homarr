@@ -4,6 +4,7 @@
       "navigationLabel": "Onboarding avsnitt",
       "back": "Tilbake",
       "buildBoard": "Bygg min tavle",
+      "draftWriteFailed": "",
       "common": {
         "unknownError": "Noe gikk galt. Dine valg er fortsatt her; prøv igjen."
       },

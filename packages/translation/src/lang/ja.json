@@ -4,6 +4,7 @@
       "navigationLabel": "初期登録セクション",
       "back": "戻る",
       "buildBoard": "ボードを作る",
+      "draftWriteFailed": "",
       "common": {
         "unknownError": "問題が発生しました。あなたの選択はまだここにあります。もう一度やり直してください。"
       },
