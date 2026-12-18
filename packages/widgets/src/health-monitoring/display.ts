@@ -1,3 +1,4 @@
+import { formatTemperatureValue, temperatureUnit, toPreferredTemperature } from "../common/temperature";
 import type { WidgetComponentProps } from "../definition";
 import type { ScopedTranslationFunction } from "@homarr/translation";
 import type { HealthAlert, HealthSystemSnapshot } from "./model";
@@ -51,9 +52,11 @@ export function percentage(value: number | null | undefined) {
 }
 
 export function temperature(value: number | null | undefined, fahrenheit: boolean) {
-  if (value === null || value === undefined || !Number.isFinite(value)) return "—";
-  if (fahrenheit) return (value * 1.8 + 32).toFixed(1) + "°F";
-  return value.toFixed(1) + "°C";
+  return temperatureLabel(toPreferredTemperature(value, fahrenheit), fahrenheit);
+}
+
+export function temperatureLabel(value: number | null, fahrenheit: boolean) {
+  return formatTemperatureValue(value, 1, temperatureUnit(fahrenheit)) ?? "—";
 }
 
 export function pressureColor(value: number | null, threshold: number, normal: string) {

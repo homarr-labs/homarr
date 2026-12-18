@@ -3,6 +3,7 @@ import { Box, Group, Stack, Text } from "@mantine/core";
 import { clientApi } from "@homarr/api/client";
 import { zoomCompensatedSize } from "@homarr/ui";
 
+import { formatTemperatureFromCelsius } from "../common/temperature";
 import { AnimatedWeatherIcon } from "../weather/animated-icon";
 import { WeatherDescription } from "../weather/icon";
 
@@ -34,14 +35,10 @@ export const ClockWeatherSummary = ({
 
   if (!weather) return null;
 
-  const temperature = isFahrenheit ? weather.current.temperature * (9 / 5) + 32 : weather.current.temperature;
-  const unit = isFahrenheit ? "°F" : "°C";
+  const formatTemperature = (value: number | null | undefined) =>
+    formatTemperatureFromCelsius(value, isFahrenheit, 0) ?? "—";
+  const temperature = formatTemperature(weather.current.temperature);
   const today = weather.daily[0];
-  const formatTemperature = (value: number | null | undefined) => {
-    if (value === undefined || value === null) return "—";
-    const preferred = isFahrenheit ? value * (9 / 5) + 32 : value;
-    return `${Math.round(preferred)}${unit}`;
-  };
 
   const weatherColor = colorByDayNight
     ? `var(--mantine-color-${weather.current.isDay ? dayColor : nightColor}-5)`
@@ -58,8 +55,7 @@ export const ClockWeatherSummary = ({
             style={{ ...zoomCompensatedSize(28), ...(weatherColor ? { color: weatherColor } : undefined) }}
           />
           <Text size="sm" fw={600} c={weatherColor}>
-            {Math.round(temperature)}
-            {unit}
+            {temperature}
           </Text>
           <WeatherDescription weatherOnly weatherCode={weather.current.weatherCode} />
         </Group>
@@ -72,8 +68,7 @@ export const ClockWeatherSummary = ({
             style={{ ...zoomCompensatedSize(26), ...(weatherColor ? { color: weatherColor } : undefined) }}
           />
           <Text size="xs" c={weatherColor ?? "dimmed"}>
-            {Math.round(temperature)}
-            {unit}
+            {temperature}
           </Text>
         </Stack>
       )}

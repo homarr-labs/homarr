@@ -9,8 +9,9 @@ import { useCurrentIntlLocale, useI18n } from "@homarr/translation/client";
 
 import { makeTooltipProps, MonitoringChartPanel, monitoringChartColors } from "../common/monitoring-chart";
 import type { MonitoringAreaChartProps } from "../common/monitoring-chart";
+import { toPreferredTemperature } from "../common/temperature";
 import type { HealthOptions } from "./display";
-import { historyWaitingMessage, historyWindowSeconds } from "./display";
+import { historyWaitingMessage, historyWindowSeconds, temperatureLabel } from "./display";
 import { finiteReading } from "./model";
 import type { HealthSystemSnapshot } from "./model";
 
@@ -55,22 +56,19 @@ export function SystemHistory({ snapshot, width, height, options, mode = "system
           memory: sample.memory,
           download: sample.networkDown,
           upload: sample.networkUp,
-          temperature: convertedTemperature(sample.temperature, options.fahrenheit),
+          temperature: toPreferredTemperature(sample.temperature, options.fahrenheit),
         };
         for (const [id, gpu] of Object.entries(sample.gpu)) {
           point["gpu:" + id] = gpu.usage;
           point["gpuMemory:" + id] = gpu.memory;
-          point["gpuTemperature:" + id] = convertedTemperature(gpu.temperature, options.fahrenheit);
+          point["gpuTemperature:" + id] = toPreferredTemperature(gpu.temperature, options.fahrenheit);
         }
         return point;
       });
   }, [locale, options.fahrenheit, options.historyWindow, system.history]);
 
   const has = (key: string) => data.some((point) => typeof point[key] === "number");
-  const degrees = (value: number) => {
-    if (options.fahrenheit) return value.toFixed(1) + "°F";
-    return value.toFixed(1) + "°C";
-  };
+  const degrees = (value: number) => temperatureLabel(value, options.fahrenheit);
   const metrics: Metric[] = [];
   if (mode === "system") {
     if (has("cpu") || snapshot.cpuPercent !== null)
@@ -114,7 +112,7 @@ export function SystemHistory({ snapshot, width, height, options, mode = "system
         series: [{ name: "temperature", label: t("cpuTemperature"), color: monitoringChartColors.write }],
         format: degrees,
         maximum: "auto",
-        current: convertedTemperature(snapshot.temperature, options.fahrenheit),
+        current: toPreferredTemperature(snapshot.temperature, options.fahrenheit),
       });
   } else if (gpuId !== undefined) {
     const gpu = system.health?.gpu.find((device) => device.gpuId === gpuId);
@@ -136,7 +134,7 @@ export function SystemHistory({ snapshot, width, height, options, mode = "system
       {
         prefix: "gpuTemperature:",
         title: t("gpuTemperature"),
-        current: convertedTemperature(gpu?.temperature, options.fahrenheit),
+        current: toPreferredTemperature(gpu?.temperature, options.fahrenheit),
         format: degrees,
         maximum: "auto",
       },
@@ -247,11 +245,4 @@ export function SystemHistory({ snapshot, width, height, options, mode = "system
       />
     </Stack>
   );
-}
-
-function convertedTemperature(value: number | null | undefined, fahrenheit: boolean) {
-  const reading = finiteReading(value);
-  if (reading === null) return null;
-  if (fahrenheit) return reading * 1.8 + 32;
-  return reading;
 }

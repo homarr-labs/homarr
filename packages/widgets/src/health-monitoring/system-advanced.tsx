@@ -25,7 +25,14 @@ import { useCurrentIntlLocale, useI18n } from "@homarr/translation/client";
 import { makeTooltipProps, MonitoringChartPanel, monitoringChartColors } from "../common/monitoring-chart";
 import { MonitoringComparisonChart } from "../common/monitoring-comparison-chart";
 import { useWidgetNow } from "../common/use-widget-now";
-import { historyWaitingMessage, needsAttention, percentage, pressureColor, temperature } from "./display";
+import {
+  historyWaitingMessage,
+  needsAttention,
+  percentage,
+  pressureColor,
+  temperature,
+  temperatureLabel,
+} from "./display";
 import type { HealthOptions } from "./display";
 import { getHealthMetricOrder } from "./configuration";
 import { comparisonHistory, comparisonTimeDomain, hasHistoryReading } from "./comparison-history";
@@ -348,11 +355,7 @@ export function SystemHistoryComparison({
   let formatter = percent;
   if (selectedMetric === "memory") formatter = formatBytes;
   if (selectedMetric === "networkDown" || selectedMetric === "networkUp") formatter = formatByteRate;
-  if (selectedMetric === "temperature")
-    formatter = (value: number) => {
-      if (options.fahrenheit) return value.toFixed(1) + "°F";
-      return value.toFixed(1) + "°C";
-    };
+  if (selectedMetric === "temperature") formatter = (value) => temperatureLabel(value, options.fahrenheit);
   let maximum: number | string = "auto";
   if (selectedMetric === "cpu") maximum = 100;
   let guidance;
