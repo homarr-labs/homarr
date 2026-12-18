@@ -22,10 +22,12 @@ export function useHealthHistory(
     return {};
   });
 
-  const observations = reconcileSystemObservations(previous, results, (source, health, time) => {
+  const observations = reconcileSystemObservations(previous, results, queryUpdatedAt, (source, health, time) => {
     const timestamp = time || queryUpdatedAt;
     if (!Number.isFinite(timestamp) || timestamp <= 0) return;
-    return appendHealthSample(source?.items ?? [], createHealthSample(timestamp, health), refreshInterval);
+    let history = source?.items ?? [];
+    if (time > 0 && time <= (source?.lastReadingAt ?? 0)) history = history.filter((sample) => sample.time < time);
+    return appendHealthSample(history, createHealthSample(timestamp, health), refreshInterval);
   });
   if (observations !== previous) setObservations(observations);
 

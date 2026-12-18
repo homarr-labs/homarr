@@ -61,10 +61,11 @@ export function updateResourceHistories(
   previous: ResourceHistories,
   selectionKey: string,
   results: SystemResults | undefined,
+  receivedAt: number,
   limit: number,
 ): ResourceHistories {
   const prior = selectionKey === previous.selectionKey ? previous.sources : {};
-  const sources = reconcileSystemObservations(prior, results, (source, health) => {
+  const sources = reconcileSystemObservations(prior, results, receivedAt, (source, health) => {
     if (source?.current.healthInfo === null && health === null) return source.items;
     return appendBoundedHistory(source?.items ?? [], toChartItem(health), limit);
   });

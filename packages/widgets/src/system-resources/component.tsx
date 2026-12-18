@@ -90,7 +90,13 @@ export default function SystemResources({
   const observations = getUsableWidgetQueryData(healthQuery);
   const selectionKey = integrationIds.join("\u0000");
   const [previous, setHistories] = useState<ResourceHistories>({ selectionKey, sources: {} });
-  const histories = updateResourceHistories(previous, selectionKey, observations, ADVANCED_HISTORY_SIZE);
+  const histories = updateResourceHistories(
+    previous,
+    selectionKey,
+    observations,
+    healthQuery.dataUpdatedAt,
+    ADVANCED_HISTORY_SIZE,
+  );
   if (histories !== previous) setHistories(histories);
 
   const results = observations?.map((result) => histories.sources[result.integrationId]?.current ?? result) ?? [];

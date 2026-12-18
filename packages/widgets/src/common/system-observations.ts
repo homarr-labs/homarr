@@ -6,6 +6,7 @@ type SystemResult = SystemResults[number];
 interface SystemObservation<T> {
   current: SystemResult;
   lastReadingAt: number;
+  receivedAt: number;
   items: T[];
 }
 
@@ -14,6 +15,7 @@ export type SystemObservations<T> = Record<string, SystemObservation<T>>;
 export function reconcileSystemObservations<T>(
   previous: SystemObservations<T>,
   results: SystemResults | undefined,
+  receivedAt: number,
   append: (
     source: SystemObservation<T> | undefined,
     health: SystemResult["healthInfo"],
@@ -36,12 +38,24 @@ export function reconcileSystemObservations<T>(
     }
     const lastReadingAt = prior?.lastReadingAt ?? 0;
     const time = new Date(updatedAt ?? 0).getTime();
-    const undatedFailure = healthInfo === null && !updatedAt;
-    if (!undatedFailure && (!Number.isFinite(time) || time <= lastReadingAt)) continue;
+    if (!Number.isFinite(time)) continue;
+    const failure = healthInfo === null;
+    const undatedFailure = failure && !updatedAt;
+    const newerResponse = Boolean(updatedAt) && receivedAt > (prior?.receivedAt ?? 0);
+    let failedAt = Number.POSITIVE_INFINITY;
+    if (prior?.current.healthInfo === null && prior.current.updatedAt) failedAt = prior.current.updatedAt.getTime();
+    const surfaced = failure && newerResponse;
+    const resumed = newerResponse && time > failedAt;
+    if (!undatedFailure && !surfaced && !resumed && time <= lastReadingAt) continue;
 
     const items = append(prior, healthInfo, time);
-    if (!items || items === prior?.items) continue;
-    next[integrationId] = { current: result, lastReadingAt: healthInfo === null ? lastReadingAt : time, items };
+    if (!items || (items === prior?.items && !surfaced)) continue;
+    next[integrationId] = {
+      current: result,
+      lastReadingAt: failure ? lastReadingAt : time,
+      receivedAt: Math.max(receivedAt, prior?.receivedAt ?? 0),
+      items,
+    };
     changed = true;
   }
   if (!changed && Object.keys(next).length === Object.keys(previous).length) return previous;
