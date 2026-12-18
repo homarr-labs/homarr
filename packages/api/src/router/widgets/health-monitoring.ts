@@ -15,6 +15,7 @@ interface SystemHealthQueryResult {
   integrationName: string;
   healthInfo: SystemHealthMonitoring | null;
   updatedAt: Date;
+  sampledDuringPoll?: boolean;
   error?: string;
 }
 
@@ -63,6 +64,7 @@ export const healthMonitoringRouter = createTRPCRouter({
       return await settleIntegrationQueries<(typeof ctx.integrations)[number], SystemHealthQueryResult>(
         ctx.integrations,
         async (integration) => {
+          const pollStartedAt = Date.now();
           const { data, timestamp } = await systemInfoRequestHandler
             .handler(integration, {})
             .getDataAsync({ maxAgeMs: input.refreshInterval * 1000 });
@@ -71,6 +73,10 @@ export const healthMonitoringRouter = createTRPCRouter({
             integrationName: integration.name,
             healthInfo: legacyWidget ? forLegacyWidget(data, integration.kind) : data,
             updatedAt: timestamp,
+            ...(isWidget &&
+              !legacyWidget && {
+                sampledDuringPoll: timestamp.getTime() >= pollStartedAt && timestamp.getTime() <= Date.now(),
+              }),
           };
         },
         {

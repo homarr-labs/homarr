@@ -30,7 +30,7 @@ export function reconcileSystemObservations<T>(
     const prior = previous[integrationId];
     if (prior) {
       next[integrationId] = prior;
-      if (updatedAt && prior.current === result) continue;
+      if (receivedAt < prior.receivedAt || (updatedAt && prior.current === result)) continue;
       if (prior.current.integrationName !== integrationName) {
         next[integrationId] = { ...prior, current: { ...prior.current, integrationName } };
         changed = true;
@@ -42,10 +42,11 @@ export function reconcileSystemObservations<T>(
     const failure = healthInfo === null;
     const undatedFailure = failure && !updatedAt;
     const newerResponse = Boolean(updatedAt) && receivedAt > (prior?.receivedAt ?? 0);
-    let failedAt = Number.POSITIVE_INFINITY;
-    if (prior?.current.healthInfo === null && prior.current.updatedAt) failedAt = prior.current.updatedAt.getTime();
     const surfaced = failure && newerResponse;
-    const resumed = newerResponse && time > failedAt;
+    const resumed =
+      newerResponse &&
+      prior?.current.healthInfo === null &&
+      (result.sampledDuringPoll ?? time > (prior.current.updatedAt?.getTime() ?? Number.POSITIVE_INFINITY));
     if (!undatedFailure && !surfaced && !resumed && time <= lastReadingAt) continue;
 
     const items = append(prior, healthInfo, time);
