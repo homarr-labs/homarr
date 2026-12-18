@@ -79,7 +79,7 @@ export const healthMonitoringRouter = createTRPCRouter({
         async (integration) => {
           const { data, timestamp, sampleOrder, sampleOrigin } = await systemInfoRequestHandler
             .handler(integration, {})
-            .getDataAsync({ maxAgeMs: input.refreshInterval * 1000, maxLocalAgeMs: 0 })
+            .getDataAsync({ maxAgeMs: input.refreshInterval * 1000, maxLocalAgeMs: includeSampleOrder ? 0 : undefined })
             .catch((error: unknown) => {
               if (includeSampleOrder) {
                 const failedAt = getHealthSampleOrder();

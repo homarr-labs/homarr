@@ -301,6 +301,7 @@ export const createRequestHandler = <TData, TInput extends Record<string, unknow
           }
           return now < expiresAt;
         };
+        const preferShared = maxLocalAgeMs === 0;
         const isCacheEnabled = typeof ttl === "function" || ttl > 0;
         const baseKey = options.getCacheKey?.(input) ?? JSON.stringify(input);
         const requestGeneration = generation;
@@ -317,7 +318,7 @@ export const createRequestHandler = <TData, TInput extends Record<string, unknow
         const inflightKey = `${requestGeneration}:${key}`;
         let cached: CacheEntry<TData> | undefined;
         while (true) {
-          cached = sharedCache?.isShared && maxLocalAgeMs === 0 ? undefined : getFromMemory(key);
+          cached = preferShared && sharedCache?.isShared ? undefined : getFromMemory(key);
           if (
             cached &&
             sharedCache?.isShared &&
@@ -344,7 +345,21 @@ export const createRequestHandler = <TData, TInput extends Record<string, unknow
           scheduleExpiry();
           cached = undefined;
         }
+        const readSharedAsync = async (adapter: SharedCacheAdapter<TData>) => {
+          const entry = await adapter.getAsync();
+          if (!preferShared) return entry;
+          throwIfDeadlineExceeded(deadlineAt);
+          if (!adapter.isShared) return getFromMemory(key);
+          return entry;
+        };
         if (upstreamSettlements.has(inflightKey) || inflight.size >= MAX_INFLIGHT_REQUESTS) {
+          if (preferShared && sharedCache?.isShared && cache.has(key)) {
+            const latest = await readSharedAsync(sharedCache);
+            if (latest && canReuse(latest)) {
+              storeInMemory(key, latest, requestGeneration);
+              return latest;
+            }
+          }
           if (options.fallbackToStaleOnError && cached) return cached;
           throw new RequestHandlerOverloadedError();
         }
@@ -365,7 +380,7 @@ export const createRequestHandler = <TData, TInput extends Record<string, unknow
           };
 
           if (sharedCache?.isShared) {
-            const hit = checkSharedEntry(await sharedCache.getAsync());
+            const hit = checkSharedEntry(await readSharedAsync(sharedCache));
             if (hit) return hit;
 
             lockToken = await sharedCache.acquireRefreshLockAsync();
