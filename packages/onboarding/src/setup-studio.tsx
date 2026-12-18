@@ -100,7 +100,7 @@ import type { OnboardingStudioProps } from "./types";
 import { getBoardValidationErrors } from "./board-validation";
 import { OnboardingBackdrop } from "./onboarding-backdrop";
 import { OnboardingWordmark } from "./onboarding-wordmark";
-import { clearSetupDraft, useSetupBoardDraft, useSetupDraftValue } from "./setup-draft";
+import { useSetupBoardDraft, useSetupDraftValue } from "./setup-draft";
 import { OnboardingFloatingControl, ServiceUrlTemplate } from "./service-url-template";
 import { useOnboardingSounds } from "./use-onboarding-sounds";
 import {
@@ -217,7 +217,6 @@ export const SetupStudio = ({ environment, assistantConfiguration }: OnboardingS
           .query(undefined, { signal: AbortSignal.timeout(5000) })
           .catch(() => null);
         if (step?.current === "finish") {
-          clearSetupDraft();
           recoverFinish(error.data ? "alreadyComplete" : "unconfirmed");
           return;
         }
@@ -520,7 +519,6 @@ export const SetupStudio = ({ environment, assistantConfiguration }: OnboardingS
     } catch {
       return;
     }
-    clearSetupDraft();
 
     const dockerWarningCount =
       completion.docker.missingSourceIds.length +
