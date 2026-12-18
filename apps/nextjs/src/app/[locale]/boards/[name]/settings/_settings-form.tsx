@@ -95,10 +95,12 @@ export const BoardSettingsForm = ({
     },
   });
 
-  const uncertainLayoutIds = useRef(new Set<string>());
+  const [uncertainLayoutIds, setUncertainLayoutIds] = useState<string[]>([]);
+  const layoutsChanged = form.isDirty("layouts") || uncertainLayoutIds.length > 0;
+  const hasChanges = layoutsChanged || form.isDirty();
   const lastSavedRef = useRef({ pageTitle: board.pageTitle, logoImageUrl: board.logoImageUrl });
 
-  useUnsavedChangesGuard(form.isDirty(), { guardBeforeUnload: env.NODE_ENV !== "development" });
+  useUnsavedChangesGuard(hasChanges, { guardBeforeUnload: env.NODE_ENV !== "development" });
 
   useEffect(() => {
     return () => {
@@ -115,7 +117,6 @@ export const BoardSettingsForm = ({
     const defaults = form.getInitialValues();
     const { layouts: submittedLayouts, ...partialSettings } = values;
     const changedSettings = objectEntries(partialSettings).filter(([field, value]) => value !== defaults[field]);
-    const layoutsChanged = form.isDirty("layouts");
     if (changedSettings.length === 0 && !layoutsChanged) return values;
 
     setIsPending(true);
@@ -129,13 +130,13 @@ export const BoardSettingsForm = ({
             id: board.id,
             layouts: normalizeMobileLayoutGutters(submittedLayouts),
             initialLayouts: defaults.layouts,
-            recoverLayoutIds: drafts.filter((id) => uncertainLayoutIds.current.has(id)),
+            recoverLayoutIds: uncertainLayoutIds,
           })
           .catch((error: unknown) => {
-            if (!isRefusedSave(error)) uncertainLayoutIds.current = new Set(drafts);
+            if (!isRefusedSave(error)) setUncertainLayoutIds([...new Set([...uncertainLayoutIds, ...drafts])]);
             throw error;
           });
-        uncertainLayoutIds.current.clear();
+        setUncertainLayoutIds([]);
         canonicalValues = { ...values, layouts };
         form.setValues(canonicalValues);
         form.resetDirty({ ...defaults, layouts });
@@ -157,6 +158,7 @@ export const BoardSettingsForm = ({
       let message = t("notification.update.error");
       if (isRecord(error) && isRecord(error.data) && error.data.code === "CONFLICT") {
         message = t("notification.update.boardConflict");
+        if (uncertainLayoutIds.length > 0) message = tSection("layout.responsive.unconfirmedSave");
         const conflict = error.data.error;
         if (isRecord(conflict) && typeof conflict.layoutName === "string" && typeof conflict.breakpoint === "number") {
           const index = submittedLayouts.findIndex((layout) => layout.breakpoint === conflict.breakpoint);
@@ -179,7 +181,7 @@ export const BoardSettingsForm = ({
 
   const handleDiscard = () => {
     form.clearErrors();
-    uncertainLayoutIds.current.clear();
+    setUncertainLayoutIds([]);
     form.setValues(form.getInitialValues());
     form.resetDirty();
     updateBoard((previous) => ({
@@ -197,6 +199,7 @@ export const BoardSettingsForm = ({
           <LayoutSettingsContent
             board={board}
             form={form}
+            hasChanges={hasChanges}
             isSaving={isPending}
             saveSettingsAsync={() => saveSettingsAsync(form.values)}
           />
@@ -207,7 +210,7 @@ export const BoardSettingsForm = ({
             <CustomCssSettingsContent form={form} />
           </AdvancedSettings>
 
-          {form.isDirty() && (
+          {hasChanges && (
             <UnsavedChangesBar>
               <Button type="button" disabled={isPending} variant="default" onClick={handleDiscard}>
                 {t("action.discard")}

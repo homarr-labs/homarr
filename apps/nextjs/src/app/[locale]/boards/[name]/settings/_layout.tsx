@@ -35,13 +35,14 @@ import classes from "./_layout.module.css";
 interface Props {
   board: Board;
   form: UseFormReturnType<FormValues>;
+  hasChanges: boolean;
   isSaving: boolean;
   saveSettingsAsync: () => Promise<FormValues | null>;
 }
 
 const layoutRoleOrder = { base: 0, custom: 1, mobile: 2 } as const;
 
-export const LayoutSettingsContent = ({ board, form, isSaving, saveSettingsAsync }: Props) => {
+export const LayoutSettingsContent = ({ board, form, hasChanges, isSaving, saveSettingsAsync }: Props) => {
   const tBoard = useI18n("board");
   const tLayout = useI18n("layout");
   const tCommon = useI18n("common");
@@ -74,7 +75,7 @@ export const LayoutSettingsContent = ({ board, form, isSaving, saveSettingsAsync
     setEditingLayoutId(layout.id);
     try {
       const isDraft = !form.getInitialValues().layouts.some((candidate) => candidate.id === layout.id);
-      const savedValues = form.isDirty() || isDraft ? await saveSettingsAsync() : form.values;
+      const savedValues = hasChanges || isDraft ? await saveSettingsAsync() : form.values;
       if (!savedValues) return;
       const canonicalLayout = savedValues.layouts.find((candidate) => {
         if (isDraft) return candidate.breakpoint === layout.breakpoint && candidate.role === layout.role;
@@ -250,12 +251,7 @@ export const LayoutSettingsContent = ({ board, form, isSaving, saveSettingsAsync
                       variant="subtle"
                       color="red"
                       disabled={isSaving}
-                      onClick={() => {
-                        form.setFieldValue(
-                          "layouts",
-                          form.values.layouts.filter((candidate) => candidate.id !== layout.id),
-                        );
-                      }}
+                      onClick={() => form.removeListItem("layouts", index)}
                     >
                       {tCommon("action.remove")}
                     </Button>
@@ -269,7 +265,7 @@ export const LayoutSettingsContent = ({ board, form, isSaving, saveSettingsAsync
                   disabled={isSaving || !form.isValid()}
                   onClick={() => void openLayoutEditorAsync(layout)}
                 >
-                  {form.isDirty() || !persistedLayout
+                  {hasChanges || !persistedLayout
                     ? tBoard("setting.section.layout.edit.saveAndEdit")
                     : tBoard("setting.section.layout.edit.action")}
                 </Button>

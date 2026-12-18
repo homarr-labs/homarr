@@ -3293,18 +3293,23 @@ const resolveBoardLayouts = (
   if (!stored.success) throw boardSaveConflict();
   const loadedIds = new Set(input.initialLayouts.map(({ id }) => id));
   const recovering = new Set(input.recoverLayoutIds);
+  const draftPrefix = (id: string) =>
+    `${createHash("sha256")
+      .update(JSON.stringify([input.id, id]))
+      .digest("hex")
+      .slice(0, 32)}-`;
   const submitted = input.layouts.map((layout) => {
     if (loadedIds.has(layout.id)) return layout;
-    const draftKey = createHash("sha256")
-      .update(JSON.stringify([input.id, layout.id]))
-      .digest("hex")
-      .slice(0, 32);
-    const saved = stored.data.find(({ id }) => id.startsWith(`${draftKey}-`));
+    const prefix = draftPrefix(layout.id);
+    const saved = stored.data.find(({ id }) => id.startsWith(prefix));
     if (recovering.delete(layout.id) && !saved) throw boardSaveConflict();
     if (saved && loadedIds.has(saved.id)) throw boardSaveConflict();
-    return { ...layout, id: saved?.id ?? `${draftKey}-${createId()}` };
+    return { ...layout, id: saved?.id ?? `${prefix}${createId()}` };
   });
-  if (recovering.size > 0) throw boardSaveConflict();
+  for (const draftId of recovering) {
+    const prefix = draftPrefix(draftId);
+    if (loadedIds.has(draftId) || stored.data.some(({ id }) => id.startsWith(prefix))) throw boardSaveConflict();
+  }
   const merged = getLayoutsToSave(submitted, input.initialLayouts, stored.data);
   if (!merged) throw boardSaveConflict();
   const validated = schema.safeParse(merged);

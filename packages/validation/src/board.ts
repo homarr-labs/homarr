@@ -157,7 +157,7 @@ export const boardSaveLayoutsSchema = z.object({
     .array(z.string())
     .optional()
     .describe(
-      "After a lost save response, send the affected draft IDs with initialLayouts. Recover matching layouts without recreating deleted ones. Reload on conflict.",
+      "After a lost save response, send all affected draft IDs with initialLayouts, including removed drafts. Kept drafts must exist and removed drafts must be absent. Reload on conflict.",
     ),
 });
 
