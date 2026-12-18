@@ -10,9 +10,13 @@ export const getLayoutsToSave = <TLayout extends { id: string }>(
   for (const original of loadedLayouts) {
     const current = stored.get(original.id);
     const edited = submitted.get(original.id);
-    if (!current && edited) return null;
+    if (!current) {
+      if (edited && !isDeepStrictEqual(edited, original)) return null;
+      submitted.delete(original.id);
+      continue;
+    }
     if (isDeepStrictEqual(current, original) || isDeepStrictEqual(current, edited)) continue;
-    if (!current || !isDeepStrictEqual(edited, original)) return null;
+    if (!isDeepStrictEqual(edited, original)) return null;
     submitted.set(original.id, current);
   }
 

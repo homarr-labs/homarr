@@ -2545,7 +2545,7 @@
                     }
                   },
                   "initialLayouts": {
-                    "description": "Original layouts before editing. Include to preserve concurrent additions and untouched layouts. Omit to replace the full list.",
+                    "description": "Original layouts before editing. Include to preserve concurrent edits to untouched layouts. Give each new layout a unique draft ID. Omit initialLayouts to replace the full list.",
                     "minItems": 2,
                     "type": "array",
                     "items": {
@@ -2597,6 +2597,13 @@
                         "breakpoint",
                         "role"
                       ]
+                    }
+                  },
+                  "recoverLayoutIds": {
+                    "description": "After a lost save response, send the affected draft IDs with initialLayouts. Recover matching layouts without recreating deleted ones. Reload on conflict.",
+                    "type": "array",
+                    "items": {
+                      "type": "string"
                     }
                   }
                 },

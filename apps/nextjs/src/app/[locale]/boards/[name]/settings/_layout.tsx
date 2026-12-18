@@ -73,10 +73,20 @@ export const LayoutSettingsContent = ({ board, form, isSaving, saveSettingsAsync
   const openLayoutEditorAsync = async (layout: FormValues["layouts"][number]) => {
     setEditingLayoutId(layout.id);
     try {
-      const persistedLayout = board.layouts.find((candidate) => candidate.id === layout.id);
-      const savedValues = form.isDirty() || !persistedLayout ? await saveSettingsAsync() : form.values;
-      const canonicalLayout = savedValues ? findCanonicalLayout(savedValues.layouts, layout) : undefined;
-      if (!canonicalLayout) return;
+      const isDraft = !form.getInitialValues().layouts.some((candidate) => candidate.id === layout.id);
+      const savedValues = form.isDirty() || isDraft ? await saveSettingsAsync() : form.values;
+      if (!savedValues) return;
+      const canonicalLayout = savedValues.layouts.find((candidate) => {
+        if (isDraft) return candidate.breakpoint === layout.breakpoint && candidate.role === layout.role;
+        return candidate.id === layout.id;
+      });
+      if (!canonicalLayout) {
+        showErrorNotification({
+          title: tCommon("notification.update.error"),
+          message: tCommon("notification.update.boardConflict"),
+        });
+        return;
+      }
 
       router.push(`/boards/${board.name}?layout=${encodeURIComponent(canonicalLayout.id)}&edit=true&returnTo=settings`);
     } finally {
@@ -271,10 +281,6 @@ export const LayoutSettingsContent = ({ board, form, isSaving, saveSettingsAsync
     </SectionCard>
   );
 };
-
-const findCanonicalLayout = (layouts: FormValues["layouts"], layout: FormValues["layouts"][number]) =>
-  layouts.find((candidate) => candidate.id === layout.id) ??
-  layouts.find((candidate) => candidate.breakpoint === layout.breakpoint && candidate.role === layout.role);
 
 const getNextCustomBreakpoint = (layouts: Array<{ breakpoint: number }>) => {
   const sortedBreakpoints = layouts

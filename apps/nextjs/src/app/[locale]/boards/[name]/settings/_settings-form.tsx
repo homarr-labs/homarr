@@ -5,7 +5,7 @@ import { Button, Stack } from "@mantine/core";
 import type { z } from "zod/v4";
 
 import type { RouterOutputs } from "@homarr/api";
-import { useUpdateBoard } from "@homarr/boards/updater";
+import { isRefusedSave, useUpdateBoard } from "@homarr/boards/updater";
 import { isRecord, objectEntries } from "@homarr/common";
 import { revalidatePathActionAsync } from "@homarr/common/client";
 import { env } from "@homarr/common/env-client";
@@ -95,7 +95,7 @@ export const BoardSettingsForm = ({
     },
   });
 
-  const initialValuesRef = useRef(buildInitialValues(board));
+  const uncertainLayoutIds = useRef(new Set<string>());
   const lastSavedRef = useRef({ pageTitle: board.pageTitle, logoImageUrl: board.logoImageUrl });
 
   useUnsavedChangesGuard(form.isDirty(), { guardBeforeUnload: env.NODE_ENV !== "development" });
@@ -112,7 +112,7 @@ export const BoardSettingsForm = ({
 
   const saveSettingsAsync = async (values: FormValues): Promise<FormValues | null> => {
     if (isPending) return null;
-    const defaults = initialValuesRef.current;
+    const defaults = form.getInitialValues();
     const { layouts: submittedLayouts, ...partialSettings } = values;
     const changedSettings = objectEntries(partialSettings).filter(([field, value]) => value !== defaults[field]);
     const layoutsChanged = form.isDirty("layouts");
@@ -122,15 +122,23 @@ export const BoardSettingsForm = ({
     try {
       let canonicalValues = values;
       if (layoutsChanged) {
-        const layouts = await saveLayouts.mutateAsync({
-          id: board.id,
-          layouts: normalizeMobileLayoutGutters(submittedLayouts),
-          initialLayouts: defaults.layouts,
-        });
+        const savedIds = new Set(defaults.layouts.map(({ id }) => id));
+        const drafts = submittedLayouts.map(({ id }) => id).filter((id) => !savedIds.has(id));
+        const layouts = await saveLayouts
+          .mutateAsync({
+            id: board.id,
+            layouts: normalizeMobileLayoutGutters(submittedLayouts),
+            initialLayouts: defaults.layouts,
+            recoverLayoutIds: drafts.filter((id) => uncertainLayoutIds.current.has(id)),
+          })
+          .catch((error: unknown) => {
+            if (!isRefusedSave(error)) uncertainLayoutIds.current = new Set(drafts);
+            throw error;
+          });
+        uncertainLayoutIds.current.clear();
         canonicalValues = { ...values, layouts };
-        initialValuesRef.current = { ...defaults, layouts };
         form.setValues(canonicalValues);
-        form.resetDirty(initialValuesRef.current);
+        form.resetDirty({ ...defaults, layouts });
       }
       if (changedSettings.length > 0) {
         await savePartialSettings.mutateAsync({ id: board.id, ...Object.fromEntries(changedSettings) });
@@ -138,8 +146,6 @@ export const BoardSettingsForm = ({
       }
 
       lastSavedRef.current = { pageTitle: canonicalValues.pageTitle, logoImageUrl: canonicalValues.logoImageUrl };
-      initialValuesRef.current = canonicalValues;
-      form.setInitialValues(canonicalValues);
       form.resetDirty(canonicalValues);
       await revalidatePathActionAsync(`/boards/${board.name}/settings`);
       showSuccessNotification({
@@ -173,7 +179,8 @@ export const BoardSettingsForm = ({
 
   const handleDiscard = () => {
     form.clearErrors();
-    form.setValues(initialValuesRef.current);
+    uncertainLayoutIds.current.clear();
+    form.setValues(form.getInitialValues());
     form.resetDirty();
     updateBoard((previous) => ({
       ...previous,

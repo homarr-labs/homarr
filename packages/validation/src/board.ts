@@ -151,7 +151,13 @@ export const boardSaveLayoutsSchema = z.object({
   initialLayouts: responsiveBoardLayoutsSchema
     .optional()
     .describe(
-      "Original layouts before editing. Include to preserve concurrent additions and untouched layouts. Omit to replace the full list.",
+      "Original layouts before editing. Include to preserve concurrent edits to untouched layouts. Give each new layout a unique draft ID. Omit initialLayouts to replace the full list.",
+    ),
+  recoverLayoutIds: z
+    .array(z.string())
+    .optional()
+    .describe(
+      "After a lost save response, send the affected draft IDs with initialLayouts. Recover matching layouts without recreating deleted ones. Reload on conflict.",
     ),
 });
 

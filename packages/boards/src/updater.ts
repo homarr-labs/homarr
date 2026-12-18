@@ -36,7 +36,7 @@ const isSaveConflict = (error: unknown) =>
   error instanceof BoardSaveConflictError ||
   (isRecord(error) && isRecord(error.data) && error.data.code === "CONFLICT");
 
-const isRefusedSave = (error: unknown) =>
+export const isRefusedSave = (error: unknown) =>
   isSaveConflict(error) ||
   (isRecord(error) && isRecord(error.data) && typeof error.data.httpStatus === "number" && error.data.httpStatus < 500);
 

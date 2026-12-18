@@ -3284,20 +3284,27 @@ const resolveBoardLayouts = (
   input: z.infer<typeof boardSaveLayoutsSchema>,
   storedLayouts: BoardSnapshot["layouts"],
 ) => {
-  if (!input.initialLayouts) return input.layouts;
+  if (!input.initialLayouts) {
+    if (input.recoverLayoutIds?.length) throw new TRPCError({ code: "BAD_REQUEST" });
+    return input.layouts;
+  }
   const schema = boardSaveLayoutsSchema.shape.layouts;
   const stored = schema.safeParse(normalizeMobileLayoutGutters(storedLayouts));
   if (!stored.success) throw boardSaveConflict();
   const loadedIds = new Set(input.initialLayouts.map(({ id }) => id));
+  const recovering = new Set(input.recoverLayoutIds);
   const submitted = input.layouts.map((layout) => {
     if (loadedIds.has(layout.id)) return layout;
-    const id = createHash("sha256")
+    const draftKey = createHash("sha256")
       .update(JSON.stringify([input.id, layout.id]))
       .digest("hex")
       .slice(0, 32);
-    if (loadedIds.has(id)) throw boardSaveConflict();
-    return { ...layout, id };
+    const saved = stored.data.find(({ id }) => id.startsWith(`${draftKey}-`));
+    if (recovering.delete(layout.id) && !saved) throw boardSaveConflict();
+    if (saved && loadedIds.has(saved.id)) throw boardSaveConflict();
+    return { ...layout, id: saved?.id ?? `${draftKey}-${createId()}` };
   });
+  if (recovering.size > 0) throw boardSaveConflict();
   const merged = getLayoutsToSave(submitted, input.initialLayouts, stored.data);
   if (!merged) throw boardSaveConflict();
   const validated = schema.safeParse(merged);
