@@ -5,9 +5,20 @@ import type { RouterOutputs } from "@homarr/api";
 export type SystemResults = RouterOutputs["widget"]["healthMonitoring"]["getSystemHealthStatus"];
 type SystemResult = SystemResults[number];
 
-const deliveries = new WeakMap<SystemResults, number>();
+interface Delivery {
+  requestedAt: number;
+  receivedAt: number;
+}
+
+const deliveries = new WeakMap<SystemResults, Delivery>();
+
+export function recordSystemDelivery(results: SystemResults, requestedAt: number) {
+  deliveries.set(results, { requestedAt, receivedAt: performance.timeOrigin + performance.now() });
+  return results;
+}
 
 export function shareSystemResults(previous: unknown, incoming: unknown) {
+  const delivery = Array.isArray(incoming) && deliveries.get(incoming);
   if (Array.isArray(previous) && Array.isArray(incoming) && incoming.some((result: SystemResult) => result.deferred)) {
     const retained = new Map(previous.map((result: SystemResult) => [result.integrationId, result]));
     incoming = incoming.map((result: SystemResult) => {
@@ -18,9 +29,7 @@ export function shareSystemResults(previous: unknown, incoming: unknown) {
     });
   }
   const results = replaceEqualDeep(previous, incoming);
-  if (Array.isArray(results) && !deliveries.has(results)) {
-    deliveries.set(results, performance.timeOrigin + performance.now());
-  }
+  if (delivery && Array.isArray(results) && !deliveries.has(results)) deliveries.set(results, delivery);
   return results;
 }
 
@@ -34,7 +43,8 @@ interface SystemObservation<T> {
 
 export type SystemObservations<T> = Record<string, SystemObservation<T>>;
 
-function isNewObservation<T>(prior: SystemObservation<T>, result: SystemResult, time: number, receivedAt: number) {
+function isNewObservation<T>(prior: SystemObservation<T>, result: SystemResult, time: number, delivery: Delivery) {
+  const { requestedAt, receivedAt } = delivery;
   const { current, supersededSample } = prior;
   if (
     supersededSample &&
@@ -50,10 +60,11 @@ function isNewObservation<T>(prior: SystemObservation<T>, result: SystemResult, 
       result.sampleOrigin !== current.sampleOrigin
     ) {
       if (receivedAt <= prior.receivedAt) return false;
-      if (result.localFallback && (current.healthInfo !== null || result.sampleAgeMs === undefined)) return false;
-      if (result.sampleAgeMs !== undefined) {
-        const previousTime = prior.receivedAt - (current.sampleAgeMs ?? 0);
-        return result.sampleAgeMs >= 0 && receivedAt - result.sampleAgeMs > previousTime;
+      if (result.localFallback && (current.healthInfo !== null || result.sampleOffsetMs === undefined)) return false;
+      if (result.sampleOffsetMs !== undefined) {
+        const latestPriorCollection = prior.receivedAt - (current.sampleAgeMs ?? 0);
+        const earliestCollection = requestedAt + result.sampleOffsetMs;
+        return earliestCollection > latestPriorCollection;
       }
     }
     return result.sampleOrder > current.sampleOrder;
@@ -79,7 +90,8 @@ export function reconcileSystemObservations<T>(
   ) => T[] | undefined,
 ): SystemObservations<T> {
   if (!results) return previous;
-  const receivedAt = deliveries.get(results) ?? queryUpdatedAt;
+  const delivery = deliveries.get(results) ?? { requestedAt: queryUpdatedAt, receivedAt: queryUpdatedAt };
+  const { receivedAt } = delivery;
   const next: SystemObservations<T> = {};
   let changed = false;
   for (const result of results) {
@@ -95,7 +107,7 @@ export function reconcileSystemObservations<T>(
     }
     if (result.deferred) continue;
     const time = new Date(updatedAt ?? 0).getTime();
-    if (prior && !isNewObservation(prior, result, time, receivedAt)) continue;
+    if (prior && !isNewObservation(prior, result, time, delivery)) continue;
     const failure = healthInfo === null;
     if (!Number.isFinite(time) || (!failure && time <= 0)) continue;
     let elapsed: number | undefined;

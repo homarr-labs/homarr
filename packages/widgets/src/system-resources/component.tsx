@@ -3,7 +3,6 @@
 import { useState } from "react";
 import { Box, Center, Group, ScrollArea, SimpleGrid, Stack, Text } from "@mantine/core";
 
-import { clientApi } from "@homarr/api/client";
 import { invariantTechnicalLabels } from "@homarr/definitions";
 
 import { WidgetEmptyState } from "../common/empty-state";
@@ -11,8 +10,7 @@ import { IntegrationErrorIndicator } from "../common/integration-error-indicator
 import { WidgetQueryLoadingState } from "../common/query-state-indicator";
 import type { WidgetComponentProps } from "../definition";
 import { getUsableWidgetQueryData } from "../common/query-state";
-import { shareSystemResults } from "../common/system-observations";
-import { useDemoReadOnly } from "../demo-read-only";
+import { useSystemHealthQuery } from "../common/use-system-health-query";
 import { getWidgetRefreshInterval } from "../refresh-interval";
 import { getNetworkHistory, toChartItem, updateResourceHistories } from "./history";
 import type { ChartItem, ResourceHistories } from "./history";
@@ -82,12 +80,8 @@ export default function SystemResources({
   height,
   displayMode,
 }: WidgetComponentProps<"systemResources">) {
-  const demoReadOnly = useDemoReadOnly();
   const refreshInterval = getWidgetRefreshInterval(options, 10);
-  const healthQuery = clientApi.widget.healthMonitoring.getSystemHealthStatus.useQuery(
-    { integrationIds, refreshInterval, supportsNullableMetrics: true },
-    { refetchInterval: demoReadOnly ? false : refreshInterval * 1000, structuralSharing: shareSystemResults },
-  );
+  const healthQuery = useSystemHealthQuery(integrationIds, refreshInterval);
   const observations = getUsableWidgetQueryData(healthQuery);
   const selectionKey = integrationIds.join("\u0000");
   const [previous, setHistories] = useState<ResourceHistories>({ selectionKey, sources: {} });

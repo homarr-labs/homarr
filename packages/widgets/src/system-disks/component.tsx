@@ -3,7 +3,6 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Box, Card, Group, ScrollArea, SimpleGrid, Text, Tooltip, useComputedColorScheme } from "@mantine/core";
 
-import { clientApi } from "@homarr/api/client";
 import { useRequiredBoard } from "@homarr/boards/context";
 import { formatBytesPair as formatBytesPairDefault } from "@homarr/common";
 import type { SystemHealthMonitoring } from "@homarr/integrations/types";
@@ -14,9 +13,8 @@ import { WidgetEmptyState } from "../common/empty-state";
 import { IntegrationErrorIndicator } from "../common/integration-error-indicator";
 import { getUsableWidgetQueryData, isInitialWidgetQueryPending } from "../common/query-state";
 import { WidgetQueryLoadingState } from "../common/query-state-indicator";
-import { shareSystemResults } from "../common/system-observations";
+import { useSystemHealthQuery } from "../common/use-system-health-query";
 import type { WidgetComponentProps } from "../definition";
-import { useDemoReadOnly } from "../demo-read-only";
 import { filterStorageVolumes, storageDeviceNamesMatch } from "../filter-storage-volumes";
 import { NoIntegrationDataError } from "../errors/no-data-integration";
 import { getWidgetRefreshInterval } from "../refresh-interval";
@@ -256,12 +254,8 @@ export default function SystemResources({
 }: WidgetComponentProps<"systemDisks">) {
   const t = useI18n("widget.systemDisks");
   const { formatBytesPair } = useByteFormatter();
-  const demoReadOnly = useDemoReadOnly();
   const refreshInterval = getWidgetRefreshInterval(options, 10);
-  const healthQuery = clientApi.widget.healthMonitoring.getSystemHealthStatus.useQuery(
-    { integrationIds, refreshInterval, supportsNullableMetrics: true },
-    { refetchInterval: demoReadOnly ? false : refreshInterval * 1000, structuralSharing: shareSystemResults },
-  );
+  const healthQuery = useSystemHealthQuery(integrationIds, refreshInterval);
   const results = getUsableWidgetQueryData(healthQuery) ?? [];
   const data = results.filter(
     (entry): entry is typeof entry & { healthInfo: NonNullable<typeof entry.healthInfo> } => entry.healthInfo !== null,

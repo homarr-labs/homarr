@@ -4,16 +4,14 @@ import { useMemo } from "react";
 import { Box, Stack, Text, Tooltip } from "@mantine/core";
 
 import type { RouterOutputs } from "@homarr/api";
-import { clientApi } from "@homarr/api/client";
 import { isTrpcForbiddenError } from "@homarr/api/query-cache";
 import { useI18n } from "@homarr/translation/client";
 
 import { getWidgetRefreshInterval } from "../refresh-interval";
-import { useDemoReadOnly } from "../demo-read-only";
 import type { WidgetComponentProps } from "../definition";
 import { isInitialWidgetQueryPending } from "../common/query-state";
 import { WidgetQueryLoadingState } from "../common/query-state-indicator";
-import { shareSystemResults } from "../common/system-observations";
+import { useSystemHealthQuery } from "../common/use-system-health-query";
 import { HealthUnavailable } from "./health-unavailable";
 import type { HealthSystem } from "./model";
 import { SystemHealthView } from "./system-view";
@@ -33,13 +31,7 @@ export function SystemHealthMonitoring(
 ) {
   const t = useI18n("widget.healthMonitoring.rework");
   const refreshInterval = getWidgetRefreshInterval(props.options, 10);
-  const demoReadOnly = useDemoReadOnly();
-  let pollInterval: number | false = refreshInterval * 1000;
-  if (demoReadOnly) pollInterval = false;
-  const healthQuery = clientApi.widget.healthMonitoring.getSystemHealthStatus.useQuery(
-    { integrationIds: props.integrationIds, refreshInterval, supportsNullableMetrics: true },
-    { refetchInterval: pollInterval, structuralSharing: shareSystemResults },
-  );
+  const healthQuery = useSystemHealthQuery(props.integrationIds, refreshInterval);
   const forbidden = isTrpcForbiddenError(healthQuery.error);
   const results = forbidden ? emptyResults : healthQuery.data;
   const observations = useHealthHistory(results, healthQuery.dataUpdatedAt, props.widgetStateRef, refreshInterval);

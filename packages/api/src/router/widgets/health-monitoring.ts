@@ -27,7 +27,7 @@ interface SystemHealthQueryResult {
   localFallback?: boolean;
   deferred?: boolean;
   supersededSample?: SampleRefreshError["supersededSample"];
-  servedAt?: number;
+  sampleOffsetMs?: number;
   error?: string;
 }
 
@@ -74,6 +74,7 @@ export const healthMonitoringRouter = createTRPCRouter({
       const isWidget = path.startsWith("widget.");
       const legacyWidget = isWidget && !input.supportsNullableMetrics;
       const includeSampleOrder = isWidget && !legacyWidget;
+      const startedAt = includeSampleOrder ? getHealthSampleOrder() : 0;
       const failures = new Map<
         string,
         Omit<SystemHealthQueryResult, "integrationId" | "integrationName" | "healthInfo">
@@ -98,7 +99,7 @@ export const healthMonitoringRouter = createTRPCRouter({
                   updatedAt: new Date(),
                   sampleOrder: failedAt,
                   sampleOrigin: performance.timeOrigin,
-                  servedAt: failedAt,
+                  sampleOffsetMs: failedAt - startedAt,
                   ...(error instanceof SampleRefreshError && { supersededSample: error.supersededSample }),
                 });
               }
@@ -113,9 +114,13 @@ export const healthMonitoringRouter = createTRPCRouter({
           if (!includeSampleOrder) return result;
           result.sampleOrder = sampleOrder;
           result.sampleOrigin = sampleOrigin;
-          result.servedAt = getHealthSampleOrder();
           if (localFallback) result.localFallback = true;
-          if (sampleOrigin !== performance.timeOrigin) result.sampleAgeMs = Date.now() - timestamp.getTime();
+          if (sampleOrigin === performance.timeOrigin && sampleOrder !== undefined) {
+            result.sampleOffsetMs = sampleOrder - startedAt;
+          } else {
+            const ageAtRead = Date.now() - timestamp.getTime();
+            result.sampleOffsetMs = getHealthSampleOrder() - startedAt - ageAtRead;
+          }
           return result;
         },
         {
@@ -130,11 +135,9 @@ export const healthMonitoringRouter = createTRPCRouter({
         },
       );
       if (!includeSampleOrder) return results;
-      const sentAt = getHealthSampleOrder();
+      const duration = getHealthSampleOrder() - startedAt;
       for (const result of results) {
-        if (result.sampleOrder === undefined || result.servedAt === undefined) continue;
-        const ageAtRead = result.sampleAgeMs ?? result.servedAt - result.sampleOrder;
-        result.sampleAgeMs = ageAtRead + (sentAt - result.servedAt);
+        if (result.sampleOffsetMs !== undefined) result.sampleAgeMs = duration - result.sampleOffsetMs;
       }
       return results;
     }),
