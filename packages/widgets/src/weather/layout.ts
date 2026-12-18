@@ -21,13 +21,16 @@ export const getCompactWeatherLayout = (
   height: number,
   hasForecast: boolean,
   configuredDays: number,
+  displayScale = 1,
 ): CompactWeatherLayout => {
   const breakpoint = compactWeatherBreakpoints.find(
     ({ minHeight, minWidth }) => width >= minWidth && height >= minHeight,
   );
   const tier = breakpoint?.tier ?? "micro";
 
-  if (tier === "micro") {
+  // The condition, temperature and high/low row need about 90 displayed pixels including padding.
+  // Keep the logical breakpoints for larger layouts and their forecast capacity.
+  if (tier === "micro" || height * displayScale < 90) {
     return {
       tier: "micro",
       forecastDays: 0,

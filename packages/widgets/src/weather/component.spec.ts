@@ -46,6 +46,31 @@ describe("weather layout", () => {
     });
   });
 
+  // Default 2×1 tiles on the 10-column Base layout at 769, 900, 1024, 1280 and 1440px.
+  it.each([
+    [361, 149, 0.35, "micro"],
+    [371, 159, 0.41, "micro"],
+    [377, 165, 0.47, "micro"],
+    [387, 175, 0.59, "compact"],
+    [391, 179, 0.67, "compact"],
+  ] as const)("fits a %d × %d tile at board scale %s", (width, height, scale, tier) => {
+    expect(getCompactWeatherLayout(width, height, false, 3, scale)).toMatchObject({
+      tier,
+      showCondition: tier === "compact",
+      showHighLow: tier === "compact",
+    });
+  });
+
+  it("preserves the unscaled compact breakpoint and caps forecasts on a larger scaled tile", () => {
+    expect(getCompactWeatherLayout(160, 119, false, 3).tier).toBe("micro");
+    expect(getCompactWeatherLayout(160, 120, false, 3).tier).toBe("compact");
+    expect(getCompactWeatherLayout(1007, 583, true, 3, 0.41)).toMatchObject({
+      tier: "roomy",
+      forecastDays: 3,
+      showCity: true,
+    });
+  });
+
   it("caps compact forecasts by size and saved preference", () => {
     expect(getCompactWeatherLayout(200, 200, true, 7).forecastDays).toBe(2);
     expect(getCompactWeatherLayout(424, 200, true, 3).forecastDays).toBe(3);
