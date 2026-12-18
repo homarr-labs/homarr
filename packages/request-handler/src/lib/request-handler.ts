@@ -148,6 +148,7 @@ export const createRequestHandler = <TData, TInput extends Record<string, unknow
   }
 
   const cache = new Map<string, CacheEntry<TData>>();
+  const unpublished = new WeakSet<CacheEntry<TData>>();
   type RequestResult = { entry: CacheEntry<TData>; cacheHit: boolean };
   const inflight = new Map<string, Promise<RequestResult>>();
   const sharedCacheResolutions = new Map<string, Promise<SharedCacheAdapter<TData>>>();
@@ -350,7 +351,16 @@ export const createRequestHandler = <TData, TInput extends Record<string, unknow
               throw new RequestHandlerOverloadedError();
             }
             sharedCache = read.adapter;
-            if (sharedCache.isShared) cached = read.entry ?? undefined;
+            if (sharedCache.isShared) {
+              cached = read.entry ?? undefined;
+              const local = cache.get(key);
+              if (generation === requestGeneration && local && unpublished.has(local) && canReuse(local)) {
+                if (!cached) return local;
+                if (local.sampleOrigin === cached.sampleOrigin && (local.sampleOrder ?? 0) > (cached.sampleOrder ?? 0))
+                  return local;
+                if (canReuse(cached)) return cached;
+              }
+            }
           }
           if (!preferShared || !sharedCache?.isShared) {
             if (generation === requestGeneration) cached = getFromMemory(key);
@@ -449,6 +459,7 @@ export const createRequestHandler = <TData, TInput extends Record<string, unknow
               const stored = await sharedCache.setAsync(entry, lockToken);
               if (stored === false && sharedCache.isShared) return;
             }
+            if (options.getSampleOrder && sharedCache && !sharedCache.isShared) unpublished.add(entry);
             storeInMemory(key, entry, requestGeneration);
           };
           let upstreamSettledAsync: Promise<void> | undefined;

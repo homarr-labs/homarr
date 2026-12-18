@@ -147,7 +147,12 @@ const createRedisSharedCache = <TData>({
       return null;
     },
     setAsync: async (entry, refreshLockToken) => {
-      const retentionMs = entry.staleUntil - Date.now();
+      let retentionMs = entry.staleUntil - Date.now();
+      if (entry.sampleOrigin === performance.timeOrigin && entry.sampleOrder !== undefined) {
+        const lifetimeMs = entry.staleUntil - entry.timestamp.getTime();
+        const elapsedMs = performance.timeOrigin + performance.now() - entry.sampleOrder;
+        retentionMs = Math.floor(lifetimeMs - elapsedMs - REDIS_OPERATION_TIMEOUT_MS);
+      }
       if (retentionMs <= 0) return false;
       const envelope: SharedCacheEnvelope<TData> = {
         version: SHARED_CACHE_ENVELOPE_VERSION,
