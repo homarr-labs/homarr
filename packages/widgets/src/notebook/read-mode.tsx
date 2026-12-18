@@ -10,6 +10,7 @@ import { useI18n } from "@homarr/translation/client";
 import actionTargetClasses from "../common/action-target.module.css";
 import type { WidgetComponentProps } from "../definition";
 import { updateNotebookTaskChecked } from "./canonical-task";
+import type { NotebookTaskChange } from "./canonical-task";
 import { getNotebookDisplay } from "./display";
 import { getNotebookSurface, NotebookSurface, NotebookFooter } from "./surface";
 import { getNotebookText, sanitizeNotebookHtml } from "./sanitize-content";
@@ -23,7 +24,7 @@ const applyTaskInteractivity = (container: HTMLDivElement, enabled: boolean) => 
 
 interface NotebookReadModeProps extends WidgetComponentProps<"notebook"> {
   onRequestEdit?: () => void;
-  onTaskChange?: (content: string) => Promise<void>;
+  onTaskChange?: (content: string, task: NotebookTaskChange) => Promise<void>;
   isLoadingEditor?: boolean;
   isSaving?: boolean;
   saveFailed?: boolean;
@@ -77,12 +78,13 @@ export const NotebookReadMode = ({
       }
       const checked = target.checked;
       const previousCanonical = renderedCanonicalRef.current;
-      const nextCanonical = updateNotebookTaskChecked(previousCanonical, taskIndex, checked);
+      const task = { taskIndex, checked };
+      const nextCanonical = updateNotebookTaskChecked(previousCanonical, task);
       taskItem.setAttribute("data-checked", String(checked));
       if (nextCanonical === previousCanonical) return;
       renderedCanonicalRef.current = nextCanonical;
       applyTaskInteractivity(container, false);
-      void onTaskChange(nextCanonical);
+      void onTaskChange(nextCanonical, task);
     };
     container.addEventListener("change", handleContentChange);
     return () => container.removeEventListener("change", handleContentChange);

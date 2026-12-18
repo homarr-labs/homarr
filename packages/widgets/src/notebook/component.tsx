@@ -9,11 +9,13 @@ import { clientApi } from "@homarr/api/client";
 import { useSession } from "@homarr/auth/client";
 import { constructBoardPermissions } from "@homarr/auth/shared";
 import { useRequiredBoard, useVerifyNotebookSave } from "@homarr/boards/context";
-import { getBoardSaveBaseline } from "@homarr/boards/updater";
+import { getBoardSaveBaseline, isSaveConflict } from "@homarr/boards/updater";
 import { createId } from "@homarr/common";
 import { showErrorNotification } from "@homarr/notifications";
 
 import type { WidgetComponentProps } from "../definition";
+import { reapplyNotebookTaskChecked } from "./canonical-task";
+import type { NotebookTaskChange } from "./canonical-task";
 import type { Notebook as NotebookEditorComponent } from "./notebook";
 
 const loadReadMode = () => import("./read-mode").then((module) => module.NotebookReadMode);
@@ -121,6 +123,7 @@ function NotebookSession({ scope, instanceId, baselineId, storedContent, isCurre
   const expectedContent = saved?.content ?? storedContent;
   const displayedContent = saved?.content ?? props.options.content;
   const verifyNotebookSave = useVerifyNotebookSave();
+  const utils = clientApi.useUtils();
   const { mutateAsync, reset } = clientApi.widget.options.saveGuardedItemOptions.useMutation({
     scope: { id: `notebook-content:${boardId ?? "preview"}:${itemId ?? "preview"}` },
     gcTime: 0,
@@ -183,7 +186,31 @@ function NotebookSession({ scope, instanceId, baselineId, storedContent, isCurre
     draft.set(null);
   };
 
-  const save = async (content: string) => {
+  const saveContent = async (input: Parameters<typeof mutateAsync>[0], task?: NotebookTaskChange) => {
+    try {
+      await mutateAsync(input);
+    } catch (error) {
+      if (!task || !isSaveConflict(error) || !isCurrent()) throw error;
+      const {
+        items: [latest],
+      } = await utils.client.board.getItems.query({ boardId: input.boardId, itemId: input.itemId });
+      if (
+        !isCurrent() ||
+        !isMountedRef.current ||
+        latest?.kind !== "notebook" ||
+        latest.instanceId !== input.expectedInstanceId ||
+        latest.options.allowReadOnlyCheck === false ||
+        typeof latest.options.content !== "string"
+      )
+        throw error;
+
+      const content = reapplyNotebookTaskChecked(displayedContent, latest.options.content, task);
+      if (content === undefined) throw error;
+      await mutateAsync({ ...input, expectedContent: latest.options.content, newOptions: { content } });
+    }
+  };
+
+  const save = async (content: string, task?: NotebookTaskChange) => {
     if (!isMountedRef.current || pendingRef.current || draft.getSnapshot() !== edit) return;
     if (edit?.status === "saving" || edit?.status === "checking") return;
     let failed: NotebookChange = { status: "checkFailed" };
@@ -196,13 +223,16 @@ function NotebookSession({ scope, instanceId, baselineId, storedContent, isCurre
     else retain({ status: "checking", content });
     try {
       if (boardId && itemId && instanceId !== undefined) {
-        await mutateAsync({
-          boardId,
-          itemId,
-          expectedInstanceId: instanceId,
-          expectedContent: edit && "Editor" in edit ? edit.expectedContent : expectedContent,
-          newOptions: { content },
-        });
+        await saveContent(
+          {
+            boardId,
+            itemId,
+            expectedInstanceId: instanceId,
+            expectedContent: edit && "Editor" in edit ? edit.expectedContent : expectedContent,
+            newOptions: { content },
+          },
+          task,
+        );
       } else {
         setOptions({ newOptions: { content } });
       }
