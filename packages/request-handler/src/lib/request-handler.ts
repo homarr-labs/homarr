@@ -32,6 +32,7 @@ export class SampleRefreshError extends Error {
 export interface SharedCacheAdapter<TData> {
   generation: string;
   isShared: boolean;
+  sampleRetentionReserveMs?: number;
   getAsync: () => Promise<CacheEntry<TData> | null | undefined>;
   setAsync: (entry: CacheEntry<TData>, refreshLockToken: string) => Promise<boolean | void>;
   acquireRefreshLockAsync: () => Promise<string | null | undefined>;
@@ -148,7 +149,7 @@ export const createRequestHandler = <TData, TInput extends Record<string, unknow
   }
 
   const cache = new Map<string, CacheEntry<TData>>();
-  const unpublished = new WeakSet<CacheEntry<TData>>();
+  const unpublished = new WeakMap<CacheEntry<TData>, Pick<CacheEntry<TData>, "sampleOrigin" | "sampleOrder">>();
   type RequestResult = { entry: CacheEntry<TData>; cacheHit: boolean };
   const inflight = new Map<string, Promise<RequestResult>>();
   const sharedCacheResolutions = new Map<string, Promise<SharedCacheAdapter<TData>>>();
@@ -168,6 +169,30 @@ export const createRequestHandler = <TData, TInput extends Record<string, unknow
       return entry.sampleOrder + (entry.staleUntil - entry.timestamp.getTime());
     }
     return now + (entry.staleUntil - Date.now());
+  };
+
+  const preferLocalSample = (
+    key: string,
+    local: CacheEntry<TData>,
+    shared: CacheEntry<TData> | undefined,
+    reserveMs: number,
+    canReuse: (entry: CacheEntry<TData>) => boolean,
+  ) => {
+    const replaced = unpublished.get(local);
+    if (replaced) {
+      if (!canReuse(local)) return false;
+      if (!shared || !canReuse(shared)) return true;
+      if (shared.sampleOrigin === local.sampleOrigin) return (shared.sampleOrder ?? 0) < (local.sampleOrder ?? 0);
+      return shared.sampleOrigin === replaced.sampleOrigin && (shared.sampleOrder ?? 0) <= (replaced.sampleOrder ?? 0);
+    }
+
+    if (shared) return false;
+    const now = cacheNow();
+    if (local.sampleOrigin === performance.timeOrigin && now >= memoryExpiry(local, now) - reserveMs) {
+      return canReuse(local);
+    }
+    cache.delete(key);
+    return false;
   };
 
   const evictExpired = () => {
@@ -354,12 +379,13 @@ export const createRequestHandler = <TData, TInput extends Record<string, unknow
             if (sharedCache.isShared) {
               cached = read.entry ?? undefined;
               const local = cache.get(key);
-              if (generation === requestGeneration && local && unpublished.has(local) && canReuse(local)) {
-                if (!cached) return local;
-                if (local.sampleOrigin === cached.sampleOrigin && (local.sampleOrder ?? 0) > (cached.sampleOrder ?? 0))
-                  return local;
-                if (canReuse(cached)) return cached;
-              }
+              if (
+                generation === requestGeneration &&
+                options.getSampleOrder &&
+                local &&
+                preferLocalSample(key, local, cached, sharedCache.sampleRetentionReserveMs ?? 0, canReuse)
+              )
+                return local;
             }
           }
           if (!preferShared || !sharedCache?.isShared) {
@@ -459,7 +485,9 @@ export const createRequestHandler = <TData, TInput extends Record<string, unknow
               const stored = await sharedCache.setAsync(entry, lockToken);
               if (stored === false && sharedCache.isShared) return;
             }
-            if (options.getSampleOrder && sharedCache && !sharedCache.isShared) unpublished.add(entry);
+            if (options.getSampleOrder && sharedCache && !sharedCache.isShared) {
+              unpublished.set(entry, { sampleOrigin: stale?.sampleOrigin, sampleOrder: stale?.sampleOrder });
+            }
             storeInMemory(key, entry, requestGeneration);
           };
           let upstreamSettledAsync: Promise<void> | undefined;

@@ -131,6 +131,7 @@ const createRedisSharedCache = <TData>({
 
   return {
     generation,
+    sampleRetentionReserveMs: REDIS_OPERATION_TIMEOUT_MS,
     get isShared() {
       return isShared;
     },
