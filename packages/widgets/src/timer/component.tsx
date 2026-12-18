@@ -257,7 +257,9 @@ export default function TimerWidget({
     width,
   };
 
-  if (displayMode !== "advanced") return <CompactTimer {...shared} displayHeight={height * displayScale} />;
+  if (displayMode !== "advanced") {
+    return <CompactTimer {...shared} displayHeight={height * displayScale} displayWidth={width * displayScale} />;
+  }
 
   return (
     <AdvancedTimer
@@ -286,21 +288,24 @@ interface TimerDisplayProps {
 }
 
 const compactTimerStackedHeight = 88;
+const compactTimerPhaseRowWidth = 120;
 
 const CompactTimer = ({
   attentionStyle,
   disabled,
   displayHeight,
+  displayWidth,
   onReset,
   onToggleRunning,
   progress,
   remainingMs,
   runtime,
   width,
-}: TimerDisplayProps & { displayHeight: number }) => {
+}: TimerDisplayProps & { displayHeight: number; displayWidth: number }) => {
   const t = useI18n("widget.timer");
   const phaseLabel = getTimerPhaseLabel(runtime, t);
   const isStacked = displayHeight >= compactTimerStackedHeight;
+  const showPhaseInRow = displayWidth >= compactTimerPhaseRowWidth;
   const showCompletedFocus =
     isStacked && runtime.mode === "pomodoro" && runtime.completedFocusSessions > 0 && width >= 320;
   const badge = (
@@ -340,10 +345,15 @@ const CompactTimer = ({
           )}
         </Group>
       )}
-      {!isStacked && (
+      {!isStacked && showPhaseInRow && (
         <Group gap={4} wrap="nowrap" style={{ flexShrink: 0 }}>
           {badge}
           {progressBar}
+          {controls}
+        </Group>
+      )}
+      {!isStacked && !showPhaseInRow && (
+        <Group justify="center" wrap="nowrap" style={{ flexShrink: 0 }}>
           {controls}
         </Group>
       )}

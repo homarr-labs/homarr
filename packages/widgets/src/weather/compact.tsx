@@ -34,8 +34,18 @@ export const CompactWeather = ({ displayScale, height, isEditMode, options, weat
         height * displayScale,
         options.hasForecast,
         options.forecastDayCount,
+        { city: options.showCity, secondary: options.showHumidity || options.showCurrentWindSpeed },
       ),
-    [displayScale, height, options.forecastDayCount, options.hasForecast, width],
+    [
+      displayScale,
+      height,
+      options.forecastDayCount,
+      options.hasForecast,
+      options.showCity,
+      options.showCurrentWindSpeed,
+      options.showHumidity,
+      width,
+    ],
   );
   const today = weather.daily[0];
   const speedUnit = options.useImperialSpeed
