@@ -7,7 +7,7 @@ import { z } from "zod/v4";
 
 import type { Session } from "@homarr/auth";
 import { constructBoardPermissions } from "@homarr/auth/shared";
-import { createId, getLayoutResizeSource, isRecord, serializeLayoutResizeSource } from "@homarr/common";
+import { createId, FlattenError, getLayoutResizeSource, isRecord, serializeLayoutResizeSource } from "@homarr/common";
 import type { GridAlgorithmItem } from "@homarr/common";
 import type { DeviceType } from "@homarr/common/server";
 import { createLogger } from "@homarr/core/infrastructure/logs";
@@ -98,6 +98,7 @@ import {
 import { createTRPCRouter, permissionRequiredProcedure, protectedProcedure, publicProcedure } from "../trpc";
 import { throwIfActionForbiddenAsync } from "./board/board-access";
 import { updateStoredItemOptionsAsync } from "./board/item-options";
+import { getLayoutsToSave } from "./board/layouts-to-save";
 import { throwIfIntegrationActionsForbiddenAsync } from "./integration/integration-access";
 import {
   throwIfCustomWidgetBoardDuplicationForbidden,
@@ -1344,9 +1345,10 @@ const boardManagementProcedures = {
         await ensureGutterRootSectionsAsync(ctx.db, input.id, requiredGutterRoots);
 
         const { board, snapshot } = await getBoardForWriteAsync(ctx.db, input.id, "layouts");
+        const requestedLayouts = resolveBoardLayouts(input, snapshot.layouts);
         const existingLayoutsById = new Map(board.layouts.map((layout) => [layout.id, layout]));
-        const submittedLayoutIds = new Set(input.layouts.map(({ id }) => id));
-        const addedLayouts = input.layouts.filter(({ id }) => !existingLayoutsById.has(id));
+        const submittedLayoutIds = new Set(requestedLayouts.map(({ id }) => id));
+        const addedLayouts = requestedLayouts.filter(({ id }) => !existingLayoutsById.has(id));
         const removedLayouts = board.layouts.filter(({ id }) => !submittedLayoutIds.has(id));
 
         if (addedLayouts.some((layout) => layout.role !== "custom")) {
@@ -1356,7 +1358,7 @@ const boardManagementProcedures = {
           throw new TRPCError({ code: "BAD_REQUEST", message: "Mobile and Base layouts cannot be removed" });
         }
         if (
-          input.layouts.some((layout) => {
+          requestedLayouts.some((layout) => {
             const existingLayout = existingLayoutsById.get(layout.id);
             return existingLayout && existingLayout.role !== layout.role;
           })
@@ -1373,7 +1375,7 @@ const boardManagementProcedures = {
         const itemSectionLayoutsToInsert: InferInsertModel<typeof itemLayouts>[] = [];
         const sectionLayoutsToInsert: InferInsertModel<typeof sectionLayouts>[] = [];
         const savedLayoutIds = new Map<string, string>();
-        const requestedBaseLayout = input.layouts.find((layout) => layout.id === baseLayout.id);
+        const requestedBaseLayout = requestedLayouts.find((layout) => layout.id === baseLayout.id);
         const resizedBaseLayout =
           requestedBaseLayout &&
           (requestedBaseLayout.columnCount !== baseLayout.columnCount ||
@@ -1434,7 +1436,7 @@ const boardManagementProcedures = {
 
         const itemSectionLayoutsToUpdate: InferInsertModel<typeof itemLayouts>[] = [];
         const sectionLayoutsToUpdate: InferInsertModel<typeof sectionLayouts>[] = [];
-        const layoutsToUpdate = input.layouts.filter(({ id }) => existingLayoutsById.has(id));
+        const layoutsToUpdate = requestedLayouts.filter(({ id }) => existingLayoutsById.has(id));
         const resizeSourcesToUpdate = new Map<string, string | null>();
 
         for (const updatedLayout of layoutsToUpdate) {
@@ -1602,7 +1604,7 @@ const boardManagementProcedures = {
           },
         });
 
-        return input.layouts
+        return requestedLayouts
           .map((layout) => ({
             ...layout,
             id: savedLayoutIds.get(layout.id) ?? layout.id,
@@ -3322,6 +3324,37 @@ const getBoardContentRevision = (board: BoardSnapshot | undefined, requestHash =
 
 const boardSaveConflict = () =>
   new TRPCError({ code: "CONFLICT", message: "Board changed since it was loaded. Reload the board before saving." });
+
+class LayoutBreakpointConflict extends FlattenError {}
+
+const resolveBoardLayouts = (
+  input: z.infer<typeof boardSaveLayoutsSchema>,
+  storedLayouts: BoardSnapshot["layouts"],
+) => {
+  if (!input.initialLayouts) return input.layouts;
+  const schema = boardSaveLayoutsSchema.shape.layouts;
+  const stored = schema.safeParse(storedLayouts);
+  if (!stored.success) throw boardSaveConflict();
+  const merged = getLayoutsToSave(input.layouts, input.initialLayouts, stored.data);
+  if (!merged) throw boardSaveConflict();
+  const validated = schema.safeParse(merged);
+  if (validated.success) return validated.data;
+
+  const breakpoints = new Set<number>();
+  for (const { breakpoint } of merged) {
+    if (breakpoints.has(breakpoint)) {
+      const owner = stored.data.find((layout) => layout.breakpoint === breakpoint);
+      if (!owner) throw boardSaveConflict();
+      const cause = new LayoutBreakpointConflict("Layout breakpoint already in use", {
+        breakpoint,
+        layoutName: owner.name,
+      });
+      throw new TRPCError({ code: "CONFLICT", cause });
+    }
+    breakpoints.add(breakpoint);
+  }
+  throw boardSaveConflict();
+};
 
 const assertBoardCurrent = (snapshot: BoardWriteSnapshot, current: BoardSnapshot | undefined) => {
   if (

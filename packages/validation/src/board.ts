@@ -143,6 +143,11 @@ export const responsiveBoardLayoutsSchema = z
 export const boardSaveLayoutsSchema = z.object({
   id: z.string(),
   layouts: responsiveBoardLayoutsSchema,
+  initialLayouts: responsiveBoardLayoutsSchema
+    .optional()
+    .describe(
+      "Original layouts before editing. Include to preserve concurrent additions and untouched layouts. Omit to replace the full list.",
+    ),
 });
 
 export const boardResetLayoutSchema = z.object({

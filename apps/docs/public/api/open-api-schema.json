@@ -2543,6 +2543,61 @@
                         "role"
                       ]
                     }
+                  },
+                  "initialLayouts": {
+                    "description": "Original layouts before editing. Include to preserve concurrent additions and untouched layouts. Omit to replace the full list.",
+                    "minItems": 2,
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "id": {
+                          "type": "string"
+                        },
+                        "name": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 32
+                        },
+                        "columnCount": {
+                          "type": "number",
+                          "minimum": 1,
+                          "maximum": 24
+                        },
+                        "leftGutterColumnCount": {
+                          "default": 0,
+                          "type": "integer",
+                          "minimum": 0,
+                          "maximum": 3
+                        },
+                        "rightGutterColumnCount": {
+                          "default": 0,
+                          "type": "integer",
+                          "minimum": 0,
+                          "maximum": 3
+                        },
+                        "breakpoint": {
+                          "type": "integer",
+                          "minimum": 0,
+                          "maximum": 32767
+                        },
+                        "role": {
+                          "type": "string",
+                          "enum": [
+                            "mobile",
+                            "base",
+                            "custom"
+                          ]
+                        }
+                      },
+                      "required": [
+                        "id",
+                        "name",
+                        "columnCount",
+                        "breakpoint",
+                        "role"
+                      ]
+                    }
                   }
                 },
                 "required": [

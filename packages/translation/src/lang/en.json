@@ -7778,6 +7778,7 @@
           "responsive": {
             "title": "Responsive layouts",
             "description": "Each layout keeps its own widget positions and sizes. Mobile and Base are always available; add custom layouts at any additional breakpoint.",
+            "breakpointConflict": "“{layoutName}” already uses breakpoint {breakpoint}. Choose another breakpoint or reload to see the saved layout.",
             "action": {
               "add": "Add layout"
             }

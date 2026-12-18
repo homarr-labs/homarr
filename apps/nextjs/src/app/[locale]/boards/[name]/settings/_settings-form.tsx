@@ -1,13 +1,12 @@
 "use client";
 
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Button, Stack } from "@mantine/core";
 import type { z } from "zod/v4";
 
 import type { RouterOutputs } from "@homarr/api";
-import { clientApi } from "@homarr/api/client";
 import { useUpdateBoard } from "@homarr/boards/updater";
-import { objectEntries } from "@homarr/common";
+import { isRecord, objectEntries } from "@homarr/common";
 import { revalidatePathActionAsync } from "@homarr/common/client";
 import { env } from "@homarr/common/env-client";
 import { useZodForm } from "@homarr/form";
@@ -31,7 +30,6 @@ import { CustomCssSettingsContent } from "./_customCss";
 import { DangerZoneSettingsContent } from "./_danger";
 import { GeneralSettingsContent } from "./_general";
 import { LayoutSettingsContent } from "./_layout";
-import { getLayoutsToSave } from "./_layouts-to-save";
 import { useSaveLayoutsMutation, useSavePartialSettingsMutation } from "./_shared";
 
 const boardSettingsFormSchema = boardSavePartialSettingsSchema
@@ -84,7 +82,7 @@ export const BoardSettingsForm = ({
   const tSection = useI18n("board.setting.section");
   const { branding } = useSettings();
   const { updateBoard } = useUpdateBoard();
-  const utils = clientApi.useUtils();
+  const [isPending, setIsPending] = useState(false);
   const savePartialSettings = useSavePartialSettingsMutation(board);
   const saveLayouts = useSaveLayoutsMutation(board);
 
@@ -114,36 +112,34 @@ export const BoardSettingsForm = ({
   }, [updateBoard]);
 
   const saveSettingsAsync = async (values: FormValues): Promise<FormValues | null> => {
+    if (isPending) return null;
     const defaults = initialValuesRef.current;
     const { layouts: submittedLayouts, ...partialSettings } = values;
-    const layouts = normalizeMobileLayoutGutters(submittedLayouts);
     const changedSettings = objectEntries(partialSettings).filter(([field, value]) => value !== defaults[field]);
-    const layoutsChanged = submittedLayouts !== defaults.layouts;
+    const layoutsChanged = form.isDirty("layouts");
     if (changedSettings.length === 0 && !layoutsChanged) return values;
 
+    setIsPending(true);
     try {
-      const [, canonicalLayouts] = await Promise.all([
-        changedSettings.length > 0
-          ? savePartialSettings.mutateAsync({ id: board.id, ...Object.fromEntries(changedSettings) }).then(() => {
-              updateFavicon(
-                values.faviconImageUrl ?? branding.faviconImageUrl ?? branding.logoImageUrl ?? homarrLogoPath,
-              );
-            })
-          : Promise.resolve(),
-        layoutsChanged
-          ? utils.client.board.getBoardByName.query({ name: board.name }).then((storedBoard) =>
-              saveLayouts.mutateAsync({
-                id: board.id,
-                layouts: getLayoutsToSave(layouts, defaults.layouts, storedBoard.layouts),
-              }),
-            )
-          : Promise.resolve(null),
-      ]);
-      const canonicalValues = canonicalLayouts ? { ...values, layouts: canonicalLayouts } : values;
+      let canonicalValues = values;
+      if (layoutsChanged) {
+        const layouts = await saveLayouts.mutateAsync({
+          id: board.id,
+          layouts: normalizeMobileLayoutGutters(submittedLayouts),
+          initialLayouts: defaults.layouts,
+        });
+        canonicalValues = { ...values, layouts };
+        initialValuesRef.current = { ...defaults, layouts };
+        form.setValues(canonicalValues);
+        form.resetDirty(initialValuesRef.current);
+      }
+      if (changedSettings.length > 0) {
+        await savePartialSettings.mutateAsync({ id: board.id, ...Object.fromEntries(changedSettings) });
+        updateFavicon(values.faviconImageUrl ?? branding.faviconImageUrl ?? branding.logoImageUrl ?? homarrLogoPath);
+      }
 
       lastSavedRef.current = { pageTitle: canonicalValues.pageTitle, logoImageUrl: canonicalValues.logoImageUrl };
       initialValuesRef.current = canonicalValues;
-      form.setValues(canonicalValues);
       form.setInitialValues(canonicalValues);
       form.resetDirty(canonicalValues);
       await revalidatePathActionAsync(`/boards/${board.name}/settings`);
@@ -152,16 +148,32 @@ export const BoardSettingsForm = ({
         message: t("notification.update.success"),
       });
       return canonicalValues;
-    } catch {
+    } catch (error) {
+      let message = t("notification.update.error");
+      if (isRecord(error) && isRecord(error.data) && error.data.code === "CONFLICT") {
+        message = t("notification.update.boardConflict");
+        const conflict = error.data.error;
+        if (isRecord(conflict) && typeof conflict.layoutName === "string" && typeof conflict.breakpoint === "number") {
+          const index = submittedLayouts.findIndex((layout) => layout.breakpoint === conflict.breakpoint);
+          message = tSection("layout.responsive.breakpointConflict", {
+            layoutName: conflict.layoutName,
+            breakpoint: conflict.breakpoint,
+          });
+          if (index >= 0) form.setFieldError(`layouts.${index}.breakpoint`, message);
+        }
+      }
       showErrorNotification({
         title: t("notification.update.error"),
-        message: t("notification.update.error"),
+        message,
       });
       return null;
+    } finally {
+      setIsPending(false);
     }
   };
 
   const handleDiscard = () => {
+    form.clearErrors();
     form.setValues(initialValuesRef.current);
     form.resetDirty();
     updateBoard((previous) => ({
@@ -171,11 +183,9 @@ export const BoardSettingsForm = ({
     }));
   };
 
-  const isPending = savePartialSettings.isPending || saveLayouts.isPending;
-
   return (
     <Stack gap="xl">
-      <form onSubmit={form.onSubmit((values) => void saveSettingsAsync(values))}>
+      <form inert={isPending} onSubmit={form.onSubmit(saveSettingsAsync)}>
         <Stack gap="xl">
           <GeneralSettingsContent board={board} form={form} />
           <LayoutSettingsContent

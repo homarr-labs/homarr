@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { getLayoutsToSave } from "./_layouts-to-save";
+import { getLayoutsToSave } from "../layouts-to-save";
 
 const mobile = { id: "mobile", name: "Mobile", breakpoint: 0 };
 const base = { id: "base", name: "Base", breakpoint: 768 };
@@ -23,11 +23,11 @@ describe("getLayoutsToSave", () => {
     expect(layouts).toEqual([mobile, base]);
   });
 
-  it("keeps the submitted values of loaded layouts", () => {
+  it("rejects conflicting edits to the same layout", () => {
     const renamedBase = { ...base, name: "Desktop" };
 
     const layouts = getLayoutsToSave([mobile, renamedBase], [mobile, base], [mobile, { ...base, name: "Other" }]);
 
-    expect(layouts).toEqual([mobile, renamedBase]);
+    expect(layouts).toBeNull();
   });
 });
