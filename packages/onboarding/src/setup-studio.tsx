@@ -100,7 +100,7 @@ import type { OnboardingStudioProps } from "./types";
 import { getBoardValidationErrors } from "./board-validation";
 import { OnboardingBackdrop } from "./onboarding-backdrop";
 import { OnboardingWordmark } from "./onboarding-wordmark";
-import { clearSetupDraft, useSetupDraftValue } from "./setup-draft";
+import { clearSetupDraft, useSetupBoardDraft, useSetupDraftValue } from "./setup-draft";
 import { OnboardingFloatingControl, ServiceUrlTemplate } from "./service-url-template";
 import { useOnboardingSounds } from "./use-onboarding-sounds";
 import {
@@ -168,8 +168,8 @@ export const SetupStudio = ({ environment, assistantConfiguration }: OnboardingS
   const [activeSection, setActiveSection] = useState<StudioSection>("essentials");
   const [incompleteConnectionConfirmationOpened, setIncompleteConnectionConfirmationOpened] = useState(false);
   const [sectionAfterSkipping, setSectionAfterSkipping] = useState<StudioSection>("board");
-  const [selectedLocale, setSelectedLocale] = useState(currentLocale);
-  const [themeId, setThemeId] = useSetupDraftValue<ThemeId>("themeId", "default");
+  const [selectedLocale, setSelectedLocale] = useSetupDraftValue("locale", currentLocale);
+  const [themeId, setThemeId] = useSetupDraftValue("themeId", "default");
   const [serverOrigin, setServerOrigin] = useState(environment.serverOrigin);
   const [urlMode, setUrlMode] = useState<UrlTemplateMode>("hostPort");
   const [serverAddressEdited, setServerAddressEdited] = useState(false);
@@ -186,16 +186,8 @@ export const SetupStudio = ({ environment, assistantConfiguration }: OnboardingS
   const [appUrlOverrides, setAppUrlOverrides] = useState<Record<string, string>>({});
   const hasSelectedServices =
     selectedKinds.length > 0 || selectedIntegrationSourceIds.length > 0 || selectedAppIds.length > 0;
-  const initialBoard =
-    environment.initialBoard ?? (environment.availableBoards.length === 1 ? environment.availableBoards[0] : null);
-  const [draftBoardId, setSelectedBoardId] = useSetupDraftValue<string | null>("boardId", initialBoard?.id ?? null);
-  const selectedBoardId = environment.availableBoards.some((board) => board.id === draftBoardId)
-    ? draftBoardId
-    : (initialBoard?.id ?? null);
-  const [boardName, setBoardName] = useSetupDraftValue("boardName", initialBoard?.name ?? "dashboard");
-  const [columnCount, setColumnCount] = useSetupDraftValue("columnCount", 10);
-  const [leftSidebar, setLeftSidebar] = useSetupDraftValue("leftSidebar", false);
-  const [rightSidebar, setRightSidebar] = useSetupDraftValue("rightSidebar", false);
+  const { board, updateBoard } = useSetupBoardDraft(environment);
+  const { id: selectedBoardId, name: boardName, columnCount, leftSidebar, rightSidebar } = board;
   const [boardValidationAttempted, setBoardValidationAttempted] = useState(false);
   const applyLock = useRef(false);
   const [applyProgress, setApplyProgress] = useState(0);
@@ -225,6 +217,7 @@ export const SetupStudio = ({ environment, assistantConfiguration }: OnboardingS
           .query(undefined, { signal: AbortSignal.timeout(5000) })
           .catch(() => null);
         if (step?.current === "finish") {
+          clearSetupDraft();
           recoverFinish(error.data ? "alreadyComplete" : "unconfirmed");
           return;
         }
@@ -612,12 +605,14 @@ export const SetupStudio = ({ environment, assistantConfiguration }: OnboardingS
       setSelectedAppIds(value);
     },
     boardName,
-    setBoardName,
+    setBoardName: (name) => updateBoard({ name }),
     selectedBoardId,
     boardValidationAttempted,
-    setSelectedBoardId: (value) => {
+    setSelectedBoardId: (id) => {
+      const target = environment.availableBoards.find((candidate) => candidate.id === id);
+      if (!target) return;
       sounds.click();
-      setSelectedBoardId(value);
+      updateBoard({ id: target.id, name: target.name });
     },
     themeId,
     setThemeId: (value) => {
@@ -625,16 +620,16 @@ export const SetupStudio = ({ environment, assistantConfiguration }: OnboardingS
       setThemeId(value);
     },
     columnCount,
-    setColumnCount,
+    setColumnCount: (value) => updateBoard({ columnCount: value }),
     leftSidebar,
     setLeftSidebar: (value) => {
       sounds.toggle(value);
-      setLeftSidebar(value);
+      updateBoard({ leftSidebar: value });
     },
     rightSidebar,
     setRightSidebar: (value) => {
       sounds.toggle(value);
-      setRightSidebar(value);
+      updateBoard({ rightSidebar: value });
     },
     applyProgress,
     applyMessage,
@@ -1475,11 +1470,7 @@ const BoardBuilder = (props: StudioSectionProps) => {
               placeholder={t("targetPlaceholder")}
               data={props.environment.availableBoards.map((board) => ({ value: board.id, label: board.name }))}
               value={props.selectedBoardId}
-              onChange={(value) => {
-                props.setSelectedBoardId(value);
-                const board = props.environment.availableBoards.find((candidate) => candidate.id === value);
-                if (board) props.setBoardName(board.name);
-              }}
+              onChange={props.setSelectedBoardId}
               allowDeselect={false}
               searchable
               withAsterisk
