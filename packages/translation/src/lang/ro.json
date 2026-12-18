@@ -4,6 +4,7 @@
       "navigationLabel": "Secțiuni de înregistrare",
       "back": "Înapoi",
       "buildBoard": "Construiește-mi tabla",
+      "draftWriteFailed": "",
       "common": {
         "unknownError": "Ceva nu a funcționat. Alegerile dvs. sunt încă aici; încercați din nou."
       },

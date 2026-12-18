@@ -4,6 +4,7 @@
       "navigationLabel": "Các mục hướng dẫn bắt đầu",
       "back": "Quay lại",
       "buildBoard": "Xây dựng bảng của tôi",
+      "draftWriteFailed": "",
       "common": {
         "unknownError": "Đã xảy ra lỗi. Các lựa chọn của bạn vẫn còn đó; hãy thử lại."
       },

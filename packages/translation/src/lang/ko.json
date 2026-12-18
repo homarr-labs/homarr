@@ -4,6 +4,7 @@
       "navigationLabel": "온보딩 섹션",
       "back": "뒤로",
       "buildBoard": "보드 만들기",
+      "draftWriteFailed": "",
       "common": {
         "unknownError": "문제가 발생했습니다. 선택한 내용은 그대로 있으니 다시 시도해 보세요."
       },

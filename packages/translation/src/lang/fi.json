@@ -4,6 +4,7 @@
       "navigationLabel": "Perehdytyksen osat",
       "back": "Takaisin",
       "buildBoard": "Rakenna minun lautani",
+      "draftWriteFailed": "",
       "common": {
         "unknownError": "Jokin meni pieleen. Valintosi ovat yhä täällä; yritä uudelleen."
       },

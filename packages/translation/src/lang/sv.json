@@ -4,6 +4,7 @@
       "navigationLabel": "Onboarding sektioner",
       "back": "Tillbaka",
       "buildBoard": "Bygg min tavla",
+      "draftWriteFailed": "",
       "common": {
         "unknownError": "Något gick fel. Dina val är fortfarande här; försök igen."
       },

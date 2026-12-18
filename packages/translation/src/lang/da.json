@@ -4,6 +4,7 @@
       "navigationLabel": "Onboarding sektioner",
       "back": "Tilbage",
       "buildBoard": "Byg min tavle",
+      "draftWriteFailed": "",
       "common": {
         "unknownError": "Noget gik galt. Dine valg er stadig her; prøv igen."
       },

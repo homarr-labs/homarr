@@ -4,6 +4,7 @@
       "navigationLabel": "Odjeljci uvodnog postavljanja",
       "back": "Natrag",
       "buildBoard": "Izradi moju ploču",
+      "draftWriteFailed": "",
       "common": {
         "unknownError": "Nešto nije u redu. Vaši su odabiri i dalje ovdje; pokušajte ponovno."
       },

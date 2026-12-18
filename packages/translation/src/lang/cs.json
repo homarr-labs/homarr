@@ -4,6 +4,7 @@
       "navigationLabel": "Sekce zapojení",
       "back": "Zpět",
       "buildBoard": "Postav moji desku",
+      "draftWriteFailed": "",
       "common": {
         "unknownError": "Něco se pokazilo. Vaše rozhodnutí jsou stále tady; zkuste to znovu."
       },

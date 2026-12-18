@@ -4,6 +4,7 @@
       "navigationLabel": "Bevezetési szakaszok",
       "back": "Vissza",
       "buildBoard": "Tábla létrehozása",
+      "draftWriteFailed": "",
       "common": {
         "unknownError": "Hiba történt. A választásai továbbra is megvannak; próbálja újra."
       },

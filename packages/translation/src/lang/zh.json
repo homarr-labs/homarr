@@ -4,6 +4,7 @@
       "navigationLabel": "入門區段",
       "back": "返回",
       "buildBoard": "建立我的面板",
+      "draftWriteFailed": "",
       "common": {
         "unknownError": "發生錯誤。您的選擇仍保留在此，請再試一次。"
       },

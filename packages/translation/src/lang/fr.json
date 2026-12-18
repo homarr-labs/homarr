@@ -4,6 +4,7 @@
       "navigationLabel": "Sections d'intégration",
       "back": "Précédent",
       "buildBoard": "Construire mon tableau",
+      "draftWriteFailed": "",
       "common": {
         "unknownError": "Quelque chose s'est mal passé. Vos choix sont toujours là; essayez à nouveau."
       },

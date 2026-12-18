@@ -4,6 +4,7 @@
       "navigationLabel": "Secciones de incorporación",
       "back": "Atrás",
       "buildBoard": "Crear mi tablero",
+      "draftWriteFailed": "",
       "common": {
         "unknownError": "Algo salió mal. Tus opciones siguen aquí; inténtalo de nuevo."
       },

@@ -4,6 +4,7 @@
       "navigationLabel": "Ознайомлення",
       "back": "Назад",
       "buildBoard": "Побудуйте мою дошку",
+      "draftWriteFailed": "",
       "common": {
         "unknownError": "Щось пішло не так. Ваш вибір все ще тут; спробуйте ще раз."
       },

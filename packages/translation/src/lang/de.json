@@ -4,6 +4,7 @@
       "navigationLabel": "Onboarding Bereiche",
       "back": "Zurück",
       "buildBoard": "Mein Board erstellen",
+      "draftWriteFailed": "",
       "common": {
         "unknownError": "Etwas ist schief gelaufen. Deine Auswahl ist noch hier; versuche es erneut."
       },

@@ -4,6 +4,7 @@
       "navigationLabel": "Sākotnējās iestatīšanas sadaļas",
       "back": "Atpakaļ",
       "buildBoard": "Izveidot manu paneli",
+      "draftWriteFailed": "",
       "common": {
         "unknownError": "Radās kļūda. Jūsu izvēles joprojām ir saglabātas; mēģiniet vēlreiz."
       },

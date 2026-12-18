@@ -4,6 +4,7 @@
       "navigationLabel": "Sekcje wdrażania",
       "back": "Wstecz",
       "buildBoard": "Zbuduj moją tablicę",
+      "draftWriteFailed": "",
       "common": {
         "unknownError": "Coś poszło nie tak. Twoje wybory są nadal tutaj; spróbuj ponownie."
       },
