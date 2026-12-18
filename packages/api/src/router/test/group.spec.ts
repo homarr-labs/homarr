@@ -278,6 +278,7 @@ describe("create should create group in database", () => {
     ["test", "Test "],
     ["test", "test"],
     ["test", " TeSt"],
+    ["back\\slash", "Back\\slash"],
   ])("with similar name %s it should fail to create %s", async (similarName, nameToCreate) => {
     // Arrange
     const db = createDb();
@@ -295,6 +296,35 @@ describe("create should create group in database", () => {
     // Assert
     await expect(actAsync()).rejects.toThrow("similar name");
   });
+
+  test.each([
+    ["media-users", "media_users"],
+    ["kids", "kid_"],
+    ["test", "%"],
+  ])(
+    "with existing name %s it should create %s because wildcards are matched literally",
+    async (existingName, nameToCreate) => {
+      // Arrange
+      const db = createDb();
+      const caller = groupRouter.createCaller({ db, deviceType: undefined, session: adminSession });
+
+      await db.insert(users).values(defaultSession.user);
+      await db.insert(groups).values({
+        id: createId(),
+        name: existingName,
+        position: 1,
+      });
+
+      // Act
+      const result = await caller.createGroup({ name: nameToCreate });
+
+      // Assert
+      const item = await db.query.groups.findFirst({
+        where: eq(groups.id, result),
+      });
+      expect(item?.name).toBe(nameToCreate);
+    },
+  );
 
   test("without admin permissions it should throw unauthorized error", async () => {
     // Arrange
@@ -376,6 +406,38 @@ describe("update should update name with value that is no duplicate", () => {
 
     // Assert
     await expect(actAsync()).rejects.toThrow("similar name");
+  });
+
+  test("update should rename to a name that only matches another group through a wildcard", async () => {
+    // Arrange
+    const db = createDb();
+    const caller = groupRouter.createCaller({ db, deviceType: undefined, session: adminSession });
+
+    const groupId = createId();
+    await db.insert(groups).values([
+      {
+        id: groupId,
+        name: "Something",
+        position: 1,
+      },
+      {
+        id: createId(),
+        name: "team-a",
+        position: 2,
+      },
+    ]);
+
+    // Act
+    await caller.updateGroup({
+      id: groupId,
+      name: "team_a",
+    });
+
+    // Assert
+    const value = await db.query.groups.findFirst({
+      where: eq(groups.id, groupId),
+    });
+    expect(value?.name).toBe("team_a");
   });
 
   test("with non existing id it should throw not found error", async () => {
