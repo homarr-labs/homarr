@@ -27,9 +27,13 @@ export type SystemObservations<T> = Record<string, SystemObservation<T>>;
 function isNewObservation<T>(prior: SystemObservation<T>, result: SystemResult, time: number, receivedAt: number) {
   const { current } = prior;
   if (result.sampleOrder !== undefined && current.sampleOrder !== undefined) {
-    if (result.serverClock && current.serverClock && result.serverClock.origin !== current.serverClock.origin) {
+    if (
+      result.sampleOrigin !== undefined &&
+      current.sampleOrigin !== undefined &&
+      result.sampleOrigin !== current.sampleOrigin
+    ) {
       if (receivedAt < prior.receivedAt) return false;
-      if (result.serverClock.now < current.sampleOrder) return receivedAt > prior.receivedAt;
+      if (result.servedAt !== undefined && result.servedAt < current.sampleOrder) return receivedAt > prior.receivedAt;
     }
     return result.sampleOrder > current.sampleOrder;
   }

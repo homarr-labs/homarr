@@ -20,7 +20,8 @@ interface SystemHealthQueryResult {
   healthInfo: SystemHealthMonitoring | null;
   updatedAt: Date;
   sampleOrder?: number;
-  serverClock?: { origin: number; now: number };
+  sampleOrigin?: number;
+  servedAt?: number;
   error?: string;
 }
 
@@ -67,16 +68,20 @@ export const healthMonitoringRouter = createTRPCRouter({
       const isWidget = path.startsWith("widget.");
       const legacyWidget = isWidget && !input.supportsNullableMetrics;
       const includeSampleOrder = isWidget && !legacyWidget;
-      const failures = new Map<string, { updatedAt: Date; sampleOrder: number }>();
+      const failures = new Map<string, { updatedAt: Date; sampleOrder: number; sampleOrigin: number }>();
       const results = await settleIntegrationQueries<(typeof ctx.integrations)[number], SystemHealthQueryResult>(
         ctx.integrations,
         async (integration) => {
-          const { data, timestamp, sampleOrder } = await systemInfoRequestHandler
+          const { data, timestamp, sampleOrder, sampleOrigin } = await systemInfoRequestHandler
             .handler(integration, {})
             .getDataAsync({ maxAgeMs: input.refreshInterval * 1000 })
             .catch((error: unknown) => {
               if (includeSampleOrder) {
-                failures.set(integration.id, { updatedAt: new Date(), sampleOrder: getHealthSampleOrder() });
+                failures.set(integration.id, {
+                  updatedAt: new Date(),
+                  sampleOrder: getHealthSampleOrder(),
+                  sampleOrigin: performance.timeOrigin,
+                });
               }
               throw error;
             });
@@ -85,7 +90,7 @@ export const healthMonitoringRouter = createTRPCRouter({
             integrationName: integration.name,
             healthInfo: legacyWidget ? forLegacyWidget(data, integration.kind) : data,
             updatedAt: timestamp,
-            ...(includeSampleOrder && { sampleOrder }),
+            ...(includeSampleOrder && { sampleOrder, sampleOrigin }),
           };
         },
         {
@@ -100,8 +105,8 @@ export const healthMonitoringRouter = createTRPCRouter({
         },
       );
       if (includeSampleOrder) {
-        const serverClock = { origin: performance.timeOrigin, now: getHealthSampleOrder() };
-        for (const result of results) result.serverClock = serverClock;
+        const servedAt = getHealthSampleOrder();
+        for (const result of results) result.servedAt = servedAt;
       }
       return results;
     }),

@@ -14,6 +14,7 @@ export interface CacheEntry<TData> {
   data: TData;
   timestamp: Date;
   sampleOrder?: number;
+  sampleOrigin?: number;
   expiresAt: number;
   staleUntil: number;
   retryAt?: number;
@@ -270,6 +271,7 @@ export const createRequestHandler = <TData, TInput extends Record<string, unknow
         data: TData;
         timestamp: Date;
         sampleOrder?: number;
+        sampleOrigin?: number;
         expiresAt: number;
         retryAt?: number;
       }> {
@@ -410,7 +412,10 @@ export const createRequestHandler = <TData, TInput extends Record<string, unknow
             const entry: CacheEntry<TData> = {
               data,
               timestamp: new Date(completedAt),
-              ...(options.getSampleOrder && { sampleOrder: options.getSampleOrder() }),
+              ...(options.getSampleOrder && {
+                sampleOrder: options.getSampleOrder(),
+                sampleOrigin: performance.timeOrigin,
+              }),
               expiresAt: completedAt + entryTtlMs,
               staleUntil: completedAt + entryTtlMs + staleIfErrorTtlMs,
             };
