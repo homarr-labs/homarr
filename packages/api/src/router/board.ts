@@ -70,6 +70,7 @@ import {
   boardSaveSchema,
   boardSettingsSchema,
   boardSummarySchema,
+  normalizeMobileLayoutGutters,
   updateBoardItemLayoutSchema,
 } from "@homarr/validation/board";
 import { getBoardLayoutBoundsIssue, getBoardPlacementBoundsIssue } from "@homarr/validation/board-layout-bounds";
@@ -1339,13 +1340,10 @@ const boardManagementProcedures = {
       await throwIfActionForbiddenAsync(ctx, eq(boards.id, input.id), "modify");
 
       return await serializeBoardItemPlacementAsync(input.id, async () => {
-        const requiredGutterRoots = (["left", "right"] as const).filter((lane) =>
-          input.layouts.some((layout) => getBoardLaneColumnCount(layout, lane) > 0),
-        );
-        await ensureGutterRootSectionsAsync(ctx.db, input.id, requiredGutterRoots);
-
         const { board, snapshot } = await getBoardForWriteAsync(ctx.db, input.id, "layouts");
         const requestedLayouts = resolveBoardLayouts(input, snapshot.layouts);
+        const gutterRoots = getMissingGutterRoots(snapshot, requestedLayouts);
+        const projectionBoard = { ...board, sections: [...board.sections, ...gutterRoots] };
         const existingLayoutsById = new Map(board.layouts.map((layout) => [layout.id, layout]));
         const submittedLayoutIds = new Set(requestedLayouts.map(({ id }) => id));
         const addedLayouts = requestedLayouts.filter(({ id }) => !existingLayoutsById.has(id));
@@ -1381,7 +1379,7 @@ const boardManagementProcedures = {
           (requestedBaseLayout.columnCount !== baseLayout.columnCount ||
             requestedBaseLayout.leftGutterColumnCount !== baseLayout.leftGutterColumnCount ||
             requestedBaseLayout.rightGutterColumnCount !== baseLayout.rightGutterColumnCount)
-            ? getUpdatedBoardLayout(board, {
+            ? getUpdatedBoardLayout(projectionBoard, {
                 previous: {
                   layoutId: baseLayout.id,
                   columnCount: baseLayout.columnCount,
@@ -1405,7 +1403,7 @@ const boardManagementProcedures = {
         };
 
         for (const addedLayout of addedLayouts) {
-          const layoutId = createId();
+          const layoutId = input.initialLayouts ? addedLayout.id : createId();
           savedLayoutIds.set(addedLayout.id, layoutId);
           layoutsToInsert.push({
             id: layoutId,
@@ -1418,7 +1416,7 @@ const boardManagementProcedures = {
             boardId: board.id,
           });
 
-          const projectedLayout = getUpdatedBoardLayout(board, {
+          const projectedLayout = getUpdatedBoardLayout(projectionBoard, {
             previous: {
               ...baseSourceGeometry,
               elements: baseSourceElements,
@@ -1452,7 +1450,7 @@ const boardManagementProcedures = {
           const projectedLayout =
             updatedLayout.role === "base" && resizedBaseLayout
               ? resizedBaseLayout
-              : getUpdatedBoardLayout(board, {
+              : getUpdatedBoardLayout(projectionBoard, {
                   previous: {
                     layoutId: dbLayout.id,
                     columnCount: dbLayout.columnCount,
@@ -1477,6 +1475,7 @@ const boardManagementProcedures = {
         await handleTransactionsAsync(ctx.db, {
           async handleAsync(db, schema) {
             await writeBoardSnapshotAsync(db, snapshot, async (transaction) => {
+              if (gutterRoots.length > 0) await transaction.insert(schema.sections).values(gutterRoots);
               if (layoutsToInsert.length > 0) await transaction.insert(schema.layouts).values(layoutsToInsert);
               if (itemSectionLayoutsToInsert.length > 0) {
                 await transaction.insert(schema.itemLayouts).values(itemSectionLayoutsToInsert);
@@ -1542,6 +1541,7 @@ const boardManagementProcedures = {
           },
           handleSync(db) {
             writeBoardSnapshot(db, snapshot, (transaction) => {
+              if (gutterRoots.length > 0) transaction.insert(sections).values(gutterRoots).run();
               if (layoutsToInsert.length > 0) transaction.insert(layouts).values(layoutsToInsert).run();
               if (itemSectionLayoutsToInsert.length > 0) {
                 transaction.insert(itemLayouts).values(itemSectionLayoutsToInsert).run();
@@ -3054,74 +3054,27 @@ interface BoardLayoutGeometry {
   rightGutterColumnCount: number;
 }
 
-type GutterLane = Exclude<BoardLane, "main">;
-
-const ensureGutterRootSectionsAsync = async (db: Database, boardId: string, lanes: readonly GutterLane[]) => {
-  if (lanes.length === 0) return;
-
-  const getMissingLanes = (existingOffsets: readonly (number | null)[]) =>
-    lanes.filter((lane) => {
-      const rootCount = existingOffsets.filter((offset) => offset === rootSectionOffsets[lane]).length;
-      if (rootCount > 1) throw new Error(`Board "${boardId}" has multiple ${lane} canvas roots`);
-      return rootCount === 0;
-    });
-  const getRows = (missingLanes: readonly GutterLane[]) =>
-    missingLanes.map((lane) => ({
+const getMissingGutterRoots = (
+  snapshot: BoardSnapshot,
+  requestedLayouts: z.infer<typeof boardSaveLayoutsSchema>["layouts"],
+) =>
+  (["left", "right"] as const)
+    .filter((lane) => {
+      if (!requestedLayouts.some((layout) => getBoardLaneColumnCount(layout, lane) > 0)) return false;
+      const roots = snapshot.sections.filter(
+        (section) => section.kind === "empty" && section.xOffset === rootSectionOffsets[lane],
+      );
+      if (roots.length > 1) throw new Error(`Board "${snapshot.id}" has multiple ${lane} canvas roots`);
+      return roots.length === 0;
+    })
+    .map((lane) => ({
       id: createId(),
-      boardId,
+      boardId: snapshot.id,
       kind: "empty" as const,
       xOffset: rootSectionOffsets[lane],
       yOffset: 0,
       options: emptySuperJSON,
     }));
-
-  await handleTransactionsAsync(db, {
-    async handleAsync(database, schema) {
-      await database.transaction(async (transaction) => {
-        await lockBoardAsync(transaction, boardId);
-
-        const existingRoots = await transaction
-          .select({ xOffset: schema.sections.xOffset })
-          .from(schema.sections)
-          .where(
-            and(
-              eq(schema.sections.boardId, boardId),
-              eq(schema.sections.kind, "empty"),
-              inArray(
-                schema.sections.xOffset,
-                lanes.map((lane) => rootSectionOffsets[lane]),
-              ),
-            ),
-          );
-        const rows = getRows(getMissingLanes(existingRoots.map(({ xOffset }) => xOffset)));
-        if (rows.length > 0) await transaction.insert(schema.sections).values(rows);
-      });
-    },
-    handleSync(database) {
-      database.transaction(
-        (transaction) => {
-          const existingRoots = transaction
-            .select({ xOffset: sections.xOffset })
-            .from(sections)
-            .where(
-              and(
-                eq(sections.boardId, boardId),
-                eq(sections.kind, "empty"),
-                inArray(
-                  sections.xOffset,
-                  lanes.map((lane) => rootSectionOffsets[lane]),
-                ),
-              ),
-            )
-            .all();
-          const rows = getRows(getMissingLanes(existingRoots.map(({ xOffset }) => xOffset)));
-          if (rows.length > 0) transaction.insert(sections).values(rows).run();
-        },
-        { behavior: "immediate" },
-      );
-    },
-  });
-};
 
 const getElementsForLayout = (board: BoardForLayoutProjection, layoutId: string) => {
   const sectionElements = board.sections
@@ -3333,9 +3286,19 @@ const resolveBoardLayouts = (
 ) => {
   if (!input.initialLayouts) return input.layouts;
   const schema = boardSaveLayoutsSchema.shape.layouts;
-  const stored = schema.safeParse(storedLayouts);
+  const stored = schema.safeParse(normalizeMobileLayoutGutters(storedLayouts));
   if (!stored.success) throw boardSaveConflict();
-  const merged = getLayoutsToSave(input.layouts, input.initialLayouts, stored.data);
+  const loadedIds = new Set(input.initialLayouts.map(({ id }) => id));
+  const submitted = input.layouts.map((layout) => {
+    if (loadedIds.has(layout.id)) return layout;
+    const id = createHash("sha256")
+      .update(JSON.stringify([input.id, layout.id]))
+      .digest("hex")
+      .slice(0, 32);
+    if (loadedIds.has(id)) throw boardSaveConflict();
+    return { ...layout, id };
+  });
+  const merged = getLayoutsToSave(submitted, input.initialLayouts, stored.data);
   if (!merged) throw boardSaveConflict();
   const validated = schema.safeParse(merged);
   if (validated.success) return validated.data;

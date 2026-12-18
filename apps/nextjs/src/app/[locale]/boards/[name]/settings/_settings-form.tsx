@@ -13,7 +13,11 @@ import { useZodForm } from "@homarr/form";
 import { showErrorNotification, showSuccessNotification } from "@homarr/notifications";
 import { useSettings } from "@homarr/settings";
 import { useI18n } from "@homarr/translation/client";
-import { boardSaveLayoutsSchema, boardSavePartialSettingsSchema } from "@homarr/validation/board";
+import {
+  boardSaveLayoutsSchema,
+  boardSavePartialSettingsSchema,
+  normalizeMobileLayoutGutters,
+} from "@homarr/validation/board";
 
 import { homarrLogoPath } from "~/components/layout/logo/constants";
 import { SectionCard } from "@homarr/ui";
@@ -39,11 +43,6 @@ const boardSettingsFormSchema = boardSavePartialSettingsSchema
   .required();
 
 export type FormValues = z.infer<typeof boardSettingsFormSchema>;
-
-const normalizeMobileLayoutGutters = (layouts: readonly FormValues["layouts"][number][]) =>
-  layouts.map((layout) =>
-    layout.role === "mobile" ? { ...layout, leftGutterColumnCount: 0, rightGutterColumnCount: 0 } : layout,
-  );
 
 const buildInitialValues = (board: Board): FormValues => ({
   pageTitle: board.pageTitle ?? "",

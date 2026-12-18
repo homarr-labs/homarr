@@ -17,5 +17,11 @@ export const getLayoutsToSave = <TLayout extends { id: string }>(
   }
 
   const loaded = new Set(loadedLayouts.map(({ id }) => id));
-  return [...submitted.values(), ...storedLayouts.filter(({ id }) => !loaded.has(id))];
+  for (const current of storedLayouts) {
+    if (loaded.has(current.id)) continue;
+    const retry = submitted.get(current.id);
+    if (retry && !isDeepStrictEqual(retry, current)) return null;
+    submitted.set(current.id, current);
+  }
+  return [...submitted.values()];
 };

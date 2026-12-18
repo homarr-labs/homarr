@@ -114,6 +114,11 @@ export const boardLayoutSchema = z
     },
   );
 
+export const normalizeMobileLayoutGutters = (layouts: readonly z.infer<typeof boardLayoutSchema>[]) =>
+  layouts.map((layout) =>
+    layout.role === "mobile" ? { ...layout, leftGutterColumnCount: 0, rightGutterColumnCount: 0 } : layout,
+  );
+
 export const responsiveBoardLayoutsSchema = z
   .array(boardLayoutSchema)
   .min(2)
