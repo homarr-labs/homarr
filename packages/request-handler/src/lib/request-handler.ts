@@ -295,7 +295,8 @@ export const createRequestHandler = <TData, TInput extends Record<string, unknow
           const createdAt = entry.timestamp.getTime();
           const expiresAt = Math.min(entry.expiresAt, createdAt + maxAgeMs);
           if (options.getSampleOrder && entry.sampleOrder !== undefined) {
-            const age = options.getSampleOrder() - entry.sampleOrder;
+            let age = now - createdAt;
+            if (entry.sampleOrigin === performance.timeOrigin) age = options.getSampleOrder() - entry.sampleOrder;
             if (age < 0 || age >= expiresAt - createdAt) return false;
           }
           return now < expiresAt;

@@ -72,9 +72,9 @@ export const healthMonitoringRouter = createTRPCRouter({
       const includeSampleOrder = isWidget && !legacyWidget;
       const failures = new Map<
         string,
-        Pick<SystemHealthQueryResult, "updatedAt" | "sampleOrder" | "sampleOrigin" | "supersededSample">
+        Pick<SystemHealthQueryResult, "updatedAt" | "sampleOrder" | "sampleOrigin" | "servedAt" | "supersededSample">
       >();
-      const results = await settleIntegrationQueries<(typeof ctx.integrations)[number], SystemHealthQueryResult>(
+      return settleIntegrationQueries<(typeof ctx.integrations)[number], SystemHealthQueryResult>(
         ctx.integrations,
         async (integration) => {
           const { data, timestamp, sampleOrder, sampleOrigin } = await systemInfoRequestHandler
@@ -82,10 +82,12 @@ export const healthMonitoringRouter = createTRPCRouter({
             .getDataAsync({ maxAgeMs: input.refreshInterval * 1000 })
             .catch((error: unknown) => {
               if (includeSampleOrder) {
+                const failedAt = getHealthSampleOrder();
                 failures.set(integration.id, {
                   updatedAt: new Date(),
-                  sampleOrder: getHealthSampleOrder(),
+                  sampleOrder: failedAt,
                   sampleOrigin: performance.timeOrigin,
+                  servedAt: failedAt,
                   ...(error instanceof SampleRefreshError && { supersededSample: error.supersededSample }),
                 });
               }
@@ -96,7 +98,7 @@ export const healthMonitoringRouter = createTRPCRouter({
             integrationName: integration.name,
             healthInfo: legacyWidget ? forLegacyWidget(data, integration.kind) : data,
             updatedAt: timestamp,
-            ...(includeSampleOrder && { sampleOrder, sampleOrigin }),
+            ...(includeSampleOrder && { sampleOrder, sampleOrigin, servedAt: getHealthSampleOrder() }),
           };
         },
         {
@@ -110,11 +112,6 @@ export const healthMonitoringRouter = createTRPCRouter({
           throwOnAllFailures: !isWidget || legacyWidget,
         },
       );
-      if (includeSampleOrder) {
-        const servedAt = getHealthSampleOrder();
-        for (const result of results) result.servedAt = servedAt;
-      }
-      return results;
     }),
   listStorageVolumes: publicProcedure
     .meta({
