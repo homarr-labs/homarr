@@ -19,6 +19,7 @@ import { IconArrowDown, IconArrowUp, IconRefresh, IconAdjustments } from "@table
 
 import { useRequiredBoard } from "@homarr/boards/context";
 import { clientApi } from "@homarr/api/client";
+import { useByteFormatter } from "@homarr/settings";
 import { useI18n } from "@homarr/translation/client";
 
 import type { WidgetComponentProps } from "../definition";
@@ -42,6 +43,7 @@ export default function StatsWidget({
   displayScale = 1,
 }: WidgetComponentProps<"stats">) {
   const board = useRequiredBoard();
+  const bytes = useByteFormatter();
   const demoReadOnly = useDemoReadOnly();
   const advanced = displayMode === "advanced";
   const t = useI18n("widget.stats");
@@ -192,7 +194,7 @@ export default function StatsWidget({
       let value = "—";
       let status = "";
       if (snapshot?.data && metric)
-        value = formatStatsValue(snapshot.data.values[entry.metric], metric.unit, compact ?? entry.compact);
+        value = formatStatsValue(snapshot.data.values[entry.metric], metric.unit, compact ?? entry.compact, bytes);
       if (refreshFailed) status = t("refreshFailed");
       if (snapshot?.data?.error) status = t("refreshFailed");
       if ((refreshFailed || snapshot?.data?.error) && snapshot?.data?.updatedAt == null) status = t("fetchFailed");
@@ -399,7 +401,12 @@ export default function StatsWidget({
                 let value = "—";
                 if (unavailable || (catalog?.data && !metric)) value = t("unavailable");
                 else if (snapshot?.data && metric)
-                  value = formatStatsValue(snapshot.data.values[entry.metric], metric.unit, compact ?? entry.compact);
+                  value = formatStatsValue(
+                    snapshot.data.values[entry.metric],
+                    metric.unit,
+                    compact ?? entry.compact,
+                    bytes,
+                  );
                 const label = entry.label || metric?.label || entry.metric;
                 const sourceName = catalog?.data?.name ?? "";
                 let accessibleValue = value;
