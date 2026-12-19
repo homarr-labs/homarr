@@ -3,7 +3,14 @@ import { z } from "zod/v4";
 import { createIntegrationAsync } from "@homarr/integrations/factory";
 import type { SystemHealthMonitoring } from "@homarr/integrations";
 import { healthMonitoringClusterIntegrationKinds, healthMonitoringSystemIntegrationKinds } from "@homarr/definitions";
-import { clusterInfoRequestHandler, systemInfoRequestHandler } from "@homarr/request-handler/health-monitoring";
+import {
+  clusterInfoRequestHandler,
+  getHealthSampleOrder,
+  RequestHandlerOverloadedError,
+  SampleRefreshError,
+  systemHealthCacheTtlMs,
+  systemInfoRequestHandler,
+} from "@homarr/request-handler/health-monitoring";
 import { widgetRefreshIntervalSchema } from "@homarr/validation/widget-refresh-interval";
 
 import { createManyIntegrationMiddleware, createOneIntegrationMiddleware } from "../../middlewares/integration";
@@ -15,6 +22,14 @@ interface SystemHealthQueryResult {
   integrationName: string;
   healthInfo: SystemHealthMonitoring | null;
   updatedAt: Date;
+  sampleOrder?: number;
+  sampleOrigin?: number;
+  sampleAgeMs?: number;
+  cacheLifetimeMs?: number;
+  localFallback?: boolean;
+  deferred?: boolean;
+  supersededSample?: SampleRefreshError["supersededSample"];
+  sampleOffsetMs?: number;
   error?: string;
 }
 
@@ -60,30 +75,73 @@ export const healthMonitoringRouter = createTRPCRouter({
     .query(async ({ ctx, input, path }) => {
       const isWidget = path.startsWith("widget.");
       const legacyWidget = isWidget && !input.supportsNullableMetrics;
-      return await settleIntegrationQueries<(typeof ctx.integrations)[number], SystemHealthQueryResult>(
+      const includeSampleOrder = isWidget && !legacyWidget;
+      const startedAt = includeSampleOrder ? getHealthSampleOrder() : 0;
+      const failures = new Map<
+        string,
+        Omit<SystemHealthQueryResult, "integrationId" | "integrationName" | "healthInfo">
+      >();
+      const results = await settleIntegrationQueries<(typeof ctx.integrations)[number], SystemHealthQueryResult>(
         ctx.integrations,
         async (integration) => {
-          const { data, timestamp } = await systemInfoRequestHandler
+          const { data, timestamp, sampleOrder, sampleOrigin, localFallback } = await systemInfoRequestHandler
             .handler(integration, {})
-            .getDataAsync({ maxAgeMs: input.refreshInterval * 1000 });
-          return {
+            .getDataAsync({ maxAgeMs: input.refreshInterval * 1000, maxLocalAgeMs: includeSampleOrder ? 0 : undefined })
+            .catch((error: unknown) => {
+              if (!includeSampleOrder) throw error;
+              if (error instanceof RequestHandlerOverloadedError) {
+                failures.set(integration.id, {
+                  updatedAt: new Date(),
+                  deferred: true,
+                  error: "REQUEST_HANDLER_OVERLOADED",
+                });
+              } else {
+                const failedAt = getHealthSampleOrder();
+                failures.set(integration.id, {
+                  updatedAt: new Date(),
+                  sampleOrder: failedAt,
+                  sampleOrigin: performance.timeOrigin,
+                  sampleOffsetMs: failedAt - startedAt,
+                  cacheLifetimeMs: systemHealthCacheTtlMs,
+                  ...(error instanceof SampleRefreshError && { supersededSample: error.supersededSample }),
+                });
+              }
+              throw error;
+            });
+          const result: SystemHealthQueryResult = {
             integrationId: integration.id,
             integrationName: integration.name,
             healthInfo: legacyWidget ? forLegacyWidget(data, integration.kind) : data,
             updatedAt: timestamp,
           };
+          if (!includeSampleOrder) return result;
+          result.sampleOrder = sampleOrder;
+          result.sampleOrigin = sampleOrigin;
+          if (localFallback) result.localFallback = true;
+          if (sampleOrigin === performance.timeOrigin && sampleOrder !== undefined) {
+            result.sampleOffsetMs = sampleOrder - startedAt;
+          } else if (!localFallback) {
+            result.cacheLifetimeMs = systemHealthCacheTtlMs;
+          }
+          return result;
         },
         {
           fallback: (integration) => ({
             integrationId: integration.id,
             integrationName: integration.name,
             healthInfo: null,
-            updatedAt: new Date(),
             error: PUBLIC_INTEGRATION_ERROR,
+            ...(failures.get(integration.id) ?? { updatedAt: new Date() }),
           }),
           throwOnAllFailures: !isWidget || legacyWidget,
         },
       );
+      if (!includeSampleOrder) return results;
+      const duration = getHealthSampleOrder() - startedAt;
+      for (const result of results) {
+        if (result.sampleOffsetMs !== undefined) result.sampleAgeMs = duration - result.sampleOffsetMs;
+      }
+      return results;
     }),
   listStorageVolumes: publicProcedure
     .meta({

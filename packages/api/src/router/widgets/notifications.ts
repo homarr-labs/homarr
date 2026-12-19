@@ -198,7 +198,7 @@ export const notificationsRouter = createTRPCRouter({
             throw new TRPCError({ code: "CONFLICT", message: "Gotify messages changed. Refresh before deleting." });
           }
         }
-        bulkReadPending = await setBulkReadGenerationAsync("pending");
+        bulkReadPending = (await setBulkReadGenerationAsync("pending")) === true;
         if (!bulkReadPending) throw new TRPCError({ code: "CONFLICT" });
         for (const batch of splitToChunksWithNItems(notifications, 4)) {
           checkDeadline();

@@ -50,8 +50,8 @@ export function SystemHistory({ snapshot, width, height, options, mode = "system
       .filter((point) => point.time >= cutoff)
       .map((sample) => {
         const point: Record<string, number | string | null> = {
-          time: formatTime.format(sample.time),
-          rawTime: new Date(sample.time).toISOString(),
+          time: formatTime.format(sample.recordedAt ?? sample.time),
+          rawTime: new Date(sample.recordedAt ?? sample.time).toISOString(),
           cpu: sample.cpu,
           memory: sample.memory,
           download: sample.networkDown,
