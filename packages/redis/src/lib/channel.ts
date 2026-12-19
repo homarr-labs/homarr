@@ -269,20 +269,31 @@ export const createLockChannel = (name: string, options: RedisChannelOptions = {
       );
       return result === 1;
     },
-    setIfOwnedAsync: async <TData>(token: string, targetName: string, data: TData, ttlMs: number) => {
-      const client = selectedClient;
-      if (!client) return true;
+    setIfOwnedAsync: async <TData>(
+      token: string,
+      targetName: string,
+      data: TData,
+      ttlMs: number,
+      ttlStartDeadlineMs?: number,
+    ) => {
+      if (!selectedClient) return true;
+      const client = await requireReadyRedisConnectionAsync(selectedClient);
+      let expiration = ttlMs;
+      if (ttlStartDeadlineMs !== undefined) {
+        const [seconds, microseconds] = await client.time();
+        if (performance.now() >= ttlStartDeadlineMs) return false;
+        expiration = Number(seconds) * 1000 + Math.floor(Number(microseconds) / 1000) + ttlMs;
+      }
 
-      const result = await (
-        await requireReadyRedisConnectionAsync(client)
-      ).eval(
-        "if redis.call('get', KEYS[1]) ~= ARGV[1] then return 0 end redis.call('set', KEYS[2], ARGV[2], 'PX', ARGV[3]) return 1",
+      const result = await client.eval(
+        "if redis.call('get', KEYS[1]) ~= ARGV[1] then return 0 end redis.call('set', KEYS[2], ARGV[2], ARGV[3], ARGV[4]) return 1",
         2,
         name,
         targetName,
         token,
         superjson.stringify(data),
-        ttlMs,
+        ttlStartDeadlineMs === undefined ? "PX" : "PXAT",
+        expiration,
       );
       return result === 1;
     },

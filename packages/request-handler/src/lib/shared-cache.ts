@@ -149,10 +149,13 @@ const createRedisSharedCache = <TData>({
     },
     setAsync: async (entry, refreshLockToken) => {
       let retentionMs = entry.staleUntil - Date.now();
+      let ttlStartDeadlineMs: number | undefined;
       if (entry.sampleOrigin === performance.timeOrigin && entry.sampleOrder !== undefined) {
+        const now = performance.now();
         const lifetimeMs = entry.staleUntil - entry.timestamp.getTime();
-        const elapsedMs = performance.timeOrigin + performance.now() - entry.sampleOrder;
+        const elapsedMs = performance.timeOrigin + now - entry.sampleOrder;
         retentionMs = Math.floor(lifetimeMs - elapsedMs - REDIS_OPERATION_TIMEOUT_MS);
+        ttlStartDeadlineMs = now + REDIS_OPERATION_TIMEOUT_MS;
       }
       if (retentionMs <= 0) return false;
       const envelope: SharedCacheEnvelope<TData> = {
@@ -161,7 +164,7 @@ const createRedisSharedCache = <TData>({
       };
       return await runRedisOperationAsync(
         "payload-write",
-        () => lock.setIfOwnedAsync(refreshLockToken, payloadName, envelope, retentionMs),
+        () => lock.setIfOwnedAsync(refreshLockToken, payloadName, envelope, retentionMs, ttlStartDeadlineMs),
         undefined,
       );
     },
