@@ -7778,6 +7778,9 @@
           "responsive": {
             "title": "Responsiiviset asettelut",
             "description": "Jokainen asettelu pitää omat widget kannat ja koot. Mobiili ja Base ovat aina käytettävissä; lisää mukautettuja asetteluja tahansa ylimääräinen keskeytyspisteen.",
+            "breakpointConflict": "",
+            "unconfirmedSave": "",
+            "confirmBeforeRemoval": "",
             "action": {
               "add": "Lisää asettelu"
             }

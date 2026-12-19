@@ -7778,6 +7778,9 @@
           "responsive": {
             "title": "Predloga",
             "description": "Vsaka postavitev ohrani lastne položaje in velikosti gradnikov. Mobilna in osnovna postavitev sta vedno na voljo; na drugih dodatnih prelomnih točkah lahko dodate postavitve po meri.",
+            "breakpointConflict": "",
+            "unconfirmedSave": "",
+            "confirmBeforeRemoval": "",
             "action": {
               "add": "Dodaj predlogo"
             }

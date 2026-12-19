@@ -7778,6 +7778,9 @@
           "responsive": {
             "title": "Responsive lay-outs",
             "description": "Elke lay-out houdt zijn eigen widgetposities en groottes. Mobiel en Basis zijn altijd beschikbaar; voeg aangepaste lay-outs toe op elk aanvullend breekpunt.",
+            "breakpointConflict": "",
+            "unconfirmedSave": "",
+            "confirmBeforeRemoval": "",
             "action": {
               "add": "Lay-out toevoegen"
             }

@@ -7778,6 +7778,9 @@
           "responsive": {
             "title": "Reaktive Layouts",
             "description": "Jedes Layout behält seine eigenen Widget-Positionen und -Grössen. Mobile und Basis sind immer verfügbar; fügen Sie bei jedem zusätzlichen Breakpoint benutzerdefinierte Layouts hinzu.",
+            "breakpointConflict": "",
+            "unconfirmedSave": "",
+            "confirmBeforeRemoval": "",
             "action": {
               "add": "Layout hinzufügen"
             }

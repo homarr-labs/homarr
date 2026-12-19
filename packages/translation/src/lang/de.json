@@ -7778,6 +7778,9 @@
           "responsive": {
             "title": "Reaktive Layouts",
             "description": "Jedes Layout behält seine eigenen Widget-Positionen und -Größen. Mobile und Base sind immer verfügbar; fügen Sie benutzerdefinierte Layouts an jedem zusätzlichen Haltepunkt hinzu.",
+            "breakpointConflict": "",
+            "unconfirmedSave": "",
+            "confirmBeforeRemoval": "",
             "action": {
               "add": "Layout hinzufügen"
             }

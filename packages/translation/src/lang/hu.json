@@ -7778,6 +7778,9 @@
           "responsive": {
             "title": "Reszponzív elrendezések",
             "description": "Minden elrendezés saját widgetpozíciókat és -méreteket tartalmaz. A Mobil és az Alap mindig elérhető; egyéni elrendezéseket további töréspontokon adhatsz hozzá.",
+            "breakpointConflict": "",
+            "unconfirmedSave": "",
+            "confirmBeforeRemoval": "",
             "action": {
               "add": "Elrendezés hozzáadása"
             }

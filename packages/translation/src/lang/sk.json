@@ -7778,6 +7778,9 @@
           "responsive": {
             "title": "Responzívne rozloženia",
             "description": "Každé rozloženie má vlastné pozície a veľkosti widgetov. Mobilné a základné rozloženie sú vždy dostupné; pri ďalších bodoch zlomu môžete pridať vlastné rozloženia.",
+            "breakpointConflict": "",
+            "unconfirmedSave": "",
+            "confirmBeforeRemoval": "",
             "action": {
               "add": "Pridaj Layout"
             }

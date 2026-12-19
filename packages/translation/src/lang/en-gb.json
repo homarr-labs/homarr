@@ -7778,6 +7778,9 @@
           "responsive": {
             "title": "",
             "description": "Each layout retains its own widget positions and sizes. Mobile and Base are always available; you can add custom layouts at any additional breakpoint.",
+            "breakpointConflict": "",
+            "unconfirmedSave": "",
+            "confirmBeforeRemoval": "",
             "action": {
               "add": ""
             }

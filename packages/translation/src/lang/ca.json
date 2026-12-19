@@ -7778,6 +7778,9 @@
           "responsive": {
             "title": "Disposicions responsives",
             "description": "Cada disseny conserva les seves pròpies posicions i mides dels ginys. Mòbil i Base sempre estan disponibles; afegeix dissenys personalitzats en qualsevol altre punt d'interrupció.",
+            "breakpointConflict": "",
+            "unconfirmedSave": "",
+            "confirmBeforeRemoval": "",
             "action": {
               "add": "Afegir disposició"
             }

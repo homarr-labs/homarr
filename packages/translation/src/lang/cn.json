@@ -7778,6 +7778,9 @@
           "responsive": {
             "title": "响应式布局",
             "description": "每个布局都保留自己的小部件位置和大小。移动端和基础布局始终可用，可在任意其他断点添加自定义布局。",
+            "breakpointConflict": "",
+            "unconfirmedSave": "",
+            "confirmBeforeRemoval": "",
             "action": {
               "add": "添加布局"
             }

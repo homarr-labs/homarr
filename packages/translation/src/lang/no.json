@@ -7778,6 +7778,9 @@
           "responsive": {
             "title": "Responsivt oppsett",
             "description": "Hvert oppsett holder sine egne widget-posisjoner og -størrelser. Mobil og Base er alltid tilgjengelige; legg til egendefinerte oppsett når som helst.",
+            "breakpointConflict": "",
+            "unconfirmedSave": "",
+            "confirmBeforeRemoval": "",
             "action": {
               "add": "Legg til oppsett"
             }

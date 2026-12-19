@@ -7778,6 +7778,9 @@
           "responsive": {
             "title": "Diseños interactivo",
             "description": "Cada diseño mantiene sus propias posiciones y tamaños de widgets. Móvil y Base están siempre disponibles; añadir diseños personalizados en cualquier punto de interrupción adicional.",
+            "breakpointConflict": "",
+            "unconfirmedSave": "",
+            "confirmBeforeRemoval": "",
             "action": {
               "add": "Añadir diseño"
             }

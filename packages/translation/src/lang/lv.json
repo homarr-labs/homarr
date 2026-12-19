@@ -7778,6 +7778,9 @@
           "responsive": {
             "title": "Adaptīvi izkārtojumi",
             "description": "Katram izkārtojumam ir savas logrīku pozīcijas un izmēri. Mobilais un pamata izkārtojums vienmēr ir pieejami; pielāgotus izkārtojumus varat pievienot jebkurā papildu pārtraukumpunktā.",
+            "breakpointConflict": "",
+            "unconfirmedSave": "",
+            "confirmBeforeRemoval": "",
             "action": {
               "add": "Piev. izk."
             }

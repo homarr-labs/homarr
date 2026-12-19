@@ -7778,6 +7778,9 @@
           "responsive": {
             "title": "Aspecte Responsive",
             "description": "Fiecare aspect își păstrează propriile poziții și mărimi de widget. Mobil și bază sunt întotdeauna disponibile; adăugați layout-uri personalizate la orice întrerupere suplimentară.",
+            "breakpointConflict": "",
+            "unconfirmedSave": "",
+            "confirmBeforeRemoval": "",
             "action": {
               "add": "Adaugă aspect"
             }
