@@ -131,12 +131,22 @@ const createRedisSharedCache = <TData>({
 
   return {
     generation,
-    sampleRetentionReserveMs: REDIS_OPERATION_TIMEOUT_MS,
+    sampleRetentionReserveMs: 2 * REDIS_OPERATION_TIMEOUT_MS,
     get isShared() {
       return isShared;
     },
     getAsync: async () => {
-      const value = await runRedisOperationAsync("payload-read", () => payloadChannel.getAsync(), undefined);
+      const value = await runRedisOperationAsync(
+        "payload-read",
+        async () => {
+          const startedAt = performance.now();
+          const payload = await payloadChannel.getAsync();
+          if (payload != null && performance.now() - startedAt >= REDIS_OPERATION_TIMEOUT_MS)
+            throw new Error("Redis operation timed out");
+          return payload;
+        },
+        undefined,
+      );
       if (value === undefined || value === null) return value;
       if (isSharedCacheEnvelope(value)) return value.entry as CacheEntry<TData>;
 
@@ -149,14 +159,13 @@ const createRedisSharedCache = <TData>({
     },
     setAsync: async (entry, refreshLockToken) => {
       let retentionMs = entry.staleUntil - Date.now();
-      let ttlStartDeadlineMs: number | undefined;
+      let publication: { startedAt: number; timeoutMs: number } | undefined;
       if (entry.sampleOrigin === performance.timeOrigin && entry.sampleOrder !== undefined) {
-        const now = performance.now();
+        publication = { startedAt: performance.now(), timeoutMs: REDIS_OPERATION_TIMEOUT_MS };
         const lifetimeMs = entry.staleUntil - entry.timestamp.getTime();
-        const elapsedMs = performance.timeOrigin + now - entry.sampleOrder;
-        retentionMs = Math.floor(lifetimeMs - elapsedMs - REDIS_OPERATION_TIMEOUT_MS);
+        const elapsedMs = performance.timeOrigin + publication.startedAt - entry.sampleOrder;
+        retentionMs = lifetimeMs - elapsedMs - REDIS_OPERATION_TIMEOUT_MS;
         if (retentionMs <= 0) return "deadline-exceeded";
-        ttlStartDeadlineMs = now + REDIS_OPERATION_TIMEOUT_MS;
       } else if (retentionMs <= 0) {
         return false;
       }
@@ -166,7 +175,7 @@ const createRedisSharedCache = <TData>({
       };
       return await runRedisOperationAsync(
         "payload-write",
-        () => lock.setIfOwnedAsync(refreshLockToken, payloadName, envelope, retentionMs, ttlStartDeadlineMs),
+        () => lock.setIfOwnedAsync(refreshLockToken, payloadName, envelope, retentionMs, publication),
         undefined,
       );
     },

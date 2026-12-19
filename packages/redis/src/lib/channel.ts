@@ -274,15 +274,17 @@ export const createLockChannel = (name: string, options: RedisChannelOptions = {
       targetName: string,
       data: TData,
       ttlMs: number,
-      ttlStartDeadlineMs?: number,
+      publication?: { startedAt: number; timeoutMs: number },
     ) => {
       if (!selectedClient) return true;
       const client = await requireReadyRedisConnectionAsync(selectedClient);
       let expiration = ttlMs;
-      if (ttlStartDeadlineMs !== undefined) {
+      if (publication) {
         const [seconds, microseconds] = await client.time();
-        if (performance.now() >= ttlStartDeadlineMs) return "deadline-exceeded" as const;
-        expiration = Number(seconds) * 1000 + Math.floor(Number(microseconds) / 1000) + ttlMs;
+        const elapsedMs = performance.now() - publication.startedAt;
+        const remainingTtlMs = Math.floor(ttlMs - elapsedMs);
+        if (elapsedMs >= publication.timeoutMs || remainingTtlMs <= 0) return "deadline-exceeded" as const;
+        expiration = Number(seconds) * 1000 + Math.floor(Number(microseconds) / 1000) + remainingTtlMs;
       }
 
       const result = await client.eval(
@@ -292,7 +294,7 @@ export const createLockChannel = (name: string, options: RedisChannelOptions = {
         targetName,
         token,
         superjson.stringify(data),
-        ttlStartDeadlineMs === undefined ? "PX" : "PXAT",
+        publication ? "PXAT" : "PX",
         expiration,
       );
       return result === 1;
