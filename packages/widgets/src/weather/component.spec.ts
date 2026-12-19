@@ -48,15 +48,15 @@ describe("weather layout", () => {
 
   // Default 2×1 tiles on the 10-column Base layout at 769, 900, 1024, 1280 and 1440px.
   it.each([
-    [361, 149, 0.35, "micro"],
-    [371, 159, 0.41, "micro"],
-    [377, 165, 0.47, "micro"],
-    [387, 175, 0.59, "compact"],
-    [391, 179, 0.67, "compact"],
-  ] as const)("fits a %d × %d tile at board scale %s", (width, height, scale, tier) => {
+    [361, 149, 0.35, "micro", false],
+    [371, 159, 0.41, "compact", false],
+    [377, 165, 0.47, "compact", false],
+    [387, 175, 0.59, "compact", true],
+    [391, 179, 0.67, "compact", true],
+  ] as const)("fits a %d × %d tile at board scale %s", (width, height, scale, tier, showCondition) => {
     expect(getCompactWeatherLayout(width, height, false, 3, scale)).toMatchObject({
       tier,
-      showCondition: tier === "compact",
+      showCondition,
       showHighLow: tier === "compact",
     });
   });

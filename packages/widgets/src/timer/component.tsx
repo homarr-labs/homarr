@@ -257,7 +257,7 @@ export default function TimerWidget({
   };
 
   if (displayMode !== "advanced") {
-    return <CompactTimer {...shared} height={height * displayScale} />;
+    return <CompactTimer {...shared} height={height * displayScale} displayWidth={width * displayScale} />;
   }
 
   return (
@@ -289,6 +289,7 @@ interface TimerDisplayProps {
 const CompactTimer = ({
   attentionStyle,
   disabled,
+  displayWidth,
   height,
   onReset,
   onToggleRunning,
@@ -296,11 +297,12 @@ const CompactTimer = ({
   remainingMs,
   runtime,
   width,
-}: TimerDisplayProps) => {
+}: TimerDisplayProps & { displayWidth: number }) => {
   const t = useI18n("widget.timer");
   const phaseLabel = getTimerPhaseLabel(runtime, t);
   // The badge, full-size time and controls take 88px when stacked, including gaps and padding.
   const isShort = height < 88;
+  const showPhase = !isShort || displayWidth >= 120;
   const showCompletedFocus =
     runtime.mode === "pomodoro" && runtime.completedFocusSessions > 0 && !isShort && width >= 320;
 
@@ -319,16 +321,18 @@ const CompactTimer = ({
         gridTemplate: isShort ? "1fr auto / minmax(0, 1fr) auto" : "auto 1fr auto / 1fr",
       }}
     >
-      <Group justify="space-between" gap="xs" wrap="nowrap" miw={0} style={{ overflow: "hidden" }}>
-        <Badge variant="light" size="xs" maw="100%" aria-live="polite">
-          {phaseLabel}
-        </Badge>
-        {showCompletedFocus && (
-          <Text size="xs" c="dimmed" truncate style={{ minWidth: 0 }}>
-            {t("compact.completedFocus", { count: runtime.completedFocusSessions })}
-          </Text>
-        )}
-      </Group>
+      {showPhase && (
+        <Group justify="space-between" gap="xs" wrap="nowrap" miw={0} style={{ overflow: "hidden" }}>
+          <Badge variant="light" size="xs" maw="100%" aria-live="polite">
+            {phaseLabel}
+          </Badge>
+          {showCompletedFocus && (
+            <Text size="xs" c="dimmed" truncate style={{ minWidth: 0 }}>
+              {t("compact.completedFocus", { count: runtime.completedFocusSessions })}
+            </Text>
+          )}
+        </Group>
+      )}
       <Text
         component="time"
         fz={
