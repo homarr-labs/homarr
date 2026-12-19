@@ -6,6 +6,7 @@ import { promisify } from "node:util";
 
 import { defaultReleaseNotesModel, requestReleaseNotes } from "./openrouter.mjs";
 import { skillDirectory } from "./paths.mjs";
+import { getUpgradeNotes } from "./upgrade-notes.mjs";
 
 const execFileAsync = promisify(execFile);
 
@@ -149,7 +150,11 @@ export async function generateAiNotes({
   contextDirectory,
   signal,
 }) {
-  const instructions = await loadInstructions();
+  let instructions = await loadInstructions();
+  if (getUpgradeNotes(tag)) {
+    instructions +=
+      "\n\nThis release has reviewed upgrade and rollback instructions. They will be inserted separately. Omit upgrade alerts, migration steps and downgrade advice from the body and Discord copy.";
+  }
   const input = await collectInput({ cwd, env, repository, version, target, previousTag, contextDirectory, signal });
   logger.log(
     "Collected %d pull requests and %d new items for the %s release notes",

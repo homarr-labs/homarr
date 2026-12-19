@@ -7,6 +7,7 @@ import { parseArgs, promisify } from "node:util";
 import { generateAiNotes } from "./ai-notes.mjs";
 import { generateGithubNotes } from "./github-notes.mjs";
 import { repositoryRoot } from "./paths.mjs";
+import { withUpgradeNotes } from "./upgrade-notes.mjs";
 
 const execFileAsync = promisify(execFile);
 
@@ -106,6 +107,7 @@ const main = async () => {
     logger.warn("Using the GitHub generated notes as the dry-run output");
     body = await generateGithubNotes({ cwd: repositoryRoot, env, repository, tag, target: tag, previousTag });
   }
+  body = withUpgradeNotes(tag, body);
 
   if (values["dry-run"]) {
     if (values.out) {

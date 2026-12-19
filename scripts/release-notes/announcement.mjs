@@ -5,10 +5,15 @@ import { join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { parseArgs, promisify } from "node:util";
 
+import { getUpgradeNotes } from "./upgrade-notes.mjs";
+
 const execFileAsync = promisify(execFile);
 const assetName = "homarr-discord-announcement.json";
 const pendingLabel = "discord-announcement:pending";
+const inFlightLabel = "discord-announcement:in-flight";
 const sentLabel = "discord-announcement:sent";
+
+const isRejected = ({ status }) => status >= 400 && status < 500 && status !== 408;
 
 const createContext = ({ env = process.env, runGh = undefined, post = fetch } = {}) => {
   const repository = env.GITHUB_REPOSITORY;
@@ -71,7 +76,7 @@ const createContext = ({ env = process.env, runGh = undefined, post = fetch } = 
       !Number.isSafeInteger(asset.size) ||
       asset.size < 1 ||
       asset.size > 1024 ||
-      (asset.label !== pendingLabel && asset.label !== sentLabel)
+      ![pendingLabel, inFlightLabel, sentLabel].includes(asset.label)
     ) {
       throw new Error("Invalid Discord announcement marker");
     }
@@ -107,7 +112,6 @@ export const publishRelease = async (options) => {
   const { env, repository, tag, gh, readRelease, readState } = context;
   const release = await readRelease();
 
-  // The immutable intent survives notes regeneration; only its label changes after delivery.
   if (release.draft && !release.prerelease && env.GITHUB_REF_NAME === "main" && env.DISCORD_RELEASES_WEBHOOK) {
     const state = await readState(release);
     if (!state) await persistIntent(context, release);
@@ -123,6 +127,7 @@ export const announceRelease = async ({
   force = false,
   ...options
 } = {}) => {
+  if (force && !manual) throw new Error("--force requires --manual");
   if (!dryRun) {
     if (manual && !env.DISCORD_RELEASES_WEBHOOK) throw new Error("DISCORD_RELEASES_WEBHOOK is not set");
     if ((!manual && env.GITHUB_REF_NAME !== "main") || !env.DISCORD_RELEASES_WEBHOOK) return { status: "disabled" };
@@ -134,15 +139,21 @@ export const announceRelease = async ({
     if (manual || dryRun) throw new Error("Discord announcements require a published stable release");
     return { status: "unpublished-stable" };
   }
+  const retryHint = `check Discord for ${tag} and retry with --manual --force only if the announcement is missing`;
   let state;
   if (!dryRun) {
     state = await readState(release);
     if (!state && !manual) return { status: "no-intent" };
     if (state?.label === sentLabel && !force) return { status: "already-sent" };
+    if (state?.label === inFlightLabel && !force) {
+      throw new Error(`A previous Discord delivery may have succeeded; ${retryHint}`);
+    }
   }
 
   const plainPayload = {
-    content: `Homarr ${tag} is out: https://github.com/${repository}/releases/tag/${tag}`,
+    content: [`Homarr ${tag} is out: https://github.com/${repository}/releases/tag/${tag}`, getUpgradeNotes(tag)]
+      .filter(Boolean)
+      .join("\n\n"),
     allowed_mentions: { parse: [] },
   };
   let richPayload;
@@ -164,6 +175,20 @@ export const announceRelease = async ({
   }
   if (!state) state = await persistIntent(context, release);
 
+  const updateLabel = async (label, failureMessage) => {
+    const persisted = await api([
+      "--method",
+      "PATCH",
+      `repos/${repository}/releases/assets/${state.id}`,
+      "-f",
+      `label=${label}`,
+    ]).catch(() => null);
+    if (persisted?.id !== state.id || persisted.label !== label) throw new Error(failureMessage);
+  };
+  if (state.label === pendingLabel) {
+    await updateLabel(inFlightLabel, "Could not confirm the in-flight marker; no Discord request was made");
+  }
+
   const deliver = async (payload) => {
     try {
       return await post(webhook, {
@@ -174,36 +199,26 @@ export const announceRelease = async ({
         redirect: "error",
       });
     } catch {
-      // A lost response may follow delivery. Keep the intent, without logging the secret URL.
-      throw new Error("Discord delivery was not confirmed; check Discord before retrying");
+      throw new Error(`Discord delivery was not confirmed; ${retryHint}`);
     }
   };
   let response = await deliver(richPayload ?? plainPayload);
-  if (richPayload && response.status >= 400 && response.status < 500) {
+  if (richPayload && isRejected(response)) {
     console.warn(`Discord rejected the rich announcement (HTTP ${response.status}); trying plain text`);
     response = await deliver(plainPayload);
   }
-  if (response.status >= 500) {
-    throw new Error(`Discord delivery was not confirmed (HTTP ${response.status}); check Discord before retrying`);
+  if (isRejected(response)) {
+    const rejection = `Discord did not accept the announcement (HTTP ${response.status})`;
+    if (state.label === pendingLabel) {
+      await updateLabel(pendingLabel, `${rejection} and the pending marker was not restored; ${retryHint}`);
+    }
+    throw new Error(rejection);
   }
-  if (!response.ok) throw new Error(`Discord did not accept the announcement (HTTP ${response.status})`);
-  if (state.label === sentLabel) return { status: "sent" };
-
-  // PATCH preserves the intent asset: there is no delete/reupload window for this transition.
-  let persisted;
-  try {
-    persisted = await api([
-      "--method",
-      "PATCH",
-      `repos/${repository}/releases/assets/${state.id}`,
-      "-f",
-      `label=${sentLabel}`,
-    ]);
-  } catch {
-    throw new Error("Discord confirmed delivery but its sent marker failed; check Discord before retrying");
+  if (!response.ok) {
+    throw new Error(`Discord delivery was not confirmed (HTTP ${response.status}); ${retryHint}`);
   }
-  if (persisted.id !== state.id || persisted.label !== sentLabel) {
-    throw new Error("Discord delivery succeeded but its sent marker was not confirmed");
+  if (state.label !== sentLabel) {
+    await updateLabel(sentLabel, `Discord confirmed delivery but its sent marker failed; ${retryHint}`);
   }
   return { status: "sent" };
 };
@@ -220,7 +235,6 @@ const main = async () => {
     args,
     options: { "dry-run": { type: "boolean" }, manual: { type: "boolean" }, force: { type: "boolean" } },
   });
-  if (values.force && !values.manual) throw new Error("--force requires --manual");
   const result = await announceRelease({ dryRun: values["dry-run"], manual: values.manual, force: values.force });
   if (result.status === "dry-run") console.log(JSON.stringify(result.payload, null, 2));
   else console.log(`Discord announcement: ${result.status}`);

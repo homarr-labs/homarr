@@ -4,6 +4,7 @@ import { promisify } from "node:util";
 
 import { addFallbackArt, generateAiNotes } from "./release-notes/ai-notes.mjs";
 import { generateGithubNotes } from "./release-notes/github-notes.mjs";
+import { withUpgradeNotes } from "./release-notes/upgrade-notes.mjs";
 
 const execFileAsync = promisify(execFile);
 
@@ -37,10 +38,8 @@ const tryAiNotes = async (release) => {
   }
 };
 
-export async function generateNotes(_pluginConfig, context) {
+const generateReleaseBody = async (context) => {
   const { cwd, env, logger, lastRelease, nextRelease } = context;
-  if (nextRelease.notes) return nextRelease.notes;
-
   if (env.RELEASE_DISCORD_FILE) {
     await rm(env.RELEASE_DISCORD_FILE, { force: true });
   }
@@ -68,4 +67,10 @@ export async function generateNotes(_pluginConfig, context) {
   const body = await generateGithubNotes(release);
   if (nextRelease.type === "patch") return body;
   return addFallbackArt(release, body);
+};
+
+export async function generateNotes(_pluginConfig, context) {
+  const { nextRelease } = context;
+  const body = nextRelease.notes || (await generateReleaseBody(context));
+  return withUpgradeNotes(nextRelease.gitTag, body);
 }
