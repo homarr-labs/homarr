@@ -4563,6 +4563,7 @@
         "read": "crwdns14083:0crwdne14083:0",
         "written": "crwdns14085:0crwdne14085:0",
         "refreshFailed": "crwdns14087:0crwdne14087:0",
+        "refreshPending": "crwdns14399:0{systems}crwdne14399:0",
         "cpuAverage": "crwdns13841:0crwdne13841:0",
         "columns": "crwdns14089:0crwdne14089:0",
         "moveColumnEarlier": "crwdns14091:0{name}crwdne14091:0",

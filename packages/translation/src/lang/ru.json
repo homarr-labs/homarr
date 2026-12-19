@@ -4563,6 +4563,7 @@
         "read": "(чтение)",
         "written": "",
         "refreshFailed": "",
+        "refreshPending": "",
         "cpuAverage": "",
         "columns": "Столбцы",
         "moveColumnEarlier": "",

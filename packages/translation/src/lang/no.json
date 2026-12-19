@@ -4563,6 +4563,7 @@
         "read": "Les",
         "written": "",
         "refreshFailed": "",
+        "refreshPending": "",
         "cpuAverage": "",
         "columns": "Kolonner",
         "moveColumnEarlier": "",
