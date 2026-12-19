@@ -1,3 +1,130 @@
+# Homarr v2.17.0: Card decks and new monitoring views
+
+Containers can now hold multiple cards, and Health Monitoring has new layouts and host comparisons. This release also adds FreshRSS and ReCasaOS integrations, notification controls and a redesigned Speedtest Tracker widget.
+
+> [!IMPORTANT]
+> Pause board edits and API writes. Back up the database and encryption key. Upgrade all instances sharing the database together.
+> Copy drafts from old tabs, reload and reapply. Saving from old tabs can erase card assignments and settings, even in disabled decks.
+> To roll back, stop all writers and restore the pre-upgrade backup. Later edits will be lost.
+> Startup adds `board.container_opacity`, `item.instance_id` and `board_save_receipt` (SQLite 0057–0059, PostgreSQL 0025–0027). PostgreSQL needs `gen_random_uuid()` (built in since 13). With `DB_MIGRATIONS_DISABLED=true`, apply all three migrations before startup.
+> For full API saves with cards before or after editing, send the original `contentRevision` as `expectedRevision`.
+
+## Highlights
+
+### Card decks in containers
+
+A container can show one card at a time, with a separate widget layout on each card. Choose a card by name, use the arrows, swipe vertically on the footer or enable timed rotation.
+
+<img src="https://github.com/user-attachments/assets/2ef90270-df1b-48eb-8a94-0983b75d4c9f" alt="Office picker with all four cards and the current selection" width="600">
+
+[#7799](https://github.com/homarr-labs/homarr/pull/7799)
+
+### New Health Monitoring views
+
+Health Monitoring adds adaptive, list, card, table and observed-history layouts, with sorting and a saved Needs attention filter. Open a host for its history or compare readings across hosts; history is collected while the board is open and starts again after a reload.
+
+<img src="https://github.com/user-attachments/assets/dca76ee1-99b1-4536-b46d-c2904a2d863a" alt="Both hosts now fit on a single page" width="600">
+
+[#7833](https://github.com/homarr-labs/homarr/pull/7833)
+
+### Notification refresh, bulk deletion and sound
+
+Refresh notification sources, clear eligible Gotify and Home Assistant messages after confirmation, and enable optional sound alerts. Sound is off by default; turn on **Play sound for new notifications**, save, then select **Enable and test sound** in the widget.
+
+<img src="https://github.com/user-attachments/assets/ee6a0d0e-3436-45d3-81d5-917561c76757?raw=1" alt="Two widgets have a speaker button, the right widget uses the default" width="600">
+
+[#7703](https://github.com/homarr-labs/homarr/pull/7703) · [#7730](https://github.com/homarr-labs/homarr/pull/7730) · [#7742](https://github.com/homarr-labs/homarr/pull/7742)
+
+### Speedtest Tracker layouts and Advanced view
+
+The Speedtest Tracker widget adapts to its tile size and adds an Advanced view with 24-hour and seven-day summaries. When a refresh is incomplete, it keeps available results and flags the affected source.
+
+<img src="https://github.com/user-attachments/assets/f8e112d6-8c76-4da4-a969-f5bcb8d8c865" alt="advanced 7 days" width="600">
+
+[#7822](https://github.com/homarr-labs/homarr/pull/7822)
+
+## New integrations and widgets
+
+![What's new in v2.17.0](https://raw.githubusercontent.com/homarr-labs/homarr/v2.17.0/docs/img/releases/2.17.0/whats-new.svg)
+
+| Icon | Name | What it does |
+| --- | --- | --- |
+| <img src="https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons@master/svg/freshrss.svg" alt="" width="24" height="24"> | FreshRSS | Shows unread article counts in Statistics. |
+| <img src="https://cdn.jsdelivr.net/gh/ReCasaOS/recasaos.org@adc3110ee9f789f64fd1df5acf7604eb6e6e65c4/favicon.svg" alt="" width="24" height="24"> | ReCasaOS | Supplies system readings to Health Monitoring, System Resources, System Disks and System info (table). |
+
+## New
+
+- **Card decks:** Put separate widget layouts on cards inside a container, with manual switching or timed rotation. by @ajnart in [#7799](https://github.com/homarr-labs/homarr/pull/7799)
+- **System info (table):** The former Beszel table can also show Dash., Glances, OpenMediaVault, Synology, TrueNAS and Unraid systems, with independent refreshes and stale-reading indicators. by @ajnart in [#7832](https://github.com/homarr-labs/homarr/pull/7832)
+- **FreshRSS:** Show unread article counts in Statistics using your FreshRSS API password. by @anbreaker in [#7885](https://github.com/homarr-labs/homarr/pull/7885)
+- **ReCasaOS:** Populate four monitoring widgets with one read-only connection. Requires ReCasaOS 0.5.285 or later and AI access 0.6.0 or later. by @inkly in [#7812](https://github.com/homarr-labs/homarr/pull/7812)
+- **Notification refresh:** Refresh selected sources manually. Failed sources keep their last messages visible with an error indicator and deletion disabled. by @Lefky in [#7703](https://github.com/homarr-labs/homarr/pull/7703)
+- **Notification bulk deletion:** Delete eligible Gotify messages and dismiss Home Assistant notifications after confirmation, up to 1,000 at a time. Requires a signed-in session and Interact access. by @Lefky in [#7730](https://github.com/homarr-labs/homarr/pull/7730)
+- **Notification sounds:** Enable optional alerts for new notifications. The first successful load stays silent, and widgets sharing a source in one tab share alerts. by @Lefky in [#7742](https://github.com/homarr-labs/homarr/pull/7742)
+
+## Improved
+
+- **Health Monitoring:** Choose new layouts, densities, sorting and attention filters, with host history, comparison charts and storage details. by @ajnart in [#7833](https://github.com/homarr-labs/homarr/pull/7833)
+- **Speedtest Tracker:** Size-aware layouts keep values readable in small tiles, and Advanced view adds longer summaries and history. by @kylegrieder in [#7822](https://github.com/homarr-labs/homarr/pull/7822)
+
+## Fixed
+
+- **Monitoring readings:** Missing measurements no longer appear as zero or healthy. System Resources charts leave gaps across outages instead of joining readings through them. by @ajnart in [#7831](https://github.com/homarr-labs/homarr/pull/7831)
+- **Glances 5:** Restore readings in monitoring widgets with support for the Glances 5 API while retaining Glances 4 support. by @pcbeingused33 in [#7820](https://github.com/homarr-labs/homarr/pull/7820)
+- **qBittorrent 5 controls:** Restore individual and queue pause and resume actions that returned “Action failed.” by @ajnart in [#7827](https://github.com/homarr-labs/homarr/pull/7827)
+- **Concurrent layout changes:** Saving Board settings from an older tab preserves layouts added elsewhere and rejects conflicting edits instead of overwriting them. by @arnavsharma93 in [#7925](https://github.com/homarr-labs/homarr/pull/7925)
+- **Notebook checklists:** Independent checkbox changes from different tabs can save together when the latest note still permits a safe retry. by @ajnart in [#7913](https://github.com/homarr-labs/homarr/pull/7913)
+- **Setup choices:** Analytics consent, language, theme and board choices survive a reload in the same tab instead of returning to their defaults. by @arnavsharma93 in [#7923](https://github.com/homarr-labs/homarr/pull/7923)
+
+<details>
+<summary>All changes</summary>
+
+### New
+
+- **UniFi throughput:** Select aggregated WAN download and upload rates in Statistics and Metric Graph. by @liulei732 in [#7802](https://github.com/homarr-labs/homarr/pull/7802)
+- **Docker health checks:** A sortable Health check column distinguishes healthy, failing, starting, unconfigured and unavailable checks. It is visible in Advanced view and selectable in compact view. by @liulei732 in [#7801](https://github.com/homarr-labs/homarr/pull/7801)
+- **Minecraft status:** Choose MCAPI.TR for optional server details and player history. mcsrvstat.us remains the default for existing widgets. by @Rynix01 in [#7844](https://github.com/homarr-labs/homarr/pull/7844)
+- **Container opacity:** Set container background and border opacity separately from items under Board settings → Board colors, or keep matching item opacity. by @ajnart in [#7876](https://github.com/homarr-labs/homarr/pull/7876)
+- **DNS Hole Controls:** The optional Fill available space setting stretches controls to share the tile height. It is off by default. by @kylegrieder in [#7881](https://github.com/homarr-labs/homarr/pull/7881)
+- **llama.cpp authentication:** Connect to protected servers with an optional API key. Keyless connections remain available through No secrets. by @ajnart in [#7814](https://github.com/homarr-labs/homarr/pull/7814)
+
+### Improved
+
+- **Docker-linked app tiles:** Status polling skips per-container resource statistics requests while keeping the same controls and status display. by @yangguan-xue in [#7810](https://github.com/homarr-labs/homarr/pull/7810)
+
+### Fixed
+
+- **Docker import:** Long image names truncate instead of pushing Hide/Show onto another row. The full identifier remains available in a tooltip. by @ajnart in [#7791](https://github.com/homarr-labs/homarr/pull/7791)
+- **Speedtest Tracker requests:** Fetch dashboard data sequentially to avoid self-triggered SQLite cache collisions that caused intermittent “Failed to fetch speedtest data” errors. by @kylegrieder in [#7853](https://github.com/homarr-labs/homarr/pull/7853)
+- **Custom JSX tooltips:** Restore hover and supported keyboard-focus interactions for Tooltip components in saved widgets. by @ajnart in [#7843](https://github.com/homarr-labs/homarr/pull/7843)
+- **Widget settings:** RSS feed description length and Smart Home controls title options now show their help text. by @ajnart in [#7836](https://github.com/homarr-labs/homarr/pull/7836)
+- **qBittorrent Statistics:** Use client-wide transfer rates and running state so a stopped first torrent no longer makes the whole client appear idle. by @ajnart in [#7880](https://github.com/homarr-labs/homarr/pull/7880)
+- **FileFlows:** Statistics can authenticate with a Fenrus dashboard token on FileFlows 26.10.2 or later. Processing time is unavailable on that endpoint. by @ajnart in [#7878](https://github.com/homarr-labs/homarr/pull/7878)
+- **Apps list:** Preserve the page, search and page size when returning after editing an app. by @ajnart in [#7846](https://github.com/homarr-labs/homarr/pull/7846)
+- **Image picker:** Selected library images finish loading their previews after the picker closes instead of leaving a spinner. by @ajnart in [#7817](https://github.com/homarr-labs/homarr/pull/7817)
+- **Clock and media integrations:** Clock titles and times fit small tiles. Rejected Overseerr requests show errors instead of empty lists, and Plex authentication failures are identified in logs. by @ajnart in [#7834](https://github.com/homarr-labs/homarr/pull/7834)
+- **Edit-mode layouts:** A scrollbar no longer causes the board to select a narrower layout near a responsive breakpoint. by @ajnart in [#7818](https://github.com/homarr-labs/homarr/pull/7818)
+- **Editor and widget errors:** Restore Ctrl/⌘+Space selection, keep selected widgets at full contrast, and flag failed Media Requests refreshes while retaining cached requests. by @ajnart in [#7838](https://github.com/homarr-labs/homarr/pull/7838)
+- **Docker memory colors:** Color memory use by its share of the container limit or host memory. Runtimes that report no limit retain the fixed thresholds. by @jtrosper in [#7897](https://github.com/homarr-labs/homarr/pull/7897)
+- **Setup completion:** Prevent competing setup submissions and recover the saved board confirmation when another tab has already finished. Failed or uncertain submissions retain the draft for retry. by @ajnart in [#7900](https://github.com/homarr-labs/homarr/pull/7900)
+- **Byte units:** Statistics and Metric Graph honor decimal or binary preferences, and Speedtest Tracker normalizes mixed units before averaging. by @ajnart in [#7918](https://github.com/homarr-labs/homarr/pull/7918)
+- **Temperatures:** Weather, Clock and monitoring widgets use consistent conversion and rounding. Weather hourly details respect the saved precision. by @ajnart in [#7919](https://github.com/homarr-labs/homarr/pull/7919)
+- **Group names:** Treat `_` and `%` literally when checking similar names so valid groups can be created or renamed. by @arnavsharma93 in [#7921](https://github.com/homarr-labs/homarr/pull/7921)
+- **Weather and Timer:** Compact layouts account for the displayed board scale so weather readings fit and timer controls do not cover the countdown. by @ajnart in [#7928](https://github.com/homarr-labs/homarr/pull/7928)
+- **Monitoring charts:** Publish incoming readings and chart history together. Waiting, stale and unavailable states remain consistent through recovery and clock changes. by @ajnart in [#7917](https://github.com/homarr-labs/homarr/pull/7917)
+- **Beszel GPU readings:** Keep a reported 0% GPU row visible in the grid while leaving unreported GPU metrics hidden. by @Dweaver425 in [#7930](https://github.com/homarr-labs/homarr/pull/7930)
+- **Links and local media:** Open all skips `javascript:` destinations, and icon search and suggestions only show uploads the user can access. by @ajnart in [#7934](https://github.com/homarr-labs/homarr/pull/7934)
+- **Group Mobile boards:** Use a group's Mobile board even when its desktop Home board is empty. by @ajnart in [#7908](https://github.com/homarr-labs/homarr/pull/7908)
+- **Home board selection:** Creating another board no longer replaces an inherited Home board with the newly created one. by @ajnart in [#7910](https://github.com/homarr-labs/homarr/pull/7910)
+
+</details>
+
+## Thanks
+
+Welcome to our first-time contributors: @NginxL ([#7808](https://github.com/homarr-labs/homarr/pull/7808)), @ChetanChekuri ([#7809](https://github.com/homarr-labs/homarr/pull/7809)), @Rynix01 ([#7844](https://github.com/homarr-labs/homarr/pull/7844)), @Lefky ([#7703](https://github.com/homarr-labs/homarr/pull/7703)), @inkly ([#7812](https://github.com/homarr-labs/homarr/pull/7812)), @jtrosper ([#7897](https://github.com/homarr-labs/homarr/pull/7897)), @yangguan-xue ([#7810](https://github.com/homarr-labs/homarr/pull/7810)), @arnavsharma93 ([#7923](https://github.com/homarr-labs/homarr/pull/7923)) and @Dweaver425 ([#7930](https://github.com/homarr-labs/homarr/pull/7930)).
+
+**Full Changelog**: https://github.com/homarr-labs/homarr/compare/v2.16.0...v2.17.0
+
 <!-- Release notes generated using configuration in .github/release.yml at 4b91b7c0cf070c5212912700489d6625d5658b54 -->
 
 ## What's Changed
