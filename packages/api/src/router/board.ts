@@ -2825,14 +2825,7 @@ export const getHomeIdBoardAsync = async (
     })
     .from(groups)
     .leftJoin(groupMembers, eq(groups.id, groupMembers.groupId))
-    .where(
-      and(
-        eq(groupMembers.userId, user.id),
-        not(eq(groups.name, everyoneGroup)),
-        not(isNull(groups[settingKey])),
-        not(isNull(groups.homeBoardId)),
-      ),
-    )
+    .where(and(eq(groupMembers.userId, user.id), not(eq(groups.name, everyoneGroup)), not(isNull(groups[settingKey]))))
     .orderBy(asc(groups.position))
     .limit(1)
     .then((result) => result[0]);
