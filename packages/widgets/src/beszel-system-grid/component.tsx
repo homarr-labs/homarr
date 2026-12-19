@@ -38,7 +38,7 @@ import { IntegrationErrorIndicator } from "../common/integration-error-indicator
 import { getUsableWidgetQueryData } from "../common/query-state";
 import { BeszelSystemStatsModal } from "../beszel/_shared/system-stats-modal";
 import { DiskUsage } from "../beszel/_shared/disk-usage";
-import { isBeszelGridMetricVisible } from "./display";
+import { isBeszelGpuMetricApplicable, isBeszelGridMetricVisible } from "./display";
 
 interface SizeConfig {
   iconSize: number;
@@ -245,7 +245,7 @@ const metricRenderers: BeszelMetricRenderer[] = [
       />
     ),
     visible: (s: BeszelSystemRow, o: SystemCardProps["options"], advanced: boolean) =>
-      isBeszelGridMetricVisible(o.showGpu, advanced, s.gpu > 0),
+      isBeszelGridMetricVisible(o.showGpu, advanced, isBeszelGpuMetricApplicable(s)),
   },
   {
     key: "showLoadAvg",

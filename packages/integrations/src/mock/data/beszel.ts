@@ -377,7 +377,7 @@ export class BeszelMockService {
           efs: Object.fromEntries(sys.filesystems.map((filesystem) => [filesystem.path, filesystem.usage])),
           bb: (stats.b?.[0] ?? 0) + (stats.b?.[1] ?? 0),
           v: "0.8.2",
-          g: Object.values(stats.g ?? {}).reduce((total, gpu) => total + gpu.u, 0),
+          g: stats.g && Object.values(stats.g).reduce((total, gpu) => total + gpu.u, 0),
           dt: stats.t?.nvme,
           sv: [18 + sys.containers.length, 20 + sys.containers.length] as [number, number],
         },
