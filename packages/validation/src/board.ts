@@ -114,6 +114,11 @@ export const boardLayoutSchema = z
     },
   );
 
+export const normalizeMobileLayoutGutters = (layouts: readonly z.infer<typeof boardLayoutSchema>[]) =>
+  layouts.map((layout) =>
+    layout.role === "mobile" ? { ...layout, leftGutterColumnCount: 0, rightGutterColumnCount: 0 } : layout,
+  );
+
 export const responsiveBoardLayoutsSchema = z
   .array(boardLayoutSchema)
   .min(2)
@@ -143,6 +148,17 @@ export const responsiveBoardLayoutsSchema = z
 export const boardSaveLayoutsSchema = z.object({
   id: z.string(),
   layouts: responsiveBoardLayoutsSchema,
+  initialLayouts: responsiveBoardLayoutsSchema
+    .optional()
+    .describe(
+      "Original layouts before editing. Include to preserve concurrent edits to untouched layouts. Give each new layout a unique draft ID. Omit initialLayouts to replace the full list.",
+    ),
+  recoverLayoutIds: z
+    .array(z.string())
+    .optional()
+    .describe(
+      "After a lost save response, retry with initialLayouts and all affected drafts and their IDs. Confirm the saved layouts before removing any of those drafts. Reload on conflict.",
+    ),
 });
 
 export const boardResetLayoutSchema = z.object({
