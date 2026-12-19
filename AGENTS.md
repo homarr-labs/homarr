@@ -22,7 +22,7 @@
 
 ## Application UI and boards
 
-- Use Mantine and `@tabler/icons-react` in the app. Tailwind is for the docs app. Follow [mantine-ui](plugins/homarr-mantine/skills/mantine-ui/SKILL.md) before creating, changing, or reviewing app UI, including its mandatory `get_item_doc` lookups. Prefer theme sizes and spacing tokens, then `rem` for custom sizing where appropriate.
+- Use Mantine and `@tabler/icons-react` in the app. Tailwind is for the docs app. Follow [homarr-mantine-ui](.agents/skills/homarr-mantine-ui/SKILL.md) before creating, changing, or reviewing app UI, including its mandatory `get_item_doc` lookups and its precedence over the vendored `mantine-*` skills. Prefer theme sizes and spacing tokens, then `rem` for custom sizing where appropriate.
 - Study the existing Homarr screens before proposing a redesign. Carry the app's visual language, theme defaults, and shared controls into new screens. Give widgets a useful default view and keep advanced controls discoverable.
 - Preserve saved widget options, board geometry, and intentional colors and control placement when changing shared UI. For grid, sizing, or container changes, compare the editor preview and live board using saved layouts at affected widget sizes, board column counts, and narrow and wide viewports. Check nested or collapsed containers when affected and include a layout that did not exhibit the bug.
 - Keep the board layout stable while widget data loads. Let independent widgets render while a slow integration loads. For performance claims, compare cold and warm loads with the same board, data, and settings. Measure when the intended content is usable, including data readiness when relevant, and report any measured RAM trade-off.
@@ -66,7 +66,7 @@
 - **Reporter trials.** Refresh checks and preview evidence after changes to the PR head. Verify the published preview's commit and digest, and record the reporter's result separately. Follow [the triage delivery guide](.agents/skills/homarr-triage/references/delivery.md#testing-merge-and-release-states) for how to hand off a trial and when to close a report.
 - **Releases and changelogs.** Use [release-notes](.agents/skills/release-notes/SKILL.md) to read merged PRs in the release range, write for self-hosters, and verify links, upgrade actions, and assets. When verifying a release, check the requested tag, GitHub release, and registry image separately. For Workshop, check its [deployment workflow](.github/workflows/workshop.yml) for the applicable jobs and tags.
 - **tRPC exposure through MCP.** Use [mcp-integration](.agents/skills/mcp-integration/SKILL.md) for authorization, schema design, and eager router registration.
-- **Mantine MCP.** The [Homarr Mantine plugin](plugins/homarr-mantine/plugin.json) bundles the UI skill and its pinned docs server. The project marketplace and `.codex/config.toml` register it. Clients that require manual registration can run `codex plugin marketplace add .` and `codex plugin add homarr-mantine@homarr-local` from the repo root. Keep credentials in local dotfiles.
+- **Mantine MCP.** The [Homarr Mantine plugin](plugins/homarr-mantine/plugin.json) provides the pinned Mantine docs server. The project marketplace and `.codex/config.toml` register it. Clients that require manual registration can run `codex plugin marketplace add .` and `codex plugin add homarr-mantine@homarr-local` from the repo root. Keep credentials in local dotfiles.
 - Portable skills are in `.agents/skills/`, with Claude-compatible discovery through `.claude/skills`.
 
 ## Chat summaries

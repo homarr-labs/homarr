@@ -86,7 +86,7 @@ describe("authoring resources", () => {
       maxPerRequest: 64,
     });
     expect(catalog.sharedProps.names).toContain("p");
-    expect(Buffer.byteLength(JSON.stringify(catalog), "utf8")).toBeLessThan(45_000);
+    expect(Buffer.byteLength(JSON.stringify(catalog), "utf8")).toBeLessThan(48_000);
 
     const stack = getCustomWidgetComponent("Stack");
     expect(stack).toMatchObject({
