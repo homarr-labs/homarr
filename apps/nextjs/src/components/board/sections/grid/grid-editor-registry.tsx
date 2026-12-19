@@ -4,6 +4,7 @@ import type { PropsWithChildren } from "react";
 import { createContext, useContext, useState, useSyncExternalStore } from "react";
 
 import type { ContainerSectionItem, Section, SectionItem } from "~/app/[locale]/boards/_types";
+import type { getCollapsedDisplayLayout } from "~/components/board/layout";
 import type { SectionGridPlacement } from "./use-grid-layout-actions";
 
 export interface GridEntryElementSnapshot {
@@ -40,6 +41,8 @@ export const createGridEntryElementStore = (): GridEntryElementStore => {
   };
 };
 
+export type CollapsedDisplayLayoutOptions = Parameters<typeof getCollapsedDisplayLayout>[1];
+
 export interface GridEditorRenderProps {
   sectionId: string;
   cardId?: string;
@@ -48,6 +51,8 @@ export interface GridEditorRenderProps {
   maxRowCount: number | null;
   placements: readonly SectionGridPlacement[];
   transactionPlacements: readonly SectionGridPlacement[];
+  /** Set while collapsed children compact this grid's display; previews must apply it too. */
+  collapsedLayout: CollapsedDisplayLayoutOptions | null;
   minimumDisplayHeights?: ReadonlyMap<string, number>;
   canvasScale?: number;
   className: string;
@@ -61,6 +66,8 @@ export interface RegisteredGridEditor extends GridEditorRenderProps {
   placementMaxRowCount: number | null;
   host: HTMLElement;
   disabled: boolean;
+  /** A collapsed container still takes drops on its card while its grid is disabled. */
+  acceptsCollapsedDrops: boolean;
 }
 
 interface GridEditorRegistrySnapshot {

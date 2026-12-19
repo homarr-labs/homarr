@@ -3,12 +3,18 @@
 import type { RefObject } from "react";
 import { useCallback, useLayoutEffect, useMemo, useRef, useSyncExternalStore } from "react";
 
-import { getLayoutRowCount, getLogicalItemStyle, getLogicalGridSize } from "~/components/board/layout";
+import {
+  getCollapsedDisplayLayout,
+  getLayoutRowCount,
+  getLogicalItemStyle,
+  getLogicalGridSize,
+} from "~/components/board/layout";
 import type { TransactionalGridState } from "./dnd";
+import type { CollapsedDisplayLayoutOptions } from "./grid-editor-registry";
 import type { GridInteractionStore } from "./grid-interaction-store";
 import { clearGridPreviewGeometry, createGridPreviewDomState, syncGridPreviewGeometry } from "./grid-preview-geometry";
 import type { SectionGridPlacement } from "./use-grid-layout-actions";
-import { createGridRowProjection } from "./grid-row-projection";
+import { createGridRowProjection, omitMinimumHeights } from "./grid-row-projection";
 
 export interface GridInteraction {
   activeId: string;
@@ -29,6 +35,7 @@ interface GridPreviewLayerProps {
   maxRowCount: number | null;
   placements: readonly SectionGridPlacement[];
   logicalPlacements: readonly SectionGridPlacement[];
+  collapsedLayout?: CollapsedDisplayLayoutOptions | null;
   minimumDisplayHeights?: ReadonlyMap<string, number>;
   gridRef: RefObject<HTMLDivElement | null>;
   entryElements: ReadonlyMap<string, HTMLElement>;
@@ -41,6 +48,7 @@ export const GridPreviewLayer = ({
   maxRowCount,
   placements,
   logicalPlacements,
+  collapsedLayout,
   minimumDisplayHeights,
   gridRef,
   entryElements,
@@ -57,14 +65,18 @@ export const GridPreviewLayer = ({
     () => createGridRowProjection(placements, minimumDisplayHeights),
     [placements, minimumDisplayHeights],
   );
-  const previewProjection = useMemo(
-    () =>
-      createGridRowProjection(
-        previewGrid?.placements ?? placements,
-        interaction?.minimumDisplayHeights ?? minimumDisplayHeights,
-      ),
-    [previewGrid?.placements, placements, minimumDisplayHeights, interaction?.minimumDisplayHeights],
-  );
+  // A drag preview keeps collapsed children compact, like the idle display it replaces.
+  const compactLayout = previewGrid && interaction?.mode === "drag" ? collapsedLayout : null;
+  const previewDisplayPlacements = useMemo(() => {
+    if (!previewGrid) return placements;
+    if (!compactLayout) return previewGrid.placements;
+    return getCollapsedDisplayLayout(previewGrid.placements, compactLayout);
+  }, [compactLayout, placements, previewGrid]);
+  const previewProjection = useMemo(() => {
+    let minimumHeights = interaction?.minimumDisplayHeights ?? minimumDisplayHeights;
+    if (compactLayout) minimumHeights = omitMinimumHeights(minimumHeights, compactLayout.collapsedItemIds);
+    return createGridRowProjection(previewDisplayPlacements, minimumHeights);
+  }, [compactLayout, previewDisplayPlacements, minimumDisplayHeights, interaction?.minimumDisplayHeights]);
   const previewStateRef = useRef(createGridPreviewDomState());
   const logicalPlacementsRef = useRef(logicalPlacements);
 
@@ -77,7 +89,7 @@ export const GridPreviewLayer = ({
 
   const growsDuringDrag =
     isDragging && (isTargetGrid || (interaction.targetGridId === null && interaction.sourceGridId === sectionId));
-  const previewRowCount = getLayoutRowCount(previewGrid?.placements ?? placements);
+  const previewRowCount = getLayoutRowCount(previewDisplayPlacements);
   let renderedRowCount = rowCount;
   if (maxRowCount === null && interaction) {
     renderedRowCount = Math.max(rowCount, previewRowCount);

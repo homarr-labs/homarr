@@ -1,7 +1,7 @@
 import { describe, expect, test } from "vitest";
 
 import type { GridTargetGeometry } from "./targeting";
-import { getGridTargetFallbackIds, getPreferredNestedExitTargetId } from "./targeting";
+import { getGridAppendPosition, getGridTargetFallbackIds, getPreferredNestedExitTargetId } from "./targeting";
 
 const grid = (
   id: string,
@@ -91,5 +91,35 @@ describe("nested grid fallback targeting", () => {
         isEligible: (gridId) => gridId !== "canvas",
       }),
     ).toEqual(["container"]);
+  });
+});
+
+describe("append position in a collapsed container", () => {
+  const item = { w: 1, h: 1 };
+
+  test("continues the last row while it has room", () => {
+    const placements = [
+      { x: 0, y: 0, w: 2, h: 1 },
+      { x: 0, y: 1, w: 1, h: 1 },
+    ];
+    expect(getGridAppendPosition({ placements, columnCount: 3, maxRowCount: 3, item })).toEqual({ x: 1, y: 1 });
+  });
+
+  test("starts a new row when the last row is full", () => {
+    const placements = [{ x: 0, y: 0, w: 3, h: 1 }];
+    expect(getGridAppendPosition({ placements, columnCount: 3, maxRowCount: 3, item })).toEqual({ x: 0, y: 1 });
+  });
+
+  test("uses the first free cell when the container cannot grow", () => {
+    const placements = [
+      { x: 1, y: 0, w: 2, h: 1 },
+      { x: 0, y: 1, w: 3, h: 1 },
+    ];
+    expect(getGridAppendPosition({ placements, columnCount: 3, maxRowCount: 2, item })).toEqual({ x: 0, y: 0 });
+  });
+
+  test("returns nothing for a full container", () => {
+    const placements = [{ x: 0, y: 0, w: 2, h: 2 }];
+    expect(getGridAppendPosition({ placements, columnCount: 2, maxRowCount: 2, item })).toBeNull();
   });
 });

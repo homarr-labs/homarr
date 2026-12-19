@@ -44,23 +44,32 @@ export const BoardGridEditorBoundary = ({ children }: PropsWithChildren) => {
   const runtimeStatus = !isEditMode ? "idle" : hasLoadError ? "error" : resolvedEditorModule ? "ready" : "loading";
   const Provider: BoardGridEditorProviderComponent | null = resolvedEditorModule?.BoardGridEditorProvider ?? null;
   const GridEditor = resolvedEditorModule?.default ?? null;
+  const CollapsedGridDropTarget = resolvedEditorModule?.CollapsedGridDropTarget ?? null;
 
   return (
     <>
       <GridEditorRuntimeProvider status={runtimeStatus}>{children}</GridEditorRuntimeProvider>
-      {isEditMode && Provider && GridEditor && (
+      {isEditMode && Provider && GridEditor && CollapsedGridDropTarget && (
         <Provider>
-          <RegisteredGridEditors GridEditor={GridEditor} />
+          <RegisteredGridEditors GridEditor={GridEditor} CollapsedGridDropTarget={CollapsedGridDropTarget} />
         </Provider>
       )}
     </>
   );
 };
 
-const RegisteredGridEditors = ({ GridEditor }: { GridEditor: LoadedGridEditorModule["default"] }) => {
+const RegisteredGridEditors = ({
+  GridEditor,
+  CollapsedGridDropTarget,
+}: {
+  GridEditor: LoadedGridEditorModule["default"];
+  CollapsedGridDropTarget: LoadedGridEditorModule["CollapsedGridDropTarget"];
+}) => {
   const editors = useRegisteredGridEditors();
 
-  return Array.from(editors.values(), ({ host, disabled, ...props }) =>
-    disabled ? null : createPortal(<GridEditor {...props} />, host, props.sectionId),
-  );
+  return Array.from(editors.values(), ({ host, disabled, acceptsCollapsedDrops, ...props }) => {
+    if (!disabled) return createPortal(<GridEditor {...props} />, host, props.sectionId);
+    if (!acceptsCollapsedDrops) return null;
+    return <CollapsedGridDropTarget key={props.sectionId} {...props} host={host} />;
+  });
 };
