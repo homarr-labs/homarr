@@ -986,6 +986,8 @@
       "sectionNavigation": "自定义小部件部分",
       "widgetPreview": "小部件预览",
       "generalInformation": "基本信息",
+      "iconUrlDescription": "上传的图标仅保存在当前实例中，导出 JSON 或发布到 Workshop 时不会包含这些图标。",
+      "iconUrlError": "请选择已上传的图片，输入不含凭据的完整 HTTP 或 HTTPS 图片网址，或清空此字段。",
       "invalidWidget": "无效的小部件",
       "section": {
         "general": "常规",

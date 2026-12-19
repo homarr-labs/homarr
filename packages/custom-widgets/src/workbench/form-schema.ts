@@ -1,6 +1,6 @@
 import { z } from "zod/v4";
 
-import { CUSTOM_WIDGET_STARTER } from "../core";
+import { customWidgetDefinitionSchema, CUSTOM_WIDGET_STARTER } from "../core";
 
 const jsonObjectString = z.string().superRefine((value, ctx) => {
   try {
@@ -14,7 +14,7 @@ const jsonObjectString = z.string().superRefine((value, ctx) => {
 export const customWidgetFormSchema = z.object({
   name: z.string().trim().min(1).max(128),
   description: z.string().max(512),
-  iconUrl: z.union([z.literal(""), z.string().url()]),
+  iconUrl: z.union([z.literal(""), customWidgetDefinitionSchema.shape.iconUrl.unwrap()]),
   sources: jsonObjectString,
   requests: jsonObjectString,
   options: jsonObjectString,
