@@ -1,3 +1,13 @@
+# Homarr v2.17.1: Fix widget placement across deck layouts
+
+Adding a widget no longer fails when it fits the selected deck layout but another layout is full.
+
+## Fixed
+
+- **Card decks:** Widgets are added at the chosen position in the selected layout. Other layouts find space on the same card, growing non-scrollable decks vertically when needed. If the chosen cell is no longer free, the editor keeps the draft open instead of silently moving the widget. by @ajnart in [#7938](https://github.com/homarr-labs/homarr/pull/7938)
+
+**Full Changelog**: https://github.com/homarr-labs/homarr/compare/v2.17.0...v2.17.1
+
 # Homarr v2.17.0: Card decks and new monitoring views
 
 Containers can now hold multiple cards, and Health Monitoring has new layouts and host comparisons. This release also adds FreshRSS and ReCasaOS integrations, notification controls and a redesigned Speedtest Tracker widget.
