@@ -85,6 +85,7 @@ export class RadarrIntegration
           // eslint-disable-next-line @typescript-eslint/no-non-null-assertion
           startDate: item.date!,
           endDate: null,
+          isAllDay: true,
           image: imageSrc
             ? {
                 src: imageSrc,
