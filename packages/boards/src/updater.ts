@@ -32,7 +32,7 @@ export class BoardSaveConflictError extends Error {}
 
 const isBoardRevision = (value: unknown) => typeof value === "string" && value.length === 64;
 
-const isSaveConflict = (error: unknown) =>
+export const isSaveConflict = (error: unknown) =>
   error instanceof BoardSaveConflictError ||
   (isRecord(error) && isRecord(error.data) && error.data.code === "CONFLICT");
 
