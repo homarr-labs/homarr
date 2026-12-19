@@ -4,6 +4,7 @@
       "navigationLabel": "Razdelki za uvajanje",
       "back": "Nazaj",
       "buildBoard": "Izdelaj mojo ploščo",
+      "draftWriteFailed": "",
       "common": {
         "unknownError": "Nekaj je šlo narobe. Vaše izbire so še vedno tukaj; poskusite znova."
       },
@@ -217,6 +218,7 @@
         "dockerWarningTitle": "Nekatere oznake Docker so se med nastavitvijo spremenile",
         "dockerWarningDescription": "{count, plural, one {Izbranega rezultata Docker ni bilo mogoče uporabiti, ker se je njegova storitev spremenila, ciljala na drugo ploščo ali njen gradnik ni bil združljiv} two {Izbranih rezultatov Docker ni bilo mogoče uporabiti, ker so se njihove storitve spremenile, ciljale na drugo ploščo ali njihovi gradniki niso bili združljivi} few {Izbranih rezultatov Docker ni bilo mogoče uporabiti, ker so se njihove storitve spremenile, ciljale na drugo ploščo ali njihovi gradniki niso bili združljivi} other {Izbranih rezultatov Docker ni bilo mogoče uporabiti, ker so se storitve spremenile, ciljale na drugo ploščo ali njihovi gradniki niso bili združljivi}}.",
         "errorTitle": "Plošče ni bilo mogoče ustvariti",
+        "inProgress": "",
         "progress": {
           "applying": "Preizkušanje povezav in ustvarjanje plošče",
           "done": "Vaša plošča je pripravljena"
@@ -225,6 +227,11 @@
       "finish": {
         "title": "Vaša prva plošča je pripravljena.",
         "description": "Homarr je povezal izbrane dele, preostali del pa je mogoče urejati. Odprite ploščo; kratek ogled izdelka vam lahko pokaže način urejanja, gradnike, postavitve in iskanje.",
+        "recoveredTitle": "",
+        "alreadyComplete": "",
+        "unconfirmed": "",
+        "checkBoard": "",
+        "openSavedBoard": "",
         "openBoard": "Odpri mojo ploščo",
         "manageTitle": "Upravljanje",
         "manageDescription": "Natančno nastavite aplikacije, integracije, plošče, uporabnike in nastavitve strežnika.",
@@ -1477,11 +1484,14 @@
       "edit": {
         "title": "Uredi integracijo {name}",
         "notification": {
+          "cacheRefreshFailed": "",
           "success": {
             "message": "Integracija je bila uspešno shranjena"
           },
           "error": {
-            "message": "Integracije ni bilo mogoče shraniti"
+            "message": "Integracije ni bilo mogoče shraniti",
+            "conflict": "",
+            "missingSecret": ""
           }
         },
         "app": {
@@ -1619,6 +1629,10 @@
         "authorization": {
           "title": "Napaka pri avtorizaciji",
           "description": "Zahteva ni bila avtorizirana. Preverite, ali so poverilnice pravilne in konfigurirane z zadostnimi dovoljenji."
+        },
+        "credentialVerificationUnavailable": {
+          "title": "",
+          "description": ""
         },
         "statusCode": {
           "title": "Napaka odgovora",
@@ -1807,6 +1821,7 @@
         "tooltip": "Ta zahtevana skrivnost še ni nastavljena"
       },
       "secureNotice": "Te skrivnosti po ustvarjanju ni mogoče pridobiti",
+      "fenrusDashboardNotice": "",
       "reset": {
         "title": "Ponastavi skrivnost",
         "message": "Ali ste prepričani, da želite ponastaviti to skrivnost?"
@@ -1816,6 +1831,7 @@
         "title": "",
         "message": ""
       },
+      "apiKeyOverHttp": "",
       "noSecretsRequired": {
         "segmentTitle": "Ni skrivnosti",
         "text": "Za to integracijo niso potrebne skrivnosti"
@@ -1844,6 +1860,10 @@
         "personalAccessToken": {
           "label": "Osebni žeton za dostop",
           "newLabel": "Nov osebni žeton za dostop"
+        },
+        "fenrusDashboardToken": {
+          "label": "",
+          "newLabel": ""
         },
         "topic": {
           "label": "Tema",
@@ -2070,6 +2090,7 @@
       },
       "update": {
         "success": "Spremembe uspešno uveljavljene",
+        "boardConflict": "",
         "error": "Sprememb ni mogoče uveljaviti"
       },
       "transfer": {
@@ -2149,7 +2170,9 @@
           "invalidFileName": "Neveljavno ime datoteke",
           "fileTooLarge": "Datoteka je prevelika, največja velikost je {maxSize}",
           "invalidConfiguration": "Neveljavna konfiguracija",
-          "groupNameTaken": "Ime skupine je že zasedeno"
+          "groupNameTaken": "Ime skupine je že zasedeno",
+          "deckCardIdsUnique": "",
+          "deckItemOnOneCard": ""
         }
       }
     },
@@ -2420,10 +2443,98 @@
         }
       },
       "remove": {
-        "message": "Odstranim ta vsebnik? Njegova vsebina bo premaknjena v okoliško območje."
+        "message": "Odstranim ta vsebnik? Njegova vsebina bo premaknjena v okoliško območje.",
+        "blocked": ""
       },
       "editBar": {
         "edit": "Uredi"
+      },
+      "deck": {
+        "roleDescription": "",
+        "choose": "",
+        "pause": "",
+        "resume": "",
+        "empty": "",
+        "renameHint": "",
+        "region": "",
+        "shortPosition": "",
+        "cardTitle": "",
+        "previous": "",
+        "next": "",
+        "menu": "",
+        "add": "",
+        "enable": "",
+        "rename": "",
+        "moveEarlier": "",
+        "moveLater": "",
+        "settings": "",
+        "remove": "",
+        "confirmRemove": "",
+        "confirmTurnOff": "",
+        "removeBlocked": "",
+        "turnOff": "",
+        "target": "",
+        "currentCard": "",
+        "error": {
+          "title": "",
+          "add": "",
+          "enable": "",
+          "rename": "",
+          "remove": "",
+          "reorder": "",
+          "restore": "",
+          "duplicate": ""
+        },
+        "fitToContentUnavailable": "",
+        "field": {
+          "title": ""
+        },
+        "option": {
+          "title": "",
+          "rotate": {
+            "label": "",
+            "description": ""
+          },
+          "intervalSeconds": {
+            "label": ""
+          },
+          "pauseOnHover": {
+            "label": ""
+          },
+          "resumeAfterSeconds": {
+            "label": "",
+            "description": ""
+          },
+          "firstCard": {
+            "label": "",
+            "option": {
+              "first": "",
+              "lastViewed": "",
+              "random": ""
+            }
+          },
+          "transition": {
+            "label": "",
+            "option": {
+              "roll": "",
+              "fade": "",
+              "none": ""
+            }
+          },
+          "indicator": {
+            "label": "",
+            "option": {
+              "fill": "",
+              "dots": "",
+              "count": "",
+              "bar": "",
+              "none": ""
+            }
+          },
+          "showTitle": {
+            "label": ""
+          }
+        }
       }
     }
   },
@@ -2463,7 +2574,8 @@
         "description": "Izberite, kje naj se prikaže gradnik. Pozneje ga lahko še vedno premaknete.",
         "mainCanvas": "Glavno platno",
         "leftRail": "Levi stolpec",
-        "rightRail": "Desni stolpec"
+        "rightRail": "Desni stolpec",
+        "unavailable": ""
       },
       "connectionStatus": {
         "ready": "Pripravljeno",
@@ -2512,12 +2624,18 @@
       "pasteInvalid": "Odložišče ne vsebuje veljavnih elementov plošče Homarr.",
       "pasteUnavailable": "Kopirani elementi ne ustrezajo tej nadzorni plošči.",
       "removed": "{count, plural, one {# element je odstranjen} two {# elementa sta odstranjena} few {# elementi so odstranjeni} other {# elementov je odstranjenih}}",
+      "confirmDelete": "",
+      "confirmCut": "",
+      "hiddenLocations": "",
+      "cut": "",
       "move": "Premakni",
       "moveTo": "Premakni izbrane elemente",
       "clear": "Počisti izbor",
       "clearShortcut": "Počisti izbor (Escape)",
+      "keyboardToggle": "",
       "saveErrorTitle": "Elementov ni bilo mogoče posodobiti",
       "saveErrorMessage": "Sprememb ni bilo mogoče shraniti. Nadzorna plošča je bila osvežena.",
+      "draftSaveError": "",
       "moveUnavailableTitle": "Izbranih elementov ni bilo mogoče premakniti",
       "moveUnavailableMessage": "Na cilju ni dovolj prostora za celoten izbor.",
       "moveToTab": "",
@@ -2526,6 +2644,7 @@
     "moveResize": {
       "title": "Premakni / spremeni velikost elementa",
       "sizeOverlap": "",
+      "rejected": "",
       "entryLabel": "{name}, stolpec {column}, vrstica {row}",
       "target": {
         "numbered": "{name}, cilj {index}",
@@ -2909,6 +3028,10 @@
       "option": {
         "showToggleAllButtons": {
           "label": "Pokaži gumbe za preklop vseh"
+        },
+        "fillAvailableSpace": {
+          "label": "",
+          "description": ""
         }
       },
       "error": {
@@ -3251,12 +3374,26 @@
         },
         "isBedrockServer": {
           "label": "Strežnik Bedrock"
+        },
+        "provider": {
+          "label": "",
+          "description": ""
+        },
+        "showDetails": {
+          "label": ""
+        },
+        "showHistory": {
+          "label": "",
+          "description": ""
         }
       },
       "status": {
         "online": "Povezan",
-        "offline": "Brez zveze"
-      }
+        "offline": "Brez zveze",
+        "stale": ""
+      },
+      "latencyHint": "",
+      "history": ""
     },
     "timetable": {
       "name": "Vozni red",
@@ -3359,6 +3496,7 @@
         }
       },
       "saveFailed": "Opombe ni mogoče shraniti",
+      "refreshFailed": "",
       "documentStats": "{words, plural, one {# beseda} two {# besedi} few {# besede} other {# besed}} · {characters, plural, one {# znak} two {# znaka} few {# znaki} other {# znakov}}"
     },
     "anchorNote": {
@@ -4189,6 +4327,67 @@
         "cluster": "Gruča"
       },
       "option": {
+        "visibleStorageVolumes": {
+          "description": ""
+        },
+        "sources": {
+          "selectAll": "",
+          "clear": "",
+          "search": "",
+          "more": "",
+          "collapse": ""
+        },
+        "presentation": {
+          "label": "",
+          "description": "",
+          "adaptive": "",
+          "list": "",
+          "table": "",
+          "cards": "",
+          "history": ""
+        },
+        "healthFilter": {
+          "label": ""
+        },
+        "systemSort": {
+          "label": "",
+          "configured": "",
+          "name": "",
+          "attention": "",
+          "cpu": "",
+          "memory": "",
+          "storage": "",
+          "provider": ""
+        },
+        "density": {
+          "label": "",
+          "auto": "",
+          "compact": "",
+          "comfortable": ""
+        },
+        "metricOrder": {
+          "label": "",
+          "add": "",
+          "automatic": "",
+          "customize": "",
+          "reset": "",
+          "reorder": "",
+          "position": "",
+          "remove": "",
+          "removeNamed": ""
+        },
+        "historyWindow": {
+          "label": ""
+        },
+        "cpuThreshold": {
+          "label": ""
+        },
+        "memoryThreshold": {
+          "label": ""
+        },
+        "storageThreshold": {
+          "label": ""
+        },
         "fahrenheit": {
           "label": "Temperatura CPU v Fahrenheitu"
         },
@@ -4219,7 +4418,9 @@
           "label": "Vidni razdelki gruče"
         },
         "sectionIndicatorRequirement": {
-          "label": "Zahteva za indikator razdelka"
+          "label": "Zahteva za indikator razdelka",
+          "all": "",
+          "any": ""
         }
       },
       "popover": {
@@ -4292,6 +4493,133 @@
             "node": "Vozl."
           }
         }
+      },
+      "rework": {
+        "systems": "",
+        "sources": "",
+        "selectSystem": "",
+        "unavailable": "",
+        "unavailableDescription": "",
+        "stale": "",
+        "recentActivity": "",
+        "observedHistory": "",
+        "historyWindow": "",
+        "history5m": "",
+        "history15m": "",
+        "waitingHistory": "",
+        "historyIntervalTooLong": "",
+        "cpu": "",
+        "memory": "",
+        "memoryUsed": "",
+        "memoryAvailable": "",
+        "cpuTemperature": "",
+        "network": "",
+        "download": "",
+        "upload": "",
+        "storage": "",
+        "capacity": "",
+        "diskHealth": "",
+        "poolHealth": "",
+        "volumeHealth": "",
+        "name": "Ime opravila",
+        "temperature": "",
+        "healthy": "",
+        "attention": "",
+        "unknown": "",
+        "storageSpace": "",
+        "capacityUnknown": "",
+        "graphics": "",
+        "gpuUsage": "",
+        "gpuMemory": "",
+        "gpuTemperature": "",
+        "fanSpeed": "",
+        "uptime": "",
+        "uptimeDays": "",
+        "uptimeHours": "",
+        "uptimeMinutes": "",
+        "processor": "",
+        "version": "",
+        "loadAverage": "",
+        "reboot": "",
+        "updates": "",
+        "diskIssues": "",
+        "noMetrics": "",
+        "saveFailed": "",
+        "saveFailedMessage": "",
+        "clusterResources": "",
+        "resourceStatus": "Stanje",
+        "clusterUnavailable": "",
+        "clusterRetry": "",
+        "clusterStorage": "",
+        "clusterCores": "",
+        "clusterActive": "",
+        "noClusterResources": "",
+        "resourceNetwork": "",
+        "resourceDiskIO": "",
+        "nodeUptime": "",
+        "inspectResource": "",
+        "received": "",
+        "sent": "",
+        "read": "",
+        "written": "",
+        "refreshFailed": "",
+        "refreshPending": "",
+        "cpuAverage": "",
+        "columns": "Stolpci",
+        "moveColumnEarlier": "",
+        "moveColumnLater": "",
+        "narrowColumn": "",
+        "widenColumn": "",
+        "columnWidth": "",
+        "automaticWidth": "",
+        "resetLayout": "",
+        "thisSession": "",
+        "volumeCount": "",
+        "gpuCount": "",
+        "system": "",
+        "inspectSystem": "",
+        "attentionCount": "",
+        "allSystems": "",
+        "filterSystems": "",
+        "noAttention": "",
+        "inspectHint": "",
+        "pageRange": "",
+        "previousPage": "",
+        "nextPage": "",
+        "mostUsedVolume": "",
+        "details": "",
+        "highStorage": "",
+        "highCpu": "",
+        "highMemory": "",
+        "freeSpace": "",
+        "closeSystemDetails": "",
+        "staleShort": "",
+        "historyMetric": "",
+        "resourceOverview": "",
+        "resourcePlacement": "",
+        "resourcePage": "",
+        "resourcePrevious": "",
+        "resourceNext": "",
+        "systemInfo": "",
+        "systemSections": "",
+        "previousItems": "",
+        "nextItems": "",
+        "unavailableHistory": "",
+        "advancedCompare": "",
+        "advancedHistory": "",
+        "advancedViews": "",
+        "advancedSort": "",
+        "advancedWidgetOrder": "",
+        "advancedInspect": "",
+        "advancedNoHistory": "",
+        "advancedNoStorage": "",
+        "clusterWorkloads": "",
+        "clusterNodeComparison": "",
+        "clusterOfflineNodes": "",
+        "clusterWorkloadCount": "",
+        "clusterAllWorkloads": "",
+        "clusterStorageRisk": "",
+        "clusterInspectNode": ""
       }
     },
     "dockerContainers": {
@@ -5951,6 +6279,9 @@
         "hideLogos": {
           "label": "Skrij logotipe"
         },
+        "playSound": {
+          "label": ""
+        },
         "messageFormat": {
           "label": "Oblika sporočila",
           "option": {
@@ -5961,11 +6292,24 @@
           }
         }
       },
+      "enableAndTestSound": "",
       "openService": "Odpri storitev obvestil",
       "deleteNotification": "Izbriši obvestilo iz Gotifyja",
       "dismissNotification": "",
+      "deleteAllButton": "",
+      "deleteFirstButton": "",
+      "deleteAllConfirmationMessage": "",
+      "deleteAllBusyMessage": "",
+      "deleteAllFailed": "",
+      "deleteAllUnconfirmedMessage": "",
+      "deleteAllFailedMessage": "",
+      "deleteAndRefreshFailedMessage": "",
+      "refreshNotificationsFailed": "",
+      "refreshNotificationsFailedMessage": "",
       "deleteFailed": "Obvestila ni mogoče izbrisati",
-      "deleteFailedMessage": "Obvestila ni bilo mogoče izbrisati. Poskusite znova."
+      "deleteFailedMessage": "Obvestila ni bilo mogoče izbrisati. Poskusite znova.",
+      "refreshFailed": "",
+      "refreshFailedMessage": ""
     },
     "speedtestTracker": {
       "name": "Speedtest Tracker",
@@ -6001,6 +6345,40 @@
       "ok": "V redu",
       "fail": "Neuspeh",
       "noSectionsEnabled": "V možnostih pripomočka omogočite vsaj en razdelek.",
+      "state": {
+        "running": "",
+        "failed": "",
+        "healthy": "",
+        "unhealthy": "",
+        "unknown": "Neznano"
+      },
+      "status": {
+        "completed": "Zaključeno",
+        "failed": "",
+        "skipped": "",
+        "running": "Se izvaja"
+      },
+      "range": {
+        "day": "",
+        "week": ""
+      },
+      "summary": {
+        "min": "",
+        "average": "",
+        "max": ""
+      },
+      "jitter": "",
+      "packetLoss": "",
+      "history": "",
+      "lastHours": "",
+      "lastTests": "",
+      "lastTest": "",
+      "testsInRange": "",
+      "noTestsInRange": "",
+      "server": "",
+      "isp": "",
+      "viewResult": "",
+      "time": "",
       "error": {
         "internalServerError": "Podatkov Speedtest ni bilo mogoče pridobiti"
       }
@@ -6355,6 +6733,17 @@
     "beszelSystemTable": {
       "name": "Beszel sistemi (tabela)",
       "description": "Tabelarni pogled vseh sistemov, ki jih spremlja Beszel, z razvrščljivimi stolpci in indikatorji stanja",
+      "columnSettings": {
+        "open": "",
+        "position": "",
+        "width": "",
+        "moveEarlier": "",
+        "moveLater": "",
+        "narrower": "",
+        "wider": "",
+        "moved": "",
+        "resized": ""
+      },
       "option": {
         "fahrenheit": {
           "label": ""
@@ -6548,6 +6937,12 @@
     "beszel": {
       "error": {
         "internalServerError": "Povezava z Beszelom ni mogoča. Preverite nastavitve integracije."
+      },
+      "status": {
+        "up": "Skupaj poslano",
+        "down": "Hitrost prenosa",
+        "paused": "Začasno ustavljeno",
+        "pending": ""
       },
       "empty": {
         "noSystems": "Sistemov ni mogoče najti"
@@ -6913,6 +7308,8 @@
       "agents": {
         "title": "",
         "total": "",
+        "layoutSaveTitle": "",
+        "layoutSaveMessage": "",
         "status": {
           "active": "",
           "disconnected": "",
@@ -7332,6 +7729,10 @@
       "opacity": {
         "label": "Prosojnost"
       },
+      "containerOpacity": {
+        "label": "",
+        "inherit": ""
+      },
       "iconColor": {
         "label": "Barva ikone"
       },
@@ -7378,6 +7779,9 @@
           "responsive": {
             "title": "Predloga",
             "description": "Vsaka postavitev ohrani lastne položaje in velikosti gradnikov. Mobilna in osnovna postavitev sta vedno na voljo; na drugih dodatnih prelomnih točkah lahko dodate postavitve po meri.",
+            "breakpointConflict": "",
+            "unconfirmedSave": "",
+            "confirmBeforeRemoval": "",
             "action": {
               "add": "Dodaj predlogo"
             }
@@ -8650,6 +9054,16 @@
       "totalMemory": "Skupaj pomnilnika: {memory}"
     },
     "field": {
+      "health": {
+        "label": "",
+        "option": {
+          "none": "",
+          "starting": "",
+          "healthy": "",
+          "unhealthy": "",
+          "unknown": ""
+        }
+      },
       "state": {
         "option": {
           "created": "Ustvarjeno",

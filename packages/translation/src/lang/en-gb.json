@@ -4,6 +4,7 @@
       "navigationLabel": "Getting started sections",
       "back": "Back",
       "buildBoard": "Create my board",
+      "draftWriteFailed": "",
       "common": {
         "unknownError": "Something went wrong. Your choices are still here; please try again."
       },
@@ -217,6 +218,7 @@
         "dockerWarningTitle": "Some Docker labels changed during setup",
         "dockerWarningDescription": "{count, plural, one {# selected Docker result could not be applied because its service changed, targeted another board or its widget was incompatible} other {# selected Docker results could not be applied because services changed, targeted another board or their widgets were incompatible}}.",
         "errorTitle": "Board could not be built",
+        "inProgress": "",
         "progress": {
           "applying": "Testing connections and building your board",
           "done": "Your board is ready"
@@ -225,6 +227,11 @@
       "finish": {
         "title": "Your first board is ready.",
         "description": "Homarr connected the pieces you selected and kept the rest editable. Open the board now; the short in-product tour can show you edit mode, widgets, layouts and search.",
+        "recoveredTitle": "",
+        "alreadyComplete": "",
+        "unconfirmed": "",
+        "checkBoard": "",
+        "openSavedBoard": "",
         "openBoard": "Open my board",
         "manageTitle": "Manage",
         "manageDescription": "Fine-tune apps, integrations, boards, users and server settings.",
@@ -1477,11 +1484,14 @@
       "edit": {
         "title": "Edit {name} integration",
         "notification": {
+          "cacheRefreshFailed": "",
           "success": {
             "message": "The integration was successfully saved"
           },
           "error": {
-            "message": "The integration was unable to be saved"
+            "message": "The integration was unable to be saved",
+            "conflict": "",
+            "missingSecret": ""
           }
         },
         "app": {
@@ -1619,6 +1629,10 @@
         "authorization": {
           "title": "Authorisation error",
           "description": "The request was not authorised. Please verify that the credentials are correct and you have them configured with enough permissions."
+        },
+        "credentialVerificationUnavailable": {
+          "title": "",
+          "description": ""
         },
         "statusCode": {
           "title": "Response error",
@@ -1807,6 +1821,7 @@
         "tooltip": "The required secret has not currently been set"
       },
       "secureNotice": "The secret can not be viewed after creation",
+      "fenrusDashboardNotice": "",
       "reset": {
         "title": "Reset secret",
         "message": "Are you certain that you want to reset the secret?"
@@ -1816,6 +1831,7 @@
         "title": "",
         "message": ""
       },
+      "apiKeyOverHttp": "",
       "noSecretsRequired": {
         "segmentTitle": "No secrets",
         "text": "There are no secrets required for this integration to work"
@@ -1844,6 +1860,10 @@
         "personalAccessToken": {
           "label": "Personal Access Token",
           "newLabel": "New Personal Access Token"
+        },
+        "fenrusDashboardToken": {
+          "label": "",
+          "newLabel": ""
         },
         "topic": {
           "label": "Topic",
@@ -2070,6 +2090,7 @@
       },
       "update": {
         "success": "Changed were successfully applied",
+        "boardConflict": "",
         "error": "Changes were unable to be applied"
       },
       "transfer": {
@@ -2149,7 +2170,9 @@
           "invalidFileName": "Invalid file name provided",
           "fileTooLarge": "The file is too large, the maximum size is {maxSize}",
           "invalidConfiguration": "Configuration is invalid",
-          "groupNameTaken": "An existing group already has this name"
+          "groupNameTaken": "An existing group already has this name",
+          "deckCardIdsUnique": "",
+          "deckItemOnOneCard": ""
         }
       }
     },
@@ -2420,10 +2443,98 @@
         }
       },
       "remove": {
-        "message": "Remove this container? Its contents will move into the surrounding area."
+        "message": "Remove this container? Its contents will move into the surrounding area.",
+        "blocked": ""
       },
       "editBar": {
         "edit": "Edit"
+      },
+      "deck": {
+        "roleDescription": "",
+        "choose": "",
+        "pause": "",
+        "resume": "",
+        "empty": "",
+        "renameHint": "",
+        "region": "",
+        "shortPosition": "",
+        "cardTitle": "",
+        "previous": "",
+        "next": "",
+        "menu": "",
+        "add": "",
+        "enable": "",
+        "rename": "",
+        "moveEarlier": "",
+        "moveLater": "",
+        "settings": "",
+        "remove": "",
+        "confirmRemove": "",
+        "confirmTurnOff": "",
+        "removeBlocked": "",
+        "turnOff": "",
+        "target": "",
+        "currentCard": "",
+        "error": {
+          "title": "",
+          "add": "",
+          "enable": "",
+          "rename": "",
+          "remove": "",
+          "reorder": "",
+          "restore": "",
+          "duplicate": ""
+        },
+        "fitToContentUnavailable": "",
+        "field": {
+          "title": ""
+        },
+        "option": {
+          "title": "",
+          "rotate": {
+            "label": "",
+            "description": ""
+          },
+          "intervalSeconds": {
+            "label": ""
+          },
+          "pauseOnHover": {
+            "label": ""
+          },
+          "resumeAfterSeconds": {
+            "label": "",
+            "description": ""
+          },
+          "firstCard": {
+            "label": "",
+            "option": {
+              "first": "",
+              "lastViewed": "",
+              "random": ""
+            }
+          },
+          "transition": {
+            "label": "",
+            "option": {
+              "roll": "",
+              "fade": "",
+              "none": "None"
+            }
+          },
+          "indicator": {
+            "label": "",
+            "option": {
+              "fill": "",
+              "dots": "",
+              "count": "",
+              "bar": "",
+              "none": "None"
+            }
+          },
+          "showTitle": {
+            "label": ""
+          }
+        }
       }
     }
   },
@@ -2463,7 +2574,8 @@
         "description": "Choose where the widget should appear. You can still move it later.",
         "mainCanvas": "Main canvas",
         "leftRail": "Left rail",
-        "rightRail": "Right rail"
+        "rightRail": "Right rail",
+        "unavailable": ""
       },
       "connectionStatus": {
         "ready": "Ready",
@@ -2512,12 +2624,18 @@
       "pasteInvalid": "The clipboard does not contain valid Homarr board items.",
       "pasteUnavailable": "The copied items do not fit on this board.",
       "removed": "{count, plural, one {# item removed} other {# items removed}}",
+      "confirmDelete": "",
+      "confirmCut": "",
+      "hiddenLocations": "",
+      "cut": "",
       "move": "Move",
       "moveTo": "Move selected items",
       "clear": "Clear selection",
       "clearShortcut": "Clear selection (Escape)",
+      "keyboardToggle": "",
       "saveErrorTitle": "Unable to update items",
       "saveErrorMessage": "The changes could not be saved. The board was refreshed.",
+      "draftSaveError": "",
       "moveUnavailableTitle": "Unable to move selected items",
       "moveUnavailableMessage": "The destination does not have enough room for the entire selection.",
       "moveToTab": "",
@@ -2526,6 +2644,7 @@
     "moveResize": {
       "title": "Move / resize item",
       "sizeOverlap": "",
+      "rejected": "",
       "entryLabel": "{name}, column {column}, row {row}",
       "target": {
         "numbered": "{name}, destination {index}",
@@ -2909,6 +3028,10 @@
       "option": {
         "showToggleAllButtons": {
           "label": "Show Toggle All Buttons"
+        },
+        "fillAvailableSpace": {
+          "label": "",
+          "description": ""
         }
       },
       "error": {
@@ -3251,12 +3374,26 @@
         },
         "isBedrockServer": {
           "label": "Bedrock server"
+        },
+        "provider": {
+          "label": "",
+          "description": ""
+        },
+        "showDetails": {
+          "label": ""
+        },
+        "showHistory": {
+          "label": "",
+          "description": ""
         }
       },
       "status": {
         "online": "Online",
-        "offline": "Offline"
-      }
+        "offline": "Offline",
+        "stale": ""
+      },
+      "latencyHint": "",
+      "history": ""
     },
     "timetable": {
       "name": "Timetable",
@@ -3359,6 +3496,7 @@
         }
       },
       "saveFailed": "Unable to save note",
+      "refreshFailed": "",
       "documentStats": "{words, plural, one {# word} other {# words}} · {characters, plural, one {# character} other {# characters}}"
     },
     "anchorNote": {
@@ -4189,6 +4327,67 @@
         "cluster": "Cluster"
       },
       "option": {
+        "visibleStorageVolumes": {
+          "description": ""
+        },
+        "sources": {
+          "selectAll": "",
+          "clear": "",
+          "search": "",
+          "more": "",
+          "collapse": ""
+        },
+        "presentation": {
+          "label": "",
+          "description": "",
+          "adaptive": "",
+          "list": "",
+          "table": "",
+          "cards": "",
+          "history": ""
+        },
+        "healthFilter": {
+          "label": ""
+        },
+        "systemSort": {
+          "label": "",
+          "configured": "",
+          "name": "",
+          "attention": "",
+          "cpu": "",
+          "memory": "",
+          "storage": "",
+          "provider": ""
+        },
+        "density": {
+          "label": "",
+          "auto": "",
+          "compact": "",
+          "comfortable": ""
+        },
+        "metricOrder": {
+          "label": "",
+          "add": "",
+          "automatic": "",
+          "customize": "",
+          "reset": "",
+          "reorder": "",
+          "position": "",
+          "remove": "",
+          "removeNamed": ""
+        },
+        "historyWindow": {
+          "label": ""
+        },
+        "cpuThreshold": {
+          "label": ""
+        },
+        "memoryThreshold": {
+          "label": ""
+        },
+        "storageThreshold": {
+          "label": ""
+        },
         "fahrenheit": {
           "label": "CPU Temp in Fahrenheit"
         },
@@ -4219,7 +4418,9 @@
           "label": "Visible cluster sections"
         },
         "sectionIndicatorRequirement": {
-          "label": "Section indicator requirement"
+          "label": "Section indicator requirement",
+          "all": "",
+          "any": ""
         }
       },
       "popover": {
@@ -4292,6 +4493,133 @@
             "node": "Node"
           }
         }
+      },
+      "rework": {
+        "systems": "",
+        "sources": "",
+        "selectSystem": "Select {name}",
+        "unavailable": "",
+        "unavailableDescription": "",
+        "stale": "",
+        "recentActivity": "",
+        "observedHistory": "",
+        "historyWindow": "",
+        "history5m": "",
+        "history15m": "",
+        "waitingHistory": "",
+        "historyIntervalTooLong": "",
+        "cpu": "CPU",
+        "memory": "Memory",
+        "memoryUsed": "",
+        "memoryAvailable": "Available",
+        "cpuTemperature": "",
+        "network": "",
+        "download": "",
+        "upload": "",
+        "storage": "Storage",
+        "capacity": "",
+        "diskHealth": "",
+        "poolHealth": "",
+        "volumeHealth": "",
+        "name": "Job name",
+        "temperature": "",
+        "healthy": "",
+        "attention": "",
+        "unknown": "",
+        "storageSpace": "",
+        "capacityUnknown": "",
+        "graphics": "",
+        "gpuUsage": "",
+        "gpuMemory": "",
+        "gpuTemperature": "",
+        "fanSpeed": "",
+        "uptime": "Uptime",
+        "uptimeDays": "",
+        "uptimeHours": "",
+        "uptimeMinutes": "",
+        "processor": "",
+        "version": "",
+        "loadAverage": "",
+        "reboot": "",
+        "updates": "",
+        "diskIssues": "",
+        "noMetrics": "",
+        "saveFailed": "",
+        "saveFailedMessage": "",
+        "clusterResources": "",
+        "resourceStatus": "Status",
+        "clusterUnavailable": "",
+        "clusterRetry": "",
+        "clusterStorage": "",
+        "clusterCores": "",
+        "clusterActive": "",
+        "noClusterResources": "",
+        "resourceNetwork": "",
+        "resourceDiskIO": "",
+        "nodeUptime": "",
+        "inspectResource": "",
+        "received": "",
+        "sent": "",
+        "read": "",
+        "written": "",
+        "refreshFailed": "",
+        "refreshPending": "",
+        "cpuAverage": "",
+        "columns": "Columns",
+        "moveColumnEarlier": "",
+        "moveColumnLater": "",
+        "narrowColumn": "",
+        "widenColumn": "",
+        "columnWidth": "",
+        "automaticWidth": "",
+        "resetLayout": "",
+        "thisSession": "",
+        "volumeCount": "",
+        "gpuCount": "",
+        "system": "System",
+        "inspectSystem": "",
+        "attentionCount": "",
+        "allSystems": "",
+        "filterSystems": "",
+        "noAttention": "",
+        "inspectHint": "",
+        "pageRange": "",
+        "previousPage": "",
+        "nextPage": "",
+        "mostUsedVolume": "",
+        "details": "Details",
+        "highStorage": "",
+        "highCpu": "",
+        "highMemory": "",
+        "freeSpace": "",
+        "closeSystemDetails": "",
+        "staleShort": "",
+        "historyMetric": "",
+        "resourceOverview": "",
+        "resourcePlacement": "",
+        "resourcePage": "",
+        "resourcePrevious": "",
+        "resourceNext": "",
+        "systemInfo": "Info",
+        "systemSections": "",
+        "previousItems": "",
+        "nextItems": "",
+        "unavailableHistory": "",
+        "advancedCompare": "",
+        "advancedHistory": "",
+        "advancedViews": "",
+        "advancedSort": "",
+        "advancedWidgetOrder": "",
+        "advancedInspect": "",
+        "advancedNoHistory": "",
+        "advancedNoStorage": "",
+        "clusterWorkloads": "",
+        "clusterNodeComparison": "",
+        "clusterOfflineNodes": "",
+        "clusterWorkloadCount": "",
+        "clusterAllWorkloads": "",
+        "clusterStorageRisk": "",
+        "clusterInspectNode": ""
       }
     },
     "dockerContainers": {
@@ -5951,6 +6279,9 @@
         "hideLogos": {
           "label": "Hide logos"
         },
+        "playSound": {
+          "label": ""
+        },
         "messageFormat": {
           "label": "Message format",
           "option": {
@@ -5961,11 +6292,24 @@
           }
         }
       },
+      "enableAndTestSound": "",
       "openService": "Open notification service",
       "deleteNotification": "Delete notification from Gotify",
       "dismissNotification": "",
+      "deleteAllButton": "",
+      "deleteFirstButton": "",
+      "deleteAllConfirmationMessage": "",
+      "deleteAllBusyMessage": "",
+      "deleteAllFailed": "",
+      "deleteAllUnconfirmedMessage": "",
+      "deleteAllFailedMessage": "",
+      "deleteAndRefreshFailedMessage": "",
+      "refreshNotificationsFailed": "",
+      "refreshNotificationsFailedMessage": "",
       "deleteFailed": "Could not delete notification",
-      "deleteFailedMessage": "The notification could not be deleted. Please try again."
+      "deleteFailedMessage": "The notification could not be deleted. Please try again.",
+      "refreshFailed": "",
+      "refreshFailedMessage": ""
     },
     "speedtestTracker": {
       "name": "",
@@ -6001,6 +6345,40 @@
       "ok": "",
       "fail": "",
       "noSectionsEnabled": "",
+      "state": {
+        "running": "",
+        "failed": "",
+        "healthy": "",
+        "unhealthy": "",
+        "unknown": "Unknown"
+      },
+      "status": {
+        "completed": "",
+        "failed": "",
+        "skipped": "",
+        "running": "Running"
+      },
+      "range": {
+        "day": "",
+        "week": "7 days"
+      },
+      "summary": {
+        "min": "Minimum",
+        "average": "",
+        "max": "Max"
+      },
+      "jitter": "",
+      "packetLoss": "",
+      "history": "",
+      "lastHours": "",
+      "lastTests": "",
+      "lastTest": "",
+      "testsInRange": "",
+      "noTestsInRange": "",
+      "server": "",
+      "isp": "",
+      "viewResult": "",
+      "time": "",
       "error": {
         "internalServerError": ""
       }
@@ -6355,6 +6733,17 @@
     "beszelSystemTable": {
       "name": "Beszel Systems (Table)",
       "description": "Table view of all Beszel-monitored systems with sortable columns and status indicators",
+      "columnSettings": {
+        "open": "",
+        "position": "",
+        "width": "",
+        "moveEarlier": "",
+        "moveLater": "",
+        "narrower": "",
+        "wider": "",
+        "moved": "",
+        "resized": ""
+      },
       "option": {
         "fahrenheit": {
           "label": "Temperature in Fahrenheit"
@@ -6548,6 +6937,12 @@
     "beszel": {
       "error": {
         "internalServerError": "Unable to connect to Beszel. Check your integration settings."
+      },
+      "status": {
+        "up": "",
+        "down": "Down",
+        "paused": "",
+        "pending": ""
       },
       "empty": {
         "noSystems": "No systems found"
@@ -6913,6 +7308,8 @@
       "agents": {
         "title": "",
         "total": "",
+        "layoutSaveTitle": "",
+        "layoutSaveMessage": "",
         "status": {
           "active": "",
           "disconnected": "Disconnected",
@@ -7332,6 +7729,10 @@
       "opacity": {
         "label": ""
       },
+      "containerOpacity": {
+        "label": "",
+        "inherit": ""
+      },
       "iconColor": {
         "label": "Icon colour"
       },
@@ -7378,6 +7779,9 @@
           "responsive": {
             "title": "",
             "description": "Each layout retains its own widget positions and sizes. Mobile and Base are always available; you can add custom layouts at any additional breakpoint.",
+            "breakpointConflict": "",
+            "unconfirmedSave": "",
+            "confirmBeforeRemoval": "",
             "action": {
               "add": ""
             }
@@ -8650,6 +9054,16 @@
       "totalMemory": "Total Mem: {memory}"
     },
     "field": {
+      "health": {
+        "label": "",
+        "option": {
+          "none": "",
+          "starting": "",
+          "healthy": "",
+          "unhealthy": "",
+          "unknown": ""
+        }
+      },
       "state": {
         "option": {
           "created": "",

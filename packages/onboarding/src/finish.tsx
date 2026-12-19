@@ -1,7 +1,8 @@
 "use client";
 
 import type { MouseEvent as ReactMouseEvent } from "react";
-import { Button, Group, Paper, SimpleGrid, Stack, Text, ThemeIcon, Title } from "@mantine/core";
+import { useEffect } from "react";
+import { Alert, Button, Group, Paper, SimpleGrid, Stack, Text, ThemeIcon, Title } from "@mantine/core";
 import { IconArrowRight, IconBook2, IconSparkles, IconTool } from "@tabler/icons-react";
 
 import { createDocumentationLink } from "@homarr/definitions";
@@ -11,13 +12,18 @@ import { Link } from "@homarr/ui";
 import { celebrateWithConfetti } from "./confetti";
 import { OnboardingBackdrop } from "./onboarding-backdrop";
 import { OnboardingWordmark } from "./onboarding-wordmark";
+import { clearSetupDraft } from "./setup-draft";
 import type { OnboardingStudioProps } from "./types";
 import { useOnboardingSounds } from "./use-onboarding-sounds";
 import classes from "./onboarding-studio.module.css";
 
 export const Finish = ({ environment }: OnboardingStudioProps) => {
   const t = useI18n("init.studio.finish");
+  const tReview = useI18n("init.studio.review");
   const sounds = useOnboardingSounds();
+  useEffect(clearSetupDraft, []);
+  const { setupRecovery } = environment;
+  const recovered = typeof setupRecovery === "string";
   const board = environment.initialBoard ?? environment.availableBoards[0];
   let boardHref = "/manage/boards";
   if (board) {
@@ -63,10 +69,20 @@ export const Finish = ({ environment }: OnboardingStudioProps) => {
               <Stack gap="xl" align="center">
                 <OnboardingWordmark />
                 <Stack gap="xs" align="center">
-                  <Title ta="center">{t("title")}</Title>
+                  <Title ta="center">{recovered ? t("recoveredTitle") : t("title")}</Title>
                   <Text c="dimmed" ta="center" maw="42rem">
-                    {t("description")}
+                    {recovered ? t(setupRecovery) : t("description")}
                   </Text>
+                  {recovered && (
+                    <Alert color="yellow" maw="42rem">
+                      {t("checkBoard")}
+                    </Alert>
+                  )}
+                  {typeof setupRecovery === "number" && (
+                    <Alert color="yellow" maw="42rem" title={tReview("dockerWarningTitle")}>
+                      {tReview("dockerWarningDescription", { count: setupRecovery })}
+                    </Alert>
+                  )}
                 </Stack>
                 <Button
                   component={Link}
@@ -76,7 +92,7 @@ export const Finish = ({ environment }: OnboardingStudioProps) => {
                   rightSection={<IconArrowRight size={18} />}
                   onClick={openBoard}
                 >
-                  {t("openBoard")}
+                  {recovered ? t("openSavedBoard") : t("openBoard")}
                 </Button>
                 <SimpleGrid cols={{ base: 1, sm: 3 }} w="100%">
                   <NextCard

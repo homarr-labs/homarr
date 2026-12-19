@@ -4,6 +4,7 @@
       "navigationLabel": "Onboarding sektioner",
       "back": "Tilbage",
       "buildBoard": "Byg min tavle",
+      "draftWriteFailed": "",
       "common": {
         "unknownError": "Noget gik galt. Dine valg er stadig her; prøv igen."
       },
@@ -217,6 +218,7 @@
         "dockerWarningTitle": "Nogle Docker-etiketter ændret under opsætning",
         "dockerWarningDescription": "{count, plural, one {# valgt Docker resultat kunne ikke anvendes fordi tjenesten ændres, målrettet en anden tavle, eller dens widget var inkompatibel} other {# valgte Docker resultater kunne ikke anvendes fordi tjenester ændret, målrettet en anden tavle, eller deres widgets var inkompatible}}.",
         "errorTitle": "Board kunne ikke bygges",
+        "inProgress": "",
         "progress": {
           "applying": "Test forbindelser og bygge dit bord",
           "done": "Din tavle er klar"
@@ -225,6 +227,11 @@
       "finish": {
         "title": "Din første tavle er klar.",
         "description": "Homarr tilsluttet de stykker, du valgte, og holdt resten redigerbare. Åbn tavlen nu; den korte i-produkt tur kan vise dig redigeringstilstand, widgets, layouts, og søgning.",
+        "recoveredTitle": "",
+        "alreadyComplete": "",
+        "unconfirmed": "",
+        "checkBoard": "",
+        "openSavedBoard": "",
         "openBoard": "Åbn min tavle",
         "manageTitle": "Administrer",
         "manageDescription": "Finjusterer apps, integrationer, tavler, brugere og serverindstillinger.",
@@ -1477,11 +1484,14 @@
       "edit": {
         "title": "Rediger {name} integration",
         "notification": {
+          "cacheRefreshFailed": "",
           "success": {
             "message": "Integrationen blev gemt"
           },
           "error": {
-            "message": "Integration kunne ikke gemmes"
+            "message": "Integration kunne ikke gemmes",
+            "conflict": "",
+            "missingSecret": ""
           }
         },
         "app": {
@@ -1619,6 +1629,10 @@
         "authorization": {
           "title": "Godkendelsesfejl",
           "description": "Anmodningen blev ikke godkendt. Kontroller, at legitimationsoplysningerne er korrekte og at du har dem konfigureret med nok tilladelser."
+        },
+        "credentialVerificationUnavailable": {
+          "title": "",
+          "description": ""
         },
         "statusCode": {
           "title": "Svar fejl",
@@ -1807,6 +1821,7 @@
         "tooltip": "Denne påkrævede hemmelighed er endnu ikke angivet"
       },
       "secureNotice": "Denne hemmelighed kan ikke hentes efter oprettelsen",
+      "fenrusDashboardNotice": "",
       "reset": {
         "title": "Nulstil hemmelighed",
         "message": "Er du sikker på, at du vil nulstille denne hemmelighed?"
@@ -1816,6 +1831,7 @@
         "title": "",
         "message": ""
       },
+      "apiKeyOverHttp": "",
       "noSecretsRequired": {
         "segmentTitle": "Ingen hemmeligheder",
         "text": "Ingen hemmeligheder kræves for denne integration"
@@ -1844,6 +1860,10 @@
         "personalAccessToken": {
           "label": "Personlig adgangstoken",
           "newLabel": "Ny Personlig adgangstoken"
+        },
+        "fenrusDashboardToken": {
+          "label": "",
+          "newLabel": ""
         },
         "topic": {
           "label": "Emne",
@@ -2070,6 +2090,7 @@
       },
       "update": {
         "success": "Ændringer blev anvendt",
+        "boardConflict": "",
         "error": "Kan ikke anvende ændringer"
       },
       "transfer": {
@@ -2149,7 +2170,9 @@
           "invalidFileName": "Ugyldigt filnavn",
           "fileTooLarge": "Filen er for stor, maksimal størrelse er {maxSize}",
           "invalidConfiguration": "Ugyldig konfiguration",
-          "groupNameTaken": "Gruppenavn allerede taget"
+          "groupNameTaken": "Gruppenavn allerede taget",
+          "deckCardIdsUnique": "",
+          "deckItemOnOneCard": ""
         }
       }
     },
@@ -2420,10 +2443,98 @@
         }
       },
       "remove": {
-        "message": "Fjern denne beholder? Indholdet vil bevæge sig ind i det omkringliggende område."
+        "message": "Fjern denne beholder? Indholdet vil bevæge sig ind i det omkringliggende område.",
+        "blocked": ""
       },
       "editBar": {
         "edit": "Rediger"
+      },
+      "deck": {
+        "roleDescription": "",
+        "choose": "",
+        "pause": "",
+        "resume": "",
+        "empty": "",
+        "renameHint": "",
+        "region": "",
+        "shortPosition": "",
+        "cardTitle": "",
+        "previous": "",
+        "next": "",
+        "menu": "",
+        "add": "",
+        "enable": "",
+        "rename": "",
+        "moveEarlier": "",
+        "moveLater": "",
+        "settings": "",
+        "remove": "",
+        "confirmRemove": "",
+        "confirmTurnOff": "",
+        "removeBlocked": "",
+        "turnOff": "",
+        "target": "",
+        "currentCard": "",
+        "error": {
+          "title": "",
+          "add": "",
+          "enable": "",
+          "rename": "",
+          "remove": "",
+          "reorder": "",
+          "restore": "",
+          "duplicate": ""
+        },
+        "fitToContentUnavailable": "",
+        "field": {
+          "title": ""
+        },
+        "option": {
+          "title": "",
+          "rotate": {
+            "label": "",
+            "description": ""
+          },
+          "intervalSeconds": {
+            "label": ""
+          },
+          "pauseOnHover": {
+            "label": ""
+          },
+          "resumeAfterSeconds": {
+            "label": "",
+            "description": ""
+          },
+          "firstCard": {
+            "label": "",
+            "option": {
+              "first": "",
+              "lastViewed": "",
+              "random": ""
+            }
+          },
+          "transition": {
+            "label": "",
+            "option": {
+              "roll": "",
+              "fade": "",
+              "none": "Ingen"
+            }
+          },
+          "indicator": {
+            "label": "",
+            "option": {
+              "fill": "",
+              "dots": "",
+              "count": "",
+              "bar": "",
+              "none": "Ingen"
+            }
+          },
+          "showTitle": {
+            "label": ""
+          }
+        }
       }
     }
   },
@@ -2463,7 +2574,8 @@
         "description": "Vælg hvor kontrollen skal vises. Du kan stadig flytte den senere.",
         "mainCanvas": "Hoved lærred",
         "leftRail": "Venstre jernbane",
-        "rightRail": "Højre jernbane"
+        "rightRail": "Højre jernbane",
+        "unavailable": ""
       },
       "connectionStatus": {
         "ready": "Klar",
@@ -2512,12 +2624,18 @@
       "pasteInvalid": "Udklipsholderen indeholder ikke gyldige Homarr board elementer.",
       "pasteUnavailable": "De kopierede elementer passer ikke på denne tavle.",
       "removed": "{count, plural, one {# element fjernet} other {# elementer fjernet}}",
+      "confirmDelete": "",
+      "confirmCut": "",
+      "hiddenLocations": "",
+      "cut": "",
       "move": "Flyt",
       "moveTo": "Flyt markerede elementer",
       "clear": "Ryd valg",
       "clearShortcut": "Ryd valg (Escape)",
+      "keyboardToggle": "",
       "saveErrorTitle": "Kan ikke opdatere elementer",
       "saveErrorMessage": "Ændringerne kunne ikke gemmes. Bestyrelsen blev genopfrisket.",
+      "draftSaveError": "",
       "moveUnavailableTitle": "Kan ikke flytte valgte elementer",
       "moveUnavailableMessage": "Destinationen har ikke nok plads til hele udvælgelsen.",
       "moveToTab": "",
@@ -2526,6 +2644,7 @@
     "moveResize": {
       "title": "Flyt / ændre størrelse af element",
       "sizeOverlap": "",
+      "rejected": "",
       "entryLabel": "{name}, kolonne {column}, række {row}",
       "target": {
         "numbered": "",
@@ -2909,6 +3028,10 @@
       "option": {
         "showToggleAllButtons": {
           "label": "Vis Alle Knapper Til/Fra"
+        },
+        "fillAvailableSpace": {
+          "label": "",
+          "description": ""
         }
       },
       "error": {
@@ -3251,12 +3374,26 @@
         },
         "isBedrockServer": {
           "label": "Bedrock server"
+        },
+        "provider": {
+          "label": "",
+          "description": ""
+        },
+        "showDetails": {
+          "label": ""
+        },
+        "showHistory": {
+          "label": "",
+          "description": ""
         }
       },
       "status": {
         "online": "Online",
-        "offline": "Offline"
-      }
+        "offline": "Offline",
+        "stale": ""
+      },
+      "latencyHint": "",
+      "history": ""
     },
     "timetable": {
       "name": "Tidsskema",
@@ -3359,6 +3496,7 @@
         }
       },
       "saveFailed": "Kan ikke gemme note",
+      "refreshFailed": "",
       "documentStats": "{words, plural, one {# ord} other {# ord}} · {characters, plural, one {# tegn} other {# tegn}}"
     },
     "anchorNote": {
@@ -4189,6 +4327,67 @@
         "cluster": "Klynge"
       },
       "option": {
+        "visibleStorageVolumes": {
+          "description": ""
+        },
+        "sources": {
+          "selectAll": "",
+          "clear": "Ryd valg",
+          "search": "",
+          "more": "",
+          "collapse": ""
+        },
+        "presentation": {
+          "label": "",
+          "description": "",
+          "adaptive": "Automatisk",
+          "list": "",
+          "table": "",
+          "cards": "",
+          "history": ""
+        },
+        "healthFilter": {
+          "label": ""
+        },
+        "systemSort": {
+          "label": "",
+          "configured": "",
+          "name": "",
+          "attention": "",
+          "cpu": "",
+          "memory": "",
+          "storage": "",
+          "provider": ""
+        },
+        "density": {
+          "label": "",
+          "auto": "Automatisk",
+          "compact": "Kompakt",
+          "comfortable": "Behageligt"
+        },
+        "metricOrder": {
+          "label": "",
+          "add": "",
+          "automatic": "",
+          "customize": "",
+          "reset": "",
+          "reorder": "Genbestil {name}",
+          "position": "",
+          "remove": "Fjern metrisk",
+          "removeNamed": "Fjern {name}"
+        },
+        "historyWindow": {
+          "label": ""
+        },
+        "cpuThreshold": {
+          "label": ""
+        },
+        "memoryThreshold": {
+          "label": ""
+        },
+        "storageThreshold": {
+          "label": ""
+        },
         "fahrenheit": {
           "label": "CPU-temperatur i Fahrenheit"
         },
@@ -4219,7 +4418,9 @@
           "label": "Synlige klynge sektioner"
         },
         "sectionIndicatorRequirement": {
-          "label": "Sektion indikator er et krav"
+          "label": "Sektion indikator er et krav",
+          "all": "",
+          "any": ""
         }
       },
       "popover": {
@@ -4292,6 +4493,133 @@
             "node": "Node"
           }
         }
+      },
+      "rework": {
+        "systems": "",
+        "sources": "",
+        "selectSystem": "Vælg {name}",
+        "unavailable": "",
+        "unavailableDescription": "",
+        "stale": "",
+        "recentActivity": "",
+        "observedHistory": "",
+        "historyWindow": "",
+        "history5m": "",
+        "history15m": "",
+        "waitingHistory": "",
+        "historyIntervalTooLong": "",
+        "cpu": "CPU",
+        "memory": "Hukommelse",
+        "memoryUsed": "",
+        "memoryAvailable": "Tilgængelig",
+        "cpuTemperature": "CPU temperatur",
+        "network": "Netværk",
+        "download": "Download",
+        "upload": "Upload",
+        "storage": "Lager",
+        "capacity": "Kapacitet",
+        "diskHealth": "",
+        "poolHealth": "",
+        "volumeHealth": "",
+        "name": "Jobnavn",
+        "temperature": "Temperatur",
+        "healthy": "Sund",
+        "attention": "Behøver opmærksomhed",
+        "unknown": "Ikke rapporteret",
+        "storageSpace": "",
+        "capacityUnknown": "",
+        "graphics": "",
+        "gpuUsage": "",
+        "gpuMemory": "",
+        "gpuTemperature": "",
+        "fanSpeed": "",
+        "uptime": "Oppetid",
+        "uptimeDays": "",
+        "uptimeHours": "",
+        "uptimeMinutes": "",
+        "processor": "",
+        "version": "Version",
+        "loadAverage": "",
+        "reboot": "",
+        "updates": "{count, plural, one {# opdatering tilgængelig} other {# opdateringer tilgængelige}}",
+        "diskIssues": "",
+        "noMetrics": "",
+        "saveFailed": "",
+        "saveFailedMessage": "",
+        "clusterResources": "",
+        "resourceStatus": "Status",
+        "clusterUnavailable": "",
+        "clusterRetry": "",
+        "clusterStorage": "",
+        "clusterCores": "",
+        "clusterActive": "",
+        "noClusterResources": "",
+        "resourceNetwork": "",
+        "resourceDiskIO": "",
+        "nodeUptime": "",
+        "inspectResource": "",
+        "received": "Modtaget",
+        "sent": "",
+        "read": "",
+        "written": "",
+        "refreshFailed": "",
+        "refreshPending": "",
+        "cpuAverage": "",
+        "columns": "Kolonner",
+        "moveColumnEarlier": "",
+        "moveColumnLater": "",
+        "narrowColumn": "",
+        "widenColumn": "",
+        "columnWidth": "",
+        "automaticWidth": "",
+        "resetLayout": "",
+        "thisSession": "",
+        "volumeCount": "",
+        "gpuCount": "",
+        "system": "System",
+        "inspectSystem": "",
+        "attentionCount": "",
+        "allSystems": "",
+        "filterSystems": "",
+        "noAttention": "",
+        "inspectHint": "",
+        "pageRange": "",
+        "previousPage": "",
+        "nextPage": "",
+        "mostUsedVolume": "",
+        "details": "Detaljer",
+        "highStorage": "",
+        "highCpu": "",
+        "highMemory": "",
+        "freeSpace": "",
+        "closeSystemDetails": "",
+        "staleShort": "",
+        "historyMetric": "",
+        "resourceOverview": "",
+        "resourcePlacement": "",
+        "resourcePage": "",
+        "resourcePrevious": "",
+        "resourceNext": "",
+        "systemInfo": "Info",
+        "systemSections": "",
+        "previousItems": "",
+        "nextItems": "",
+        "unavailableHistory": "",
+        "advancedCompare": "",
+        "advancedHistory": "",
+        "advancedViews": "",
+        "advancedSort": "",
+        "advancedWidgetOrder": "",
+        "advancedInspect": "",
+        "advancedNoHistory": "",
+        "advancedNoStorage": "",
+        "clusterWorkloads": "",
+        "clusterNodeComparison": "",
+        "clusterOfflineNodes": "",
+        "clusterWorkloadCount": "",
+        "clusterAllWorkloads": "",
+        "clusterStorageRisk": "",
+        "clusterInspectNode": ""
       }
     },
     "dockerContainers": {
@@ -5567,7 +5895,7 @@
         },
         "descriptionMaxLength": {
           "label": "Maks. beskrivelse længde",
-          "description": "Maksimalt antal tegn, der skal holdes fra feed-beskrivelsen"
+          "description": ""
         },
         "maximumAmountPosts": {
           "label": "Grænse for antal indlæg"
@@ -5951,6 +6279,9 @@
         "hideLogos": {
           "label": ""
         },
+        "playSound": {
+          "label": ""
+        },
         "messageFormat": {
           "label": "Besked format",
           "option": {
@@ -5961,11 +6292,24 @@
           }
         }
       },
+      "enableAndTestSound": "",
       "openService": "Åbn notifikationstjeneste",
       "deleteNotification": "Slet notifikation fra Gotify",
       "dismissNotification": "",
+      "deleteAllButton": "",
+      "deleteFirstButton": "",
+      "deleteAllConfirmationMessage": "",
+      "deleteAllBusyMessage": "",
+      "deleteAllFailed": "",
+      "deleteAllUnconfirmedMessage": "",
+      "deleteAllFailedMessage": "",
+      "deleteAndRefreshFailedMessage": "",
+      "refreshNotificationsFailed": "",
+      "refreshNotificationsFailedMessage": "",
       "deleteFailed": "Kunne ikke slette notifikation",
-      "deleteFailedMessage": "Meddelelsen kunne ikke slettes. Prøv venligst igen."
+      "deleteFailedMessage": "Meddelelsen kunne ikke slettes. Prøv venligst igen.",
+      "refreshFailed": "",
+      "refreshFailedMessage": ""
     },
     "speedtestTracker": {
       "name": "Speedtest Tracker",
@@ -6001,6 +6345,40 @@
       "ok": "OK",
       "fail": "Fejl",
       "noSectionsEnabled": "Aktivér mindst én sektion i widget-indstillinger.",
+      "state": {
+        "running": "",
+        "failed": "",
+        "healthy": "Sund",
+        "unhealthy": "Usund",
+        "unknown": "Ukendt"
+      },
+      "status": {
+        "completed": "Fuldført",
+        "failed": "Mislykket",
+        "skipped": "",
+        "running": "Kører"
+      },
+      "range": {
+        "day": "",
+        "week": "7 dage"
+      },
+      "summary": {
+        "min": "Min",
+        "average": "",
+        "max": "Maks"
+      },
+      "jitter": "",
+      "packetLoss": "",
+      "history": "",
+      "lastHours": "",
+      "lastTests": "",
+      "lastTest": "",
+      "testsInRange": "",
+      "noTestsInRange": "",
+      "server": "",
+      "isp": "",
+      "viewResult": "",
+      "time": "Tid",
       "error": {
         "internalServerError": "Kunne ikke hente hastighedstestdata"
       }
@@ -6355,6 +6733,17 @@
     "beszelSystemTable": {
       "name": "Beszel-systemer (tabel)",
       "description": "Tabelvisning af alle Beszel-overvågede systemer med sorterbare kolonner og statusindikatorer",
+      "columnSettings": {
+        "open": "",
+        "position": "",
+        "width": "",
+        "moveEarlier": "",
+        "moveLater": "",
+        "narrower": "",
+        "wider": "",
+        "moved": "",
+        "resized": ""
+      },
       "option": {
         "fahrenheit": {
           "label": "Temperatur i Fahrenheit"
@@ -6548,6 +6937,12 @@
     "beszel": {
       "error": {
         "internalServerError": "Kan ikke oprette forbindelse til Beszel. Tjek dine integrationsindstillinger."
+      },
+      "status": {
+        "up": "Total op",
+        "down": "Download hastighed",
+        "paused": "På pause",
+        "pending": "Afventende"
       },
       "empty": {
         "noSystems": "Ingen systemer fundet"
@@ -6913,6 +7308,8 @@
       "agents": {
         "title": "Agenter",
         "total": "{count} agenser",
+        "layoutSaveTitle": "",
+        "layoutSaveMessage": "",
         "status": {
           "active": "Aktiv",
           "disconnected": "Afbrudt",
@@ -7332,6 +7729,10 @@
       "opacity": {
         "label": "Gennemsigtighed"
       },
+      "containerOpacity": {
+        "label": "",
+        "inherit": ""
+      },
       "iconColor": {
         "label": "Ikonfarve"
       },
@@ -7378,6 +7779,9 @@
           "responsive": {
             "title": "Responsive layouts",
             "description": "Hvert layout holder sine egne widget-positioner og størrelser. Mobile og Base er altid tilgængelige. Tilføj brugerdefinerede layouts ved ethvert yderligere breakpoint.",
+            "breakpointConflict": "",
+            "unconfirmedSave": "",
+            "confirmBeforeRemoval": "",
             "action": {
               "add": "Tilføj Layout"
             }
@@ -8650,6 +9054,16 @@
       "totalMemory": ""
     },
     "field": {
+      "health": {
+        "label": "Sundhedstjek",
+        "option": {
+          "none": "",
+          "starting": "Starter",
+          "healthy": "Sund",
+          "unhealthy": "Usund",
+          "unknown": ""
+        }
+      },
       "state": {
         "option": {
           "created": "Oprettet",

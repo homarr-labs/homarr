@@ -4,6 +4,7 @@
       "navigationLabel": "Pradinio nustatymo skiltys",
       "back": "Atgal",
       "buildBoard": "Sukurti mano lentą",
+      "draftWriteFailed": "",
       "common": {
         "unknownError": "Kažkas nepavyko. Jūsų pasirinkimai išsaugoti; bandykite dar kartą."
       },
@@ -217,6 +218,7 @@
         "dockerWarningTitle": "Sąrankos metu pasikeitė kai kurios Docker etiketės",
         "dockerWarningDescription": "{count, plural, one {Nepavyko pritaikyti # pasirinkto Docker rezultato, nes pasikeitė jo paslauga, jis buvo skirtas kitai lentai arba jo valdiklis buvo nesuderinamas} few {Nepavyko pritaikyti # pasirinktų Docker rezultatų, nes pasikeitė paslaugos, jie buvo skirti kitai lentai arba jų valdikliai buvo nesuderinami} many {Nepavyko pritaikyti # pasirinktų Docker rezultatų, nes pasikeitė paslaugos, jie buvo skirti kitai lentai arba jų valdikliai buvo nesuderinami} other {Nepavyko pritaikyti # pasirinkto Docker rezultato, nes pasikeitė paslaugos, jie buvo skirti kitai lentai arba jų valdikliai buvo nesuderinami}}.",
         "errorTitle": "Nepavyko sukurti lentos",
+        "inProgress": "",
         "progress": {
           "applying": "Tikrinami ryšiai ir kuriama jūsų lenta",
           "done": "Jūsų lenta paruošta"
@@ -225,6 +227,11 @@
       "finish": {
         "title": "Jūsų pirmoji lenta paruošta.",
         "description": "Homarr sujungė jūsų pasirinktas dalis, o likusias paliko redaguojamas. Dabar atidarykite lentą; trumpa produkto apžvalga parodys redagavimo režimą, valdiklius, išdėstymus ir paiešką.",
+        "recoveredTitle": "",
+        "alreadyComplete": "",
+        "unconfirmed": "",
+        "checkBoard": "",
+        "openSavedBoard": "",
         "openBoard": "Atidaryti mano lentą",
         "manageTitle": "Valdyti",
         "manageDescription": "Tiksliai sureguliuokite programas, integracijas, lentas, naudotojus ir serverio nuostatas.",
@@ -1477,11 +1484,14 @@
       "edit": {
         "title": "Redaguoti {name} integraciją",
         "notification": {
+          "cacheRefreshFailed": "",
           "success": {
             "message": "Integracija sėkmingai išsaugota"
           },
           "error": {
-            "message": "Integracijos išsaugoti nepavyko"
+            "message": "Integracijos išsaugoti nepavyko",
+            "conflict": "",
+            "missingSecret": ""
           }
         },
         "app": {
@@ -1619,6 +1629,10 @@
         "authorization": {
           "title": "Autorizacijos klaida",
           "description": "Užklausa nebuvo autorizuota. Patikrinkite, ar prisijungimo duomenys teisingi ir sukonfigūruoti su pakankamomis teisėmis."
+        },
+        "credentialVerificationUnavailable": {
+          "title": "",
+          "description": ""
         },
         "statusCode": {
           "title": "Atsakymo klaida",
@@ -1807,6 +1821,7 @@
         "tooltip": "Šis būtinas slaptas raktas dar nenustatytas"
       },
       "secureNotice": "Šios paslapties negalima gauti po sukūrimo",
+      "fenrusDashboardNotice": "",
       "reset": {
         "title": "Atstatyti paslaptį",
         "message": "Ar tikrai norite atstatyti šią paslaptį?"
@@ -1816,6 +1831,7 @@
         "title": "",
         "message": ""
       },
+      "apiKeyOverHttp": "",
       "noSecretsRequired": {
         "segmentTitle": "Nėra paslapčių",
         "text": "Šiai integracijai nereikia paslapčių"
@@ -1844,6 +1860,10 @@
         "personalAccessToken": {
           "label": "Asmeninės prieigos raktas",
           "newLabel": "Naujas asmeninės prieigos raktas"
+        },
+        "fenrusDashboardToken": {
+          "label": "",
+          "newLabel": ""
         },
         "topic": {
           "label": "Tema",
@@ -2070,6 +2090,7 @@
       },
       "update": {
         "success": "Pakeitimai sėkmingai pritaikyti",
+        "boardConflict": "",
         "error": "Nepavyko pritaikyti pakeitimų"
       },
       "transfer": {
@@ -2149,7 +2170,9 @@
           "invalidFileName": "Neteisingas failo pavadinimas",
           "fileTooLarge": "Failas per didelis, didžiausias dydis yra {maxSize}",
           "invalidConfiguration": "Netinkama konfigūracija",
-          "groupNameTaken": "Grupės pavadinimas jau naudojamas"
+          "groupNameTaken": "Grupės pavadinimas jau naudojamas",
+          "deckCardIdsUnique": "",
+          "deckItemOnOneCard": ""
         }
       }
     },
@@ -2420,10 +2443,98 @@
         }
       },
       "remove": {
-        "message": "Pašalinti šį konteinerį? Jo turinys bus perkeltas į aplinkinę sritį."
+        "message": "Pašalinti šį konteinerį? Jo turinys bus perkeltas į aplinkinę sritį.",
+        "blocked": ""
       },
       "editBar": {
         "edit": ""
+      },
+      "deck": {
+        "roleDescription": "",
+        "choose": "",
+        "pause": "",
+        "resume": "",
+        "empty": "",
+        "renameHint": "",
+        "region": "",
+        "shortPosition": "",
+        "cardTitle": "",
+        "previous": "",
+        "next": "",
+        "menu": "",
+        "add": "",
+        "enable": "",
+        "rename": "",
+        "moveEarlier": "",
+        "moveLater": "",
+        "settings": "",
+        "remove": "",
+        "confirmRemove": "",
+        "confirmTurnOff": "",
+        "removeBlocked": "",
+        "turnOff": "",
+        "target": "",
+        "currentCard": "",
+        "error": {
+          "title": "",
+          "add": "",
+          "enable": "",
+          "rename": "",
+          "remove": "",
+          "reorder": "",
+          "restore": "",
+          "duplicate": ""
+        },
+        "fitToContentUnavailable": "",
+        "field": {
+          "title": ""
+        },
+        "option": {
+          "title": "",
+          "rotate": {
+            "label": "",
+            "description": ""
+          },
+          "intervalSeconds": {
+            "label": ""
+          },
+          "pauseOnHover": {
+            "label": ""
+          },
+          "resumeAfterSeconds": {
+            "label": "",
+            "description": ""
+          },
+          "firstCard": {
+            "label": "",
+            "option": {
+              "first": "",
+              "lastViewed": "",
+              "random": ""
+            }
+          },
+          "transition": {
+            "label": "",
+            "option": {
+              "roll": "",
+              "fade": "",
+              "none": ""
+            }
+          },
+          "indicator": {
+            "label": "",
+            "option": {
+              "fill": "",
+              "dots": "",
+              "count": "",
+              "bar": "",
+              "none": ""
+            }
+          },
+          "showTitle": {
+            "label": ""
+          }
+        }
       }
     }
   },
@@ -2463,7 +2574,8 @@
         "description": "Pasirinkite, kur turėtų būti rodomas valdiklis. Vėliau vis tiek galėsite jį perkelti.",
         "mainCanvas": "Pagrindinė drobė",
         "leftRail": "Kairysis skydelis",
-        "rightRail": "Dešinysis skydelis"
+        "rightRail": "Dešinysis skydelis",
+        "unavailable": ""
       },
       "connectionStatus": {
         "ready": "Paruošta",
@@ -2512,12 +2624,18 @@
       "pasteInvalid": "Iškarpinėje nėra tinkamų „Homarr“ lentos elementų.",
       "pasteUnavailable": "Nukopijuoti elementai netelpa šioje lentoje.",
       "removed": "{count, plural, one {Pašalintas # elementas} few {Pašalinti # elementai} many {Pašalinta # elementų} other {Pašalinta # elementų}}",
+      "confirmDelete": "",
+      "confirmCut": "",
+      "hiddenLocations": "",
+      "cut": "",
       "move": "Perkelti",
       "moveTo": "Perkelti pasirinktus elementus",
       "clear": "Išvalyti pasirinkimą",
       "clearShortcut": "Išvalyti pasirinkimą (Escape)",
+      "keyboardToggle": "",
       "saveErrorTitle": "Nepavyko atnaujinti elementų",
       "saveErrorMessage": "Nepavyko išsaugoti pakeitimų. Lenta atnaujinta.",
+      "draftSaveError": "",
       "moveUnavailableTitle": "Nepavyko perkelti pasirinktų elementų",
       "moveUnavailableMessage": "Paskirties vietoje nepakanka vietos visam pasirinkimui.",
       "moveToTab": "",
@@ -2526,6 +2644,7 @@
     "moveResize": {
       "title": "Perkelti / keisti dydį",
       "sizeOverlap": "",
+      "rejected": "",
       "entryLabel": "{name}, stulpelis {column}, eilutė {row}",
       "target": {
         "numbered": "{name}, paskirties vieta {index}",
@@ -2909,6 +3028,10 @@
       "option": {
         "showToggleAllButtons": {
           "label": "Rodyti perjungimo visus mygtukus"
+        },
+        "fillAvailableSpace": {
+          "label": "",
+          "description": ""
         }
       },
       "error": {
@@ -3251,12 +3374,26 @@
         },
         "isBedrockServer": {
           "label": "Bedrock serveris"
+        },
+        "provider": {
+          "label": "",
+          "description": ""
+        },
+        "showDetails": {
+          "label": ""
+        },
+        "showHistory": {
+          "label": "",
+          "description": ""
         }
       },
       "status": {
         "online": "Prisijungęs",
-        "offline": "Atsijungęs"
-      }
+        "offline": "Atsijungęs",
+        "stale": ""
+      },
+      "latencyHint": "",
+      "history": ""
     },
     "timetable": {
       "name": "Tvarkaraštis",
@@ -3359,6 +3496,7 @@
         }
       },
       "saveFailed": "Nepavyko išsaugoti pastabos",
+      "refreshFailed": "",
       "documentStats": "{words, plural, one {# žodis} few {# žodžiai} many {# žodžių} other {# žodžio}} · {characters, plural, one {# simbolis} few {# simboliai} many {# simbolių} other {# simbolio}}av"
     },
     "anchorNote": {
@@ -4189,6 +4327,67 @@
         "cluster": "Klasteris"
       },
       "option": {
+        "visibleStorageVolumes": {
+          "description": ""
+        },
+        "sources": {
+          "selectAll": "",
+          "clear": "",
+          "search": "",
+          "more": "",
+          "collapse": ""
+        },
+        "presentation": {
+          "label": "",
+          "description": "",
+          "adaptive": "",
+          "list": "",
+          "table": "",
+          "cards": "",
+          "history": ""
+        },
+        "healthFilter": {
+          "label": ""
+        },
+        "systemSort": {
+          "label": "",
+          "configured": "",
+          "name": "",
+          "attention": "",
+          "cpu": "",
+          "memory": "",
+          "storage": "",
+          "provider": ""
+        },
+        "density": {
+          "label": "",
+          "auto": "",
+          "compact": "",
+          "comfortable": ""
+        },
+        "metricOrder": {
+          "label": "",
+          "add": "",
+          "automatic": "",
+          "customize": "",
+          "reset": "",
+          "reorder": "",
+          "position": "",
+          "remove": "",
+          "removeNamed": ""
+        },
+        "historyWindow": {
+          "label": ""
+        },
+        "cpuThreshold": {
+          "label": ""
+        },
+        "memoryThreshold": {
+          "label": ""
+        },
+        "storageThreshold": {
+          "label": ""
+        },
         "fahrenheit": {
           "label": "CPU temperatūra Farenheitu"
         },
@@ -4219,7 +4418,9 @@
           "label": "Matomos klasterio sekcijos"
         },
         "sectionIndicatorRequirement": {
-          "label": "Sekcijos indikatoriaus reikalavimas"
+          "label": "Sekcijos indikatoriaus reikalavimas",
+          "all": "",
+          "any": ""
         }
       },
       "popover": {
@@ -4292,6 +4493,133 @@
             "node": "Mazgas"
           }
         }
+      },
+      "rework": {
+        "systems": "",
+        "sources": "",
+        "selectSystem": "",
+        "unavailable": "",
+        "unavailableDescription": "",
+        "stale": "",
+        "recentActivity": "",
+        "observedHistory": "",
+        "historyWindow": "",
+        "history5m": "",
+        "history15m": "",
+        "waitingHistory": "",
+        "historyIntervalTooLong": "",
+        "cpu": "",
+        "memory": "",
+        "memoryUsed": "",
+        "memoryAvailable": "Galima",
+        "cpuTemperature": "",
+        "network": "",
+        "download": "",
+        "upload": "",
+        "storage": "",
+        "capacity": "",
+        "diskHealth": "",
+        "poolHealth": "",
+        "volumeHealth": "",
+        "name": "Užduoties pavadinimas",
+        "temperature": "",
+        "healthy": "",
+        "attention": "",
+        "unknown": "",
+        "storageSpace": "",
+        "capacityUnknown": "",
+        "graphics": "",
+        "gpuUsage": "",
+        "gpuMemory": "",
+        "gpuTemperature": "",
+        "fanSpeed": "",
+        "uptime": "",
+        "uptimeDays": "",
+        "uptimeHours": "",
+        "uptimeMinutes": "",
+        "processor": "",
+        "version": "",
+        "loadAverage": "",
+        "reboot": "",
+        "updates": "",
+        "diskIssues": "",
+        "noMetrics": "",
+        "saveFailed": "",
+        "saveFailedMessage": "",
+        "clusterResources": "",
+        "resourceStatus": "Būsena",
+        "clusterUnavailable": "",
+        "clusterRetry": "",
+        "clusterStorage": "",
+        "clusterCores": "",
+        "clusterActive": "",
+        "noClusterResources": "",
+        "resourceNetwork": "",
+        "resourceDiskIO": "",
+        "nodeUptime": "",
+        "inspectResource": "",
+        "received": "",
+        "sent": "",
+        "read": "",
+        "written": "",
+        "refreshFailed": "",
+        "refreshPending": "",
+        "cpuAverage": "",
+        "columns": "Stulpeliai",
+        "moveColumnEarlier": "",
+        "moveColumnLater": "",
+        "narrowColumn": "",
+        "widenColumn": "",
+        "columnWidth": "",
+        "automaticWidth": "",
+        "resetLayout": "",
+        "thisSession": "",
+        "volumeCount": "",
+        "gpuCount": "",
+        "system": "",
+        "inspectSystem": "",
+        "attentionCount": "",
+        "allSystems": "",
+        "filterSystems": "",
+        "noAttention": "",
+        "inspectHint": "",
+        "pageRange": "",
+        "previousPage": "",
+        "nextPage": "",
+        "mostUsedVolume": "",
+        "details": "",
+        "highStorage": "",
+        "highCpu": "",
+        "highMemory": "",
+        "freeSpace": "",
+        "closeSystemDetails": "",
+        "staleShort": "",
+        "historyMetric": "",
+        "resourceOverview": "",
+        "resourcePlacement": "",
+        "resourcePage": "",
+        "resourcePrevious": "",
+        "resourceNext": "",
+        "systemInfo": "",
+        "systemSections": "",
+        "previousItems": "",
+        "nextItems": "",
+        "unavailableHistory": "",
+        "advancedCompare": "",
+        "advancedHistory": "",
+        "advancedViews": "",
+        "advancedSort": "",
+        "advancedWidgetOrder": "",
+        "advancedInspect": "",
+        "advancedNoHistory": "",
+        "advancedNoStorage": "",
+        "clusterWorkloads": "",
+        "clusterNodeComparison": "",
+        "clusterOfflineNodes": "",
+        "clusterWorkloadCount": "",
+        "clusterAllWorkloads": "",
+        "clusterStorageRisk": "",
+        "clusterInspectNode": ""
       }
     },
     "dockerContainers": {
@@ -5951,6 +6279,9 @@
         "hideLogos": {
           "label": "Slėpti logotipus"
         },
+        "playSound": {
+          "label": ""
+        },
         "messageFormat": {
           "label": "Pranešimo formatas",
           "option": {
@@ -5961,11 +6292,24 @@
           }
         }
       },
+      "enableAndTestSound": "",
       "openService": "Atidaryti pranešimų paslaugą",
       "deleteNotification": "Ištrinti pranešimą iš Gotify",
       "dismissNotification": "",
+      "deleteAllButton": "",
+      "deleteFirstButton": "",
+      "deleteAllConfirmationMessage": "",
+      "deleteAllBusyMessage": "",
+      "deleteAllFailed": "",
+      "deleteAllUnconfirmedMessage": "",
+      "deleteAllFailedMessage": "",
+      "deleteAndRefreshFailedMessage": "",
+      "refreshNotificationsFailed": "",
+      "refreshNotificationsFailedMessage": "",
       "deleteFailed": "Nepavyko ištrinti pranešimo",
-      "deleteFailedMessage": "Pranešimo ištrinti nepavyko. Bandykite dar kartą."
+      "deleteFailedMessage": "Pranešimo ištrinti nepavyko. Bandykite dar kartą.",
+      "refreshFailed": "",
+      "refreshFailedMessage": ""
     },
     "speedtestTracker": {
       "name": "Speedtest Tracker",
@@ -6001,6 +6345,40 @@
       "ok": "Gerai",
       "fail": "Nepavyko",
       "noSectionsEnabled": "Valdiklio parinktyse įjunkite bent vieną sekciją.",
+      "state": {
+        "running": "",
+        "failed": "",
+        "healthy": "",
+        "unhealthy": "",
+        "unknown": "Nežinoma"
+      },
+      "status": {
+        "completed": "",
+        "failed": "",
+        "skipped": "",
+        "running": "Veikia"
+      },
+      "range": {
+        "day": "",
+        "week": ""
+      },
+      "summary": {
+        "min": "",
+        "average": "",
+        "max": ""
+      },
+      "jitter": "",
+      "packetLoss": "",
+      "history": "",
+      "lastHours": "",
+      "lastTests": "",
+      "lastTest": "",
+      "testsInRange": "",
+      "noTestsInRange": "",
+      "server": "",
+      "isp": "",
+      "viewResult": "",
+      "time": "",
       "error": {
         "internalServerError": "Nepavyko gauti greičio testo duomenų"
       }
@@ -6355,6 +6733,17 @@
     "beszelSystemTable": {
       "name": "Beszel sistemos (lentelė)",
       "description": "Visų Beszel stebimų sistemų lentelės vaizdas su rūšiuojamais stulpeliais ir būsenos indikatoriais",
+      "columnSettings": {
+        "open": "",
+        "position": "",
+        "width": "",
+        "moveEarlier": "",
+        "moveLater": "",
+        "narrower": "",
+        "wider": "",
+        "moved": "",
+        "resized": ""
+      },
       "option": {
         "fahrenheit": {
           "label": ""
@@ -6548,6 +6937,12 @@
     "beszel": {
       "error": {
         "internalServerError": "Nepavyko prisijungti prie Beszel. Patikrinkite integracijos parinktis."
+      },
+      "status": {
+        "up": "Viso įkelta",
+        "down": "Atsisiuntimo greitis",
+        "paused": "",
+        "pending": ""
       },
       "empty": {
         "noSystems": "Sistemų nerasta"
@@ -6913,6 +7308,8 @@
       "agents": {
         "title": "",
         "total": "",
+        "layoutSaveTitle": "",
+        "layoutSaveMessage": "",
         "status": {
           "active": "",
           "disconnected": "",
@@ -7332,6 +7729,10 @@
       "opacity": {
         "label": "Nepermatomumas"
       },
+      "containerOpacity": {
+        "label": "",
+        "inherit": ""
+      },
       "iconColor": {
         "label": ""
       },
@@ -7378,6 +7779,9 @@
           "responsive": {
             "title": "Prisitaikantys išdėstymai",
             "description": "Kiekvienas išdėstymas išsaugo savo valdiklių pozicijas ir dydžius. Mobilusis ir bazinis išdėstymai visada prieinami; pasirinktinius išdėstymus pridėkite ties bet kuriuo papildomu lūžio tašku.",
+            "breakpointConflict": "",
+            "unconfirmedSave": "",
+            "confirmBeforeRemoval": "",
             "action": {
               "add": "Pridėti išdėstymą"
             }
@@ -8650,6 +9054,16 @@
       "totalMemory": "Bendra atmintis: {memory}"
     },
     "field": {
+      "health": {
+        "label": "",
+        "option": {
+          "none": "",
+          "starting": "",
+          "healthy": "",
+          "unhealthy": "",
+          "unknown": ""
+        }
+      },
       "state": {
         "option": {
           "created": "Sukurta",

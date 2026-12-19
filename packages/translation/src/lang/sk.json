@@ -4,6 +4,7 @@
       "navigationLabel": "Sekcie úvodného nastavenia",
       "back": "Späť",
       "buildBoard": "Vytvoriť moju tabuľu",
+      "draftWriteFailed": "",
       "common": {
         "unknownError": "Niečo sa pokazilo. Vaše voľby sú stále k dispozícii; skúste to znova."
       },
@@ -217,6 +218,7 @@
         "dockerWarningTitle": "Niektoré štítky Dockeru sa počas nastavenia zmenili",
         "dockerWarningDescription": "{count, plural, one {# vybraný výsledok Dockeru sa nedal použiť, pretože sa jeho služba zmenila, cielila na inú tabuľu alebo jeho miniaplikácia nebola kompatibilná} few {# vybrané výsledky Dockeru sa nedali použiť, pretože sa ich služby zmenili, cielili na inú tabuľu alebo ich miniaplikácie neboli kompatibilné} many {# vybraných výsledkov Dockeru sa nedalo použiť, pretože sa ich služby zmenili, cielili na inú tabuľu alebo ich miniaplikácie neboli kompatibilné} other {# vybraného výsledku Dockeru sa nedalo použiť, pretože sa jeho služba zmenila, cielila na inú tabuľu alebo jeho miniaplikácia nebola kompatibilná}}.",
         "errorTitle": "Tabuľu sa nepodarilo vytvoriť",
+        "inProgress": "",
         "progress": {
           "applying": "Testujú sa pripojenia a vytvára sa vaša tabuľa",
           "done": "Vaša tabuľa je pripravená"
@@ -225,6 +227,11 @@
       "finish": {
         "title": "Vaša prvá tabuľa je pripravená.",
         "description": "Homarr prepojil vybrané časti a ponechal zvyšok upraviteľný. Otvorte tabuľu teraz; krátka prehliadka produktu vám môže ukázať režim úprav, miniaplikácie, rozloženia a vyhľadávanie.",
+        "recoveredTitle": "",
+        "alreadyComplete": "",
+        "unconfirmed": "",
+        "checkBoard": "",
+        "openSavedBoard": "",
         "openBoard": "Otvoriť moju tabuľu",
         "manageTitle": "Spravovať",
         "manageDescription": "Doladiť aplikácie, integrácie, tabule, používateľov a nastavenia servera.",
@@ -1477,11 +1484,14 @@
       "edit": {
         "title": "Úprava integrácie {name}",
         "notification": {
+          "cacheRefreshFailed": "",
           "success": {
             "message": "Integrácia bola úspešne uložená"
           },
           "error": {
-            "message": "Integráciu sa nepodarilo uložiť"
+            "message": "Integráciu sa nepodarilo uložiť",
+            "conflict": "",
+            "missingSecret": ""
           }
         },
         "app": {
@@ -1619,6 +1629,10 @@
         "authorization": {
           "title": "Autorizačná chyba",
           "description": "Žiadosť nebola autorizovaná. Skontrolujte, či sú poverenia správne a či sú nakonfigurované s dostatočnými povoleniami."
+        },
+        "credentialVerificationUnavailable": {
+          "title": "",
+          "description": ""
         },
         "statusCode": {
           "title": "Chyba odpovede",
@@ -1807,6 +1821,7 @@
         "tooltip": "Toto požadované tajomstvo ešte nebolo nastavené"
       },
       "secureNotice": "Toto tajomstvo sa po vytvorení nedá obnoviť",
+      "fenrusDashboardNotice": "",
       "reset": {
         "title": "Obnoviť tajomstvo",
         "message": "Naozaj chcete obnoviť toto tajomstvo?"
@@ -1816,6 +1831,7 @@
         "title": "",
         "message": ""
       },
+      "apiKeyOverHttp": "",
       "noSecretsRequired": {
         "segmentTitle": "Žiadne tajomstvá",
         "text": "Pre túto integráciu nie sú potrebné žiadne tajomstvá"
@@ -1842,6 +1858,10 @@
           "newLabel": "Nová ríša"
         },
         "personalAccessToken": {
+          "label": "",
+          "newLabel": ""
+        },
+        "fenrusDashboardToken": {
           "label": "",
           "newLabel": ""
         },
@@ -2070,6 +2090,7 @@
       },
       "update": {
         "success": "Zmeny boli úspešne použité",
+        "boardConflict": "",
         "error": "Nie je možné použiť zmeny"
       },
       "transfer": {
@@ -2149,7 +2170,9 @@
           "invalidFileName": "Neplatný názov súboru",
           "fileTooLarge": "Súbor je príliš veľký, maximálna veľkosť je {maxSize}",
           "invalidConfiguration": "Neplatná konfigurácia",
-          "groupNameTaken": "Názov skupiny je už obsadený"
+          "groupNameTaken": "Názov skupiny je už obsadený",
+          "deckCardIdsUnique": "",
+          "deckItemOnOneCard": ""
         }
       }
     },
@@ -2420,10 +2443,98 @@
         }
       },
       "remove": {
-        "message": "Odstrániť tento kontajner? Jeho obsah sa presunie do okolitého priestoru."
+        "message": "Odstrániť tento kontajner? Jeho obsah sa presunie do okolitého priestoru.",
+        "blocked": ""
       },
       "editBar": {
         "edit": "Upraviť"
+      },
+      "deck": {
+        "roleDescription": "",
+        "choose": "",
+        "pause": "",
+        "resume": "",
+        "empty": "",
+        "renameHint": "",
+        "region": "",
+        "shortPosition": "",
+        "cardTitle": "",
+        "previous": "",
+        "next": "",
+        "menu": "",
+        "add": "",
+        "enable": "",
+        "rename": "",
+        "moveEarlier": "",
+        "moveLater": "",
+        "settings": "",
+        "remove": "",
+        "confirmRemove": "",
+        "confirmTurnOff": "",
+        "removeBlocked": "",
+        "turnOff": "",
+        "target": "",
+        "currentCard": "",
+        "error": {
+          "title": "",
+          "add": "",
+          "enable": "",
+          "rename": "",
+          "remove": "",
+          "reorder": "",
+          "restore": "",
+          "duplicate": ""
+        },
+        "fitToContentUnavailable": "",
+        "field": {
+          "title": ""
+        },
+        "option": {
+          "title": "",
+          "rotate": {
+            "label": "",
+            "description": ""
+          },
+          "intervalSeconds": {
+            "label": ""
+          },
+          "pauseOnHover": {
+            "label": ""
+          },
+          "resumeAfterSeconds": {
+            "label": "",
+            "description": ""
+          },
+          "firstCard": {
+            "label": "",
+            "option": {
+              "first": "",
+              "lastViewed": "",
+              "random": ""
+            }
+          },
+          "transition": {
+            "label": "",
+            "option": {
+              "roll": "",
+              "fade": "",
+              "none": "Žiadne"
+            }
+          },
+          "indicator": {
+            "label": "",
+            "option": {
+              "fill": "",
+              "dots": "",
+              "count": "",
+              "bar": "",
+              "none": "Žiadne"
+            }
+          },
+          "showTitle": {
+            "label": ""
+          }
+        }
       }
     }
   },
@@ -2463,7 +2574,8 @@
         "description": "Vyberte, kde sa má widget zobraziť. Neskôr ho môžete stále presunúť.",
         "mainCanvas": "Hlavné plátno",
         "leftRail": "Ľavý panel",
-        "rightRail": "Pravý panel"
+        "rightRail": "Pravý panel",
+        "unavailable": ""
       },
       "connectionStatus": {
         "ready": "Pripravený",
@@ -2512,12 +2624,18 @@
       "pasteInvalid": "Schránka neobsahuje platné položky nástenky Homarr.",
       "pasteUnavailable": "Skopírované položky sa na túto nástenku nezmestia.",
       "removed": "{count, plural, one {# položka odstránená} few {# položky odstránené} many {# položiek odstránených} other {# položiek odstránených}}",
+      "confirmDelete": "",
+      "confirmCut": "",
+      "hiddenLocations": "",
+      "cut": "",
       "move": "Presunúť",
       "moveTo": "Presunúť vybrané položky",
       "clear": "Zrušiť výber",
       "clearShortcut": "Zrušiť výber (Escape)",
+      "keyboardToggle": "",
       "saveErrorTitle": "Položky sa nepodarilo aktualizovať",
       "saveErrorMessage": "Zmeny sa nepodarilo uložiť. Nástenka bola obnovená.",
+      "draftSaveError": "",
       "moveUnavailableTitle": "Vybrané položky sa nepodarilo presunúť",
       "moveUnavailableMessage": "V cieľovom umiestnení nie je dostatok miesta pre celý výber.",
       "moveToTab": "",
@@ -2526,6 +2644,7 @@
     "moveResize": {
       "title": "Presunúť / zmeniť veľkosť položky",
       "sizeOverlap": "",
+      "rejected": "",
       "entryLabel": "{name}, stĺpec {column}, riadok {row}",
       "target": {
         "numbered": "{name}, cieľ {index}",
@@ -2909,6 +3028,10 @@
       "option": {
         "showToggleAllButtons": {
           "label": "Zobraziť prepínač všetkých tlačidiel"
+        },
+        "fillAvailableSpace": {
+          "label": "",
+          "description": ""
         }
       },
       "error": {
@@ -3251,12 +3374,26 @@
         },
         "isBedrockServer": {
           "label": "Bedrock server"
+        },
+        "provider": {
+          "label": "",
+          "description": ""
+        },
+        "showDetails": {
+          "label": ""
+        },
+        "showHistory": {
+          "label": "",
+          "description": ""
         }
       },
       "status": {
         "online": "Online",
-        "offline": "Odpojené"
-      }
+        "offline": "Odpojené",
+        "stale": ""
+      },
+      "latencyHint": "",
+      "history": ""
     },
     "timetable": {
       "name": "",
@@ -3359,6 +3496,7 @@
         }
       },
       "saveFailed": "Poznámku sa nepodarilo uložiť",
+      "refreshFailed": "",
       "documentStats": "{words, plural, one {# slovo} few {# slová} many {# slov} other {# slov}} · {characters, plural, one {# znak} few {# znaky} many {# znakov} other {# znakov}}"
     },
     "anchorNote": {
@@ -4189,6 +4327,67 @@
         "cluster": "Cluster"
       },
       "option": {
+        "visibleStorageVolumes": {
+          "description": ""
+        },
+        "sources": {
+          "selectAll": "",
+          "clear": "",
+          "search": "",
+          "more": "",
+          "collapse": ""
+        },
+        "presentation": {
+          "label": "",
+          "description": "",
+          "adaptive": "",
+          "list": "",
+          "table": "",
+          "cards": "",
+          "history": ""
+        },
+        "healthFilter": {
+          "label": ""
+        },
+        "systemSort": {
+          "label": "",
+          "configured": "",
+          "name": "",
+          "attention": "",
+          "cpu": "",
+          "memory": "",
+          "storage": "",
+          "provider": ""
+        },
+        "density": {
+          "label": "",
+          "auto": "",
+          "compact": "",
+          "comfortable": ""
+        },
+        "metricOrder": {
+          "label": "",
+          "add": "",
+          "automatic": "",
+          "customize": "",
+          "reset": "",
+          "reorder": "",
+          "position": "",
+          "remove": "",
+          "removeNamed": ""
+        },
+        "historyWindow": {
+          "label": ""
+        },
+        "cpuThreshold": {
+          "label": ""
+        },
+        "memoryThreshold": {
+          "label": ""
+        },
+        "storageThreshold": {
+          "label": ""
+        },
         "fahrenheit": {
           "label": "Teplota CPU v stupňoch Fahrenheita"
         },
@@ -4219,7 +4418,9 @@
           "label": "Viditeľné časti klastra"
         },
         "sectionIndicatorRequirement": {
-          "label": "Požiadavka na označenie sekcie"
+          "label": "Požiadavka na označenie sekcie",
+          "all": "",
+          "any": ""
         }
       },
       "popover": {
@@ -4292,6 +4493,133 @@
             "node": "Uzol"
           }
         }
+      },
+      "rework": {
+        "systems": "",
+        "sources": "",
+        "selectSystem": "Vybrať {name}",
+        "unavailable": "",
+        "unavailableDescription": "",
+        "stale": "",
+        "recentActivity": "",
+        "observedHistory": "",
+        "historyWindow": "",
+        "history5m": "",
+        "history15m": "",
+        "waitingHistory": "",
+        "historyIntervalTooLong": "",
+        "cpu": "Procesor",
+        "memory": "Pamäť",
+        "memoryUsed": "",
+        "memoryAvailable": "K dispozícii",
+        "cpuTemperature": "",
+        "network": "",
+        "download": "",
+        "upload": "",
+        "storage": "Úložisko",
+        "capacity": "Kapacita",
+        "diskHealth": "",
+        "poolHealth": "",
+        "volumeHealth": "",
+        "name": "Názov úlohy",
+        "temperature": "",
+        "healthy": "Zdravý",
+        "attention": "",
+        "unknown": "",
+        "storageSpace": "",
+        "capacityUnknown": "",
+        "graphics": "",
+        "gpuUsage": "",
+        "gpuMemory": "",
+        "gpuTemperature": "",
+        "fanSpeed": "",
+        "uptime": "Doba prevádzky",
+        "uptimeDays": "",
+        "uptimeHours": "",
+        "uptimeMinutes": "",
+        "processor": "",
+        "version": "Verzia",
+        "loadAverage": "",
+        "reboot": "",
+        "updates": "",
+        "diskIssues": "",
+        "noMetrics": "",
+        "saveFailed": "",
+        "saveFailedMessage": "",
+        "clusterResources": "",
+        "resourceStatus": "Stav",
+        "clusterUnavailable": "",
+        "clusterRetry": "",
+        "clusterStorage": "",
+        "clusterCores": "",
+        "clusterActive": "",
+        "noClusterResources": "",
+        "resourceNetwork": "",
+        "resourceDiskIO": "",
+        "nodeUptime": "",
+        "inspectResource": "",
+        "received": "",
+        "sent": "",
+        "read": "",
+        "written": "",
+        "refreshFailed": "",
+        "refreshPending": "",
+        "cpuAverage": "",
+        "columns": "Stĺpce",
+        "moveColumnEarlier": "",
+        "moveColumnLater": "",
+        "narrowColumn": "",
+        "widenColumn": "",
+        "columnWidth": "",
+        "automaticWidth": "",
+        "resetLayout": "",
+        "thisSession": "",
+        "volumeCount": "",
+        "gpuCount": "",
+        "system": "Systém",
+        "inspectSystem": "",
+        "attentionCount": "",
+        "allSystems": "",
+        "filterSystems": "",
+        "noAttention": "",
+        "inspectHint": "",
+        "pageRange": "",
+        "previousPage": "",
+        "nextPage": "",
+        "mostUsedVolume": "",
+        "details": "Podrobnosti",
+        "highStorage": "",
+        "highCpu": "",
+        "highMemory": "",
+        "freeSpace": "",
+        "closeSystemDetails": "",
+        "staleShort": "",
+        "historyMetric": "",
+        "resourceOverview": "",
+        "resourcePlacement": "",
+        "resourcePage": "",
+        "resourcePrevious": "",
+        "resourceNext": "",
+        "systemInfo": "",
+        "systemSections": "",
+        "previousItems": "",
+        "nextItems": "",
+        "unavailableHistory": "",
+        "advancedCompare": "",
+        "advancedHistory": "",
+        "advancedViews": "",
+        "advancedSort": "",
+        "advancedWidgetOrder": "",
+        "advancedInspect": "",
+        "advancedNoHistory": "",
+        "advancedNoStorage": "",
+        "clusterWorkloads": "",
+        "clusterNodeComparison": "",
+        "clusterOfflineNodes": "",
+        "clusterWorkloadCount": "",
+        "clusterAllWorkloads": "",
+        "clusterStorageRisk": "",
+        "clusterInspectNode": ""
       }
     },
     "dockerContainers": {
@@ -5951,6 +6279,9 @@
         "hideLogos": {
           "label": ""
         },
+        "playSound": {
+          "label": ""
+        },
         "messageFormat": {
           "label": "Formát správy",
           "option": {
@@ -5961,11 +6292,24 @@
           }
         }
       },
+      "enableAndTestSound": "",
       "openService": "Otvoriť službu oznámení",
       "deleteNotification": "Odstrániť oznámenie z Gotify",
       "dismissNotification": "",
+      "deleteAllButton": "",
+      "deleteFirstButton": "",
+      "deleteAllConfirmationMessage": "",
+      "deleteAllBusyMessage": "",
+      "deleteAllFailed": "",
+      "deleteAllUnconfirmedMessage": "",
+      "deleteAllFailedMessage": "",
+      "deleteAndRefreshFailedMessage": "",
+      "refreshNotificationsFailed": "",
+      "refreshNotificationsFailedMessage": "",
       "deleteFailed": "Oznámenie sa nepodarilo odstrániť",
-      "deleteFailedMessage": "Oznámenie sa nepodarilo odstrániť. Skúste to znova."
+      "deleteFailedMessage": "Oznámenie sa nepodarilo odstrániť. Skúste to znova.",
+      "refreshFailed": "",
+      "refreshFailedMessage": ""
     },
     "speedtestTracker": {
       "name": "",
@@ -6001,6 +6345,40 @@
       "ok": "",
       "fail": "",
       "noSectionsEnabled": "",
+      "state": {
+        "running": "",
+        "failed": "",
+        "healthy": "Zdravý",
+        "unhealthy": "Nezdravý",
+        "unknown": "Neznámy"
+      },
+      "status": {
+        "completed": "Dokončené",
+        "failed": "Neúspešné",
+        "skipped": "",
+        "running": "Spustené"
+      },
+      "range": {
+        "day": "",
+        "week": "7 dní"
+      },
+      "summary": {
+        "min": "Min",
+        "average": "",
+        "max": "Maximálna"
+      },
+      "jitter": "",
+      "packetLoss": "",
+      "history": "",
+      "lastHours": "",
+      "lastTests": "",
+      "lastTest": "",
+      "testsInRange": "",
+      "noTestsInRange": "",
+      "server": "",
+      "isp": "",
+      "viewResult": "",
+      "time": "",
       "error": {
         "internalServerError": ""
       }
@@ -6355,6 +6733,17 @@
     "beszelSystemTable": {
       "name": "Beszel systémy (tabuľka)",
       "description": "Tabuľkový pohľad všetkých systémov monitorovaných Beszel s triediteľnými stĺpcami a indikátormi stavu",
+      "columnSettings": {
+        "open": "",
+        "position": "",
+        "width": "",
+        "moveEarlier": "",
+        "moveLater": "",
+        "narrower": "",
+        "wider": "",
+        "moved": "",
+        "resized": ""
+      },
       "option": {
         "fahrenheit": {
           "label": "Teplota vo stupňoch Fahrenheita"
@@ -6548,6 +6937,12 @@
     "beszel": {
       "error": {
         "internalServerError": "K Beszelu sa nepodarilo pripojiť. Skontrolujte nastavenia integrácie."
+      },
+      "status": {
+        "up": "Celkom hore",
+        "down": "Rýchlosť sťahovania",
+        "paused": "Pozastavené",
+        "pending": "Čakajúce"
       },
       "empty": {
         "noSystems": "Nenašli sa žiadne systémy"
@@ -6913,6 +7308,8 @@
       "agents": {
         "title": "",
         "total": "",
+        "layoutSaveTitle": "",
+        "layoutSaveMessage": "",
         "status": {
           "active": "Aktívny",
           "disconnected": "Odpojené",
@@ -7332,6 +7729,10 @@
       "opacity": {
         "label": "Priehľadnosť"
       },
+      "containerOpacity": {
+        "label": "",
+        "inherit": ""
+      },
       "iconColor": {
         "label": "Farba ikony"
       },
@@ -7378,6 +7779,9 @@
           "responsive": {
             "title": "Responzívne rozloženia",
             "description": "Každé rozloženie má vlastné pozície a veľkosti widgetov. Mobilné a základné rozloženie sú vždy dostupné; pri ďalších bodoch zlomu môžete pridať vlastné rozloženia.",
+            "breakpointConflict": "",
+            "unconfirmedSave": "",
+            "confirmBeforeRemoval": "",
             "action": {
               "add": "Pridaj Layout"
             }
@@ -8650,6 +9054,16 @@
       "totalMemory": ""
     },
     "field": {
+      "health": {
+        "label": "Kontrola stavu",
+        "option": {
+          "none": "",
+          "starting": "",
+          "healthy": "Zdravý",
+          "unhealthy": "Nezdravý",
+          "unknown": ""
+        }
+      },
       "state": {
         "option": {
           "created": "Vytvorené",

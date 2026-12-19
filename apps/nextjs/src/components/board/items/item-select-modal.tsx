@@ -23,6 +23,8 @@ import type { RouterOutputs } from "@homarr/api";
 import { clientApi } from "@homarr/api/client";
 import { useSession } from "@homarr/auth/client";
 import { useCurrentLayout, useRequiredBoard } from "@homarr/boards/context";
+import type { ItemDestination } from "@homarr/boards/deck";
+import { getDestinationOptions } from "@homarr/boards/deck";
 import { getBoardTabForSection, useBoardTabs } from "@homarr/boards/tabs";
 import { createId } from "@homarr/common";
 import {
@@ -48,10 +50,13 @@ import { loadWidgetDefinition, reduceWidgetOptionsWithDefinition } from "@homarr
 
 import { useBoardTabLabel } from "~/components/board/tabs/use-board-tab-label";
 import { IntegrationSelectModal } from "~/components/integration/integration-select-modal";
+import { selectDeckCard } from "../sections/deck/deck-card-selection";
+import { useDeckCardTitle } from "../sections/deck/use-deck-card-title";
 import { getSectionGridColumnCount } from "../sections/grid/section-grid-placements";
 import { useItemActions } from "./item-actions";
 import type { WidgetConnectionStatus } from "./item-select-data";
 import {
+  getInitialIntegrationIds,
   getWidgetConnectionStatus,
   matchesIntegrationSearch,
   resolveMatchingIntegrationsAsync,
@@ -73,6 +78,7 @@ interface ItemSelectModalContentProps {
   isAdmin: boolean;
   canCreateIntegration: boolean;
   initialSearch?: string;
+  initialDeckTarget?: string;
 }
 
 export interface WidgetItemData {
@@ -113,6 +119,7 @@ const ItemSelectModalContent = ({
   isAdmin,
   canCreateIntegration,
   initialSearch = "",
+  initialDeckTarget,
 }: ItemSelectModalContentProps) => {
   const [search, setSearch] = useState(initialSearch);
   const [integrationFilter, setIntegrationFilter] = useState<IntegrationKind | null>(null);
@@ -124,8 +131,9 @@ const ItemSelectModalContent = ({
   const currentLayout = board.layouts.find((layout) => layout.id === currentLayoutId);
   const { tabs, activeTab: mainCanvasSection } = useBoardTabs();
   const getTabLabel = useBoardTabLabel();
+  const getDeckCardTitle = useDeckCardTitle();
   const placementOptions = useMemo(
-    () => [
+    (): { value: string; label: string; destination?: ItemDestination }[] => [
       ...(mainCanvasSection ? [{ value: mainCanvasSection.id, label: t("item.create.destination.mainCanvas") }] : []),
       ...(tabs.length > 1 ? tabs : [])
         .filter((tab) => tab.id !== mainCanvasSection?.id)
@@ -143,22 +151,48 @@ const ItemSelectModalContent = ({
       }),
       ...board.sections
         .filter((section) => section.kind === "container")
-        .map((section) => {
+        .flatMap((section) => {
           const container = section.options.title.trim() || t("section.container.untitled");
           const tab = getBoardTabForSection(board, currentLayoutId, section.id);
           let label = container;
           if (tabs.length > 1 && tab) {
             label = t("board.tabs.containerDestination", { tab: getTabLabel(tab), container });
           }
-          return { value: section.id, label };
+          const hasCurrentLayout = section.layouts.some(({ layoutId }) => layoutId === currentLayoutId);
+          return getDestinationOptions(board, section.id).flatMap(({ key, destination, card, cardIndex }) => {
+            if (!card) return [{ value: key, label, destination }];
+            if (!hasCurrentLayout) return [];
+            return [
+              {
+                value: key,
+                label: t("section.container.deck.target", {
+                  container: label,
+                  card: getDeckCardTitle(card, cardIndex),
+                }),
+                destination,
+              },
+            ];
+          });
         }),
     ],
-    [board, currentLayout, currentLayoutId, getTabLabel, mainCanvasSection, t, tabs],
+    [board, currentLayout, currentLayoutId, getDeckCardTitle, getTabLabel, mainCanvasSection, t, tabs],
   );
-  const [targetSectionId, setTargetSectionId] = useState<string | null>(placementOptions[0]?.value ?? null);
-  const effectiveSectionId = placementOptions.some(({ value }) => value === targetSectionId)
-    ? targetSectionId
-    : (placementOptions[0]?.value ?? null);
+  const [target, setTarget] = useState<{ value: string; isDeckCard: boolean } | null>(
+    initialDeckTarget ? { value: initialDeckTarget, isDeckCard: true } : null,
+  );
+  const selectedOption = placementOptions.find(({ value }) => value === target?.value);
+  const isTargetUnavailable = !selectedOption && target?.isDeckCard === true;
+  let effectiveOption = selectedOption ?? placementOptions[0];
+  if (isTargetUnavailable) effectiveOption = undefined;
+  const selectTarget = (value: string | null) => {
+    const option = placementOptions.find((candidate) => candidate.value === value);
+    if (option) setTarget({ value: option.value, isDeckCard: Boolean(option.destination?.cardId) });
+  };
+  const effectiveDestination = effectiveOption && {
+    ...(effectiveOption.destination ?? { sectionId: effectiveOption.value }),
+    layoutId: currentLayoutId,
+  };
+  const effectiveSectionId = effectiveDestination?.sectionId ?? null;
   const maximumWidgetSize = useMemo(() => {
     if (!effectiveSectionId) return defaultWidgetSize;
     return {
@@ -281,7 +315,12 @@ const ItemSelectModalContent = ({
     const actualSectionId =
       createdItem.layouts.find(({ layoutId }) => layoutId === currentLayoutId)?.sectionId ??
       createdItem.layouts[0]?.sectionId;
-    const actualDestination = placementOptions.find(({ value }) => value === actualSectionId)?.label;
+    if (effectiveDestination?.cardId && actualSectionId === effectiveDestination.sectionId) {
+      selectDeckCard(actualSectionId, effectiveDestination.cardId);
+    }
+    const actualDestination = placementOptions.find(
+      ({ value, destination }) => (destination?.sectionId ?? value) === actualSectionId,
+    )?.label;
     const wasRelocated = effectiveSectionId !== null && actualSectionId !== effectiveSectionId && actualDestination;
     const notificationId = `board-item-created:${itemId}`;
     showSuccessNotification({
@@ -312,7 +351,7 @@ const ItemSelectModalContent = ({
   };
 
   const handleAddCustomWidget = async (customWidgetDefinition: NonNullable<typeof customWidgetDefs>[number]) => {
-    if (!tryLockSelection(selectionLock)) return;
+    if (isTargetUnavailable || !tryLockSelection(selectionLock)) return;
     setLoadingSelection(`custom:${customWidgetDefinition.id}`);
     preloadWidgetEditModal();
     try {
@@ -343,11 +382,11 @@ const ItemSelectModalContent = ({
               kind: "customApi",
               integrationIds: [],
               options: configuredOptions,
-              targetSectionId: effectiveSectionId ?? undefined,
+              destination: effectiveDestination,
               advancedOptions,
               size: selectedSize ?? initialSize,
             });
-            notifyCreated(updatedBoard, itemId, customWidgetDefinition.name);
+            return notifyCreated(updatedBoard, itemId, customWidgetDefinition.name);
           },
           integrationData: [],
           integrationSupport: false,
@@ -387,7 +426,7 @@ const ItemSelectModalContent = ({
   };
 
   const handleAdd = async (kind: WidgetKind) => {
-    if (!tryLockSelection(selectionLock)) return;
+    if (isTargetUnavailable || !tryLockSelection(selectionLock)) return;
     setLoadingSelection(kind);
     preloadWidgetEditModal();
     try {
@@ -409,9 +448,7 @@ const ItemSelectModalContent = ({
       const openEditor = (
         availableIntegrations: { id: string; name: string; url: string; kind: IntegrationKind }[],
       ) => {
-        const selectedIntegrationIds = availableIntegrations
-          .slice(0, maxIntegrations)
-          .map((integration) => integration.id);
+        const selectedIntegrationIds = getInitialIntegrationIds(kind, availableIntegrations, maxIntegrations);
         openEditModal(
           {
             kind,
@@ -427,11 +464,11 @@ const ItemSelectModalContent = ({
                 kind,
                 options,
                 integrationIds: newIntegrationIds,
-                targetSectionId: effectiveSectionId ?? undefined,
+                destination: effectiveDestination,
                 advancedOptions,
                 size: selectedSize ?? initialSize,
               });
-              if (!notifyCreated(updatedBoard, itemId, getWidgetName(kind, t))) return;
+              return notifyCreated(updatedBoard, itemId, getWidgetName(kind, t));
             },
             integrationData: availableIntegrations,
             integrationSupport: hasIntegrationSupport,
@@ -557,13 +594,14 @@ const ItemSelectModalContent = ({
           }}
         />
 
-        {placementOptions.length > 1 && (
+        {(placementOptions.length > 1 || isTargetUnavailable) && (
           <Box style={{ flex: "0 1 280px", minWidth: 200 }}>
             <Select
               label={t("item.create.destination.label")}
               data={placementOptions}
-              value={effectiveSectionId}
-              onChange={setTargetSectionId}
+              value={effectiveOption?.value ?? null}
+              onChange={selectTarget}
+              error={isTargetUnavailable && t("item.create.destination.unavailable")}
               allowDeselect={false}
               size="xs"
             />
@@ -705,12 +743,19 @@ export const WidgetItem = ({
   );
 };
 
+interface ItemSelectModalProps {
+  boardId: string;
+  initialIntegrationKind?: IntegrationKind;
+  initialWidgetKind?: WidgetKind;
+  initialDeckTarget?: string;
+}
+
 const ItemSelectModalFrame = ({
   actions,
   innerProps,
 }: {
   actions: { closeModal: () => void };
-  innerProps: { boardId: string; initialIntegrationKind?: IntegrationKind; initialWidgetKind?: WidgetKind };
+  innerProps: ItemSelectModalProps;
 }) => {
   const utils = clientApi.useUtils();
   const { data: session } = useSession();
@@ -732,6 +777,7 @@ const ItemSelectModalFrame = ({
       ensureIntegrationDataAsync={() => utils.integration.all.ensureData()}
       isAdmin={isAdmin}
       canCreateIntegration={canCreateIntegration}
+      initialDeckTarget={innerProps.initialDeckTarget}
       initialSearch={
         innerProps.initialWidgetKind
           ? getWidgetName(innerProps.initialWidgetKind, t)
@@ -743,11 +789,9 @@ const ItemSelectModalFrame = ({
   );
 };
 
-export const ItemSelectModal = createModal<{
-  boardId: string;
-  initialIntegrationKind?: IntegrationKind;
-  initialWidgetKind?: WidgetKind;
-}>((props) => <ItemSelectModalFrame {...props} />).withOptions({
+export const ItemSelectModal = createModal<ItemSelectModalProps>((props) => (
+  <ItemSelectModalFrame {...props} />
+)).withOptions({
   defaultTitle: (t) => t("item.create.title"),
   size: modalSizeSelect,
 });

@@ -5,24 +5,12 @@ import { useCallback } from "react";
 import { useCurrentLayout, useRequiredBoard } from "@homarr/boards/context";
 import { useEditMode } from "@homarr/boards/edit-mode";
 import { getRootSectionLane } from "@homarr/definitions";
-import type { WidgetKind } from "@homarr/definitions";
-import type { WidgetEditModalState } from "@homarr/widgets/modals";
 
 import { getFirstEmptyPosition } from "~/components/board/items/actions/empty-position";
 import { getSectionElements } from "~/components/board/items/actions/section-elements";
 import { getBoardLaneColumnCount } from "~/components/board/layout";
 import { addInPlaceActions } from "./store";
-import type { AreaRect } from "./types";
-
-interface EditInPlaceInput {
-  sectionId: string;
-  area: AreaRect;
-  itemId: string;
-  kind: WidgetKind;
-  value: WidgetEditModalState;
-  appId?: string;
-  onCommit: Parameters<typeof addInPlaceActions.startEdit>[0]["onCommit"];
-}
+import type { EditInPlaceInput } from "./types";
 
 const scrollAreaIntoView = () => {
   let attempts = 0;
@@ -64,7 +52,10 @@ export const useAddInPlaceEntry = () => {
     if (!cell) return false;
 
     if (!isEditMode) open();
-    addInPlaceActions.startCreate(mainSection.id, { x: cell.xOffset, y: cell.yOffset, w: 1, h: 1 });
+    addInPlaceActions.startCreate(
+      { sectionId: mainSection.id, layoutId: layout.id },
+      { x: cell.xOffset, y: cell.yOffset, w: 1, h: 1 },
+    );
     scrollAreaIntoView();
     return true;
   }, [board, isEditMode, layoutId, open]);

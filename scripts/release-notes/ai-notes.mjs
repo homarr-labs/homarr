@@ -6,10 +6,12 @@ import { promisify } from "node:util";
 
 import { defaultReleaseNotesModel, requestReleaseNotes } from "./openrouter.mjs";
 import { skillDirectory } from "./paths.mjs";
+import { getUpgradeNotes } from "./upgrade-notes.mjs";
 
 const execFileAsync = promisify(execFile);
 
-const placeholderLine = /^[ \t]*\{\{RELEASE_ART\}\}[ \t]*(?:\n[ \t]*(?=\n))*\n?/m;
+const placeholder = /(?:<!--\s*)?`?\{\{\s*RELEASE_ART\s*\}\}`?(?:\s*-->)?/g;
+const artHeading = /^## New integrations and widgets[ \t]*$/im;
 const titleLine = /^# .*$/m;
 
 const loadInstructions = async () => {
@@ -97,12 +99,35 @@ const resolveArt = async ({ cwd, env, logger, repository, version, artRef, input
   }
 };
 
-const placeArt = (body, image) => {
-  if (!image) return body.replace(placeholderLine, "");
-  if (placeholderLine.test(body)) return body.replace(placeholderLine, () => `${image}\n\n`);
-  if (titleLine.test(body)) return body.replace(titleLine, (title) => `${title}\n\n${image}`);
+const placeArt = (body, tag, art) => {
+  const image = art && `![What's new in ${tag}](${art.svg})`;
+  const [before, ...after] = body.split(placeholder);
+  if (after.length > 0) {
+    return [before.trimEnd(), image, after.join("").trimStart()].filter(Boolean).join("\n\n");
+  }
+  if (!image) return body;
+  const heading = [artHeading, titleLine].find((pattern) => pattern.test(body));
+  if (heading) return body.replace(heading, (title) => `${title}\n\n${image}`);
   return `${image}\n\n${body}`;
 };
+
+export async function addFallbackArt({ cwd, env, logger, repository, version, tag, target, previousTag }, body) {
+  const signal = AbortSignal.timeout(2 * 60 * 1000);
+  try {
+    const { stdout } = await execFileAsync(
+      "bun",
+      ["scripts/release-art/cli.ts", "detect", "--from", previousTag, "--to", target],
+      { cwd, env, signal },
+    );
+    const { items } = JSON.parse(stdout);
+    if (items.length === 0) return body;
+    await renderArt({ cwd, env, version, newItems: items, art: [], signal });
+    return placeArt(body, tag, artUrls({ repository, ref: tag, version }));
+  } catch (error) {
+    logger.warn("Rendering release art failed, continuing without it", error);
+    return body;
+  }
+}
 
 const firstHighlightImage = (body) => {
   const afterHeading = body.split(/^## Highlights[^\n]*\n/m)[1] ?? "";
@@ -125,7 +150,11 @@ export async function generateAiNotes({
   contextDirectory,
   signal,
 }) {
-  const instructions = await loadInstructions();
+  let instructions = await loadInstructions();
+  if (getUpgradeNotes(tag)) {
+    instructions +=
+      "\n\nThis release has reviewed upgrade and rollback instructions. They will be inserted separately. Omit upgrade alerts, migration steps and downgrade advice from the body and Discord copy.";
+  }
   const input = await collectInput({ cwd, env, repository, version, target, previousTag, contextDirectory, signal });
   logger.log(
     "Collected %d pull requests and %d new items for the %s release notes",
@@ -158,7 +187,7 @@ export async function generateAiNotes({
     signal,
   });
 
-  const body = placeArt(notes.body, art && `![What's new in ${tag}](${art.svg})`);
+  const body = placeArt(notes.body, tag, art);
   const imageUrl = art?.png ?? firstHighlightImage(body);
 
   return { body, discord: { ...notes.discord, imageUrl } };

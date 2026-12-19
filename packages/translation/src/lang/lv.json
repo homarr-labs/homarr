@@ -4,6 +4,7 @@
       "navigationLabel": "Sākotnējās iestatīšanas sadaļas",
       "back": "Atpakaļ",
       "buildBoard": "Izveidot manu paneli",
+      "draftWriteFailed": "",
       "common": {
         "unknownError": "Radās kļūda. Jūsu izvēles joprojām ir saglabātas; mēģiniet vēlreiz."
       },
@@ -217,6 +218,7 @@
         "dockerWarningTitle": "Iestatīšanas laikā mainījās daži Docker apzīmējumi",
         "dockerWarningDescription": "{count, plural, zero {# atlasīto Docker rezultātu nevarēja lietot, jo pakalpojums mainījās, bija paredzēts citai tāfelei vai tā logrīks nebija saderīgs} one {# atlasīto Docker rezultātu nevarēja lietot, jo pakalpojums mainījās, bija paredzēts citai tāfelei vai tā logrīks nebija saderīgs} other {# atlasītos Docker rezultātus nevarēja lietot, jo pakalpojumi mainījās, bija paredzēti citai tāfelei vai to logrīki nebija saderīgi}}.",
         "errorTitle": "Tāfeli neizdevās izveidot",
+        "inProgress": "",
         "progress": {
           "applying": "Savienojumu pārbaude un tāfeles izveide",
           "done": "Jūsu tāfele ir gatava"
@@ -225,6 +227,11 @@
       "finish": {
         "title": "Jūsu pirmā tāfele ir gatava.",
         "description": "Homarr savienoja jūsu atlasītos elementus un pārējos atstāja rediģējamus. Atveriet tāfeli tūlīt; īsā iebūvētā ekskursija var parādīt rediģēšanas režīmu, logrīkus, izkārtojumus un meklēšanu.",
+        "recoveredTitle": "",
+        "alreadyComplete": "",
+        "unconfirmed": "",
+        "checkBoard": "",
+        "openSavedBoard": "",
         "openBoard": "Atvērt manu tāfeli",
         "manageTitle": "Pārvaldīt",
         "manageDescription": "Precīzi pielāgojiet lietotnes, integrācijas, tāfeles, lietotājus un servera iestatījumus.",
@@ -1477,11 +1484,14 @@
       "edit": {
         "title": "Rediģēt {name} integrāciju",
         "notification": {
+          "cacheRefreshFailed": "",
           "success": {
             "message": "Integrācija tika veiksmīgi saglabāta"
           },
           "error": {
-            "message": "Integrāciju nevarēja saglabāt"
+            "message": "Integrāciju nevarēja saglabāt",
+            "conflict": "",
+            "missingSecret": ""
           }
         },
         "app": {
@@ -1619,6 +1629,10 @@
         "authorization": {
           "title": "Autorizācijas kļūda",
           "description": "Pieprasījums netika autorizēts. Lūdzu, pārbaudiet, vai akreditācijas dati ir pareizi un konfigurēti ar pietiekamām atļaujām."
+        },
+        "credentialVerificationUnavailable": {
+          "title": "",
+          "description": ""
         },
         "statusCode": {
           "title": "Atbildes kļūda",
@@ -1807,6 +1821,7 @@
         "tooltip": "Šis nepieciešamais noslēpums vēl nav iestatīts"
       },
       "secureNotice": "Šo noslēpumu nevar iegūt pēc izveidošanas",
+      "fenrusDashboardNotice": "",
       "reset": {
         "title": "Atiestatīt noslēpumu",
         "message": "Vai esat pārliecināts, ka vēlaties atiestatīt šo noslēpumu?"
@@ -1816,6 +1831,7 @@
         "title": "",
         "message": ""
       },
+      "apiKeyOverHttp": "",
       "noSecretsRequired": {
         "segmentTitle": "Nav noslēpumu",
         "text": "Šai integrācijai nav nepieciešami noslēpumi"
@@ -1844,6 +1860,10 @@
         "personalAccessToken": {
           "label": "Personīgās piekļuves pilnvara",
           "newLabel": "Jauna personīgās piekļuves pilnvara"
+        },
+        "fenrusDashboardToken": {
+          "label": "",
+          "newLabel": ""
         },
         "topic": {
           "label": "Tēma",
@@ -2070,6 +2090,7 @@
       },
       "update": {
         "success": "Izmaiņas veiksmīgi piemērotas",
+        "boardConflict": "",
         "error": "Nevar piemērot izmaiņas"
       },
       "transfer": {
@@ -2149,7 +2170,9 @@
           "invalidFileName": "Nederīgs faila nosaukums",
           "fileTooLarge": "Fails ir pārāk liels, maksimālais izmērs ir {maxSize}",
           "invalidConfiguration": "Nederīga konfigurācija",
-          "groupNameTaken": "Grupas nosaukums jau tiek izmantots"
+          "groupNameTaken": "Grupas nosaukums jau tiek izmantots",
+          "deckCardIdsUnique": "",
+          "deckItemOnOneCard": ""
         }
       }
     },
@@ -2420,10 +2443,98 @@
         }
       },
       "remove": {
-        "message": "Noņemt šo konteineru? Tā saturs tiks pārvietots apkārtējā apgabalā."
+        "message": "Noņemt šo konteineru? Tā saturs tiks pārvietots apkārtējā apgabalā.",
+        "blocked": ""
       },
       "editBar": {
         "edit": "Rediģēt"
+      },
+      "deck": {
+        "roleDescription": "",
+        "choose": "",
+        "pause": "",
+        "resume": "",
+        "empty": "",
+        "renameHint": "",
+        "region": "",
+        "shortPosition": "",
+        "cardTitle": "",
+        "previous": "",
+        "next": "",
+        "menu": "",
+        "add": "",
+        "enable": "",
+        "rename": "",
+        "moveEarlier": "",
+        "moveLater": "",
+        "settings": "",
+        "remove": "",
+        "confirmRemove": "",
+        "confirmTurnOff": "",
+        "removeBlocked": "",
+        "turnOff": "",
+        "target": "",
+        "currentCard": "",
+        "error": {
+          "title": "",
+          "add": "",
+          "enable": "",
+          "rename": "",
+          "remove": "",
+          "reorder": "",
+          "restore": "",
+          "duplicate": ""
+        },
+        "fitToContentUnavailable": "",
+        "field": {
+          "title": ""
+        },
+        "option": {
+          "title": "",
+          "rotate": {
+            "label": "",
+            "description": ""
+          },
+          "intervalSeconds": {
+            "label": ""
+          },
+          "pauseOnHover": {
+            "label": ""
+          },
+          "resumeAfterSeconds": {
+            "label": "",
+            "description": ""
+          },
+          "firstCard": {
+            "label": "",
+            "option": {
+              "first": "",
+              "lastViewed": "",
+              "random": ""
+            }
+          },
+          "transition": {
+            "label": "",
+            "option": {
+              "roll": "",
+              "fade": "",
+              "none": ""
+            }
+          },
+          "indicator": {
+            "label": "",
+            "option": {
+              "fill": "",
+              "dots": "",
+              "count": "",
+              "bar": "",
+              "none": ""
+            }
+          },
+          "showTitle": {
+            "label": ""
+          }
+        }
       }
     }
   },
@@ -2463,7 +2574,8 @@
         "description": "Izvēlieties, kur jāparādās logrīkam. Vēlāk to joprojām varēsiet pārvietot.",
         "mainCanvas": "Galvenais kanvas apgabals",
         "leftRail": "Kreisā josla",
-        "rightRail": "Labā josla"
+        "rightRail": "Labā josla",
+        "unavailable": ""
       },
       "connectionStatus": {
         "ready": "Gatavs",
@@ -2512,12 +2624,18 @@
       "pasteInvalid": "Starpliktuvē nav derīgu Homarr paneļa vienumu.",
       "pasteUnavailable": "Nokopētie vienumi neietilpst šajā panelī.",
       "removed": "{count, plural, zero {# vienumu noņemts} one {# vienums noņemts} other {# vienumi noņemti}}",
+      "confirmDelete": "",
+      "confirmCut": "",
+      "hiddenLocations": "",
+      "cut": "",
       "move": "Pārvietot",
       "moveTo": "Pārvietot atlasītos vienumus",
       "clear": "Notīrīt atlasi",
       "clearShortcut": "Notīrīt atlasi (Escape)",
+      "keyboardToggle": "",
       "saveErrorTitle": "Neizdevās atjaunināt vienumus",
       "saveErrorMessage": "Izmaiņas neizdevās saglabāt. Panelis tika atsvaidzināts.",
+      "draftSaveError": "",
       "moveUnavailableTitle": "Neizdevās pārvietot atlasītos vienumus",
       "moveUnavailableMessage": "Galamērķī nepietiek vietas visai atlasei.",
       "moveToTab": "",
@@ -2526,6 +2644,7 @@
     "moveResize": {
       "title": "Pārvietot / mainīt izmēru vienumam",
       "sizeOverlap": "",
+      "rejected": "",
       "entryLabel": "{name}, kolonna {column}, rinda {row}",
       "target": {
         "numbered": "{name}, galamērķis {index}",
@@ -2909,6 +3028,10 @@
       "option": {
         "showToggleAllButtons": {
           "label": "Rādīt Pārslēgt Visas pogas"
+        },
+        "fillAvailableSpace": {
+          "label": "",
+          "description": ""
         }
       },
       "error": {
@@ -3251,12 +3374,26 @@
         },
         "isBedrockServer": {
           "label": "Bedrock serveris"
+        },
+        "provider": {
+          "label": "",
+          "description": ""
+        },
+        "showDetails": {
+          "label": ""
+        },
+        "showHistory": {
+          "label": "",
+          "description": ""
         }
       },
       "status": {
         "online": "Tiešsaistē",
-        "offline": "Bezsaistē"
-      }
+        "offline": "Bezsaistē",
+        "stale": ""
+      },
+      "latencyHint": "",
+      "history": ""
     },
     "timetable": {
       "name": "Kustības saraksts",
@@ -3359,6 +3496,7 @@
         }
       },
       "saveFailed": "Nevar saglabāt piezīmi",
+      "refreshFailed": "",
       "documentStats": "{words, plural, zero {0 vārdu} one {# vārds} other {# vārdi}} · {characters, plural, zero {0 rakstzīmju} one {# rakstzīme} other {# rakstzīmes}}"
     },
     "anchorNote": {
@@ -4189,6 +4327,67 @@
         "cluster": "Klasteris"
       },
       "option": {
+        "visibleStorageVolumes": {
+          "description": ""
+        },
+        "sources": {
+          "selectAll": "",
+          "clear": "",
+          "search": "",
+          "more": "",
+          "collapse": ""
+        },
+        "presentation": {
+          "label": "",
+          "description": "",
+          "adaptive": "",
+          "list": "",
+          "table": "",
+          "cards": "",
+          "history": ""
+        },
+        "healthFilter": {
+          "label": ""
+        },
+        "systemSort": {
+          "label": "",
+          "configured": "",
+          "name": "",
+          "attention": "",
+          "cpu": "",
+          "memory": "",
+          "storage": "",
+          "provider": ""
+        },
+        "density": {
+          "label": "",
+          "auto": "",
+          "compact": "",
+          "comfortable": ""
+        },
+        "metricOrder": {
+          "label": "",
+          "add": "",
+          "automatic": "",
+          "customize": "",
+          "reset": "",
+          "reorder": "",
+          "position": "",
+          "remove": "",
+          "removeNamed": ""
+        },
+        "historyWindow": {
+          "label": ""
+        },
+        "cpuThreshold": {
+          "label": ""
+        },
+        "memoryThreshold": {
+          "label": ""
+        },
+        "storageThreshold": {
+          "label": ""
+        },
         "fahrenheit": {
           "label": "CPU temperatūra pēc Fārenheita"
         },
@@ -4219,7 +4418,9 @@
           "label": "Redzamās klastera sadaļas"
         },
         "sectionIndicatorRequirement": {
-          "label": "Sadaļas indikatora prasība"
+          "label": "Sadaļas indikatora prasība",
+          "all": "",
+          "any": ""
         }
       },
       "popover": {
@@ -4292,6 +4493,133 @@
             "node": "Mezgls"
           }
         }
+      },
+      "rework": {
+        "systems": "",
+        "sources": "",
+        "selectSystem": "",
+        "unavailable": "",
+        "unavailableDescription": "",
+        "stale": "",
+        "recentActivity": "",
+        "observedHistory": "",
+        "historyWindow": "",
+        "history5m": "",
+        "history15m": "",
+        "waitingHistory": "",
+        "historyIntervalTooLong": "",
+        "cpu": "",
+        "memory": "",
+        "memoryUsed": "",
+        "memoryAvailable": "Pieejams",
+        "cpuTemperature": "",
+        "network": "",
+        "download": "",
+        "upload": "",
+        "storage": "",
+        "capacity": "",
+        "diskHealth": "",
+        "poolHealth": "",
+        "volumeHealth": "",
+        "name": "Darba vārds",
+        "temperature": "",
+        "healthy": "",
+        "attention": "",
+        "unknown": "",
+        "storageSpace": "",
+        "capacityUnknown": "",
+        "graphics": "",
+        "gpuUsage": "",
+        "gpuMemory": "",
+        "gpuTemperature": "",
+        "fanSpeed": "",
+        "uptime": "",
+        "uptimeDays": "",
+        "uptimeHours": "",
+        "uptimeMinutes": "",
+        "processor": "",
+        "version": "",
+        "loadAverage": "",
+        "reboot": "",
+        "updates": "",
+        "diskIssues": "",
+        "noMetrics": "",
+        "saveFailed": "",
+        "saveFailedMessage": "",
+        "clusterResources": "",
+        "resourceStatus": "Statuss",
+        "clusterUnavailable": "",
+        "clusterRetry": "",
+        "clusterStorage": "",
+        "clusterCores": "",
+        "clusterActive": "",
+        "noClusterResources": "",
+        "resourceNetwork": "",
+        "resourceDiskIO": "",
+        "nodeUptime": "",
+        "inspectResource": "",
+        "received": "",
+        "sent": "",
+        "read": "",
+        "written": "",
+        "refreshFailed": "",
+        "refreshPending": "",
+        "cpuAverage": "",
+        "columns": "Kolonnas",
+        "moveColumnEarlier": "",
+        "moveColumnLater": "",
+        "narrowColumn": "",
+        "widenColumn": "",
+        "columnWidth": "",
+        "automaticWidth": "",
+        "resetLayout": "",
+        "thisSession": "",
+        "volumeCount": "",
+        "gpuCount": "",
+        "system": "",
+        "inspectSystem": "",
+        "attentionCount": "",
+        "allSystems": "",
+        "filterSystems": "",
+        "noAttention": "",
+        "inspectHint": "",
+        "pageRange": "",
+        "previousPage": "",
+        "nextPage": "",
+        "mostUsedVolume": "",
+        "details": "",
+        "highStorage": "",
+        "highCpu": "",
+        "highMemory": "",
+        "freeSpace": "",
+        "closeSystemDetails": "",
+        "staleShort": "",
+        "historyMetric": "",
+        "resourceOverview": "",
+        "resourcePlacement": "",
+        "resourcePage": "",
+        "resourcePrevious": "",
+        "resourceNext": "",
+        "systemInfo": "",
+        "systemSections": "",
+        "previousItems": "",
+        "nextItems": "",
+        "unavailableHistory": "",
+        "advancedCompare": "",
+        "advancedHistory": "",
+        "advancedViews": "",
+        "advancedSort": "",
+        "advancedWidgetOrder": "",
+        "advancedInspect": "",
+        "advancedNoHistory": "",
+        "advancedNoStorage": "",
+        "clusterWorkloads": "",
+        "clusterNodeComparison": "",
+        "clusterOfflineNodes": "",
+        "clusterWorkloadCount": "",
+        "clusterAllWorkloads": "",
+        "clusterStorageRisk": "",
+        "clusterInspectNode": ""
       }
     },
     "dockerContainers": {
@@ -5951,6 +6279,9 @@
         "hideLogos": {
           "label": "Slēpt logotipus"
         },
+        "playSound": {
+          "label": ""
+        },
         "messageFormat": {
           "label": "Ziņojuma formāts",
           "option": {
@@ -5961,11 +6292,24 @@
           }
         }
       },
+      "enableAndTestSound": "",
       "openService": "Atvērt paziņojumu pakalpojumu",
       "deleteNotification": "Dzēst paziņojumu no Gotify",
       "dismissNotification": "",
+      "deleteAllButton": "",
+      "deleteFirstButton": "",
+      "deleteAllConfirmationMessage": "",
+      "deleteAllBusyMessage": "",
+      "deleteAllFailed": "",
+      "deleteAllUnconfirmedMessage": "",
+      "deleteAllFailedMessage": "",
+      "deleteAndRefreshFailedMessage": "",
+      "refreshNotificationsFailed": "",
+      "refreshNotificationsFailedMessage": "",
       "deleteFailed": "Neizdevās dzēst paziņojumu",
-      "deleteFailedMessage": "Paziņojumu nevarēja izdzēst. Lūdzu, mēģiniet vēlreiz."
+      "deleteFailedMessage": "Paziņojumu nevarēja izdzēst. Lūdzu, mēģiniet vēlreiz.",
+      "refreshFailed": "",
+      "refreshFailedMessage": ""
     },
     "speedtestTracker": {
       "name": "Speedtest Tracker",
@@ -6001,6 +6345,40 @@
       "ok": "Labi",
       "fail": "Neizdevās",
       "noSectionsEnabled": "Logrīka opcijās iespējojiet vismaz vienu sadaļu.",
+      "state": {
+        "running": "",
+        "failed": "",
+        "healthy": "",
+        "unhealthy": "",
+        "unknown": "Nezināms"
+      },
+      "status": {
+        "completed": "Pabeigts",
+        "failed": "",
+        "skipped": "",
+        "running": "Darbojas"
+      },
+      "range": {
+        "day": "",
+        "week": ""
+      },
+      "summary": {
+        "min": "",
+        "average": "",
+        "max": ""
+      },
+      "jitter": "",
+      "packetLoss": "",
+      "history": "",
+      "lastHours": "",
+      "lastTests": "",
+      "lastTest": "",
+      "testsInRange": "",
+      "noTestsInRange": "",
+      "server": "",
+      "isp": "",
+      "viewResult": "",
+      "time": "",
       "error": {
         "internalServerError": "Neizdevās iegūt Speedtest datus"
       }
@@ -6355,6 +6733,17 @@
     "beszelSystemTable": {
       "name": "Beszel sistēmas (Tabula)",
       "description": "Tabulas skats visām Beszel uzraudzītajām sistēmām ar kārtojamām kolonnām un statusa indikatoriem",
+      "columnSettings": {
+        "open": "",
+        "position": "",
+        "width": "",
+        "moveEarlier": "",
+        "moveLater": "",
+        "narrower": "",
+        "wider": "",
+        "moved": "",
+        "resized": ""
+      },
       "option": {
         "fahrenheit": {
           "label": ""
@@ -6548,6 +6937,12 @@
     "beszel": {
       "error": {
         "internalServerError": "Neizdevās izveidot savienojumu ar Beszel. Pārbaudiet integrācijas iestatījumus."
+      },
+      "status": {
+        "up": "Augšupielādes ātrums",
+        "down": "Lejupielādes Ātrums",
+        "paused": "Apstādināts",
+        "pending": ""
       },
       "empty": {
         "noSystems": "Sistēmas nav atrastas"
@@ -6913,6 +7308,8 @@
       "agents": {
         "title": "",
         "total": "",
+        "layoutSaveTitle": "",
+        "layoutSaveMessage": "",
         "status": {
           "active": "",
           "disconnected": "",
@@ -7332,6 +7729,10 @@
       "opacity": {
         "label": ""
       },
+      "containerOpacity": {
+        "label": "",
+        "inherit": ""
+      },
       "iconColor": {
         "label": "Ikonas krāsa"
       },
@@ -7378,6 +7779,9 @@
           "responsive": {
             "title": "Adaptīvi izkārtojumi",
             "description": "Katram izkārtojumam ir savas logrīku pozīcijas un izmēri. Mobilais un pamata izkārtojums vienmēr ir pieejami; pielāgotus izkārtojumus varat pievienot jebkurā papildu pārtraukumpunktā.",
+            "breakpointConflict": "",
+            "unconfirmedSave": "",
+            "confirmBeforeRemoval": "",
             "action": {
               "add": "Piev. izk."
             }
@@ -8650,6 +9054,16 @@
       "totalMemory": "Kopējā atmiņa: {memory}"
     },
     "field": {
+      "health": {
+        "label": "",
+        "option": {
+          "none": "",
+          "starting": "",
+          "healthy": "",
+          "unhealthy": "",
+          "unknown": ""
+        }
+      },
       "state": {
         "option": {
           "created": "Izveidots",

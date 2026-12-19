@@ -4,6 +4,7 @@
       "navigationLabel": "Ознайомлення",
       "back": "Назад",
       "buildBoard": "Побудуйте мою дошку",
+      "draftWriteFailed": "",
       "common": {
         "unknownError": "Щось пішло не так. Ваш вибір все ще тут; спробуйте ще раз."
       },
@@ -217,6 +218,7 @@
         "dockerWarningTitle": "Деякі мітки Docker були змінені під час налаштування",
         "dockerWarningDescription": "{count, plural, one {# вибраний результат Docker не може бути застосований через зміну сервісу, націлений на іншу дошку, або його віджет був несумісний з} other {# вибраних результатів Docker не можуть бути застосовані через зміну служб, націлені на іншу дошку, або їх віджети несумісні}}",
         "errorTitle": "Дошка не може бути побудована",
+        "inProgress": "",
         "progress": {
           "applying": "Тестування підключень і побудова вашої дошки",
           "done": "Ваша плата готова"
@@ -225,6 +227,11 @@
       "finish": {
         "title": "Ваша перша плата готова.",
         "description": "Homarr з'єднав вибрані вами частини та зберігши їх у редакторі. Зараз відкривайте дошку (поки що короткий огляд в продукті) покаже вам режим редагування, віджети, макети і пошук.",
+        "recoveredTitle": "",
+        "alreadyComplete": "",
+        "unconfirmed": "",
+        "checkBoard": "",
+        "openSavedBoard": "",
         "openBoard": "Відкрити мою дошку",
         "manageTitle": "Керувати",
         "manageDescription": "Розширені налаштування додатків, інтеграцій, користувачів і параметрів сервера.",
@@ -1477,11 +1484,14 @@
       "edit": {
         "title": "Редагування інтеграцію {name}",
         "notification": {
+          "cacheRefreshFailed": "",
           "success": {
             "message": "Інтеграція успішно збережена"
           },
           "error": {
-            "message": "Не вдалося зберегти інтеграцію"
+            "message": "Не вдалося зберегти інтеграцію",
+            "conflict": "",
+            "missingSecret": ""
           }
         },
         "app": {
@@ -1619,6 +1629,10 @@
         "authorization": {
           "title": "Помилка авторизації",
           "description": "Запит не авторизовано. Перевірте правильність облікових даних та їх налаштування з достатніми правами."
+        },
+        "credentialVerificationUnavailable": {
+          "title": "",
+          "description": ""
         },
         "statusCode": {
           "title": "Помилка відповіді",
@@ -1807,6 +1821,7 @@
         "tooltip": "Обов’язковий ключ ще не був встановлений"
       },
       "secureNotice": "Цей секрет неможливо буде побачити після створення",
+      "fenrusDashboardNotice": "",
       "reset": {
         "title": "Скинути секрет",
         "message": "Ви впевнені, що хочете скинути цей секрет?"
@@ -1816,6 +1831,7 @@
         "title": "",
         "message": ""
       },
+      "apiKeyOverHttp": "",
       "noSecretsRequired": {
         "segmentTitle": "Немає секретів",
         "text": "Для цієї інтеграції не потрібні секрети"
@@ -1844,6 +1860,10 @@
         "personalAccessToken": {
           "label": "Особистий токен доступу",
           "newLabel": "Новий особистий токен доступу"
+        },
+        "fenrusDashboardToken": {
+          "label": "",
+          "newLabel": ""
         },
         "topic": {
           "label": "Тема",
@@ -2070,6 +2090,7 @@
       },
       "update": {
         "success": "Зміни успішно застосовано",
+        "boardConflict": "",
         "error": "Не вдалося застосувати зміни"
       },
       "transfer": {
@@ -2149,7 +2170,9 @@
           "invalidFileName": "Невірна назва файлу",
           "fileTooLarge": "Файл завеликий, максимальний розмір становить {maxSize}",
           "invalidConfiguration": "Невірна конфігурація",
-          "groupNameTaken": "Назва групи вже зайнята"
+          "groupNameTaken": "Назва групи вже зайнята",
+          "deckCardIdsUnique": "",
+          "deckItemOnOneCard": ""
         }
       }
     },
@@ -2420,10 +2443,98 @@
         }
       },
       "remove": {
-        "message": "Видалити цей контейнер? Вміст буде переміщено в навколишню зону."
+        "message": "Видалити цей контейнер? Вміст буде переміщено в навколишню зону.",
+        "blocked": ""
       },
       "editBar": {
         "edit": "Редагувати"
+      },
+      "deck": {
+        "roleDescription": "",
+        "choose": "",
+        "pause": "",
+        "resume": "",
+        "empty": "",
+        "renameHint": "",
+        "region": "",
+        "shortPosition": "",
+        "cardTitle": "",
+        "previous": "",
+        "next": "",
+        "menu": "",
+        "add": "",
+        "enable": "",
+        "rename": "",
+        "moveEarlier": "",
+        "moveLater": "",
+        "settings": "",
+        "remove": "",
+        "confirmRemove": "",
+        "confirmTurnOff": "",
+        "removeBlocked": "",
+        "turnOff": "",
+        "target": "",
+        "currentCard": "",
+        "error": {
+          "title": "",
+          "add": "",
+          "enable": "",
+          "rename": "",
+          "remove": "",
+          "reorder": "",
+          "restore": "",
+          "duplicate": ""
+        },
+        "fitToContentUnavailable": "",
+        "field": {
+          "title": ""
+        },
+        "option": {
+          "title": "",
+          "rotate": {
+            "label": "",
+            "description": ""
+          },
+          "intervalSeconds": {
+            "label": ""
+          },
+          "pauseOnHover": {
+            "label": ""
+          },
+          "resumeAfterSeconds": {
+            "label": "",
+            "description": ""
+          },
+          "firstCard": {
+            "label": "",
+            "option": {
+              "first": "",
+              "lastViewed": "",
+              "random": ""
+            }
+          },
+          "transition": {
+            "label": "",
+            "option": {
+              "roll": "",
+              "fade": "",
+              "none": "Немає"
+            }
+          },
+          "indicator": {
+            "label": "",
+            "option": {
+              "fill": "",
+              "dots": "",
+              "count": "Кількість",
+              "bar": "",
+              "none": "Немає"
+            }
+          },
+          "showTitle": {
+            "label": ""
+          }
+        }
       }
     }
   },
@@ -2463,7 +2574,8 @@
         "description": "Виберіть, де з'явиться віджет. Ви можете перемістити його пізніше.",
         "mainCanvas": "Основне полотно",
         "leftRail": "Ліва рейка",
-        "rightRail": "Права рейка"
+        "rightRail": "Права рейка",
+        "unavailable": ""
       },
       "connectionStatus": {
         "ready": "Готово",
@@ -2512,12 +2624,18 @@
       "pasteInvalid": "Буфер обміну не містить дійсні елементи Домару.",
       "pasteUnavailable": "скопійовані елементи не вміщаються на цій дошці.",
       "removed": "{count, plural, one {# файл видалено} other {# елементів видалено}}",
+      "confirmDelete": "",
+      "confirmCut": "",
+      "hiddenLocations": "",
+      "cut": "",
       "move": "Пересунути",
       "moveTo": "Пересунути відмічене",
       "clear": "Очистити вибране",
       "clearShortcut": "Очистити вибір (альбомна)",
+      "keyboardToggle": "",
       "saveErrorTitle": "Не вдалося оновити елементи",
       "saveErrorMessage": "Зміни не вдалося зберегти. Дошка була оновлена.",
+      "draftSaveError": "",
       "moveUnavailableTitle": "Не вдалося перемістити вибрані елементи",
       "moveUnavailableMessage": "Призначення не має достатньо місця для усього виділення.",
       "moveToTab": "",
@@ -2526,6 +2644,7 @@
     "moveResize": {
       "title": "Перемістити/змінити розмір",
       "sizeOverlap": "",
+      "rejected": "",
       "entryLabel": "{name}, стовпець {column}, рядок {row}",
       "target": {
         "numbered": "{name}, призначення {index}",
@@ -2909,6 +3028,10 @@
       "option": {
         "showToggleAllButtons": {
           "label": "Показати всі кнопки"
+        },
+        "fillAvailableSpace": {
+          "label": "",
+          "description": ""
         }
       },
       "error": {
@@ -3251,12 +3374,26 @@
         },
         "isBedrockServer": {
           "label": "Сервер Bedrock"
+        },
+        "provider": {
+          "label": "",
+          "description": ""
+        },
+        "showDetails": {
+          "label": ""
+        },
+        "showHistory": {
+          "label": "",
+          "description": ""
         }
       },
       "status": {
         "online": "Онлайн",
-        "offline": "Офлайн"
-      }
+        "offline": "Офлайн",
+        "stale": ""
+      },
+      "latencyHint": "",
+      "history": ""
     },
     "timetable": {
       "name": "Розклад",
@@ -3359,6 +3496,7 @@
         }
       },
       "saveFailed": "Не вдалося зберегти нотатку",
+      "refreshFailed": "",
       "documentStats": "{words, plural, one {# слова} other {# слова!}} · {characters, plural, one {# символ} other {# символів}}"
     },
     "anchorNote": {
@@ -4189,6 +4327,67 @@
         "cluster": "Кластер"
       },
       "option": {
+        "visibleStorageVolumes": {
+          "description": ""
+        },
+        "sources": {
+          "selectAll": "",
+          "clear": "Очистити вибране",
+          "search": "",
+          "more": "",
+          "collapse": ""
+        },
+        "presentation": {
+          "label": "",
+          "description": "",
+          "adaptive": "Автоматично",
+          "list": "Список",
+          "table": "Таблиця",
+          "cards": "",
+          "history": ""
+        },
+        "healthFilter": {
+          "label": ""
+        },
+        "systemSort": {
+          "label": "",
+          "configured": "",
+          "name": "",
+          "attention": "",
+          "cpu": "",
+          "memory": "",
+          "storage": "",
+          "provider": "Тип інтеграції"
+        },
+        "density": {
+          "label": "",
+          "auto": "Автоматично",
+          "compact": "Компактний",
+          "comfortable": "Комфортний"
+        },
+        "metricOrder": {
+          "label": "",
+          "add": "",
+          "automatic": "",
+          "customize": "",
+          "reset": "",
+          "reorder": "Замовити {name}",
+          "position": "",
+          "remove": "Видалити метрику",
+          "removeNamed": "Видалити {name}"
+        },
+        "historyWindow": {
+          "label": ""
+        },
+        "cpuThreshold": {
+          "label": ""
+        },
+        "memoryThreshold": {
+          "label": ""
+        },
+        "storageThreshold": {
+          "label": ""
+        },
         "fahrenheit": {
           "label": "Температура ЦП у Фаренгейтах"
         },
@@ -4219,7 +4418,9 @@
           "label": "Видимі розділи кластеру"
         },
         "sectionIndicatorRequirement": {
-          "label": "Вимагати індикатора розділу"
+          "label": "Вимагати індикатора розділу",
+          "all": "",
+          "any": ""
         }
       },
       "popover": {
@@ -4292,6 +4493,133 @@
             "node": "Вузол"
           }
         }
+      },
+      "rework": {
+        "systems": "",
+        "sources": "",
+        "selectSystem": "Оберіть {name}",
+        "unavailable": "Недоступно",
+        "unavailableDescription": "",
+        "stale": "",
+        "recentActivity": "",
+        "observedHistory": "",
+        "historyWindow": "",
+        "history5m": "",
+        "history15m": "",
+        "waitingHistory": "",
+        "historyIntervalTooLong": "",
+        "cpu": "ЦП",
+        "memory": "Пам'ять",
+        "memoryUsed": "",
+        "memoryAvailable": "Доступно",
+        "cpuTemperature": "Температура процесора",
+        "network": "Мережа",
+        "download": "Завантажити",
+        "upload": "Вивантаж",
+        "storage": "Сховище",
+        "capacity": "Місткість",
+        "diskHealth": "",
+        "poolHealth": "",
+        "volumeHealth": "",
+        "name": "Назва",
+        "temperature": "Температура",
+        "healthy": "Здоровий",
+        "attention": "Потребує уваги",
+        "unknown": "На скаргу немає",
+        "storageSpace": "",
+        "capacityUnknown": "",
+        "graphics": "",
+        "gpuUsage": "",
+        "gpuMemory": "",
+        "gpuTemperature": "",
+        "fanSpeed": "",
+        "uptime": "Час роботи",
+        "uptimeDays": "",
+        "uptimeHours": "",
+        "uptimeMinutes": "",
+        "processor": "",
+        "version": "Версія",
+        "loadAverage": "",
+        "reboot": "",
+        "updates": "{count, plural, one {# оновлення доступні} other {# оновлень доступні}}",
+        "diskIssues": "",
+        "noMetrics": "",
+        "saveFailed": "",
+        "saveFailedMessage": "",
+        "clusterResources": "",
+        "resourceStatus": "Статус",
+        "clusterUnavailable": "",
+        "clusterRetry": "",
+        "clusterStorage": "",
+        "clusterCores": "",
+        "clusterActive": "",
+        "noClusterResources": "",
+        "resourceNetwork": "",
+        "resourceDiskIO": "",
+        "nodeUptime": "",
+        "inspectResource": "",
+        "received": "Отримано",
+        "sent": "Надіслати",
+        "read": "Читати",
+        "written": "",
+        "refreshFailed": "",
+        "refreshPending": "",
+        "cpuAverage": "",
+        "columns": "Стовпці",
+        "moveColumnEarlier": "",
+        "moveColumnLater": "",
+        "narrowColumn": "",
+        "widenColumn": "",
+        "columnWidth": "",
+        "automaticWidth": "",
+        "resetLayout": "",
+        "thisSession": "",
+        "volumeCount": "",
+        "gpuCount": "",
+        "system": "Система",
+        "inspectSystem": "",
+        "attentionCount": "",
+        "allSystems": "",
+        "filterSystems": "",
+        "noAttention": "",
+        "inspectHint": "",
+        "pageRange": "",
+        "previousPage": "",
+        "nextPage": "",
+        "mostUsedVolume": "",
+        "details": "Деталі",
+        "highStorage": "",
+        "highCpu": "",
+        "highMemory": "",
+        "freeSpace": "",
+        "closeSystemDetails": "",
+        "staleShort": "",
+        "historyMetric": "",
+        "resourceOverview": "",
+        "resourcePlacement": "",
+        "resourcePage": "",
+        "resourcePrevious": "",
+        "resourceNext": "",
+        "systemInfo": "Інформація",
+        "systemSections": "",
+        "previousItems": "",
+        "nextItems": "",
+        "unavailableHistory": "",
+        "advancedCompare": "",
+        "advancedHistory": "Історія",
+        "advancedViews": "",
+        "advancedSort": "",
+        "advancedWidgetOrder": "",
+        "advancedInspect": "",
+        "advancedNoHistory": "",
+        "advancedNoStorage": "",
+        "clusterWorkloads": "",
+        "clusterNodeComparison": "",
+        "clusterOfflineNodes": "",
+        "clusterWorkloadCount": "",
+        "clusterAllWorkloads": "",
+        "clusterStorageRisk": "",
+        "clusterInspectNode": ""
       }
     },
     "dockerContainers": {
@@ -5567,7 +5895,7 @@
         },
         "descriptionMaxLength": {
           "label": "Максимальна довжина опису",
-          "description": "Максимальна кількість символів, що зберігаються в описі стрічки"
+          "description": ""
         },
         "maximumAmountPosts": {
           "label": "Обмеження кількості публікацій"
@@ -5951,6 +6279,9 @@
         "hideLogos": {
           "label": "Сховати логотипи"
         },
+        "playSound": {
+          "label": ""
+        },
         "messageFormat": {
           "label": "Формат повідомлення",
           "option": {
@@ -5961,11 +6292,24 @@
           }
         }
       },
+      "enableAndTestSound": "",
       "openService": "Відкрити службу сповіщень",
       "deleteNotification": "Видалити сповіщення з Gotify",
       "dismissNotification": "",
+      "deleteAllButton": "",
+      "deleteFirstButton": "",
+      "deleteAllConfirmationMessage": "",
+      "deleteAllBusyMessage": "",
+      "deleteAllFailed": "",
+      "deleteAllUnconfirmedMessage": "",
+      "deleteAllFailedMessage": "",
+      "deleteAndRefreshFailedMessage": "",
+      "refreshNotificationsFailed": "",
+      "refreshNotificationsFailedMessage": "",
       "deleteFailed": "Не вдалося видалити сповіщення",
-      "deleteFailedMessage": "Сповіщення не вдалося видалити. Будь ласка, спробуйте ще раз."
+      "deleteFailedMessage": "Сповіщення не вдалося видалити. Будь ласка, спробуйте ще раз.",
+      "refreshFailed": "",
+      "refreshFailedMessage": ""
     },
     "speedtestTracker": {
       "name": "Трекер швидкості",
@@ -6001,6 +6345,40 @@
       "ok": "Добре",
       "fail": "Невдало",
       "noSectionsEnabled": "Увімкніть принаймні один розділ в налаштуваннях віджету.",
+      "state": {
+        "running": "",
+        "failed": "",
+        "healthy": "Здоровий",
+        "unhealthy": "Нездоровий",
+        "unknown": "Невідомо"
+      },
+      "status": {
+        "completed": "Завершено",
+        "failed": "Невдало",
+        "skipped": "",
+        "running": "Запущено"
+      },
+      "range": {
+        "day": "",
+        "week": "7 днів"
+      },
+      "summary": {
+        "min": "Мін",
+        "average": "",
+        "max": "Максимально"
+      },
+      "jitter": "",
+      "packetLoss": "",
+      "history": "Історія",
+      "lastHours": "",
+      "lastTests": "",
+      "lastTest": "",
+      "testsInRange": "",
+      "noTestsInRange": "",
+      "server": "",
+      "isp": "",
+      "viewResult": "",
+      "time": "Час",
       "error": {
         "internalServerError": "Не вдалося отримати дані тесту швидкості"
       }
@@ -6355,6 +6733,17 @@
     "beszelSystemTable": {
       "name": "Beszel системи (Таблиця)",
       "description": "Вид таблиць всіх систем, що контролюються в Beszel, з сортованими стовпцями і індикатори стану",
+      "columnSettings": {
+        "open": "",
+        "position": "",
+        "width": "",
+        "moveEarlier": "",
+        "moveLater": "",
+        "narrower": "",
+        "wider": "",
+        "moved": "",
+        "resized": ""
+      },
       "option": {
         "fahrenheit": {
           "label": "Температура за Фаренгейтом"
@@ -6548,6 +6937,12 @@
     "beszel": {
       "error": {
         "internalServerError": "Не вдається підключитися до Beszel. Перевірте параметри інтеграції."
+      },
+      "status": {
+        "up": "Швидкість вивантаження",
+        "down": "Швидкість завантаження",
+        "paused": "Призупинено",
+        "pending": "Очікує підтвердження"
       },
       "empty": {
         "noSystems": "Системи не знайдені"
@@ -6913,6 +7308,8 @@
       "agents": {
         "title": "Агенти",
         "total": "Агенти {count}",
+        "layoutSaveTitle": "",
+        "layoutSaveMessage": "",
         "status": {
           "active": "Активно",
           "disconnected": "Відключено",
@@ -7332,6 +7729,10 @@
       "opacity": {
         "label": "Непрозорість"
       },
+      "containerOpacity": {
+        "label": "",
+        "inherit": ""
+      },
       "iconColor": {
         "label": "Колір іконки"
       },
@@ -7378,6 +7779,9 @@
           "responsive": {
             "title": "Адаптивні макети",
             "description": "Кожен макет зберігає власні позиції і розміри. Усі мобільні макети завжди доступні і бази; додавати користувацькі макети в будь-якій додаткової точки зупинки.",
+            "breakpointConflict": "",
+            "unconfirmedSave": "",
+            "confirmBeforeRemoval": "",
             "action": {
               "add": "Додати розміщення"
             }
@@ -8650,6 +9054,16 @@
       "totalMemory": "Всього оперативної пам'яті: {memory}"
     },
     "field": {
+      "health": {
+        "label": "Перевірка працездатності",
+        "option": {
+          "none": "",
+          "starting": "Запускається",
+          "healthy": "Здоровий",
+          "unhealthy": "Нездоровий",
+          "unknown": "Недоступно"
+        }
+      },
       "state": {
         "option": {
           "created": "Створено",

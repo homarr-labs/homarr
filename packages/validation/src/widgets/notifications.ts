@@ -1,0 +1,1 @@
+export const MAX_BULK_NOTIFICATIONS = 1_000;

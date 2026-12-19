@@ -70,6 +70,13 @@ export const boardSavePartialSettingsSchema = z
       .nullable()
       .describe("Board secondary accent override; null inherits the instance theme"),
     opacity: z.number().min(0).max(100),
+    containerOpacity: z
+      .number()
+      .int()
+      .min(0)
+      .max(100)
+      .nullable()
+      .describe("Container background and border opacity in percent; null follows item opacity"),
     customCss: z.string().max(16384),
     iconColor: hexColorNullableSchema,
     itemRadius: z
@@ -107,6 +114,11 @@ export const boardLayoutSchema = z
     },
   );
 
+export const normalizeMobileLayoutGutters = (layouts: readonly z.infer<typeof boardLayoutSchema>[]) =>
+  layouts.map((layout) =>
+    layout.role === "mobile" ? { ...layout, leftGutterColumnCount: 0, rightGutterColumnCount: 0 } : layout,
+  );
+
 export const responsiveBoardLayoutsSchema = z
   .array(boardLayoutSchema)
   .min(2)
@@ -136,6 +148,17 @@ export const responsiveBoardLayoutsSchema = z
 export const boardSaveLayoutsSchema = z.object({
   id: z.string(),
   layouts: responsiveBoardLayoutsSchema,
+  initialLayouts: responsiveBoardLayoutsSchema
+    .optional()
+    .describe(
+      "Original layouts before editing. Include to preserve concurrent edits to untouched layouts. Give each new layout a unique draft ID. Omit initialLayouts to replace the full list.",
+    ),
+  recoverLayoutIds: z
+    .array(z.string())
+    .optional()
+    .describe(
+      "After a lost save response, retry with initialLayouts and all affected drafts and their IDs. Confirm the saved layouts before removing any of those drafts. Reload on conflict.",
+    ),
 });
 
 export const boardResetLayoutSchema = z.object({
@@ -147,6 +170,16 @@ export const boardSaveSchema = z.object({
   id: z.string(),
   sections: z.array(sectionSchema),
   items: z.array(commonItemSchema),
+  expectedRevision: z.string().length(64).optional(),
+  saveId: z
+    .string()
+    .length(24)
+    .optional()
+    .describe("Unique ID for recovering a guarded editor save after a lost response."),
+  includeCreatedItems: z
+    .boolean()
+    .optional()
+    .describe("With expectedRevision, return IDs and instance IDs for newly inserted widgets."),
 });
 
 export const boardCreateSchema = z.object({

@@ -126,30 +126,34 @@ export const InPlaceEditorHost = () => {
   useEffect(() => {
     setCommitBridge({
       create: (current, draft, size) => {
-        if (!current.picked) return;
+        if (!current.picked) return false;
         const kind = getTargetKind(current.picked);
         const id = createId();
+        let commitLayoutId = layoutId;
+        if (current.cardId && current.layoutId) commitLayoutId = current.layoutId;
+        const destination = { sectionId: current.sectionId, cardId: current.cardId, layoutId: commitLayoutId };
         const updated = createItem({
           id,
           kind,
           options: draft.options,
           integrationIds: draft.integrationIds,
-          targetSectionId: current.sectionId,
+          destination,
           advancedOptions: draft.advancedOptions,
           size,
-          position: { layoutId, x: current.area.x, y: current.area.y },
+          position: { layoutId: destination.layoutId, x: current.area.x, y: current.area.y },
         });
         if (!updated?.items.some((item) => item.id === id)) {
           showErrorNotification({
             title: t("item.create.notification.error.title"),
             message: t("item.create.notification.error.message"),
           });
-          return;
+          return false;
         }
         showSuccessNotification({
           title: t("item.create.notification.success.title"),
           message: t("item.create.notification.success.message", { name: getWidgetName(kind, t) }),
         });
+        return true;
       },
     });
     return () => setCommitBridge(null);

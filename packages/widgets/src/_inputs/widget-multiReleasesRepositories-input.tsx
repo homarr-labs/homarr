@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useCallback, useMemo, useState } from "react";
+import React, { useCallback, useMemo, useRef, useState } from "react";
 import {
   Accordion,
   ActionIcon,
@@ -22,7 +22,7 @@ import {
   Tooltip,
 } from "@mantine/core";
 import type { FormErrors } from "@mantine/form";
-import { useLocalStorage } from "@mantine/hooks";
+import { useClickOutside, useLocalStorage } from "@mantine/hooks";
 import {
   IconAlertTriangleFilled,
   IconBrandDocker,
@@ -56,8 +56,10 @@ import { createModal, useModalAction } from "@homarr/modals";
 import { showErrorNotification } from "@homarr/notifications";
 import { useI18n } from "@homarr/translation/client";
 import { MaskedImage } from "@homarr/ui";
+import type { ReleasesVersionFilter } from "@homarr/validation/widgets/releases";
+import { formatVersionFilterRegex } from "@homarr/validation/widgets/releases";
 
-import type { ReleasesRepository, ReleasesVersionFilter } from "../releases/releases-repository";
+import type { ReleasesRepository } from "../releases/releases-repository";
 import { WidgetIntegrationSelect } from "../widget-integration-select";
 import type { IntegrationSelectOption } from "../widget-integration-select";
 import type { CommonWidgetInputProps } from "./common";
@@ -68,8 +70,6 @@ interface FormValidation {
   hasErrors: boolean;
   errors: FormErrors;
 }
-
-const escapeForRegEx = (value: string) => value.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 
 export const WidgetMultiReleasesRepositoriesInput = ({
   property,
@@ -431,16 +431,6 @@ const ProviderTokenInput = ({
   );
 };
 
-const formatVersionFilterRegex = (versionFilter: ReleasesVersionFilter | undefined) => {
-  if (!versionFilter) return undefined;
-
-  const escapedPrefix = versionFilter.prefix ? escapeForRegEx(versionFilter.prefix) : "";
-  const precision = "[0-9]+\\.".repeat(versionFilter.precision).slice(0, -2);
-  const escapedSuffix = versionFilter.suffix ? escapeForRegEx(versionFilter.suffix) : "";
-
-  return `^${escapedPrefix}${precision}${escapedSuffix}$`;
-};
-
 const formatIdentifierName = (identifier: string) => {
   const unformattedName = identifier
     .split("/")
@@ -610,7 +600,7 @@ const RepositoryEditModal = createModal<RepositoryEditProps>(({ innerProps, acti
               value: key,
               label: value,
             }))}
-            value={tempRepository.versionFilter?.precision.toString() ?? "0"}
+            value={String(tempRepository.versionFilter?.precision ?? 0)}
             onChange={(value) => {
               const precision = value ? parseInt(value) : 0;
               handleChange({
@@ -710,6 +700,14 @@ const ImportRepositorySelect = ({
 }: ImportRepositorySelectProps) => {
   const tRepository = useI18n("widget.releases.option.repositories");
   const actionT = useI18n("common.action");
+  const [touchTooltipOpened, setTouchTooltipOpened] = useState(false);
+  const touchPointerRef = useRef(false);
+  const rowRef = useClickOutside<HTMLDivElement>(
+    () => setTouchTooltipOpened(false),
+    null,
+    undefined,
+    touchTooltipOpened,
+  );
   const provider = repository.provider;
   let visibilityLabel = actionT("hide");
   let VisibilityIcon = IconEyeOff;
@@ -718,28 +716,43 @@ const ImportRepositorySelect = ({
     VisibilityIcon = IconEye;
   }
 
-  return (
-    <Group gap="xl" justify="space-between">
-      <Group gap="md" align="center">
+  const row = (
+    <Group ref={rowRef} gap="xs" align="flex-start" wrap="nowrap">
+      <Group gap="xs" flex={1} miw={0}>
         <Checkbox
+          flex="1 1 12rem"
+          miw={0}
           checked={checked}
           disabled={disabled}
           readOnly={disabled}
+          styles={{ body: { alignItems: "center" }, labelWrapper: { minWidth: 0 } }}
           onChange={() => {
             if (onImageSelectionChanged) {
               onImageSelectionChanged(!checked);
             }
           }}
           label={
-            <Group align="center">
-              <Image
-                src={repository.iconUrl}
-                style={{
-                  height: "1.2em",
-                  width: "1.2em",
+            <Group gap="xs" wrap="nowrap">
+              <Image src={repository.iconUrl} h="1.2em" w="1.2em" flex="none" />
+              <Text
+                component="span"
+                truncate
+                onPointerDown={(event) => {
+                  touchPointerRef.current = event.pointerType === "touch";
                 }}
-              />
-              <Text>{repository.identifier}</Text>
+                onPointerCancel={() => {
+                  touchPointerRef.current = false;
+                }}
+                onClick={(event) => {
+                  const isTouch = touchPointerRef.current;
+                  touchPointerRef.current = false;
+                  if (!isTouch) return;
+                  event.preventDefault();
+                  setTouchTooltipOpened((opened) => !opened);
+                }}
+              >
+                {repository.identifier}
+              </Text>
             </Group>
           }
         />
@@ -757,30 +770,31 @@ const ImportRepositorySelect = ({
             <Code>{repository.versionFilter.suffix}</Code>
           </Group>
         )}
+
+        <Tooltip label={tRepository("noProvider.tooltip")} disabled={provider !== undefined} withArrow>
+          <Group gap="xs" wrap="nowrap">
+            {provider ? (
+              <MaskedImage
+                color="dimmed"
+                imageUrl={getReleaseProviderIconUrl(provider)}
+                style={{
+                  height: "1em",
+                  width: "1em",
+                }}
+              />
+            ) : (
+              <IconAlertTriangleFilled />
+            )}
+
+            <Text ff="monospace" c="dimmed" size="sm">
+              {provider ? getReleaseProviderName(provider) : tRepository("noProvider.label")}
+            </Text>
+          </Group>
+        </Tooltip>
       </Group>
-
-      <Tooltip label={tRepository("noProvider.tooltip")} disabled={provider !== undefined} withArrow>
-        <Group>
-          {provider ? (
-            <MaskedImage
-              color="dimmed"
-              imageUrl={getReleaseProviderIconUrl(provider)}
-              style={{
-                height: "1em",
-                width: "1em",
-              }}
-            />
-          ) : (
-            <IconAlertTriangleFilled />
-          )}
-
-          <Text ff="monospace" c="dimmed" size="sm">
-            {provider ? getReleaseProviderName(provider) : tRepository("noProvider.label")}
-          </Text>
-        </Group>
-      </Tooltip>
       {onVisibilityChanged && (
         <Button
+          flex="none"
           size="compact-xs"
           variant="subtle"
           color="gray"
@@ -792,6 +806,21 @@ const ImportRepositorySelect = ({
         </Button>
       )}
     </Group>
+  );
+
+  return (
+    <Tooltip
+      label={repository.identifier}
+      events={{ hover: !touchTooltipOpened, focus: !touchTooltipOpened, touch: false }}
+      opened={touchTooltipOpened || undefined}
+      position="top-start"
+      multiline
+      interactive
+      maw="min(24rem, calc(100vw - 2 * var(--mantine-spacing-md)))"
+      style={{ overflowWrap: "anywhere" }}
+    >
+      {row}
+    </Tooltip>
   );
 };
 

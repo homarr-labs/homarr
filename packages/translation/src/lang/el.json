@@ -4,6 +4,7 @@
       "navigationLabel": "Ενσωματωμένα τμήματα",
       "back": "Πίσω",
       "buildBoard": "Φτιάξτε το ταμπλό μου",
+      "draftWriteFailed": "",
       "common": {
         "unknownError": "Κάτι πήγε στραβά. Οι επιλογές σας είναι ακόμα εδώ· προσπαθήστε ξανά."
       },
@@ -217,6 +218,7 @@
         "dockerWarningTitle": "Κάποιες ετικέτες Docker άλλαξαν κατά την εγκατάσταση",
         "dockerWarningDescription": "{count, plural, one {# το επιλεγμένο αποτέλεσμα Docker δεν μπορεί να εφαρμοστεί επειδή η υπηρεσία του άλλαξε, στοχοθετήθηκε ένας άλλος πίνακας ή το widget του ήταν ασύμβατο} other {# τα επιλεγμένα αποτελέσματα Docker δεν μπορούν να εφαρμοστούν επειδή οι υπηρεσίες άλλαξαν, στοχοθετούσαν έναν άλλο πίνακα ή τα widget τους δεν ήταν συμβατά με}}.",
         "errorTitle": "Δεν ήταν δυνατή η κατασκευή σκακιέρας",
+        "inProgress": "",
         "progress": {
           "applying": "Δοκιμή συνδέσεων και την κατασκευή του σκάφους σας",
           "done": "Ο πίνακας σας είναι έτοιμος"
@@ -225,6 +227,11 @@
       "finish": {
         "title": "Ο πρώτος πίνακας είναι έτοιμος.",
         "description": "Το Homarr συνδέει τα κομμάτια που επιλέξατε και κράτησε το υπόλοιπο επεξεργάσιμο. Ανοίξτε τον πίνακα τώρα η σύντομη περιήγηση σε προϊόν μπορεί να σας δείξει τη λειτουργία επεξεργασίας, τα widgets, τις διατάξεις και την αναζήτηση.",
+        "recoveredTitle": "",
+        "alreadyComplete": "",
+        "unconfirmed": "",
+        "checkBoard": "",
+        "openSavedBoard": "",
         "openBoard": "Άνοιγμα της πλακέτας μου",
         "manageTitle": "Διαχείριση",
         "manageDescription": "Πρόστιμο εφαρμογές, ενσωματώσεις, πίνακες, χρήστες και ρυθμίσεις διακομιστή.",
@@ -1477,11 +1484,14 @@
       "edit": {
         "title": "Επεξεργασία ενσωμάτωσης {name}",
         "notification": {
+          "cacheRefreshFailed": "",
           "success": {
             "message": "Η ενσωμάτωση αποθηκεύτηκε επιτυχώς"
           },
           "error": {
-            "message": "Δεν ήταν δυνατή η αποθήκευση της ενσωμάτωσης"
+            "message": "Δεν ήταν δυνατή η αποθήκευση της ενσωμάτωσης",
+            "conflict": "",
+            "missingSecret": ""
           }
         },
         "app": {
@@ -1619,6 +1629,10 @@
         "authorization": {
           "title": "Σφάλμα εξουσιοδότησης",
           "description": "Το αίτημα δεν ήταν εξουσιοδοτημένο. Βεβαιωθείτε ότι τα διαπιστευτήρια είναι σωστά και έχουν ρυθμιστεί με επαρκή δικαιώματα."
+        },
+        "credentialVerificationUnavailable": {
+          "title": "",
+          "description": ""
         },
         "statusCode": {
           "title": "Σφάλμα απόκρισης",
@@ -1807,6 +1821,7 @@
         "tooltip": "Αυτό το απαιτούμενο μυστικό δεν έχει οριστεί ακόμη"
       },
       "secureNotice": "Αυτό το μυστικό δεν μπορεί να ανακτηθεί μετά τη δημιουργία",
+      "fenrusDashboardNotice": "",
       "reset": {
         "title": "Επαναφορά μυστικού",
         "message": "Είστε βέβαιοι ότι θέλετε να επαναφέρετε αυτό το μυστικό;"
@@ -1816,6 +1831,7 @@
         "title": "",
         "message": ""
       },
+      "apiKeyOverHttp": "",
       "noSecretsRequired": {
         "segmentTitle": "Χωρίς μυστικά",
         "text": "Δεν απαιτούνται μυστικά για αυτήν την ενσωμάτωση"
@@ -1844,6 +1860,10 @@
         "personalAccessToken": {
           "label": "Προσωπικό διακριτικό πρόσβασης",
           "newLabel": "Νέο προσωπικό διακριτικό πρόσβασης"
+        },
+        "fenrusDashboardToken": {
+          "label": "",
+          "newLabel": ""
         },
         "topic": {
           "label": "Θέμα",
@@ -2070,6 +2090,7 @@
       },
       "update": {
         "success": "Οι αλλαγές εφαρμόστηκαν επιτυχώς",
+        "boardConflict": "",
         "error": "Δεν ήταν δυνατή η εφαρμογή των αλλαγών"
       },
       "transfer": {
@@ -2149,7 +2170,9 @@
           "invalidFileName": "Μη έγκυρο όνομα αρχείου",
           "fileTooLarge": "Το αρχείο είναι πολύ μεγάλο, το μέγιστο μέγεθος είναι {maxSize}",
           "invalidConfiguration": "Μη έγκυρη διαμόρφωση",
-          "groupNameTaken": "Το όνομα της ομάδας χρησιμοποιείται ήδη"
+          "groupNameTaken": "Το όνομα της ομάδας χρησιμοποιείται ήδη",
+          "deckCardIdsUnique": "",
+          "deckItemOnOneCard": ""
         }
       }
     },
@@ -2420,10 +2443,98 @@
         }
       },
       "remove": {
-        "message": "Αφαιρέστε αυτό το εμπορευματοκιβώτιο? Το περιεχόμενό του θα κινηθεί στη γύρω περιοχή."
+        "message": "Αφαιρέστε αυτό το εμπορευματοκιβώτιο? Το περιεχόμενό του θα κινηθεί στη γύρω περιοχή.",
+        "blocked": ""
       },
       "editBar": {
         "edit": "Επεξεργασία"
+      },
+      "deck": {
+        "roleDescription": "",
+        "choose": "",
+        "pause": "",
+        "resume": "",
+        "empty": "",
+        "renameHint": "",
+        "region": "",
+        "shortPosition": "",
+        "cardTitle": "",
+        "previous": "",
+        "next": "",
+        "menu": "",
+        "add": "",
+        "enable": "",
+        "rename": "",
+        "moveEarlier": "",
+        "moveLater": "",
+        "settings": "",
+        "remove": "",
+        "confirmRemove": "",
+        "confirmTurnOff": "",
+        "removeBlocked": "",
+        "turnOff": "",
+        "target": "",
+        "currentCard": "",
+        "error": {
+          "title": "",
+          "add": "",
+          "enable": "",
+          "rename": "",
+          "remove": "",
+          "reorder": "",
+          "restore": "",
+          "duplicate": ""
+        },
+        "fitToContentUnavailable": "",
+        "field": {
+          "title": ""
+        },
+        "option": {
+          "title": "",
+          "rotate": {
+            "label": "",
+            "description": ""
+          },
+          "intervalSeconds": {
+            "label": ""
+          },
+          "pauseOnHover": {
+            "label": ""
+          },
+          "resumeAfterSeconds": {
+            "label": "",
+            "description": ""
+          },
+          "firstCard": {
+            "label": "",
+            "option": {
+              "first": "",
+              "lastViewed": "",
+              "random": ""
+            }
+          },
+          "transition": {
+            "label": "",
+            "option": {
+              "roll": "",
+              "fade": "",
+              "none": ""
+            }
+          },
+          "indicator": {
+            "label": "",
+            "option": {
+              "fill": "",
+              "dots": "",
+              "count": "",
+              "bar": "",
+              "none": ""
+            }
+          },
+          "showTitle": {
+            "label": ""
+          }
+        }
       }
     }
   },
@@ -2463,7 +2574,8 @@
         "description": "Επιλέξτε που θα εμφανίζεται το γραφικό συστατικό. Μπορείτε ακόμα να το μετακινήσετε αργότερα.",
         "mainCanvas": "Κύριος καμβάς",
         "leftRail": "Αριστερή ράγα",
-        "rightRail": "Δεξιά σιδηροτροχιά"
+        "rightRail": "Δεξιά σιδηροτροχιά",
+        "unavailable": ""
       },
       "connectionStatus": {
         "ready": "Έτοιμο",
@@ -2512,12 +2624,18 @@
       "pasteInvalid": "Το πρόχειρο δεν περιέχει έγκυρα αντικείμενα της πλακέτας Homarr.",
       "pasteUnavailable": "Τα αντιγραμμένα στοιχεία δεν ταιριάζουν σε αυτόν τον πίνακα.",
       "removed": "{count, plural, one {# στοιχείο αφαιρέθηκε} other {# στοιχεία αφαιρέθηκαν}}",
+      "confirmDelete": "",
+      "confirmCut": "",
+      "hiddenLocations": "",
+      "cut": "",
       "move": "Μετακίνηση",
       "moveTo": "Μετακίνηση των επιλεγμένων αντικειμένων",
       "clear": "Καθαρισμός επιλογής",
       "clearShortcut": "Καθαρισμός επιλογής (οριζόντια)",
+      "keyboardToggle": "",
       "saveErrorTitle": "Δεν είναι δυνατή η ενημέρωση στοιχείων",
       "saveErrorMessage": "Δεν ήταν δυνατή η αποθήκευση των αλλαγών. Ο πίνακας ανανεώθηκε.",
+      "draftSaveError": "",
       "moveUnavailableTitle": "Δεν είναι δυνατή η μετακίνηση των επιλεγμένων στοιχείων",
       "moveUnavailableMessage": "Ο προορισμός δεν έχει αρκετό χώρο για ολόκληρη την επιλογή.",
       "moveToTab": "",
@@ -2526,6 +2644,7 @@
     "moveResize": {
       "title": "Μετακίνηση / αλλαγή μεγέθους",
       "sizeOverlap": "",
+      "rejected": "",
       "entryLabel": "{name}, στήλη {column}, σειρά {row}",
       "target": {
         "numbered": "{name}, προορισμός {index}",
@@ -2909,6 +3028,10 @@
       "option": {
         "showToggleAllButtons": {
           "label": "Εμφάνιση κουμπιών εναλλαγής όλων"
+        },
+        "fillAvailableSpace": {
+          "label": "",
+          "description": ""
         }
       },
       "error": {
@@ -3251,12 +3374,26 @@
         },
         "isBedrockServer": {
           "label": "Διακομιστής Bedrock"
+        },
+        "provider": {
+          "label": "",
+          "description": ""
+        },
+        "showDetails": {
+          "label": ""
+        },
+        "showHistory": {
+          "label": "",
+          "description": ""
         }
       },
       "status": {
         "online": "Σε σύνδεση",
-        "offline": "Εκτός"
-      }
+        "offline": "Εκτός",
+        "stale": ""
+      },
+      "latencyHint": "",
+      "history": ""
     },
     "timetable": {
       "name": "Πίνακας δρομολογίων",
@@ -3359,6 +3496,7 @@
         }
       },
       "saveFailed": "Αδυναμία αποθήκευσης της σημείωσης",
+      "refreshFailed": "",
       "documentStats": "{words, plural, one {# λέξη} other {# λέξεις}} · {characters, plural, one {# χαρακτήρας} other {# χαρακτήρες}}"
     },
     "anchorNote": {
@@ -4189,6 +4327,67 @@
         "cluster": "Σύμπλεγμα"
       },
       "option": {
+        "visibleStorageVolumes": {
+          "description": ""
+        },
+        "sources": {
+          "selectAll": "",
+          "clear": "Καθαρισμός επιλογής",
+          "search": "",
+          "more": "",
+          "collapse": ""
+        },
+        "presentation": {
+          "label": "",
+          "description": "",
+          "adaptive": "Αυτόματο",
+          "list": "",
+          "table": "",
+          "cards": "",
+          "history": ""
+        },
+        "healthFilter": {
+          "label": ""
+        },
+        "systemSort": {
+          "label": "",
+          "configured": "",
+          "name": "",
+          "attention": "",
+          "cpu": "",
+          "memory": "",
+          "storage": "",
+          "provider": "Τύπος ενσωμάτωσης"
+        },
+        "density": {
+          "label": "",
+          "auto": "Αυτόματο",
+          "compact": "Συμπαγής",
+          "comfortable": "Άνετο"
+        },
+        "metricOrder": {
+          "label": "",
+          "add": "",
+          "automatic": "",
+          "customize": "",
+          "reset": "",
+          "reorder": "",
+          "position": "",
+          "remove": "Αφαίρεση μετρικού",
+          "removeNamed": ""
+        },
+        "historyWindow": {
+          "label": ""
+        },
+        "cpuThreshold": {
+          "label": ""
+        },
+        "memoryThreshold": {
+          "label": ""
+        },
+        "storageThreshold": {
+          "label": ""
+        },
         "fahrenheit": {
           "label": "Θερμοκρασία CPU σε Φαρενάιτ"
         },
@@ -4219,7 +4418,9 @@
           "label": "Ορατές ενότητες συμπλέγματος"
         },
         "sectionIndicatorRequirement": {
-          "label": "Απαίτηση ένδειξης ενότητας"
+          "label": "Απαίτηση ένδειξης ενότητας",
+          "all": "",
+          "any": ""
         }
       },
       "popover": {
@@ -4292,6 +4493,133 @@
             "node": "Κόμβος"
           }
         }
+      },
+      "rework": {
+        "systems": "",
+        "sources": "",
+        "selectSystem": "",
+        "unavailable": "",
+        "unavailableDescription": "",
+        "stale": "",
+        "recentActivity": "",
+        "observedHistory": "",
+        "historyWindow": "",
+        "history5m": "",
+        "history15m": "",
+        "waitingHistory": "",
+        "historyIntervalTooLong": "",
+        "cpu": "CPU",
+        "memory": "Μνήμη",
+        "memoryUsed": "",
+        "memoryAvailable": "Διαθέσιμο",
+        "cpuTemperature": "Θερμοκρασία επεξεργαστή",
+        "network": "Δίκτυο",
+        "download": "Λήψη",
+        "upload": "Ανέβασμα",
+        "storage": "",
+        "capacity": "Χωρητικότητα",
+        "diskHealth": "",
+        "poolHealth": "",
+        "volumeHealth": "",
+        "name": "Όνομα εργασίας",
+        "temperature": "Θερμοκρασία",
+        "healthy": "Υγείες",
+        "attention": "Χρειάζεται προσοχή",
+        "unknown": "Δεν αναφέρθηκε",
+        "storageSpace": "",
+        "capacityUnknown": "",
+        "graphics": "",
+        "gpuUsage": "",
+        "gpuMemory": "",
+        "gpuTemperature": "",
+        "fanSpeed": "",
+        "uptime": "Χρόνος",
+        "uptimeDays": "",
+        "uptimeHours": "",
+        "uptimeMinutes": "",
+        "processor": "",
+        "version": "Έκδοση",
+        "loadAverage": "",
+        "reboot": "",
+        "updates": "{count, plural, one {# διαθέσιμη ενημέρωση} other {# διαθέσιμες ενημερώσεις}}",
+        "diskIssues": "",
+        "noMetrics": "",
+        "saveFailed": "",
+        "saveFailedMessage": "",
+        "clusterResources": "",
+        "resourceStatus": "Κατάσταση",
+        "clusterUnavailable": "",
+        "clusterRetry": "",
+        "clusterStorage": "",
+        "clusterCores": "",
+        "clusterActive": "",
+        "noClusterResources": "",
+        "resourceNetwork": "",
+        "resourceDiskIO": "",
+        "nodeUptime": "",
+        "inspectResource": "",
+        "received": "",
+        "sent": "",
+        "read": "",
+        "written": "",
+        "refreshFailed": "",
+        "refreshPending": "",
+        "cpuAverage": "",
+        "columns": "Στήλες",
+        "moveColumnEarlier": "",
+        "moveColumnLater": "",
+        "narrowColumn": "",
+        "widenColumn": "",
+        "columnWidth": "",
+        "automaticWidth": "",
+        "resetLayout": "",
+        "thisSession": "",
+        "volumeCount": "",
+        "gpuCount": "",
+        "system": "Σύστημα",
+        "inspectSystem": "",
+        "attentionCount": "",
+        "allSystems": "",
+        "filterSystems": "",
+        "noAttention": "",
+        "inspectHint": "",
+        "pageRange": "",
+        "previousPage": "",
+        "nextPage": "",
+        "mostUsedVolume": "",
+        "details": "Λεπτομέρειες",
+        "highStorage": "",
+        "highCpu": "",
+        "highMemory": "",
+        "freeSpace": "",
+        "closeSystemDetails": "",
+        "staleShort": "",
+        "historyMetric": "",
+        "resourceOverview": "",
+        "resourcePlacement": "",
+        "resourcePage": "",
+        "resourcePrevious": "",
+        "resourceNext": "",
+        "systemInfo": "",
+        "systemSections": "",
+        "previousItems": "",
+        "nextItems": "",
+        "unavailableHistory": "",
+        "advancedCompare": "",
+        "advancedHistory": "",
+        "advancedViews": "",
+        "advancedSort": "",
+        "advancedWidgetOrder": "",
+        "advancedInspect": "",
+        "advancedNoHistory": "",
+        "advancedNoStorage": "",
+        "clusterWorkloads": "",
+        "clusterNodeComparison": "",
+        "clusterOfflineNodes": "",
+        "clusterWorkloadCount": "",
+        "clusterAllWorkloads": "",
+        "clusterStorageRisk": "",
+        "clusterInspectNode": ""
       }
     },
     "dockerContainers": {
@@ -5567,7 +5895,7 @@
         },
         "descriptionMaxLength": {
           "label": "Μέγιστο μήκος περιγραφής",
-          "description": "Μέγιστος αριθμός χαρακτήρων που θα κρατηθούν από την περιγραφή της ροής"
+          "description": ""
         },
         "maximumAmountPosts": {
           "label": "Όριο αριθμού αναρτήσεων"
@@ -5951,6 +6279,9 @@
         "hideLogos": {
           "label": "Απόκρυψη λογότυπων"
         },
+        "playSound": {
+          "label": ""
+        },
         "messageFormat": {
           "label": "Μορφή μηνύματος",
           "option": {
@@ -5961,11 +6292,24 @@
           }
         }
       },
+      "enableAndTestSound": "",
       "openService": "Άνοιγμα υπηρεσίας ειδοποιήσεων",
       "deleteNotification": "Διαγραφή ειδοποίησης από Gotify",
       "dismissNotification": "",
+      "deleteAllButton": "",
+      "deleteFirstButton": "",
+      "deleteAllConfirmationMessage": "",
+      "deleteAllBusyMessage": "",
+      "deleteAllFailed": "",
+      "deleteAllUnconfirmedMessage": "",
+      "deleteAllFailedMessage": "",
+      "deleteAndRefreshFailedMessage": "",
+      "refreshNotificationsFailed": "",
+      "refreshNotificationsFailedMessage": "",
       "deleteFailed": "Αδυναμία διαγραφής ειδοποίησης",
-      "deleteFailedMessage": "Δεν ήταν δυνατή η διαγραφή της ειδοποίησης. Παρακαλώ δοκιμάστε ξανά."
+      "deleteFailedMessage": "Δεν ήταν δυνατή η διαγραφή της ειδοποίησης. Παρακαλώ δοκιμάστε ξανά.",
+      "refreshFailed": "",
+      "refreshFailedMessage": ""
     },
     "speedtestTracker": {
       "name": "Speedtest Tracker",
@@ -6001,6 +6345,40 @@
       "ok": "ΟΚ",
       "fail": "Αποτυχία",
       "noSectionsEnabled": "Ενεργοποιήστε τουλάχιστον μία ενότητα στις επιλογές του widget.",
+      "state": {
+        "running": "",
+        "failed": "",
+        "healthy": "Υγείες",
+        "unhealthy": "Μη υγιές",
+        "unknown": "Άγνωστο"
+      },
+      "status": {
+        "completed": "Ολοκληρώθηκε",
+        "failed": "Απέτυχε",
+        "skipped": "",
+        "running": "Εκτελείται"
+      },
+      "range": {
+        "day": "",
+        "week": ""
+      },
+      "summary": {
+        "min": "Ελάχιστο",
+        "average": "",
+        "max": "Μέγιστο"
+      },
+      "jitter": "",
+      "packetLoss": "",
+      "history": "",
+      "lastHours": "",
+      "lastTests": "",
+      "lastTest": "",
+      "testsInRange": "",
+      "noTestsInRange": "",
+      "server": "",
+      "isp": "",
+      "viewResult": "",
+      "time": "Ώρα",
       "error": {
         "internalServerError": "Αποτυχία λήψης δεδομένων speedtest"
       }
@@ -6355,6 +6733,17 @@
     "beszelSystemTable": {
       "name": "Beszel Συστήματα (Πίνακας)",
       "description": "Προβολή πίνακα όλων των συστημάτων που παρακολουθούνται από το Beszel με ταξινομήσιμες στήλες και δείκτες κατάστασης",
+      "columnSettings": {
+        "open": "",
+        "position": "",
+        "width": "",
+        "moveEarlier": "",
+        "moveLater": "",
+        "narrower": "",
+        "wider": "",
+        "moved": "",
+        "resized": ""
+      },
       "option": {
         "fahrenheit": {
           "label": ""
@@ -6548,6 +6937,12 @@
     "beszel": {
       "error": {
         "internalServerError": "Δεν είναι δυνατή η σύνδεση στο Beszel. Ελέγξτε τις ρυθμίσεις ενσωμάτωσης."
+      },
+      "status": {
+        "up": "Σύνολο",
+        "down": "Σύνολο λήψεων",
+        "paused": "Σε παύση",
+        "pending": "Εκκρεμεί"
       },
       "empty": {
         "noSystems": "Δεν βρέθηκαν συστήματα"
@@ -6913,6 +7308,8 @@
       "agents": {
         "title": "Πράκτορες",
         "total": "",
+        "layoutSaveTitle": "",
+        "layoutSaveMessage": "",
         "status": {
           "active": "Ενεργό",
           "disconnected": "Αποσυνδέθηκε",
@@ -7332,6 +7729,10 @@
       "opacity": {
         "label": "Αδιαφάνεια"
       },
+      "containerOpacity": {
+        "label": "",
+        "inherit": ""
+      },
       "iconColor": {
         "label": "Χρώμα εικονιδίου"
       },
@@ -7378,6 +7779,9 @@
           "responsive": {
             "title": "Προσαρμοζόμενες διατάξεις",
             "description": "Κάθε διάταξη διατηρεί τις δικές του θέσεις widget και μεγέθη. Τα κινητά και η βάση είναι πάντα διαθέσιμα, προσθέστε προσαρμοσμένες διατάξεις σε οποιοδήποτε πρόσθετο σημείο διακοπής.",
+            "breakpointConflict": "",
+            "unconfirmedSave": "",
+            "confirmBeforeRemoval": "",
             "action": {
               "add": "Προσθήκη διάταξης"
             }
@@ -8650,6 +9054,16 @@
       "totalMemory": "Συνολική μνήμη: {memory}"
     },
     "field": {
+      "health": {
+        "label": "Έλεγχος υγείας",
+        "option": {
+          "none": "",
+          "starting": "Έναρξη",
+          "healthy": "Υγείες",
+          "unhealthy": "Μη υγιές",
+          "unknown": ""
+        }
+      },
       "state": {
         "option": {
           "created": "Δημιουργήθηκε",

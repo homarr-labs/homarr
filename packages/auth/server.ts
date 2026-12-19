@@ -11,5 +11,5 @@ export {
   canManageGroupMembersLocally,
 } from "./providers/check-provider";
 export type { GroupMemberManagementType } from "./providers/check-provider";
-export { createSessionCallback, createSessionAsync } from "./callbacks";
+export { createSessionCallback, createSessionAsync, getCurrentUserPermissionsAsync } from "./callbacks";
 export { getSessionFromTokenAsync as getSessionFromToken, sessionTokenCookieName } from "./session";

@@ -2,6 +2,8 @@ import dayjs from "dayjs";
 import duration from "dayjs/plugin/duration";
 import relativeTime from "dayjs/plugin/relativeTime";
 
+import { formatTemperatureFromCelsius } from "../../common/temperature";
+
 dayjs.extend(duration);
 dayjs.extend(relativeTime);
 
@@ -56,11 +58,8 @@ export const getProgressTrackSize = (size: "xs" | "sm"): number => (size === "xs
 
 export const formatUptime = (seconds: number): string => dayjs.duration(seconds, "seconds").humanize();
 
-export const formatTemp = (celsius: number | null, fahrenheit: boolean): string => {
-  if (celsius === null) return "—";
-  if (fahrenheit) return `${((celsius * 9) / 5 + 32).toFixed(1)} °F`;
-  return `${celsius.toFixed(2)} °C`;
-};
+export const formatTemp = (celsius: number | null, fahrenheit: boolean): string =>
+  formatTemperatureFromCelsius(celsius, fahrenheit, fahrenheit ? 1 : 2, " ") ?? "—";
 
 export const formatLoadAvg = (la: [number, number, number] | null): string => {
   if (!la) return "—";

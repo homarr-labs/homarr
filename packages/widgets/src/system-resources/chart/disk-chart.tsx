@@ -61,6 +61,8 @@ export const SystemResourceDiskChart = ({
   return (
     <CommonChart
       data={chartData}
+      showValueWithoutHistory
+      connectNulls={false}
       series={[{ name: "usage", color: "violet.5" }]}
       title={deviceName}
       icon={IconDatabase}

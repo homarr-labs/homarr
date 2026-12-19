@@ -4,6 +4,7 @@
       "navigationLabel": "Seccions d'inici",
       "back": "Enrere",
       "buildBoard": "Crea el meu tauler",
+      "draftWriteFailed": "",
       "common": {
         "unknownError": "Alguna cosa ha fallat. Les vostres opcions encara són aquí; torneu-ho a provar."
       },
@@ -217,6 +218,7 @@
         "dockerWarningTitle": "Algunes etiquetes de Docker han canviat durant la configuració",
         "dockerWarningDescription": "{count, plural, one {No s'ha pogut aplicar # resultat de Docker seleccionat perquè el servei ha canviat, s'ha adreçat a un altre tauler o el seu giny no era compatible} other {No s'han pogut aplicar # resultats de Docker seleccionats perquè els serveis han canviat, s'han adreçat a un altre tauler o els seus ginys no eren compatibles}}.",
         "errorTitle": "No s'ha pogut crear el tauler",
+        "inProgress": "",
         "progress": {
           "applying": "S'estan provant les connexions i creant el vostre tauler",
           "done": "El vostre tauler està preparat"
@@ -225,6 +227,11 @@
       "finish": {
         "title": "El vostre primer tauler està preparat.",
         "description": "Homarr ha connectat les peces que heu seleccionat i ha mantingut la resta editable. Obriu ara el tauler; el breu recorregut integrat us pot mostrar el mode d'edició, els ginys, els dissenys i la cerca.",
+        "recoveredTitle": "",
+        "alreadyComplete": "",
+        "unconfirmed": "",
+        "checkBoard": "",
+        "openSavedBoard": "",
         "openBoard": "Obre el meu tauler",
         "manageTitle": "Gestiona",
         "manageDescription": "Ajusteu les aplicacions, les integracions, els taulers, els usuaris i la configuració del servidor.",
@@ -1477,11 +1484,14 @@
       "edit": {
         "title": "Edita la integració de {name}",
         "notification": {
+          "cacheRefreshFailed": "",
           "success": {
             "message": "La integració s'ha desat correctament"
           },
           "error": {
-            "message": "No s'ha pogut desar la integració"
+            "message": "No s'ha pogut desar la integració",
+            "conflict": "",
+            "missingSecret": ""
           }
         },
         "app": {
@@ -1619,6 +1629,10 @@
         "authorization": {
           "title": "Error d'autorització",
           "description": "La sol·licitud no estava autoritzada. Verifica que les credencials siguin correctes i que estiguin configurades amb permisos suficients."
+        },
+        "credentialVerificationUnavailable": {
+          "title": "",
+          "description": ""
         },
         "statusCode": {
           "title": "Error de resposta",
@@ -1807,6 +1821,7 @@
         "tooltip": "Aquest secret obligatori encara no s'ha establert"
       },
       "secureNotice": "Aquest secret no es pot recuperar després de la creació",
+      "fenrusDashboardNotice": "",
       "reset": {
         "title": "Restablir secret",
         "message": "Esteu segur que voleu restablir aquest secret?"
@@ -1816,6 +1831,7 @@
         "title": "",
         "message": ""
       },
+      "apiKeyOverHttp": "",
       "noSecretsRequired": {
         "segmentTitle": "Sense secrets",
         "text": "No es requereixen secrets per a aquesta integració"
@@ -1844,6 +1860,10 @@
         "personalAccessToken": {
           "label": "Testimoni d'accés personal",
           "newLabel": "Testimoni d'accés personal nou"
+        },
+        "fenrusDashboardToken": {
+          "label": "",
+          "newLabel": ""
         },
         "topic": {
           "label": "Tema",
@@ -2070,6 +2090,7 @@
       },
       "update": {
         "success": "Els canvis s'han aplicat correctament",
+        "boardConflict": "",
         "error": "No s'han pogut aplicar els canvis"
       },
       "transfer": {
@@ -2149,7 +2170,9 @@
           "invalidFileName": "Nom de fitxer no vàlid",
           "fileTooLarge": "El fitxer és massa gran, la mida màxima és {maxSize}",
           "invalidConfiguration": "Configuració no vàlida",
-          "groupNameTaken": "El nom del grup ja està en ús"
+          "groupNameTaken": "El nom del grup ja està en ús",
+          "deckCardIdsUnique": "",
+          "deckItemOnOneCard": ""
         }
       }
     },
@@ -2420,10 +2443,98 @@
         }
       },
       "remove": {
-        "message": "Voleu eliminar aquest contenidor? El contingut es mourà a l'àrea circumdant."
+        "message": "Voleu eliminar aquest contenidor? El contingut es mourà a l'àrea circumdant.",
+        "blocked": ""
       },
       "editBar": {
         "edit": ""
+      },
+      "deck": {
+        "roleDescription": "",
+        "choose": "",
+        "pause": "",
+        "resume": "",
+        "empty": "",
+        "renameHint": "",
+        "region": "",
+        "shortPosition": "",
+        "cardTitle": "",
+        "previous": "",
+        "next": "",
+        "menu": "",
+        "add": "",
+        "enable": "",
+        "rename": "",
+        "moveEarlier": "",
+        "moveLater": "",
+        "settings": "",
+        "remove": "",
+        "confirmRemove": "",
+        "confirmTurnOff": "",
+        "removeBlocked": "",
+        "turnOff": "",
+        "target": "",
+        "currentCard": "",
+        "error": {
+          "title": "",
+          "add": "",
+          "enable": "",
+          "rename": "",
+          "remove": "",
+          "reorder": "",
+          "restore": "",
+          "duplicate": ""
+        },
+        "fitToContentUnavailable": "",
+        "field": {
+          "title": ""
+        },
+        "option": {
+          "title": "",
+          "rotate": {
+            "label": "",
+            "description": ""
+          },
+          "intervalSeconds": {
+            "label": ""
+          },
+          "pauseOnHover": {
+            "label": ""
+          },
+          "resumeAfterSeconds": {
+            "label": "",
+            "description": ""
+          },
+          "firstCard": {
+            "label": "",
+            "option": {
+              "first": "",
+              "lastViewed": "",
+              "random": ""
+            }
+          },
+          "transition": {
+            "label": "",
+            "option": {
+              "roll": "",
+              "fade": "",
+              "none": ""
+            }
+          },
+          "indicator": {
+            "label": "",
+            "option": {
+              "fill": "",
+              "dots": "",
+              "count": "",
+              "bar": "",
+              "none": ""
+            }
+          },
+          "showTitle": {
+            "label": ""
+          }
+        }
       }
     }
   },
@@ -2463,7 +2574,8 @@
         "description": "Trieu on ha d'aparèixer el giny. Encara el podreu moure més tard.",
         "mainCanvas": "Llenç principal",
         "leftRail": "Barra esquerra",
-        "rightRail": "Barra dreta"
+        "rightRail": "Barra dreta",
+        "unavailable": ""
       },
       "connectionStatus": {
         "ready": "Preparat",
@@ -2512,12 +2624,18 @@
       "pasteInvalid": "El porta-retalls no conté elements de tauler d'Homarr vàlids.",
       "pasteUnavailable": "Els elements copiats no caben en aquest tauler.",
       "removed": "{count, plural, one {S'ha eliminat # element} other {S'han eliminat # elements}}",
+      "confirmDelete": "",
+      "confirmCut": "",
+      "hiddenLocations": "",
+      "cut": "",
       "move": "Mou",
       "moveTo": "Mou els elements seleccionats",
       "clear": "Esborra la selecció",
       "clearShortcut": "Esborra la selecció (Escapada)",
+      "keyboardToggle": "",
       "saveErrorTitle": "No s'han pogut actualitzar els elements",
       "saveErrorMessage": "No s'han pogut desar els canvis. S'ha actualitzat el tauler.",
+      "draftSaveError": "",
       "moveUnavailableTitle": "No s'han pogut moure els elements seleccionats",
       "moveUnavailableMessage": "La destinació no té prou espai per a tota la selecció.",
       "moveToTab": "",
@@ -2526,6 +2644,7 @@
     "moveResize": {
       "title": "Mou / redimensiona element",
       "sizeOverlap": "",
+      "rejected": "",
       "entryLabel": "{name}, columna {column}, fila {row}",
       "target": {
         "numbered": "{name}, destinació {index}",
@@ -2909,6 +3028,10 @@
       "option": {
         "showToggleAllButtons": {
           "label": "Mostra els botons per activar/desactivar tot"
+        },
+        "fillAvailableSpace": {
+          "label": "",
+          "description": ""
         }
       },
       "error": {
@@ -3251,12 +3374,26 @@
         },
         "isBedrockServer": {
           "label": "Servidor Bedrock"
+        },
+        "provider": {
+          "label": "",
+          "description": ""
+        },
+        "showDetails": {
+          "label": ""
+        },
+        "showHistory": {
+          "label": "",
+          "description": ""
         }
       },
       "status": {
         "online": "En línia",
-        "offline": "Fora de línia"
-      }
+        "offline": "Fora de línia",
+        "stale": ""
+      },
+      "latencyHint": "",
+      "history": ""
     },
     "timetable": {
       "name": "Horari",
@@ -3359,6 +3496,7 @@
         }
       },
       "saveFailed": "No s'ha pogut desar la nota",
+      "refreshFailed": "",
       "documentStats": "{words, plural, one {# paraula} other {# paraules}} · {characters, plural, one {# caràcter} other {# caràcters}}"
     },
     "anchorNote": {
@@ -4189,6 +4327,67 @@
         "cluster": "Clúster"
       },
       "option": {
+        "visibleStorageVolumes": {
+          "description": ""
+        },
+        "sources": {
+          "selectAll": "",
+          "clear": "",
+          "search": "",
+          "more": "",
+          "collapse": ""
+        },
+        "presentation": {
+          "label": "",
+          "description": "",
+          "adaptive": "",
+          "list": "",
+          "table": "",
+          "cards": "",
+          "history": ""
+        },
+        "healthFilter": {
+          "label": ""
+        },
+        "systemSort": {
+          "label": "",
+          "configured": "",
+          "name": "",
+          "attention": "",
+          "cpu": "",
+          "memory": "",
+          "storage": "",
+          "provider": ""
+        },
+        "density": {
+          "label": "",
+          "auto": "",
+          "compact": "",
+          "comfortable": ""
+        },
+        "metricOrder": {
+          "label": "",
+          "add": "",
+          "automatic": "",
+          "customize": "",
+          "reset": "",
+          "reorder": "",
+          "position": "",
+          "remove": "",
+          "removeNamed": ""
+        },
+        "historyWindow": {
+          "label": ""
+        },
+        "cpuThreshold": {
+          "label": ""
+        },
+        "memoryThreshold": {
+          "label": ""
+        },
+        "storageThreshold": {
+          "label": ""
+        },
         "fahrenheit": {
           "label": "Temperatura de la CPU en Fahrenheit"
         },
@@ -4219,7 +4418,9 @@
           "label": "Seccions del clúster visibles"
         },
         "sectionIndicatorRequirement": {
-          "label": "Requisit de l'indicador de secció"
+          "label": "Requisit de l'indicador de secció",
+          "all": "",
+          "any": ""
         }
       },
       "popover": {
@@ -4292,6 +4493,133 @@
             "node": "Node"
           }
         }
+      },
+      "rework": {
+        "systems": "",
+        "sources": "",
+        "selectSystem": "",
+        "unavailable": "",
+        "unavailableDescription": "",
+        "stale": "",
+        "recentActivity": "",
+        "observedHistory": "",
+        "historyWindow": "",
+        "history5m": "",
+        "history15m": "",
+        "waitingHistory": "",
+        "historyIntervalTooLong": "",
+        "cpu": "",
+        "memory": "",
+        "memoryUsed": "",
+        "memoryAvailable": "",
+        "cpuTemperature": "",
+        "network": "",
+        "download": "",
+        "upload": "",
+        "storage": "",
+        "capacity": "",
+        "diskHealth": "",
+        "poolHealth": "",
+        "volumeHealth": "",
+        "name": "Nom de la feina",
+        "temperature": "",
+        "healthy": "",
+        "attention": "",
+        "unknown": "",
+        "storageSpace": "",
+        "capacityUnknown": "",
+        "graphics": "",
+        "gpuUsage": "",
+        "gpuMemory": "",
+        "gpuTemperature": "",
+        "fanSpeed": "",
+        "uptime": "",
+        "uptimeDays": "",
+        "uptimeHours": "",
+        "uptimeMinutes": "",
+        "processor": "",
+        "version": "",
+        "loadAverage": "",
+        "reboot": "",
+        "updates": "",
+        "diskIssues": "",
+        "noMetrics": "",
+        "saveFailed": "",
+        "saveFailedMessage": "",
+        "clusterResources": "",
+        "resourceStatus": "Estat",
+        "clusterUnavailable": "",
+        "clusterRetry": "",
+        "clusterStorage": "",
+        "clusterCores": "",
+        "clusterActive": "",
+        "noClusterResources": "",
+        "resourceNetwork": "",
+        "resourceDiskIO": "",
+        "nodeUptime": "",
+        "inspectResource": "",
+        "received": "",
+        "sent": "",
+        "read": "",
+        "written": "",
+        "refreshFailed": "",
+        "refreshPending": "",
+        "cpuAverage": "",
+        "columns": "",
+        "moveColumnEarlier": "",
+        "moveColumnLater": "",
+        "narrowColumn": "",
+        "widenColumn": "",
+        "columnWidth": "",
+        "automaticWidth": "",
+        "resetLayout": "",
+        "thisSession": "",
+        "volumeCount": "",
+        "gpuCount": "",
+        "system": "",
+        "inspectSystem": "",
+        "attentionCount": "",
+        "allSystems": "",
+        "filterSystems": "",
+        "noAttention": "",
+        "inspectHint": "",
+        "pageRange": "",
+        "previousPage": "",
+        "nextPage": "",
+        "mostUsedVolume": "",
+        "details": "",
+        "highStorage": "",
+        "highCpu": "",
+        "highMemory": "",
+        "freeSpace": "",
+        "closeSystemDetails": "",
+        "staleShort": "",
+        "historyMetric": "",
+        "resourceOverview": "",
+        "resourcePlacement": "",
+        "resourcePage": "",
+        "resourcePrevious": "",
+        "resourceNext": "",
+        "systemInfo": "",
+        "systemSections": "",
+        "previousItems": "",
+        "nextItems": "",
+        "unavailableHistory": "",
+        "advancedCompare": "",
+        "advancedHistory": "",
+        "advancedViews": "",
+        "advancedSort": "",
+        "advancedWidgetOrder": "",
+        "advancedInspect": "",
+        "advancedNoHistory": "",
+        "advancedNoStorage": "",
+        "clusterWorkloads": "",
+        "clusterNodeComparison": "",
+        "clusterOfflineNodes": "",
+        "clusterWorkloadCount": "",
+        "clusterAllWorkloads": "",
+        "clusterStorageRisk": "",
+        "clusterInspectNode": ""
       }
     },
     "dockerContainers": {
@@ -5951,6 +6279,9 @@
         "hideLogos": {
           "label": "Amaga els logotips"
         },
+        "playSound": {
+          "label": ""
+        },
         "messageFormat": {
           "label": "Format del missatge",
           "option": {
@@ -5961,11 +6292,24 @@
           }
         }
       },
+      "enableAndTestSound": "",
       "openService": "Obre el servei de notificacions",
       "deleteNotification": "Elimina la notificació de Gotify",
       "dismissNotification": "",
+      "deleteAllButton": "",
+      "deleteFirstButton": "",
+      "deleteAllConfirmationMessage": "",
+      "deleteAllBusyMessage": "",
+      "deleteAllFailed": "",
+      "deleteAllUnconfirmedMessage": "",
+      "deleteAllFailedMessage": "",
+      "deleteAndRefreshFailedMessage": "",
+      "refreshNotificationsFailed": "",
+      "refreshNotificationsFailedMessage": "",
       "deleteFailed": "No s'ha pogut eliminar la notificació",
-      "deleteFailedMessage": "No s'ha pogut eliminar la notificació. Torna-ho a provar."
+      "deleteFailedMessage": "No s'ha pogut eliminar la notificació. Torna-ho a provar.",
+      "refreshFailed": "",
+      "refreshFailedMessage": ""
     },
     "speedtestTracker": {
       "name": "Speedtest Tracker",
@@ -6001,6 +6345,40 @@
       "ok": "Correcte",
       "fail": "Error",
       "noSectionsEnabled": "Activa com a mínim una secció a les opcions del giny.",
+      "state": {
+        "running": "",
+        "failed": "",
+        "healthy": "",
+        "unhealthy": "",
+        "unknown": ""
+      },
+      "status": {
+        "completed": "",
+        "failed": "",
+        "skipped": "",
+        "running": ""
+      },
+      "range": {
+        "day": "",
+        "week": ""
+      },
+      "summary": {
+        "min": "",
+        "average": "",
+        "max": ""
+      },
+      "jitter": "",
+      "packetLoss": "",
+      "history": "",
+      "lastHours": "",
+      "lastTests": "",
+      "lastTest": "",
+      "testsInRange": "",
+      "noTestsInRange": "",
+      "server": "",
+      "isp": "",
+      "viewResult": "",
+      "time": "",
       "error": {
         "internalServerError": "No s'han pogut obtenir les dades de Speedtest"
       }
@@ -6355,6 +6733,17 @@
     "beszelSystemTable": {
       "name": "Sistemes Beszel (taula)",
       "description": "Vista en taula de tots els sistemes monitorats per Beszel, amb columnes ordenables i indicadors d'estat",
+      "columnSettings": {
+        "open": "",
+        "position": "",
+        "width": "",
+        "moveEarlier": "",
+        "moveLater": "",
+        "narrower": "",
+        "wider": "",
+        "moved": "",
+        "resized": ""
+      },
       "option": {
         "fahrenheit": {
           "label": ""
@@ -6548,6 +6937,12 @@
     "beszel": {
       "error": {
         "internalServerError": "No s'ha pogut connectar amb Beszel. Comprova la configuració de la integració."
+      },
+      "status": {
+        "up": "Velocitat de pujada",
+        "down": "Velocitat de descàrrega",
+        "paused": "",
+        "pending": ""
       },
       "empty": {
         "noSystems": "No s'han trobat sistemes"
@@ -6913,6 +7308,8 @@
       "agents": {
         "title": "",
         "total": "",
+        "layoutSaveTitle": "",
+        "layoutSaveMessage": "",
         "status": {
           "active": "",
           "disconnected": "",
@@ -7332,6 +7729,10 @@
       "opacity": {
         "label": "Opacitat"
       },
+      "containerOpacity": {
+        "label": "",
+        "inherit": ""
+      },
       "iconColor": {
         "label": "Color de la icona"
       },
@@ -7378,6 +7779,9 @@
           "responsive": {
             "title": "Disposicions responsives",
             "description": "Cada disseny conserva les seves pròpies posicions i mides dels ginys. Mòbil i Base sempre estan disponibles; afegeix dissenys personalitzats en qualsevol altre punt d'interrupció.",
+            "breakpointConflict": "",
+            "unconfirmedSave": "",
+            "confirmBeforeRemoval": "",
             "action": {
               "add": "Afegir disposició"
             }
@@ -8650,6 +9054,16 @@
       "totalMemory": "Memòria total: {memory}"
     },
     "field": {
+      "health": {
+        "label": "",
+        "option": {
+          "none": "",
+          "starting": "",
+          "healthy": "",
+          "unhealthy": "",
+          "unknown": ""
+        }
+      },
       "state": {
         "option": {
           "created": "Creat",

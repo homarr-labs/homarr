@@ -1,4 +1,6 @@
 import { getBoardLayouts } from "@homarr/boards/context";
+import type { ItemDestination } from "@homarr/boards/deck";
+import { resolveDeckPlacement, updateContainerDeck } from "@homarr/boards/deck";
 import { getBoardTabs } from "@homarr/boards/tabs";
 import { createId } from "@homarr/common";
 import type { Modify } from "@homarr/common/types";
@@ -9,7 +11,9 @@ import type { BoardItemAdvancedOptions } from "@homarr/validation/shared";
 
 import type { Board, ContainerSection, EmptySection, Item, ItemLayout } from "~/app/[locale]/boards/_types";
 import { getBoardLaneColumnCount } from "~/components/board/layout";
+import { getDeckRowLimit } from "./assign-deck-card";
 import { getFirstEmptyPosition } from "./empty-position";
+import type { DeckCardScope } from "./section-elements";
 import { getSectionElements } from "./section-elements";
 
 export interface CreateItemInput {
@@ -17,34 +21,45 @@ export interface CreateItemInput {
   kind: WidgetKind;
   options?: Record<string, unknown>;
   integrationIds?: string[];
-  targetSectionId?: string;
+  destination?: ItemDestination;
   advancedOptions?: BoardItemAdvancedOptions;
   size?: { width: number; height: number };
   position?: { layoutId: string; x: number; y: number };
 }
 
 export const createItemCallback =
-  ({
-    id,
-    kind,
-    options = {},
-    integrationIds = [],
-    targetSectionId,
-    advancedOptions,
-    size,
-    position,
-  }: CreateItemInput) =>
+  ({ id, kind, options = {}, integrationIds = [], destination, advancedOptions, size, position }: CreateItemInput) =>
   (previous: Board): Board => {
     const firstCanvasSection = getBoardTabs(previous).at(0);
-    const requestedSection = targetSectionId
+    const requestedSection = destination
       ? previous.sections.find(
           (section): section is EmptySection | ContainerSection =>
-            section.id === targetSectionId && (section.kind === "empty" || section.kind === "container"),
+            section.id === destination.sectionId && (section.kind === "empty" || section.kind === "container"),
         )
       : undefined;
+    if (destination?.cardId && !requestedSection) return previous;
     let targetSection = requestedSection ?? firstCanvasSection;
 
     if (!targetSection) return previous;
+    const placement = resolveDeckPlacement(previous, { ...destination, sectionId: targetSection.id });
+    if (placement.status === "rejected") return previous;
+    if (placement.status === "card") {
+      if (targetSection.kind !== "container") return previous;
+      if (destination?.layoutId && position && position.layoutId !== destination.layoutId) return previous;
+      const cardLayouts = createCardItemLayouts(previous, targetSection, kind, placement, size, position);
+      if (!cardLayouts) return previous;
+      if (destination?.layoutId && !cardLayouts.some(({ layoutId }) => layoutId === destination.layoutId)) {
+        return previous;
+      }
+      const widget = createWidget({ id, kind, options, integrationIds, advancedOptions }, cardLayouts);
+      const next = { ...previous, items: previous.items.concat(widget) };
+      const assigned = updateContainerDeck(next, targetSection.id, {
+        type: "assign",
+        cardId: placement.cardId,
+        itemIds: [widget.id],
+      });
+      return assigned === next ? previous : assigned;
+    }
 
     let itemLayouts = createItemLayouts(previous, targetSection, kind, size, position);
     if (itemLayouts.length === 0 && firstCanvasSection && targetSection.id !== firstCanvasSection.id) {
@@ -52,25 +67,60 @@ export const createItemCallback =
       itemLayouts = createItemLayouts(previous, targetSection, kind, size, position);
     }
     if (itemLayouts.length === 0) return previous;
-    const widget = {
-      id: id ?? createId(),
-      kind,
-      options,
-      layouts: itemLayouts,
-      integrationIds,
-      advancedOptions: advancedOptions ?? { title: null, customCssClasses: [], borderColor: "" },
-    } satisfies Modify<
-      Item,
-      {
-        kind: WidgetKind;
-      }
-    >;
 
     return {
       ...previous,
-      items: previous.items.concat(widget),
+      items: previous.items.concat(createWidget({ id, kind, options, integrationIds, advancedOptions }, itemLayouts)),
     };
   };
+
+const createWidget = (
+  { id, kind, options = {}, integrationIds = [], advancedOptions }: Omit<CreateItemInput, "destination">,
+  layouts: ItemLayout[],
+) =>
+  ({
+    id: id ?? createId(),
+    kind,
+    options,
+    layouts,
+    integrationIds,
+    advancedOptions: advancedOptions ?? { title: null, customCssClasses: [], borderColor: "" },
+  }) satisfies Modify<Item, { kind: WidgetKind }>;
+
+const createCardItemLayouts = (
+  board: Board,
+  container: ContainerSection,
+  kind: WidgetKind,
+  card: DeckCardScope,
+  requestedSize?: { width: number; height: number },
+  position?: { layoutId: string; x: number; y: number },
+): ItemLayout[] | null => {
+  const itemSize = requestedSize ?? getWidgetItemSize(kind);
+  const layouts: ItemLayout[] = [];
+  for (const containerLayout of container.layouts) {
+    const { layoutId, width: columnCount } = containerLayout;
+    const rowCount = getDeckRowLimit(container, containerLayout);
+    const size = { width: Math.min(itemSize.width, columnCount), height: itemSize.height };
+    const elements = getSectionElements(board, { sectionId: container.id, layoutId, card });
+    const requested =
+      position?.layoutId === layoutId &&
+      position.x + size.width <= columnCount &&
+      position.y + size.height <= rowCount &&
+      !elements.some(
+        (element) =>
+          element.yOffset < position.y + size.height &&
+          element.yOffset + element.height > position.y &&
+          element.xOffset < position.x + size.width &&
+          element.xOffset + element.width > position.x,
+      );
+    const spot = requested
+      ? { xOffset: position.x, yOffset: position.y }
+      : getFirstEmptyPosition(elements, columnCount, rowCount, size);
+    if (!spot) return null;
+    layouts.push({ ...size, ...spot, sectionId: container.id, layoutId });
+  }
+  return layouts;
+};
 
 /**
  * Whether createItemCallback would actually place an item of this kind,

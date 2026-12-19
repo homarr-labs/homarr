@@ -4,6 +4,7 @@
       "navigationLabel": "Kurulum bölümleri",
       "back": "Geri",
       "buildBoard": "Panomu oluşturun",
+      "draftWriteFailed": "",
       "common": {
         "unknownError": "Bir şeyler ters gitti. Seçimleriniz hâlâ burada; tekrar deneyin."
       },
@@ -217,6 +218,7 @@
         "dockerWarningTitle": "Kurulum sırasında bazı Docker etiketleri değişti",
         "dockerWarningDescription": "{count, plural, one {# seçili Docker sonucu, hizmeti değiştiği, başka bir panoyu hedeflediği veya widget'ı uyumsuz olduğu için uygulanamadı} other {# seçili Docker sonucu, hizmetler değiştiği, başka panoları hedeflediği veya widget'ları uyumsuz olduğu için uygulanamadı}}.",
         "errorTitle": "Pano oluşturulamadı",
+        "inProgress": "",
         "progress": {
           "applying": "Bağlantılar test ediliyor ve panonuz oluşturuluyor",
           "done": "Panonuz hazır"
@@ -225,6 +227,11 @@
       "finish": {
         "title": "İlk panonuz hazır.",
         "description": "Homarr, seçtiğiniz bileşenleri bağladı ve geri kalanını düzenlenebilir tuttu. Panoyu şimdi açın; kısa ürün içi tur, düzenleme modunu, widget'ları, düzenleri ve aramayı gösterebilir.",
+        "recoveredTitle": "",
+        "alreadyComplete": "",
+        "unconfirmed": "",
+        "checkBoard": "",
+        "openSavedBoard": "",
         "openBoard": "Panomu aç",
         "manageTitle": "Yönet",
         "manageDescription": "Uygulamaları, entegrasyonları, panoları, kullanıcıları ve sunucu ayarlarını ince ayarlayın.",
@@ -1477,11 +1484,14 @@
       "edit": {
         "title": "{name} entegrasyonu düzenle",
         "notification": {
+          "cacheRefreshFailed": "",
           "success": {
             "message": "Entegrasyon başarıyla kaydedildi"
           },
           "error": {
-            "message": "Entegrasyon kaydedilemedi"
+            "message": "Entegrasyon kaydedilemedi",
+            "conflict": "",
+            "missingSecret": ""
           }
         },
         "app": {
@@ -1619,6 +1629,10 @@
         "authorization": {
           "title": "Yetkilendirme hatası",
           "description": "İstek yetkilendirilemedi. Lütfen kimlik bilgilerinin doğru olduğunu ve yeterli izinlerle yapılandırıldığını doğrulayın."
+        },
+        "credentialVerificationUnavailable": {
+          "title": "",
+          "description": ""
         },
         "statusCode": {
           "title": "Yanıt hatası",
@@ -1807,6 +1821,7 @@
         "tooltip": "Gizli anahtar gereklidir ve henüz ayarlanmadı"
       },
       "secureNotice": "Entegrasyonu oluşturduktan sonra gizli anahtarı tekrar görüntüleyemezsiniz",
+      "fenrusDashboardNotice": "",
       "reset": {
         "title": "Gizli anahtarı sıfırla",
         "message": "Gizli anahtarı sıfırlamak istediğinizden emin misiniz?"
@@ -1816,6 +1831,7 @@
         "title": "",
         "message": ""
       },
+      "apiKeyOverHttp": "",
       "noSecretsRequired": {
         "segmentTitle": "Gizli Anahtar Yok",
         "text": "Bu entegrasyon için gizli anahtar gerekmiyor"
@@ -1844,6 +1860,10 @@
         "personalAccessToken": {
           "label": "Kişisel Erişim Anahtarı",
           "newLabel": "Yeni Kişisel Erişim Anahtarı"
+        },
+        "fenrusDashboardToken": {
+          "label": "",
+          "newLabel": ""
         },
         "topic": {
           "label": "Konu",
@@ -2070,6 +2090,7 @@
       },
       "update": {
         "success": "Değişiklikler başarıyla uygulandı",
+        "boardConflict": "",
         "error": "Değişiklikler uygulanamıyor"
       },
       "transfer": {
@@ -2149,7 +2170,9 @@
           "invalidFileName": "Geçersiz dosya adı",
           "fileTooLarge": "Dosya çok büyük, azami boyut {maxSize}",
           "invalidConfiguration": "Geçersiz yapılandırma",
-          "groupNameTaken": "Grup adı zaten alınmış"
+          "groupNameTaken": "Grup adı zaten alınmış",
+          "deckCardIdsUnique": "",
+          "deckItemOnOneCard": ""
         }
       }
     },
@@ -2420,10 +2443,98 @@
         }
       },
       "remove": {
-        "message": "Bu konteyner kaldırılsın mı? İçeriği çevresindeki alana taşınacak."
+        "message": "Bu konteyner kaldırılsın mı? İçeriği çevresindeki alana taşınacak.",
+        "blocked": ""
       },
       "editBar": {
         "edit": "Düzenle"
+      },
+      "deck": {
+        "roleDescription": "",
+        "choose": "",
+        "pause": "",
+        "resume": "",
+        "empty": "",
+        "renameHint": "",
+        "region": "",
+        "shortPosition": "",
+        "cardTitle": "",
+        "previous": "",
+        "next": "",
+        "menu": "",
+        "add": "",
+        "enable": "",
+        "rename": "",
+        "moveEarlier": "",
+        "moveLater": "",
+        "settings": "",
+        "remove": "",
+        "confirmRemove": "",
+        "confirmTurnOff": "",
+        "removeBlocked": "",
+        "turnOff": "",
+        "target": "",
+        "currentCard": "",
+        "error": {
+          "title": "",
+          "add": "",
+          "enable": "",
+          "rename": "",
+          "remove": "",
+          "reorder": "",
+          "restore": "",
+          "duplicate": ""
+        },
+        "fitToContentUnavailable": "",
+        "field": {
+          "title": ""
+        },
+        "option": {
+          "title": "",
+          "rotate": {
+            "label": "",
+            "description": ""
+          },
+          "intervalSeconds": {
+            "label": ""
+          },
+          "pauseOnHover": {
+            "label": ""
+          },
+          "resumeAfterSeconds": {
+            "label": "",
+            "description": ""
+          },
+          "firstCard": {
+            "label": "",
+            "option": {
+              "first": "",
+              "lastViewed": "",
+              "random": ""
+            }
+          },
+          "transition": {
+            "label": "",
+            "option": {
+              "roll": "",
+              "fade": "",
+              "none": "Yok"
+            }
+          },
+          "indicator": {
+            "label": "",
+            "option": {
+              "fill": "",
+              "dots": "",
+              "count": "Sayı",
+              "bar": "",
+              "none": "Yok"
+            }
+          },
+          "showTitle": {
+            "label": ""
+          }
+        }
       }
     }
   },
@@ -2463,7 +2574,8 @@
         "description": "Widget'ın görünmesi gereken yeri seçin. Daha sonra yine taşıyabilirsiniz.",
         "mainCanvas": "Ana tuval",
         "leftRail": "Sol kenar çubuğu",
-        "rightRail": "Sağ kenar çubuğu"
+        "rightRail": "Sağ kenar çubuğu",
+        "unavailable": ""
       },
       "connectionStatus": {
         "ready": "Hazır",
@@ -2512,12 +2624,18 @@
       "pasteInvalid": "Panoda geçerli Homarr panel öğeleri yok.",
       "pasteUnavailable": "Kopyalanan öğeler bu panele sığmıyor.",
       "removed": "{count, plural, one {# öğe kaldırıldı} other {# öğe kaldırıldı}}",
+      "confirmDelete": "",
+      "confirmCut": "",
+      "hiddenLocations": "",
+      "cut": "",
       "move": "Taşı",
       "moveTo": "Seçilen öğeleri taşı",
       "clear": "Seçimi temizle",
       "clearShortcut": "Seçimi temizle (Escape)",
+      "keyboardToggle": "",
       "saveErrorTitle": "Öğeler güncellenemiyor",
       "saveErrorMessage": "Değişiklikler kaydedilemedi. Panel yenilendi.",
+      "draftSaveError": "",
       "moveUnavailableTitle": "Seçilen öğeler taşınamıyor",
       "moveUnavailableMessage": "Hedefte seçimin tamamı için yeterli alan yok.",
       "moveToTab": "",
@@ -2526,6 +2644,7 @@
     "moveResize": {
       "title": "Öğeyi Taşı / Yeniden Boyutlandır",
       "sizeOverlap": "",
+      "rejected": "",
       "entryLabel": "{name}, sütun {column}, satır {row}",
       "target": {
         "numbered": "{name}, hedef {index}",
@@ -2909,6 +3028,10 @@
       "option": {
         "showToggleAllButtons": {
           "label": "Tüm Geçiş Yap Düğmelerini Göster"
+        },
+        "fillAvailableSpace": {
+          "label": "",
+          "description": ""
         }
       },
       "error": {
@@ -3251,12 +3374,26 @@
         },
         "isBedrockServer": {
           "label": "Bedrock sunucusu"
+        },
+        "provider": {
+          "label": "",
+          "description": ""
+        },
+        "showDetails": {
+          "label": ""
+        },
+        "showHistory": {
+          "label": "",
+          "description": ""
         }
       },
       "status": {
         "online": "Çevrimiçi",
-        "offline": "Çevrimdışı"
-      }
+        "offline": "Çevrimdışı",
+        "stale": ""
+      },
+      "latencyHint": "",
+      "history": ""
     },
     "timetable": {
       "name": "Zaman Çizelgesi",
@@ -3359,6 +3496,7 @@
         }
       },
       "saveFailed": "Not kaydedilemedi",
+      "refreshFailed": "",
       "documentStats": "{words, plural, one {# kelime} other {# kelime}} · {characters, plural, one {# karakter} other {# karakter}}"
     },
     "anchorNote": {
@@ -4189,6 +4327,67 @@
         "cluster": "Küme"
       },
       "option": {
+        "visibleStorageVolumes": {
+          "description": ""
+        },
+        "sources": {
+          "selectAll": "",
+          "clear": "",
+          "search": "",
+          "more": "",
+          "collapse": ""
+        },
+        "presentation": {
+          "label": "",
+          "description": "",
+          "adaptive": "",
+          "list": "Liste",
+          "table": "Tablo",
+          "cards": "",
+          "history": ""
+        },
+        "healthFilter": {
+          "label": ""
+        },
+        "systemSort": {
+          "label": "",
+          "configured": "",
+          "name": "",
+          "attention": "",
+          "cpu": "",
+          "memory": "",
+          "storage": "",
+          "provider": ""
+        },
+        "density": {
+          "label": "",
+          "auto": "",
+          "compact": "",
+          "comfortable": ""
+        },
+        "metricOrder": {
+          "label": "",
+          "add": "",
+          "automatic": "",
+          "customize": "",
+          "reset": "",
+          "reorder": "",
+          "position": "",
+          "remove": "",
+          "removeNamed": ""
+        },
+        "historyWindow": {
+          "label": ""
+        },
+        "cpuThreshold": {
+          "label": ""
+        },
+        "memoryThreshold": {
+          "label": ""
+        },
+        "storageThreshold": {
+          "label": ""
+        },
         "fahrenheit": {
           "label": "Fahrenheit cinsinden CPU Sıcaklığı"
         },
@@ -4219,7 +4418,9 @@
           "label": "Görünür küme alanları"
         },
         "sectionIndicatorRequirement": {
-          "label": "Bölüm göstergesi gereksinimi"
+          "label": "Bölüm göstergesi gereksinimi",
+          "all": "",
+          "any": ""
         }
       },
       "popover": {
@@ -4292,6 +4493,133 @@
             "node": "Düğüm"
           }
         }
+      },
+      "rework": {
+        "systems": "",
+        "sources": "",
+        "selectSystem": "{name} uygulamasını seç",
+        "unavailable": "",
+        "unavailableDescription": "",
+        "stale": "",
+        "recentActivity": "",
+        "observedHistory": "",
+        "historyWindow": "",
+        "history5m": "",
+        "history15m": "",
+        "waitingHistory": "",
+        "historyIntervalTooLong": "",
+        "cpu": "CPU",
+        "memory": "Bellek",
+        "memoryUsed": "",
+        "memoryAvailable": "Kullanılabilir",
+        "cpuTemperature": "",
+        "network": "Ağ",
+        "download": "İndirme",
+        "upload": "Yükleme",
+        "storage": "Depolama",
+        "capacity": "Kapasite",
+        "diskHealth": "",
+        "poolHealth": "",
+        "volumeHealth": "",
+        "name": "İş adı",
+        "temperature": "",
+        "healthy": "Sağlıklı",
+        "attention": "",
+        "unknown": "",
+        "storageSpace": "",
+        "capacityUnknown": "",
+        "graphics": "",
+        "gpuUsage": "",
+        "gpuMemory": "",
+        "gpuTemperature": "",
+        "fanSpeed": "",
+        "uptime": "Çalışma Süresi",
+        "uptimeDays": "",
+        "uptimeHours": "",
+        "uptimeMinutes": "",
+        "processor": "",
+        "version": "Sürüm",
+        "loadAverage": "",
+        "reboot": "",
+        "updates": "",
+        "diskIssues": "",
+        "noMetrics": "",
+        "saveFailed": "",
+        "saveFailedMessage": "",
+        "clusterResources": "",
+        "resourceStatus": "Durum",
+        "clusterUnavailable": "",
+        "clusterRetry": "",
+        "clusterStorage": "",
+        "clusterCores": "",
+        "clusterActive": "",
+        "noClusterResources": "",
+        "resourceNetwork": "",
+        "resourceDiskIO": "",
+        "nodeUptime": "",
+        "inspectResource": "",
+        "received": "Alınan",
+        "sent": "Gönderilen",
+        "read": "Okuma",
+        "written": "",
+        "refreshFailed": "",
+        "refreshPending": "",
+        "cpuAverage": "",
+        "columns": "Sütunlar",
+        "moveColumnEarlier": "",
+        "moveColumnLater": "",
+        "narrowColumn": "",
+        "widenColumn": "",
+        "columnWidth": "",
+        "automaticWidth": "",
+        "resetLayout": "",
+        "thisSession": "",
+        "volumeCount": "",
+        "gpuCount": "",
+        "system": "Sistem",
+        "inspectSystem": "",
+        "attentionCount": "",
+        "allSystems": "",
+        "filterSystems": "",
+        "noAttention": "",
+        "inspectHint": "",
+        "pageRange": "",
+        "previousPage": "",
+        "nextPage": "",
+        "mostUsedVolume": "",
+        "details": "Ayrıntılar",
+        "highStorage": "",
+        "highCpu": "",
+        "highMemory": "",
+        "freeSpace": "",
+        "closeSystemDetails": "",
+        "staleShort": "",
+        "historyMetric": "",
+        "resourceOverview": "",
+        "resourcePlacement": "",
+        "resourcePage": "",
+        "resourcePrevious": "",
+        "resourceNext": "",
+        "systemInfo": "Bilgi",
+        "systemSections": "",
+        "previousItems": "",
+        "nextItems": "",
+        "unavailableHistory": "",
+        "advancedCompare": "",
+        "advancedHistory": "Geçmiş",
+        "advancedViews": "",
+        "advancedSort": "",
+        "advancedWidgetOrder": "",
+        "advancedInspect": "",
+        "advancedNoHistory": "",
+        "advancedNoStorage": "",
+        "clusterWorkloads": "",
+        "clusterNodeComparison": "",
+        "clusterOfflineNodes": "",
+        "clusterWorkloadCount": "",
+        "clusterAllWorkloads": "",
+        "clusterStorageRisk": "",
+        "clusterInspectNode": ""
       }
     },
     "dockerContainers": {
@@ -5951,6 +6279,9 @@
         "hideLogos": {
           "label": "Logoları gizle"
         },
+        "playSound": {
+          "label": ""
+        },
         "messageFormat": {
           "label": "İleti biçimi",
           "option": {
@@ -5961,11 +6292,24 @@
           }
         }
       },
+      "enableAndTestSound": "",
       "openService": "Bildirim hizmetini aç",
       "deleteNotification": "Gotify'dan bildirimi sil",
       "dismissNotification": "",
+      "deleteAllButton": "",
+      "deleteFirstButton": "",
+      "deleteAllConfirmationMessage": "",
+      "deleteAllBusyMessage": "",
+      "deleteAllFailed": "",
+      "deleteAllUnconfirmedMessage": "",
+      "deleteAllFailedMessage": "",
+      "deleteAndRefreshFailedMessage": "",
+      "refreshNotificationsFailed": "",
+      "refreshNotificationsFailedMessage": "",
       "deleteFailed": "Bildirim silinemedi",
-      "deleteFailedMessage": "Bildirim silinemedi. Lütfen yeniden deneyin."
+      "deleteFailedMessage": "Bildirim silinemedi. Lütfen yeniden deneyin.",
+      "refreshFailed": "",
+      "refreshFailedMessage": ""
     },
     "speedtestTracker": {
       "name": "Speedtest Tracker",
@@ -6001,6 +6345,40 @@
       "ok": "Tamam",
       "fail": "Başarısız",
       "noSectionsEnabled": "Widget seçeneklerinde en az bir bölümü etkinleştirin.",
+      "state": {
+        "running": "",
+        "failed": "",
+        "healthy": "Sağlıklı",
+        "unhealthy": "Sağlıksız",
+        "unknown": "Bilinmeyen"
+      },
+      "status": {
+        "completed": "Tamamlandı",
+        "failed": "Başarısız",
+        "skipped": "",
+        "running": "Çalışıyor"
+      },
+      "range": {
+        "day": "",
+        "week": "7 gün"
+      },
+      "summary": {
+        "min": "En Düşük",
+        "average": "",
+        "max": "Maksimum"
+      },
+      "jitter": "",
+      "packetLoss": "",
+      "history": "Geçmiş",
+      "lastHours": "",
+      "lastTests": "",
+      "lastTest": "",
+      "testsInRange": "",
+      "noTestsInRange": "",
+      "server": "",
+      "isp": "",
+      "viewResult": "",
+      "time": "",
       "error": {
         "internalServerError": "Hız testi verileri alınamadı"
       }
@@ -6355,6 +6733,17 @@
     "beszelSystemTable": {
       "name": "Beszel Sistemleri (Tablo)",
       "description": "Sıralanabilir sütunlar ve durum göstergeleri ile tüm Beszel tarafından izlenen sistemlerin tablo görünümü",
+      "columnSettings": {
+        "open": "",
+        "position": "",
+        "width": "",
+        "moveEarlier": "",
+        "moveLater": "",
+        "narrower": "",
+        "wider": "",
+        "moved": "",
+        "resized": ""
+      },
       "option": {
         "fahrenheit": {
           "label": "Fahrenheit cinsinden sıcaklık"
@@ -6548,6 +6937,12 @@
     "beszel": {
       "error": {
         "internalServerError": "Beszel'e bağlanılamadı. Entegrasyon ayarlarınızı kontrol edin."
+      },
+      "status": {
+        "up": "Toplam gönderilen",
+        "down": "Toplam İndirme",
+        "paused": "Duraklatıldı",
+        "pending": "Bekleyen"
       },
       "empty": {
         "noSystems": "Sistem bulunamadı"
@@ -6913,6 +7308,8 @@
       "agents": {
         "title": "",
         "total": "",
+        "layoutSaveTitle": "",
+        "layoutSaveMessage": "",
         "status": {
           "active": "Aktif",
           "disconnected": "Bağlantısı kesildi",
@@ -7332,6 +7729,10 @@
       "opacity": {
         "label": "Opaklık"
       },
+      "containerOpacity": {
+        "label": "",
+        "inherit": ""
+      },
       "iconColor": {
         "label": "Simge rengi"
       },
@@ -7378,6 +7779,9 @@
           "responsive": {
             "title": "Duyarlı yerleşimler",
             "description": "Her yerleşim kendi widget konumlarını ve boyutlarını korur. Mobil ve Temel her zaman kullanılabilir; ek kesme noktalarında özel yerleşimler ekleyin.",
+            "breakpointConflict": "",
+            "unconfirmedSave": "",
+            "confirmBeforeRemoval": "",
             "action": {
               "add": "Yerleşim Ekle"
             }
@@ -8650,6 +9054,16 @@
       "totalMemory": "Toplam Bellek: {memory}"
     },
     "field": {
+      "health": {
+        "label": "Sağlık kontrolü",
+        "option": {
+          "none": "",
+          "starting": "",
+          "healthy": "Sağlıklı",
+          "unhealthy": "Sağlıksız",
+          "unknown": ""
+        }
+      },
       "state": {
         "option": {
           "created": "Oluşturuldu",

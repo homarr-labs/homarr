@@ -135,6 +135,7 @@ export const WidgetLivePreview = ({
                         width={width || fallbackWidth}
                         height={height || fallbackHeight}
                         displayScale={displayScale}
+                        isPreview
                         isEditMode={isEditMode}
                         displayMode="compact"
                         boardId={boardId}

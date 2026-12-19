@@ -25,7 +25,7 @@ export const AreaSizeInputs = ({ compact = false }: { compact?: boolean }) => {
       }}
     >
       {compact && (
-        <Text size="xs" c="dimmed">
+        <Text size="xs" c="var(--mantine-color-text)">
           {t("common.field.size")}
         </Text>
       )}
@@ -51,7 +51,7 @@ export const AreaSizeInputs = ({ compact = false }: { compact?: boolean }) => {
           if (typeof value === "number") addInPlaceActions.resizeTo(value, h);
         }}
       />
-      <Text size="xs" c="dimmed" aria-hidden>
+      <Text size="xs" c="var(--mantine-color-text)" aria-hidden>
         ×
       </Text>
       <NumberInput

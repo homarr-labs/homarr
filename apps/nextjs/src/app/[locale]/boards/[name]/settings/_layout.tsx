@@ -35,13 +35,22 @@ import classes from "./_layout.module.css";
 interface Props {
   board: Board;
   form: UseFormReturnType<FormValues>;
+  hasChanges: boolean;
   isSaving: boolean;
+  onRemoveLayout: (index: number) => void;
   saveSettingsAsync: () => Promise<FormValues | null>;
 }
 
 const layoutRoleOrder = { base: 0, custom: 1, mobile: 2 } as const;
 
-export const LayoutSettingsContent = ({ board, form, isSaving, saveSettingsAsync }: Props) => {
+export const LayoutSettingsContent = ({
+  board,
+  form,
+  hasChanges,
+  isSaving,
+  onRemoveLayout,
+  saveSettingsAsync,
+}: Props) => {
   const tBoard = useI18n("board");
   const tLayout = useI18n("layout");
   const tCommon = useI18n("common");
@@ -73,10 +82,20 @@ export const LayoutSettingsContent = ({ board, form, isSaving, saveSettingsAsync
   const openLayoutEditorAsync = async (layout: FormValues["layouts"][number]) => {
     setEditingLayoutId(layout.id);
     try {
-      const persistedLayout = board.layouts.find((candidate) => candidate.id === layout.id);
-      const savedValues = form.isDirty() || !persistedLayout ? await saveSettingsAsync() : form.values;
-      const canonicalLayout = savedValues ? findCanonicalLayout(savedValues.layouts, layout) : undefined;
-      if (!canonicalLayout) return;
+      const isDraft = !form.getInitialValues().layouts.some((candidate) => candidate.id === layout.id);
+      const savedValues = hasChanges || isDraft ? await saveSettingsAsync() : form.values;
+      if (!savedValues) return;
+      const canonicalLayout = savedValues.layouts.find((candidate) => {
+        if (isDraft) return candidate.breakpoint === layout.breakpoint && candidate.role === layout.role;
+        return candidate.id === layout.id;
+      });
+      if (!canonicalLayout) {
+        showErrorNotification({
+          title: tCommon("notification.update.error"),
+          message: tCommon("notification.update.boardConflict"),
+        });
+        return;
+      }
 
       router.push(`/boards/${board.name}?layout=${encodeURIComponent(canonicalLayout.id)}&edit=true&returnTo=settings`);
     } finally {
@@ -240,12 +259,7 @@ export const LayoutSettingsContent = ({ board, form, isSaving, saveSettingsAsync
                       variant="subtle"
                       color="red"
                       disabled={isSaving}
-                      onClick={() => {
-                        form.setFieldValue(
-                          "layouts",
-                          form.values.layouts.filter((candidate) => candidate.id !== layout.id),
-                        );
-                      }}
+                      onClick={() => onRemoveLayout(index)}
                     >
                       {tCommon("action.remove")}
                     </Button>
@@ -259,7 +273,7 @@ export const LayoutSettingsContent = ({ board, form, isSaving, saveSettingsAsync
                   disabled={isSaving || !form.isValid()}
                   onClick={() => void openLayoutEditorAsync(layout)}
                 >
-                  {form.isDirty() || !persistedLayout
+                  {hasChanges || !persistedLayout
                     ? tBoard("setting.section.layout.edit.saveAndEdit")
                     : tBoard("setting.section.layout.edit.action")}
                 </Button>
@@ -271,10 +285,6 @@ export const LayoutSettingsContent = ({ board, form, isSaving, saveSettingsAsync
     </SectionCard>
   );
 };
-
-const findCanonicalLayout = (layouts: FormValues["layouts"], layout: FormValues["layouts"][number]) =>
-  layouts.find((candidate) => candidate.id === layout.id) ??
-  layouts.find((candidate) => candidate.breakpoint === layout.breakpoint && candidate.role === layout.role);
 
 const getNextCustomBreakpoint = (layouts: Array<{ breakpoint: number }>) => {
   const sortedBreakpoints = layouts

@@ -25,7 +25,7 @@ import classes from "./component.module.css";
 
 import type { WidgetComponentProps } from "../definition";
 import type { WazuhView } from "./views";
-import { getVisibleWazuhViews, resolveWazuhView } from "./views";
+import { getVisibleWazuhViews, getWazuhOptionsScope, resolveWazuhView } from "./views";
 import { WazuhAgentsView } from "./views/agents";
 import { WazuhAlertsView } from "./views/alerts";
 import { WazuhAuthFailuresView } from "./views/auth-failures";
@@ -62,36 +62,40 @@ export default function WazuhWidget(props: WidgetComponentProps<"wazuh">) {
   const { options, setOptions, boardId, itemId } = props;
   const t = useI18n("widget.wazuh");
   const board = useOptionalBoard();
+  const instanceId = board?.items.find((item) => item.id === itemId)?.instanceId;
   const { data: session } = useSession();
   const hasChangeAccess = board ? constructBoardPermissions(board, session).hasChangeAccess : false;
   const savePendingRef = useRef(false);
-  const { mutate: saveItemOptions } = clientApi.widget.options.saveItemOptions.useMutation({
-    onError: () => showErrorNotification({ title: t("error.viewSaveTitle"), message: t("error.viewSaveMessage") }),
+  const {
+    mutateAsync: saveItemOptions,
+    isPending,
+    variables,
+  } = clientApi.widget.options.saveGuardedItemOptions.useMutation({
+    scope: getWazuhOptionsScope(boardId, itemId),
   });
 
   const visibleViews = getVisibleWazuhViews(options.visibleViews);
-  const view = resolveWazuhView(options.view, visibleViews);
+  const pendingView = isPending && variables.expectedInstanceId === instanceId;
+  const view = resolveWazuhView(pendingView ? variables.newOptions.view : options.view, visibleViews);
 
-  // Same flow as the Beszel system switcher: update locally first, then persist the invisible option.
   const handleViewChange = useCallback(
-    (value: string | null) => {
+    async (value: string | null) => {
       if (!value || value === options.view || savePendingRef.current) return;
-      const previousValue = options.view;
-      const newView = value as WazuhView;
-      setOptions({ newOptions: { view: newView } });
-      if (!hasChangeAccess || !boardId || !itemId) return;
+      const newOptions = { view: value as WazuhView };
+      if (!hasChangeAccess || !boardId || !itemId || instanceId === undefined) {
+        setOptions({ newOptions });
+        return;
+      }
       savePendingRef.current = true;
-      saveItemOptions(
-        { boardId, itemId, newOptions: { view: newView } },
-        {
-          onError: () => setOptions({ newOptions: { view: previousValue } }),
-          onSettled: () => {
-            savePendingRef.current = false;
-          },
-        },
-      );
+      try {
+        await saveItemOptions({ boardId, itemId, expectedInstanceId: instanceId, newOptions });
+      } catch {
+        showErrorNotification({ title: t("error.viewSaveTitle"), message: t("error.viewSaveMessage") });
+      } finally {
+        savePendingRef.current = false;
+      }
     },
-    [boardId, hasChangeAccess, itemId, options.view, saveItemOptions, setOptions],
+    [boardId, hasChangeAccess, instanceId, itemId, options.view, saveItemOptions, setOptions, t],
   );
 
   if (visibleViews.length <= 1) {

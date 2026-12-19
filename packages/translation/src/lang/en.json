@@ -4,6 +4,7 @@
       "navigationLabel": "Onboarding sections",
       "back": "Back",
       "buildBoard": "Build my board",
+      "draftWriteFailed": "Your browser couldn’t save all your choices. Finish setup before reloading or closing this tab to keep them.",
       "common": {
         "unknownError": "Something went wrong. Your choices are still here; try again."
       },
@@ -217,6 +218,7 @@
         "dockerWarningTitle": "Some Docker labels changed during setup",
         "dockerWarningDescription": "{count, plural, one {# selected Docker result could not be applied because its service changed, targeted another board, or its widget was incompatible} other {# selected Docker results could not be applied because services changed, targeted another board, or their widgets were incompatible}}.",
         "errorTitle": "Board could not be built",
+        "inProgress": "Another setup request is in progress. Wait for it to finish before trying again.",
         "progress": {
           "applying": "Testing connections and building your board",
           "done": "Your board is ready"
@@ -224,7 +226,12 @@
       },
       "finish": {
         "title": "Your first board is ready.",
-        "description": "Homarr connected the pieces you selected and kept the rest editable. Open the board now; the short in-product tour can show you edit mode, widgets, layouts, and search.",
+        "description": "Open the board to review your apps and widgets. A short tour will show you how to edit the layout and use search.",
+        "recoveredTitle": "Setup is complete.",
+        "alreadyComplete": "Setup finished before this submission. The choices in this tab did not change the saved board.",
+        "unconfirmed": "Homarr couldn’t confirm whether the choices in this tab were saved.",
+        "checkBoard": "Check the saved board for missing services or skipped Docker widgets.",
+        "openSavedBoard": "Open saved board",
         "openBoard": "Open my board",
         "manageTitle": "Manage",
         "manageDescription": "Fine-tune apps, integrations, boards, users, and server settings.",
@@ -850,7 +857,7 @@
   },
   "tips": {
     "dismiss": "Dismiss tip",
-    "multiSelectApps": "Tip: Hold Ctrl / ⌘ to select multiple apps at once"
+    "multiSelectApps": "Ctrl / ⌘ + click selects multiple items. On the keyboard, focus an item and press Ctrl / ⌘ + Space."
   },
   "customWidget": {
     "secretEntry": {
@@ -1477,11 +1484,14 @@
       "edit": {
         "title": "Edit {name} integration",
         "notification": {
+          "cacheRefreshFailed": "The integration was saved, but the cache could not be refreshed. If widgets still show old data after Redis recovers, save the integration again.",
           "success": {
             "message": "The integration was successfully saved"
           },
           "error": {
-            "message": "The integration could not be saved"
+            "message": "The integration could not be saved",
+            "conflict": "This integration changed while you were saving. Reload the page and review the latest settings before trying again.",
+            "missingSecret": "Enter the credentials for this URL and try again."
           }
         },
         "app": {
@@ -1619,6 +1629,10 @@
         "authorization": {
           "title": "Authorization error",
           "description": "The request was not authorized. Please verify that the credentials are correct and you have them configured with enough permissions."
+        },
+        "credentialVerificationUnavailable": {
+          "title": "Could not verify the API key",
+          "description": "Check that the llama.cpp server URL exposes GET /props directly and requires the API key for that endpoint. If the server runs without authentication, select No secrets."
         },
         "statusCode": {
           "title": "Response error",
@@ -1807,6 +1821,7 @@
         "tooltip": "This required secret has not been set yet"
       },
       "secureNotice": "This secret cannot be retrieved after creation",
+      "fenrusDashboardNotice": "In FileFlows, enable Config → General → Fenrus Dashboard Endpoint and copy its token. Use the FileFlows base URL above.",
       "reset": {
         "title": "Reset secret",
         "message": "Are you sure you want to reset this secret?"
@@ -1816,6 +1831,7 @@
         "title": "Remove secret",
         "message": "Are you sure you want to remove this stored secret?"
       },
+      "apiKeyOverHttp": "HTTP sends your API key without encryption, even during a connection test. Use HTTPS unless you trust the entire network path.",
       "noSecretsRequired": {
         "segmentTitle": "No secrets",
         "text": "No secrets required for this integration"
@@ -1844,6 +1860,10 @@
         "personalAccessToken": {
           "label": "Personal Access Token",
           "newLabel": "New Personal Access Token"
+        },
+        "fenrusDashboardToken": {
+          "label": "Fenrus dashboard token",
+          "newLabel": "New Fenrus dashboard token"
         },
         "topic": {
           "label": "Topic",
@@ -2070,6 +2090,7 @@
       },
       "update": {
         "success": "Changes applied successfully",
+        "boardConflict": "Board changed since it was loaded. Reload the board before saving.",
         "error": "Unable to apply changes"
       },
       "transfer": {
@@ -2149,7 +2170,9 @@
           "invalidFileName": "Invalid file name",
           "fileTooLarge": "File is too large, maximum size is {maxSize}",
           "invalidConfiguration": "Invalid configuration",
-          "groupNameTaken": "Group name already taken"
+          "groupNameTaken": "Group name already taken",
+          "deckCardIdsUnique": "Each deck card needs a unique ID",
+          "deckItemOnOneCard": "An item can be on only one card of a deck"
         }
       }
     },
@@ -2420,10 +2443,98 @@
         }
       },
       "remove": {
-        "message": "Remove this container? Its contents will move into the surrounding area."
+        "message": "Remove this container? Its contents will move into the surrounding area.",
+        "blocked": "The contents don’t fit in the surrounding area on every layout. Move some items out first."
       },
       "editBar": {
         "edit": "Edit"
+      },
+      "deck": {
+        "roleDescription": "deck",
+        "choose": "Choose a card in {name}: {title}, {index} of {count}",
+        "pause": "Pause rotation in {name}",
+        "resume": "Resume rotation in {name}",
+        "empty": "No widgets on this card",
+        "renameHint": "Leave blank to use “{title}”. Up to 64 characters.",
+        "region": "{name}, card {index} of {count}: {title}. Use the up and down arrow keys to change cards.",
+        "shortPosition": "{index}/{count}",
+        "cardTitle": "Card {index}",
+        "previous": "Show the previous card in {name}",
+        "next": "Show the next card in {name}",
+        "menu": "Options for {title} in {name}",
+        "add": "Add card",
+        "enable": "Restore deck",
+        "rename": "Rename card",
+        "moveEarlier": "Move card earlier",
+        "moveLater": "Move card later",
+        "settings": "Deck settings",
+        "remove": "Remove card",
+        "confirmRemove": "Remove “{title}”?",
+        "confirmTurnOff": "Turn off the deck in {name}?",
+        "removeBlocked": "Move or remove this card's items before removing it",
+        "turnOff": "Turn off deck",
+        "target": "{container}: {card}",
+        "currentCard": "{title} · {index}/{count}",
+        "error": {
+          "title": "Unable to change the deck",
+          "add": "A deck holds up to 32 cards, and a container with more than 128 items cannot become a deck.",
+          "enable": "The saved cards don’t have enough room. Move some widgets out of this container in every layout, then try again.",
+          "rename": "The card could not be renamed.",
+          "remove": "Move or remove this card's items before removing it. Containers inside the deck stay on the first card and must not overlap its items.",
+          "reorder": "The card could not be moved. Containers inside the deck stay on the first card and must not overlap its items.",
+          "restore": "The removed items could not be put back on their deck cards.",
+          "duplicate": "This card has no room for a copy in one of its layouts."
+        },
+        "fitToContentUnavailable": "Decks keep the height of their tallest card, so fit to content is off while this container is a deck.",
+        "field": {
+          "title": "Card name"
+        },
+        "option": {
+          "title": "Deck",
+          "rotate": {
+            "label": "Rotate cards automatically",
+            "description": "Show the next card after the interval"
+          },
+          "intervalSeconds": {
+            "label": "Rotation interval (seconds)"
+          },
+          "pauseOnHover": {
+            "label": "Pause while pointed at or focused"
+          },
+          "resumeAfterSeconds": {
+            "label": "Resume rotation after a manual change (seconds)",
+            "description": "0 resumes on the next interval"
+          },
+          "firstCard": {
+            "label": "Card shown first",
+            "option": {
+              "first": "First card",
+              "lastViewed": "Last viewed card",
+              "random": "Random card"
+            }
+          },
+          "transition": {
+            "label": "Transition",
+            "option": {
+              "roll": "Roll",
+              "fade": "Fade",
+              "none": "None"
+            }
+          },
+          "indicator": {
+            "label": "Indicator",
+            "option": {
+              "fill": "Sliding fill",
+              "dots": "Dots",
+              "count": "Count",
+              "bar": "Bar",
+              "none": "None"
+            }
+          },
+          "showTitle": {
+            "label": "Show the card name in the footer"
+          }
+        }
       }
     }
   },
@@ -2463,7 +2574,8 @@
         "description": "Choose where the widget should appear. You can still move it later.",
         "mainCanvas": "Main canvas",
         "leftRail": "Left rail",
-        "rightRail": "Right rail"
+        "rightRail": "Right rail",
+        "unavailable": "This deck card is no longer available. Choose where the widget should appear."
       },
       "connectionStatus": {
         "ready": "Ready",
@@ -2512,12 +2624,18 @@
       "pasteInvalid": "The clipboard does not contain valid Homarr board items.",
       "pasteUnavailable": "The copied items do not fit on this board.",
       "removed": "{count, plural, one {# item removed} other {# items removed}}",
+      "confirmDelete": "{count, plural, one {Delete # selected widget?} other {Delete # selected widgets?}}",
+      "confirmCut": "{count, plural, one {Cut # selected widget?} other {Cut # selected widgets?}}",
+      "hiddenLocations": "{count, plural, one {# selected widget is hidden in:} other {# selected widgets are hidden in:}}",
+      "cut": "Cut",
       "move": "Move",
       "moveTo": "Move selected items",
       "clear": "Clear selection",
       "clearShortcut": "Clear selection (Escape)",
+      "keyboardToggle": "Press Control or Command plus Space to add or remove this item from the selection.",
       "saveErrorTitle": "Unable to update items",
       "saveErrorMessage": "The changes could not be saved. The board was refreshed.",
+      "draftSaveError": "Your changes are still in the editor. Try saving the board again.",
       "moveUnavailableTitle": "Unable to move selected items",
       "moveUnavailableMessage": "The destination does not have enough room for the entire selection.",
       "moveToTab": "Move to tab",
@@ -2526,6 +2644,7 @@
     "moveResize": {
       "title": "Move / resize item",
       "sizeOverlap": "This size overlaps another container. Reduce the size or change the position to make room.",
+      "rejected": "This item can't be placed here. Choose another destination or make room, then try again.",
       "entryLabel": "{name}, column {column}, row {row}",
       "target": {
         "numbered": "{name}, destination {index}",
@@ -2909,6 +3028,10 @@
       "option": {
         "showToggleAllButtons": {
           "label": "Show Toggle All Buttons"
+        },
+        "fillAvailableSpace": {
+          "label": "Fill available space",
+          "description": "Stretch the controls and their buttons to fill the widget."
         }
       },
       "error": {
@@ -3251,12 +3374,26 @@
         },
         "isBedrockServer": {
           "label": "Bedrock server"
+        },
+        "provider": {
+          "label": "Status provider",
+          "description": "The public API that checks the server"
+        },
+        "showDetails": {
+          "label": "Show version, latency and MOTD"
+        },
+        "showHistory": {
+          "label": "Show player history",
+          "description": "Average players over the last 24 hours"
         }
       },
       "status": {
         "online": "Online",
-        "offline": "Offline"
-      }
+        "offline": "Offline",
+        "stale": "Could not refresh. Showing the last known status."
+      },
+      "latencyHint": "Latency is measured from the status provider, not from your network",
+      "history": "Average players over the last 24 hours"
     },
     "timetable": {
       "name": "Timetable",
@@ -3359,6 +3496,7 @@
         }
       },
       "saveFailed": "Unable to save note",
+      "refreshFailed": "Note saved. Reload the board to see the latest changes.",
       "documentStats": "{words, plural, one {# word} other {# words}} · {characters, plural, one {# character} other {# characters}}"
     },
     "anchorNote": {
@@ -3494,7 +3632,7 @@
         },
         "title": {
           "label": "Title",
-          "description": "Leave empty to use the room name"
+          "description": "Leave empty to hide the widget heading"
         },
         "blocks": {
           "label": "Blocks",
@@ -4190,6 +4328,67 @@
         "cluster": "Cluster"
       },
       "option": {
+        "visibleStorageVolumes": {
+          "description": "Choose the OpenMediaVault and Synology volumes to monitor, or leave empty to show all. Other providers always show all reported volumes."
+        },
+        "sources": {
+          "selectAll": "Select all sources",
+          "clear": "Clear selection",
+          "search": "Find a source",
+          "more": "Show {count} more",
+          "collapse": "Show fewer"
+        },
+        "presentation": {
+          "label": "System layout",
+          "description": "History charts start with readings received while the board is open. Small tiles show the readings as a list.",
+          "adaptive": "Automatic",
+          "list": "List",
+          "table": "Table",
+          "cards": "Cards",
+          "history": "History chart"
+        },
+        "healthFilter": {
+          "label": "Show systems"
+        },
+        "systemSort": {
+          "label": "System order",
+          "configured": "Integration order",
+          "name": "Name (A–Z)",
+          "attention": "Needs attention first",
+          "cpu": "Highest CPU usage",
+          "memory": "Highest memory usage",
+          "storage": "Fullest storage",
+          "provider": "Integration type"
+        },
+        "density": {
+          "label": "System density",
+          "auto": "Automatic",
+          "compact": "Compact",
+          "comfortable": "Comfortable"
+        },
+        "metricOrder": {
+          "label": "Dashboard metrics",
+          "add": "Add a metric",
+          "automatic": "Automatic · {metrics}",
+          "customize": "Customize automatic metrics",
+          "reset": "Use automatic metrics",
+          "reorder": "Reorder {name}",
+          "position": "Position of {name}",
+          "remove": "Remove metric",
+          "removeNamed": "Remove {name}"
+        },
+        "historyWindow": {
+          "label": "Default history window"
+        },
+        "cpuThreshold": {
+          "label": "CPU attention threshold (%)"
+        },
+        "memoryThreshold": {
+          "label": "Memory attention threshold (%)"
+        },
+        "storageThreshold": {
+          "label": "Storage attention threshold (%)"
+        },
         "fahrenheit": {
           "label": "CPU Temp in Fahrenheit"
         },
@@ -4220,7 +4419,9 @@
           "label": "Visible cluster sections"
         },
         "sectionIndicatorRequirement": {
-          "label": "Section indicator requirement"
+          "label": "Section indicator requirement",
+          "all": "All active",
+          "any": "Any active"
         }
       },
       "popover": {
@@ -4293,6 +4494,133 @@
             "node": "Node"
           }
         }
+      },
+      "rework": {
+        "systems": "Systems",
+        "sources": "{count} sources",
+        "selectSystem": "Select {name}",
+        "unavailable": "Unavailable",
+        "unavailableDescription": "This source is unavailable. Check its connection and permissions.",
+        "stale": "Last known reading · {time}",
+        "recentActivity": "Recent activity",
+        "observedHistory": "Observed while this board is open",
+        "historyWindow": "History window",
+        "history5m": "5 min",
+        "history15m": "15 min",
+        "waitingHistory": "Collecting samples…",
+        "historyIntervalTooLong": "The refresh interval is {seconds} seconds. Choose a longer history window or shorten the widget’s refresh interval to see a trend.",
+        "cpu": "CPU",
+        "memory": "Memory",
+        "memoryUsed": "Memory used",
+        "memoryAvailable": "Available",
+        "cpuTemperature": "CPU temperature",
+        "network": "Network",
+        "download": "Download",
+        "upload": "Upload",
+        "storage": "Storage",
+        "capacity": "Capacity",
+        "diskHealth": "Disk health",
+        "poolHealth": "Pool health",
+        "volumeHealth": "Volume health",
+        "name": "Name",
+        "temperature": "Temperature",
+        "healthy": "Healthy",
+        "attention": "Needs attention",
+        "unknown": "Not reported",
+        "storageSpace": "{used} used · {free} free",
+        "capacityUnknown": "Capacity not reported",
+        "graphics": "Graphics",
+        "gpuUsage": "GPU usage",
+        "gpuMemory": "GPU memory",
+        "gpuTemperature": "GPU temperature",
+        "fanSpeed": "{value} RPM",
+        "uptime": "Uptime",
+        "uptimeDays": "{days}d {hours}h",
+        "uptimeHours": "{hours}h {minutes}m",
+        "uptimeMinutes": "{minutes}m",
+        "processor": "Processor",
+        "version": "Version",
+        "loadAverage": "Load average · 1 / 5 / 15 min",
+        "reboot": "Restart required",
+        "updates": "{count, plural, one {# update available} other {# updates available}}",
+        "diskIssues": "{count, plural, one {# storage warning} other {# storage warnings}}",
+        "noMetrics": "No selected metrics are available for this system.",
+        "saveFailed": "Could not save preferences",
+        "saveFailedMessage": "Your changes could not be saved. Please try again.",
+        "clusterResources": "Cluster resources",
+        "resourceStatus": "Status",
+        "clusterUnavailable": "This cluster could not be reached. Check its connection and permissions.",
+        "clusterRetry": "Retry",
+        "clusterStorage": "Storage capacity",
+        "clusterCores": "{count, plural, one {# core} other {# cores}}",
+        "clusterActive": "{active} / {total} active",
+        "noClusterResources": "No resources in this section.",
+        "resourceNetwork": "Network counters",
+        "resourceDiskIO": "Disk counters",
+        "nodeUptime": "Longest node uptime",
+        "inspectResource": "Inspect {name}",
+        "received": "Received",
+        "sent": "Sent",
+        "read": "Read",
+        "written": "Written",
+        "refreshFailed": "Unable to refresh. Showing last known readings.",
+        "refreshPending": "Waiting for readings from {systems}.",
+        "cpuAverage": "Average CPU · 1 / 5 / 15 min",
+        "columns": "Columns",
+        "moveColumnEarlier": "Move {name} earlier",
+        "moveColumnLater": "Move {name} later",
+        "narrowColumn": "Make {name} narrower",
+        "widenColumn": "Make {name} wider",
+        "columnWidth": "{width} px",
+        "automaticWidth": "Automatic width",
+        "resetLayout": "Reset layout",
+        "thisSession": "This session",
+        "volumeCount": "{count, plural, one {# volume} other {# volumes}}",
+        "gpuCount": "{count, plural, one {# GPU} other {# GPUs}}",
+        "system": "System",
+        "inspectSystem": "Inspect {name}",
+        "attentionCount": "{count, plural, one {# needs attention} other {# need attention}}",
+        "allSystems": "All systems",
+        "filterSystems": "Filter systems",
+        "noAttention": "No systems need attention.",
+        "inspectHint": "Select a system for details",
+        "pageRange": "{first}–{last} of {total}",
+        "previousPage": "Previous systems",
+        "nextPage": "Next systems",
+        "mostUsedVolume": "Most used volume",
+        "details": "Details",
+        "highStorage": "{count, plural, one {High storage usage} other {High usage on # volumes}}",
+        "highCpu": "High CPU usage",
+        "highMemory": "High memory usage",
+        "freeSpace": "{value} free",
+        "closeSystemDetails": "Close system details",
+        "staleShort": "Stale",
+        "historyMetric": "Chart metric",
+        "resourceOverview": "Overview",
+        "resourcePlacement": "Placement",
+        "resourcePage": "{first}–{last} of {total}",
+        "resourcePrevious": "Previous resources",
+        "resourceNext": "Next resources",
+        "systemInfo": "Info",
+        "systemSections": "System details",
+        "previousItems": "Previous page",
+        "nextItems": "Next page",
+        "unavailableHistory": "Source unavailable · Showing last known readings.",
+        "advancedCompare": "Compare",
+        "advancedHistory": "History",
+        "advancedViews": "Analysis views",
+        "advancedSort": "Order systems",
+        "advancedWidgetOrder": "Widget order",
+        "advancedInspect": "Inspect a system",
+        "advancedNoHistory": "No observed readings for this metric.",
+        "advancedNoStorage": "No storage information is available.",
+        "clusterWorkloads": "Workloads",
+        "clusterNodeComparison": "Node comparison",
+        "clusterOfflineNodes": "{count, plural, one {# node offline} other {# nodes offline}}",
+        "clusterWorkloadCount": "{active} / {total} running",
+        "clusterAllWorkloads": "All workloads",
+        "clusterStorageRisk": "Highest storage usage first",
+        "clusterInspectNode": "Inspect a node"
       }
     },
     "dockerContainers": {
@@ -5568,7 +5896,7 @@
         },
         "descriptionMaxLength": {
           "label": "Description max length",
-          "description": "Maximum number of characters to keep from the feed description"
+          "description": "Maximum number of characters to keep from each post’s description"
         },
         "maximumAmountPosts": {
           "label": "Amount posts limit"
@@ -5952,6 +6280,9 @@
         "hideLogos": {
           "label": "Hide logos"
         },
+        "playSound": {
+          "label": "Play sound for new notifications"
+        },
         "messageFormat": {
           "label": "Message format",
           "option": {
@@ -5962,11 +6293,24 @@
           }
         }
       },
+      "enableAndTestSound": "Enable and test sound",
       "openService": "Open notification service",
       "deleteNotification": "Delete notification from Gotify",
       "dismissNotification": "Dismiss notification in Home Assistant",
+      "deleteAllButton": "Delete all",
+      "deleteFirstButton": "Delete first {count}",
+      "deleteAllConfirmationMessage": "Click again to delete {count, plural, one {# notification} other {# notifications}} across {integrations}{homeAssistant, select, true {. Home Assistant may dismiss a newer message with the same ID.} other {}}",
+      "deleteAllBusyMessage": "A previous deletion may still be running. Wait up to 90 seconds, then refresh the list.",
+      "deleteAllFailed": "Could not confirm all deletions",
+      "deleteAllUnconfirmedMessage": "The service may still delete messages. Wait until it finishes and check the service before trying again.",
+      "deleteAllFailedMessage": "Some notifications changed or their deletion could not be confirmed. Refresh and review the list before trying again.",
+      "deleteAndRefreshFailedMessage": "The list is out of date and some deletions may still finish. Check the service before trying again.",
+      "refreshNotificationsFailed": "Could not refresh notifications",
+      "refreshNotificationsFailedMessage": "The notifications may have been deleted, but the list could not be refreshed. Refresh the list to see the latest state.",
       "deleteFailed": "Could not delete notification",
-      "deleteFailedMessage": "The notification could not be deleted. Please try again."
+      "deleteFailedMessage": "The notification could not be deleted. Please try again.",
+      "refreshFailed": "Could not refresh notifications",
+      "refreshFailedMessage": "The notifications could not be refreshed. Please try again."
     },
     "speedtestTracker": {
       "name": "Speedtest Tracker",
@@ -6002,6 +6346,40 @@
       "ok": "OK",
       "fail": "Fail",
       "noSectionsEnabled": "Enable at least one section in widget options.",
+      "state": {
+        "running": "Test running",
+        "failed": "Last test failed",
+        "healthy": "Healthy",
+        "unhealthy": "Unhealthy",
+        "unknown": "Unknown"
+      },
+      "status": {
+        "completed": "Completed",
+        "failed": "Failed",
+        "skipped": "Skipped",
+        "running": "Running"
+      },
+      "range": {
+        "day": "24 hours",
+        "week": "7 days"
+      },
+      "summary": {
+        "min": "Min",
+        "average": "Avg",
+        "max": "Max"
+      },
+      "jitter": "Jitter",
+      "packetLoss": "Packet loss",
+      "history": "History",
+      "lastHours": "Last {count} hours",
+      "lastTests": "Last {count} tests",
+      "lastTest": "Last test {time}",
+      "testsInRange": "{count} tests, {failed} failed",
+      "noTestsInRange": "No tests in this range",
+      "server": "Server",
+      "isp": "ISP",
+      "viewResult": "View result",
+      "time": "Time",
       "error": {
         "internalServerError": "Failed to fetch speedtest data"
       }
@@ -6354,8 +6732,19 @@
       }
     },
     "beszelSystemTable": {
-      "name": "Beszel Systems (Table)",
-      "description": "Table view of all Beszel-monitored systems with sortable columns and status indicators",
+      "name": "System info (table)",
+      "description": "System information with sortable columns and status indicators",
+      "columnSettings": {
+        "open": "Column settings",
+        "position": "Position {position} of {total}",
+        "width": "Width {width}",
+        "moveEarlier": "Move {column} earlier",
+        "moveLater": "Move {column} later",
+        "narrower": "Make {column} narrower",
+        "wider": "Make {column} wider",
+        "moved": "{column} moved to position {position} of {total}",
+        "resized": "{column} width {width}"
+      },
       "option": {
         "fahrenheit": {
           "label": "Temperature in Fahrenheit"
@@ -6549,6 +6938,12 @@
     "beszel": {
       "error": {
         "internalServerError": "Unable to connect to Beszel. Check your integration settings."
+      },
+      "status": {
+        "up": "Up",
+        "down": "Down",
+        "paused": "Paused",
+        "pending": "Pending"
       },
       "empty": {
         "noSystems": "No systems found"
@@ -6857,7 +7252,7 @@
           "description": "Check the Homarr logs for details."
         },
         "viewSaveTitle": "Could not save the selected tab",
-        "viewSaveMessage": "The tab is shown for now but will reset when the board reloads."
+        "viewSaveMessage": "The previous tab is still selected. Try again."
       },
       "range": {
         "1h": "1h",
@@ -6914,6 +7309,8 @@
       "agents": {
         "title": "Agents",
         "total": "{count} agents",
+        "layoutSaveTitle": "Wazuh table layout not saved",
+        "layoutSaveMessage": "Try moving or resizing the column again.",
         "status": {
           "active": "Active",
           "disconnected": "Disconnected",
@@ -7331,7 +7728,11 @@
         "label": "Secondary color"
       },
       "opacity": {
-        "label": "Opacity"
+        "label": "Item opacity"
+      },
+      "containerOpacity": {
+        "label": "Container opacity",
+        "inherit": "Match item opacity"
       },
       "iconColor": {
         "label": "Icon color"
@@ -7379,6 +7780,9 @@
           "responsive": {
             "title": "Responsive layouts",
             "description": "Each layout keeps its own widget positions and sizes. Mobile and Base are always available; add custom layouts at any additional breakpoint.",
+            "breakpointConflict": "“{layoutName}” already uses breakpoint {breakpoint}. Choose another breakpoint or reload to see the saved layout.",
+            "unconfirmedSave": "We couldn’t confirm which layouts were saved. Copy your edits, then reload to check the saved layouts.",
+            "confirmBeforeRemoval": "The last save may still be in progress. Save again to confirm this layout before removing it.",
             "action": {
               "add": "Add layout"
             }
@@ -8651,6 +9055,16 @@
       "totalMemory": "Total Mem: {memory}"
     },
     "field": {
+      "health": {
+        "label": "Health check",
+        "option": {
+          "none": "No health check",
+          "starting": "Starting",
+          "healthy": "Healthy",
+          "unhealthy": "Unhealthy",
+          "unknown": "Unavailable"
+        }
+      },
       "state": {
         "option": {
           "created": "Created",

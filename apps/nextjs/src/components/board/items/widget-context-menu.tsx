@@ -35,12 +35,10 @@ import type { SectionItem } from "~/app/[locale]/boards/_types";
 import { useAdvancedFocus } from "../advanced-focus/context";
 import { useBoardEditorTools } from "../editor-tools";
 import { useBoardPermissions } from "../permissions/client";
-import { useItemActions } from "./item-actions";
+import { editItemCallback } from "./actions/edit-item";
 import { ItemMenuDropdown } from "./item-menu-dropdown";
 import { LazyWidgetEditModal, preloadWidgetEditModal } from "./lazy-widget-edit-modal";
 import { matchesWidgetItemQuery } from "./widget-query-scope";
-
-type ToggleOption = [key: string, option: { type: string; skipContextMenu?: boolean }];
 
 interface WidgetContextMenuProps {
   item: SectionItem;
@@ -100,7 +98,6 @@ const WidgetContextMenuInner = ({
   const t = useI18n();
   const tMenu = useI18n("item.menu.label");
   const { openModal } = useModalAction(LazyWidgetEditModal);
-  const { updateItemOptions, updateItemAdvancedOptions, updateItemIntegrations } = useItemActions();
   const hasSupportedIntegrations = (definition.supportedIntegrations?.length ?? 0) > 0;
   const { data: integrationData = [], isPending } = clientApi.integration.all.useQuery(undefined, {
     enabled: hasSupportedIntegrations,
@@ -179,12 +176,13 @@ const WidgetContextMenuInner = ({
   );
 
   const toggleOptions = useMemo(() => {
-    if (!canConfigureWidget) return [];
-    const rawOptions = definition.createOptions(settings) as unknown as Record<string, ToggleOption[1]>;
-    return Object.entries(rawOptions).filter(
-      ([, option]) => option.type === "switch" && !option.skipContextMenu,
-    ) as ToggleOption[];
-  }, [canConfigureWidget, definition, settings]);
+    if (!canConfigureWidget || !menuOpened) return [];
+    return Object.entries(definition.createOptions(settings)).filter(([, option]) => {
+      if (option.type !== "switch") return false;
+      if (typeof option.skipContextMenu === "function") return !option.skipContextMenu(options);
+      return !option.skipContextMenu;
+    });
+  }, [canConfigureWidget, menuOpened, definition, settings, options]);
 
   const getWidgetContextActions = () =>
     definition.contextActions?.({
@@ -212,22 +210,7 @@ const WidgetContextMenuInner = ({
           integrationIds: item.integrationIds,
         },
         onSuccessfulEdit: (editResult) => {
-          updateItemOptions({ itemId: item.id, newOptions: editResult.options });
-          updateItemAdvancedOptions({ itemId: item.id, newAdvancedOptions: editResult.advancedOptions });
-          updateItemIntegrations({ itemId: item.id, newIntegrations: editResult.integrationIds });
-          persistBoard((previous) => ({
-            ...previous,
-            items: previous.items.map((boardItem) =>
-              boardItem.id !== item.id
-                ? boardItem
-                : {
-                    ...boardItem,
-                    options: editResult.options,
-                    advancedOptions: editResult.advancedOptions,
-                    integrationIds: editResult.integrationIds,
-                  },
-            ),
-          }));
+          persistBoard(editItemCallback(item.id, options, editResult));
         },
         onIntegrationSaved: handleRefetch,
         integrationData: integrationData.filter(
@@ -258,9 +241,6 @@ const WidgetContextMenuInner = ({
     persistBoard,
     previewDimensions,
     settings,
-    updateItemAdvancedOptions,
-    updateItemIntegrations,
-    updateItemOptions,
   ]);
 
   const handleToggle = useCallback(

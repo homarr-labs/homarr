@@ -4,6 +4,7 @@
       "navigationLabel": "Secțiuni de înregistrare",
       "back": "Înapoi",
       "buildBoard": "Construiește-mi tabla",
+      "draftWriteFailed": "",
       "common": {
         "unknownError": "Ceva nu a funcționat. Alegerile dvs. sunt încă aici; încercați din nou."
       },
@@ -217,6 +218,7 @@
         "dockerWarningTitle": "Unele etichete Docker au fost modificate în timpul configurării",
         "dockerWarningDescription": "{count, plural, one {# rezultatul selectat Docker nu a putut fi aplicat deoarece serviciul său a fost modificat, a fost direcționat o altă secţiune, sau widget-ul său a fost incompatibil} other {# rezultatele selectate Docker nu au putut fi aplicate deoarece serviciile schimbate, o altă secţiune vizată sau widget-urile lor au fost incompatibile}}",
         "errorTitle": "Secţiunea nu a putut fi construită",
+        "inProgress": "",
         "progress": {
           "applying": "Testarea conexiunilor și construirea forumului",
           "done": "Secţiunea dumneavoastră este gata"
@@ -225,6 +227,11 @@
       "finish": {
         "title": "Prima ta secţiune este gata.",
         "description": "Homarr a conectat piesele pe care le-ați selectat și a păstrat restul editabil. Deschideți tabla acum; turul scurt al produsului vă poate arăta modul de editare, widget-uri, layout-uri și căutare.",
+        "recoveredTitle": "",
+        "alreadyComplete": "",
+        "unconfirmed": "",
+        "checkBoard": "",
+        "openSavedBoard": "",
         "openBoard": "Deschide tabla",
         "manageTitle": "Gestionați",
         "manageDescription": "Reglaţi fin aplicaţii, integrări, secţiuni, utilizatori şi setările de server.",
@@ -1477,11 +1484,14 @@
       "edit": {
         "title": "Editare integrare {name}",
         "notification": {
+          "cacheRefreshFailed": "",
           "success": {
             "message": "Integrarea a fost salvată cu succes"
           },
           "error": {
-            "message": "Integrarea nu a putut fi salvată"
+            "message": "Integrarea nu a putut fi salvată",
+            "conflict": "",
+            "missingSecret": ""
           }
         },
         "app": {
@@ -1619,6 +1629,10 @@
         "authorization": {
           "title": "Eroare de autorizare",
           "description": "Solicitarea nu a fost autorizată. Verificați dacă acreditările sunt corecte și le aveți configurate cu suficiente permisiuni."
+        },
+        "credentialVerificationUnavailable": {
+          "title": "",
+          "description": ""
         },
         "statusCode": {
           "title": "Eroare de răspuns",
@@ -1807,6 +1821,7 @@
         "tooltip": "Acest secret necesar nu a fost setat încă"
       },
       "secureNotice": "Acest secret nu poate fi regăsit după creare",
+      "fenrusDashboardNotice": "",
       "reset": {
         "title": "Resetare secret",
         "message": "Sunteţi sigur că doriţi să resetaţi acest secret?"
@@ -1816,6 +1831,7 @@
         "title": "",
         "message": ""
       },
+      "apiKeyOverHttp": "",
       "noSecretsRequired": {
         "segmentTitle": "Fără secrete",
         "text": "Nu sunt necesare secrete pentru această integrare"
@@ -1844,6 +1860,10 @@
         "personalAccessToken": {
           "label": "Token de acces personal",
           "newLabel": "Token de acces personal nou"
+        },
+        "fenrusDashboardToken": {
+          "label": "",
+          "newLabel": ""
         },
         "topic": {
           "label": "Subiect",
@@ -2070,6 +2090,7 @@
       },
       "update": {
         "success": "Modificări aplicate cu succes",
+        "boardConflict": "",
         "error": "Imposibil de aplicat modificările"
       },
       "transfer": {
@@ -2149,7 +2170,9 @@
           "invalidFileName": "Nume fișier nevalid",
           "fileTooLarge": "Fișierul este prea mare, dimensiunea maximă este {maxSize}",
           "invalidConfiguration": "Configurație nevalidă",
-          "groupNameTaken": "Numele grupului este deja luat"
+          "groupNameTaken": "Numele grupului este deja luat",
+          "deckCardIdsUnique": "",
+          "deckItemOnOneCard": ""
         }
       }
     },
@@ -2420,10 +2443,98 @@
         }
       },
       "remove": {
-        "message": "Eliminați acest container? Conținutul său se va muta în zona înconjurătoare."
+        "message": "Eliminați acest container? Conținutul său se va muta în zona înconjurătoare.",
+        "blocked": ""
       },
       "editBar": {
         "edit": "Editare"
+      },
+      "deck": {
+        "roleDescription": "",
+        "choose": "",
+        "pause": "",
+        "resume": "",
+        "empty": "",
+        "renameHint": "",
+        "region": "",
+        "shortPosition": "",
+        "cardTitle": "",
+        "previous": "",
+        "next": "",
+        "menu": "",
+        "add": "",
+        "enable": "",
+        "rename": "",
+        "moveEarlier": "",
+        "moveLater": "",
+        "settings": "",
+        "remove": "",
+        "confirmRemove": "",
+        "confirmTurnOff": "",
+        "removeBlocked": "",
+        "turnOff": "",
+        "target": "",
+        "currentCard": "",
+        "error": {
+          "title": "",
+          "add": "",
+          "enable": "",
+          "rename": "",
+          "remove": "",
+          "reorder": "",
+          "restore": "",
+          "duplicate": ""
+        },
+        "fitToContentUnavailable": "",
+        "field": {
+          "title": ""
+        },
+        "option": {
+          "title": "",
+          "rotate": {
+            "label": "",
+            "description": ""
+          },
+          "intervalSeconds": {
+            "label": ""
+          },
+          "pauseOnHover": {
+            "label": ""
+          },
+          "resumeAfterSeconds": {
+            "label": "",
+            "description": ""
+          },
+          "firstCard": {
+            "label": "",
+            "option": {
+              "first": "",
+              "lastViewed": "",
+              "random": ""
+            }
+          },
+          "transition": {
+            "label": "",
+            "option": {
+              "roll": "",
+              "fade": "",
+              "none": ""
+            }
+          },
+          "indicator": {
+            "label": "",
+            "option": {
+              "fill": "",
+              "dots": "",
+              "count": "",
+              "bar": "",
+              "none": ""
+            }
+          },
+          "showTitle": {
+            "label": ""
+          }
+        }
       }
     }
   },
@@ -2463,7 +2574,8 @@
         "description": "Alegeți unde ar trebui să apară widget-ul. Puteți să îl mutați în continuare mai târziu.",
         "mainCanvas": "Pânză principală",
         "leftRail": "Cale ferată stângă",
-        "rightRail": "Cale ferată dreaptă"
+        "rightRail": "Cale ferată dreaptă",
+        "unavailable": ""
       },
       "connectionStatus": {
         "ready": "Gata",
@@ -2512,12 +2624,18 @@
       "pasteInvalid": "Clipboard-ul nu conține elemente de bord valide Homarr.",
       "pasteUnavailable": "Elementele copiate nu se potrivesc pe această secţiune.",
       "removed": "{count, plural, one {# articol eliminat} other {# articole șterse}}",
+      "confirmDelete": "",
+      "confirmCut": "",
+      "hiddenLocations": "",
+      "cut": "",
       "move": "Mutare",
       "moveTo": "Mută elementele selectate",
       "clear": "Ștergeți selecția",
       "clearShortcut": "Șterge selecția (Escape)",
+      "keyboardToggle": "",
       "saveErrorTitle": "Imposibil de actualizat elementele",
       "saveErrorMessage": "Modificările nu au putut fi salvate. Secţiunea a fost reîmprospătată.",
+      "draftSaveError": "",
       "moveUnavailableTitle": "Imposibil de mutat elementele selectate",
       "moveUnavailableMessage": "Destinația nu are suficient spațiu pentru întreaga selecție.",
       "moveToTab": "",
@@ -2526,6 +2644,7 @@
     "moveResize": {
       "title": "Mutare / redimensionare element",
       "sizeOverlap": "",
+      "rejected": "",
       "entryLabel": "{name}, coloana {column}, rând {row}",
       "target": {
         "numbered": "{name}, destinație {index}",
@@ -2909,6 +3028,10 @@
       "option": {
         "showToggleAllButtons": {
           "label": "Arată/dezactivează toate butoanele"
+        },
+        "fillAvailableSpace": {
+          "label": "",
+          "description": ""
         }
       },
       "error": {
@@ -3251,12 +3374,26 @@
         },
         "isBedrockServer": {
           "label": "Serverul Bedrock"
+        },
+        "provider": {
+          "label": "",
+          "description": ""
+        },
+        "showDetails": {
+          "label": ""
+        },
+        "showHistory": {
+          "label": "",
+          "description": ""
         }
       },
       "status": {
         "online": "",
-        "offline": ""
-      }
+        "offline": "",
+        "stale": ""
+      },
+      "latencyHint": "",
+      "history": ""
     },
     "timetable": {
       "name": "Calendar",
@@ -3359,6 +3496,7 @@
         }
       },
       "saveFailed": "Imposibil de salvat nota",
+      "refreshFailed": "",
       "documentStats": "{words, plural, one {# cuvânt} other {# cuvinte}} · {characters, plural, one {# caracter} other {# caractere}}"
     },
     "anchorNote": {
@@ -4189,6 +4327,67 @@
         "cluster": "Grup"
       },
       "option": {
+        "visibleStorageVolumes": {
+          "description": ""
+        },
+        "sources": {
+          "selectAll": "",
+          "clear": "Ștergeți selecția",
+          "search": "",
+          "more": "",
+          "collapse": ""
+        },
+        "presentation": {
+          "label": "",
+          "description": "",
+          "adaptive": "Automat",
+          "list": "",
+          "table": "",
+          "cards": "",
+          "history": ""
+        },
+        "healthFilter": {
+          "label": ""
+        },
+        "systemSort": {
+          "label": "",
+          "configured": "",
+          "name": "",
+          "attention": "",
+          "cpu": "",
+          "memory": "",
+          "storage": "",
+          "provider": "Tip de integrare"
+        },
+        "density": {
+          "label": "",
+          "auto": "Automat",
+          "compact": "",
+          "comfortable": ""
+        },
+        "metricOrder": {
+          "label": "",
+          "add": "",
+          "automatic": "",
+          "customize": "",
+          "reset": "",
+          "reorder": "Reordonare {name}",
+          "position": "",
+          "remove": "Elimină metric",
+          "removeNamed": "Elimină {name}"
+        },
+        "historyWindow": {
+          "label": ""
+        },
+        "cpuThreshold": {
+          "label": ""
+        },
+        "memoryThreshold": {
+          "label": ""
+        },
+        "storageThreshold": {
+          "label": ""
+        },
         "fahrenheit": {
           "label": "Temperatura procesorului în Fahrenheit"
         },
@@ -4219,7 +4418,9 @@
           "label": "Secţiuni vizibile de cluster"
         },
         "sectionIndicatorRequirement": {
-          "label": "Cerința privind indicatorul de secțiune"
+          "label": "Cerința privind indicatorul de secțiune",
+          "all": "",
+          "any": ""
         }
       },
       "popover": {
@@ -4292,6 +4493,133 @@
             "node": "Nod"
           }
         }
+      },
+      "rework": {
+        "systems": "",
+        "sources": "",
+        "selectSystem": "Selectați {name}",
+        "unavailable": "",
+        "unavailableDescription": "",
+        "stale": "",
+        "recentActivity": "",
+        "observedHistory": "",
+        "historyWindow": "",
+        "history5m": "",
+        "history15m": "",
+        "waitingHistory": "",
+        "historyIntervalTooLong": "",
+        "cpu": "",
+        "memory": "Memorie",
+        "memoryUsed": "",
+        "memoryAvailable": "Disponibil",
+        "cpuTemperature": "Temperatura procesorului",
+        "network": "Rețea",
+        "download": "Descărcare",
+        "upload": "Incarca",
+        "storage": "Depozitare",
+        "capacity": "Capacitate",
+        "diskHealth": "",
+        "poolHealth": "",
+        "volumeHealth": "",
+        "name": "Numele postului",
+        "temperature": "Temperatură",
+        "healthy": "sănătos",
+        "attention": "Necesită atenție",
+        "unknown": "Nu a fost raportat",
+        "storageSpace": "",
+        "capacityUnknown": "",
+        "graphics": "",
+        "gpuUsage": "",
+        "gpuMemory": "",
+        "gpuTemperature": "",
+        "fanSpeed": "",
+        "uptime": "Uptime",
+        "uptimeDays": "",
+        "uptimeHours": "",
+        "uptimeMinutes": "",
+        "processor": "",
+        "version": "Versiune",
+        "loadAverage": "",
+        "reboot": "",
+        "updates": "{count, plural, one {# actualizare disponibilă} other {# actualizări disponibile}}",
+        "diskIssues": "",
+        "noMetrics": "",
+        "saveFailed": "",
+        "saveFailedMessage": "",
+        "clusterResources": "",
+        "resourceStatus": "",
+        "clusterUnavailable": "",
+        "clusterRetry": "",
+        "clusterStorage": "",
+        "clusterCores": "",
+        "clusterActive": "",
+        "noClusterResources": "",
+        "resourceNetwork": "",
+        "resourceDiskIO": "",
+        "nodeUptime": "",
+        "inspectResource": "",
+        "received": "Primit",
+        "sent": "",
+        "read": "",
+        "written": "",
+        "refreshFailed": "",
+        "refreshPending": "",
+        "cpuAverage": "",
+        "columns": "Coloane",
+        "moveColumnEarlier": "",
+        "moveColumnLater": "",
+        "narrowColumn": "",
+        "widenColumn": "",
+        "columnWidth": "",
+        "automaticWidth": "",
+        "resetLayout": "",
+        "thisSession": "",
+        "volumeCount": "",
+        "gpuCount": "",
+        "system": "Sistem",
+        "inspectSystem": "",
+        "attentionCount": "",
+        "allSystems": "",
+        "filterSystems": "",
+        "noAttention": "",
+        "inspectHint": "",
+        "pageRange": "",
+        "previousPage": "",
+        "nextPage": "",
+        "mostUsedVolume": "",
+        "details": "Detalii",
+        "highStorage": "",
+        "highCpu": "",
+        "highMemory": "",
+        "freeSpace": "",
+        "closeSystemDetails": "",
+        "staleShort": "",
+        "historyMetric": "",
+        "resourceOverview": "",
+        "resourcePlacement": "",
+        "resourcePage": "",
+        "resourcePrevious": "",
+        "resourceNext": "",
+        "systemInfo": "",
+        "systemSections": "",
+        "previousItems": "",
+        "nextItems": "",
+        "unavailableHistory": "",
+        "advancedCompare": "",
+        "advancedHistory": "",
+        "advancedViews": "",
+        "advancedSort": "",
+        "advancedWidgetOrder": "",
+        "advancedInspect": "",
+        "advancedNoHistory": "",
+        "advancedNoStorage": "",
+        "clusterWorkloads": "",
+        "clusterNodeComparison": "",
+        "clusterOfflineNodes": "",
+        "clusterWorkloadCount": "",
+        "clusterAllWorkloads": "",
+        "clusterStorageRisk": "",
+        "clusterInspectNode": ""
       }
     },
     "dockerContainers": {
@@ -5567,7 +5895,7 @@
         },
         "descriptionMaxLength": {
           "label": "Lungime max descriere",
-          "description": "Numărul maxim de caractere pentru a fi păstrat din descrierea fluxului"
+          "description": ""
         },
         "maximumAmountPosts": {
           "label": "Limită sumă postări"
@@ -5951,6 +6279,9 @@
         "hideLogos": {
           "label": "Ascunde logo-uri"
         },
+        "playSound": {
+          "label": ""
+        },
         "messageFormat": {
           "label": "Format mesaj",
           "option": {
@@ -5961,11 +6292,24 @@
           }
         }
       },
+      "enableAndTestSound": "",
       "openService": "Deschide serviciul de notificare",
       "deleteNotification": "Șterge notificarea din Gotify",
       "dismissNotification": "",
+      "deleteAllButton": "",
+      "deleteFirstButton": "",
+      "deleteAllConfirmationMessage": "",
+      "deleteAllBusyMessage": "",
+      "deleteAllFailed": "",
+      "deleteAllUnconfirmedMessage": "",
+      "deleteAllFailedMessage": "",
+      "deleteAndRefreshFailedMessage": "",
+      "refreshNotificationsFailed": "",
+      "refreshNotificationsFailedMessage": "",
       "deleteFailed": "Nu s-a putut șterge notificarea",
-      "deleteFailedMessage": "Notificarea nu a putut fi ștearsă. Încercați din nou."
+      "deleteFailedMessage": "Notificarea nu a putut fi ștearsă. Încercați din nou.",
+      "refreshFailed": "",
+      "refreshFailedMessage": ""
     },
     "speedtestTracker": {
       "name": "Tracker de accelerare",
@@ -6001,6 +6345,40 @@
       "ok": "Ok",
       "fail": "Eșec",
       "noSectionsEnabled": "Activează cel puțin o secțiune în opțiunile widget-ului.",
+      "state": {
+        "running": "",
+        "failed": "",
+        "healthy": "sănătos",
+        "unhealthy": "nesănătoase",
+        "unknown": "Necunoscut"
+      },
+      "status": {
+        "completed": "Completat",
+        "failed": "Eșuat",
+        "skipped": "",
+        "running": "Rulează"
+      },
+      "range": {
+        "day": "",
+        "week": "7 zile"
+      },
+      "summary": {
+        "min": "Minim",
+        "average": "",
+        "max": "Maxim"
+      },
+      "jitter": "",
+      "packetLoss": "",
+      "history": "",
+      "lastHours": "",
+      "lastTests": "",
+      "lastTest": "",
+      "testsInRange": "",
+      "noTestsInRange": "",
+      "server": "",
+      "isp": "",
+      "viewResult": "",
+      "time": "Timp",
       "error": {
         "internalServerError": "Obținerea datelor testului de viteză a eșuat"
       }
@@ -6355,6 +6733,17 @@
     "beszelSystemTable": {
       "name": "Sisteme Beszel (Tabel)",
       "description": "Vizualizare tabel a tuturor sistemelor monitorizate Beszel cu coloane sortabile și indicatori de stare",
+      "columnSettings": {
+        "open": "",
+        "position": "",
+        "width": "",
+        "moveEarlier": "",
+        "moveLater": "",
+        "narrower": "",
+        "wider": "",
+        "moved": "",
+        "resized": ""
+      },
       "option": {
         "fahrenheit": {
           "label": "Temperatură în Fahrenheit"
@@ -6548,6 +6937,12 @@
     "beszel": {
       "error": {
         "internalServerError": "Nu s-a putut conecta la Beszel. Verificaţi setările de integrare."
+      },
+      "status": {
+        "up": "Sus",
+        "down": "Jos",
+        "paused": "Pauză",
+        "pending": "In asteptare"
       },
       "empty": {
         "noSystems": "Niciun sistem găsit"
@@ -6913,6 +7308,8 @@
       "agents": {
         "title": "Agenți",
         "total": "{count} agenți",
+        "layoutSaveTitle": "",
+        "layoutSaveMessage": "",
         "status": {
           "active": "Activ",
           "disconnected": "Deconectat",
@@ -7332,6 +7729,10 @@
       "opacity": {
         "label": "Opacitate"
       },
+      "containerOpacity": {
+        "label": "",
+        "inherit": ""
+      },
       "iconColor": {
         "label": ""
       },
@@ -7378,6 +7779,9 @@
           "responsive": {
             "title": "Aspecte Responsive",
             "description": "Fiecare aspect își păstrează propriile poziții și mărimi de widget. Mobil și bază sunt întotdeauna disponibile; adăugați layout-uri personalizate la orice întrerupere suplimentară.",
+            "breakpointConflict": "",
+            "unconfirmedSave": "",
+            "confirmBeforeRemoval": "",
             "action": {
               "add": "Adaugă aspect"
             }
@@ -8650,6 +9054,16 @@
       "totalMemory": ""
     },
     "field": {
+      "health": {
+        "label": "Verificarea stării de sănătate",
+        "option": {
+          "none": "",
+          "starting": "Pornire",
+          "healthy": "sănătos",
+          "unhealthy": "nesănătoase",
+          "unknown": ""
+        }
+      },
       "state": {
         "option": {
           "created": "Creat",

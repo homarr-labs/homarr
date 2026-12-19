@@ -18,6 +18,7 @@ import { IconDroplets, IconMapPin, IconSunHigh, IconSunrise, IconSunset, IconWin
 import { useCurrentIntlLocale, useI18n } from "@homarr/translation/client";
 import { iconSizes, zoomCompensatedSize } from "@homarr/ui";
 
+import { formatTemperatureValue, temperatureUnit } from "../common/temperature";
 import type { WidgetProps } from "../definition";
 import { AnimatedWeatherIcon } from "./animated-icon";
 import classes from "./component.module.css";
@@ -29,6 +30,7 @@ import {
   getPreferredTime,
   getPreferredUnit,
   getPreferredWindSpeed,
+  weatherTemperatureDecimals,
 } from "./format";
 import { getWeatherKind, WeatherDescription } from "./icon";
 import { getAdvancedWeatherLayout } from "./layout";
@@ -108,26 +110,24 @@ export const AdvancedWeather = ({ height, options, weather, width }: AdvancedWea
   const speedUnit = options.useImperialSpeed
     ? tCommon("unit.speed.milesPerHour")
     : tCommon("unit.speed.kilometersPerHour");
-  const temperatureUnit = options.isFormatFahrenheit ? "°F" : "°C";
+  const unit = temperatureUnit(options.isFormatFahrenheit);
+  const decimals = weatherTemperatureDecimals(options.disableTemperatureDecimals);
   const chartData = hourly.map<WeatherChartDatum>((hour) => {
     const condition = hour.weatherCode === null ? t("kind.unknown") : t(`kind.${getWeatherKind(hour.weatherCode)}`);
-    const temperature = hour.temperature === null ? "?" : hour.temperature.toFixed(1);
+    const temperature = formatTemperatureValue(hour.temperature, decimals) ?? "?";
     const precipitationProbability = hour.precipitationProbability ?? "?";
-    let detailLabel = t("advanced.hourlyTooltipWithoutHumidity", {
+    const detailValues = {
       amount: hour.precipitation?.toFixed(1) ?? "?",
-      feelsLike: hour.apparentTemperature?.toFixed(1) ?? "?",
+      feelsLike: formatTemperatureValue(hour.apparentTemperature, decimals) ?? "?",
       speed: getPreferredWindSpeed(hour.windSpeed, options.useImperialSpeed),
       speedUnit,
-      temperatureUnit,
-    });
+      temperatureUnit: unit,
+    };
+    let detailLabel = t("advanced.hourlyTooltipWithoutHumidity", detailValues);
     if (options.showHumidity) {
       detailLabel = t("advanced.hourlyTooltip", {
-        amount: hour.precipitation?.toFixed(1) ?? "?",
-        feelsLike: hour.apparentTemperature?.toFixed(1) ?? "?",
+        ...detailValues,
         humidity: hour.relativeHumidity ?? "?",
-        speed: getPreferredWindSpeed(hour.windSpeed, options.useImperialSpeed),
-        speedUnit,
-        temperatureUnit,
       });
     }
 
@@ -137,7 +137,7 @@ export const AdvancedWeather = ({ height, options, weather, width }: AdvancedWea
       precipitationProbability: hour.precipitationProbability ?? Number.NaN,
       precipitationSummary: `${t("advanced.precipitationChance")}: ${precipitationProbability}%`,
       temperature: hour.temperature ?? Number.NaN,
-      temperatureSummary: `${t("advanced.temperature")}: ${temperature}${temperatureUnit}`,
+      temperatureSummary: `${t("advanced.temperature")}: ${temperature}${unit}`,
       tooltipLabel: `${getPreferredTime(hour.observedAt, locale, weather.timezone)} · ${condition}`,
     };
   });
@@ -290,7 +290,7 @@ export const AdvancedWeather = ({ height, options, weather, width }: AdvancedWea
                 hourly={hourly}
                 locale={locale}
                 speedUnit={speedUnit}
-                temperatureUnit={temperatureUnit}
+                formatTemperature={(value) => formatTemperatureValue(value, decimals, unit) ?? "?"}
                 timeZone={weather.timezone}
                 useImperialSpeed={options.useImperialSpeed}
                 showHumidity={options.showHumidity}
@@ -393,7 +393,7 @@ interface HourlyDetailProps {
   locale: string;
   showHumidity: boolean;
   speedUnit: string;
-  temperatureUnit: string;
+  formatTemperature: (value: number | null) => string;
   timeZone: string;
   useImperialSpeed: boolean;
 }
@@ -403,7 +403,7 @@ const HourlyWeatherTable = ({
   locale,
   showHumidity,
   speedUnit,
-  temperatureUnit,
+  formatTemperature,
   timeZone,
   useImperialSpeed,
 }: HourlyDetailProps & { hourly: HourlyChartRow[] }) => {
@@ -427,10 +427,8 @@ const HourlyWeatherTable = ({
           <tr key={hour.observedAt}>
             <td>{getPreferredTime(hour.observedAt, locale, timeZone)}</td>
             <td>{hour.weatherCode === null ? t("kind.unknown") : t(`kind.${getWeatherKind(hour.weatherCode)}`)}</td>
-            <td>{hour.temperature === null ? "?" : `${hour.temperature.toFixed(1)}${temperatureUnit}`}</td>
-            <td>
-              {hour.apparentTemperature === null ? "?" : `${hour.apparentTemperature.toFixed(1)}${temperatureUnit}`}
-            </td>
+            <td>{formatTemperature(hour.temperature)}</td>
+            <td>{formatTemperature(hour.apparentTemperature)}</td>
             <td>{hour.precipitationProbability === null ? "?" : `${hour.precipitationProbability}%`}</td>
             {showHumidity && <td>{hour.relativeHumidity === null ? "?" : `${hour.relativeHumidity}%`}</td>}
             <td>

@@ -12,6 +12,7 @@ export class BoardMockBuilder {
   constructor(board?: Partial<Omit<Board, "groupPermissions" | "userPermissions" | "sections" | "items" | "layouts">>) {
     this.board = {
       id: createId(),
+      contentRevision: "0".repeat(64),
       backgroundImageRepeat: "no-repeat",
       backgroundImageAttachment: "scroll",
       backgroundImageSize: "cover",
@@ -26,6 +27,7 @@ export class BoardMockBuilder {
       faviconImageUrl: null,
       name: "board",
       opacity: 100,
+      containerOpacity: null,
       isPublic: true,
       disableStatus: false,
       customCss: "",

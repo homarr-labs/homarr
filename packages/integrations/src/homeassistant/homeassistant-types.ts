@@ -3,7 +3,7 @@ import { z } from "zod/v4";
 export const persistentNotificationsSchema = z.array(
   z.object({
     notification_id: z.string().min(1),
-    created_at: z.coerce.date(),
+    created_at: z.iso.datetime({ offset: true }),
     title: z.string().nullish(),
     message: z.string(),
   }),

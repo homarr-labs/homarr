@@ -4,6 +4,7 @@
       "navigationLabel": "Шаги первичной настройки",
       "back": "Назад",
       "buildBoard": "Собрать панель",
+      "draftWriteFailed": "",
       "common": {
         "unknownError": "Что-то пошло не так. Выбранные настройки сохранены — попробуйте ещё раз."
       },
@@ -217,6 +218,7 @@
         "dockerWarningTitle": "Часть меток Docker изменилась во время настройки",
         "dockerWarningDescription": "{count, plural, one {Не удалось применить # выбранный результат обнаружения Docker: его сервис изменился, он относится к другой панели или его виджет несовместим} few {Не удалось применить # выбранных результата обнаружения Docker: их сервисы изменились, они относятся к другой панели или их виджеты несовместимы} many {Не удалось применить # выбранных результатов обнаружения Docker: их сервисы изменились, они относятся к другой панели или их виджеты несовместимы} other {Не удалось применить # выбранного результата обнаружения Docker: их сервисы изменились, они относятся к другой панели или их виджеты несовместимы}}.",
         "errorTitle": "Не удалось собрать панель",
+        "inProgress": "",
         "progress": {
           "applying": "Проверяем подключения и собираем панель",
           "done": "Панель готова"
@@ -225,6 +227,11 @@
       "finish": {
         "title": "Ваша первая панель готова.",
         "description": "Homarr подключил выбранное вами и оставил всё доступным для изменения. Откройте панель — короткий обучающий тур покажет режим редактирования, виджеты, макеты и поиск.",
+        "recoveredTitle": "",
+        "alreadyComplete": "",
+        "unconfirmed": "",
+        "checkBoard": "",
+        "openSavedBoard": "",
         "openBoard": "Открыть панель",
         "manageTitle": "Управление",
         "manageDescription": "Тонкая настройка приложений, интеграций, панелей, пользователей и сервера.",
@@ -1477,11 +1484,14 @@
       "edit": {
         "title": "Редактирование интеграции {name}",
         "notification": {
+          "cacheRefreshFailed": "",
           "success": {
             "message": "Интеграция успешно сохранена"
           },
           "error": {
-            "message": "Не удалось сохранить интеграцию"
+            "message": "Не удалось сохранить интеграцию",
+            "conflict": "",
+            "missingSecret": ""
           }
         },
         "app": {
@@ -1619,6 +1629,10 @@
         "authorization": {
           "title": "Ошибка авторизации",
           "description": "Запрос не был авторизован. Убедитесь, что учётные данные верны и имеют достаточные права доступа."
+        },
+        "credentialVerificationUnavailable": {
+          "title": "",
+          "description": ""
         },
         "statusCode": {
           "title": "Ошибка ответа",
@@ -1807,6 +1821,7 @@
         "tooltip": "Обязательное значение ещё не установлено"
       },
       "secureNotice": "Эти данные нельзя будет просмотреть после создания",
+      "fenrusDashboardNotice": "",
       "reset": {
         "title": "Сбросить данные авторизации",
         "message": "Вы уверены, что хотите сбросить эти данные авторизации?"
@@ -1816,6 +1831,7 @@
         "title": "Удалить данные авторизации",
         "message": "Вы уверены, что хотите удалить эти сохранённые данные авторизации?"
       },
+      "apiKeyOverHttp": "",
       "noSecretsRequired": {
         "segmentTitle": "Без авторизации",
         "text": "Для этой интеграции не требуются данные авторизации"
@@ -1844,6 +1860,10 @@
         "personalAccessToken": {
           "label": "Персональный токен доступа",
           "newLabel": "Новый персональный токен доступа"
+        },
+        "fenrusDashboardToken": {
+          "label": "",
+          "newLabel": ""
         },
         "topic": {
           "label": "Тема",
@@ -2070,6 +2090,7 @@
       },
       "update": {
         "success": "Изменения успешно применены",
+        "boardConflict": "",
         "error": "Не удалось применить изменения"
       },
       "transfer": {
@@ -2149,7 +2170,9 @@
           "invalidFileName": "Недопустимое имя файла",
           "fileTooLarge": "Файл слишком большой, максимальный размер {maxSize}",
           "invalidConfiguration": "Неверная конфигурация",
-          "groupNameTaken": "Имя группы уже занято"
+          "groupNameTaken": "Имя группы уже занято",
+          "deckCardIdsUnique": "",
+          "deckItemOnOneCard": ""
         }
       }
     },
@@ -2420,10 +2443,98 @@
         }
       },
       "remove": {
-        "message": "Удалить контейнер? Его содержимое перейдёт в окружающую область."
+        "message": "Удалить контейнер? Его содержимое перейдёт в окружающую область.",
+        "blocked": ""
       },
       "editBar": {
         "edit": "Редактировать"
+      },
+      "deck": {
+        "roleDescription": "",
+        "choose": "",
+        "pause": "",
+        "resume": "",
+        "empty": "",
+        "renameHint": "",
+        "region": "",
+        "shortPosition": "",
+        "cardTitle": "",
+        "previous": "",
+        "next": "",
+        "menu": "",
+        "add": "",
+        "enable": "",
+        "rename": "",
+        "moveEarlier": "",
+        "moveLater": "",
+        "settings": "",
+        "remove": "",
+        "confirmRemove": "",
+        "confirmTurnOff": "",
+        "removeBlocked": "",
+        "turnOff": "",
+        "target": "",
+        "currentCard": "",
+        "error": {
+          "title": "",
+          "add": "",
+          "enable": "",
+          "rename": "",
+          "remove": "",
+          "reorder": "",
+          "restore": "",
+          "duplicate": ""
+        },
+        "fitToContentUnavailable": "",
+        "field": {
+          "title": ""
+        },
+        "option": {
+          "title": "",
+          "rotate": {
+            "label": "",
+            "description": ""
+          },
+          "intervalSeconds": {
+            "label": ""
+          },
+          "pauseOnHover": {
+            "label": ""
+          },
+          "resumeAfterSeconds": {
+            "label": "",
+            "description": ""
+          },
+          "firstCard": {
+            "label": "",
+            "option": {
+              "first": "",
+              "lastViewed": "",
+              "random": ""
+            }
+          },
+          "transition": {
+            "label": "",
+            "option": {
+              "roll": "",
+              "fade": "",
+              "none": "Ничего"
+            }
+          },
+          "indicator": {
+            "label": "",
+            "option": {
+              "fill": "",
+              "dots": "",
+              "count": "Количество",
+              "bar": "",
+              "none": "Ничего"
+            }
+          },
+          "showTitle": {
+            "label": ""
+          }
+        }
       }
     }
   },
@@ -2463,7 +2574,8 @@
         "description": "Выберите, где виджет должен появиться. Вы можете переместить его позже.",
         "mainCanvas": "Основная область",
         "leftRail": "Левая боковая панель",
-        "rightRail": "Правая боковая панель"
+        "rightRail": "Правая боковая панель",
+        "unavailable": ""
       },
       "connectionStatus": {
         "ready": "Готов",
@@ -2512,12 +2624,18 @@
       "pasteInvalid": "В буфере обмена нет подходящих элементов панели Homarr.",
       "pasteUnavailable": "Скопированные элементы не помещаются на этой панели.",
       "removed": "{count, plural, one {Удалён # элемент} few {Удалено # элемента} many {Удалено # элементов} other {Удалено # элемента}}",
+      "confirmDelete": "",
+      "confirmCut": "",
+      "hiddenLocations": "",
+      "cut": "",
       "move": "Переместить",
       "moveTo": "Переместить выбранные элементы",
       "clear": "Снять выделение",
       "clearShortcut": "Снять выделение (Escape)",
+      "keyboardToggle": "",
       "saveErrorTitle": "Не удалось обновить элементы",
       "saveErrorMessage": "Не удалось сохранить изменения. Панель обновлена.",
+      "draftSaveError": "",
       "moveUnavailableTitle": "Не удалось переместить выбранные элементы",
       "moveUnavailableMessage": "Все выделенные элементы не помещаются в выбранное место.",
       "moveToTab": "",
@@ -2526,6 +2644,7 @@
     "moveResize": {
       "title": "Переместить / изменить размер элемента",
       "sizeOverlap": "",
+      "rejected": "",
       "entryLabel": "{name}, столбец {column}, ряд {row}",
       "target": {
         "numbered": "{name}, место {index}",
@@ -2909,6 +3028,10 @@
       "option": {
         "showToggleAllButtons": {
           "label": "Показывать кнопки управления защитой"
+        },
+        "fillAvailableSpace": {
+          "label": "",
+          "description": ""
         }
       },
       "error": {
@@ -3251,12 +3374,26 @@
         },
         "isBedrockServer": {
           "label": "Сервер Bedrock Edition"
+        },
+        "provider": {
+          "label": "",
+          "description": ""
+        },
+        "showDetails": {
+          "label": ""
+        },
+        "showHistory": {
+          "label": "",
+          "description": ""
         }
       },
       "status": {
         "online": "В сети",
-        "offline": "Не в сети"
-      }
+        "offline": "Не в сети",
+        "stale": ""
+      },
+      "latencyHint": "",
+      "history": ""
     },
     "timetable": {
       "name": "Расписание",
@@ -3359,6 +3496,7 @@
         }
       },
       "saveFailed": "Не удалось сохранить заметку",
+      "refreshFailed": "",
       "documentStats": "{words, plural, one {# слово} few {# слова} many {# слов} other {# слова}} · {characters, plural, one {# символ} few {# символа} many {# символов} other {# символа}}"
     },
     "anchorNote": {
@@ -4189,6 +4327,67 @@
         "cluster": "Кластер"
       },
       "option": {
+        "visibleStorageVolumes": {
+          "description": ""
+        },
+        "sources": {
+          "selectAll": "",
+          "clear": "Снять выделение",
+          "search": "",
+          "more": "",
+          "collapse": ""
+        },
+        "presentation": {
+          "label": "",
+          "description": "",
+          "adaptive": "Автоматически",
+          "list": "Список",
+          "table": "Таблица",
+          "cards": "",
+          "history": ""
+        },
+        "healthFilter": {
+          "label": ""
+        },
+        "systemSort": {
+          "label": "",
+          "configured": "",
+          "name": "",
+          "attention": "",
+          "cpu": "",
+          "memory": "",
+          "storage": "",
+          "provider": "Тип интеграции"
+        },
+        "density": {
+          "label": "",
+          "auto": "Автоматически",
+          "compact": "Компактно",
+          "comfortable": "Свободный"
+        },
+        "metricOrder": {
+          "label": "",
+          "add": "",
+          "automatic": "",
+          "customize": "",
+          "reset": "",
+          "reorder": "Переместить {name}",
+          "position": "",
+          "remove": "Удалить метрику",
+          "removeNamed": "Удалить {name}"
+        },
+        "historyWindow": {
+          "label": ""
+        },
+        "cpuThreshold": {
+          "label": ""
+        },
+        "memoryThreshold": {
+          "label": ""
+        },
+        "storageThreshold": {
+          "label": ""
+        },
         "fahrenheit": {
           "label": "Температура ЦП в градусах Фаренгейта"
         },
@@ -4219,7 +4418,9 @@
           "label": "Видимые разделы кластера"
         },
         "sectionIndicatorRequirement": {
-          "label": "Пороговое значение индикатора раздела"
+          "label": "Пороговое значение индикатора раздела",
+          "all": "",
+          "any": ""
         }
       },
       "popover": {
@@ -4292,6 +4493,133 @@
             "node": "Узел"
           }
         }
+      },
+      "rework": {
+        "systems": "",
+        "sources": "",
+        "selectSystem": "Выбрать {name}",
+        "unavailable": "Недоступно",
+        "unavailableDescription": "",
+        "stale": "",
+        "recentActivity": "",
+        "observedHistory": "",
+        "historyWindow": "",
+        "history5m": "",
+        "history15m": "",
+        "waitingHistory": "",
+        "historyIntervalTooLong": "",
+        "cpu": "ЦП",
+        "memory": "Память",
+        "memoryUsed": "",
+        "memoryAvailable": "Доступно",
+        "cpuTemperature": "Температура ЦП",
+        "network": "Сеть",
+        "download": "Скачивание",
+        "upload": "Загрузка",
+        "storage": "Хранилище",
+        "capacity": "Ёмкость",
+        "diskHealth": "",
+        "poolHealth": "",
+        "volumeHealth": "",
+        "name": "Имя",
+        "temperature": "Температура",
+        "healthy": "Исправен",
+        "attention": "Требует внимания",
+        "unknown": "Нет данных",
+        "storageSpace": "",
+        "capacityUnknown": "",
+        "graphics": "",
+        "gpuUsage": "",
+        "gpuMemory": "",
+        "gpuTemperature": "",
+        "fanSpeed": "",
+        "uptime": "Время работы",
+        "uptimeDays": "",
+        "uptimeHours": "",
+        "uptimeMinutes": "",
+        "processor": "",
+        "version": "Версия",
+        "loadAverage": "",
+        "reboot": "",
+        "updates": "{count, plural, one {Доступно # обновление} few {Доступно # обновления} many {Доступно # обновлений} other {Доступно # обновления}}",
+        "diskIssues": "",
+        "noMetrics": "",
+        "saveFailed": "",
+        "saveFailedMessage": "",
+        "clusterResources": "",
+        "resourceStatus": "Статус",
+        "clusterUnavailable": "",
+        "clusterRetry": "Повторить",
+        "clusterStorage": "",
+        "clusterCores": "",
+        "clusterActive": "",
+        "noClusterResources": "",
+        "resourceNetwork": "",
+        "resourceDiskIO": "",
+        "nodeUptime": "",
+        "inspectResource": "",
+        "received": "Получено",
+        "sent": "Отправлено",
+        "read": "(чтение)",
+        "written": "",
+        "refreshFailed": "",
+        "refreshPending": "",
+        "cpuAverage": "",
+        "columns": "Столбцы",
+        "moveColumnEarlier": "",
+        "moveColumnLater": "",
+        "narrowColumn": "",
+        "widenColumn": "",
+        "columnWidth": "",
+        "automaticWidth": "",
+        "resetLayout": "",
+        "thisSession": "",
+        "volumeCount": "",
+        "gpuCount": "",
+        "system": "Системная",
+        "inspectSystem": "",
+        "attentionCount": "",
+        "allSystems": "",
+        "filterSystems": "",
+        "noAttention": "",
+        "inspectHint": "",
+        "pageRange": "",
+        "previousPage": "",
+        "nextPage": "",
+        "mostUsedVolume": "",
+        "details": "Подробности",
+        "highStorage": "",
+        "highCpu": "",
+        "highMemory": "",
+        "freeSpace": "",
+        "closeSystemDetails": "",
+        "staleShort": "",
+        "historyMetric": "",
+        "resourceOverview": "Обзор",
+        "resourcePlacement": "",
+        "resourcePage": "",
+        "resourcePrevious": "",
+        "resourceNext": "",
+        "systemInfo": "Информация",
+        "systemSections": "",
+        "previousItems": "",
+        "nextItems": "",
+        "unavailableHistory": "",
+        "advancedCompare": "",
+        "advancedHistory": "История",
+        "advancedViews": "",
+        "advancedSort": "",
+        "advancedWidgetOrder": "",
+        "advancedInspect": "",
+        "advancedNoHistory": "",
+        "advancedNoStorage": "",
+        "clusterWorkloads": "",
+        "clusterNodeComparison": "",
+        "clusterOfflineNodes": "",
+        "clusterWorkloadCount": "",
+        "clusterAllWorkloads": "",
+        "clusterStorageRisk": "",
+        "clusterInspectNode": ""
       }
     },
     "dockerContainers": {
@@ -5567,7 +5895,7 @@
         },
         "descriptionMaxLength": {
           "label": "Максимальная длина описания",
-          "description": "Максимальное число символов, оставляемых из описания ленты"
+          "description": ""
         },
         "maximumAmountPosts": {
           "label": "Максимальное количество записей"
@@ -5951,6 +6279,9 @@
         "hideLogos": {
           "label": "Скрывать логотипы"
         },
+        "playSound": {
+          "label": ""
+        },
         "messageFormat": {
           "label": "Формат сообщения",
           "option": {
@@ -5961,11 +6292,24 @@
           }
         }
       },
+      "enableAndTestSound": "",
       "openService": "Открыть сервис уведомлений",
       "deleteNotification": "Удалить уведомление из Gotify",
       "dismissNotification": "",
+      "deleteAllButton": "",
+      "deleteFirstButton": "",
+      "deleteAllConfirmationMessage": "",
+      "deleteAllBusyMessage": "",
+      "deleteAllFailed": "",
+      "deleteAllUnconfirmedMessage": "",
+      "deleteAllFailedMessage": "",
+      "deleteAndRefreshFailedMessage": "",
+      "refreshNotificationsFailed": "",
+      "refreshNotificationsFailedMessage": "",
       "deleteFailed": "Не удалось удалить уведомление",
-      "deleteFailedMessage": "Не удалось удалить уведомление. Попробуйте ещё раз."
+      "deleteFailedMessage": "Не удалось удалить уведомление. Попробуйте ещё раз.",
+      "refreshFailed": "",
+      "refreshFailedMessage": ""
     },
     "speedtestTracker": {
       "name": "Speedtest Tracker",
@@ -6001,6 +6345,40 @@
       "ok": "ОК",
       "fail": "Ошибка",
       "noSectionsEnabled": "Включите хотя бы один раздел в настройках виджета.",
+      "state": {
+        "running": "",
+        "failed": "",
+        "healthy": "Исправен",
+        "unhealthy": "Вредное",
+        "unknown": "Неизвестно"
+      },
+      "status": {
+        "completed": "Завершено",
+        "failed": "Ошибка",
+        "skipped": "",
+        "running": "Запущено"
+      },
+      "range": {
+        "day": "",
+        "week": "7 дня"
+      },
+      "summary": {
+        "min": "Мин.",
+        "average": "",
+        "max": "Максимум"
+      },
+      "jitter": "",
+      "packetLoss": "",
+      "history": "История",
+      "lastHours": "",
+      "lastTests": "",
+      "lastTest": "",
+      "testsInRange": "",
+      "noTestsInRange": "",
+      "server": "Сервер",
+      "isp": "",
+      "viewResult": "",
+      "time": "Время",
       "error": {
         "internalServerError": "Не удалось получить данные теста скорости"
       }
@@ -6355,6 +6733,17 @@
     "beszelSystemTable": {
       "name": "Системы Beszel (таблица)",
       "description": "Таблица всех систем, отслеживаемых Beszel, с сортировкой по столбцам и индикаторами статуса",
+      "columnSettings": {
+        "open": "",
+        "position": "",
+        "width": "",
+        "moveEarlier": "",
+        "moveLater": "",
+        "narrower": "",
+        "wider": "",
+        "moved": "",
+        "resized": ""
+      },
       "option": {
         "fahrenheit": {
           "label": "Температура в градусах Фаренгейта"
@@ -6548,6 +6937,12 @@
     "beszel": {
       "error": {
         "internalServerError": "Не удается подключиться к Beszel. Проверьте настройки интеграции."
+      },
+      "status": {
+        "up": "Отдано",
+        "down": "Скачано",
+        "paused": "Пауза",
+        "pending": "В ожидании"
       },
       "empty": {
         "noSystems": "Систем не найдено"
@@ -6856,7 +7251,7 @@
           "description": "Подробности смотрите в логах Homarr."
         },
         "viewSaveTitle": "Не удалось сохранить выбранную вкладку",
-        "viewSaveMessage": "Вкладка пока показана, но сбросится при перезагрузке панели."
+        "viewSaveMessage": "По-прежнему выбрана предыдущая вкладка. Попробуйте ещё раз."
       },
       "range": {
         "1h": "1 ч",
@@ -6913,6 +7308,8 @@
       "agents": {
         "title": "Агенты",
         "total": "Агентов: {count}",
+        "layoutSaveTitle": "",
+        "layoutSaveMessage": "",
         "status": {
           "active": "Активно",
           "disconnected": "Отключено",
@@ -7332,6 +7729,10 @@
       "opacity": {
         "label": "Непрозрачн."
       },
+      "containerOpacity": {
+        "label": "",
+        "inherit": ""
+      },
       "iconColor": {
         "label": "Цвет значка"
       },
@@ -7378,6 +7779,9 @@
           "responsive": {
             "title": "Адаптивные макеты",
             "description": "У каждого макета свои позиции и размеры виджетов. Мобильный и базовый макеты есть всегда, а свои можно добавить для любой другой точки перехода.",
+            "breakpointConflict": "",
+            "unconfirmedSave": "",
+            "confirmBeforeRemoval": "",
             "action": {
               "add": "Добавить макет"
             }
@@ -8650,6 +9054,16 @@
       "totalMemory": "Всего ОЗУ: {memory}"
     },
     "field": {
+      "health": {
+        "label": "Проверка",
+        "option": {
+          "none": "",
+          "starting": "Запускается",
+          "healthy": "Исправен",
+          "unhealthy": "Вредное",
+          "unknown": "Недоступно"
+        }
+      },
       "state": {
         "option": {
           "created": "Создан",

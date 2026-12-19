@@ -4,6 +4,7 @@
       "navigationLabel": "Sezioni di onboarding",
       "back": "Indietro",
       "buildBoard": "Costruisci la mia board",
+      "draftWriteFailed": "",
       "common": {
         "unknownError": "Qualcosa è andato storto. Le tue scelte sono ancora qui; riprova."
       },
@@ -217,6 +218,7 @@
         "dockerWarningTitle": "Alcune etichette Docker sono cambiate durante la configurazione",
         "dockerWarningDescription": "{count, plural, one {# il risultato Docker selezionato non può essere applicato perché il suo servizio è cambiato, preso di mira un'altra scheda, o il suo widget è incompatibile} other {# i risultati Docker selezionati non possono essere applicati perché i servizi sono cambiati, mirati a un'altra scheda, o i loro widget erano incompatibili}}.",
         "errorTitle": "La scheda non può essere costruita",
+        "inProgress": "Un'altra richiesta di configurazione è in corso. Attendi che finisca prima di riprovare.",
         "progress": {
           "applying": "Testare le connessioni e costruire la tua scheda",
           "done": "La tua scheda è pronta"
@@ -225,6 +227,11 @@
       "finish": {
         "title": "La tua prima scheda è pronta.",
         "description": "Homarr ha collegato i pezzi selezionati e mantenuto il resto modificabile. Aprire la scheda ora; il breve tour in-product può mostrare la modalità di modifica, widget, layout e ricerca.",
+        "recoveredTitle": "La configurazione è completata.",
+        "alreadyComplete": "La configurazione è terminata prima di questo invio. Le scelte in questa scheda non hanno modificato la board salvata.",
+        "unconfirmed": "Homarr non ha potuto confermare se le scelte in questa scheda siano state salvate.",
+        "checkBoard": "Controlla nella board salvata la presenza di servizi mancanti o widget Docker saltati.",
+        "openSavedBoard": "Apri la board salvata",
         "openBoard": "Apri la mia scheda",
         "manageTitle": "Gestisci",
         "manageDescription": "Ottimizzare le applicazioni, integrazioni, schede, utenti e impostazioni del server.",
@@ -1477,11 +1484,14 @@
       "edit": {
         "title": "Modifica integrazione {name}",
         "notification": {
+          "cacheRefreshFailed": "L'integrazione è stata salvata, ma non è stato possibile aggiornare la cache. Se i widget mostrano ancora dati vecchi dopo il ripristino di Redis, salva di nuovo l'integrazione.",
           "success": {
             "message": "L'integrazione è stata salvata correttamente"
           },
           "error": {
-            "message": "Non è stato possibile salvare l'integrazione"
+            "message": "Non è stato possibile salvare l'integrazione",
+            "conflict": "Questa integrazione è cambiata mentre la stavi salvando. Ricarica la pagina e controlla le impostazioni più recenti prima di riprovare.",
+            "missingSecret": "Inserisci le credenziali per questo URL e riprova."
           }
         },
         "app": {
@@ -1619,6 +1629,10 @@
         "authorization": {
           "title": "Errore di autorizzazione",
           "description": "La richiesta non è stata autorizzata. Verifica che le credenziali siano corrette e che tu le abbia configurate con i permessi necessari."
+        },
+        "credentialVerificationUnavailable": {
+          "title": "Impossibile verificare la chiave API",
+          "description": "Controlla che l'URL del server llama.cpp esponga direttamente GET /props e richieda la chiave API per quell'endpoint. Se il server funziona senza autenticazione, seleziona Nessun segreto."
         },
         "statusCode": {
           "title": "Errore di risposta",
@@ -1807,6 +1821,7 @@
         "tooltip": "Il secret richiesto non è stato ancora impostato"
       },
       "secureNotice": "Questo segreto non può essere recuperato dopo la creazione",
+      "fenrusDashboardNotice": "In FileFlows, abilita Config → General → Fenrus Dashboard Endpoint e copia il relativo token. Usa l'URL di base di FileFlows indicato sopra.",
       "reset": {
         "title": "Resetta segreto",
         "message": "Sei sicuro di voler resettare questo segreto?"
@@ -1816,6 +1831,7 @@
         "title": "Rimuovi segreto",
         "message": "Vuoi davvero rimuovere questo segreto memorizzato?"
       },
+      "apiKeyOverHttp": "HTTP invia la tua chiave API senza crittografia, anche durante un test di connessione. Usa HTTPS a meno che tu non ti fidi dell'intero percorso di rete.",
       "noSecretsRequired": {
         "segmentTitle": "Nessun segreto",
         "text": "Nessun segreto richiesto per questa integrazione"
@@ -1844,6 +1860,10 @@
         "personalAccessToken": {
           "label": "Token d'Accesso Personale",
           "newLabel": "Nuovo Token di Accesso Personale"
+        },
+        "fenrusDashboardToken": {
+          "label": "Token della dashboard Fenrus",
+          "newLabel": "Nuovo token della dashboard Fenrus"
         },
         "topic": {
           "label": "Argomento",
@@ -2070,6 +2090,7 @@
       },
       "update": {
         "success": "Modifiche applicate con successo",
+        "boardConflict": "La board è cambiata dopo il caricamento. Ricarica la board prima di salvare.",
         "error": "Impossibile applicare le modifiche"
       },
       "transfer": {
@@ -2149,7 +2170,9 @@
           "invalidFileName": "Nome file non valido",
           "fileTooLarge": "Il file è troppo grande, la dimensione massima è {maxSize}",
           "invalidConfiguration": "Configurazione non valida",
-          "groupNameTaken": "Nome gruppo già preso"
+          "groupNameTaken": "Nome gruppo già preso",
+          "deckCardIdsUnique": "Ogni carta del deck richiede un ID univoco",
+          "deckItemOnOneCard": "Un elemento può trovarsi su una sola carta di un deck"
         }
       }
     },
@@ -2420,10 +2443,98 @@
         }
       },
       "remove": {
-        "message": "Rimuovere questo contenitore? Il suo contenuto si sposterà nell'area circostante."
+        "message": "Rimuovere questo contenitore? Il suo contenuto si sposterà nell'area circostante.",
+        "blocked": "Il contenuto non entra nell'area circostante in tutti i layout. Sposta prima fuori alcuni elementi."
       },
       "editBar": {
         "edit": "Modifica"
+      },
+      "deck": {
+        "roleDescription": "deck",
+        "choose": "Scegli una carta in {name}: {title}, {index} di {count}",
+        "pause": "Metti in pausa la rotazione in {name}",
+        "resume": "Riprendi la rotazione in {name}",
+        "empty": "Nessun widget su questa carta",
+        "renameHint": "Lascia vuoto per usare “{title}”. Massimo 64 caratteri.",
+        "region": "{name}, carta {index} di {count}: {title}. Usa i tasti freccia su e giù per cambiare carta.",
+        "shortPosition": "{index}/{count}",
+        "cardTitle": "Scheda {index}",
+        "previous": "Mostra la carta precedente in {name}",
+        "next": "Mostra la carta successiva in {name}",
+        "menu": "Opzioni per {title} in {name}",
+        "add": "Aggiungi scheda",
+        "enable": "Ripristina deck",
+        "rename": "Rinomina carta",
+        "moveEarlier": "Sposta la carta prima",
+        "moveLater": "Sposta la carta dopo",
+        "settings": "Impostazioni del deck",
+        "remove": "Rimuovi scheda",
+        "confirmRemove": "Rimuovere “{title}”?",
+        "confirmTurnOff": "Disattivare il deck in {name}?",
+        "removeBlocked": "Sposta o rimuovi gli elementi di questa carta prima di rimuoverla",
+        "turnOff": "Disattiva deck",
+        "target": "{container}: {card}",
+        "currentCard": "{title} · {index}/{count}",
+        "error": {
+          "title": "Impossibile modificare il deck",
+          "add": "Un deck può contenere fino a 32 carte e un contenitore con più di 128 elementi non può diventare un deck.",
+          "enable": "Le carte salvate non hanno spazio sufficiente. Sposta alcuni widget fuori da questo contenitore in ogni layout, poi riprova.",
+          "rename": "Non è stato possibile rinominare la carta.",
+          "remove": "Sposta o rimuovi gli elementi di questa carta prima di rimuoverla. I contenitori all'interno del deck restano sulla prima carta e non devono sovrapporsi ai suoi elementi.",
+          "reorder": "Non è stato possibile spostare la carta. I contenitori all'interno del deck restano sulla prima carta e non devono sovrapporsi ai suoi elementi.",
+          "restore": "Non è stato possibile rimettere gli elementi rimossi sulle rispettive carte del deck.",
+          "duplicate": "Questa carta non ha spazio per una copia in uno dei suoi layout."
+        },
+        "fitToContentUnavailable": "I deck mantengono l'altezza della carta più alta, quindi l'adattamento al contenuto è disattivato finché questo contenitore è un deck.",
+        "field": {
+          "title": "Nome della scheda"
+        },
+        "option": {
+          "title": "Deck",
+          "rotate": {
+            "label": "Ruota le carte automaticamente",
+            "description": "Mostra la carta successiva dopo l'intervallo"
+          },
+          "intervalSeconds": {
+            "label": "Intervallo di rotazione (secondi)"
+          },
+          "pauseOnHover": {
+            "label": "Pausa con puntatore o focus"
+          },
+          "resumeAfterSeconds": {
+            "label": "Riprendi la rotazione dopo una modifica manuale (secondi)",
+            "description": "0 riprende all'intervallo successivo"
+          },
+          "firstCard": {
+            "label": "Carta mostrata per prima",
+            "option": {
+              "first": "Prima carta",
+              "lastViewed": "Ultima carta vista",
+              "random": "Carta casuale"
+            }
+          },
+          "transition": {
+            "label": "Transizione",
+            "option": {
+              "roll": "Scorrimento",
+              "fade": "Dissolvenza",
+              "none": "Nessuno"
+            }
+          },
+          "indicator": {
+            "label": "Indicatore",
+            "option": {
+              "fill": "Riempimento scorrevole",
+              "dots": "Punti",
+              "count": "Conteggio",
+              "bar": "Barra",
+              "none": "Nessuno"
+            }
+          },
+          "showTitle": {
+            "label": "Mostra il nome della carta nel piè di pagina"
+          }
+        }
       }
     }
   },
@@ -2463,7 +2574,8 @@
         "description": "Scegli dove dovrebbe apparire il widget. Puoi comunque spostarlo più tardi.",
         "mainCanvas": "Tela principale",
         "leftRail": "Corrimano sinistro",
-        "rightRail": "Ferrovia destra"
+        "rightRail": "Ferrovia destra",
+        "unavailable": "Questa carta del deck non è più disponibile. Scegli dove deve apparire il widget."
       },
       "connectionStatus": {
         "ready": "Pronto",
@@ -2512,12 +2624,18 @@
       "pasteInvalid": "Gli appunti non contengono elementi Homarr validi",
       "pasteUnavailable": "Gli oggetti copiati non si adattano a questa scheda.",
       "removed": "{count, plural, one {# elemento rimosso} other {# elementi rimossi}}",
+      "confirmDelete": "{count, plural, one {Eliminare # widget selezionato?} other {Eliminare # widget selezionati?}}",
+      "confirmCut": "{count, plural, one {Tagliare # widget selezionato?} other {Tagliare # widget selezionati?}}",
+      "hiddenLocations": "{count, plural, one {# widget selezionato è nascosto in:} other {# widget selezionati sono nascosti in:}}",
+      "cut": "Taglia",
       "move": "Sposta",
       "moveTo": "Sposta gli elementi selezionati",
       "clear": "Cancella selezione",
       "clearShortcut": "Cancella selezione (Escape)",
+      "keyboardToggle": "Premi Control o Comando più Spazio per aggiungere o rimuovere questo elemento dalla selezione.",
       "saveErrorTitle": "Impossibile aggiornare gli elementi",
       "saveErrorMessage": "Le modifiche non possono essere salvate. La scheda è stata aggiornata.",
+      "draftSaveError": "Le tue modifiche sono ancora nell'editor. Prova a salvare di nuovo la board.",
       "moveUnavailableTitle": "Impossibile spostare gli elementi selezionati",
       "moveUnavailableMessage": "La destinazione non ha abbastanza spazio per tutta la selezione.",
       "moveToTab": "Sposta nel tab",
@@ -2526,6 +2644,7 @@
     "moveResize": {
       "title": "Sposta / ridimensiona elemento",
       "sizeOverlap": "Questa dimensione si sovrappone a un altro contenitore. Riduci la dimensione o cambia la posizione per fare spazio.",
+      "rejected": "Questo elemento non può essere posizionato qui. Scegli un'altra destinazione o libera dello spazio, poi riprova.",
       "entryLabel": "{name}, colonna {column}, riga {row}",
       "target": {
         "numbered": "{name}, destinazione {index}",
@@ -2909,6 +3028,10 @@
       "option": {
         "showToggleAllButtons": {
           "label": "Mostra tutti i pulsanti di attivazione/disattivazione"
+        },
+        "fillAvailableSpace": {
+          "label": "Riempi lo spazio disponibile",
+          "description": "Estendi i controlli e i relativi pulsanti per riempire il widget."
         }
       },
       "error": {
@@ -3251,12 +3374,26 @@
         },
         "isBedrockServer": {
           "label": "Server Bedrock"
+        },
+        "provider": {
+          "label": "Provider di stato",
+          "description": "L'API pubblica che controlla il server"
+        },
+        "showDetails": {
+          "label": "Mostra versione, latenza e MOTD"
+        },
+        "showHistory": {
+          "label": "Mostra cronologia giocatori",
+          "description": "Media dei giocatori nelle ultime 24 ore"
         }
       },
       "status": {
         "online": "Online",
-        "offline": "Offline"
-      }
+        "offline": "Offline",
+        "stale": "Impossibile aggiornare. Viene mostrato l'ultimo stato noto."
+      },
+      "latencyHint": "La latenza è misurata dal provider di stato, non dalla tua rete",
+      "history": "Media dei giocatori nelle ultime 24 ore"
     },
     "timetable": {
       "name": "Orario",
@@ -3359,6 +3496,7 @@
         }
       },
       "saveFailed": "Impossibile salvare la nota",
+      "refreshFailed": "Nota salvata. Ricarica la board per vedere le ultime modifiche.",
       "documentStats": "{words, plural, one {# parola} other {# parole}} · {characters, plural, one {# carattere} other {# caratteri}}"
     },
     "anchorNote": {
@@ -3494,7 +3632,7 @@
         },
         "title": {
           "label": "Titolo",
-          "description": "Lascia vuoto per usare il nome della stanza"
+          "description": "Lascia vuoto per nascondere il titolo del widget"
         },
         "blocks": {
           "label": "Blocchi",
@@ -4189,6 +4327,67 @@
         "cluster": "Cluster"
       },
       "option": {
+        "visibleStorageVolumes": {
+          "description": "Scegli i volumi OpenMediaVault e Synology da monitorare, oppure lascia vuoto per mostrarli tutti. Gli altri provider mostrano sempre tutti i volumi segnalati."
+        },
+        "sources": {
+          "selectAll": "Seleziona tutte le sorgenti",
+          "clear": "Cancella selezione",
+          "search": "Trova una sorgente",
+          "more": "Mostra altri {count}",
+          "collapse": "Mostra meno"
+        },
+        "presentation": {
+          "label": "Layout dei sistemi",
+          "description": "I grafici cronologici iniziano con le letture ricevute mentre la board è aperta. I riquadri piccoli mostrano le letture come elenco.",
+          "adaptive": "Automatico",
+          "list": "Elenco",
+          "table": "Tabella",
+          "cards": "Carte",
+          "history": "Grafico cronologico"
+        },
+        "healthFilter": {
+          "label": "Mostra sistemi"
+        },
+        "systemSort": {
+          "label": "Ordine dei sistemi",
+          "configured": "Ordine delle integrazioni",
+          "name": "Nome (A–Z)",
+          "attention": "Prima quelli che richiedono attenzione",
+          "cpu": "Utilizzo CPU più alto",
+          "memory": "Utilizzo memoria più alto",
+          "storage": "Archiviazione più piena",
+          "provider": "Tipo di integrazione"
+        },
+        "density": {
+          "label": "Densità dei sistemi",
+          "auto": "Automatico",
+          "compact": "Compatto",
+          "comfortable": "Confortevole"
+        },
+        "metricOrder": {
+          "label": "Metriche della dashboard",
+          "add": "Aggiungi una metrica",
+          "automatic": "Automatico · {metrics}",
+          "customize": "Personalizza le metriche automatiche",
+          "reset": "Usa le metriche automatiche",
+          "reorder": "Riordina {name}",
+          "position": "Posizione di {name}",
+          "remove": "Rimuovi metrica",
+          "removeNamed": "Rimuovi {name}"
+        },
+        "historyWindow": {
+          "label": "Finestra cronologica predefinita"
+        },
+        "cpuThreshold": {
+          "label": "Soglia di attenzione CPU (%)"
+        },
+        "memoryThreshold": {
+          "label": "Soglia di attenzione memoria (%)"
+        },
+        "storageThreshold": {
+          "label": "Soglia di attenzione archiviazione (%)"
+        },
         "fahrenheit": {
           "label": "Temperatura CPU in Fahrenheit"
         },
@@ -4219,7 +4418,9 @@
           "label": "Sezione cluster visibile"
         },
         "sectionIndicatorRequirement": {
-          "label": "Requisito dell'indicatore di sezione"
+          "label": "Requisito dell'indicatore di sezione",
+          "all": "Tutti attivi",
+          "any": "Almeno uno attivo"
         }
       },
       "popover": {
@@ -4292,6 +4493,133 @@
             "node": "Nodo"
           }
         }
+      },
+      "rework": {
+        "systems": "Sistemi",
+        "sources": "{count} sorgenti",
+        "selectSystem": "Seleziona {name}",
+        "unavailable": "Non disponibile",
+        "unavailableDescription": "Questa sorgente non è disponibile. Controlla la connessione e i permessi.",
+        "stale": "Ultima lettura nota · {time}",
+        "recentActivity": "Attività recente",
+        "observedHistory": "Osservato mentre questa board è aperta",
+        "historyWindow": "Finestra cronologica",
+        "history5m": "5 min",
+        "history15m": "15 min",
+        "waitingHistory": "Raccolta dei campioni…",
+        "historyIntervalTooLong": "L'intervallo di aggiornamento è di {seconds} secondi. Scegli una finestra cronologica più lunga o riduci l'intervallo di aggiornamento del widget per vedere un andamento.",
+        "cpu": "CPU",
+        "memory": "Memoria",
+        "memoryUsed": "Memoria utilizzata",
+        "memoryAvailable": "Disponibile",
+        "cpuTemperature": "Temperatura CPU",
+        "network": "Rete",
+        "download": "Download",
+        "upload": "Upload",
+        "storage": "Spazio di archiviazione",
+        "capacity": "Capacità",
+        "diskHealth": "Stato del disco",
+        "poolHealth": "Stato del pool",
+        "volumeHealth": "Stato del volume",
+        "name": "Nome del job",
+        "temperature": "Temperatura",
+        "healthy": "Normale funzionamento",
+        "attention": "Richiede attenzione",
+        "unknown": "Non segnalato",
+        "storageSpace": "{used} usati · {free} liberi",
+        "capacityUnknown": "Capacità non riportata",
+        "graphics": "Grafica",
+        "gpuUsage": "Utilizzo GPU",
+        "gpuMemory": "Memoria GPU",
+        "gpuTemperature": "Temperatura GPU",
+        "fanSpeed": "{value} RPM",
+        "uptime": "Uptime",
+        "uptimeDays": "{days}g {hours}h",
+        "uptimeHours": "{hours}h {minutes}m",
+        "uptimeMinutes": "{minutes}m",
+        "processor": "Processore",
+        "version": "Versione",
+        "loadAverage": "Carico medio · 1 / 5 / 15 min",
+        "reboot": "Riavvio richiesto",
+        "updates": "{count, plural, one {# aggiornamento disponibile} other {# aggiornamenti disponibili}}",
+        "diskIssues": "{count, plural, one {# avviso di archiviazione} other {# avvisi di archiviazione}}",
+        "noMetrics": "Nessuna delle metriche selezionate è disponibile per questo sistema.",
+        "saveFailed": "Impossibile salvare le preferenze",
+        "saveFailedMessage": "Non è stato possibile salvare le modifiche. Riprova.",
+        "clusterResources": "Risorse del cluster",
+        "resourceStatus": "Stato",
+        "clusterUnavailable": "Impossibile raggiungere questo cluster. Controlla la connessione e i permessi.",
+        "clusterRetry": "Riprova",
+        "clusterStorage": "Capacità di archiviazione",
+        "clusterCores": "{count, plural, one {# core} other {# core}}",
+        "clusterActive": "{active} / {total} attivi",
+        "noClusterResources": "Nessuna risorsa in questa sezione.",
+        "resourceNetwork": "Contatori di rete",
+        "resourceDiskIO": "Contatori del disco",
+        "nodeUptime": "Uptime del nodo più lungo",
+        "inspectResource": "Ispeziona {name}",
+        "received": "Ricevuti",
+        "sent": "Inviati",
+        "read": "Lettura",
+        "written": "Scritti",
+        "refreshFailed": "Impossibile aggiornare. Vengono mostrate le ultime letture note.",
+        "refreshPending": "",
+        "cpuAverage": "CPU media · 1 / 5 / 15 min",
+        "columns": "Colonne",
+        "moveColumnEarlier": "Sposta {name} prima",
+        "moveColumnLater": "Sposta {name} dopo",
+        "narrowColumn": "Restringi {name}",
+        "widenColumn": "Allarga {name}",
+        "columnWidth": "{width} px",
+        "automaticWidth": "Larghezza automatica",
+        "resetLayout": "Reimposta layout",
+        "thisSession": "Questa sessione",
+        "volumeCount": "{count, plural, one {# volume} other {# volumi}}",
+        "gpuCount": "{count, plural, one {# GPU} other {# GPU}}",
+        "system": "Sistema",
+        "inspectSystem": "Ispeziona {name}",
+        "attentionCount": "{count, plural, one {# richiede attenzione} other {# richiedono attenzione}}",
+        "allSystems": "Tutti i sistemi",
+        "filterSystems": "Filtra sistemi",
+        "noAttention": "Nessun sistema richiede attenzione.",
+        "inspectHint": "Seleziona un sistema per i dettagli",
+        "pageRange": "{first}–{last} di {total}",
+        "previousPage": "Sistemi precedenti",
+        "nextPage": "Sistemi successivi",
+        "mostUsedVolume": "Volume più utilizzato",
+        "details": "Dettagli",
+        "highStorage": "{count, plural, one {Utilizzo elevato dell'archiviazione} other {Utilizzo elevato su # volumi}}",
+        "highCpu": "Utilizzo CPU elevato",
+        "highMemory": "Utilizzo memoria elevato",
+        "freeSpace": "{value} liberi",
+        "closeSystemDetails": "Chiudi i dettagli del sistema",
+        "staleShort": "Obsoleto",
+        "historyMetric": "Metrica del grafico",
+        "resourceOverview": "Panoramica",
+        "resourcePlacement": "Posizionamento",
+        "resourcePage": "{first}–{last} di {total}",
+        "resourcePrevious": "Risorse precedenti",
+        "resourceNext": "Risorse successive",
+        "systemInfo": "Info",
+        "systemSections": "Dettagli del sistema",
+        "previousItems": "Pagina precedente",
+        "nextItems": "Pagina successiva",
+        "unavailableHistory": "Sorgente non disponibile · Vengono mostrate le ultime letture note.",
+        "advancedCompare": "Confronta",
+        "advancedHistory": "Cronologia",
+        "advancedViews": "Viste di analisi",
+        "advancedSort": "Ordina i sistemi",
+        "advancedWidgetOrder": "Ordine dei widget",
+        "advancedInspect": "Ispeziona un sistema",
+        "advancedNoHistory": "Nessuna lettura osservata per questa metrica.",
+        "advancedNoStorage": "Nessuna informazione sull'archiviazione disponibile.",
+        "clusterWorkloads": "Carichi di lavoro",
+        "clusterNodeComparison": "Confronto tra nodi",
+        "clusterOfflineNodes": "{count, plural, one {# nodo offline} other {# nodi offline}}",
+        "clusterWorkloadCount": "{active} / {total} in esecuzione",
+        "clusterAllWorkloads": "Tutti i carichi di lavoro",
+        "clusterStorageRisk": "Prima l'archiviazione più utilizzata",
+        "clusterInspectNode": "Ispeziona un nodo"
       }
     },
     "dockerContainers": {
@@ -5567,7 +5895,7 @@
         },
         "descriptionMaxLength": {
           "label": "Descrizione lunghezza massima",
-          "description": "Numero massimo di caratteri da conservare dalla descrizione del feed"
+          "description": "Numero massimo di caratteri da mantenere dalla descrizione di ogni post"
         },
         "maximumAmountPosts": {
           "label": "Limite di post"
@@ -5951,6 +6279,9 @@
         "hideLogos": {
           "label": "Nascondi loghi"
         },
+        "playSound": {
+          "label": "Riproduci un suono per le nuove notifiche"
+        },
         "messageFormat": {
           "label": "Formato messaggio",
           "option": {
@@ -5961,11 +6292,24 @@
           }
         }
       },
+      "enableAndTestSound": "Abilita e prova il suono",
       "openService": "Apri servizio di notifica",
       "deleteNotification": "Elimina notifica da Gotify",
       "dismissNotification": "Ignora la notifica in Home Assistant",
+      "deleteAllButton": "Elimina tutto",
+      "deleteFirstButton": "Elimina le prime {count}",
+      "deleteAllConfirmationMessage": "Clicca di nuovo per eliminare {count, plural, one {# notifica} other {# notifiche}} in {integrations}{homeAssistant, select, true {. Home Assistant potrebbe ignorare un messaggio più recente con lo stesso ID.} other {}}",
+      "deleteAllBusyMessage": "Un'eliminazione precedente potrebbe essere ancora in corso. Attendi fino a 90 secondi, poi aggiorna l'elenco.",
+      "deleteAllFailed": "Impossibile confermare tutte le eliminazioni",
+      "deleteAllUnconfirmedMessage": "Il servizio potrebbe ancora eliminare i messaggi. Attendi che finisca e controlla il servizio prima di riprovare.",
+      "deleteAllFailedMessage": "Alcune notifiche sono cambiate o non è stato possibile confermarne l'eliminazione. Aggiorna e controlla l'elenco prima di riprovare.",
+      "deleteAndRefreshFailedMessage": "L'elenco non è aggiornato e alcune eliminazioni potrebbero ancora completarsi. Controlla il servizio prima di riprovare.",
+      "refreshNotificationsFailed": "Impossibile aggiornare le notifiche",
+      "refreshNotificationsFailedMessage": "Le notifiche potrebbero essere state eliminate, ma non è stato possibile aggiornare l'elenco. Aggiorna l'elenco per vedere lo stato più recente.",
       "deleteFailed": "Impossibile eliminare la notifica",
-      "deleteFailedMessage": "La notifica non può essere eliminata. Riprova."
+      "deleteFailedMessage": "La notifica non può essere eliminata. Riprova.",
+      "refreshFailed": "Impossibile aggiornare le notifiche",
+      "refreshFailedMessage": "Non è stato possibile aggiornare le notifiche. Riprova."
     },
     "speedtestTracker": {
       "name": "SpeedTest Tracker",
@@ -6001,6 +6345,40 @@
       "ok": "OK",
       "fail": "Fallito",
       "noSectionsEnabled": "Abilita almeno una sezione nelle opzioni del widget.",
+      "state": {
+        "running": "Test in esecuzione",
+        "failed": "Ultimo test non riuscito",
+        "healthy": "Normale funzionamento",
+        "unhealthy": "Compromesso",
+        "unknown": "Sconosciuto"
+      },
+      "status": {
+        "completed": "Completato",
+        "failed": "Non riuscito",
+        "skipped": "Saltato",
+        "running": "In esecuzione"
+      },
+      "range": {
+        "day": "24 ore",
+        "week": "7 giorni"
+      },
+      "summary": {
+        "min": "Min",
+        "average": "Media",
+        "max": "Max"
+      },
+      "jitter": "Jitter",
+      "packetLoss": "Perdita di pacchetti",
+      "history": "Cronologia",
+      "lastHours": "Ultime {count} ore",
+      "lastTests": "Ultimi {count} test",
+      "lastTest": "Ultimo test {time}",
+      "testsInRange": "{count} test, {failed} non riusciti",
+      "noTestsInRange": "Nessun test in questo intervallo",
+      "server": "Server",
+      "isp": "ISP",
+      "viewResult": "Visualizza risultato",
+      "time": "Tempo",
       "error": {
         "internalServerError": "Recupero dei dati di speedtest non riuscito"
       }
@@ -6355,6 +6733,17 @@
     "beszelSystemTable": {
       "name": "Sistemi Beszel (Tabella)",
       "description": "Vista tabellare di tutti i sistemi monitorati da Beszel con colonne ordinabili e indicatori di stato",
+      "columnSettings": {
+        "open": "Impostazioni delle colonne",
+        "position": "Posizione {position} di {total}",
+        "width": "Larghezza {width}",
+        "moveEarlier": "Sposta {column} prima",
+        "moveLater": "Sposta {column} dopo",
+        "narrower": "Restringi {column}",
+        "wider": "Allarga {column}",
+        "moved": "{column} spostata alla posizione {position} di {total}",
+        "resized": "Larghezza di {column}: {width}"
+      },
       "option": {
         "fahrenheit": {
           "label": "Temperatura in Fahrenheit"
@@ -6548,6 +6937,12 @@
     "beszel": {
       "error": {
         "internalServerError": "Impossibile connettersi a Beszel. Controlla le tue impostazioni di integrazione."
+      },
+      "status": {
+        "up": "Totale su",
+        "down": "Totale giù",
+        "paused": "In pausa",
+        "pending": "In sospeso"
       },
       "empty": {
         "noSystems": "Nessun sistema trovato"
@@ -6856,7 +7251,7 @@
           "description": "Controlla i log di Homarr per i dettagli."
         },
         "viewSaveTitle": "Impossibile salvare la scheda selezionata",
-        "viewSaveMessage": "La scheda è mostrata per ora ma verrà reimpostata al ricaricamento della board."
+        "viewSaveMessage": "La scheda precedente è ancora selezionata. Riprova."
       },
       "range": {
         "1h": "1h",
@@ -6913,6 +7308,8 @@
       "agents": {
         "title": "Agenti",
         "total": "{count} agenti",
+        "layoutSaveTitle": "Layout della tabella Wazuh non salvato",
+        "layoutSaveMessage": "Prova a spostare o ridimensionare di nuovo la colonna.",
         "status": {
           "active": "Attivo",
           "disconnected": "Disconnesso",
@@ -7332,6 +7729,10 @@
       "opacity": {
         "label": "Opacità"
       },
+      "containerOpacity": {
+        "label": "Opacità del contenitore",
+        "inherit": "Come l'opacità dell'elemento"
+      },
       "iconColor": {
         "label": "Colore icona"
       },
@@ -7378,6 +7779,9 @@
           "responsive": {
             "title": "Layout responsive",
             "description": "Ogni disposizione mantiene le proprie posizioni e dimensioni dei widget. Mobile e Base sono sempre disponibili; aggiungi layout personalizzati in qualsiasi punto di interruzione aggiuntivo.",
+            "breakpointConflict": "",
+            "unconfirmedSave": "",
+            "confirmBeforeRemoval": "",
             "action": {
               "add": "Aggiungi layout"
             }
@@ -8650,6 +9054,16 @@
       "totalMemory": "Mem Totale: {memory}"
     },
     "field": {
+      "health": {
+        "label": "Controllo integrità",
+        "option": {
+          "none": "Nessun controllo di integrità",
+          "starting": "Avvio",
+          "healthy": "Normale funzionamento",
+          "unhealthy": "Compromesso",
+          "unknown": "Non disponibile"
+        }
+      },
       "state": {
         "option": {
           "created": "Creato",

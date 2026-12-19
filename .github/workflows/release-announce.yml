@@ -1,0 +1,165 @@
+name: "[Release] Announce on Discord"
+
+on:
+  workflow_run:
+    workflows: ["[Deployment] Release"]
+    types: [completed]
+    branches: [main]
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Published stable release tag (for example, v2.16.0)
+        type: string
+        required: true
+      force:
+        description: Resend even if the announcement is marked as sent
+        type: boolean
+        default: false
+      dry-run:
+        description: Print the payload without sending or updating the marker
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+env:
+  NEXT_VERSION: ${{ inputs.tag }}
+
+jobs:
+  read-deployment:
+    if: >-
+      github.repository == 'homarr-labs/homarr' &&
+      github.event_name == 'workflow_run' &&
+      github.event.workflow_run.conclusion == 'success' &&
+      github.event.workflow_run.event == 'push' &&
+      github.event.workflow_run.head_branch == 'main' &&
+      github.event.workflow_run.head_repository.full_name == github.repository
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      actions: read
+    env:
+      DEPLOYMENT_ID: ${{ github.event.workflow_run.id }}
+      DEPLOYMENT_ATTEMPT: ${{ github.event.workflow_run.run_attempt }}
+    outputs:
+      tag: ${{ steps.metadata.outputs.tag }}
+      announcement: ${{ steps.metadata.outputs.announcement }}
+    steps:
+      - name: Identify the deployment's Discord handoff
+        id: handoff
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          upload="$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$DEPLOYMENT_ID/attempts/$DEPLOYMENT_ATTEMPT/jobs?per_page=100" |
+            jq --exit-status --raw-output --arg prefix "Upload Discord announcement metadata for " '
+              [.jobs[].steps[]? | select((.name | startswith($prefix)) or .name == "Announce release on Discord")] |
+              select(length == 1) | .[0] |
+              if .name == "Announce release on Discord" then "inline"
+              elif .conclusion == "skipped" then "skip"
+              else select(.conclusion == "success") | .name | ltrimstr($prefix) end')"
+          if [[ "$upload" == inline ]]; then
+            echo "This deployment handled Discord announcements inline."
+            exit 0
+          fi
+          if [[ "$upload" == skip ]]; then
+            echo "The deployment did not require a Discord announcement."
+            exit 0
+          fi
+          [[ "$upload" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]
+          echo "tag=$upload" >> "$GITHUB_OUTPUT"
+      - name: Download Discord announcement metadata
+        if: steps.handoff.outputs.tag != ''
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: discord-release-${{ github.event.workflow_run.run_attempt }}
+          path: ${{ runner.temp }}/discord-release
+          github-token: ${{ github.token }}
+          run-id: ${{ github.event.workflow_run.id }}
+      - name: Read Discord announcement metadata
+        id: metadata
+        if: steps.handoff.outputs.tag != ''
+        env:
+          DEPLOYED_TAG: ${{ steps.handoff.outputs.tag }}
+        run: |
+          file="$RUNNER_TEMP/discord-release/discord-release.json"
+          jq --slurp --exit-status --raw-output --arg tag "$DEPLOYED_TAG" '
+            select(length == 1) | .[0] |
+            select(.tag == $tag and has("announcement") and
+              (.announcement == null or (.announcement | type == "object"))) |
+            "tag=\($tag)", "announcement=\(.announcement | tojson)"' "$file" >> "$GITHUB_OUTPUT"
+      - name: Report Discord announcement handoff failure
+        if: failure()
+        env:
+          DEPLOYED_TAG: ${{ steps.handoff.outputs.tag }}
+        run: |
+          deployment="$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$DEPLOYMENT_ID/attempts/$DEPLOYMENT_ATTEMPT"
+          echo "::error::Missing or invalid Discord handoff from $deployment. Check Discord before manually running [Release] Announce on Discord on dev for ${DEPLOYED_TAG:-the exact tag in that deployment} with force disabled."
+
+  preview:
+    if: github.event_name == 'workflow_dispatch' && github.repository == 'homarr-labs/homarr' && github.ref == 'refs/heads/dev' && inputs['dry-run']
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.workflow_sha }}
+          persist-credentials: false
+      - name: Preview the Discord announcement
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: node scripts/release-notes/announcement.mjs announce --dry-run
+
+  send:
+    needs: read-deployment
+    if: >-
+      !cancelled() && github.repository == 'homarr-labs/homarr' &&
+      ((github.event_name == 'workflow_run' && needs.read-deployment.result == 'success' && needs.read-deployment.outputs.tag != '') ||
+      (github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/dev' && !inputs['dry-run']))
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    concurrency:
+      group: discord-release-announcement-${{ needs.read-deployment.outputs.tag || inputs.tag }}
+      queue: max
+    permissions:
+      contents: write
+    steps:
+      - name: Require repository admin or maintain access
+        if: github.event_name == 'workflow_dispatch'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          actors=("$GITHUB_ACTOR")
+          if [[ "$GITHUB_TRIGGERING_ACTOR" != "$GITHUB_ACTOR" ]]; then
+            actors+=("$GITHUB_TRIGGERING_ACTOR")
+          fi
+          for actor in "${actors[@]}"; do
+            role=$(gh api "repos/$GITHUB_REPOSITORY/collaborators/$actor/permission" --jq .role_name)
+            if [[ "$role" != admin && "$role" != maintain ]]; then
+              echo "::error::Discord delivery requires repository admin or maintain access"
+              exit 1
+            fi
+          done
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.workflow_sha }}
+          persist-credentials: false
+      - name: Send the Discord announcement
+        env:
+          GH_TOKEN: ${{ github.token }}
+          NEXT_VERSION: ${{ needs.read-deployment.outputs.tag || inputs.tag }}
+          DISCORD_RELEASES_WEBHOOK: ${{ secrets.DISCORD_RELEASES_WEBHOOK }}
+          DISCORD_RELEASE: ${{ needs.read-deployment.outputs.announcement }}
+          RELEASE_BRANCH: ${{ github.event.workflow_run.head_branch }}
+          FORCE: ${{ inputs.force }}
+        run: |
+          if [[ "$GITHUB_EVENT_NAME" == workflow_run ]]; then
+            GITHUB_REF_NAME="$RELEASE_BRANCH" node scripts/release-notes/announcement.mjs announce
+            exit
+          fi
+          args=(announce --manual)
+          if [[ "$FORCE" == true ]]; then
+            args+=(--force)
+          fi
+          node scripts/release-notes/announcement.mjs "${args[@]}"

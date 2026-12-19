@@ -4,6 +4,7 @@
       "navigationLabel": "Secties onboarding",
       "back": "Achterzijde",
       "buildBoard": "Bouw mijn bord",
+      "draftWriteFailed": "",
       "common": {
         "unknownError": "Er is iets fout gegaan. Uw keuzes zijn hier nog; probeer het opnieuw."
       },
@@ -217,6 +218,7 @@
         "dockerWarningTitle": "Sommige Docker labels zijn gewijzigd tijdens installatie",
         "dockerWarningDescription": "{count, plural, one {# geselecteerde Docker resultaat kon niet worden toegepast omdat de service is veranderd, gericht tegen een ander bord, of omdat de widget niet compatibel was} other {# de geselecteerde Docker resultaten konden niet worden toegepast omdat de diensten zijn veranderd, gericht op een ander board, of omdat de widgets niet compatibel waren}}",
         "errorTitle": "Bord kon niet worden gebouwd",
+        "inProgress": "",
         "progress": {
           "applying": "Verbindingen testen en je bord bouwen",
           "done": "Jouw bord is klaar"
@@ -225,6 +227,11 @@
       "finish": {
         "title": "Je eerste bord is klaar.",
         "description": "Homarr heeft de stukken die u selecteerde verbonden en de rest bewerkbaar gehouden. Open nu het bord; de korte in-product rondleiding laat zien dat je de bewerkingsmodus, widgets, lay-outs en zoekopdrachten aanpast.",
+        "recoveredTitle": "",
+        "alreadyComplete": "",
+        "unconfirmed": "",
+        "checkBoard": "",
+        "openSavedBoard": "",
         "openBoard": "Mijn bord openen",
         "manageTitle": "Beheren",
         "manageDescription": "Afstemming van apps, integraties, borden, gebruikers en serverinstellingen.",
@@ -1477,11 +1484,14 @@
       "edit": {
         "title": "{name} integratie bewerken",
         "notification": {
+          "cacheRefreshFailed": "",
           "success": {
             "message": "De integratie is succesvol opgeslagen"
           },
           "error": {
-            "message": "De integratie kon niet worden opgeslagen"
+            "message": "De integratie kon niet worden opgeslagen",
+            "conflict": "",
+            "missingSecret": ""
           }
         },
         "app": {
@@ -1619,6 +1629,10 @@
         "authorization": {
           "title": "Autorisatie fout",
           "description": "Het verzoek is niet geautoriseerd. Controleer of de referenties correct zijn en of je ze hebt geconfigureerd met voldoende rechten."
+        },
+        "credentialVerificationUnavailable": {
+          "title": "",
+          "description": ""
         },
         "statusCode": {
           "title": "Antwoord fout",
@@ -1807,6 +1821,7 @@
         "tooltip": "Dit vereiste geheim is nog niet ingesteld"
       },
       "secureNotice": "Dit geheim kan niet worden opgehaald na aanmaken",
+      "fenrusDashboardNotice": "",
       "reset": {
         "title": "Geheim resetten",
         "message": "Weet je zeker dat je dit geheim wilt resetten?"
@@ -1816,6 +1831,7 @@
         "title": "",
         "message": ""
       },
+      "apiKeyOverHttp": "",
       "noSecretsRequired": {
         "segmentTitle": "Geen geheimen",
         "text": "Geen geheimen nodig voor deze integratie"
@@ -1844,6 +1860,10 @@
         "personalAccessToken": {
           "label": "Personal Access Token",
           "newLabel": "Nieuwe Personal Access Token"
+        },
+        "fenrusDashboardToken": {
+          "label": "",
+          "newLabel": ""
         },
         "topic": {
           "label": "Onderwerp",
@@ -2070,6 +2090,7 @@
       },
       "update": {
         "success": "Wijzigingen succesvol toegepast",
+        "boardConflict": "",
         "error": "Kan wijzigingen niet toepassen"
       },
       "transfer": {
@@ -2149,7 +2170,9 @@
           "invalidFileName": "Ongeldige bestandsnaam",
           "fileTooLarge": "Bestand is te groot, maximale grootte is {maxSize}",
           "invalidConfiguration": "Ongeldige configuratie",
-          "groupNameTaken": "Groepsnaam al in gebruik"
+          "groupNameTaken": "Groepsnaam al in gebruik",
+          "deckCardIdsUnique": "",
+          "deckItemOnOneCard": ""
         }
       }
     },
@@ -2420,10 +2443,98 @@
         }
       },
       "remove": {
-        "message": "Deze container verwijderen? De inhoud zal naar het omliggende gebied gaan."
+        "message": "Deze container verwijderen? De inhoud zal naar het omliggende gebied gaan.",
+        "blocked": ""
       },
       "editBar": {
         "edit": "Bewerken"
+      },
+      "deck": {
+        "roleDescription": "",
+        "choose": "",
+        "pause": "",
+        "resume": "",
+        "empty": "",
+        "renameHint": "",
+        "region": "",
+        "shortPosition": "",
+        "cardTitle": "",
+        "previous": "",
+        "next": "",
+        "menu": "",
+        "add": "",
+        "enable": "",
+        "rename": "",
+        "moveEarlier": "",
+        "moveLater": "",
+        "settings": "",
+        "remove": "",
+        "confirmRemove": "",
+        "confirmTurnOff": "",
+        "removeBlocked": "",
+        "turnOff": "",
+        "target": "",
+        "currentCard": "",
+        "error": {
+          "title": "",
+          "add": "",
+          "enable": "",
+          "rename": "",
+          "remove": "",
+          "reorder": "",
+          "restore": "",
+          "duplicate": ""
+        },
+        "fitToContentUnavailable": "",
+        "field": {
+          "title": ""
+        },
+        "option": {
+          "title": "",
+          "rotate": {
+            "label": "",
+            "description": ""
+          },
+          "intervalSeconds": {
+            "label": ""
+          },
+          "pauseOnHover": {
+            "label": ""
+          },
+          "resumeAfterSeconds": {
+            "label": "",
+            "description": ""
+          },
+          "firstCard": {
+            "label": "",
+            "option": {
+              "first": "",
+              "lastViewed": "",
+              "random": ""
+            }
+          },
+          "transition": {
+            "label": "",
+            "option": {
+              "roll": "",
+              "fade": "",
+              "none": "Geen"
+            }
+          },
+          "indicator": {
+            "label": "",
+            "option": {
+              "fill": "",
+              "dots": "",
+              "count": "",
+              "bar": "",
+              "none": "Geen"
+            }
+          },
+          "showTitle": {
+            "label": ""
+          }
+        }
       }
     }
   },
@@ -2463,7 +2574,8 @@
         "description": "Kies waar de widget moet verschijnen. U kunt hem later nog verplaatsen.",
         "mainCanvas": "Hoofd canvas",
         "leftRail": "Linker spoor",
-        "rightRail": "Rechter spoor"
+        "rightRail": "Rechter spoor",
+        "unavailable": ""
       },
       "connectionStatus": {
         "ready": "Gereed",
@@ -2512,12 +2624,18 @@
       "pasteInvalid": "Het klembord bevat geen geldige Homarr-bord.",
       "pasteUnavailable": "De gekopieerde items passen niet op dit bord.",
       "removed": "{count, plural, one {# item is verwijderd} other {# items zijn verwijderd}}",
+      "confirmDelete": "",
+      "confirmCut": "",
+      "hiddenLocations": "",
+      "cut": "",
       "move": "Verplaatsen",
       "moveTo": "Geselecteerde items verplaatsen",
       "clear": "Selectie wissen",
       "clearShortcut": "Selectie wissen (Escape)",
+      "keyboardToggle": "",
       "saveErrorTitle": "Kan items niet bijwerken",
       "saveErrorMessage": "De wijzigingen konden niet worden opgeslagen. Het bord is vernieuwd.",
+      "draftSaveError": "",
       "moveUnavailableTitle": "Kan geselecteerde items niet verplaatsen",
       "moveUnavailableMessage": "De bestemming heeft niet genoeg ruimte voor de hele selectie.",
       "moveToTab": "",
@@ -2526,6 +2644,7 @@
     "moveResize": {
       "title": "Item verplaatsen / formaat wijzigen",
       "sizeOverlap": "",
+      "rejected": "",
       "entryLabel": "{name}, kolom {column}, rij {row}",
       "target": {
         "numbered": "{name}, bestemming {index}",
@@ -2909,6 +3028,10 @@
       "option": {
         "showToggleAllButtons": {
           "label": "Alles omschakelen knoppen weergeven"
+        },
+        "fillAvailableSpace": {
+          "label": "",
+          "description": ""
         }
       },
       "error": {
@@ -3251,12 +3374,26 @@
         },
         "isBedrockServer": {
           "label": "Bedrock server"
+        },
+        "provider": {
+          "label": "",
+          "description": ""
+        },
+        "showDetails": {
+          "label": ""
+        },
+        "showHistory": {
+          "label": "",
+          "description": ""
         }
       },
       "status": {
         "online": "Online",
-        "offline": "Offline"
-      }
+        "offline": "Offline",
+        "stale": ""
+      },
+      "latencyHint": "",
+      "history": ""
     },
     "timetable": {
       "name": "Dienstregeling",
@@ -3359,6 +3496,7 @@
         }
       },
       "saveFailed": "Kan notitie niet opslaan",
+      "refreshFailed": "",
       "documentStats": "{words, plural, one {# woord} other {# woorden}} {characters, plural, one {# karakter} other {# letter}}"
     },
     "anchorNote": {
@@ -4189,6 +4327,67 @@
         "cluster": "Cluster"
       },
       "option": {
+        "visibleStorageVolumes": {
+          "description": ""
+        },
+        "sources": {
+          "selectAll": "",
+          "clear": "Selectie wissen",
+          "search": "",
+          "more": "",
+          "collapse": ""
+        },
+        "presentation": {
+          "label": "",
+          "description": "",
+          "adaptive": "Automatisch",
+          "list": "",
+          "table": "",
+          "cards": "",
+          "history": ""
+        },
+        "healthFilter": {
+          "label": ""
+        },
+        "systemSort": {
+          "label": "",
+          "configured": "",
+          "name": "",
+          "attention": "",
+          "cpu": "",
+          "memory": "",
+          "storage": "",
+          "provider": "Integratie type"
+        },
+        "density": {
+          "label": "",
+          "auto": "Automatisch",
+          "compact": "Compacte",
+          "comfortable": "Comfortabel"
+        },
+        "metricOrder": {
+          "label": "",
+          "add": "",
+          "automatic": "",
+          "customize": "",
+          "reset": "",
+          "reorder": "Herschikken {name}",
+          "position": "",
+          "remove": "Metrische eenheden verwijderen",
+          "removeNamed": "Verwijder {name}"
+        },
+        "historyWindow": {
+          "label": ""
+        },
+        "cpuThreshold": {
+          "label": ""
+        },
+        "memoryThreshold": {
+          "label": ""
+        },
+        "storageThreshold": {
+          "label": ""
+        },
         "fahrenheit": {
           "label": "CPU-temperatuur in fahrenheit"
         },
@@ -4219,7 +4418,9 @@
           "label": "Zichtbare cluster secties"
         },
         "sectionIndicatorRequirement": {
-          "label": "Sectie indicator vereiste"
+          "label": "Sectie indicator vereiste",
+          "all": "",
+          "any": ""
         }
       },
       "popover": {
@@ -4292,6 +4493,133 @@
             "node": "Node"
           }
         }
+      },
+      "rework": {
+        "systems": "",
+        "sources": "",
+        "selectSystem": "{name} selecteren",
+        "unavailable": "",
+        "unavailableDescription": "",
+        "stale": "",
+        "recentActivity": "",
+        "observedHistory": "",
+        "historyWindow": "",
+        "history5m": "",
+        "history15m": "",
+        "waitingHistory": "",
+        "historyIntervalTooLong": "",
+        "cpu": "Processor",
+        "memory": "Geheugen",
+        "memoryUsed": "",
+        "memoryAvailable": "Beschikbaar",
+        "cpuTemperature": "CPU temperatuur",
+        "network": "Netwerk",
+        "download": "downloaden",
+        "upload": "Uploaden",
+        "storage": "Opslag",
+        "capacity": "Capaciteit",
+        "diskHealth": "",
+        "poolHealth": "",
+        "volumeHealth": "",
+        "name": "Taaknaam",
+        "temperature": "Temperatuur",
+        "healthy": "Gezond",
+        "attention": "Heeft aandacht nodig",
+        "unknown": "Niet gerapporteerd",
+        "storageSpace": "",
+        "capacityUnknown": "",
+        "graphics": "",
+        "gpuUsage": "",
+        "gpuMemory": "",
+        "gpuTemperature": "",
+        "fanSpeed": "",
+        "uptime": "Uptime",
+        "uptimeDays": "",
+        "uptimeHours": "",
+        "uptimeMinutes": "",
+        "processor": "",
+        "version": "Versie",
+        "loadAverage": "",
+        "reboot": "",
+        "updates": "{count, plural, one {# update beschikbaar} other {# updates zijn beschikbaar}}",
+        "diskIssues": "",
+        "noMetrics": "",
+        "saveFailed": "",
+        "saveFailedMessage": "",
+        "clusterResources": "",
+        "resourceStatus": "Status",
+        "clusterUnavailable": "",
+        "clusterRetry": "",
+        "clusterStorage": "",
+        "clusterCores": "",
+        "clusterActive": "",
+        "noClusterResources": "",
+        "resourceNetwork": "",
+        "resourceDiskIO": "",
+        "nodeUptime": "",
+        "inspectResource": "",
+        "received": "Ontvangen",
+        "sent": "",
+        "read": "",
+        "written": "",
+        "refreshFailed": "",
+        "refreshPending": "",
+        "cpuAverage": "",
+        "columns": "Kolommen",
+        "moveColumnEarlier": "",
+        "moveColumnLater": "",
+        "narrowColumn": "",
+        "widenColumn": "",
+        "columnWidth": "",
+        "automaticWidth": "",
+        "resetLayout": "",
+        "thisSession": "",
+        "volumeCount": "",
+        "gpuCount": "",
+        "system": "Systeem",
+        "inspectSystem": "",
+        "attentionCount": "",
+        "allSystems": "",
+        "filterSystems": "",
+        "noAttention": "",
+        "inspectHint": "",
+        "pageRange": "",
+        "previousPage": "",
+        "nextPage": "",
+        "mostUsedVolume": "",
+        "details": "Details",
+        "highStorage": "",
+        "highCpu": "",
+        "highMemory": "",
+        "freeSpace": "",
+        "closeSystemDetails": "",
+        "staleShort": "",
+        "historyMetric": "",
+        "resourceOverview": "",
+        "resourcePlacement": "",
+        "resourcePage": "",
+        "resourcePrevious": "",
+        "resourceNext": "",
+        "systemInfo": "Informatie",
+        "systemSections": "",
+        "previousItems": "",
+        "nextItems": "",
+        "unavailableHistory": "",
+        "advancedCompare": "",
+        "advancedHistory": "",
+        "advancedViews": "",
+        "advancedSort": "",
+        "advancedWidgetOrder": "",
+        "advancedInspect": "",
+        "advancedNoHistory": "",
+        "advancedNoStorage": "",
+        "clusterWorkloads": "",
+        "clusterNodeComparison": "",
+        "clusterOfflineNodes": "",
+        "clusterWorkloadCount": "",
+        "clusterAllWorkloads": "",
+        "clusterStorageRisk": "",
+        "clusterInspectNode": ""
       }
     },
     "dockerContainers": {
@@ -5567,7 +5895,7 @@
         },
         "descriptionMaxLength": {
           "label": "Max. lengte beschrijving",
-          "description": "Maximaal aantal tekens dat moet worden gebruikt voor de feedbeschrijving"
+          "description": ""
         },
         "maximumAmountPosts": {
           "label": "Aantal berichtenlimiet"
@@ -5951,6 +6279,9 @@
         "hideLogos": {
           "label": ""
         },
+        "playSound": {
+          "label": ""
+        },
         "messageFormat": {
           "label": "Formaat bericht",
           "option": {
@@ -5961,11 +6292,24 @@
           }
         }
       },
+      "enableAndTestSound": "",
       "openService": "Melding service openen",
       "deleteNotification": "Melding bij Gotify verwijderen",
       "dismissNotification": "",
+      "deleteAllButton": "",
+      "deleteFirstButton": "",
+      "deleteAllConfirmationMessage": "",
+      "deleteAllBusyMessage": "",
+      "deleteAllFailed": "",
+      "deleteAllUnconfirmedMessage": "",
+      "deleteAllFailedMessage": "",
+      "deleteAndRefreshFailedMessage": "",
+      "refreshNotificationsFailed": "",
+      "refreshNotificationsFailedMessage": "",
       "deleteFailed": "Kan melding niet verwijderen",
-      "deleteFailedMessage": "De notificatie kon niet worden verwijderd. Probeer het opnieuw."
+      "deleteFailedMessage": "De notificatie kon niet worden verwijderd. Probeer het opnieuw.",
+      "refreshFailed": "",
+      "refreshFailedMessage": ""
     },
     "speedtestTracker": {
       "name": "Speedtest Tracker",
@@ -6001,6 +6345,40 @@
       "ok": "OK",
       "fail": "Mislukt",
       "noSectionsEnabled": "Schakel ten minste één sectie in de widgetopties in.",
+      "state": {
+        "running": "",
+        "failed": "",
+        "healthy": "Gezond",
+        "unhealthy": "Niet-gezond",
+        "unknown": "Onbekend"
+      },
+      "status": {
+        "completed": "Voltooid",
+        "failed": "Mislukt",
+        "skipped": "",
+        "running": "Actief"
+      },
+      "range": {
+        "day": "",
+        "week": "7 dagen"
+      },
+      "summary": {
+        "min": "Min.",
+        "average": "",
+        "max": "Max."
+      },
+      "jitter": "",
+      "packetLoss": "",
+      "history": "",
+      "lastHours": "",
+      "lastTests": "",
+      "lastTest": "",
+      "testsInRange": "",
+      "noTestsInRange": "",
+      "server": "",
+      "isp": "",
+      "viewResult": "",
+      "time": "Tijd",
       "error": {
         "internalServerError": "Ophalen van speedtestgegevens mislukt"
       }
@@ -6355,6 +6733,17 @@
     "beszelSystemTable": {
       "name": "Beszel-systemen (tabel)",
       "description": "Tabelweergave van alle door Beszel bewaakte systemen met sorteerbare kolommen en statusindicatoren",
+      "columnSettings": {
+        "open": "",
+        "position": "",
+        "width": "",
+        "moveEarlier": "",
+        "moveLater": "",
+        "narrower": "",
+        "wider": "",
+        "moved": "",
+        "resized": ""
+      },
       "option": {
         "fahrenheit": {
           "label": "Temperatuur in fahrenheit"
@@ -6548,6 +6937,12 @@
     "beszel": {
       "error": {
         "internalServerError": "Kan geen verbinding maken met Beszel. Controleer uw integratie-instellingen."
+      },
+      "status": {
+        "up": "Totaal up",
+        "down": "Totaal down",
+        "paused": "Gepauzeerd",
+        "pending": "In afwachting"
       },
       "empty": {
         "noSystems": "Geen systemen gevonden"
@@ -6913,6 +7308,8 @@
       "agents": {
         "title": "Agenten",
         "total": "",
+        "layoutSaveTitle": "",
+        "layoutSaveMessage": "",
         "status": {
           "active": "Actief",
           "disconnected": "Verbinding verbroken",
@@ -7332,6 +7729,10 @@
       "opacity": {
         "label": "Dekking"
       },
+      "containerOpacity": {
+        "label": "",
+        "inherit": ""
+      },
       "iconColor": {
         "label": "Icoon kleur"
       },
@@ -7378,6 +7779,9 @@
           "responsive": {
             "title": "Responsive lay-outs",
             "description": "Elke lay-out houdt zijn eigen widgetposities en groottes. Mobiel en Basis zijn altijd beschikbaar; voeg aangepaste lay-outs toe op elk aanvullend breekpunt.",
+            "breakpointConflict": "",
+            "unconfirmedSave": "",
+            "confirmBeforeRemoval": "",
             "action": {
               "add": "Lay-out toevoegen"
             }
@@ -8650,6 +9054,16 @@
       "totalMemory": ""
     },
     "field": {
+      "health": {
+        "label": "Gezondheidscontrole",
+        "option": {
+          "none": "",
+          "starting": "Starten",
+          "healthy": "Gezond",
+          "unhealthy": "Niet-gezond",
+          "unknown": ""
+        }
+      },
       "state": {
         "option": {
           "created": "Aangemaakt",

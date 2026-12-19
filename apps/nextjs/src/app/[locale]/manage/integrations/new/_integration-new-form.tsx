@@ -34,6 +34,7 @@ import {
   getOptionalSecretKinds,
   invariantTechnicalLabels,
   integrationDefs,
+  isLlamaCppKeyOverHttp,
 } from "@homarr/definitions";
 import type { GetInputPropsReturnType, UseFormReturnType } from "@homarr/form";
 import { useZodForm } from "@homarr/form";
@@ -193,7 +194,15 @@ export const NewIntegrationForm = ({
         <TextInput withAsterisk label={tCommon("field.name")} autoFocus {...form.getInputProps("name")} />
 
         {hasUrlSecret ? null : (
-          <TextInput withAsterisk label={invariantTechnicalLabels.url} {...form.getInputProps("url")} />
+          <TextInput
+            withAsterisk
+            label={invariantTechnicalLabels.url}
+            description={
+              isLlamaCppKeyOverHttp(kind, form.values.url, form.values.secrets) &&
+              tIntegration("secrets.apiKeyOverHttp")
+            }
+            {...form.getInputProps("url")}
+          />
         )}
 
         <TextInput

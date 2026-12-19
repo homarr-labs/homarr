@@ -4,6 +4,7 @@
       "navigationLabel": "初期登録セクション",
       "back": "戻る",
       "buildBoard": "ボードを作る",
+      "draftWriteFailed": "",
       "common": {
         "unknownError": "問題が発生しました。あなたの選択はまだここにあります。もう一度やり直してください。"
       },
@@ -217,6 +218,7 @@
         "dockerWarningTitle": "セットアップ中にいくつかの Docker ラベルが変更されました",
         "dockerWarningDescription": "{count, plural, one {# 選択した Docker 結果は、サービスが変更され、別のボードをターゲットにしたり、ウィジェットが互換性がないため適用できませんでした} other {# 選択された Docker 結果は、サービスが変更され、別のボードをターゲットにしたり、ウィジェットが互換性がないため、適用できませんでした}}",
         "errorTitle": "ボードを構築できませんでした",
+        "inProgress": "",
         "progress": {
           "applying": "接続をテストし、ボードを構築する",
           "done": "ボードの準備ができました"
@@ -225,6 +227,11 @@
       "finish": {
         "title": "最初のボードの準備ができました。",
         "description": "Homarrは選択したピースを接続し、残りを編集可能にしました。 今すぐボードを開きます; ショートインプロダクトツアーでは、編集モード、ウィジェット、レイアウト、検索を表示できます。",
+        "recoveredTitle": "",
+        "alreadyComplete": "",
+        "unconfirmed": "",
+        "checkBoard": "",
+        "openSavedBoard": "",
         "openBoard": "ボードを開く",
         "manageTitle": "管理",
         "manageDescription": "アプリ、統合、ボード、ユーザー、サーバーの設定を微調整します。",
@@ -1477,11 +1484,14 @@
       "edit": {
         "title": "{name} 連携機能を編集",
         "notification": {
+          "cacheRefreshFailed": "",
           "success": {
             "message": "連携機能が正常に作成されました"
           },
           "error": {
-            "message": "連携機能を保存できません"
+            "message": "連携機能を保存できません",
+            "conflict": "",
+            "missingSecret": ""
           }
         },
         "app": {
@@ -1619,6 +1629,10 @@
         "authorization": {
           "title": "認証エラー",
           "description": "リクエストは承認されませんでした。認証情報が正しいこと、十分な権限が設定されていることを確認してください。"
+        },
+        "credentialVerificationUnavailable": {
+          "title": "",
+          "description": ""
         },
         "statusCode": {
           "title": "応答エラー",
@@ -1807,6 +1821,7 @@
         "tooltip": "この必要なシークレットはまだ設定されていません"
       },
       "secureNotice": "このシークレットは作成後に取得できません",
+      "fenrusDashboardNotice": "",
       "reset": {
         "title": "シークレットをリセット",
         "message": "このシークレットをリセットしてもよろしいですか？"
@@ -1816,6 +1831,7 @@
         "title": "",
         "message": ""
       },
+      "apiKeyOverHttp": "",
       "noSecretsRequired": {
         "segmentTitle": "シークレットなし",
         "text": "この連携機能に、シークレットは必要ありません"
@@ -1844,6 +1860,10 @@
         "personalAccessToken": {
           "label": "パーソナルアクセストークン",
           "newLabel": "新しいパーソナルアクセストークン"
+        },
+        "fenrusDashboardToken": {
+          "label": "",
+          "newLabel": ""
         },
         "topic": {
           "label": "トピック",
@@ -2070,6 +2090,7 @@
       },
       "update": {
         "success": "変更は正常に適用されました",
+        "boardConflict": "",
         "error": "変更を適用できません"
       },
       "transfer": {
@@ -2149,7 +2170,9 @@
           "invalidFileName": "無効なファイル名です",
           "fileTooLarge": "ファイルが大きすぎます。最大サイズは {maxSize} です",
           "invalidConfiguration": "無効な設定",
-          "groupNameTaken": "グループ名は、既に使用されています"
+          "groupNameTaken": "グループ名は、既に使用されています",
+          "deckCardIdsUnique": "",
+          "deckItemOnOneCard": ""
         }
       }
     },
@@ -2420,10 +2443,98 @@
         }
       },
       "remove": {
-        "message": "このコンテナを削除しますか？その内容は周囲に移動します。"
+        "message": "このコンテナを削除しますか？その内容は周囲に移動します。",
+        "blocked": ""
       },
       "editBar": {
         "edit": "編集"
+      },
+      "deck": {
+        "roleDescription": "",
+        "choose": "",
+        "pause": "",
+        "resume": "",
+        "empty": "",
+        "renameHint": "",
+        "region": "",
+        "shortPosition": "",
+        "cardTitle": "",
+        "previous": "",
+        "next": "",
+        "menu": "",
+        "add": "",
+        "enable": "",
+        "rename": "",
+        "moveEarlier": "",
+        "moveLater": "",
+        "settings": "",
+        "remove": "",
+        "confirmRemove": "",
+        "confirmTurnOff": "",
+        "removeBlocked": "",
+        "turnOff": "",
+        "target": "",
+        "currentCard": "",
+        "error": {
+          "title": "",
+          "add": "",
+          "enable": "",
+          "rename": "",
+          "remove": "",
+          "reorder": "",
+          "restore": "",
+          "duplicate": ""
+        },
+        "fitToContentUnavailable": "",
+        "field": {
+          "title": ""
+        },
+        "option": {
+          "title": "",
+          "rotate": {
+            "label": "",
+            "description": ""
+          },
+          "intervalSeconds": {
+            "label": ""
+          },
+          "pauseOnHover": {
+            "label": ""
+          },
+          "resumeAfterSeconds": {
+            "label": "",
+            "description": ""
+          },
+          "firstCard": {
+            "label": "",
+            "option": {
+              "first": "",
+              "lastViewed": "",
+              "random": ""
+            }
+          },
+          "transition": {
+            "label": "",
+            "option": {
+              "roll": "",
+              "fade": "",
+              "none": "なし"
+            }
+          },
+          "indicator": {
+            "label": "",
+            "option": {
+              "fill": "",
+              "dots": "",
+              "count": "",
+              "bar": "",
+              "none": "なし"
+            }
+          },
+          "showTitle": {
+            "label": ""
+          }
+        }
       }
     }
   },
@@ -2463,7 +2574,8 @@
         "description": "ウィジェットを表示する場所を選択します。後で移動できます。",
         "mainCanvas": "メインキャンバス（キャンバス）",
         "leftRail": "レール（左）",
-        "rightRail": ""
+        "rightRail": "",
+        "unavailable": ""
       },
       "connectionStatus": {
         "ready": "準備完了",
@@ -2512,12 +2624,18 @@
       "pasteInvalid": "クリップボードに有効なHomarrボードアイテムが含まれていません。",
       "pasteUnavailable": "コピーされたアイテムはこのボードに収まりません。",
       "removed": "{count, plural, other {# 件の項目を削除しました}}",
+      "confirmDelete": "",
+      "confirmCut": "",
+      "hiddenLocations": "",
+      "cut": "",
       "move": "移動",
       "moveTo": "選択したアイテムを移動",
       "clear": "選択をクリア",
       "clearShortcut": "選択をクリア (エスケープ)",
+      "keyboardToggle": "",
       "saveErrorTitle": "アイテムを更新できません",
       "saveErrorMessage": "変更を保存できませんでした。ボードが更新されました。",
+      "draftSaveError": "",
       "moveUnavailableTitle": "選択したアイテムを移動できません",
       "moveUnavailableMessage": "宛先には、選択範囲全体のための十分なスペースがありません。",
       "moveToTab": "",
@@ -2526,6 +2644,7 @@
     "moveResize": {
       "title": "アイテムの移動/サイズ変更",
       "sizeOverlap": "",
+      "rejected": "",
       "entryLabel": "{name}, 列 {column}, 行 {row}",
       "target": {
         "numbered": "{name}, 宛先 {index}",
@@ -2909,6 +3028,10 @@
       "option": {
         "showToggleAllButtons": {
           "label": "すべてのボタンを表示"
+        },
+        "fillAvailableSpace": {
+          "label": "",
+          "description": ""
         }
       },
       "error": {
@@ -3251,12 +3374,26 @@
         },
         "isBedrockServer": {
           "label": "Bedrock サーバー"
+        },
+        "provider": {
+          "label": "",
+          "description": ""
+        },
+        "showDetails": {
+          "label": ""
+        },
+        "showHistory": {
+          "label": "",
+          "description": ""
         }
       },
       "status": {
         "online": "オンライン",
-        "offline": "オフライン"
-      }
+        "offline": "オフライン",
+        "stale": ""
+      },
+      "latencyHint": "",
+      "history": ""
     },
     "timetable": {
       "name": "タイムテーブル",
@@ -3359,6 +3496,7 @@
         }
       },
       "saveFailed": "メモを保存できません",
+      "refreshFailed": "",
       "documentStats": "{words, plural, one {# 単語} other {# 単語}} · {characters, plural, one {# 文字} other {# 文字}}"
     },
     "anchorNote": {
@@ -4189,6 +4327,67 @@
         "cluster": "クラスター"
       },
       "option": {
+        "visibleStorageVolumes": {
+          "description": ""
+        },
+        "sources": {
+          "selectAll": "",
+          "clear": "選択をクリア",
+          "search": "",
+          "more": "",
+          "collapse": ""
+        },
+        "presentation": {
+          "label": "",
+          "description": "",
+          "adaptive": "自動",
+          "list": "",
+          "table": "",
+          "cards": "",
+          "history": ""
+        },
+        "healthFilter": {
+          "label": ""
+        },
+        "systemSort": {
+          "label": "",
+          "configured": "",
+          "name": "",
+          "attention": "",
+          "cpu": "",
+          "memory": "",
+          "storage": "",
+          "provider": "連携タイプ"
+        },
+        "density": {
+          "label": "",
+          "auto": "自動",
+          "compact": "コンパクト化",
+          "comfortable": "快適さ"
+        },
+        "metricOrder": {
+          "label": "",
+          "add": "",
+          "automatic": "",
+          "customize": "",
+          "reset": "",
+          "reorder": "{name} を再注文",
+          "position": "",
+          "remove": "メトリックを削除",
+          "removeNamed": "{name} を削除"
+        },
+        "historyWindow": {
+          "label": ""
+        },
+        "cpuThreshold": {
+          "label": ""
+        },
+        "memoryThreshold": {
+          "label": ""
+        },
+        "storageThreshold": {
+          "label": ""
+        },
         "fahrenheit": {
           "label": "CPU温度（華氏）"
         },
@@ -4219,7 +4418,9 @@
           "label": "表示するクラスターセクション"
         },
         "sectionIndicatorRequirement": {
-          "label": "セクションインジケーターの要件"
+          "label": "セクションインジケーターの要件",
+          "all": "",
+          "any": ""
         }
       },
       "popover": {
@@ -4292,6 +4493,133 @@
             "node": "Node"
           }
         }
+      },
+      "rework": {
+        "systems": "",
+        "sources": "",
+        "selectSystem": "{name} を選択",
+        "unavailable": "",
+        "unavailableDescription": "",
+        "stale": "",
+        "recentActivity": "",
+        "observedHistory": "",
+        "historyWindow": "",
+        "history5m": "",
+        "history15m": "",
+        "waitingHistory": "",
+        "historyIntervalTooLong": "",
+        "cpu": "CPU",
+        "memory": "メモリ",
+        "memoryUsed": "",
+        "memoryAvailable": "利用可能",
+        "cpuTemperature": "CPU温度",
+        "network": "ネットワーク",
+        "download": "ダウンロード",
+        "upload": "アップロード",
+        "storage": "Storage",
+        "capacity": "容量",
+        "diskHealth": "",
+        "poolHealth": "",
+        "volumeHealth": "",
+        "name": "ジョブ名",
+        "temperature": "温度",
+        "healthy": "正常",
+        "attention": "注意が必要です",
+        "unknown": "報告されていない",
+        "storageSpace": "",
+        "capacityUnknown": "",
+        "graphics": "",
+        "gpuUsage": "",
+        "gpuMemory": "",
+        "gpuTemperature": "",
+        "fanSpeed": "",
+        "uptime": "稼働時間",
+        "uptimeDays": "",
+        "uptimeHours": "",
+        "uptimeMinutes": "",
+        "processor": "",
+        "version": "バージョン",
+        "loadAverage": "",
+        "reboot": "",
+        "updates": "{count, plural, one {# アップデートが} other {# アップデートが}}",
+        "diskIssues": "",
+        "noMetrics": "",
+        "saveFailed": "",
+        "saveFailedMessage": "",
+        "clusterResources": "",
+        "resourceStatus": "ステータス",
+        "clusterUnavailable": "",
+        "clusterRetry": "",
+        "clusterStorage": "",
+        "clusterCores": "",
+        "clusterActive": "",
+        "noClusterResources": "",
+        "resourceNetwork": "",
+        "resourceDiskIO": "",
+        "nodeUptime": "",
+        "inspectResource": "",
+        "received": "受信",
+        "sent": "",
+        "read": "",
+        "written": "",
+        "refreshFailed": "",
+        "refreshPending": "",
+        "cpuAverage": "",
+        "columns": "列数",
+        "moveColumnEarlier": "",
+        "moveColumnLater": "",
+        "narrowColumn": "",
+        "widenColumn": "",
+        "columnWidth": "",
+        "automaticWidth": "",
+        "resetLayout": "",
+        "thisSession": "",
+        "volumeCount": "",
+        "gpuCount": "",
+        "system": "システム",
+        "inspectSystem": "",
+        "attentionCount": "",
+        "allSystems": "",
+        "filterSystems": "",
+        "noAttention": "",
+        "inspectHint": "",
+        "pageRange": "",
+        "previousPage": "",
+        "nextPage": "",
+        "mostUsedVolume": "",
+        "details": "詳細",
+        "highStorage": "",
+        "highCpu": "",
+        "highMemory": "",
+        "freeSpace": "",
+        "closeSystemDetails": "",
+        "staleShort": "",
+        "historyMetric": "",
+        "resourceOverview": "",
+        "resourcePlacement": "",
+        "resourcePage": "",
+        "resourcePrevious": "",
+        "resourceNext": "",
+        "systemInfo": "情報",
+        "systemSections": "",
+        "previousItems": "",
+        "nextItems": "",
+        "unavailableHistory": "",
+        "advancedCompare": "",
+        "advancedHistory": "",
+        "advancedViews": "",
+        "advancedSort": "",
+        "advancedWidgetOrder": "",
+        "advancedInspect": "",
+        "advancedNoHistory": "",
+        "advancedNoStorage": "",
+        "clusterWorkloads": "",
+        "clusterNodeComparison": "",
+        "clusterOfflineNodes": "",
+        "clusterWorkloadCount": "",
+        "clusterAllWorkloads": "",
+        "clusterStorageRisk": "",
+        "clusterInspectNode": ""
       }
     },
     "dockerContainers": {
@@ -5567,7 +5895,7 @@
         },
         "descriptionMaxLength": {
           "label": "説明の最大長さ",
-          "description": "フィードの説明から保持する最大文字数"
+          "description": ""
         },
         "maximumAmountPosts": {
           "label": "投稿数の上限"
@@ -5951,6 +6279,9 @@
         "hideLogos": {
           "label": ""
         },
+        "playSound": {
+          "label": ""
+        },
         "messageFormat": {
           "label": "メッセージの形式",
           "option": {
@@ -5961,11 +6292,24 @@
           }
         }
       },
+      "enableAndTestSound": "",
       "openService": "通知サービスを開く",
       "deleteNotification": "Goティフィスから通知を削除",
       "dismissNotification": "",
+      "deleteAllButton": "",
+      "deleteFirstButton": "",
+      "deleteAllConfirmationMessage": "",
+      "deleteAllBusyMessage": "",
+      "deleteAllFailed": "",
+      "deleteAllUnconfirmedMessage": "",
+      "deleteAllFailedMessage": "",
+      "deleteAndRefreshFailedMessage": "",
+      "refreshNotificationsFailed": "",
+      "refreshNotificationsFailedMessage": "",
       "deleteFailed": "通知を削除できませんでした",
-      "deleteFailedMessage": "通知を削除できませんでした。もう一度やり直してください。"
+      "deleteFailedMessage": "通知を削除できませんでした。もう一度やり直してください。",
+      "refreshFailed": "",
+      "refreshFailedMessage": ""
     },
     "speedtestTracker": {
       "name": "スピードテストトラッカー",
@@ -6001,6 +6345,40 @@
       "ok": "成功",
       "fail": "失敗",
       "noSectionsEnabled": "ウィジェットオプションで少なくとも1つのセクションを有効にします。",
+      "state": {
+        "running": "",
+        "failed": "",
+        "healthy": "正常",
+        "unhealthy": "異常",
+        "unknown": "不明"
+      },
+      "status": {
+        "completed": "完了",
+        "failed": "失敗",
+        "skipped": "",
+        "running": "実行中"
+      },
+      "range": {
+        "day": "",
+        "week": "7 日"
+      },
+      "summary": {
+        "min": "最小",
+        "average": "",
+        "max": "最大"
+      },
+      "jitter": "",
+      "packetLoss": "",
+      "history": "",
+      "lastHours": "",
+      "lastTests": "",
+      "lastTest": "",
+      "testsInRange": "",
+      "noTestsInRange": "",
+      "server": "",
+      "isp": "",
+      "viewResult": "",
+      "time": "時刻",
       "error": {
         "internalServerError": "スピードテストデータの取得に失敗しました"
       }
@@ -6355,6 +6733,17 @@
     "beszelSystemTable": {
       "name": "",
       "description": "",
+      "columnSettings": {
+        "open": "",
+        "position": "",
+        "width": "",
+        "moveEarlier": "",
+        "moveLater": "",
+        "narrower": "",
+        "wider": "",
+        "moved": "",
+        "resized": ""
+      },
       "option": {
         "fahrenheit": {
           "label": "華氏温度"
@@ -6548,6 +6937,12 @@
     "beszel": {
       "error": {
         "internalServerError": "Beszel に接続できません。統合設定を確認してください。"
+      },
+      "status": {
+        "up": "合計アップ",
+        "down": "ダウンロード速度",
+        "paused": "一時停止",
+        "pending": "保留中"
       },
       "empty": {
         "noSystems": "システムが見つかりません"
@@ -6913,6 +7308,8 @@
       "agents": {
         "title": "エージェント",
         "total": "{count} エージェント",
+        "layoutSaveTitle": "",
+        "layoutSaveMessage": "",
         "status": {
           "active": "活動中",
           "disconnected": "切断されました",
@@ -7332,6 +7729,10 @@
       "opacity": {
         "label": "透明度"
       },
+      "containerOpacity": {
+        "label": "",
+        "inherit": ""
+      },
       "iconColor": {
         "label": "アイコンの色"
       },
@@ -7378,6 +7779,9 @@
           "responsive": {
             "title": "レスポンシブなレイアウト",
             "description": "各レイアウトは、独自のウィジェットの位置とサイズを保持します。Mobile と Base は常に利用可能で、任意の追加ブレークポイントにカスタムレイアウトを追加します。",
+            "breakpointConflict": "",
+            "unconfirmedSave": "",
+            "confirmBeforeRemoval": "",
             "action": {
               "add": "レイアウトを追加する"
             }
@@ -8650,6 +9054,16 @@
       "totalMemory": ""
     },
     "field": {
+      "health": {
+        "label": "ヘルスチェック",
+        "option": {
+          "none": "",
+          "starting": "開始",
+          "healthy": "正常",
+          "unhealthy": "異常",
+          "unknown": ""
+        }
+      },
       "state": {
         "option": {
           "created": "作成",

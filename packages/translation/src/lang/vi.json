@@ -4,6 +4,7 @@
       "navigationLabel": "Các mục hướng dẫn bắt đầu",
       "back": "Quay lại",
       "buildBoard": "Xây dựng bảng của tôi",
+      "draftWriteFailed": "",
       "common": {
         "unknownError": "Đã xảy ra lỗi. Các lựa chọn của bạn vẫn còn đó; hãy thử lại."
       },
@@ -217,6 +218,7 @@
         "dockerWarningTitle": "Một số nhãn Docker đã thay đổi trong quá trình thiết lập",
         "dockerWarningDescription": "{count, plural, other {Không thể áp dụng # kết quả Docker đã chọn vì các dịch vụ đã thay đổi, nhắm đến bảng khác hoặc tiện ích không tương thích}}.",
         "errorTitle": "Không thể xây dựng bảng",
+        "inProgress": "",
         "progress": {
           "applying": "Đang kiểm tra kết nối và xây dựng bảng của bạn",
           "done": "Bảng của bạn đã sẵn sàng"
@@ -225,6 +227,11 @@
       "finish": {
         "title": "Bảng đầu tiên của bạn đã sẵn sàng.",
         "description": "Homarr đã kết nối các thành phần bạn chọn và vẫn cho phép chỉnh sửa phần còn lại. Mở bảng ngay; chuyến tham quan ngắn trong ứng dụng có thể hướng dẫn bạn về chế độ chỉnh sửa, tiện ích, bố cục và tìm kiếm.",
+        "recoveredTitle": "",
+        "alreadyComplete": "",
+        "unconfirmed": "",
+        "checkBoard": "",
+        "openSavedBoard": "",
         "openBoard": "Mở bảng của tôi",
         "manageTitle": "Quản lý",
         "manageDescription": "Tinh chỉnh ứng dụng, tích hợp, bảng, người dùng và cài đặt máy chủ.",
@@ -1477,11 +1484,14 @@
       "edit": {
         "title": "Chỉnh sửa tích hợp {name}",
         "notification": {
+          "cacheRefreshFailed": "",
           "success": {
             "message": "Tích hợp đã được lưu thành công"
           },
           "error": {
-            "message": "Không thể lưu tích hợp"
+            "message": "Không thể lưu tích hợp",
+            "conflict": "",
+            "missingSecret": ""
           }
         },
         "app": {
@@ -1619,6 +1629,10 @@
         "authorization": {
           "title": "Lỗi ủy quyền",
           "description": "Yêu cầu không được ủy quyền. Vui lòng xác minh thông tin đăng nhập chính xác và đã được cấu hình với đủ quyền."
+        },
+        "credentialVerificationUnavailable": {
+          "title": "",
+          "description": ""
         },
         "statusCode": {
           "title": "Lỗi phản hồi",
@@ -1807,6 +1821,7 @@
         "tooltip": "Bí mật bắt buộc này chưa được thiết lập"
       },
       "secureNotice": "Bí mật này không thể truy xuất sau khi tạo",
+      "fenrusDashboardNotice": "",
       "reset": {
         "title": "Đặt lại bí mật",
         "message": "Bạn có chắc chắn muốn đặt lại bí mật này không?"
@@ -1816,6 +1831,7 @@
         "title": "",
         "message": ""
       },
+      "apiKeyOverHttp": "",
       "noSecretsRequired": {
         "segmentTitle": "Không có bí mật",
         "text": "Tích hợp này không yêu cầu bí mật"
@@ -1844,6 +1860,10 @@
         "personalAccessToken": {
           "label": "Mã thông báo truy cập cá nhân",
           "newLabel": "Mã thông báo truy cập cá nhân mới"
+        },
+        "fenrusDashboardToken": {
+          "label": "",
+          "newLabel": ""
         },
         "topic": {
           "label": "Chủ đề",
@@ -2070,6 +2090,7 @@
       },
       "update": {
         "success": "Thay đổi đã được áp dụng thành công",
+        "boardConflict": "",
         "error": "Không thể áp dụng thay đổi"
       },
       "transfer": {
@@ -2149,7 +2170,9 @@
           "invalidFileName": "Tên tệp không hợp lệ",
           "fileTooLarge": "Tệp quá lớn, kích thước tối đa là {maxSize}",
           "invalidConfiguration": "Cấu hình không hợp lệ",
-          "groupNameTaken": "Tên nhóm đã được sử dụng"
+          "groupNameTaken": "Tên nhóm đã được sử dụng",
+          "deckCardIdsUnique": "",
+          "deckItemOnOneCard": ""
         }
       }
     },
@@ -2420,10 +2443,98 @@
         }
       },
       "remove": {
-        "message": "Xóa vùng chứa này? Nội dung của vùng chứa sẽ chuyển vào khu vực xung quanh."
+        "message": "Xóa vùng chứa này? Nội dung của vùng chứa sẽ chuyển vào khu vực xung quanh.",
+        "blocked": ""
       },
       "editBar": {
         "edit": "Sửa"
+      },
+      "deck": {
+        "roleDescription": "",
+        "choose": "",
+        "pause": "",
+        "resume": "",
+        "empty": "",
+        "renameHint": "",
+        "region": "",
+        "shortPosition": "",
+        "cardTitle": "",
+        "previous": "",
+        "next": "",
+        "menu": "",
+        "add": "",
+        "enable": "",
+        "rename": "",
+        "moveEarlier": "",
+        "moveLater": "",
+        "settings": "",
+        "remove": "",
+        "confirmRemove": "",
+        "confirmTurnOff": "",
+        "removeBlocked": "",
+        "turnOff": "",
+        "target": "",
+        "currentCard": "",
+        "error": {
+          "title": "",
+          "add": "",
+          "enable": "",
+          "rename": "",
+          "remove": "",
+          "reorder": "",
+          "restore": "",
+          "duplicate": ""
+        },
+        "fitToContentUnavailable": "",
+        "field": {
+          "title": ""
+        },
+        "option": {
+          "title": "",
+          "rotate": {
+            "label": "",
+            "description": ""
+          },
+          "intervalSeconds": {
+            "label": ""
+          },
+          "pauseOnHover": {
+            "label": ""
+          },
+          "resumeAfterSeconds": {
+            "label": "",
+            "description": ""
+          },
+          "firstCard": {
+            "label": "",
+            "option": {
+              "first": "",
+              "lastViewed": "",
+              "random": ""
+            }
+          },
+          "transition": {
+            "label": "",
+            "option": {
+              "roll": "",
+              "fade": "",
+              "none": ""
+            }
+          },
+          "indicator": {
+            "label": "",
+            "option": {
+              "fill": "",
+              "dots": "",
+              "count": "",
+              "bar": "",
+              "none": ""
+            }
+          },
+          "showTitle": {
+            "label": ""
+          }
+        }
       }
     }
   },
@@ -2463,7 +2574,8 @@
         "description": "Chọn nơi tiện ích sẽ xuất hiện. Bạn vẫn có thể di chuyển tiện ích sau.",
         "mainCanvas": "Canvas chính",
         "leftRail": "Thanh bên trái",
-        "rightRail": "Thanh bên phải"
+        "rightRail": "Thanh bên phải",
+        "unavailable": ""
       },
       "connectionStatus": {
         "ready": "Sẵn sàng",
@@ -2512,12 +2624,18 @@
       "pasteInvalid": "Bảng nhớ tạm không chứa các mục bảng Homarr hợp lệ.",
       "pasteUnavailable": "Các mục đã sao chép không vừa trên bảng này.",
       "removed": "{count, plural, other {Đã xóa {count, number} mục}}",
+      "confirmDelete": "",
+      "confirmCut": "",
+      "hiddenLocations": "",
+      "cut": "",
       "move": "Di chuyển",
       "moveTo": "Di chuyển các mục đã chọn",
       "clear": "Xóa lựa chọn",
       "clearShortcut": "Xóa lựa chọn (Escape)",
+      "keyboardToggle": "",
       "saveErrorTitle": "Không thể cập nhật các mục",
       "saveErrorMessage": "Không thể lưu thay đổi. Bảng đã được làm mới.",
+      "draftSaveError": "",
       "moveUnavailableTitle": "Không thể di chuyển các mục đã chọn",
       "moveUnavailableMessage": "Đích không đủ chỗ cho toàn bộ lựa chọn.",
       "moveToTab": "",
@@ -2526,6 +2644,7 @@
     "moveResize": {
       "title": "Di chuyển / đổi cỡ mục",
       "sizeOverlap": "",
+      "rejected": "",
       "entryLabel": "{name}, cột {column}, hàng {row}",
       "target": {
         "numbered": "{name}, đích {index}",
@@ -2909,6 +3028,10 @@
       "option": {
         "showToggleAllButtons": {
           "label": "Hiện nút Bật/Tắt Tất cả"
+        },
+        "fillAvailableSpace": {
+          "label": "",
+          "description": ""
         }
       },
       "error": {
@@ -3251,12 +3374,26 @@
         },
         "isBedrockServer": {
           "label": "Máy chủ Bedrock"
+        },
+        "provider": {
+          "label": "",
+          "description": ""
+        },
+        "showDetails": {
+          "label": ""
+        },
+        "showHistory": {
+          "label": "",
+          "description": ""
         }
       },
       "status": {
         "online": "Trực tuyến",
-        "offline": "Ngoại tuyến"
-      }
+        "offline": "Ngoại tuyến",
+        "stale": ""
+      },
+      "latencyHint": "",
+      "history": ""
     },
     "timetable": {
       "name": "Lịch trình",
@@ -3359,6 +3496,7 @@
         }
       },
       "saveFailed": "Không thể lưu ghi chú",
+      "refreshFailed": "",
       "documentStats": "{words, plural, other {# từ}} · {characters, plural, other {# ký tự}}"
     },
     "anchorNote": {
@@ -4189,6 +4327,67 @@
         "cluster": "Cụm"
       },
       "option": {
+        "visibleStorageVolumes": {
+          "description": ""
+        },
+        "sources": {
+          "selectAll": "",
+          "clear": "",
+          "search": "",
+          "more": "",
+          "collapse": ""
+        },
+        "presentation": {
+          "label": "",
+          "description": "",
+          "adaptive": "",
+          "list": "",
+          "table": "",
+          "cards": "",
+          "history": ""
+        },
+        "healthFilter": {
+          "label": ""
+        },
+        "systemSort": {
+          "label": "",
+          "configured": "",
+          "name": "",
+          "attention": "",
+          "cpu": "",
+          "memory": "",
+          "storage": "",
+          "provider": ""
+        },
+        "density": {
+          "label": "",
+          "auto": "",
+          "compact": "",
+          "comfortable": ""
+        },
+        "metricOrder": {
+          "label": "",
+          "add": "",
+          "automatic": "",
+          "customize": "",
+          "reset": "",
+          "reorder": "",
+          "position": "",
+          "remove": "",
+          "removeNamed": ""
+        },
+        "historyWindow": {
+          "label": ""
+        },
+        "cpuThreshold": {
+          "label": ""
+        },
+        "memoryThreshold": {
+          "label": ""
+        },
+        "storageThreshold": {
+          "label": ""
+        },
         "fahrenheit": {
           "label": "Nhiệt độ CPU theo Fahrenheit"
         },
@@ -4219,7 +4418,9 @@
           "label": "Các phần cụm hiển thị"
         },
         "sectionIndicatorRequirement": {
-          "label": "Yêu cầu chỉ báo phần"
+          "label": "Yêu cầu chỉ báo phần",
+          "all": "",
+          "any": ""
         }
       },
       "popover": {
@@ -4292,6 +4493,133 @@
             "node": "Node"
           }
         }
+      },
+      "rework": {
+        "systems": "",
+        "sources": "",
+        "selectSystem": "Chọn {name}",
+        "unavailable": "",
+        "unavailableDescription": "",
+        "stale": "",
+        "recentActivity": "",
+        "observedHistory": "",
+        "historyWindow": "",
+        "history5m": "",
+        "history15m": "",
+        "waitingHistory": "",
+        "historyIntervalTooLong": "",
+        "cpu": "",
+        "memory": "",
+        "memoryUsed": "",
+        "memoryAvailable": "Khả dụng",
+        "cpuTemperature": "",
+        "network": "",
+        "download": "",
+        "upload": "",
+        "storage": "",
+        "capacity": "",
+        "diskHealth": "",
+        "poolHealth": "",
+        "volumeHealth": "",
+        "name": "Tên công việc",
+        "temperature": "",
+        "healthy": "",
+        "attention": "",
+        "unknown": "",
+        "storageSpace": "",
+        "capacityUnknown": "",
+        "graphics": "",
+        "gpuUsage": "",
+        "gpuMemory": "",
+        "gpuTemperature": "",
+        "fanSpeed": "",
+        "uptime": "",
+        "uptimeDays": "",
+        "uptimeHours": "",
+        "uptimeMinutes": "",
+        "processor": "",
+        "version": "",
+        "loadAverage": "",
+        "reboot": "",
+        "updates": "",
+        "diskIssues": "",
+        "noMetrics": "",
+        "saveFailed": "",
+        "saveFailedMessage": "",
+        "clusterResources": "",
+        "resourceStatus": "Trạng thái",
+        "clusterUnavailable": "",
+        "clusterRetry": "",
+        "clusterStorage": "",
+        "clusterCores": "",
+        "clusterActive": "",
+        "noClusterResources": "",
+        "resourceNetwork": "",
+        "resourceDiskIO": "",
+        "nodeUptime": "",
+        "inspectResource": "",
+        "received": "",
+        "sent": "",
+        "read": "",
+        "written": "",
+        "refreshFailed": "",
+        "refreshPending": "",
+        "cpuAverage": "",
+        "columns": "Cột",
+        "moveColumnEarlier": "",
+        "moveColumnLater": "",
+        "narrowColumn": "",
+        "widenColumn": "",
+        "columnWidth": "",
+        "automaticWidth": "",
+        "resetLayout": "",
+        "thisSession": "",
+        "volumeCount": "",
+        "gpuCount": "",
+        "system": "",
+        "inspectSystem": "",
+        "attentionCount": "",
+        "allSystems": "",
+        "filterSystems": "",
+        "noAttention": "",
+        "inspectHint": "",
+        "pageRange": "",
+        "previousPage": "",
+        "nextPage": "",
+        "mostUsedVolume": "",
+        "details": "",
+        "highStorage": "",
+        "highCpu": "",
+        "highMemory": "",
+        "freeSpace": "",
+        "closeSystemDetails": "",
+        "staleShort": "",
+        "historyMetric": "",
+        "resourceOverview": "",
+        "resourcePlacement": "",
+        "resourcePage": "",
+        "resourcePrevious": "",
+        "resourceNext": "",
+        "systemInfo": "",
+        "systemSections": "",
+        "previousItems": "",
+        "nextItems": "",
+        "unavailableHistory": "",
+        "advancedCompare": "",
+        "advancedHistory": "",
+        "advancedViews": "",
+        "advancedSort": "",
+        "advancedWidgetOrder": "",
+        "advancedInspect": "",
+        "advancedNoHistory": "",
+        "advancedNoStorage": "",
+        "clusterWorkloads": "",
+        "clusterNodeComparison": "",
+        "clusterOfflineNodes": "",
+        "clusterWorkloadCount": "",
+        "clusterAllWorkloads": "",
+        "clusterStorageRisk": "",
+        "clusterInspectNode": ""
       }
     },
     "dockerContainers": {
@@ -5951,6 +6279,9 @@
         "hideLogos": {
           "label": "Ẩn logo"
         },
+        "playSound": {
+          "label": ""
+        },
         "messageFormat": {
           "label": "Định dạng thông báo",
           "option": {
@@ -5961,11 +6292,24 @@
           }
         }
       },
+      "enableAndTestSound": "",
       "openService": "Mở dịch vụ thông báo",
       "deleteNotification": "Xóa thông báo khỏi Gotify",
       "dismissNotification": "",
+      "deleteAllButton": "",
+      "deleteFirstButton": "",
+      "deleteAllConfirmationMessage": "",
+      "deleteAllBusyMessage": "",
+      "deleteAllFailed": "",
+      "deleteAllUnconfirmedMessage": "",
+      "deleteAllFailedMessage": "",
+      "deleteAndRefreshFailedMessage": "",
+      "refreshNotificationsFailed": "",
+      "refreshNotificationsFailedMessage": "",
       "deleteFailed": "Không thể xóa thông báo",
-      "deleteFailedMessage": "Không thể xóa thông báo. Vui lòng thử lại."
+      "deleteFailedMessage": "Không thể xóa thông báo. Vui lòng thử lại.",
+      "refreshFailed": "",
+      "refreshFailedMessage": ""
     },
     "speedtestTracker": {
       "name": "Speedtest Tracker",
@@ -6001,6 +6345,40 @@
       "ok": "OK",
       "fail": "Không đạt",
       "noSectionsEnabled": "Bật ít nhất một phần trong các tùy chọn tiện ích.",
+      "state": {
+        "running": "",
+        "failed": "",
+        "healthy": "",
+        "unhealthy": "",
+        "unknown": "Không rõ"
+      },
+      "status": {
+        "completed": "Đã hoàn thành",
+        "failed": "",
+        "skipped": "",
+        "running": "Đang chạy"
+      },
+      "range": {
+        "day": "",
+        "week": ""
+      },
+      "summary": {
+        "min": "",
+        "average": "",
+        "max": ""
+      },
+      "jitter": "",
+      "packetLoss": "",
+      "history": "",
+      "lastHours": "",
+      "lastTests": "",
+      "lastTest": "",
+      "testsInRange": "",
+      "noTestsInRange": "",
+      "server": "",
+      "isp": "",
+      "viewResult": "",
+      "time": "",
       "error": {
         "internalServerError": "Không thể lấy dữ liệu Speedtest"
       }
@@ -6355,6 +6733,17 @@
     "beszelSystemTable": {
       "name": "Beszel Systems (Bảng)",
       "description": "Dạng bảng của tất cả hệ thống được Beszel giám sát với các cột có thể sắp xếp và chỉ báo trạng thái",
+      "columnSettings": {
+        "open": "",
+        "position": "",
+        "width": "",
+        "moveEarlier": "",
+        "moveLater": "",
+        "narrower": "",
+        "wider": "",
+        "moved": "",
+        "resized": ""
+      },
       "option": {
         "fahrenheit": {
           "label": ""
@@ -6548,6 +6937,12 @@
     "beszel": {
       "error": {
         "internalServerError": "Không thể kết nối với Beszel. Hãy kiểm tra cài đặt tích hợp."
+      },
+      "status": {
+        "up": "Tốc độ tải lên",
+        "down": "Tốc độ tải",
+        "paused": "Tạm dừng",
+        "pending": ""
       },
       "empty": {
         "noSystems": "Không tìm thấy hệ thống"
@@ -6913,6 +7308,8 @@
       "agents": {
         "title": "",
         "total": "",
+        "layoutSaveTitle": "",
+        "layoutSaveMessage": "",
         "status": {
           "active": "",
           "disconnected": "",
@@ -7332,6 +7729,10 @@
       "opacity": {
         "label": "Độ mờ"
       },
+      "containerOpacity": {
+        "label": "",
+        "inherit": ""
+      },
       "iconColor": {
         "label": "Màu biểu tượng"
       },
@@ -7378,6 +7779,9 @@
           "responsive": {
             "title": "Bố cục đáp ứng",
             "description": "Mỗi bố cục giữ vị trí và kích thước tiện ích riêng. Mobile và Base luôn khả dụng; thêm bố cục tùy chỉnh tại mọi điểm ngắt bổ sung.",
+            "breakpointConflict": "",
+            "unconfirmedSave": "",
+            "confirmBeforeRemoval": "",
             "action": {
               "add": "Thêm bố cục"
             }
@@ -8650,6 +9054,16 @@
       "totalMemory": "Tổng bộ nhớ: {memory}"
     },
     "field": {
+      "health": {
+        "label": "",
+        "option": {
+          "none": "",
+          "starting": "",
+          "healthy": "",
+          "unhealthy": "",
+          "unknown": ""
+        }
+      },
       "state": {
         "option": {
           "created": "Đã tạo",

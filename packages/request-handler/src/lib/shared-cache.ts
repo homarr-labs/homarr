@@ -131,11 +131,22 @@ const createRedisSharedCache = <TData>({
 
   return {
     generation,
+    sampleRetentionReserveMs: 2 * REDIS_OPERATION_TIMEOUT_MS,
     get isShared() {
       return isShared;
     },
     getAsync: async () => {
-      const value = await runRedisOperationAsync("payload-read", () => payloadChannel.getAsync(), undefined);
+      const value = await runRedisOperationAsync(
+        "payload-read",
+        async () => {
+          const startedAt = performance.now();
+          const payload = await payloadChannel.getAsync();
+          if (payload != null && performance.now() - startedAt >= REDIS_OPERATION_TIMEOUT_MS)
+            throw new Error("Redis operation timed out");
+          return payload;
+        },
+        undefined,
+      );
       if (value === undefined || value === null) return value;
       if (isSharedCacheEnvelope(value)) return value.entry as CacheEntry<TData>;
 
@@ -147,15 +158,24 @@ const createRedisSharedCache = <TData>({
       return null;
     },
     setAsync: async (entry, refreshLockToken) => {
-      const retentionMs = entry.staleUntil - Date.now();
-      if (retentionMs <= 0) return false;
+      let retentionMs = entry.staleUntil - Date.now();
+      let publication: { startedAt: number; timeoutMs: number } | undefined;
+      if (entry.sampleOrigin === performance.timeOrigin && entry.sampleOrder !== undefined) {
+        publication = { startedAt: performance.now(), timeoutMs: REDIS_OPERATION_TIMEOUT_MS };
+        const lifetimeMs = entry.staleUntil - entry.timestamp.getTime();
+        const elapsedMs = performance.timeOrigin + publication.startedAt - entry.sampleOrder;
+        retentionMs = lifetimeMs - elapsedMs - REDIS_OPERATION_TIMEOUT_MS;
+        if (retentionMs <= 0) return "deadline-exceeded";
+      } else if (retentionMs <= 0) {
+        return false;
+      }
       const envelope: SharedCacheEnvelope<TData> = {
         version: SHARED_CACHE_ENVELOPE_VERSION,
         entry,
       };
       return await runRedisOperationAsync(
         "payload-write",
-        () => lock.setIfOwnedAsync(refreshLockToken, payloadName, envelope, retentionMs),
+        () => lock.setIfOwnedAsync(refreshLockToken, payloadName, envelope, retentionMs, publication),
         undefined,
       );
     },

@@ -117,6 +117,7 @@ export type { LlamacppStats, LlamacppModel } from "./llama-cpp/llamacpp-types";
 
 // Schemas
 export { anchorNotesListInputSchema, anchorNoteUpdateInputSchema } from "./anchor/anchor-types";
+export { integrationPathIdSchema } from "./base/path-id";
 export { downloadClientItemSchema } from "./interfaces/downloads/download-client-items";
 
 // Helpers

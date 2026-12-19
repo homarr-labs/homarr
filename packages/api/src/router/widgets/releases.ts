@@ -9,6 +9,7 @@ import { releaseProviderKinds } from "@homarr/definitions";
 import type { ReleaseErrorCode } from "@homarr/request-handler/releases";
 import { releasesRequestHandler, TransientReleaseError } from "@homarr/request-handler/releases";
 import { serviceVersionRequestHandler } from "@homarr/request-handler/service-version";
+import { formatVersionFilterRegex, releaseVersionFilterSchema } from "@homarr/validation/widgets/releases";
 
 import { createManyWidgetIntegrationMiddleware } from "../../middlewares/integration";
 import { settleIntegrationQueries, toPublicIntegrationError } from "../../settle-integrations";
@@ -17,28 +18,11 @@ import { isActionAllowedAsync, throwIfActionForbiddenAsync } from "../board/boar
 
 const logger = createLogger({ module: "releasesRouter" });
 const PUBLIC_RELEASE_ERROR_MESSAGE: string = "Release provider request failed";
-const escapeForRegEx = (value: string) => value.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 
 const getFailedLookupErrorCode = (error: unknown): ReleaseErrorCode => {
   if (error instanceof TransientReleaseError) return error.releaseError.code;
   return "unexpected";
 };
-
-const formatVersionFilterRegex = (versionFilter: z.infer<typeof releaseVersionFilterSchema> | undefined) => {
-  if (!versionFilter) return undefined;
-
-  const escapedPrefix = versionFilter.prefix ? escapeForRegEx(versionFilter.prefix) : "";
-  const precision = "[0-9]+\\.".repeat(versionFilter.precision).slice(0, -2);
-  const escapedSuffix = versionFilter.suffix ? escapeForRegEx(versionFilter.suffix) : "";
-
-  return `^${escapedPrefix}${precision}${escapedSuffix}$`;
-};
-
-const releaseVersionFilterSchema = z.object({
-  prefix: z.string().optional(),
-  precision: z.number(),
-  suffix: z.string().optional(),
-});
 
 export const releasesRouter = createTRPCRouter({
   getLatest: publicProcedure

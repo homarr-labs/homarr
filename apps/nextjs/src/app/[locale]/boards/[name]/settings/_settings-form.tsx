@@ -1,18 +1,23 @@
 "use client";
 
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Button, Stack } from "@mantine/core";
 import type { z } from "zod/v4";
 
 import type { RouterOutputs } from "@homarr/api";
-import { useUpdateBoard } from "@homarr/boards/updater";
+import { isRefusedSave, useUpdateBoard } from "@homarr/boards/updater";
+import { isRecord, objectEntries } from "@homarr/common";
 import { revalidatePathActionAsync } from "@homarr/common/client";
 import { env } from "@homarr/common/env-client";
 import { useZodForm } from "@homarr/form";
 import { showErrorNotification, showSuccessNotification } from "@homarr/notifications";
 import { useSettings } from "@homarr/settings";
 import { useI18n } from "@homarr/translation/client";
-import { boardSaveLayoutsSchema, boardSavePartialSettingsSchema } from "@homarr/validation/board";
+import {
+  boardSaveLayoutsSchema,
+  boardSavePartialSettingsSchema,
+  normalizeMobileLayoutGutters,
+} from "@homarr/validation/board";
 
 import { homarrLogoPath } from "~/components/layout/logo/constants";
 import { SectionCard } from "@homarr/ui";
@@ -39,29 +44,6 @@ const boardSettingsFormSchema = boardSavePartialSettingsSchema
 
 export type FormValues = z.infer<typeof boardSettingsFormSchema>;
 
-const normalizeMobileLayoutGutters = (layouts: readonly FormValues["layouts"][number][]) =>
-  layouts.map((layout) =>
-    layout.role === "mobile" ? { ...layout, leftGutterColumnCount: 0, rightGutterColumnCount: 0 } : layout,
-  );
-
-const PARTIAL_FORM_KEYS = [
-  "pageTitle",
-  "metaTitle",
-  "logoImageUrl",
-  "faviconImageUrl",
-  "backgroundImageUrl",
-  "backgroundImageAttachment",
-  "backgroundImageRepeat",
-  "backgroundImageSize",
-  "primaryColor",
-  "secondaryColor",
-  "opacity",
-  "iconColor",
-  "itemRadius",
-  "customCss",
-  "disableStatus",
-] as const;
-
 const buildInitialValues = (board: Board): FormValues => ({
   pageTitle: board.pageTitle ?? "",
   metaTitle: board.metaTitle ?? "",
@@ -74,6 +56,7 @@ const buildInitialValues = (board: Board): FormValues => ({
   primaryColor: board.primaryColor,
   secondaryColor: board.secondaryColor,
   opacity: board.opacity,
+  containerOpacity: board.containerOpacity,
   iconColor: board.iconColor ?? "",
   itemRadius: board.itemRadius,
   customCss: board.customCss ?? "",
@@ -98,6 +81,7 @@ export const BoardSettingsForm = ({
   const tSection = useI18n("board.setting.section");
   const { branding } = useSettings();
   const { updateBoard } = useUpdateBoard();
+  const [isPending, setIsPending] = useState(false);
   const savePartialSettings = useSavePartialSettingsMutation(board);
   const saveLayouts = useSaveLayoutsMutation(board);
 
@@ -111,10 +95,12 @@ export const BoardSettingsForm = ({
     },
   });
 
-  const initialValuesRef = useRef(buildInitialValues(board));
+  const [uncertainLayoutIds, setUncertainLayoutIds] = useState<string[]>([]);
+  const layoutsChanged = form.isDirty("layouts") || uncertainLayoutIds.length > 0;
+  const hasChanges = layoutsChanged || form.isDirty();
   const lastSavedRef = useRef({ pageTitle: board.pageTitle, logoImageUrl: board.logoImageUrl });
 
-  useUnsavedChangesGuard(form.isDirty(), { guardBeforeUnload: env.NODE_ENV !== "development" });
+  useUnsavedChangesGuard(hasChanges, { guardBeforeUnload: env.NODE_ENV !== "development" });
 
   useEffect(() => {
     return () => {
@@ -127,33 +113,40 @@ export const BoardSettingsForm = ({
   }, [updateBoard]);
 
   const saveSettingsAsync = async (values: FormValues): Promise<FormValues | null> => {
-    const defaults = initialValuesRef.current;
-    const changed = <TKey extends keyof FormValues>(...fields: TKey[]) =>
-      fields.some((field) => values[field] !== defaults[field]);
-
+    if (isPending) return null;
+    const defaults = form.getInitialValues();
     const { layouts: submittedLayouts, ...partialSettings } = values;
-    const layouts = normalizeMobileLayoutGutters(submittedLayouts);
-    const partialSettingsChanged = changed(...PARTIAL_FORM_KEYS);
-    const layoutsChanged = changed("layouts");
-    if (!partialSettingsChanged && !layoutsChanged) return values;
+    const changedSettings = objectEntries(partialSettings).filter(([field, value]) => value !== defaults[field]);
+    if (changedSettings.length === 0 && !layoutsChanged) return values;
 
+    setIsPending(true);
     try {
-      const [, canonicalLayouts] = await Promise.all([
-        partialSettingsChanged
-          ? savePartialSettings.mutateAsync({ id: board.id, ...partialSettings }).then(() => {
-              updateFavicon(
-                values.faviconImageUrl ?? branding.faviconImageUrl ?? branding.logoImageUrl ?? homarrLogoPath,
-              );
-            })
-          : Promise.resolve(),
-        layoutsChanged ? saveLayouts.mutateAsync({ id: board.id, layouts }) : Promise.resolve(null),
-      ]);
-      const canonicalValues = canonicalLayouts ? { ...values, layouts: canonicalLayouts } : values;
+      let canonicalValues = values;
+      if (layoutsChanged) {
+        const savedIds = new Set(defaults.layouts.map(({ id }) => id));
+        const drafts = submittedLayouts.map(({ id }) => id).filter((id) => !savedIds.has(id));
+        const layouts = await saveLayouts
+          .mutateAsync({
+            id: board.id,
+            layouts: normalizeMobileLayoutGutters(submittedLayouts),
+            initialLayouts: defaults.layouts,
+            recoverLayoutIds: uncertainLayoutIds,
+          })
+          .catch((error: unknown) => {
+            if (!isRefusedSave(error)) setUncertainLayoutIds([...new Set([...uncertainLayoutIds, ...drafts])]);
+            throw error;
+          });
+        setUncertainLayoutIds([]);
+        canonicalValues = { ...values, layouts };
+        form.setValues(canonicalValues);
+        form.resetDirty({ ...defaults, layouts });
+      }
+      if (changedSettings.length > 0) {
+        await savePartialSettings.mutateAsync({ id: board.id, ...Object.fromEntries(changedSettings) });
+        updateFavicon(values.faviconImageUrl ?? branding.faviconImageUrl ?? branding.logoImageUrl ?? homarrLogoPath);
+      }
 
       lastSavedRef.current = { pageTitle: canonicalValues.pageTitle, logoImageUrl: canonicalValues.logoImageUrl };
-      initialValuesRef.current = canonicalValues;
-      form.setValues(canonicalValues);
-      form.setInitialValues(canonicalValues);
       form.resetDirty(canonicalValues);
       await revalidatePathActionAsync(`/boards/${board.name}/settings`);
       showSuccessNotification({
@@ -161,17 +154,48 @@ export const BoardSettingsForm = ({
         message: t("notification.update.success"),
       });
       return canonicalValues;
-    } catch {
+    } catch (error) {
+      let message = t("notification.update.error");
+      if (isRecord(error) && isRecord(error.data) && error.data.code === "CONFLICT") {
+        message = t("notification.update.boardConflict");
+        if (uncertainLayoutIds.length > 0) message = tSection("layout.responsive.unconfirmedSave");
+        const conflict = error.data.error;
+        if (isRecord(conflict) && typeof conflict.layoutName === "string" && typeof conflict.breakpoint === "number") {
+          const index = submittedLayouts.findIndex((layout) => layout.breakpoint === conflict.breakpoint);
+          message = tSection("layout.responsive.breakpointConflict", {
+            layoutName: conflict.layoutName,
+            breakpoint: conflict.breakpoint,
+          });
+          if (index >= 0) form.setFieldError(`layouts.${index}.breakpoint`, message);
+        }
+      }
       showErrorNotification({
         title: t("notification.update.error"),
-        message: t("notification.update.error"),
+        message,
       });
       return null;
+    } finally {
+      setIsPending(false);
     }
   };
 
+  const handleRemoveLayout = (index: number) => {
+    const layout = form.values.layouts[index];
+    if (!layout) return;
+    if (uncertainLayoutIds.includes(layout.id)) {
+      showErrorNotification({
+        title: t("notification.update.error"),
+        message: tSection("layout.responsive.confirmBeforeRemoval"),
+      });
+      return;
+    }
+    form.removeListItem("layouts", index);
+  };
+
   const handleDiscard = () => {
-    form.setValues(initialValuesRef.current);
+    form.clearErrors();
+    setUncertainLayoutIds([]);
+    form.setValues(form.getInitialValues());
     form.resetDirty();
     updateBoard((previous) => ({
       ...previous,
@@ -180,17 +204,17 @@ export const BoardSettingsForm = ({
     }));
   };
 
-  const isPending = savePartialSettings.isPending || saveLayouts.isPending;
-
   return (
     <Stack gap="xl">
-      <form onSubmit={form.onSubmit((values) => void saveSettingsAsync(values))}>
+      <form inert={isPending} onSubmit={form.onSubmit(saveSettingsAsync)}>
         <Stack gap="xl">
           <GeneralSettingsContent board={board} form={form} />
           <LayoutSettingsContent
             board={board}
             form={form}
+            hasChanges={hasChanges}
             isSaving={isPending}
+            onRemoveLayout={handleRemoveLayout}
             saveSettingsAsync={() => saveSettingsAsync(form.values)}
           />
           <BackgroundSettingsContent form={form} />
@@ -200,7 +224,7 @@ export const BoardSettingsForm = ({
             <CustomCssSettingsContent form={form} />
           </AdvancedSettings>
 
-          {form.isDirty() && (
+          {hasChanges && (
             <UnsavedChangesBar>
               <Button type="button" disabled={isPending} variant="default" onClick={handleDiscard}>
                 {t("action.discard")}

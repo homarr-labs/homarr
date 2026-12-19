@@ -3,9 +3,9 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Box, Card, Group, ScrollArea, SimpleGrid, Text, Tooltip, useComputedColorScheme } from "@mantine/core";
 
-import { clientApi } from "@homarr/api/client";
 import { useRequiredBoard } from "@homarr/boards/context";
 import { formatBytesPair as formatBytesPairDefault } from "@homarr/common";
+import type { SystemHealthMonitoring } from "@homarr/integrations/types";
 import { useByteFormatter } from "@homarr/settings";
 import { useI18n } from "@homarr/translation/client";
 
@@ -13,13 +13,16 @@ import { WidgetEmptyState } from "../common/empty-state";
 import { IntegrationErrorIndicator } from "../common/integration-error-indicator";
 import { getUsableWidgetQueryData, isInitialWidgetQueryPending } from "../common/query-state";
 import { WidgetQueryLoadingState } from "../common/query-state-indicator";
+import { isFirstReadingPending } from "../common/system-observations";
+import { SystemReadingsPending } from "../common/system-readings-pending";
+import { useSystemHealthQuery } from "../common/use-system-health-query";
 import type { WidgetComponentProps } from "../definition";
-import { useDemoReadOnly } from "../demo-read-only";
 import { filterStorageVolumes, storageDeviceNamesMatch } from "../filter-storage-volumes";
 import { NoIntegrationDataError } from "../errors/no-data-integration";
 import { getWidgetRefreshInterval } from "../refresh-interval";
 
 type DiskDisplayMode = WidgetComponentProps<"systemDisks">["options"]["displayMode"];
+type DiskUsage = Pick<SystemHealthMonitoring["fileSystem"][number], "used" | "available" | "size" | "percentage">;
 
 const advancedColumnBreakpoints = [
   { minimumWidth: 1820, columns: 7 },
@@ -51,8 +54,17 @@ const getSystemDisksLayout = (width: number, diskCount: number, isAdvanced: bool
 
 export const clampPercentage = (percentage: number): number => Math.min(100, Math.max(0, percentage));
 
+const getFreePercentage = ({ available, size, percentage }: DiskUsage) => {
+  const availableInBytes = Number(available);
+  if (size === 0) return 0;
+  if (size !== undefined && size > 0 && Number.isFinite(size) && Number.isFinite(availableInBytes)) {
+    return Math.round(clampPercentage((availableInBytes / size) * 100));
+  }
+  return Math.round(100 - clampPercentage(percentage));
+};
+
 export const getDisplayText = (
-  item: { used: string; available: string; percentage: number },
+  item: DiskUsage,
   displayMode: DiskDisplayMode,
   translatedFreeText?: string,
   formatBytesPair: typeof formatBytesPairDefault = formatBytesPairDefault,
@@ -64,20 +76,20 @@ export const getDisplayText = (
       const usedInBytes = Number(item.used);
       const availableInBytes = Number(item.available);
       if (Number.isFinite(usedInBytes) && Number.isFinite(availableInBytes)) {
-        const { used, total } = formatBytesPair(usedInBytes, usedInBytes + availableInBytes);
+        const { used, total } = formatBytesPair(usedInBytes, item.size ?? usedInBytes + availableInBytes);
         return `${used} / ${total}`;
       }
       return `${item.used} / ${item.available}`;
     }
     case "free":
-      return translatedFreeText ?? `${Math.round(100 - clampPercentage(item.percentage))}% free`;
+      return translatedFreeText ?? `${getFreePercentage(item)}% free`;
     default:
       return `${Math.round(item.percentage)}%`;
   }
 };
 
 export const getAdvancedDisplayTexts = (
-  item: { used: string; available: string; percentage: number },
+  item: DiskUsage,
   translatedFreeText?: string,
   formatBytesPair: typeof formatBytesPairDefault = formatBytesPairDefault,
 ) => ({
@@ -86,12 +98,17 @@ export const getAdvancedDisplayTexts = (
   free: getDisplayText(item, "free", translatedFreeText),
 });
 
+const getDiskProgressColor = (healthy: boolean | null | undefined) => {
+  if (healthy === null) return "gray";
+  return healthy === false ? "red" : "green";
+};
+
 interface SystemDiskCardProps {
   deviceName: string;
   percentage: number;
   displayText: string;
   temperature: number | null | undefined;
-  healthy: boolean;
+  healthy: boolean | null | undefined;
   showBackgroundBar: boolean;
   integrationName?: string;
   secondaryText?: string;
@@ -141,13 +158,14 @@ const SystemDiskCard = ({
     return () => observer.disconnect();
   }, []);
 
+  const isUnhealthy = healthy === false;
   const unhealthyLabel = t("status.unhealthy");
   const hasTemperature = temperature !== null && temperature !== undefined;
   const temperatureText = hasTemperature ? `${temperature}°C` : "—°C";
   const hasHiddenTemperature = hasTemperature && !showTemperature;
   const hasHiddenSecondaryText = Boolean(secondaryText && secondaryText !== displayText && !showSecondaryText);
   const tooltipLabel = [
-    healthy ? displayText : `${displayText} (${unhealthyLabel})`,
+    isUnhealthy ? `${displayText} (${unhealthyLabel})` : displayText,
     hasHiddenSecondaryText ? secondaryText : null,
     hasHiddenTemperature ? `${temperature}°C` : null,
   ]
@@ -157,8 +175,7 @@ const SystemDiskCard = ({
   const borderColor = "rgb(from var(--mantine-color-secondaryColor-filled) r g b / calc(var(--opacity, 1) * 0.45))";
   const legacyBackground = colorScheme === "dark" ? "dark.7" : "gray.1";
   const cardBackground = isAdvanced ? backgroundColor : legacyBackground;
-  const progressBackground = healthy ? "var(--mantine-color-green-light)" : "var(--mantine-color-red-light)";
-  const legacyProgressColor = healthy ? "green" : "red";
+  const progressColor = getDiskProgressColor(healthy);
 
   return (
     <Tooltip
@@ -190,7 +207,7 @@ const SystemDiskCard = ({
               style={{ visibility: valueFits ? "visible" : "hidden" }}
             >
               <span>{displayText}</span>
-              {!healthy && <span style={{ marginLeft: 5 }}>{unhealthyLabel}</span>}
+              {isUnhealthy && <span style={{ marginLeft: 5 }}>{unhealthyLabel}</span>}
             </Text>
             {showSecondaryText && secondaryText && secondaryText !== displayText && (
               <Text size="xs" c="dimmed">
@@ -203,7 +220,7 @@ const SystemDiskCard = ({
               </Text>
             )}
             {isAdvanced && (
-              <Text size="xs" c={healthy ? "dimmed" : "red"}>
+              <Text size="xs" c={isUnhealthy ? "red" : "dimmed"}>
                 {t("status.smart")}: {smartStatus?.trim() || "—"}
               </Text>
             )}
@@ -215,7 +232,7 @@ const SystemDiskCard = ({
           </div>
         </Group>
         <Box
-          bg={isAdvanced ? undefined : legacyProgressColor}
+          bg={isAdvanced ? `var(--mantine-color-${progressColor}-light)` : progressColor}
           style={{
             position: "absolute",
             top: 0,
@@ -224,7 +241,6 @@ const SystemDiskCard = ({
             height: "100%",
             zIndex: 0,
             display: showBackgroundBar ? "block" : "none",
-            backgroundColor: isAdvanced ? progressBackground : undefined,
           }}
         ></Box>
       </Card>
@@ -240,12 +256,8 @@ export default function SystemResources({
 }: WidgetComponentProps<"systemDisks">) {
   const t = useI18n("widget.systemDisks");
   const { formatBytesPair } = useByteFormatter();
-  const demoReadOnly = useDemoReadOnly();
   const refreshInterval = getWidgetRefreshInterval(options, 10);
-  const healthQuery = clientApi.widget.healthMonitoring.getSystemHealthStatus.useQuery(
-    { integrationIds, refreshInterval },
-    { refetchInterval: demoReadOnly ? false : refreshInterval * 1000 },
-  );
+  const healthQuery = useSystemHealthQuery(integrationIds, refreshInterval);
   const results = getUsableWidgetQueryData(healthQuery) ?? [];
   const data = results.filter(
     (entry): entry is typeof entry & { healthInfo: NonNullable<typeof entry.healthInfo> } => entry.healthInfo !== null,
@@ -284,6 +296,7 @@ export default function SystemResources({
   );
 
   if (isInitialWidgetQueryPending(healthQuery)) return <WidgetQueryLoadingState />;
+  if (results.length > 0 && results.every(isFirstReadingPending)) return <SystemReadingsPending results={results} />;
   if (data.length === 0) return emptyState;
 
   const hasNoFileSystems = data.every((entry) => entry.healthInfo.fileSystem.length === 0);
@@ -300,7 +313,7 @@ export default function SystemResources({
         <SimpleGrid cols={layout.columns} spacing="xs" p="xs">
           {disks.map(({ integrationId, integrationName, item, smartItem }) => {
             const freeText = t("status.free", {
-              percentage: String(Math.round(100 - clampPercentage(item.percentage))),
+              percentage: String(getFreePercentage(item)),
             });
             const advancedDisplayTexts = getAdvancedDisplayTexts(item, freeText, formatBytesPair);
 
@@ -315,7 +328,7 @@ export default function SystemResources({
                     : getDisplayText(item, options.displayMode, freeText, formatBytesPair)
                 }
                 temperature={isAdvanced || options.showTemperatureIfAvailable ? smartItem?.temperature : undefined}
-                healthy={smartItem?.healthy ?? true} // fall back to healthy if no information is available
+                healthy={item.hasMatchingDisk === false ? null : smartItem?.healthy}
                 showBackgroundBar={isAdvanced || options.showBackgroundBar}
                 integrationName={isAdvanced || data.length > 1 ? integrationName : undefined}
                 secondaryText={advancedDisplayTexts.absolute}

@@ -12,12 +12,15 @@ import {
   useRef,
   useState,
 } from "react";
-import { Box } from "@mantine/core";
+import { Box, Center, Text } from "@mantine/core";
 import combineClasses from "clsx";
 
 import { useCurrentLayout, useRequiredBoard } from "@homarr/boards/context";
 import { useEditMode } from "@homarr/boards/edit-mode";
+import { isContainerDeck } from "@homarr/boards/deck";
+import type { DeckCard } from "@homarr/boards/deck";
 import { getContainerMinimumSizes } from "@homarr/boards/layout-data";
+import { useI18n } from "@homarr/translation/client";
 
 import type { ContainerSectionItem, Section } from "~/app/[locale]/boards/_types";
 import {
@@ -64,6 +67,7 @@ interface SectionGridProps {
   requestedRowCount?: number;
   viewportRowCountOverride?: number;
   fittedViewportRowCount?: number;
+  deckCard?: DeckCard;
   containerInlineInsetCount?: number;
   containerBlockInsetCount?: number;
   label: string;
@@ -77,6 +81,7 @@ export const SectionGrid = ({
   requestedRowCount = 0,
   viewportRowCountOverride,
   fittedViewportRowCount,
+  deckCard,
   containerInlineInsetCount = 2,
   containerBlockInsetCount = 2,
   label,
@@ -94,7 +99,15 @@ export const SectionGrid = ({
   const [entryElementStore] = useState(createGridEntryElementStore);
   const board = useRequiredBoard();
   const currentLayoutId = useCurrentLayout();
-  const { items, innerSections } = useSectionItems(section.id);
+  const { items: sectionItems, innerSections: sectionInnerSections } = useSectionItems(section.id);
+  const items = useMemo(() => {
+    if (!deckCard) return sectionItems;
+    return sectionItems.filter((item) => deckCard.itemIds.includes(item.id));
+  }, [deckCard, sectionItems]);
+  const innerSections = useMemo(() => {
+    if (!deckCard || deckCard.holdsContainers) return sectionInnerSections;
+    return [];
+  }, [deckCard, sectionInnerSections]);
   const autoExpandTargetSectionIds = useAutoExpandTargetSectionIds();
   const hasLabeledCollapsibleChildren = innerSections.some((child) =>
     rendersContainerHeader(child, autoExpandTargetSectionIds),
@@ -177,6 +190,7 @@ export const SectionGrid = ({
           (inner) =>
             inner.options.autoExpand.enabled &&
             inner.options.autoExpand.fitToContent &&
+            !isContainerDeck(inner) &&
             autoExpandedSectionIds.has(inner.id),
         )
         .map((inner) => inner.id),
@@ -300,7 +314,7 @@ export const SectionGrid = ({
   if (section.kind === "container") {
     const metrics = getContainerGridMetrics({
       section,
-      innerSections,
+      innerSections: sectionInnerSections,
       canvasScale,
       parentContentScale,
       inlineInsetCount: containerInlineInsetCount,
@@ -356,7 +370,7 @@ export const SectionGrid = ({
       : getReadonlyCanvasAttributes({ label });
   const editorClassName = combineClasses("board-grid-editor", classes.editorGrid);
   const expandCollapsedSectionsForPointerEdit = (event: PointerEvent<HTMLDivElement>) => {
-    if (!isEditMode || directCollapsedIds.size === 0 || event.button !== 0) return;
+    if (!isEditMode || directCollapsedIds.size === 0 || event.button !== 0 || event.ctrlKey || event.metaKey) return;
     const target = event.target;
     if (!(target instanceof Element)) return;
     const entry = target.closest('[data-editor-grid-entry="true"]');
@@ -366,6 +380,7 @@ export const SectionGrid = ({
   };
   const expandCollapsedSectionsForKeyboardEdit = (event: KeyboardEvent<HTMLDivElement>) => {
     if (!isEditMode || directCollapsedIds.size === 0 || !EDIT_ACTIVATION_KEYS.has(event.key)) return;
+    if (event.ctrlKey || event.metaKey || event.altKey) return;
     const target = event.target;
     if (!(target instanceof Element) || !target.matches('[data-editor-grid-entry="true"]')) return;
     expandSectionsForEditing(directCollapsedIds);
@@ -379,6 +394,7 @@ export const SectionGrid = ({
       host,
       disabled: isInteractionDisabled,
       sectionId: section.id,
+      cardId: deckCard?.id,
       section,
       items: displayedItems,
       innerSections: displayedInnerSections,
@@ -396,6 +412,7 @@ export const SectionGrid = ({
   }, [
     canvasScale,
     columnCount,
+    deckCard?.id,
     displayPlacements,
     displayHeights,
     collapsedPlacements,
@@ -416,17 +433,25 @@ export const SectionGrid = ({
   useEffect(() => {
     const currentIds = new Set([...items, ...innerSections].map((item) => item.id));
     const previousIds = previousItemIdsRef.current;
-    const hasNewItem = previousIds !== null && [...currentIds].some((id) => !previousIds.has(id));
     previousItemIdsRef.current = currentIds;
-    if (hasNewItem && isScrollableContainer) {
-      viewportRef.current?.scrollTo({ top: viewportRef.current.scrollHeight, behavior: "smooth" });
+    const viewport = viewportRef.current;
+    if (!previousIds || !isScrollableContainer || !viewport) return;
+    const addedId = [...currentIds].find((id) => !previousIds.has(id));
+    if (!addedId) return;
+    const added = displayPlacementById.get(addedId);
+    let top = viewport.scrollHeight;
+    if (deckCard && added) {
+      const center = (added.y + added.h / 2) * LOGICAL_GRID_PITCH * containerContentScale * rowScale;
+      top = center - viewport.clientHeight / 2;
     }
-  }, [innerSections, isScrollableContainer, items]);
+    viewport.scrollTo({ top, behavior: "smooth" });
+  }, [containerContentScale, deckCard, displayPlacementById, innerSections, isScrollableContainer, items, rowScale]);
 
   return (
     <SectionProvider
       value={{
         section,
+        cardId: deckCard?.id,
         items: displayedItems,
         innerSections: displayedInnerSections,
         integrations,
@@ -463,6 +488,7 @@ export const SectionGrid = ({
         onPointerDownCapture={expandCollapsedSectionsForPointerEdit}
         onKeyDownCapture={expandCollapsedSectionsForKeyboardEdit}
       >
+        {deckCard && !isEditMode && items.length === 0 && innerSections.length === 0 && <EmptyDeckCard />}
         <Box
           className={classes.staticGrid}
           style={
@@ -490,6 +516,17 @@ export const SectionGrid = ({
         <div ref={editorHostRef} className={classes.editorPortalHost} />
       </Box>
     </SectionProvider>
+  );
+};
+
+const EmptyDeckCard = () => {
+  const t = useI18n("section.container.deck");
+  return (
+    <Center pos="absolute" inset={0} px="xs" style={{ overflow: "hidden" }}>
+      <Text size="xs" ta="center" style={{ overflowWrap: "anywhere" }}>
+        {t("empty")}
+      </Text>
+    </Center>
   );
 };
 

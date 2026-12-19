@@ -31,7 +31,6 @@ import {
   IconWorld,
 } from "@tabler/icons-react";
 
-import { clientApi } from "@homarr/api/client";
 import { formatBitRate } from "@homarr/common";
 import { getIconUrl } from "@homarr/definitions";
 import type { StreamSession } from "@homarr/integrations";
@@ -40,10 +39,9 @@ import { zoomCompensatedSize } from "@homarr/ui";
 import type { TablerIcon } from "@homarr/ui";
 
 import type { WidgetComponentProps } from "../definition";
-import { useDemoReadOnly } from "../demo-read-only";
-import { getWidgetRefreshInterval } from "../refresh-interval";
 import { getUsableWidgetQueryData } from "../common/query-state";
 import { IntegrationErrorIndicator } from "../common/integration-error-indicator";
+import { useCurrentStreams } from "./use-current-streams";
 import classes from "./component.module.css";
 
 type TranscodingDecision = NonNullable<NonNullable<StreamSession["currentlyPlaying"]>["metadata"]>["transcoding"];
@@ -176,12 +174,7 @@ export default function MediaServerWidget({
   isEditMode,
   displayMode,
 }: WidgetComponentProps<"mediaServer">) {
-  const demoReadOnly = useDemoReadOnly();
-  const refreshInterval = getWidgetRefreshInterval(options, 10);
-  const currentStreamsQuery = clientApi.widget.mediaServer.getCurrentStreams.useQuery(
-    { integrationIds, showOnlyPlaying: options.showOnlyPlaying, refreshInterval },
-    { refetchInterval: demoReadOnly ? false : refreshInterval * 1000 },
-  );
+  const currentStreamsQuery = useCurrentStreams({ integrationIds, options });
   const currentStreamsData = getUsableWidgetQueryData(currentStreamsQuery);
   const currentStreams = useMemo(() => currentStreamsData ?? [], [currentStreamsData]);
   const isRefreshFailing = currentStreamsQuery.isError;

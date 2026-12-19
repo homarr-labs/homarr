@@ -2,18 +2,16 @@
 
 import { useEffect, useLayoutEffect, useMemo, useState } from "react";
 
+import { useCurrentLayout } from "@homarr/boards/context";
+
 import { AreaOverlay } from "./area-overlay";
 import { EmptyCellLayer } from "./empty-cell-layer";
-import type { OccupancyPlacement, SectionOccupancy } from "./occupancy";
+import { isSameOccupancyTarget } from "./occupancy";
+import type { SectionOccupancy } from "./occupancy";
 import { registerSection, useAddInPlaceState } from "./store";
 import type { GridRowProjection } from "../sections/grid/grid-row-projection";
 
-interface AddInPlaceGridLayerProps {
-  sectionId: string;
-  columnCount: number;
-  rowCount: number;
-  maxRowCount: number | null;
-  placements: readonly OccupancyPlacement[];
+interface AddInPlaceGridLayerProps extends Omit<SectionOccupancy, "layoutId"> {
   entryElements: ReadonlyMap<string, HTMLElement>;
   onRowCountChange: (rowCount: number) => void;
   rowProjection?: GridRowProjection;
@@ -21,6 +19,7 @@ interface AddInPlaceGridLayerProps {
 
 export const AddInPlaceGridLayer = ({
   sectionId,
+  cardId,
   columnCount,
   rowCount,
   maxRowCount,
@@ -30,11 +29,12 @@ export const AddInPlaceGridLayer = ({
   rowProjection,
 }: AddInPlaceGridLayerProps) => {
   const { session } = useAddInPlaceState();
+  const layoutId = useCurrentLayout();
   const [dragRowCount, setDragRowCount] = useState(0);
   let renderedRowCount = rowCount;
   if (maxRowCount === null) {
     renderedRowCount = Math.max(rowCount, dragRowCount);
-    if (session?.sectionId === sectionId) {
+    if (session && isSameOccupancyTarget(session, { sectionId, cardId, layoutId })) {
       renderedRowCount = Math.max(renderedRowCount, session.area.y + session.area.h + 1);
     }
   }
@@ -44,12 +44,14 @@ export const AddInPlaceGridLayer = ({
   const occupancy = useMemo<SectionOccupancy>(
     () => ({
       sectionId,
+      cardId,
+      layoutId,
       columnCount,
       rowCount: renderedRowCount,
       maxRowCount,
       placements: placements.map(({ id, x, y, w, h }) => ({ id, x, y, w, h })),
     }),
-    [columnCount, maxRowCount, placements, renderedRowCount, sectionId],
+    [cardId, columnCount, layoutId, maxRowCount, placements, renderedRowCount, sectionId],
   );
 
   useEffect(() => registerSection(occupancy), [occupancy]);

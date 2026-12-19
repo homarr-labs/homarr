@@ -6,6 +6,7 @@ import { createLogger } from "@homarr/core/infrastructure/logs";
 
 import type { IntegrationTestingInput } from "../base/integration";
 import { Integration } from "../base/integration";
+import { encodeIntegrationPathId } from "../base/path-id";
 import { TestConnectionError } from "../base/test-connection/test-connection-error";
 import type { TestingResult } from "../base/test-connection/test-connection-service";
 import { anchorNoteSchema, anchorNoteSummaryListSchema } from "./anchor-types";
@@ -13,9 +14,12 @@ import type { AnchorNote, AnchorNotesListInput, AnchorNoteSummary, AnchorNoteUpd
 
 const logger = createLogger({ module: "anchorIntegration" });
 
+const getNotePath = (noteId: string) => `/api/notes/${encodeIntegrationPathId(noteId)}` as const;
+
 export class AnchorIntegration extends Integration {
   protected async testingAsync(input: IntegrationTestingInput): Promise<TestingResult> {
     const response = await input.fetchAsync(this.url("/api/notes", { limit: 1 }), {
+      redirect: "error",
       headers: {
         Authorization: `Bearer ${this.getSecretValue("apiKey")}`,
       },
@@ -36,13 +40,13 @@ export class AnchorIntegration extends Integration {
   }
 
   public async getNoteAsync(noteId: string): Promise<AnchorNote> {
-    const response = await this.requestAsync(fetchWithTrustedCertificatesAsync, `/api/notes/${noteId}`);
+    const response = await this.requestAsync(fetchWithTrustedCertificatesAsync, getNotePath(noteId));
     return anchorNoteSchema.parse(response);
   }
 
   public async updateNoteAsync(input: AnchorNoteUpdateInput): Promise<AnchorNote> {
     const { noteId, ...updateData } = input;
-    const response = await this.requestAsync(fetchWithTrustedCertificatesAsync, `/api/notes/${noteId}`, {
+    const response = await this.requestAsync(fetchWithTrustedCertificatesAsync, getNotePath(noteId), {
       method: "PATCH",
       body: updateData,
     });
@@ -72,6 +76,7 @@ export class AnchorIntegration extends Integration {
 
     const response = await fetchAsync(url, {
       method: options?.method ?? "GET",
+      redirect: "error",
       headers,
       body: options?.body !== undefined ? JSON.stringify(options.body) : undefined,
     });

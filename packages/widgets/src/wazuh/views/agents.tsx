@@ -29,6 +29,7 @@ import { getUsableWidgetQueryData, isInitialWidgetQueryPending } from "../../com
 import { usePersistedTableLayout, useTableLayoutPersistence } from "../../common/use-persisted-table-layout";
 import { useWidgetNow } from "../../common/use-widget-now";
 import type { WazuhViewProps } from "../view-props";
+import { getWazuhOptionsScope } from "../views";
 import { WazuhChip } from "../_shared/badges";
 import { WazuhErrorState } from "../_shared/error-state";
 import { WazuhRelativeTime, WazuhPendingState, WazuhStatTile, WazuhWidgetFrame } from "../_shared/frame";
@@ -155,14 +156,13 @@ export function WazuhAgentsView({
   const board = useOptionalBoard();
   const { data: session } = useSession();
   const hasChangeAccess = board ? constructBoardPermissions(board, session).hasChangeAccess : false;
-  const { mutate: saveItemOptions } = clientApi.widget.options.saveItemOptions.useMutation({
-    scope: { id: `wazuh-agents-layout:${boardId ?? "preview"}:${itemId ?? "preview"}` },
-  });
   const persistLayout = useTableLayoutPersistence({
+    board,
     boardId,
     hasChangeAccess,
     itemId,
-    saveItemOptions,
+    scope: getWazuhOptionsScope(boardId, itemId),
+    saveError: { title: t("layoutSaveTitle"), message: t("layoutSaveMessage") },
     setOptions,
   });
 
@@ -309,7 +309,7 @@ export function WazuhAgentsView({
     columnWidths: options.columnWidths,
     itemId,
     storeKeyPrefix: "wazuh-agents",
-    onLayoutChange: persistLayout,
+    ...persistLayout,
   });
 
   const compact = height < 170 || width < 260;

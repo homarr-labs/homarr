@@ -270,14 +270,25 @@ const ResolvedBoardItemContent = ({
 
   useEffect(() => () => dismiss(item.id), [dismiss, item.id]);
 
-  const openAdvancedView = () => {
+  const openAdvancedView = useCallback(() => {
+    const focused = document.activeElement;
+    const restoreWidgetTrigger =
+      focused instanceof HTMLElement &&
+      focused.hasAttribute("data-widget-advanced-focus-trigger") &&
+      sourceRef.current?.contains(focused);
     if (sourceRef.current)
       open(item.id, sourceRef.current, {
         activation: "manual",
         autofocusClose: true,
-        restoreFocusTarget: advancedFocusTriggerRef.current ?? sourceRef.current,
+        restoreFocusTarget: () => {
+          if (restoreWidgetTrigger) {
+            const trigger = sourceRef.current?.querySelector<HTMLElement>("[data-widget-advanced-focus-trigger]");
+            if (trigger) return trigger;
+          }
+          return advancedFocusTriggerRef.current ?? sourceRef.current;
+        },
       });
-  };
+  }, [item.id, open]);
 
   useEffect(() => {
     const surface = isManual ? manualSurface : cardRef.current;
@@ -401,6 +412,7 @@ const ResolvedBoardItemContent = ({
             widgetStateRef={widgetStateRef}
             widgetRuntimeRef={widgetRuntimeRef}
             displayMode={isAdvanced ? "advanced" : "compact"}
+            openAdvancedView={supportsAdvancedFocus ? openAdvancedView : undefined}
             definition={definition}
             Component={Component}
           />
@@ -499,6 +511,7 @@ interface InnerContentProps {
   width: number;
   height: number;
   displayScale: number;
+  openAdvancedView?: () => void;
   widgetStateRef: MutableRefObject<Record<string, unknown> | null>;
   widgetRuntimeRef: WidgetRuntimeRef;
   displayMode: "compact" | "advanced";
@@ -512,8 +525,6 @@ const InnerContent = memo(function InnerContent({ item, definition, Component, .
   const [isEditMode] = useEditMode();
   const options = reduceWidgetOptionsWithDefinition(definition, settings, item.options);
   const { removeItem, updateItemOptions } = useItemActions();
-  const updateOptions = ({ newOptions }: { newOptions: Record<string, unknown> }) =>
-    updateItemOptions({ itemId: item.id, newOptions });
   const widgetSupportsIntegrations =
     "supportedIntegrations" in definition && (definition.supportedIntegrations?.length ?? 0) >= 1;
   const queryClient = useQueryClient();
@@ -561,14 +572,7 @@ const InnerContent = memo(function InnerContent({ item, definition, Component, .
               boardId={board.id}
               itemId={item.id}
               removeItem={() => removeItem({ itemId: item.id })}
-              setOptions={(partialNewOptions) =>
-                updateOptions({
-                  newOptions: {
-                    ...options,
-                    ...partialNewOptions.newOptions,
-                  },
-                })
-              }
+              setOptions={({ newOptions }) => updateItemOptions({ itemId: item.id, newOptions, patchFrom: board })}
               {...dimensions}
             />
           </div>

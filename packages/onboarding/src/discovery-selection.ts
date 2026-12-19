@@ -1,3 +1,6 @@
+import type { IntegrationKind } from "@homarr/definitions";
+import { getDefaultServiceProtocol } from "@homarr/definitions";
+
 export const takeNewSourceIds = (sourceIds: string[], seenSourceIds: Set<string>) =>
   sourceIds.filter((sourceId) => {
     if (seenSourceIds.has(sourceId)) return false;
@@ -28,11 +31,13 @@ export const resolveIntegrationDraftUrl = ({
   fallbackUrl: string | null;
 }) => (overridden ? currentUrl : serverUrl || fallbackUrl || "");
 
-export const normalizeServiceUrl = (value: string) => {
+export const normalizeServiceUrl = (value: string, kind?: IntegrationKind) => {
   try {
     const trimmed = value.trim();
     if (!trimmed) return null;
-    const url = new URL(/^[a-z][a-z0-9+.-]*:\/\//iu.test(trimmed) ? trimmed : `http://${trimmed}`);
+    const url = new URL(
+      /^[a-z][a-z0-9+.-]*:\/\//iu.test(trimmed) ? trimmed : `${getDefaultServiceProtocol(kind)}//${trimmed}`,
+    );
     if (url.protocol !== "http:" && url.protocol !== "https:") return null;
     if (!url.hostname || /[\s%]/u.test(url.hostname)) return null;
     return url.toString().replace(/\/$/u, "");

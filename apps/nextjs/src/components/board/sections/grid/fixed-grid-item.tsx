@@ -49,6 +49,7 @@ export const FixedGridItem = ({
   const t = useI18n();
   const {
     section,
+    cardId,
     columnCount,
     maxRowCount,
     placements,
@@ -59,7 +60,7 @@ export const FixedGridItem = ({
   } = useSectionContext();
   const { commitSectionGrid } = useGridLayoutActions();
   const [isKeyboardEditing, setIsKeyboardEditing] = useState(false);
-  const { isSelected, toggleSelectItem } = useBoardSelection();
+  const { isSelected, selectedItemIds, toggleSelectItem } = useBoardSelection();
   const selected = item.type === "item" && isSelected(item.id);
   const registerElement = useCallback(
     (element: HTMLDivElement | null) => entryElementStore.register(item.id, element),
@@ -104,7 +105,16 @@ export const FixedGridItem = ({
   };
 
   const handleKeyboard = (event: KeyboardEvent<HTMLDivElement>) => {
-    if (event.target !== event.currentTarget || !isEditorActive || event.altKey || event.ctrlKey || event.metaKey) {
+    if (event.target !== event.currentTarget || !isEditorActive || event.altKey) return;
+    if (event.ctrlKey || event.metaKey) {
+      if (item.type === "item" && event.key === " " && !event.shiftKey) {
+        event.preventDefault();
+        if (!event.repeat) {
+          toggleSelectItem(item.id);
+          const count = selectedItemIds.size + (selected ? -1 : 1);
+          announce(t("item.selection.summary", { count }));
+        }
+      }
       return;
     }
     if (event.key === "Enter" || event.key === " ") {
@@ -183,7 +193,7 @@ export const FixedGridItem = ({
       ...keyboardGridRef.current,
       current: committed.placements,
     };
-    commitSectionGrid({ layoutId: currentLayoutId, sectionId: section.id, placements: committed.placements });
+    commitSectionGrid({ layoutId: currentLayoutId, sectionId: section.id, cardId, placements: committed.placements });
     announce(
       `${displayName}: ${t("item.moveResize.field.xOffset.label")} ${next.x + 1}, ${t(
         "item.moveResize.field.yOffset.label",
@@ -199,6 +209,9 @@ export const FixedGridItem = ({
     }
   };
 
+  let shortcuts =
+    "Enter Space Escape ArrowLeft ArrowRight ArrowUp ArrowDown Shift+ArrowLeft Shift+ArrowRight Shift+ArrowUp Shift+ArrowDown";
+  if (item.type === "item") shortcuts += " Control+Space Meta+Space";
   return (
     <Box
       ref={registerElement}
@@ -225,11 +238,7 @@ export const FixedGridItem = ({
       data-keyboard-editing={isEditorActive ? String(isKeyboardEditing) : undefined}
       aria-describedby={isEditorActive ? instructionsId : undefined}
       aria-selected={isEditorActive && item.type === "item" ? selected : undefined}
-      aria-keyshortcuts={
-        isEditorActive
-          ? "Enter Space Escape ArrowLeft ArrowRight ArrowUp ArrowDown Shift+ArrowLeft Shift+ArrowRight Shift+ArrowUp Shift+ArrowDown"
-          : undefined
-      }
+      aria-keyshortcuts={isEditorActive ? shortcuts : undefined}
       onBlur={isEditorActive ? handleBlur : undefined}
       onKeyDown={isEditorActive ? handleKeyboard : undefined}
     >
@@ -237,6 +246,7 @@ export const FixedGridItem = ({
       {isEditorActive && (
         <span id={instructionsId} className={classes.liveRegion}>
           {t("item.moveResize.keyboard.instructions")}
+          {item.type === "item" && ` ${t("item.selection.keyboardToggle")}`}
         </span>
       )}
     </Box>

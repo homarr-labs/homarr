@@ -4,6 +4,7 @@
       "navigationLabel": "Sekcje wdrażania",
       "back": "Wstecz",
       "buildBoard": "Zbuduj moją tablicę",
+      "draftWriteFailed": "",
       "common": {
         "unknownError": "Coś poszło nie tak. Twoje wybory są nadal tutaj; spróbuj ponownie."
       },
@@ -217,6 +218,7 @@
         "dockerWarningTitle": "Niektóre etykiety dokującego zostały zmienione podczas konfiguracji",
         "dockerWarningDescription": "{count, plural, one {Nie udało się zastosować # wybranego wyniku Dockera} few {Nie udało się zastosować # wybranych wyników Dockera} many {Nie udało się zastosować # wybranych wyników Dockera} other {Nie udało się zastosować # wybranego wyniku Dockera}}: przyczyną była zmiana powiązanej usługi, wskazanie innego pulpitu lub niezgodność widżetu.",
         "errorTitle": "Nie można zbudować tablicy",
+        "inProgress": "",
         "progress": {
           "applying": "Testowanie połączeń i budowanie twojej tablicy",
           "done": "Twoja tablica jest gotowa"
@@ -225,6 +227,11 @@
       "finish": {
         "title": "Twoja pierwsza tablica jest gotowa.",
         "description": "Homarr podłączył wybrane elementy do edytowania. Otwórz dział już teraz; krótka wycieczka w produkcie może pokazać Ci tryb edycji, widżety, układy i wyszukiwanie.",
+        "recoveredTitle": "",
+        "alreadyComplete": "",
+        "unconfirmed": "",
+        "checkBoard": "",
+        "openSavedBoard": "",
         "openBoard": "Otwórz moją tablicę",
         "manageTitle": "Zarządzaj",
         "manageDescription": "Dopasuj aplikacje, integracje, tablice, użytkowników i ustawienia serwera.",
@@ -1477,11 +1484,14 @@
       "edit": {
         "title": "Edytuj integrację z {name}",
         "notification": {
+          "cacheRefreshFailed": "",
           "success": {
             "message": "Integracja została pomyślnie zapisana"
           },
           "error": {
-            "message": "Integracja nie mogła zostać zapisana"
+            "message": "Integracja nie mogła zostać zapisana",
+            "conflict": "",
+            "missingSecret": ""
           }
         },
         "app": {
@@ -1619,6 +1629,10 @@
         "authorization": {
           "title": "Błąd autoryzacji",
           "description": "Zapytanie nie zostało autoryzowane. Sprawdź, czy dane uwierzytelniające są poprawne i czy mają odpowiednie uprawnienia."
+        },
+        "credentialVerificationUnavailable": {
+          "title": "",
+          "description": ""
         },
         "statusCode": {
           "title": "Błąd odpowiedzi",
@@ -1807,6 +1821,7 @@
         "tooltip": "Ten wymagany sekret nie został jeszcze ustawiony"
       },
       "secureNotice": "Ten sekret nie może zostać odzyskany po utworzeniu",
+      "fenrusDashboardNotice": "",
       "reset": {
         "title": "Resetuj sekret",
         "message": "Czy na pewno chcesz zresetować ten sekret?"
@@ -1816,6 +1831,7 @@
         "title": "Usuń sekret",
         "message": "Czy na pewno chcesz usunąć zapisany sekret?"
       },
+      "apiKeyOverHttp": "",
       "noSecretsRequired": {
         "segmentTitle": "Brak sekretów",
         "text": "Dla tej integracji nie są wymagane żadne sekrety"
@@ -1844,6 +1860,10 @@
         "personalAccessToken": {
           "label": "Osobisty Token Dostępu",
           "newLabel": "Nowy osobisty token dostępu"
+        },
+        "fenrusDashboardToken": {
+          "label": "",
+          "newLabel": ""
         },
         "topic": {
           "label": "Temat",
@@ -2070,6 +2090,7 @@
       },
       "update": {
         "success": "Zmiany zostały pomyślnie zastosowane",
+        "boardConflict": "",
         "error": "Nie można wprowadzić zmian"
       },
       "transfer": {
@@ -2149,7 +2170,9 @@
           "invalidFileName": "Nieprawidłowa nazwa pliku",
           "fileTooLarge": "Plik jest zbyt duży, maksymalny rozmiar to {maxSize}",
           "invalidConfiguration": "Nieprawidłowa konfiguracja",
-          "groupNameTaken": "Nazwa użytkownika jest już zajęta"
+          "groupNameTaken": "Nazwa użytkownika jest już zajęta",
+          "deckCardIdsUnique": "",
+          "deckItemOnOneCard": ""
         }
       }
     },
@@ -2420,10 +2443,98 @@
         }
       },
       "remove": {
-        "message": "Usunąć ten pojemnik? Jego zawartość przeniesie się do otaczającego obszaru."
+        "message": "Usunąć ten pojemnik? Jego zawartość przeniesie się do otaczającego obszaru.",
+        "blocked": ""
       },
       "editBar": {
         "edit": "Edytuj"
+      },
+      "deck": {
+        "roleDescription": "",
+        "choose": "",
+        "pause": "",
+        "resume": "",
+        "empty": "",
+        "renameHint": "",
+        "region": "",
+        "shortPosition": "",
+        "cardTitle": "",
+        "previous": "",
+        "next": "",
+        "menu": "",
+        "add": "",
+        "enable": "",
+        "rename": "",
+        "moveEarlier": "",
+        "moveLater": "",
+        "settings": "",
+        "remove": "",
+        "confirmRemove": "",
+        "confirmTurnOff": "",
+        "removeBlocked": "",
+        "turnOff": "",
+        "target": "",
+        "currentCard": "",
+        "error": {
+          "title": "",
+          "add": "",
+          "enable": "",
+          "rename": "",
+          "remove": "",
+          "reorder": "",
+          "restore": "",
+          "duplicate": ""
+        },
+        "fitToContentUnavailable": "",
+        "field": {
+          "title": ""
+        },
+        "option": {
+          "title": "",
+          "rotate": {
+            "label": "",
+            "description": ""
+          },
+          "intervalSeconds": {
+            "label": ""
+          },
+          "pauseOnHover": {
+            "label": ""
+          },
+          "resumeAfterSeconds": {
+            "label": "",
+            "description": ""
+          },
+          "firstCard": {
+            "label": "",
+            "option": {
+              "first": "",
+              "lastViewed": "",
+              "random": ""
+            }
+          },
+          "transition": {
+            "label": "",
+            "option": {
+              "roll": "",
+              "fade": "",
+              "none": "None"
+            }
+          },
+          "indicator": {
+            "label": "",
+            "option": {
+              "fill": "",
+              "dots": "",
+              "count": "Ilość",
+              "bar": "",
+              "none": "None"
+            }
+          },
+          "showTitle": {
+            "label": ""
+          }
+        }
       }
     }
   },
@@ -2463,7 +2574,8 @@
         "description": "Wybierz, gdzie powinien pojawić się widżet. Nadal możesz go przenieść później.",
         "mainCanvas": "Główne płótno",
         "leftRail": "Lewa szyna",
-        "rightRail": "Prawa szyna"
+        "rightRail": "Prawa szyna",
+        "unavailable": ""
       },
       "connectionStatus": {
         "ready": "Gotowe",
@@ -2512,12 +2624,18 @@
       "pasteInvalid": "Schowek nie zawiera prawidłowych elementów tablicy Homarr.",
       "pasteUnavailable": "Skopiowane elementy nie pasują do tego działu.",
       "removed": "{count, plural, one {# element usunięty} few {# elementy usunięte} many {# elementów usuniętych} other {# elementu usuniętego}}",
+      "confirmDelete": "",
+      "confirmCut": "",
+      "hiddenLocations": "",
+      "cut": "",
       "move": "Przenieś",
       "moveTo": "Przenieś wybrane elementy",
       "clear": "Wyczyść zaznaczenie",
       "clearShortcut": "Wyczyść zaznaczenie (Escape)",
+      "keyboardToggle": "",
       "saveErrorTitle": "Nie można zaktualizować elementów",
       "saveErrorMessage": "Zmiany nie mogły zostać zapisane. Dział został odświeżony.",
+      "draftSaveError": "",
       "moveUnavailableTitle": "Nie można przenieść zaznaczonych elementów",
       "moveUnavailableMessage": "Miejsce docelowe nie ma wystarczającej ilości miejsca na cały wybór.",
       "moveToTab": "",
@@ -2526,6 +2644,7 @@
     "moveResize": {
       "title": "Przenieś / zmień rozmiar elementu",
       "sizeOverlap": "",
+      "rejected": "",
       "entryLabel": "{name}, kolumna {column}, wiersz {row}",
       "target": {
         "numbered": "{name}, cel {index}",
@@ -2909,6 +3028,10 @@
       "option": {
         "showToggleAllButtons": {
           "label": "Pokaż przyciski „przełącz wszystkie\""
+        },
+        "fillAvailableSpace": {
+          "label": "",
+          "description": ""
         }
       },
       "error": {
@@ -3251,12 +3374,26 @@
         },
         "isBedrockServer": {
           "label": "Serwer Bedrock"
+        },
+        "provider": {
+          "label": "",
+          "description": ""
+        },
+        "showDetails": {
+          "label": ""
+        },
+        "showHistory": {
+          "label": "",
+          "description": ""
         }
       },
       "status": {
         "online": "Dostępny",
-        "offline": "Niedostępny"
-      }
+        "offline": "Niedostępny",
+        "stale": ""
+      },
+      "latencyHint": "",
+      "history": ""
     },
     "timetable": {
       "name": "Harmonogram",
@@ -3359,6 +3496,7 @@
         }
       },
       "saveFailed": "Nie można zapisać notatki",
+      "refreshFailed": "",
       "documentStats": "{words, plural, one {# słowo} few {# słowa} many {# słów} other {# słowa}} · {characters, plural, one {# znak} few {# znaki} many {# znaków} other {# znaku}}"
     },
     "anchorNote": {
@@ -4189,6 +4327,67 @@
         "cluster": "Klaster"
       },
       "option": {
+        "visibleStorageVolumes": {
+          "description": ""
+        },
+        "sources": {
+          "selectAll": "",
+          "clear": "Wyczyść zaznaczenie",
+          "search": "",
+          "more": "",
+          "collapse": ""
+        },
+        "presentation": {
+          "label": "",
+          "description": "",
+          "adaptive": "Automatyczne",
+          "list": "Lista",
+          "table": "Tabela",
+          "cards": "",
+          "history": ""
+        },
+        "healthFilter": {
+          "label": ""
+        },
+        "systemSort": {
+          "label": "",
+          "configured": "",
+          "name": "",
+          "attention": "",
+          "cpu": "",
+          "memory": "",
+          "storage": "",
+          "provider": "Typ integracji"
+        },
+        "density": {
+          "label": "",
+          "auto": "Automatyczne",
+          "compact": "Kompaktowy",
+          "comfortable": "Wygodny"
+        },
+        "metricOrder": {
+          "label": "",
+          "add": "",
+          "automatic": "",
+          "customize": "",
+          "reset": "",
+          "reorder": "Zmień kolejność {name}",
+          "position": "",
+          "remove": "Usuń metrykę",
+          "removeNamed": "Usuń {name}"
+        },
+        "historyWindow": {
+          "label": ""
+        },
+        "cpuThreshold": {
+          "label": ""
+        },
+        "memoryThreshold": {
+          "label": ""
+        },
+        "storageThreshold": {
+          "label": ""
+        },
         "fahrenheit": {
           "label": "Temperatura procesora w Fahrenheit"
         },
@@ -4219,7 +4418,9 @@
           "label": "Widoczne sekcje klastra"
         },
         "sectionIndicatorRequirement": {
-          "label": "Wymóg dotyczący wskaźnika sekcji"
+          "label": "Wymóg dotyczący wskaźnika sekcji",
+          "all": "",
+          "any": ""
         }
       },
       "popover": {
@@ -4292,6 +4493,133 @@
             "node": "Węzeł"
           }
         }
+      },
+      "rework": {
+        "systems": "",
+        "sources": "",
+        "selectSystem": "Wybierz {name}",
+        "unavailable": "Niedostępne",
+        "unavailableDescription": "",
+        "stale": "",
+        "recentActivity": "",
+        "observedHistory": "",
+        "historyWindow": "",
+        "history5m": "",
+        "history15m": "",
+        "waitingHistory": "",
+        "historyIntervalTooLong": "",
+        "cpu": "CPU",
+        "memory": "Pamięć",
+        "memoryUsed": "",
+        "memoryAvailable": "Dostępne",
+        "cpuTemperature": "Temperatura procesora",
+        "network": "Sieć",
+        "download": "Pobieranie",
+        "upload": "Wysyłanie",
+        "storage": "Pamięć masowa",
+        "capacity": "Pojemność",
+        "diskHealth": "",
+        "poolHealth": "",
+        "volumeHealth": "",
+        "name": "Nazwa zlecenia",
+        "temperature": "Temperatura",
+        "healthy": "Działa prawidłowo",
+        "attention": "Wymaga uwagi",
+        "unknown": "Niezgłoszone",
+        "storageSpace": "",
+        "capacityUnknown": "",
+        "graphics": "",
+        "gpuUsage": "",
+        "gpuMemory": "",
+        "gpuTemperature": "",
+        "fanSpeed": "",
+        "uptime": "Czas pracy",
+        "uptimeDays": "",
+        "uptimeHours": "",
+        "uptimeMinutes": "",
+        "processor": "",
+        "version": "Wersja",
+        "loadAverage": "",
+        "reboot": "",
+        "updates": "{count, plural, one {# dostępna aktualizacja} few {# dostępne aktualizacje} many {# dostępnych aktualizacji} other {# dostępnej aktualizacji}}",
+        "diskIssues": "",
+        "noMetrics": "",
+        "saveFailed": "",
+        "saveFailedMessage": "",
+        "clusterResources": "",
+        "resourceStatus": "Status",
+        "clusterUnavailable": "",
+        "clusterRetry": "Spróbuj ponownie",
+        "clusterStorage": "",
+        "clusterCores": "",
+        "clusterActive": "",
+        "noClusterResources": "",
+        "resourceNetwork": "",
+        "resourceDiskIO": "",
+        "nodeUptime": "",
+        "inspectResource": "",
+        "received": "Odebrane",
+        "sent": "Wysłane",
+        "read": "Odczyt",
+        "written": "",
+        "refreshFailed": "",
+        "refreshPending": "",
+        "cpuAverage": "",
+        "columns": "Kolumny",
+        "moveColumnEarlier": "",
+        "moveColumnLater": "",
+        "narrowColumn": "",
+        "widenColumn": "",
+        "columnWidth": "",
+        "automaticWidth": "",
+        "resetLayout": "",
+        "thisSession": "",
+        "volumeCount": "",
+        "gpuCount": "",
+        "system": "System",
+        "inspectSystem": "",
+        "attentionCount": "",
+        "allSystems": "",
+        "filterSystems": "",
+        "noAttention": "",
+        "inspectHint": "",
+        "pageRange": "",
+        "previousPage": "",
+        "nextPage": "",
+        "mostUsedVolume": "",
+        "details": "Szczegóły",
+        "highStorage": "",
+        "highCpu": "",
+        "highMemory": "",
+        "freeSpace": "",
+        "closeSystemDetails": "",
+        "staleShort": "",
+        "historyMetric": "",
+        "resourceOverview": "Przegląd",
+        "resourcePlacement": "",
+        "resourcePage": "",
+        "resourcePrevious": "",
+        "resourceNext": "",
+        "systemInfo": "Info",
+        "systemSections": "",
+        "previousItems": "",
+        "nextItems": "",
+        "unavailableHistory": "",
+        "advancedCompare": "",
+        "advancedHistory": "Historia",
+        "advancedViews": "",
+        "advancedSort": "",
+        "advancedWidgetOrder": "",
+        "advancedInspect": "",
+        "advancedNoHistory": "",
+        "advancedNoStorage": "",
+        "clusterWorkloads": "",
+        "clusterNodeComparison": "",
+        "clusterOfflineNodes": "",
+        "clusterWorkloadCount": "",
+        "clusterAllWorkloads": "",
+        "clusterStorageRisk": "",
+        "clusterInspectNode": ""
       }
     },
     "dockerContainers": {
@@ -5567,7 +5895,7 @@
         },
         "descriptionMaxLength": {
           "label": "Maksymalna długość opisu",
-          "description": "Maksymalna liczba znaków zachowanych z opisu kanału"
+          "description": ""
         },
         "maximumAmountPosts": {
           "label": "Limit liczby postów"
@@ -5951,6 +6279,9 @@
         "hideLogos": {
           "label": "Ukryj logo"
         },
+        "playSound": {
+          "label": ""
+        },
         "messageFormat": {
           "label": "Format wiadomości",
           "option": {
@@ -5961,11 +6292,24 @@
           }
         }
       },
+      "enableAndTestSound": "",
       "openService": "Otwórz usługę powiadomień",
       "deleteNotification": "Usuń powiadomienie z Gotify",
       "dismissNotification": "",
+      "deleteAllButton": "",
+      "deleteFirstButton": "",
+      "deleteAllConfirmationMessage": "",
+      "deleteAllBusyMessage": "",
+      "deleteAllFailed": "",
+      "deleteAllUnconfirmedMessage": "",
+      "deleteAllFailedMessage": "",
+      "deleteAndRefreshFailedMessage": "",
+      "refreshNotificationsFailed": "",
+      "refreshNotificationsFailedMessage": "",
       "deleteFailed": "Nie można usunąć powiadomienia",
-      "deleteFailedMessage": "Nie można usunąć powiadomienia. Spróbuj ponownie."
+      "deleteFailedMessage": "Nie można usunąć powiadomienia. Spróbuj ponownie.",
+      "refreshFailed": "",
+      "refreshFailedMessage": ""
     },
     "speedtestTracker": {
       "name": "Speedtest Tracker",
@@ -6001,6 +6345,40 @@
       "ok": "Ok",
       "fail": "Błąd",
       "noSectionsEnabled": "Włącz co najmniej jedną sekcję w opcjach widgetu.",
+      "state": {
+        "running": "",
+        "failed": "",
+        "healthy": "Działa prawidłowo",
+        "unhealthy": "Nieprawidłowy stan",
+        "unknown": "Nieznany"
+      },
+      "status": {
+        "completed": "Ukończony",
+        "failed": "Niepowodzenie",
+        "skipped": "",
+        "running": "Uruchomione"
+      },
+      "range": {
+        "day": "",
+        "week": "7 dni"
+      },
+      "summary": {
+        "min": "Min",
+        "average": "",
+        "max": "Maks"
+      },
+      "jitter": "",
+      "packetLoss": "",
+      "history": "Historia",
+      "lastHours": "",
+      "lastTests": "",
+      "lastTest": "",
+      "testsInRange": "",
+      "noTestsInRange": "",
+      "server": "Serwer",
+      "isp": "",
+      "viewResult": "",
+      "time": "Czas",
       "error": {
         "internalServerError": "Nie udało się pobrać danych testu prędkości"
       }
@@ -6355,6 +6733,17 @@
     "beszelSystemTable": {
       "name": "Systemy Beszel (Tabela)",
       "description": "Widok tabeli wszystkich systemów monitorowanych przez Beszel z sortowalnymi kolumnami i wskaźnikami statusu",
+      "columnSettings": {
+        "open": "",
+        "position": "",
+        "width": "",
+        "moveEarlier": "",
+        "moveLater": "",
+        "narrower": "",
+        "wider": "",
+        "moved": "",
+        "resized": ""
+      },
       "option": {
         "fahrenheit": {
           "label": "Temperatura w stopniach Fahrenheita"
@@ -6548,6 +6937,12 @@
     "beszel": {
       "error": {
         "internalServerError": "Nie można połączyć się z Beszel. Sprawdź ustawienia integracji."
+      },
+      "status": {
+        "up": "Prędkość wysyłania",
+        "down": "Prędkość pobierania",
+        "paused": "Wstrzymane",
+        "pending": "Oczekujące"
       },
       "empty": {
         "noSystems": "Nie znaleziono systemów"
@@ -6856,7 +7251,7 @@
           "description": "Sprawdź logi Homarr po więcej informacji."
         },
         "viewSaveTitle": "Nie udało się zapisać wybranej zakładki",
-        "viewSaveMessage": "Zakładka jest obecnie wyświetlana, ale po ponownym załadowaniu pulpitu wybór zostanie zresetowany."
+        "viewSaveMessage": "Nadal wybrana jest poprzednia zakładka. Spróbuj ponownie."
       },
       "range": {
         "1h": "1 godz.",
@@ -6913,6 +7308,8 @@
       "agents": {
         "title": "Agenci",
         "total": "Liczba agentów: {count}",
+        "layoutSaveTitle": "",
+        "layoutSaveMessage": "",
         "status": {
           "active": "Aktywny",
           "disconnected": "Rozłączony",
@@ -7332,6 +7729,10 @@
       "opacity": {
         "label": "Przezroczystość"
       },
+      "containerOpacity": {
+        "label": "",
+        "inherit": ""
+      },
       "iconColor": {
         "label": "Kolor ikony"
       },
@@ -7378,6 +7779,9 @@
           "responsive": {
             "title": "Responsywne układy",
             "description": "Każdy układ zachowuje swoje własne pozycje i rozmiary. Komórka i baza są zawsze dostępne, dodaj własne układy przy każdym dodatkowym przerwie.",
+            "breakpointConflict": "",
+            "unconfirmedSave": "",
+            "confirmBeforeRemoval": "",
             "action": {
               "add": "Dodaj układ"
             }
@@ -8650,6 +9054,16 @@
       "totalMemory": "Całkowita Pamięć: {memory}"
     },
     "field": {
+      "health": {
+        "label": "Kontrola stanu",
+        "option": {
+          "none": "",
+          "starting": "Rozpoczęcie",
+          "healthy": "Działa prawidłowo",
+          "unhealthy": "Nieprawidłowy stan",
+          "unknown": "Niedostępne"
+        }
+      },
       "state": {
         "option": {
           "created": "Utworzony",

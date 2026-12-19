@@ -3,8 +3,8 @@ import { IconTable } from "@tabler/icons-react";
 
 export const beszelSystemTableWidget: WidgetDefinition = {
   icon: IconTable,
-  name: "Beszel Systems (Table)",
-  description: "Table view of all Beszel-monitored systems with sortable columns and status indicators.",
+  name: "System info (table)",
+  description: "Table view of monitored systems with sortable columns and status indicators.",
   path: "../../widgets/beszel-system-table",
   configuration: {
     items: [

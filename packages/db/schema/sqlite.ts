@@ -28,7 +28,7 @@ import type {
   SupportedAuthProvider,
   WidgetKind,
 } from "@homarr/definitions";
-import { defaultByteUnitSystem } from "@homarr/common";
+import { createId, defaultByteUnitSystem } from "@homarr/common";
 import type { ByteUnitSystem } from "@homarr/common";
 import type { CustomWidgetSecretKind } from "@homarr/custom-widgets/core";
 import { defaultHeaderPreferencesSerialized } from "@homarr/validation/header-preferences";
@@ -287,10 +287,20 @@ export const boards = sqliteTable("board", {
   primaryColor: text(),
   secondaryColor: text(),
   opacity: int().default(100).notNull(),
+  containerOpacity: int(),
   customCss: text(),
   iconColor: text(),
   itemRadius: text().$type<MantineSize>(),
   disableStatus: int({ mode: "boolean" }).default(false).notNull(),
+});
+
+export const boardSaveReceipts = sqliteTable("board_save_receipt", {
+  boardId: text()
+    .notNull()
+    .primaryKey()
+    .references(() => boards.id, { onDelete: "cascade" }),
+  requestHash: text().notNull(),
+  result: text().notNull(),
 });
 
 export const boardUserPermissions = sqliteTable(
@@ -423,6 +433,7 @@ export const sectionCollapseStates = sqliteTable(
 
 export const items = sqliteTable("item", {
   id: text().notNull().primaryKey(),
+  instanceId: text().$defaultFn(createId),
   boardId: text()
     .notNull()
     .references(() => boards.id, { onDelete: "cascade" }),
@@ -868,6 +879,7 @@ export const integrationSecretRelations = relations(integrationSecrets, ({ one }
 }));
 
 export const boardRelations = relations(boards, ({ many, one }) => ({
+  saveReceipt: one(boardSaveReceipts, { fields: [boards.id], references: [boardSaveReceipts.boardId] }),
   sections: many(sections),
   items: many(items),
   creator: one(users, {

@@ -1,23 +1,20 @@
 "use client";
 
-import { useCallback, useMemo, useRef } from "react";
+import { useMemo } from "react";
 import { ActionIcon, Box, Button, Center, Group, Menu, ScrollArea, Select, Stack, Text } from "@mantine/core";
 import { useElementSize } from "@mantine/hooks";
 import { IconAdjustments, IconCheck, IconQuestionMark, IconServer, IconServerOff } from "@tabler/icons-react";
 import { getQueryKey } from "@trpc/react-query";
 
 import { clientApi } from "@homarr/api/client";
-import { useSession } from "@homarr/auth/client";
-import { constructBoardPermissions } from "@homarr/auth/shared";
-import { useOptionalBoard } from "@homarr/boards/context";
 import { beszelTimePeriodSchema, defaultBeszelTimePeriod } from "@homarr/definitions/beszel";
-import { showErrorNotification } from "@homarr/notifications";
 import { useI18n } from "@homarr/translation/client";
 import { iconSizes, zoomCompensatedSize } from "@homarr/ui";
 
 import classes from "./component.module.css";
 
 import { WidgetQueryLoadingState } from "../common/query-state-indicator";
+import { useWidgetPreferences } from "../common/use-widget-preferences";
 import type { WidgetComponentProps } from "../definition";
 import { useWidgetRuntimeQueries } from "../runtime-hooks";
 import { getLocalizedBeszelTimePeriodOptions } from "../beszel/_shared/options";
@@ -27,7 +24,7 @@ import { BeszelStatsView } from "../beszel/_shared/stats-view";
 import { createBeszelSystemChoices, resolveBeszelSystemChoice } from "./selection";
 
 export default function BeszelSystemStatsWidget({
-  options,
+  options: savedOptions,
   integrationIds,
   isEditMode,
   width,
@@ -42,18 +39,17 @@ export default function BeszelSystemStatsWidget({
   const { ref: viewportRef, height: viewportHeight } = useElementSize<HTMLDivElement>();
   const t = useI18n("widget.beszelSystemStats");
   const tBeszel = useI18n("widget.beszel");
-  const board = useOptionalBoard();
-  const { data: session } = useSession();
-  const hasChangeAccess = board ? constructBoardPermissions(board, session).hasChangeAccess : false;
-  const selectionSavePendingRef = useRef(false);
-  const { mutate: saveItemOptions, isPending: isSelectionSavePending } =
-    clientApi.widget.options.saveItemOptions.useMutation({
-      onError: () =>
-        showErrorNotification({
-          title: t("error.selectionSaveTitle"),
-          message: t("error.selectionSaveMessage"),
-        }),
-    });
+  const {
+    options,
+    save,
+    isPending: isSelectionSavePending,
+  } = useWidgetPreferences({
+    boardId,
+    itemId,
+    options: savedOptions,
+    setOptions,
+    saveError: { title: t("error.selectionSaveTitle"), message: t("error.selectionSaveMessage") },
+  });
   const systemsQuery = clientApi.widget.beszel.getSystems.useQuery({ integrationIds });
   const systemsData = getUsableWidgetQueryData(systemsQuery);
   const systemsResult = useMemo(() => systemsData ?? [], [systemsData]);
@@ -92,56 +88,11 @@ export default function BeszelSystemStatsWidget({
       : [],
   );
 
-  const handleSelectSystem = useCallback(
-    (value: string) => {
-      if (selectionSavePendingRef.current) return;
-
-      const previousValue = options.systemId;
-      setOptions({ newOptions: { systemId: value } });
-      if (hasChangeAccess && boardId && itemId) {
-        selectionSavePendingRef.current = true;
-        saveItemOptions(
-          { boardId, itemId, newOptions: { systemId: value } },
-          {
-            onError: () => {
-              setOptions({ newOptions: { systemId: previousValue } });
-            },
-            onSettled: () => {
-              selectionSavePendingRef.current = false;
-            },
-          },
-        );
-      }
-    },
-    [boardId, hasChangeAccess, itemId, options.systemId, saveItemOptions, setOptions],
-  );
-
-  const handleTimePeriod = useCallback(
-    (value: string) => {
-      if (selectionSavePendingRef.current) return;
-
-      const period = beszelTimePeriodSchema.safeParse(value);
-      if (!period.success) return;
-      const timePeriod = period.data;
-      const previousValue = options.timePeriod;
-      setOptions({ newOptions: { timePeriod } });
-      if (hasChangeAccess && boardId && itemId) {
-        selectionSavePendingRef.current = true;
-        saveItemOptions(
-          { boardId, itemId, newOptions: { timePeriod } },
-          {
-            onError: () => {
-              setOptions({ newOptions: { timePeriod: previousValue } });
-            },
-            onSettled: () => {
-              selectionSavePendingRef.current = false;
-            },
-          },
-        );
-      }
-    },
-    [boardId, hasChangeAccess, itemId, options.timePeriod, saveItemOptions, setOptions],
-  );
+  const handleSelectSystem = (systemId: string) => save({ systemId });
+  const handleTimePeriod = (value: string) => {
+    const period = beszelTimePeriodSchema.safeParse(value);
+    if (period.success) save({ timePeriod: period.data });
+  };
 
   if (systemsPending) return <WidgetQueryLoadingState />;
 

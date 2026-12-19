@@ -1,7 +1,7 @@
 import type { AdapterAccount } from "@auth/core/adapters";
 import type { MantineSize } from "@mantine/core";
 import type { DayOfWeek } from "@mantine/dates";
-import { relations } from "drizzle-orm";
+import { relations, sql } from "drizzle-orm";
 import type { AnyPgColumn } from "drizzle-orm/pg-core";
 import {
   boolean,
@@ -40,7 +40,7 @@ import type {
   SupportedAuthProvider,
   WidgetKind,
 } from "@homarr/definitions";
-import { defaultByteUnitSystem } from "@homarr/common";
+import { createId, defaultByteUnitSystem } from "@homarr/common";
 import type { ByteUnitSystem } from "@homarr/common";
 import type { CustomWidgetSecretKind } from "@homarr/custom-widgets/core";
 import { defaultHeaderPreferencesSerialized } from "@homarr/validation/header-preferences";
@@ -302,10 +302,20 @@ export const boards = pgTable("board", {
   primaryColor: text(),
   secondaryColor: text(),
   opacity: integer().default(100).notNull(),
+  containerOpacity: integer(),
   customCss: text(),
   iconColor: text(),
   itemRadius: text().$type<MantineSize>(),
   disableStatus: boolean().default(false).notNull(),
+});
+
+export const boardSaveReceipts = pgTable("board_save_receipt", {
+  boardId: text()
+    .notNull()
+    .primaryKey()
+    .references(() => boards.id, { onDelete: "cascade" }),
+  requestHash: text().notNull(),
+  result: text().notNull(),
 });
 
 export const boardUserPermissions = pgTable(
@@ -438,6 +448,9 @@ export const sectionCollapseStates = pgTable(
 
 export const items = pgTable("item", {
   id: varchar({ length: 64 }).notNull().primaryKey(),
+  instanceId: text()
+    .default(sql`gen_random_uuid()::text`)
+    .$defaultFn(createId),
   boardId: varchar({ length: 64 })
     .notNull()
     .references(() => boards.id, { onDelete: "cascade" }),
@@ -867,6 +880,7 @@ export const integrationSecretRelations = relations(integrationSecrets, ({ one }
 }));
 
 export const boardRelations = relations(boards, ({ many, one }) => ({
+  saveReceipt: one(boardSaveReceipts, { fields: [boards.id], references: [boardSaveReceipts.boardId] }),
   sections: many(sections),
   items: many(items),
   creator: one(users, {

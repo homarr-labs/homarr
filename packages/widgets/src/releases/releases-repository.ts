@@ -1,10 +1,5 @@
 import type { IntegrationKind, ReleaseProviderKind } from "@homarr/definitions";
-
-export interface ReleasesVersionFilter {
-  prefix?: string;
-  precision: number;
-  suffix?: string;
-}
+import type { ReleasesVersionFilter } from "@homarr/validation/widgets/releases";
 
 export interface ReleasesRepository {
   id: string;

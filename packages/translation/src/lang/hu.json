@@ -4,6 +4,7 @@
       "navigationLabel": "Bevezetési szakaszok",
       "back": "Vissza",
       "buildBoard": "Tábla létrehozása",
+      "draftWriteFailed": "",
       "common": {
         "unknownError": "Hiba történt. A választásai továbbra is megvannak; próbálja újra."
       },
@@ -217,6 +218,7 @@
         "dockerWarningTitle": "Néhány Docker-címke megváltozott a beállítás során",
         "dockerWarningDescription": "{count, plural, one {# kiválasztott Docker-eredményt nem sikerült alkalmazni, mert a szolgáltatása megváltozott, másik táblára irányult, vagy a widgetje nem volt kompatibilis} other {# kiválasztott Docker-eredményt nem sikerült alkalmazni, mert a szolgáltatásaik megváltoztak, másik táblára irányultak, vagy a widgetjeik nem voltak kompatibilisek}}.",
         "errorTitle": "A táblát nem sikerült létrehozni",
+        "inProgress": "",
         "progress": {
           "applying": "Kapcsolatok tesztelése és a tábla létrehozása",
           "done": "A tábla elkészült"
@@ -225,6 +227,11 @@
       "finish": {
         "title": "Az első tábla elkészült.",
         "description": "A Homarr összekapcsolta a kiválasztott elemeket, a többit pedig szerkeszthetőként hagyta. Nyissa meg most a táblát; a rövid alkalmazáson belüli bemutató megmutathatja a szerkesztési módot, a widgeteket, az elrendezéseket és a keresést.",
+        "recoveredTitle": "",
+        "alreadyComplete": "",
+        "unconfirmed": "",
+        "checkBoard": "",
+        "openSavedBoard": "",
         "openBoard": "Saját táblám megnyitása",
         "manageTitle": "Kezelés",
         "manageDescription": "Alkalmazások, integrációk, táblák, felhasználók és szerverbeállítások finomhangolása.",
@@ -1477,11 +1484,14 @@
       "edit": {
         "title": "A {name} integráció szerkesztése",
         "notification": {
+          "cacheRefreshFailed": "",
           "success": {
             "message": "Az integráció sikeresen mentve"
           },
           "error": {
-            "message": "Az integrációt nem sikerült menteni"
+            "message": "Az integrációt nem sikerült menteni",
+            "conflict": "",
+            "missingSecret": ""
           }
         },
         "app": {
@@ -1619,6 +1629,10 @@
         "authorization": {
           "title": "Hitelesítési hiba",
           "description": "A kérés hitelesítése sikertelen. Ellenőrizd a hitelesítő adatokat és azt, hogy rendelkeznek-e a szükséges jogosultságokkal."
+        },
+        "credentialVerificationUnavailable": {
+          "title": "",
+          "description": ""
         },
         "statusCode": {
           "title": "Válaszhiba",
@@ -1807,6 +1821,7 @@
         "tooltip": "Ez a szükséges titok még nincs beállítva"
       },
       "secureNotice": "Ezt a titkot a létrehozás után nem lehet visszakeresni",
+      "fenrusDashboardNotice": "",
       "reset": {
         "title": "Titok visszaállítása",
         "message": "Biztosan alaphelyzetbe szeretnéd állítani ezt a titkos értéket?"
@@ -1816,6 +1831,7 @@
         "title": "",
         "message": ""
       },
+      "apiKeyOverHttp": "",
       "noSecretsRequired": {
         "segmentTitle": "Nincsenek titkok",
         "text": "Ehhez az integrációhoz nincs szükség titkokra"
@@ -1844,6 +1860,10 @@
         "personalAccessToken": {
           "label": "Személyes Hozzáférési Token",
           "newLabel": "Új Személyes Hozzáférési Token"
+        },
+        "fenrusDashboardToken": {
+          "label": "",
+          "newLabel": ""
         },
         "topic": {
           "label": "Téma",
@@ -2070,6 +2090,7 @@
       },
       "update": {
         "success": "A módosítások sikeresen alkalmazva",
+        "boardConflict": "",
         "error": "Nem sikerült alkalmazni a változtatásokat"
       },
       "transfer": {
@@ -2149,7 +2170,9 @@
           "invalidFileName": "Érvénytelen fájlnév",
           "fileTooLarge": "A fájl túl nagy, a maximális méret {maxSize}",
           "invalidConfiguration": "Érvénytelen konfiguráció",
-          "groupNameTaken": "A felhasználónév már foglalt"
+          "groupNameTaken": "A felhasználónév már foglalt",
+          "deckCardIdsUnique": "",
+          "deckItemOnOneCard": ""
         }
       }
     },
@@ -2420,10 +2443,98 @@
         }
       },
       "remove": {
-        "message": "Eltávolítod ezt a tárolót? A tartalma a környező területre kerül."
+        "message": "Eltávolítod ezt a tárolót? A tartalma a környező területre kerül.",
+        "blocked": ""
       },
       "editBar": {
         "edit": "Szerkesztés"
+      },
+      "deck": {
+        "roleDescription": "",
+        "choose": "",
+        "pause": "",
+        "resume": "",
+        "empty": "",
+        "renameHint": "",
+        "region": "",
+        "shortPosition": "",
+        "cardTitle": "",
+        "previous": "",
+        "next": "",
+        "menu": "",
+        "add": "",
+        "enable": "",
+        "rename": "",
+        "moveEarlier": "",
+        "moveLater": "",
+        "settings": "",
+        "remove": "",
+        "confirmRemove": "",
+        "confirmTurnOff": "",
+        "removeBlocked": "",
+        "turnOff": "",
+        "target": "",
+        "currentCard": "",
+        "error": {
+          "title": "",
+          "add": "",
+          "enable": "",
+          "rename": "",
+          "remove": "",
+          "reorder": "",
+          "restore": "",
+          "duplicate": ""
+        },
+        "fitToContentUnavailable": "",
+        "field": {
+          "title": ""
+        },
+        "option": {
+          "title": "",
+          "rotate": {
+            "label": "",
+            "description": ""
+          },
+          "intervalSeconds": {
+            "label": ""
+          },
+          "pauseOnHover": {
+            "label": ""
+          },
+          "resumeAfterSeconds": {
+            "label": "",
+            "description": ""
+          },
+          "firstCard": {
+            "label": "",
+            "option": {
+              "first": "",
+              "lastViewed": "",
+              "random": ""
+            }
+          },
+          "transition": {
+            "label": "",
+            "option": {
+              "roll": "",
+              "fade": "",
+              "none": "Nem"
+            }
+          },
+          "indicator": {
+            "label": "",
+            "option": {
+              "fill": "",
+              "dots": "",
+              "count": "",
+              "bar": "",
+              "none": "Nem"
+            }
+          },
+          "showTitle": {
+            "label": ""
+          }
+        }
       }
     }
   },
@@ -2463,7 +2574,8 @@
         "description": "Válaszd ki, hol jelenjen meg a widget. Később továbbra is áthelyezheted.",
         "mainCanvas": "Fő vászon",
         "leftRail": "Bal oldali sáv",
-        "rightRail": "Jobb oldali sáv"
+        "rightRail": "Jobb oldali sáv",
+        "unavailable": ""
       },
       "connectionStatus": {
         "ready": "Kész",
@@ -2512,12 +2624,18 @@
       "pasteInvalid": "A vágólap nem tartalmaz érvényes Homarr-táblaelemeket.",
       "pasteUnavailable": "A másolt elemek nem férnek el ezen a táblán.",
       "removed": "{count, plural, one {# elem eltávolítva} other {# elem eltávolítva}}",
+      "confirmDelete": "",
+      "confirmCut": "",
+      "hiddenLocations": "",
+      "cut": "",
       "move": "Áthelyezés",
       "moveTo": "Kiválasztott elemek áthelyezése",
       "clear": "Kijelölés törlése",
       "clearShortcut": "Kijelölés törlése (Escape)",
+      "keyboardToggle": "",
       "saveErrorTitle": "Nem sikerült frissíteni az elemeket",
       "saveErrorMessage": "A módosításokat nem sikerült menteni. A tábla frissítve lett.",
+      "draftSaveError": "",
       "moveUnavailableTitle": "Nem sikerült áthelyezni a kiválasztott elemeket",
       "moveUnavailableMessage": "A célterületen nincs elég hely a teljes kijelölés számára.",
       "moveToTab": "",
@@ -2526,6 +2644,7 @@
     "moveResize": {
       "title": "Elem áthelyezése / átméretezése",
       "sizeOverlap": "",
+      "rejected": "",
       "entryLabel": "{name}, {column}. oszlop, {row}. sor",
       "target": {
         "numbered": "{name}, {index}. cél",
@@ -2909,6 +3028,10 @@
       "option": {
         "showToggleAllButtons": {
           "label": "Összes gomb megjelenítése"
+        },
+        "fillAvailableSpace": {
+          "label": "",
+          "description": ""
         }
       },
       "error": {
@@ -3251,12 +3374,26 @@
         },
         "isBedrockServer": {
           "label": "Bedrock szerver"
+        },
+        "provider": {
+          "label": "",
+          "description": ""
+        },
+        "showDetails": {
+          "label": ""
+        },
+        "showHistory": {
+          "label": "",
+          "description": ""
         }
       },
       "status": {
         "online": "Elérhető",
-        "offline": "Nem elérhető"
-      }
+        "offline": "Nem elérhető",
+        "stale": ""
+      },
+      "latencyHint": "",
+      "history": ""
     },
     "timetable": {
       "name": "Órarend",
@@ -3359,6 +3496,7 @@
         }
       },
       "saveFailed": "Nem sikerült menteni a jegyzetet",
+      "refreshFailed": "",
       "documentStats": "{words, plural, one {# szó} other {# szó}} · {characters, plural, one {# karakter} other {# karakter}}"
     },
     "anchorNote": {
@@ -4189,6 +4327,67 @@
         "cluster": "Klaszter"
       },
       "option": {
+        "visibleStorageVolumes": {
+          "description": ""
+        },
+        "sources": {
+          "selectAll": "",
+          "clear": "",
+          "search": "",
+          "more": "",
+          "collapse": ""
+        },
+        "presentation": {
+          "label": "",
+          "description": "",
+          "adaptive": "",
+          "list": "",
+          "table": "",
+          "cards": "",
+          "history": ""
+        },
+        "healthFilter": {
+          "label": ""
+        },
+        "systemSort": {
+          "label": "",
+          "configured": "",
+          "name": "",
+          "attention": "",
+          "cpu": "",
+          "memory": "",
+          "storage": "",
+          "provider": ""
+        },
+        "density": {
+          "label": "",
+          "auto": "",
+          "compact": "",
+          "comfortable": ""
+        },
+        "metricOrder": {
+          "label": "",
+          "add": "",
+          "automatic": "",
+          "customize": "",
+          "reset": "",
+          "reorder": "",
+          "position": "",
+          "remove": "",
+          "removeNamed": ""
+        },
+        "historyWindow": {
+          "label": ""
+        },
+        "cpuThreshold": {
+          "label": ""
+        },
+        "memoryThreshold": {
+          "label": ""
+        },
+        "storageThreshold": {
+          "label": ""
+        },
         "fahrenheit": {
           "label": "CPU hőmérséklet Fahrenheitben"
         },
@@ -4219,7 +4418,9 @@
           "label": "Látható klaszterrészek"
         },
         "sectionIndicatorRequirement": {
-          "label": "A szakaszjelzőre vonatkozó követelmény"
+          "label": "A szakaszjelzőre vonatkozó követelmény",
+          "all": "",
+          "any": ""
         }
       },
       "popover": {
@@ -4292,6 +4493,133 @@
             "node": "Gép"
           }
         }
+      },
+      "rework": {
+        "systems": "",
+        "sources": "",
+        "selectSystem": "Kiválasztás {name}",
+        "unavailable": "",
+        "unavailableDescription": "",
+        "stale": "",
+        "recentActivity": "",
+        "observedHistory": "",
+        "historyWindow": "",
+        "history5m": "",
+        "history15m": "",
+        "waitingHistory": "",
+        "historyIntervalTooLong": "",
+        "cpu": "CPU",
+        "memory": "Memória",
+        "memoryUsed": "",
+        "memoryAvailable": "Elérhető",
+        "cpuTemperature": "",
+        "network": "Hálózat",
+        "download": "Letöltés",
+        "upload": "Feltöltés",
+        "storage": "Tárhely",
+        "capacity": "",
+        "diskHealth": "",
+        "poolHealth": "",
+        "volumeHealth": "",
+        "name": "Folyamat neve",
+        "temperature": "",
+        "healthy": "Rendben",
+        "attention": "",
+        "unknown": "",
+        "storageSpace": "",
+        "capacityUnknown": "",
+        "graphics": "",
+        "gpuUsage": "",
+        "gpuMemory": "",
+        "gpuTemperature": "",
+        "fanSpeed": "",
+        "uptime": "Üzemidő",
+        "uptimeDays": "",
+        "uptimeHours": "",
+        "uptimeMinutes": "",
+        "processor": "",
+        "version": "Verzió",
+        "loadAverage": "",
+        "reboot": "",
+        "updates": "",
+        "diskIssues": "",
+        "noMetrics": "",
+        "saveFailed": "",
+        "saveFailedMessage": "",
+        "clusterResources": "",
+        "resourceStatus": "Állapot",
+        "clusterUnavailable": "",
+        "clusterRetry": "",
+        "clusterStorage": "",
+        "clusterCores": "",
+        "clusterActive": "",
+        "noClusterResources": "",
+        "resourceNetwork": "",
+        "resourceDiskIO": "",
+        "nodeUptime": "",
+        "inspectResource": "",
+        "received": "Kézbesített",
+        "sent": "",
+        "read": "",
+        "written": "",
+        "refreshFailed": "",
+        "refreshPending": "",
+        "cpuAverage": "",
+        "columns": "Oszlopok",
+        "moveColumnEarlier": "",
+        "moveColumnLater": "",
+        "narrowColumn": "",
+        "widenColumn": "",
+        "columnWidth": "",
+        "automaticWidth": "",
+        "resetLayout": "",
+        "thisSession": "",
+        "volumeCount": "",
+        "gpuCount": "",
+        "system": "Rendszer",
+        "inspectSystem": "",
+        "attentionCount": "",
+        "allSystems": "",
+        "filterSystems": "",
+        "noAttention": "",
+        "inspectHint": "",
+        "pageRange": "",
+        "previousPage": "",
+        "nextPage": "",
+        "mostUsedVolume": "",
+        "details": "Részletek",
+        "highStorage": "",
+        "highCpu": "",
+        "highMemory": "",
+        "freeSpace": "",
+        "closeSystemDetails": "",
+        "staleShort": "",
+        "historyMetric": "",
+        "resourceOverview": "",
+        "resourcePlacement": "",
+        "resourcePage": "",
+        "resourcePrevious": "",
+        "resourceNext": "",
+        "systemInfo": "Infó",
+        "systemSections": "",
+        "previousItems": "",
+        "nextItems": "",
+        "unavailableHistory": "",
+        "advancedCompare": "",
+        "advancedHistory": "",
+        "advancedViews": "",
+        "advancedSort": "",
+        "advancedWidgetOrder": "",
+        "advancedInspect": "",
+        "advancedNoHistory": "",
+        "advancedNoStorage": "",
+        "clusterWorkloads": "",
+        "clusterNodeComparison": "",
+        "clusterOfflineNodes": "",
+        "clusterWorkloadCount": "",
+        "clusterAllWorkloads": "",
+        "clusterStorageRisk": "",
+        "clusterInspectNode": ""
       }
     },
     "dockerContainers": {
@@ -5951,6 +6279,9 @@
         "hideLogos": {
           "label": "Logók elrejtése"
         },
+        "playSound": {
+          "label": ""
+        },
         "messageFormat": {
           "label": "Üzenetformátum",
           "option": {
@@ -5961,11 +6292,24 @@
           }
         }
       },
+      "enableAndTestSound": "",
       "openService": "Értesítési szolgáltatás megnyitása",
       "deleteNotification": "Értesítés törlése a Gotifyból",
       "dismissNotification": "",
+      "deleteAllButton": "",
+      "deleteFirstButton": "",
+      "deleteAllConfirmationMessage": "",
+      "deleteAllBusyMessage": "",
+      "deleteAllFailed": "",
+      "deleteAllUnconfirmedMessage": "",
+      "deleteAllFailedMessage": "",
+      "deleteAndRefreshFailedMessage": "",
+      "refreshNotificationsFailed": "",
+      "refreshNotificationsFailedMessage": "",
       "deleteFailed": "Nem sikerült törölni az értesítést",
-      "deleteFailedMessage": "Az értesítést nem sikerült törölni. Próbáld újra."
+      "deleteFailedMessage": "Az értesítést nem sikerült törölni. Próbáld újra.",
+      "refreshFailed": "",
+      "refreshFailedMessage": ""
     },
     "speedtestTracker": {
       "name": "Hálózatsebesség Monitorozó",
@@ -6001,6 +6345,40 @@
       "ok": "OK",
       "fail": "Hiba",
       "noSectionsEnabled": "A widget beállításaiban legalább egy szakaszt engedélyezzen.",
+      "state": {
+        "running": "",
+        "failed": "",
+        "healthy": "Rendben",
+        "unhealthy": "Hibás",
+        "unknown": "Ismeretlen"
+      },
+      "status": {
+        "completed": "Befejezett",
+        "failed": "Sikertelen",
+        "skipped": "",
+        "running": "Fut"
+      },
+      "range": {
+        "day": "",
+        "week": "7 nap"
+      },
+      "summary": {
+        "min": "Legalább",
+        "average": "",
+        "max": "Legfeljebb"
+      },
+      "jitter": "",
+      "packetLoss": "",
+      "history": "",
+      "lastHours": "",
+      "lastTests": "",
+      "lastTest": "",
+      "testsInRange": "",
+      "noTestsInRange": "",
+      "server": "",
+      "isp": "",
+      "viewResult": "",
+      "time": "",
       "error": {
         "internalServerError": "A sebességteszt-adatok letöltése nem sikerült"
       }
@@ -6355,6 +6733,17 @@
     "beszelSystemTable": {
       "name": "Beszel Rendszerek (Táblázat)",
       "description": "Az összes Beszel által figyelt rendszer táblázatos nézete rendezhető oszlopokkal és állapotjelzőkkel",
+      "columnSettings": {
+        "open": "",
+        "position": "",
+        "width": "",
+        "moveEarlier": "",
+        "moveLater": "",
+        "narrower": "",
+        "wider": "",
+        "moved": "",
+        "resized": ""
+      },
       "option": {
         "fahrenheit": {
           "label": "Hőmérséklet Fahrenheitben"
@@ -6548,6 +6937,12 @@
     "beszel": {
       "error": {
         "internalServerError": "Nem sikerült kapcsolódni a Beszelhez. Ellenőrizd az integráció beállításait."
+      },
+      "status": {
+        "up": "Teljesen fönn",
+        "down": "Letöltési sebesség",
+        "paused": "Szüneteltetve",
+        "pending": "Függőben"
       },
       "empty": {
         "noSystems": "Nem található rendszer"
@@ -6913,6 +7308,8 @@
       "agents": {
         "title": "",
         "total": "",
+        "layoutSaveTitle": "",
+        "layoutSaveMessage": "",
         "status": {
           "active": "",
           "disconnected": "Szétkapcsolt",
@@ -7332,6 +7729,10 @@
       "opacity": {
         "label": "Átlátszóság"
       },
+      "containerOpacity": {
+        "label": "",
+        "inherit": ""
+      },
       "iconColor": {
         "label": "Ikon színe"
       },
@@ -7378,6 +7779,9 @@
           "responsive": {
             "title": "Reszponzív elrendezések",
             "description": "Minden elrendezés saját widgetpozíciókat és -méreteket tartalmaz. A Mobil és az Alap mindig elérhető; egyéni elrendezéseket további töréspontokon adhatsz hozzá.",
+            "breakpointConflict": "",
+            "unconfirmedSave": "",
+            "confirmBeforeRemoval": "",
             "action": {
               "add": "Elrendezés hozzáadása"
             }
@@ -8650,6 +9054,16 @@
       "totalMemory": "Teljes memória: {memory}"
     },
     "field": {
+      "health": {
+        "label": "Állapotfelmérés",
+        "option": {
+          "none": "",
+          "starting": "",
+          "healthy": "Rendben",
+          "unhealthy": "Hibás",
+          "unknown": ""
+        }
+      },
       "state": {
         "option": {
           "created": "Létrehozva",

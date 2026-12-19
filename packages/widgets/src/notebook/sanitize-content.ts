@@ -155,6 +155,7 @@ const sanitizeFragment = (html: string) =>
 
 export const sanitizeNotebookHtml = (html: string, disableTasks = false) => {
   const fragment = sanitizeFragment(html);
+  if (!fragment) return "";
   for (const input of fragment.querySelectorAll("input")) {
     const task = input.closest('li[data-type="taskItem"]')?.cloneNode(true) as Element | undefined;
     task?.querySelectorAll('label, ul[data-type="taskList"]').forEach((element) => element.remove());
@@ -216,6 +217,7 @@ const collectText = (node: Node, state: { seen: boolean }, segments: string[]) =
 
 export const getNotebookText = (html: string) => {
   const fragment = sanitizeFragment(html);
+  if (!fragment) return "";
   const segments: string[] = [];
   collectText(fragment, { seen: false }, segments);
   return segments.join("").trim();

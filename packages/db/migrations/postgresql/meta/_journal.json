@@ -176,6 +176,27 @@
       "when": 1794931982732,
       "tag": "0024_add_app_docker_container",
       "breakpoints": true
+    },
+    {
+      "idx": 25,
+      "version": "7",
+      "when": 1797351069353,
+      "tag": "0025_add_container_opacity",
+      "breakpoints": true
+    },
+    {
+      "idx": 26,
+      "version": "7",
+      "when": 1797528685397,
+      "tag": "0026_item_instance_id",
+      "breakpoints": true
+    },
+    {
+      "idx": 27,
+      "version": "7",
+      "when": 1797530928294,
+      "tag": "0027_board_save_receipt",
+      "breakpoints": true
     }
   ]
 }

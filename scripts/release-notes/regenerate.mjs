@@ -7,6 +7,7 @@ import { parseArgs, promisify } from "node:util";
 import { generateAiNotes } from "./ai-notes.mjs";
 import { generateGithubNotes } from "./github-notes.mjs";
 import { repositoryRoot } from "./paths.mjs";
+import { withUpgradeNotes } from "./upgrade-notes.mjs";
 
 const execFileAsync = promisify(execFile);
 
@@ -24,7 +25,9 @@ const usage = `Usage: node scripts/release-notes/regenerate.mjs --tag <vX.Y.Z> [
                     so a backfill with --out <dir>/<tag>.md lets each release see the rewritten one before it
 
 Needs an authenticated gh. OPENROUTER_API_KEY enables the AI notes and RELEASE_NOTES_MODEL picks the model.
-Without a key, a dry run prints the GitHub generated notes; a real run or a --context-dir batch stops instead.
+For OpenAI BYOK, prioritize your key and disable shared capacity fallback in the OpenRouter workspace.
+Routing to OpenAI alone does not prevent fallback charges. GPT-OSS models use normal provider routing.
+Without OPENROUTER_API_KEY, a dry run prints GitHub-generated notes; a real run or a --context-dir batch stops instead.
 Rendered art lands in docs/img/releases/<version>/ and has to be committed before the art ref can serve it.`;
 
 const logger = {
@@ -70,7 +73,7 @@ const main = async () => {
   logger.log("Regenerating notes for %s (previous release %s)", tag, previousTag);
 
   let aiNotes = null;
-  if (env.OPENROUTER_API_KEY) {
+  if (process.env.OPENROUTER_API_KEY) {
     try {
       aiNotes = await generateAiNotes({
         cwd: repositoryRoot,
@@ -104,6 +107,7 @@ const main = async () => {
     logger.warn("Using the GitHub generated notes as the dry-run output");
     body = await generateGithubNotes({ cwd: repositoryRoot, env, repository, tag, target: tag, previousTag });
   }
+  body = withUpgradeNotes(tag, body);
 
   if (values["dry-run"]) {
     if (values.out) {
