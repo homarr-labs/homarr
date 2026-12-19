@@ -1,6 +1,7 @@
 import { getBoardLayouts } from "@homarr/boards/context";
 import type { ItemDestination } from "@homarr/boards/deck";
 import { resolveDeckPlacement, updateContainerDeck } from "@homarr/boards/deck";
+import { getContainerMinimumSizes } from "@homarr/boards/layout-data";
 import { getBoardTabs } from "@homarr/boards/tabs";
 import { createId } from "@homarr/common";
 import type { Modify } from "@homarr/common/types";
@@ -8,6 +9,7 @@ import { getRootSectionLane } from "@homarr/definitions";
 import type { WidgetKind } from "@homarr/definitions";
 import { widgetDefaultSizes } from "@homarr/definitions";
 import type { BoardItemAdvancedOptions } from "@homarr/validation/shared";
+import { boardGridCoordinateLimit } from "@homarr/validation/shared";
 
 import type { Board, ContainerSection, EmptySection, Item, ItemLayout } from "~/app/[locale]/boards/_types";
 import { getBoardLaneColumnCount } from "~/components/board/layout";
@@ -46,9 +48,11 @@ export const createItemCallback =
     if (placement.status === "card") {
       if (targetSection.kind !== "container") return previous;
       if (destination?.layoutId && position && position.layoutId !== destination.layoutId) return previous;
-      const cardLayouts = createCardItemLayouts(previous, targetSection, kind, placement, size, position);
+      const activeLayoutId = destination?.layoutId ?? position?.layoutId;
+      const itemSize = size ?? getWidgetItemSize(kind);
+      const cardLayouts = createCardItemLayouts(previous, targetSection, placement, itemSize, activeLayoutId, position);
       if (!cardLayouts) return previous;
-      if (destination?.layoutId && !cardLayouts.some(({ layoutId }) => layoutId === destination.layoutId)) {
+      if (activeLayoutId && !cardLayouts.some(({ layoutId }) => layoutId === activeLayoutId)) {
         return previous;
       }
       const widget = createWidget({ id, kind, options, integrationIds, advancedOptions }, cardLayouts);
@@ -90,16 +94,20 @@ const createWidget = (
 const createCardItemLayouts = (
   board: Board,
   container: ContainerSection,
-  kind: WidgetKind,
   card: DeckCardScope,
-  requestedSize?: { width: number; height: number },
-  position?: { layoutId: string; x: number; y: number },
+  itemSize: { width: number; height: number },
+  activeLayoutId?: string,
+  position?: CreateItemInput["position"],
 ): ItemLayout[] | null => {
-  const itemSize = requestedSize ?? getWidgetItemSize(kind);
   const layouts: ItemLayout[] = [];
   for (const containerLayout of container.layouts) {
     const { layoutId, width: columnCount } = containerLayout;
-    const rowCount = getDeckRowLimit(container, containerLayout);
+    let rowCount = boardGridCoordinateLimit;
+    if (!activeLayoutId || layoutId === activeLayoutId) {
+      const contentHeight = getContainerMinimumSizes(board, layoutId).get(container.id)?.height ?? 1;
+      const visibleRows = Math.max(getDeckRowLimit(container, containerLayout), contentHeight);
+      rowCount = Math.min(boardGridCoordinateLimit, visibleRows);
+    }
     const size = { width: Math.min(itemSize.width, columnCount), height: itemSize.height };
     const elements = getSectionElements(board, { sectionId: container.id, layoutId, card });
     const requested =
