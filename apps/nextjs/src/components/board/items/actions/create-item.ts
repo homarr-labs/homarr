@@ -1,7 +1,8 @@
 import { getBoardLayouts } from "@homarr/boards/context";
 import type { ItemDestination } from "@homarr/boards/deck";
 import { resolveDeckPlacement, updateContainerDeck } from "@homarr/boards/deck";
-import { getContainerMinimumSizes } from "@homarr/boards/layout-data";
+import type { GridCoordinates } from "@homarr/boards/grid";
+import { doGridPlacementsOverlap, findFreeGridSlot } from "@homarr/boards/grid";
 import { getBoardTabs } from "@homarr/boards/tabs";
 import { createId } from "@homarr/common";
 import type { Modify } from "@homarr/common/types";
@@ -9,13 +10,11 @@ import { getRootSectionLane } from "@homarr/definitions";
 import type { WidgetKind } from "@homarr/definitions";
 import { widgetDefaultSizes } from "@homarr/definitions";
 import type { BoardItemAdvancedOptions } from "@homarr/validation/shared";
-import { boardGridCoordinateLimit } from "@homarr/validation/shared";
 
 import type { Board, ContainerSection, EmptySection, Item, ItemLayout } from "~/app/[locale]/boards/_types";
 import { getBoardLaneColumnCount } from "~/components/board/layout";
-import { getDeckRowLimit } from "./assign-deck-card";
+import { getDeckCardPlacementArea } from "~/components/board/sections/grid/section-grid-placements";
 import { getFirstEmptyPosition } from "./empty-position";
-import type { DeckCardScope } from "./section-elements";
 import { getSectionElements } from "./section-elements";
 
 export interface CreateItemInput {
@@ -50,7 +49,14 @@ export const createItemCallback =
       if (destination?.layoutId && position && position.layoutId !== destination.layoutId) return previous;
       const activeLayoutId = destination?.layoutId ?? position?.layoutId;
       const itemSize = size ?? getWidgetItemSize(kind);
-      const cardLayouts = createCardItemLayouts(previous, targetSection, placement, itemSize, activeLayoutId, position);
+      const cardLayouts = createCardItemLayouts(
+        previous,
+        targetSection,
+        placement.cardId,
+        itemSize,
+        activeLayoutId,
+        position,
+      );
       if (!cardLayouts) return previous;
       if (activeLayoutId && !cardLayouts.some(({ layoutId }) => layoutId === activeLayoutId)) {
         return previous;
@@ -94,38 +100,43 @@ const createWidget = (
 const createCardItemLayouts = (
   board: Board,
   container: ContainerSection,
-  card: DeckCardScope,
+  cardId: string,
   itemSize: { width: number; height: number },
   activeLayoutId?: string,
   position?: CreateItemInput["position"],
 ): ItemLayout[] | null => {
   const layouts: ItemLayout[] = [];
   for (const containerLayout of container.layouts) {
-    const { layoutId, width: columnCount } = containerLayout;
-    let rowCount = boardGridCoordinateLimit;
-    if (!activeLayoutId || layoutId === activeLayoutId) {
-      const contentHeight = getContainerMinimumSizes(board, layoutId).get(container.id)?.height ?? 1;
-      const visibleRows = Math.max(getDeckRowLimit(container, containerLayout), contentHeight);
-      rowCount = Math.min(boardGridCoordinateLimit, visibleRows);
+    const { layoutId } = containerLayout;
+    const area = getDeckCardPlacementArea(board, container, containerLayout, cardId, activeLayoutId);
+    const size = { w: Math.min(itemSize.width, area.columns), h: itemSize.height };
+    let spot: GridCoordinates | null;
+    if (position?.layoutId === layoutId) {
+      const requested = { id: "", x: position.x, y: position.y, ...size };
+      if (
+        !Number.isInteger(requested.x) ||
+        !Number.isInteger(requested.y) ||
+        requested.x < 0 ||
+        requested.y < 0 ||
+        requested.x + size.w > area.columns ||
+        requested.y + size.h > area.rows ||
+        area.occupied.some((entry) => doGridPlacementsOverlap(entry, requested))
+      ) {
+        return null;
+      }
+      spot = requested;
+    } else {
+      spot = findFreeGridSlot(area.occupied, area, size);
     }
-    const size = { width: Math.min(itemSize.width, columnCount), height: itemSize.height };
-    const elements = getSectionElements(board, { sectionId: container.id, layoutId, card });
-    const requested =
-      position?.layoutId === layoutId &&
-      position.x + size.width <= columnCount &&
-      position.y + size.height <= rowCount &&
-      !elements.some(
-        (element) =>
-          element.yOffset < position.y + size.height &&
-          element.yOffset + element.height > position.y &&
-          element.xOffset < position.x + size.width &&
-          element.xOffset + element.width > position.x,
-      );
-    const spot = requested
-      ? { xOffset: position.x, yOffset: position.y }
-      : getFirstEmptyPosition(elements, columnCount, rowCount, size);
     if (!spot) return null;
-    layouts.push({ ...size, ...spot, sectionId: container.id, layoutId });
+    layouts.push({
+      width: spot.w,
+      height: spot.h,
+      xOffset: spot.x,
+      yOffset: spot.y,
+      sectionId: container.id,
+      layoutId,
+    });
   }
   return layouts;
 };

@@ -2,10 +2,11 @@ import { getContainerDeck, getDeckCardOfEntry } from "@homarr/boards/deck";
 import { deckCardItemLimit } from "@homarr/validation/container-deck";
 
 import type { Board, ContainerSection } from "~/app/[locale]/boards/_types";
-import { getDeckRowLimit, getPlacementKey } from "~/components/board/items/actions/assign-deck-card";
+import { getPlacementKey } from "~/components/board/items/actions/assign-deck-card";
 import { getLayoutRowCount } from "~/components/board/layout";
 import { resolvePinnedGridCollisions } from "~/components/board/sections/grid/dnd";
 import {
+  getDeckCardPlacementArea,
   getSectionGridColumnCount,
   getSectionGridPlacements,
 } from "~/components/board/sections/grid/section-grid-placements";
@@ -128,11 +129,13 @@ const resolveFlattenedLayouts = (board: Board, removed: ContainerSection, origin
     const deck = getContainerDeck(board, parentSectionId);
     let maxRowCount: number | undefined;
     if (deck) {
-      const parent = board.sections.find((section) => section.id === parentSectionId);
+      const parent = original.sections.find((section) => section.id === parentSectionId);
       if (parent?.kind !== "container") return original;
       const layout = parent.layouts.find((candidate) => candidate.layoutId === layoutId);
-      if (!layout || deck.cards.some((card) => card.itemIds.length > deckCardItemLimit)) return original;
-      maxRowCount = getDeckRowLimit(parent, layout);
+      const containerCard = deck.cards.find((card) => card.holdsContainers);
+      if (!layout || !containerCard || deck.cards.some((card) => card.itemIds.length > deckCardItemLimit))
+        return original;
+      maxRowCount = getDeckCardPlacementArea(original, parent, layout, containerCard.id).rows;
     }
 
     const movedIds = new Set(moved.map(({ id }) => id));
