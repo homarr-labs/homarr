@@ -97,6 +97,7 @@ export default function NotebookWidget(props: NotebookProps) {
       instanceId={instanceId}
       baselineId={getScopeId(getBoardSaveBaseline(board))}
       storedContent={typeof item?.options.content === "string" ? item.options.content : null}
+      storedAllowReadOnlyCheck={item?.options.allowReadOnlyCheck}
       isCurrent={isCurrent}
     />
   );
@@ -107,10 +108,19 @@ interface NotebookSessionProps extends NotebookProps {
   instanceId: string | null | undefined;
   baselineId: string;
   storedContent: string | null;
+  storedAllowReadOnlyCheck: unknown;
   isCurrent: () => boolean;
 }
 
-function NotebookSession({ scope, instanceId, baselineId, storedContent, isCurrent, ...props }: NotebookSessionProps) {
+function NotebookSession({
+  scope,
+  instanceId,
+  baselineId,
+  storedContent,
+  storedAllowReadOnlyCheck,
+  isCurrent,
+  ...props
+}: NotebookSessionProps) {
   const { widgetStateRef, boardId, itemId, setOptions } = props;
   const [draft] = useState(() => {
     const stored = widgetStateRef?.current?.notebookDraft;
@@ -206,7 +216,15 @@ function NotebookSession({ scope, instanceId, baselineId, storedContent, isCurre
 
       const content = reapplyNotebookTaskChecked(displayedContent, latest.options.content, task);
       if (content === undefined) throw error;
-      await mutateAsync({ ...input, expectedContent: latest.options.content, newOptions: { content } });
+      await mutateAsync({
+        ...input,
+        expectedContent: latest.options.content,
+        expectedPreferences: {
+          content: latest.options.content,
+          allowReadOnlyCheck: latest.options.allowReadOnlyCheck,
+        },
+        newOptions: { content },
+      });
     }
   };
 
@@ -229,6 +247,10 @@ function NotebookSession({ scope, instanceId, baselineId, storedContent, isCurre
             itemId,
             expectedInstanceId: instanceId,
             expectedContent: edit && "Editor" in edit ? edit.expectedContent : expectedContent,
+            expectedPreferences: task && {
+              content: expectedContent ?? undefined,
+              allowReadOnlyCheck: storedAllowReadOnlyCheck,
+            },
             newOptions: { content },
           },
           task,
