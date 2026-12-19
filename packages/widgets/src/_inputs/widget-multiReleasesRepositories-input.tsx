@@ -56,8 +56,10 @@ import { createModal, useModalAction } from "@homarr/modals";
 import { showErrorNotification } from "@homarr/notifications";
 import { useI18n } from "@homarr/translation/client";
 import { MaskedImage } from "@homarr/ui";
+import type { ReleasesVersionFilter } from "@homarr/validation/widgets/releases";
+import { formatVersionFilterRegex } from "@homarr/validation/widgets/releases";
 
-import type { ReleasesRepository, ReleasesVersionFilter } from "../releases/releases-repository";
+import type { ReleasesRepository } from "../releases/releases-repository";
 import { WidgetIntegrationSelect } from "../widget-integration-select";
 import type { IntegrationSelectOption } from "../widget-integration-select";
 import type { CommonWidgetInputProps } from "./common";
@@ -68,8 +70,6 @@ interface FormValidation {
   hasErrors: boolean;
   errors: FormErrors;
 }
-
-const escapeForRegEx = (value: string) => value.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 
 export const WidgetMultiReleasesRepositoriesInput = ({
   property,
@@ -431,16 +431,6 @@ const ProviderTokenInput = ({
   );
 };
 
-const formatVersionFilterRegex = (versionFilter: ReleasesVersionFilter | undefined) => {
-  if (!versionFilter) return undefined;
-
-  const escapedPrefix = versionFilter.prefix ? escapeForRegEx(versionFilter.prefix) : "";
-  const precision = "[0-9]+\\.".repeat(versionFilter.precision).slice(0, -2);
-  const escapedSuffix = versionFilter.suffix ? escapeForRegEx(versionFilter.suffix) : "";
-
-  return `^${escapedPrefix}${precision}${escapedSuffix}$`;
-};
-
 const formatIdentifierName = (identifier: string) => {
   const unformattedName = identifier
     .split("/")
@@ -610,7 +600,7 @@ const RepositoryEditModal = createModal<RepositoryEditProps>(({ innerProps, acti
               value: key,
               label: value,
             }))}
-            value={tempRepository.versionFilter?.precision.toString() ?? "0"}
+            value={String(tempRepository.versionFilter?.precision ?? 0)}
             onChange={(value) => {
               const precision = value ? parseInt(value) : 0;
               handleChange({

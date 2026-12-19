@@ -1,6 +1,9 @@
 import { getImageMatchRank, normalizeImageName } from "@homarr/common";
-import type { Database } from "@homarr/db";
-import { icons } from "@homarr/db/schema";
+import type { Database, SQL } from "@homarr/db";
+import { eq, inArray, ne, or, sql } from "@homarr/db";
+import { iconRepositories, icons, medias } from "@homarr/db/schema";
+
+import { createLocalImageUrl, LOCAL_ICON_REPOSITORY_SLUG } from "./local";
 
 export const iconCatalogSettingKey = "iconCatalogCache";
 
@@ -18,25 +21,50 @@ interface IconCatalogState {
 export async function getIconCatalogStateAsync(database: Database) {
   const row = await database.query.serverSettings.findFirst({
     columns: { value: true },
-    where: (table, { eq }) => eq(table.settingKey, iconCatalogSettingKey),
+    where: (table) => eq(table.settingKey, iconCatalogSettingKey),
   });
   return row && { value: row.value, state: JSON.parse(row.value) as IconCatalogState };
 }
 
-const readIconGroupsAsync = (database: Database, scope: "all" | "local" | "external", limit?: number) =>
+export type LocalIconAccess = "all" | { creatorId: string } | null;
+
+export function getVisibleIconsWhere(database: Database, access: LocalIconAccess) {
+  if (access === "all") return undefined;
+  const external = inArray(
+    icons.iconRepositoryId,
+    database
+      .select({ id: iconRepositories.id })
+      .from(iconRepositories)
+      .where(ne(iconRepositories.slug, LOCAL_ICON_REPOSITORY_SLUG)),
+  );
+  if (!access) return external;
+  const owned = database
+    .select({ url: sql<string>`${createLocalImageUrl("")} || ${medias.id}` })
+    .from(medias)
+    .where(eq(medias.creatorId, access.creatorId));
+  return or(external, inArray(icons.url, owned));
+}
+
+const readIconGroupsAsync = (
+  database: Database,
+  scope: "all" | "local" | "external",
+  limit?: number,
+  visibleIcons?: SQL,
+) =>
   database.query.iconRepositories.findMany({
-    where: (table, { eq, ne }) => {
-      if (scope === "local") return eq(table.slug, "local");
-      if (scope === "external") return ne(table.slug, "local");
+    where: (table) => {
+      if (scope === "local") return eq(table.slug, LOCAL_ICON_REPOSITORY_SLUG);
+      if (scope === "external") return ne(table.slug, LOCAL_ICON_REPOSITORY_SLUG);
     },
-    orderBy: (table, { asc, sql }) => [sql`CASE WHEN ${table.slug} = 'local' THEN 0 ELSE 1 END`, asc(table.slug)],
+    orderBy: (table, { asc }) => [
+      sql`CASE WHEN ${table.slug} = ${LOCAL_ICON_REPOSITORY_SLUG} THEN 0 ELSE 1 END`,
+      asc(table.slug),
+    ],
     with: {
       icons: {
         columns: { id: true, name: true, url: true },
-        orderBy: (table, { asc, sql }) => [
-          sql`CASE WHEN ${table.name} LIKE '%.svg' THEN 0 ELSE 1 END`,
-          asc(table.name),
-        ],
+        where: visibleIcons,
+        orderBy: (table, { asc }) => [sql`CASE WHEN ${table.name} LIKE '%.svg' THEN 0 ELSE 1 END`, asc(table.name)],
         limit,
       },
     },
@@ -91,19 +119,25 @@ function rankIcons(term: string, candidates: Icon[], limit: number) {
     .map(({ icon }) => icon);
 }
 
-export async function findIconsAsync(database: Database, searchText: string, limitPerGroup: number) {
+export async function findIconsAsync(
+  database: Database,
+  searchText: string,
+  limitPerGroup: number,
+  access: LocalIconAccess,
+) {
   const term = normalizeImageName(searchText);
+  const visibleIcons = getVisibleIconsWhere(database, access);
   if (term.length === 0) {
     const [groups, countIcons] = await Promise.all([
-      readIconGroupsAsync(database, "all", limitPerGroup),
-      database.$count(icons),
+      readIconGroupsAsync(database, access ? "all" : "external", limitPerGroup, visibleIcons),
+      database.$count(icons, visibleIcons),
     ]);
     return { icons: groups, countIcons };
   }
 
   const [catalog, local] = await Promise.all([
     getIconCatalogStateAsync(database),
-    readIconGroupsAsync(database, "local"),
+    access ? readIconGroupsAsync(database, "local", undefined, visibleIcons) : [],
   ]);
   const external = await getExternalCatalogAsync(database, catalog?.state.revision);
   const countIcons = [...local, ...external].reduce((count, group) => count + group.icons.length, 0);

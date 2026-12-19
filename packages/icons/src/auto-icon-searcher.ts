@@ -1,11 +1,14 @@
 import { getImageMatchRank, normalizeImageName } from "@homarr/common";
 import type { Database } from "@homarr/db";
-import { like } from "@homarr/db";
+import { and, like } from "@homarr/db";
 import { icons } from "@homarr/db/schema";
 
-export const getIconForName = (db: Database, name: string) => {
+import type { LocalIconAccess } from "./icon-catalog";
+import { getVisibleIconsWhere } from "./icon-catalog";
+
+export const getIconForName = (db: Database, name: string, access: LocalIconAccess) => {
   return db.query.icons.findFirst({
-    where: like(icons.name, `%${name}%`),
+    where: and(getVisibleIconsWhere(db, access), like(icons.name, `%${name}%`)),
   });
 };
 
@@ -14,7 +17,12 @@ export const getIconForName = (db: Database, name: string) => {
 // are usually the owner's domain or a dns provider (myserver.duckdns.org). It's tried before the
 // title, since self hosted apps are usually named by their subdomain while titles vary widely or
 // come from a bot challenge.
-export const getIconForWebsiteAsync = async (db: Database, href: string, title: string | null) => {
+export const getIconForWebsiteAsync = async (
+  db: Database,
+  href: string,
+  title: string | null,
+  access: LocalIconAccess,
+) => {
   const { hostname } = new URL(href);
   const isAddress = /^[\d.]+$/.test(hostname) || hostname.startsWith("[");
   const firstLabel = isAddress ? "" : (hostname.replace(/^www\./, "").split(".")[0] ?? "");
@@ -23,6 +31,7 @@ export const getIconForWebsiteAsync = async (db: Database, href: string, title: 
 
   // Ranked in memory like the icon picker, so normalized matches (homeassistant, home-assistant.svg) aren't missed
   const allIcons = await db.query.icons.findMany({
+    where: getVisibleIconsWhere(db, access),
     columns: { name: true, url: true },
     with: { repository: { columns: { slug: true } } },
   });

@@ -4,7 +4,7 @@ import { z } from "zod/v4";
 import { isRecord } from "@homarr/common";
 import { ResponseError } from "@homarr/common/server";
 import { createLogger } from "@homarr/core/infrastructure/logs";
-import { mockWidgetData } from "@homarr/integrations";
+import { integrationPathIdSchema, mockWidgetData } from "@homarr/integrations";
 import { anchorNotesListInputSchema, anchorNoteUpdateInputSchema } from "@homarr/integrations/anchor";
 import { createIntegrationAsync } from "@homarr/integrations/factory";
 import { anchorNoteRequestHandler, anchorNotesListRequestHandler } from "@homarr/request-handler/anchor-notes";
@@ -13,7 +13,7 @@ import { createOneWidgetIntegrationMiddleware } from "../../middlewares/integrat
 import { createTRPCRouter, protectedProcedure, publicProcedure } from "../../trpc";
 
 const noteIdInput = z.object({
-  noteId: z.string(),
+  noteId: integrationPathIdSchema,
 });
 
 const logger = createLogger({ module: "anchorNotesRouter" });
