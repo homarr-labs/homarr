@@ -6766,6 +6766,14 @@
       "option": {
         "fahrenheit": {
           "label": "Temperature in Fahrenheit"
+        },
+        "systemOrder": {
+          "label": "System order",
+          "automatic": "Automatic · {count} systems sorted by name",
+          "customize": "Customize system order",
+          "reset": "Use automatic order",
+          "reorder": "Reorder {name}",
+          "noSystems": "No systems available yet"
         }
       }
     },
