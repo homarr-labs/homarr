@@ -29,12 +29,15 @@ export function shareSystemResults(previous: unknown, incoming: unknown) {
   const sources = reconcileSystemObservations<never>(prior ?? {}, incoming, 0, () => []);
   const current = incoming.map((result: SystemResult) => sources[result.integrationId]?.current ?? result);
   const results = replaceEqualDeep(previous, current);
+  const delivery = deliveries.get(incoming);
+  if (delivery) deliveries.set(results, delivery);
   accepted.set(results, sources);
   return results;
 }
 
 interface SystemObservation<T> extends Delivery {
   current: SystemResult;
+  deferredAt?: number;
   supersededSample: SystemResult["supersededSample"];
   lastReadingAt: number;
   items: T[];
@@ -96,22 +99,28 @@ export function reconcileSystemObservations<T>(
   for (const result of results) {
     const { integrationId, integrationName, healthInfo, updatedAt } = result;
     const prior = previous[integrationId];
+    const source = sources?.[integrationId];
     if (prior) {
       next[integrationId] = prior;
-      if (updatedAt && prior.current === result) continue;
-      if (prior.current.integrationName !== integrationName || (result.deferred && !prior.current.deferred)) {
-        const current = { ...prior.current, integrationName };
-        if (result.deferred) {
-          current.deferred = true;
-          current.error = result.error;
+      const lastDelivery = prior.deferredAt ?? prior.receivedAt;
+      if (result.deferred) {
+        const deferredAt = source?.deferredAt ?? batch.receivedAt;
+        if (deferredAt > lastDelivery) {
+          const current = { ...prior.current, integrationName, deferred: true, error: result.error };
+          next[integrationId] = { ...prior, current, deferredAt };
+          changed = true;
+          continue;
         }
-        next[integrationId] = { ...prior, current };
+      }
+      if (updatedAt && prior.current === result) continue;
+      if (prior.current.integrationName !== integrationName && batch.receivedAt >= lastDelivery) {
+        next[integrationId] = { ...prior, current: { ...prior.current, integrationName } };
         changed = true;
       }
     }
-    if (result.deferred && (prior || !sources?.[integrationId])) continue;
+    if (result.deferred && (prior || !source)) continue;
     const time = new Date(updatedAt ?? 0).getTime();
-    const delivery = sources?.[integrationId] ?? batch;
+    const delivery = source ?? batch;
     if (prior && !isNewObservation(prior, result, time, delivery)) continue;
     const failure = healthInfo === null;
     if (!Number.isFinite(time) || (!failure && time <= 0)) continue;
@@ -124,6 +133,7 @@ export function reconcileSystemObservations<T>(
     if (!items || (items === prior?.items && (!failure || !updatedAt))) continue;
     next[integrationId] = {
       current: result,
+      deferredAt: source?.deferredAt,
       supersededSample: result.supersededSample ?? prior?.supersededSample,
       lastReadingAt: failure ? (prior?.lastReadingAt ?? 0) : time,
       requestedAt: delivery.requestedAt,
