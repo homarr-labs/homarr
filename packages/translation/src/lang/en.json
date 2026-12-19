@@ -4563,6 +4563,7 @@
         "read": "Read",
         "written": "Written",
         "refreshFailed": "Unable to refresh. Showing last known readings.",
+        "refreshPending": "Waiting for readings from {systems}.",
         "cpuAverage": "Average CPU · 1 / 5 / 15 min",
         "columns": "Columns",
         "moveColumnEarlier": "Move {name} earlier",

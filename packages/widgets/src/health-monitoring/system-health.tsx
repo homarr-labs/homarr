@@ -11,6 +11,8 @@ import { getWidgetRefreshInterval } from "../refresh-interval";
 import type { WidgetComponentProps } from "../definition";
 import { isInitialWidgetQueryPending } from "../common/query-state";
 import { WidgetQueryLoadingState } from "../common/query-state-indicator";
+import { isFirstReadingPending } from "../common/system-observations";
+import { SystemReadingsPending } from "../common/system-readings-pending";
 import { useSystemHealthQuery } from "../common/use-system-health-query";
 import { HealthUnavailable } from "./health-unavailable";
 import type { HealthSystem } from "./model";
@@ -44,7 +46,7 @@ export function SystemHealthMonitoring(
       const source = observations[id];
       const result = source?.current ?? byId.get(id);
       const kind = kinds.get(id);
-      if (!result || !kind) return [];
+      if (!result || !kind || isFirstReadingPending(result)) return [];
       return [
         {
           id,
@@ -64,10 +66,18 @@ export function SystemHealthMonitoring(
   if (forbidden || !results) {
     return <HealthUnavailable query={healthQuery} isEditMode={props.isEditMode} />;
   }
+  const pending = results.filter((result) => !observations[result.integrationId] && isFirstReadingPending(result));
+  if (pending.length > 0 && systems.length === 0) return <SystemReadingsPending results={pending} />;
+  let warning;
+  if (pending.length > 0) {
+    warning = t("refreshPending", { systems: pending.map((result) => result.integrationName).join(", ") });
+  } else if (healthQuery.isError || systems.some((system) => observations[system.id]?.current.deferred)) {
+    warning = t("refreshFailed");
+  }
   return (
     <Stack h="100%" gap={0} mih={0} miw={0}>
-      {(healthQuery.isError || results.some((result) => result.deferred)) && (
-        <Tooltip label={t("refreshFailed")} withArrow events={{ hover: true, focus: true, touch: true }}>
+      {warning && (
+        <Tooltip label={warning} withArrow events={{ hover: true, focus: true, touch: true }}>
           <Text
             component="output"
             tabIndex={0}
@@ -78,7 +88,7 @@ export function SystemHealthMonitoring(
             lineClamp={1}
             style={{ flexShrink: 0 }}
           >
-            {t("refreshFailed")}
+            {warning}
           </Text>
         </Tooltip>
       )}

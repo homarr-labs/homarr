@@ -10,6 +10,8 @@ import { IntegrationErrorIndicator } from "../common/integration-error-indicator
 import { WidgetQueryLoadingState } from "../common/query-state-indicator";
 import type { WidgetComponentProps } from "../definition";
 import { getUsableWidgetQueryData } from "../common/query-state";
+import { isFirstReadingPending } from "../common/system-observations";
+import { SystemReadingsPending } from "../common/system-readings-pending";
 import { useSystemHealthQuery } from "../common/use-system-health-query";
 import { getWidgetRefreshInterval } from "../refresh-interval";
 import { getNetworkHistory, toChartItem, updateResourceHistories } from "./history";
@@ -94,12 +96,7 @@ export default function SystemResources({
   );
   if (histories !== previous) setHistories(histories);
 
-  const results =
-    observations?.map((result) => {
-      const current = histories.sources[result.integrationId]?.current ?? result;
-      if (result.deferred) return { ...current, error: result.error };
-      return current;
-    }) ?? [];
+  const results = observations?.map((result) => histories.sources[result.integrationId]?.current ?? result) ?? [];
   const data = results.filter(
     (entry): entry is typeof entry & { healthInfo: NonNullable<typeof entry.healthInfo> } => entry.healthInfo !== null,
   );
@@ -140,6 +137,7 @@ export default function SystemResources({
     return <WidgetQueryLoadingState />;
   }
 
+  if (results.length > 0 && results.every(isFirstReadingPending)) return <SystemReadingsPending results={results} />;
   if (data.length === 0) {
     return (
       <Box h="100%" pos="relative">

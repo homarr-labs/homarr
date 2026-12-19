@@ -176,12 +176,12 @@ export const createRequestHandler = <TData, TInput extends Record<string, unknow
     local: CacheEntry<TData>,
     shared: CacheEntry<TData> | undefined,
     reserveMs: number,
-    canReuse: (entry: CacheEntry<TData>) => boolean,
+    canReuse: (entry: CacheEntry<TData>, isLiveShared?: boolean) => boolean,
   ) => {
     const replaced = unpublished.get(local);
     if (replaced) {
       if (!canReuse(local)) return false;
-      if (!shared || !canReuse(shared)) return true;
+      if (!shared || !canReuse(shared, true)) return true;
       if (shared.sampleOrigin === local.sampleOrigin) return (shared.sampleOrder ?? 0) < (local.sampleOrder ?? 0);
       return shared.sampleOrigin === replaced.sampleOrigin && (shared.sampleOrder ?? 0) <= (replaced.sampleOrder ?? 0);
     }
@@ -333,7 +333,7 @@ export const createRequestHandler = <TData, TInput extends Record<string, unknow
         const ttl = options.cacheTtlMs ?? DEFAULT_TTL_MS;
         const preferShared = maxLocalAgeMs === 0;
         // A caller can require fresher data while sharing the same cache and refresh lock.
-        const canReuse = (entry: CacheEntry<TData>) => {
+        const canReuse = (entry: CacheEntry<TData>, isLiveShared = false) => {
           const now = Date.now();
           if (retryDelayMs > 0 && entry.retryAt && now < entry.retryAt) {
             throw new Error("Early refresh temporarily unavailable");
@@ -341,6 +341,15 @@ export const createRequestHandler = <TData, TInput extends Record<string, unknow
           const createdAt = entry.timestamp.getTime();
           const expiresAt = Math.min(entry.expiresAt, createdAt + maxAgeMs);
           if (preferShared && options.getSampleOrder && entry.sampleOrder !== undefined) {
+            const sharedExpiryGuaranteesFreshness =
+              isLiveShared &&
+              entry.sampleOrigin !== undefined &&
+              entry.sampleOrigin !== performance.timeOrigin &&
+              entry.retryAt === undefined &&
+              entry.staleUntil === entry.expiresAt &&
+              createdAt < entry.expiresAt &&
+              expiresAt === entry.expiresAt;
+            if (sharedExpiryGuaranteesFreshness) return true;
             let age = now - createdAt;
             if (entry.sampleOrigin === performance.timeOrigin) age = options.getSampleOrder() - entry.sampleOrder;
             return age >= 0 && age < expiresAt - createdAt;
@@ -402,7 +411,7 @@ export const createRequestHandler = <TData, TInput extends Record<string, unknow
             throwIfDeadlineExceeded(deadlineAt);
             if (latest && canReuse(latest)) return latest;
           }
-          if (cached && canReuse(cached)) {
+          if (cached && canReuse(cached, preferShared && sharedCache?.isShared)) {
             if (preferShared && sharedCache) {
               if (!sharedCache.isShared) return { ...cached, localFallback: true };
               storeInMemory(key, cached, requestGeneration);
@@ -443,7 +452,7 @@ export const createRequestHandler = <TData, TInput extends Record<string, unknow
 
           const checkSharedEntry = (entry: CacheEntry<TData> | null | undefined) => {
             if (!entry) return;
-            if (canReuse(entry)) {
+            if (canReuse(entry, true)) {
               storeInMemory(key, entry, requestGeneration);
               return { entry, cacheHit: true };
             }

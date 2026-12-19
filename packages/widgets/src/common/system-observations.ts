@@ -14,6 +14,10 @@ const deliveries = new WeakMap<SystemResults, Delivery>();
 const accepted = new WeakMap<SystemResults, SystemObservations<never>>();
 const legacySystemCacheLifetimeMs = 10_000;
 
+export function isFirstReadingPending(result: SystemResult) {
+  return result.deferred && !result.healthInfo && result.sampleOrder === undefined;
+}
+
 export function recordSystemDelivery(results: SystemResults, requestedAt: number) {
   deliveries.set(results, { requestedAt, receivedAt: performance.timeOrigin + performance.now() });
   return results;
@@ -23,12 +27,7 @@ export function shareSystemResults(previous: unknown, incoming: unknown) {
   if (!Array.isArray(incoming)) return replaceEqualDeep(previous, incoming);
   const prior = Array.isArray(previous) ? accepted.get(previous) : undefined;
   const sources = reconcileSystemObservations<never>(prior ?? {}, incoming, 0, () => []);
-  const current = incoming.map((result: SystemResult) => {
-    const reading = sources[result.integrationId]?.current;
-    if (!reading) return result;
-    if (result.deferred) return { ...result, healthInfo: reading.healthInfo, updatedAt: reading.updatedAt };
-    return reading;
-  });
+  const current = incoming.map((result: SystemResult) => sources[result.integrationId]?.current ?? result);
   const results = replaceEqualDeep(previous, current);
   accepted.set(results, sources);
   return results;
@@ -100,12 +99,17 @@ export function reconcileSystemObservations<T>(
     if (prior) {
       next[integrationId] = prior;
       if (updatedAt && prior.current === result) continue;
-      if (prior.current.integrationName !== integrationName) {
-        next[integrationId] = { ...prior, current: { ...prior.current, integrationName } };
+      if (prior.current.integrationName !== integrationName || (result.deferred && !prior.current.deferred)) {
+        const current = { ...prior.current, integrationName };
+        if (result.deferred) {
+          current.deferred = true;
+          current.error = result.error;
+        }
+        next[integrationId] = { ...prior, current };
         changed = true;
       }
     }
-    if (result.deferred) continue;
+    if (result.deferred && (prior || !sources?.[integrationId])) continue;
     const time = new Date(updatedAt ?? 0).getTime();
     const delivery = sources?.[integrationId] ?? batch;
     if (prior && !isNewObservation(prior, result, time, delivery)) continue;

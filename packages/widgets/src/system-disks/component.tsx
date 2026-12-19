@@ -13,6 +13,8 @@ import { WidgetEmptyState } from "../common/empty-state";
 import { IntegrationErrorIndicator } from "../common/integration-error-indicator";
 import { getUsableWidgetQueryData, isInitialWidgetQueryPending } from "../common/query-state";
 import { WidgetQueryLoadingState } from "../common/query-state-indicator";
+import { isFirstReadingPending } from "../common/system-observations";
+import { SystemReadingsPending } from "../common/system-readings-pending";
 import { useSystemHealthQuery } from "../common/use-system-health-query";
 import type { WidgetComponentProps } from "../definition";
 import { filterStorageVolumes, storageDeviceNamesMatch } from "../filter-storage-volumes";
@@ -294,6 +296,7 @@ export default function SystemResources({
   );
 
   if (isInitialWidgetQueryPending(healthQuery)) return <WidgetQueryLoadingState />;
+  if (results.length > 0 && results.every(isFirstReadingPending)) return <SystemReadingsPending results={results} />;
   if (data.length === 0) return emptyState;
 
   const hasNoFileSystems = data.every((entry) => entry.healthInfo.fileSystem.length === 0);
