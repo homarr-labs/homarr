@@ -39,6 +39,7 @@ import { getUsableWidgetQueryData } from "../common/query-state";
 import { BeszelSystemStatsModal } from "../beszel/_shared/system-stats-modal";
 import { DiskUsage } from "../beszel/_shared/disk-usage";
 import { isBeszelGridMetricVisible } from "./display";
+import { applyBeszelSystemOrder } from "./system-order";
 
 interface SizeConfig {
   iconSize: number;
@@ -470,12 +471,13 @@ export default function BeszelSystemGridWidget({
   const integrationNames = new Map(results.map((result) => [result.integrationId, result.integrationName]));
 
   const filteredSystems = useBeszelFilteredSystems(results, options.statusFilter);
+  const orderedSystems = applyBeszelSystemOrder(filteredSystems, options.systemOrder);
 
   if (isPending) {
     return <WidgetQueryLoadingState />;
   }
 
-  if (filteredSystems.length === 0) {
+  if (orderedSystems.length === 0) {
     return (
       <Box h="100%" pos="relative" style={{ pointerEvents: isEditMode ? "none" : undefined }}>
         <Group pos="absolute" top={4} right={8} gap={0} style={{ zIndex: 1 }}>
@@ -494,8 +496,8 @@ export default function BeszelSystemGridWidget({
   }
 
   const minimumCellWidth = isAdvanced ? ADVANCED_MIN_CELL_WIDTH : MIN_CELL_WIDTH;
-  const cols = getColCount(width, height, filteredSystems.length, minimumCellWidth);
-  const rows = Math.ceil(filteredSystems.length / cols) || 1;
+  const cols = getColCount(width, height, orderedSystems.length, minimumCellWidth);
+  const rows = Math.ceil(orderedSystems.length / cols) || 1;
   const rawCellHeight = height / rows;
   const minimumCellHeight = isAdvanced ? ADVANCED_MIN_CELL_HEIGHT : MIN_CELL_HEIGHT;
   const scrollEnabled = rawCellHeight < minimumCellHeight;
@@ -519,7 +521,7 @@ export default function BeszelSystemGridWidget({
           overflow: scrollEnabled ? "auto" : "hidden",
         }}
       >
-        {filteredSystems.map((system) => {
+        {orderedSystems.map((system) => {
           const integrationId = system.rowKey.split(":")[0] ?? "";
           const integrationName = integrationNames.get(integrationId) ?? "—";
           const handleClick = isEditMode

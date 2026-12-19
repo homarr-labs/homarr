@@ -55,7 +55,10 @@ export interface SortableItemListInput<TItem, TOptionValue extends UniqueIdentif
     handle: React.ReactNode;
   }) => React.ReactNode;
   uniqueIdentifier: (item: TItem) => TOptionValue;
-  useData: (values: TOptionValue[]) => { data: TItem[] | undefined; isLoading: boolean; error: unknown };
+  useData: (
+    values: TOptionValue[],
+    integrationIds?: string[],
+  ) => { data: TItem[] | undefined; isLoading: boolean; error: unknown };
 }
 
 interface SelectInput<TOptions extends readonly SelectOption[]> extends CommonInput<

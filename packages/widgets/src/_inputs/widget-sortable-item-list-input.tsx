@@ -39,7 +39,7 @@ export const WidgetSortedItemListInput = <TItem, TOptionValue extends UniqueIden
   );
   const currentValue = form.values.options[property];
   const values = Array.isArray(currentValue) ? (currentValue as TOptionValue[]) : options.defaultValue;
-  const { data, isLoading, error } = options.useData(initialValues);
+  const { data, isLoading, error } = options.useData(initialValues, form.values.integrationIds);
   const dataMap = useMemo(
     () => new Map(data?.map((item) => [options.uniqueIdentifier(item), item as TItem])),
     [data, options],
