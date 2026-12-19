@@ -281,7 +281,7 @@ export const createLockChannel = (name: string, options: RedisChannelOptions = {
       let expiration = ttlMs;
       if (ttlStartDeadlineMs !== undefined) {
         const [seconds, microseconds] = await client.time();
-        if (performance.now() >= ttlStartDeadlineMs) return false;
+        if (performance.now() >= ttlStartDeadlineMs) return "deadline-exceeded" as const;
         expiration = Number(seconds) * 1000 + Math.floor(Number(microseconds) / 1000) + ttlMs;
       }
 

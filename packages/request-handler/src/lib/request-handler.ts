@@ -34,7 +34,7 @@ export interface SharedCacheAdapter<TData> {
   isShared: boolean;
   sampleRetentionReserveMs?: number;
   getAsync: () => Promise<CacheEntry<TData> | null | undefined>;
-  setAsync: (entry: CacheEntry<TData>, refreshLockToken: string) => Promise<boolean | void>;
+  setAsync: (entry: CacheEntry<TData>, refreshLockToken: string) => Promise<boolean | "deadline-exceeded" | void>;
   acquireRefreshLockAsync: () => Promise<string | null | undefined>;
   renewRefreshLockAsync: (token: string) => Promise<boolean | undefined>;
   releaseRefreshLockAsync: (token: string) => Promise<void>;
@@ -480,12 +480,14 @@ export const createRequestHandler = <TData, TInput extends Record<string, unknow
           const refreshLockRenewal =
             lockToken && sharedCache ? startRefreshLockRenewal(sharedCache, lockToken) : undefined;
           const storeAsync = async (entry: CacheEntry<TData>) => {
+            let missedDeadline = false;
             if (sharedCache?.isShared) {
               if (!lockToken || refreshLockRenewal?.isOwned() === false) return;
               const stored = await sharedCache.setAsync(entry, lockToken);
               if (stored === false && sharedCache.isShared) return;
+              missedDeadline = stored === "deadline-exceeded";
             }
-            if (options.getSampleOrder && sharedCache && !sharedCache.isShared) {
+            if (options.getSampleOrder && sharedCache && (missedDeadline || !sharedCache.isShared)) {
               const displaced = stale && unpublished.get(stale);
               unpublished.set(
                 entry,

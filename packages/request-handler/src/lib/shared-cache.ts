@@ -155,9 +155,11 @@ const createRedisSharedCache = <TData>({
         const lifetimeMs = entry.staleUntil - entry.timestamp.getTime();
         const elapsedMs = performance.timeOrigin + now - entry.sampleOrder;
         retentionMs = Math.floor(lifetimeMs - elapsedMs - REDIS_OPERATION_TIMEOUT_MS);
+        if (retentionMs <= 0) return "deadline-exceeded";
         ttlStartDeadlineMs = now + REDIS_OPERATION_TIMEOUT_MS;
+      } else if (retentionMs <= 0) {
+        return false;
       }
-      if (retentionMs <= 0) return false;
       const envelope: SharedCacheEnvelope<TData> = {
         version: SHARED_CACHE_ENVELOPE_VERSION,
         entry,

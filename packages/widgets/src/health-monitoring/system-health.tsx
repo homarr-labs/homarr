@@ -66,7 +66,7 @@ export function SystemHealthMonitoring(
   }
   return (
     <Stack h="100%" gap={0} mih={0} miw={0}>
-      {healthQuery.isError && (
+      {(healthQuery.isError || results.some((result) => result.deferred)) && (
         <Tooltip label={t("refreshFailed")} withArrow events={{ hover: true, focus: true, touch: true }}>
           <Text
             component="output"
