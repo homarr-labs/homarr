@@ -4563,6 +4563,7 @@
         "read": "读取",
         "written": "",
         "refreshFailed": "",
+        "refreshPending": "",
         "cpuAverage": "",
         "columns": "列",
         "moveColumnEarlier": "",

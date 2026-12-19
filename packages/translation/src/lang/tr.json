@@ -4563,6 +4563,7 @@
         "read": "Okuma",
         "written": "",
         "refreshFailed": "",
+        "refreshPending": "",
         "cpuAverage": "",
         "columns": "Sütunlar",
         "moveColumnEarlier": "",

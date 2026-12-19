@@ -4563,6 +4563,7 @@
         "read": "Lettura",
         "written": "Scritti",
         "refreshFailed": "Impossibile aggiornare. Vengono mostrate le ultime letture note.",
+        "refreshPending": "",
         "cpuAverage": "CPU media · 1 / 5 / 15 min",
         "columns": "Colonne",
         "moveColumnEarlier": "Sposta {name} prima",

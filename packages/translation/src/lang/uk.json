@@ -4563,6 +4563,7 @@
         "read": "Читати",
         "written": "",
         "refreshFailed": "",
+        "refreshPending": "",
         "cpuAverage": "",
         "columns": "Стовпці",
         "moveColumnEarlier": "",

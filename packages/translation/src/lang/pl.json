@@ -4563,6 +4563,7 @@
         "read": "Odczyt",
         "written": "",
         "refreshFailed": "",
+        "refreshPending": "",
         "cpuAverage": "",
         "columns": "Kolumny",
         "moveColumnEarlier": "",
