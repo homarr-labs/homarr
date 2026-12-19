@@ -12,6 +12,7 @@ interface Delivery {
 
 const deliveries = new WeakMap<SystemResults, Delivery>();
 const accepted = new WeakMap<SystemResults, SystemObservations<never>>();
+const legacySystemCacheLifetimeMs = 10_000;
 
 export function recordSystemDelivery(results: SystemResults, requestedAt: number) {
   deliveries.set(results, { requestedAt, receivedAt: performance.timeOrigin + performance.now() });
@@ -68,8 +69,10 @@ function isNewObservation<T>(prior: SystemObservation<T>, result: SystemResult, 
   }
   if (receivedAt < prior.receivedAt) return false;
   if (result.healthInfo === null) return !result.updatedAt || receivedAt > prior.receivedAt;
+  if (current.sampleOrder !== undefined) {
+    return requestedAt - prior.receivedAt >= (current.cacheLifetimeMs ?? legacySystemCacheLifetimeMs);
+  }
   if (current.healthInfo === null && current.updatedAt) {
-    if (current.cacheLifetimeMs !== undefined) return requestedAt - prior.receivedAt >= current.cacheLifetimeMs;
     return time > current.updatedAt.getTime();
   }
   return time > prior.lastReadingAt;

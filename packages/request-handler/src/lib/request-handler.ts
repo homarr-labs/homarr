@@ -486,7 +486,11 @@ export const createRequestHandler = <TData, TInput extends Record<string, unknow
               if (stored === false && sharedCache.isShared) return;
             }
             if (options.getSampleOrder && sharedCache && !sharedCache.isShared) {
-              unpublished.set(entry, { sampleOrigin: stale?.sampleOrigin, sampleOrder: stale?.sampleOrder });
+              const displaced = stale && unpublished.get(stale);
+              unpublished.set(
+                entry,
+                displaced ?? { sampleOrigin: stale?.sampleOrigin, sampleOrder: stale?.sampleOrder },
+              );
             }
             storeInMemory(key, entry, requestGeneration);
           };
