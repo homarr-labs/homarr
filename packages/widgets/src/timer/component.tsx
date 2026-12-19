@@ -15,6 +15,7 @@ import {
   Switch,
   Text,
   Tooltip,
+  VisuallyHidden,
 } from "@mantine/core";
 import { useMediaQuery, useReducedMotion } from "@mantine/hooks";
 import { IconBell, IconPlayerPause, IconPlayerPlay, IconRefresh, IconSettings, IconVolume } from "@tabler/icons-react";
@@ -52,6 +53,7 @@ const completionSoundIntervalMs = 300;
 export default function TimerWidget({
   boardId,
   displayMode,
+  displayScale = 1,
   height,
   isEditMode,
   itemId,
@@ -255,7 +257,9 @@ export default function TimerWidget({
     width,
   };
 
-  if (displayMode !== "advanced") return <CompactTimer {...shared} />;
+  if (displayMode !== "advanced") {
+    return <CompactTimer {...shared} height={height * displayScale} displayWidth={width * displayScale} />;
+  }
 
   return (
     <AdvancedTimer
@@ -286,47 +290,72 @@ interface TimerDisplayProps {
 const CompactTimer = ({
   attentionStyle,
   disabled,
+  displayWidth,
+  height,
   onReset,
   onToggleRunning,
   progress,
   remainingMs,
   runtime,
   width,
-}: TimerDisplayProps) => {
+}: TimerDisplayProps & { displayWidth: number }) => {
   const t = useI18n("widget.timer");
   const phaseLabel = getTimerPhaseLabel(runtime, t);
-  const showCompletedFocus = runtime.mode === "pomodoro" && runtime.completedFocusSessions > 0 && width >= 320;
+  const duration = formatTimerDuration(remainingMs);
+  const isShort = height < 88;
+  const hasHours = duration.length > 5;
+  const showPhase = !isShort || displayWidth >= (hasHours ? 190 : 120);
+  let timeSize = "clamp(var(--mantine-font-size-lg), 32cqw, var(--mantine-h1-font-size))";
+  if (isShort) timeSize = "clamp(var(--mantine-font-size-lg), 17cqw, var(--mantine-h2-font-size))";
+  if (hasHours) timeSize = `min(22cqw, ${timeSize})`;
+  const showCompletedFocus =
+    runtime.mode === "pomodoro" && runtime.completedFocusSessions > 0 && !isShort && width >= 320;
 
   return (
     <Stack
       h="100%"
       w="100%"
       gap={4}
-      px="xs"
+      px={displayWidth < 100 ? 2 : "xs"}
       py={4}
-      style={{ ...attentionStyle, overflow: "hidden", containerType: "inline-size" }}
+      style={{
+        ...attentionStyle,
+        overflow: "hidden",
+        containerType: "inline-size",
+        display: "grid",
+        gridTemplate: isShort ? "1fr auto / minmax(0, 1fr) auto" : "auto 1fr auto / minmax(0, 1fr)",
+      }}
     >
-      <Group justify="space-between" gap="xs" wrap="nowrap" style={{ flexShrink: 0 }}>
-        <Badge variant="light" size="xs" maw="100%" aria-live="polite">
-          {phaseLabel}
-        </Badge>
-        {showCompletedFocus && (
-          <Text size="xs" c="dimmed" truncate style={{ minWidth: 0 }}>
-            {t("compact.completedFocus", { count: runtime.completedFocusSessions })}
-          </Text>
-        )}
-      </Group>
+      {!showPhase && <VisuallyHidden aria-live="polite">{phaseLabel}</VisuallyHidden>}
+      {showPhase && (
+        <Group justify="space-between" gap="xs" wrap="nowrap" miw={0} style={{ overflow: "hidden" }}>
+          <Badge variant="light" size="xs" maw="100%" aria-live="polite">
+            {phaseLabel}
+          </Badge>
+          {showCompletedFocus && (
+            <Text size="xs" c="dimmed" truncate style={{ minWidth: 0 }}>
+              {t("compact.completedFocus", { count: runtime.completedFocusSessions })}
+            </Text>
+          )}
+        </Group>
+      )}
       <Text
         component="time"
-        fz="clamp(var(--mantine-font-size-lg), 32cqw, var(--mantine-h1-font-size))"
+        fz={timeSize}
         fw={700}
         lh={1}
         ta="center"
-        style={{ fontVariantNumeric: "tabular-nums", flex: 1, display: "grid", placeItems: "center", minHeight: 0 }}
+        style={{
+          fontVariantNumeric: "tabular-nums",
+          display: "grid",
+          placeItems: "center",
+          minHeight: 0,
+          gridColumn: showPhase ? "auto" : "1 / -1",
+        }}
       >
-        {formatTimerDuration(remainingMs)}
+        {duration}
       </Text>
-      <Group gap={4} w="100%" style={{ flexShrink: 0 }}>
+      <Group gap={4} w="100%" wrap="nowrap" style={{ gridColumn: "1 / -1" }}>
         <TimerControls
           controlSize="sm"
           disabled={disabled}
@@ -335,7 +364,7 @@ const CompactTimer = ({
           onToggleRunning={onToggleRunning}
         />
         <Progress
-          style={{ flex: "1 0 calc(var(--mantine-spacing-xl) * 2)", minWidth: 0 }}
+          style={{ flex: 1, minWidth: 0 }}
           value={progress}
           size="sm"
           aria-label={t("progress", { progress: Math.round(progress) })}

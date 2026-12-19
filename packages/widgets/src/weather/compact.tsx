@@ -1,4 +1,3 @@
-import { useMemo } from "react";
 import { Group, Popover, Stack, Text, UnstyledButton } from "@mantine/core";
 import { IconArrowDownRight, IconArrowUpRight, IconDroplets, IconMapPin, IconWind } from "@tabler/icons-react";
 
@@ -15,6 +14,7 @@ import { formatWeatherDate, WeatherDescription } from "./icon";
 import { getCompactWeatherLayout } from "./layout";
 
 interface CompactWeatherProps {
+  displayScale?: number;
   height: number;
   isEditMode: boolean;
   options: WidgetProps<"weather">["options"];
@@ -22,14 +22,25 @@ interface CompactWeatherProps {
   width: number;
 }
 
-export const CompactWeather = ({ height, isEditMode, options, weather, width }: CompactWeatherProps) => {
+export const CompactWeather = ({
+  displayScale = 1,
+  height,
+  isEditMode,
+  options,
+  weather,
+  width,
+}: CompactWeatherProps) => {
   const locale = useCurrentIntlLocale();
   const t = useI18n("widget.weather");
   const tCommon = useI18n("common");
-  const layout = useMemo(
-    () => getCompactWeatherLayout(width, height, options.hasForecast, options.forecastDayCount),
-    [height, options.forecastDayCount, options.hasForecast, width],
-  );
+  const layout = getCompactWeatherLayout(width, height, options.hasForecast, options.forecastDayCount, displayScale, {
+    city: options.showCity,
+    secondary: options.showHumidity || options.showCurrentWindSpeed,
+  });
+  const displayWidth = width * displayScale;
+  const stackTemperature = displayWidth < 110;
+  let temperatureSize = 30;
+  if (layout.tier === "micro") temperatureSize = Math.min(22, (displayWidth - 8) / 4);
   const today = weather.daily[0];
   const speedUnit = options.useImperialSpeed
     ? tCommon("unit.speed.milesPerHour")
@@ -48,7 +59,13 @@ export const CompactWeather = ({ height, isEditMode, options, weather, width }: 
       w="100%"
       p={contentPadding}
     >
-      <Group className="weather-day-group" gap={layout.tier === "micro" ? 2 : "xs"} wrap="nowrap" justify="center">
+      <Group
+        className="weather-day-group"
+        gap={layout.tier === "micro" ? 2 : "xs"}
+        wrap="nowrap"
+        justify="center"
+        style={{ flexDirection: stackTemperature ? "column" : "row" }}
+      >
         <Popover position="bottom" withArrow shadow="md">
           <Popover.Target>
             <UnstyledButton className={classes.detailsButton} aria-label={t("details")} disabled={isEditMode}>
@@ -65,7 +82,7 @@ export const CompactWeather = ({ height, isEditMode, options, weather, width }: 
           </Popover.Dropdown>
         </Popover>
         <Stack gap={0} align={layout.tier === "micro" ? "center" : "flex-start"}>
-          <Text fz={layout.tier === "micro" ? 22 : 30} fw={600} lh={1.05}>
+          <Text fz={temperatureSize} fw={600} lh={1.05}>
             {getPreferredUnit(
               weather.current.temperature,
               options.isFormatFahrenheit,
@@ -93,7 +110,7 @@ export const CompactWeather = ({ height, isEditMode, options, weather, width }: 
         </Group>
       )}
 
-      {layout.showSecondary && !options.hasForecast && (
+      {layout.showSecondary && (
         <Group className={classes.compactMetrics} gap="sm" justify="center" wrap="wrap">
           {options.showHumidity && (
             <Group className="weather-humidity-group" gap={4} wrap="nowrap">
@@ -165,7 +182,7 @@ export const CompactWeather = ({ height, isEditMode, options, weather, width }: 
         </Group>
       )}
 
-      {layout.showCity && options.showCity && (
+      {layout.showCity && (
         <Group className="weather-city-group" gap={4} wrap="nowrap" maw="100%">
           <IconMapPin size="var(--mantine-font-size-sm)" aria-hidden />
           <Text size="sm" truncate>
