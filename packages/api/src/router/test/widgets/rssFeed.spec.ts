@@ -1,4 +1,4 @@
-import SuperJSON from "superjson";
+import { SuperJSON } from "superjson";
 import { beforeEach, describe, expect, test, vi } from "vitest";
 
 import type { Session } from "@homarr/auth";
@@ -15,6 +15,7 @@ import {
 } from "@homarr/db/schema";
 import { createDb } from "@homarr/db/test";
 import type { GroupPermissionKey } from "@homarr/definitions";
+import type * as RssFeedsHandlerModule from "@homarr/request-handler/rss-feeds";
 
 import type { WidgetComponentProps } from "../../../../../widgets/src/definition";
 import { canAccessAllFeedsAsync, restrictUrlsAsync, rssFeedRouter } from "../../widgets/rssFeed";
@@ -22,7 +23,8 @@ import { canAccessAllFeedsAsync, restrictUrlsAsync, rssFeedRouter } from "../../
 const mocks = vi.hoisted(() => ({ logger: { warn: vi.fn() }, getFeed: vi.fn() }));
 
 vi.mock("@homarr/core/infrastructure/logs", () => ({ createLogger: () => mocks.logger }));
-vi.mock("@homarr/request-handler/rss-feeds", () => ({
+vi.mock("@homarr/request-handler/rss-feeds", async (importOriginal) => ({
+  ...(await importOriginal<typeof RssFeedsHandlerModule>()),
   rssFeedsRequestHandler: {
     handler: (input: unknown) => ({ getDataAsync: async () => await mocks.getFeed(input) }),
   },
