@@ -3,6 +3,7 @@ import { z } from "zod/v4";
 
 import { createId } from "@homarr/common";
 import { getWidgetIntegrationConfig, releaseProviderKinds } from "@homarr/definitions";
+import { releaseVersionFilterSchema } from "@homarr/validation/widgets/releases";
 
 import { createWidgetDefinition, matchesWidgetRuntimeQuery, widgetQueryInputMatches } from "../definition";
 import { optionsBuilder } from "../options";
@@ -98,13 +99,7 @@ export const { definition, componentLoader } = createWidgetDefinition("releases"
             identifier: z.string().min(1),
             excludePrereleases: z.boolean().optional(),
             name: z.string().optional(),
-            versionFilter: z
-              .object({
-                prefix: z.string().optional(),
-                precision: z.number(),
-                suffix: z.string().optional(),
-              })
-              .optional(),
+            versionFilter: releaseVersionFilterSchema.optional(),
             iconUrl: z.string().optional(),
             providerUrl: z.string().url().optional(),
             integrationIds: z.array(z.string()).optional(),

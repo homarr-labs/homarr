@@ -7,6 +7,7 @@ import { createLogger } from "@homarr/core/infrastructure/logs";
 
 import type { IntegrationTestingInput } from "../base/integration";
 import { Integration } from "../base/integration";
+import { encodeIntegrationPathId } from "../base/path-id";
 import { TestConnectionError } from "../base/test-connection/test-connection-error";
 import type { TestingResult } from "../base/test-connection/test-connection-service";
 import type { IntegrationHttpAuthentication } from "../http-auth";
@@ -72,6 +73,7 @@ export class UmamiIntegration extends Integration {
     const url = this.url("/websites");
     const response = await input.fetchAsync(url, {
       headers: authHeaders,
+      redirect: "error",
     });
 
     if (!response.ok) {
@@ -84,7 +86,7 @@ export class UmamiIntegration extends Integration {
   public async getWebsitesAsync(): Promise<UmamiWebsite[]> {
     const authHeaders = await this.getAuthHeadersAsync();
     const url = this.url("/websites");
-    const response = await fetchWithTrustedCertificatesAsync(url, { headers: authHeaders });
+    const response = await fetchWithTrustedCertificatesAsync(url, { headers: authHeaders, redirect: "error" });
     if (!response.ok) throw new ResponseError(response);
     const json = await response.json();
     // Response envelope differs by hosting:
@@ -223,8 +225,7 @@ export class UmamiIntegration extends Integration {
 
   public async getActiveVisitorsAsync(websiteId: string): Promise<number> {
     const authHeaders = await this.getAuthHeadersAsync();
-    const url = this.url(`/websites/${websiteId}/active`);
-    const response = await fetchWithTrustedCertificatesAsync(url, { headers: authHeaders });
+    const response = await this.fetchWebsiteAsync(websiteId, authHeaders, "/active");
     if (!response.ok) {
       logger.warn("Failed to load active visitors", { status: response.status, websiteId });
       return 0;
@@ -240,9 +241,18 @@ export class UmamiIntegration extends Integration {
     return new Date(dateString.includes("T") ? dateString : `${dateString.replace(" ", "T")}Z`).getTime();
   }
 
+  private async fetchWebsiteAsync(
+    websiteId: string,
+    headers: Record<string, string>,
+    resource: "" | "/active" | "/metrics" | "/events" | "/stats" | "/pageviews" = "",
+    params?: Record<string, string>,
+  ) {
+    const url = this.url(`/websites/${encodeIntegrationPathId(websiteId)}${resource}`, params);
+    return fetchWithTrustedCertificatesAsync(url, { headers, redirect: "error" });
+  }
+
   private async getWebsiteByIdAsync(websiteId: string, authHeaders: Record<string, string>): Promise<UmamiWebsite> {
-    const url = this.url(`/websites/${websiteId}`);
-    const response = await fetchWithTrustedCertificatesAsync(url, { headers: authHeaders });
+    const response = await this.fetchWebsiteAsync(websiteId, authHeaders);
     if (!response.ok) throw new ResponseError(response);
     return umamiWebsiteSchema.parse(await response.json());
   }
@@ -309,10 +319,7 @@ export class UmamiIntegration extends Integration {
       type,
     };
     if (limit !== undefined) params.limit = limit.toString();
-    const url = this.url(`/websites/${websiteId}/metrics`, params);
-    const response = await fetchWithTrustedCertificatesAsync(url, {
-      headers: authHeaders,
-    });
+    const response = await this.fetchWebsiteAsync(websiteId, authHeaders, "/metrics", params);
 
     if (!response.ok) {
       logger.warn("Failed to load website metrics", { status: response.status, websiteId, type });
@@ -346,7 +353,7 @@ export class UmamiIntegration extends Integration {
     let truncated = false;
 
     for (let page = 1; ; page++) {
-      const url = this.url(`/websites/${websiteId}/events`, {
+      const response = await this.fetchWebsiteAsync(websiteId, authHeaders, "/events", {
         startAt: startAt.toString(),
         endAt: endAt.toString(),
         unit,
@@ -356,7 +363,6 @@ export class UmamiIntegration extends Integration {
         page: page.toString(),
         pageSize: UMAMI_EVENT_PAGE_SIZE.toString(),
       });
-      const response = await fetchWithTrustedCertificatesAsync(url, { headers: authHeaders });
       if (!response.ok) {
         logger.warn("Failed to load event time series", { status: response.status, websiteId, eventName, page });
         return undefined;
@@ -417,12 +423,9 @@ export class UmamiIntegration extends Integration {
     endAt: number,
     authHeaders: Record<string, string>,
   ): Promise<UmamiStats> {
-    const url = this.url(`/websites/${websiteId}/stats`, {
+    const response = await this.fetchWebsiteAsync(websiteId, authHeaders, "/stats", {
       startAt: startAt.toString(),
       endAt: endAt.toString(),
-    });
-    const response = await fetchWithTrustedCertificatesAsync(url, {
-      headers: authHeaders,
     });
 
     if (!response.ok) {
@@ -439,14 +442,11 @@ export class UmamiIntegration extends Integration {
     authHeaders: Record<string, string>,
     unit = "hour",
   ): Promise<UmamiPageviews> {
-    const url = this.url(`/websites/${websiteId}/pageviews`, {
+    const response = await this.fetchWebsiteAsync(websiteId, authHeaders, "/pageviews", {
       startAt: startAt.toString(),
       endAt: endAt.toString(),
       unit,
       timezone: "UTC",
-    });
-    const response = await fetchWithTrustedCertificatesAsync(url, {
-      headers: authHeaders,
     });
 
     if (!response.ok) {

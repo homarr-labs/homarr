@@ -2,7 +2,7 @@ import { z } from "zod/v4";
 
 import { createLogger } from "@homarr/core/infrastructure/logs";
 import { ErrorWithMetadata } from "@homarr/core/infrastructure/logs/error";
-import { mockWidgetData } from "@homarr/integrations";
+import { integrationPathIdSchema, mockWidgetData } from "@homarr/integrations";
 import { createIntegrationAsync } from "@homarr/integrations/factory";
 import {
   umamiActiveVisitorsRequestHandler,
@@ -37,7 +37,7 @@ export const umamiRouter = createTRPCRouter({
   getVisitorStats: publicProcedure
     .input(
       z.object({
-        websiteId: z.string(),
+        websiteId: integrationPathIdSchema,
         timeFrame: z.string(),
         eventName: z.string().optional(),
       }),
@@ -75,7 +75,7 @@ export const umamiRouter = createTRPCRouter({
     }),
 
   getEventNames: publicProcedure
-    .input(z.object({ websiteId: z.string() }))
+    .input(z.object({ websiteId: integrationPathIdSchema }))
     .concat(createOneWidgetIntegrationMiddleware("query", "umami"))
     .query(async ({ ctx, input }) => {
       if (ctx.integration.kind === "mock") return mockWidgetData.umamiEventNames;
@@ -99,7 +99,7 @@ export const umamiRouter = createTRPCRouter({
   getTopPages: publicProcedure
     .input(
       z.object({
-        websiteId: z.string(),
+        websiteId: integrationPathIdSchema,
         timeFrame: z.string(),
         limit: z.number().int().min(1).max(500),
       }),
@@ -133,7 +133,7 @@ export const umamiRouter = createTRPCRouter({
   getTopReferrers: publicProcedure
     .input(
       z.object({
-        websiteId: z.string(),
+        websiteId: integrationPathIdSchema,
         timeFrame: z.string(),
         limit: z.number().int().min(1).max(500),
       }),
@@ -167,7 +167,7 @@ export const umamiRouter = createTRPCRouter({
   getMultiEventTimeSeries: publicProcedure
     .input(
       z.object({
-        websiteId: z.string(),
+        websiteId: integrationPathIdSchema,
         timeFrame: z.string(),
         eventNames: z.array(z.string()),
       }),
@@ -202,7 +202,7 @@ export const umamiRouter = createTRPCRouter({
     }),
 
   getActiveVisitors: publicProcedure
-    .input(z.object({ websiteId: z.string() }))
+    .input(z.object({ websiteId: integrationPathIdSchema }))
     .concat(createOneWidgetIntegrationMiddleware("query", "umami"))
     .query(async ({ ctx, input }) => {
       if (ctx.integration.kind === "mock") return 7;

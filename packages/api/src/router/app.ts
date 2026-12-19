@@ -23,6 +23,7 @@ import { convertIntersectionToZodObject } from "../schema-merger";
 import { createTRPCRouter, permissionRequiredProcedure, protectedProcedure, publicProcedure } from "../trpc";
 import { AppAccessControl } from "./app/app-access-control";
 import { validateAppDockerContainerAsync } from "./app/docker-container-link";
+import { getLocalIconAccess } from "./medias/local-icon-access";
 
 const defaultIcon = "https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons@master/svg/homarr.svg";
 
@@ -241,10 +242,12 @@ export const appRouter = createTRPCRouter({
         ? { title: null, iconUrl: null }
         : await fetchWebsiteMetadataAsync(input.href);
       const name = (metadata.title ?? new URL(input.href).hostname).slice(0, 64);
+      const access = getLocalIconAccess(ctx.session.user);
       return {
         name,
         // A curated icon is served by Homarr's icon repositories, so it loads even where the site's own favicon is blocked
-        iconUrl: (await getIconForWebsiteAsync(ctx.db, input.href, metadata.title)) ?? metadata.iconUrl ?? defaultIcon,
+        iconUrl:
+          (await getIconForWebsiteAsync(ctx.db, input.href, metadata.title, access)) ?? metadata.iconUrl ?? defaultIcon,
       };
     }),
   createMany: permissionRequiredProcedure
@@ -257,6 +260,7 @@ export const appRouter = createTRPCRouter({
           if (app.dockerContainer) await validateAppDockerContainerAsync(app.dockerContainer, ctx.session.user);
         }),
       );
+      const access = getLocalIconAccess(ctx.session.user);
       await ctx.db.insert(apps).values(
         input.map((app) => ({
           id: createId(),
@@ -264,7 +268,7 @@ export const appRouter = createTRPCRouter({
           dockerContainer: app.dockerContainer ?? null,
           pingUrl: app.pingUrl || null,
           description: app.description,
-          iconUrl: app.iconUrl ?? getIconForName(ctx.db, app.name).sync()?.url ?? defaultIcon,
+          iconUrl: app.iconUrl ?? getIconForName(ctx.db, app.name, access).sync()?.url ?? defaultIcon,
           href: app.href,
         })),
       );

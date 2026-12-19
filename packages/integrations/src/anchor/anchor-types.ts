@@ -1,5 +1,7 @@
 import { z } from "zod/v4";
 
+import { integrationPathIdSchema } from "../base/path-id";
+
 export const anchorNotesListInputSchema = z.object({
   search: z.string().optional(),
   tagId: z.string().optional(),
@@ -33,7 +35,7 @@ export const anchorNoteSummaryListSchema = z.array(anchorNoteSummarySchema);
 
 export const anchorNoteUpdateInputSchema = z
   .object({
-    noteId: z.string(),
+    noteId: integrationPathIdSchema,
     title: z.string().optional(),
     content: z.string().optional(),
   })

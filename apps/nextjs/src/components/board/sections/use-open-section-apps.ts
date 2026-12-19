@@ -93,9 +93,15 @@ export const useOpenSectionApps = (sectionId: string, enabled: boolean) => {
   });
 
   const open = useCallback(() => {
-    const appUrls = apps.map((app) => app.href).filter((href): href is string => Boolean(href));
+    for (const { href } of apps) {
+      if (!href) continue;
 
-    for (const href of appUrls) {
+      try {
+        if (new URL(href, document.baseURI).protocol === "javascript:") continue;
+      } catch {
+        continue;
+      }
+
       const openedWindow = window.open(href);
       if (openedWindow) continue;
 

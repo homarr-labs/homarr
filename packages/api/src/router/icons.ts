@@ -3,6 +3,7 @@ import { fetchFaviconUrlAsync, findIconsAsync } from "@homarr/icons";
 import { iconsDetectFaviconSchema, iconsFindSchema } from "@homarr/validation/icons";
 
 import { createTRPCRouter, permissionRequiredProcedure, publicProcedure } from "../trpc";
+import { getLocalIconAccess } from "./medias/local-icon-access";
 
 export const iconsRouter = createTRPCRouter({
   findIcons: publicProcedure
@@ -10,11 +11,13 @@ export const iconsRouter = createTRPCRouter({
       mcp: {
         enabled: true,
         description:
-          "Search for icons by name across all icon repositories. Returns matching icon names and exact image URLs; use those URLs directly for app icons and Markdown image previews. OPTIONAL: searchText (string to filter), limitPerGroup (number 1-500, default 12). Call with no arguments to browse all icons",
+          "Search for icons by name across external repositories and accessible local media. Returns matching icon names and exact image URLs; use those URLs directly for app icons and Markdown image previews. OPTIONAL: searchText (string to filter), limitPerGroup (number 1-500, default 12). Call with no arguments to browse available icons",
       },
     })
     .input(iconsFindSchema)
-    .query(({ ctx, input }) => findIconsAsync(ctx.db, input.searchText ?? "", input.limitPerGroup)),
+    .query(({ ctx, input }) =>
+      findIconsAsync(ctx.db, input.searchText ?? "", input.limitPerGroup, getLocalIconAccess(ctx.session?.user)),
+    ),
   detectFavicon: permissionRequiredProcedure
     .requiresPermission("app-create")
     .meta({
