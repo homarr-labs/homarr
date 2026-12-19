@@ -7778,6 +7778,9 @@
           "responsive": {
             "title": "Responsiv layout",
             "description": "Varje layout behåller sina egna widget positioner och storlekar. Mobil och bas är alltid tillgängliga; lägga till anpassade layouter vid någon ytterligare brytpunkt.",
+            "breakpointConflict": "",
+            "unconfirmedSave": "",
+            "confirmBeforeRemoval": "",
             "action": {
               "add": "Lägg till layout"
             }

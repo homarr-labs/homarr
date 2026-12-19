@@ -7778,6 +7778,9 @@
           "responsive": {
             "title": "Prisitaikantys išdėstymai",
             "description": "Kiekvienas išdėstymas išsaugo savo valdiklių pozicijas ir dydžius. Mobilusis ir bazinis išdėstymai visada prieinami; pasirinktinius išdėstymus pridėkite ties bet kuriuo papildomu lūžio tašku.",
+            "breakpointConflict": "",
+            "unconfirmedSave": "",
+            "confirmBeforeRemoval": "",
             "action": {
               "add": "Pridėti išdėstymą"
             }

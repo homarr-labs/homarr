@@ -7778,6 +7778,9 @@
           "responsive": {
             "title": "Duyarlı yerleşimler",
             "description": "Her yerleşim kendi widget konumlarını ve boyutlarını korur. Mobil ve Temel her zaman kullanılabilir; ek kesme noktalarında özel yerleşimler ekleyin.",
+            "breakpointConflict": "",
+            "unconfirmedSave": "",
+            "confirmBeforeRemoval": "",
             "action": {
               "add": "Yerleşim Ekle"
             }

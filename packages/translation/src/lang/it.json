@@ -7778,6 +7778,9 @@
           "responsive": {
             "title": "Layout responsive",
             "description": "Ogni disposizione mantiene le proprie posizioni e dimensioni dei widget. Mobile e Base sono sempre disponibili; aggiungi layout personalizzati in qualsiasi punto di interruzione aggiuntivo.",
+            "breakpointConflict": "",
+            "unconfirmedSave": "",
+            "confirmBeforeRemoval": "",
             "action": {
               "add": "Aggiungi layout"
             }

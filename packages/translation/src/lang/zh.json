@@ -7778,6 +7778,9 @@
           "responsive": {
             "title": "響應式佈局",
             "description": "每個版面配置都會保留自己的小工具位置與大小。行動版與基礎版面配置永遠可用；您也可以在其他斷點新增自訂版面配置。",
+            "breakpointConflict": "",
+            "unconfirmedSave": "",
+            "confirmBeforeRemoval": "",
             "action": {
               "add": "新增佈局"
             }

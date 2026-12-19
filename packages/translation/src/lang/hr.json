@@ -7778,6 +7778,9 @@
           "responsive": {
             "title": "Responzivni rasporedi",
             "description": "Svaki raspored ima vlastite položaje i veličine widgeta. Mobilni i osnovni raspored uvijek su dostupni; dodajte prilagođene rasporede na bilo kojoj dodatnoj prijelomnoj točki.",
+            "breakpointConflict": "",
+            "unconfirmedSave": "",
+            "confirmBeforeRemoval": "",
             "action": {
               "add": "Dodaj raspored"
             }

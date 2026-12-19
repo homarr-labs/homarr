@@ -7778,6 +7778,9 @@
           "responsive": {
             "title": "Bố cục đáp ứng",
             "description": "Mỗi bố cục giữ vị trí và kích thước tiện ích riêng. Mobile và Base luôn khả dụng; thêm bố cục tùy chỉnh tại mọi điểm ngắt bổ sung.",
+            "breakpointConflict": "",
+            "unconfirmedSave": "",
+            "confirmBeforeRemoval": "",
             "action": {
               "add": "Thêm bố cục"
             }

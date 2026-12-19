@@ -7778,6 +7778,9 @@
           "responsive": {
             "title": "פריסות רספונסיביות",
             "description": "כל פריסה שומרת על מיקומי וגודלי הווידג׳טים שלה. Mobile ו-Base זמינות תמיד; הוסף פריסות מותאמות אישית בכל נקודת שבירה נוספת.",
+            "breakpointConflict": "",
+            "unconfirmedSave": "",
+            "confirmBeforeRemoval": "",
             "action": {
               "add": "הוסף פריסה"
             }

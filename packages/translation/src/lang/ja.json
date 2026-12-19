@@ -7778,6 +7778,9 @@
           "responsive": {
             "title": "レスポンシブなレイアウト",
             "description": "各レイアウトは、独自のウィジェットの位置とサイズを保持します。Mobile と Base は常に利用可能で、任意の追加ブレークポイントにカスタムレイアウトを追加します。",
+            "breakpointConflict": "",
+            "unconfirmedSave": "",
+            "confirmBeforeRemoval": "",
             "action": {
               "add": "レイアウトを追加する"
             }

@@ -7778,6 +7778,9 @@
           "responsive": {
             "title": "Kohanduvad paigutused",
             "description": "Iga paigutus säilitab oma vidinate asukohad ja suurused. Mobiili- ja baaspaigutus on alati saadaval; kohandatud paigutusi saab lisada mis tahes täiendava murdepunkti jaoks.",
+            "breakpointConflict": "",
+            "unconfirmedSave": "",
+            "confirmBeforeRemoval": "",
             "action": {
               "add": "Lisa paigutus"
             }

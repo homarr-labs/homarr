@@ -7778,6 +7778,9 @@
           "responsive": {
             "title": "Mises en page adaptatives",
             "description": "Chaque mise en page conserve ses propres positions et tailles de widget. Mobile et Base sont toujours disponibles; ajoutez des mises en page personnalisées à n'importe quel point d'arrêt supplémentaire.",
+            "breakpointConflict": "",
+            "unconfirmedSave": "",
+            "confirmBeforeRemoval": "",
             "action": {
               "add": "Ajouter une mise en page"
             }

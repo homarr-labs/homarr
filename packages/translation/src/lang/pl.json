@@ -7778,6 +7778,9 @@
           "responsive": {
             "title": "Responsywne układy",
             "description": "Każdy układ zachowuje swoje własne pozycje i rozmiary. Komórka i baza są zawsze dostępne, dodaj własne układy przy każdym dodatkowym przerwie.",
+            "breakpointConflict": "",
+            "unconfirmedSave": "",
+            "confirmBeforeRemoval": "",
             "action": {
               "add": "Dodaj układ"
             }

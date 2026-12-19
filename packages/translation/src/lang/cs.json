@@ -7778,6 +7778,9 @@
           "responsive": {
             "title": "Responzivní rozvržení",
             "description": "Každé rozvržení udržuje své vlastní pozice a velikosti widgetů. Mobilní a základna jsou vždy k dispozici; přidejte vlastní rozložení na jakékoli další zarážce.",
+            "breakpointConflict": "",
+            "unconfirmedSave": "",
+            "confirmBeforeRemoval": "",
             "action": {
               "add": "Přidat rozvržení"
             }

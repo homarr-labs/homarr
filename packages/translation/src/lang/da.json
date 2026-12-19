@@ -7778,6 +7778,9 @@
           "responsive": {
             "title": "Responsive layouts",
             "description": "Hvert layout holder sine egne widget-positioner og størrelser. Mobile og Base er altid tilgængelige. Tilføj brugerdefinerede layouts ved ethvert yderligere breakpoint.",
+            "breakpointConflict": "",
+            "unconfirmedSave": "",
+            "confirmBeforeRemoval": "",
             "action": {
               "add": "Tilføj Layout"
             }

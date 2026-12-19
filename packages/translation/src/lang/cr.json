@@ -7778,6 +7778,9 @@
           "responsive": {
             "title": "crwdns2819:0crwdne2819:0",
             "description": "crwdns9633:0crwdne9633:0",
+            "breakpointConflict": "crwdns14393:0{layoutName}crwdnd14393:0{breakpoint}crwdne14393:0",
+            "unconfirmedSave": "crwdns14395:0crwdne14395:0",
+            "confirmBeforeRemoval": "crwdns14397:0crwdne14397:0",
             "action": {
               "add": "crwdns2821:0crwdne2821:0"
             }
