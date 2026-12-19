@@ -38,6 +38,7 @@ export const statsIntegrationKinds = [
   "jellystat",
   "scrutiny",
   "tubearchivist",
+  "tensorust",
   "youtarr",
   "frigate",
   "komga",
