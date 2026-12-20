@@ -34,12 +34,37 @@ export const hasLayoutChange = (previous: Board, next: Board) => {
     const original = byId.get(section.id);
     if (!original || original === section) return false;
     if (original.layouts !== section.layouts) return true;
-    const cards = original.options.smart?.states;
-    return section.options.smart?.states.some((card) => {
-      const previousCard = cards?.find(({ id }) => id === card.id);
-      return previousCard && previousCard.itemIds !== card.itemIds;
+    const cards = original.options.smart?.states ?? [];
+    const nextCards = section.options.smart?.states ?? [];
+    if (cards.length !== nextCards.length) return true;
+    return nextCards.some((card, index) => {
+      const previousCard = cards[index];
+      return (
+        previousCard?.id !== card.id ||
+        previousCard.itemIds.length !== card.itemIds.length ||
+        previousCard.itemIds.some((id, itemIndex) => id !== card.itemIds[itemIndex])
+      );
     });
   });
+};
+
+const restoreContainer = (current: ContainerSection, saved: ContainerSection): ContainerSection => {
+  const section = { ...current, layouts: saved.layouts };
+  const deck = current.options.smart;
+  const snapshot = saved.options.smart;
+  if (deck === snapshot) return section;
+
+  // Restore the card list before assigning items. Keep titles, flags and
+  // rotation preferences edited since the layout change.
+  if (!snapshot) {
+    const { smart: _smart, ...options } = current.options;
+    return { ...section, options };
+  }
+  if (!deck) return { ...section, options: { ...current.options, smart: snapshot } };
+  const existing = new Map(deck.states.map((card) => [card.id, card]));
+  const states = snapshot.states.map((card) => existing.get(card.id) ?? card);
+  const enabled = states.length && deck.states.length ? deck.enabled : snapshot.enabled;
+  return { ...section, options: { ...current.options, smart: { ...deck, enabled, states } } };
 };
 
 export const restoreLayout = (current: Board, snapshot: Board): Board | null => {
@@ -55,7 +80,7 @@ export const restoreLayout = (current: Board, snapshot: Board): Board | null => 
     sections: current.sections.map((section) => {
       if (section.kind !== "container") return section;
       const saved = savedContainers.get(section.id);
-      return saved ? { ...section, layouts: saved.layouts } : section;
+      return saved ? restoreContainer(section, saved) : section;
     }),
   };
 

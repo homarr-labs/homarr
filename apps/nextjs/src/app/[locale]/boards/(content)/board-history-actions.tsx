@@ -10,6 +10,7 @@ import {
   getBoardSaveBaseline,
   getBoardSaveScope,
   getItemsForLayoutRestore,
+  getReconciledDraft,
   useUpdateBoard,
 } from "@homarr/boards/updater";
 import { hotkeys } from "@homarr/definitions";
@@ -59,7 +60,10 @@ export const useBoardHistory = () => {
     if (!snapshot) return;
     const inverse = direction === "undo" ? "redo" : "undo";
     const current = updateBoard((draft) => {
-      if (getBoardSaveBaseline(draft) !== history.baseline || lostLayoutDestination(snapshot, draft)) return null;
+      // Redo may recreate a card that Undo removed. Reject stale actions against
+      // a changed draft instead of requiring the target cards to exist already.
+      if (getBoardSaveBaseline(draft) !== history.baseline || getReconciledDraft(history.current) !== draft)
+        return null;
       return restoreLayout(draft, { ...snapshot, items: getItemsForLayoutRestore(snapshot, draft) });
     });
     if (!current) return;
