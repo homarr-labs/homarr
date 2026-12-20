@@ -42,7 +42,7 @@ export const hasLayoutChange = (previous: Board, next: Board) => {
   });
 };
 
-export const restoreLayout = (current: Board, snapshot: Board): Board => {
+export const restoreLayout = (current: Board, snapshot: Board): Board | null => {
   const currentItems = new Map(current.items.map((item) => [item.id, item]));
   const savedContainers = new Map(containers(snapshot).map((section) => [section.id, section]));
   let restored: Board = {
@@ -62,7 +62,10 @@ export const restoreLayout = (current: Board, snapshot: Board): Board => {
   for (const section of savedContainers.values()) {
     if (!section.options.smart?.states.length) continue;
     const cards = getDeckCardsForEdit(snapshot, section.id).map(({ id, itemIds }) => ({ cardId: id, itemIds }));
-    restored = updateContainerDeck(restored, section.id, { type: "restore", cards });
+    const next = updateContainerDeck(restored, section.id, { type: "restore", cards });
+    // A rejected deck change returns its input. Abort the entire history step.
+    if (next === restored) return null;
+    restored = next;
   }
   return restored;
 };
