@@ -12,6 +12,7 @@ import { boardTabSearchParam, BoardTabsProvider } from "@homarr/boards/tabs";
 import type { Board } from "./_types";
 
 interface LayoutHistory {
+  baseline: Board;
   current: Board;
   undo: Board[];
   redo: Board[];

@@ -2,9 +2,16 @@ import { useContext, useLayoutEffect } from "react";
 import { Menu, Tooltip } from "@mantine/core";
 import { useHotkeys } from "@mantine/hooks";
 import { IconArrowBackUp, IconArrowForwardUp } from "@tabler/icons-react";
+import { useIsMutating, useQueryClient } from "@tanstack/react-query";
+import type { MutationFilters } from "@tanstack/react-query";
 
 import { useRequiredBoard } from "@homarr/boards/context";
-import { getBoardSaveBaseline, useUpdateBoard } from "@homarr/boards/updater";
+import {
+  getBoardSaveBaseline,
+  getBoardSaveScope,
+  getItemsForLayoutRestore,
+  useUpdateBoard,
+} from "@homarr/boards/updater";
 import { hotkeys } from "@homarr/definitions";
 import { useIsModalOpen } from "@homarr/modals";
 import { useI18n } from "@homarr/translation/client";
@@ -12,10 +19,16 @@ import { useI18n } from "@homarr/translation/client";
 import { useAddInPlaceSession } from "~/components/board/in-place-editor/store";
 import { HeaderButton } from "~/components/layout/header/button";
 import { LayoutHistoryContext } from "../_providers";
-import { hasLayoutChange, restoreLayout } from "./board-history";
+import { hasLayoutChange, lostLayoutDestination, restoreLayout } from "./board-history";
 
 export const useBoardHistory = () => {
   const board = useRequiredBoard();
+  const client = useQueryClient();
+  const saves: MutationFilters = {
+    predicate: (mutation) => mutation.options.scope?.id === getBoardSaveScope(board.id),
+  };
+  const saving = useIsMutating(saves) > 0;
+  const baseline = getBoardSaveBaseline(board);
   const { updateBoard } = useUpdateBoard();
   const isModalOpen = useIsModalOpen();
   const session = useAddInPlaceSession();
@@ -25,30 +38,30 @@ export const useBoardHistory = () => {
 
   useLayoutEffect(() => {
     setHistory((state) => {
-      if (!state) return { current: board, undo: [], redo: [] };
+      // Saving a removal can delete the item's dependent rows. History cannot
+      // recreate those rows, even if another edit keeps the editor open.
+      if (saving) return null;
+      if (!state || state.baseline !== baseline || lostLayoutDestination(state.current, board)) {
+        return { baseline, current: board, undo: [], redo: [] };
+      }
       const previous = state.current;
       if (previous === board) return state;
-      // Never replay a placement into a deleted tab or container, or across a refetch.
-      if (
-        getBoardSaveBaseline(previous) !== getBoardSaveBaseline(board) ||
-        (previous.sections !== board.sections &&
-          previous.sections.some(({ id }) => !board.sections.some((section) => section.id === id)))
-      ) {
-        return { current: board, undo: [], redo: [] };
-      }
       if (hasLayoutChange(previous, board)) {
-        return { current: board, undo: [...state.undo, previous], redo: [] };
+        return { baseline, current: board, undo: [...state.undo, previous], redo: [] };
       }
       return { ...state, current: board };
     });
-  }, [board, setHistory]);
+  }, [baseline, board, saving, setHistory]);
 
   const step = (direction: "undo" | "redo") => {
-    if (!history || session) return;
+    if (!history || session || saving || client.isMutating(saves)) return;
     const snapshot = history[direction].at(-1);
     if (!snapshot) return;
     const inverse = direction === "undo" ? "redo" : "undo";
-    const current = updateBoard((draft) => restoreLayout(draft, snapshot));
+    const current = updateBoard((draft) => {
+      if (getBoardSaveBaseline(draft) !== history.baseline || lostLayoutDestination(snapshot, draft)) return null;
+      return restoreLayout(draft, { ...snapshot, items: getItemsForLayoutRestore(snapshot, draft) });
+    });
     if (!current) return;
     setHistory({
       ...history,
@@ -61,6 +74,7 @@ export const useBoardHistory = () => {
   const shortcut = (direction: "undo" | "redo") => (event: KeyboardEvent) => {
     if (
       event.defaultPrevented ||
+      saving ||
       session ||
       isModalOpen ||
       document.querySelector('[role="dialog"][aria-modal="true"], dialog[open]')
@@ -75,7 +89,7 @@ export const useBoardHistory = () => {
     [hotkeys.redoBoardEditAlternate, shortcut("redo"), { preventDefault: false }],
   ]);
 
-  return { history, step, disabled: !!session };
+  return { history, step, disabled: !!session || saving };
 };
 
 export const BoardHistoryActions = ({

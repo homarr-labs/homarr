@@ -5,6 +5,18 @@ import type { Board, ContainerSection } from "../_types";
 const containers = (board: Board) =>
   board.sections.filter((section): section is ContainerSection => section.kind === "container");
 
+export const lostLayoutDestination = (previous: Board, next: Board) => {
+  if (previous.sections === next.sections) return false;
+  const sections = new Map(next.sections.map((section) => [section.id, section]));
+  return previous.sections.some((section) => {
+    const current = sections.get(section.id);
+    if (!current || current.kind !== section.kind) return true;
+    if (section === current || section.kind !== "container" || current.kind !== "container") return false;
+    const cards = current.options.smart?.states;
+    return section.options.smart?.states.some(({ id }) => !cards?.some((card) => card.id === id));
+  });
+};
+
 // The updater structurally shares unchanged layouts, including on widget option edits.
 export const hasLayoutChange = (previous: Board, next: Board) => {
   if (previous.items.length !== next.items.length) return true;

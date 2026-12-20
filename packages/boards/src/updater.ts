@@ -24,6 +24,29 @@ export { getReconciledDraft } from "./board-revision";
 
 export const getBoardSaveBaseline = (board: Board) => getBoardRevision(board).saved.board;
 
+export const getBoardSaveScope = (id: string) => `board-save:${id}`;
+
+// A widget save can finish while the item is absent from the draft. Only replay
+// confirmed fields that the editor had not changed before removing the item.
+export const getItemsForLayoutRestore = (snapshot: Board, current: Board) => {
+  const { saved, updates } = getBoardRevision(current);
+  if (!updates?.size) return snapshot.items;
+  const previous = getBoardRevision(snapshot).updates;
+  const present = new Set(current.items.map(({ id }) => id));
+  return snapshot.items.map((item) => {
+    const patch = updates.get(item.id);
+    if (!patch || present.has(item.id)) return item;
+    const original = saved.board.items.find(({ id }) => id === item.id);
+    if (!original || original.instanceId !== item.instanceId) return item;
+    const earlier = previous?.get(item.id);
+    const fields = Object.entries(patch).filter(([key]) => {
+      const expected = earlier && Object.hasOwn(earlier, key) ? earlier[key] : original.options[key];
+      return replaceEqualDeep(item.options[key], expected) === item.options[key];
+    });
+    return { ...item, options: { ...item.options, ...Object.fromEntries(fields) } };
+  });
+};
+
 type Board = RouterOutputs["board"]["getHomeBoard"];
 type BoardIdentity = Pick<Board, "id" | "name">;
 type UpdateCallback = (previous: Board) => Board | null;
@@ -140,7 +163,7 @@ export const useBoardSaveOptions = (id: string) => {
 
     return {
       mutationKey: getMutationKey(clientApi.board.saveEditorBoard),
-      scope: { id: `board-save:${id}` },
+      scope: { id: getBoardSaveScope(id) },
       mutationFn: async (draft: Board) => {
         const revision = getBoardRevision(draft);
         if (revision.saved.recover) await revision.saved.recover(draft);
