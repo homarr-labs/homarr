@@ -14,13 +14,14 @@ import {
   withHttpRequestSignalAsync,
 } from "@homarr/core/infrastructure/http";
 
-import { createKeyedFingerprint } from "@homarr/common/server";
+import { createKeyedFingerprint, ParseError } from "@homarr/common/server";
 
 import { HandleIntegrationErrors } from "../base/errors/decorator";
 import { integrationAxiosHttpErrorHandler } from "../base/errors/http";
 import type { IntegrationTestingInput } from "../base/integration";
 import { Integration } from "../base/integration";
 import type { IntegrationHttpAuthentication } from "../http-auth";
+import { TestConnectionError } from "../base/test-connection/test-connection-error";
 import type { TestingResult } from "../base/test-connection/test-connection-service";
 import type { IMediaServerIntegration } from "../interfaces/media-server/media-server-integration";
 import type { CurrentSessionsInput, StreamSession } from "../interfaces/media-server/media-server-types";
@@ -171,7 +172,12 @@ export class JellyfinIntegration extends Integration implements IMediaServerInte
   protected async testingAsync(input: IntegrationTestingInput): Promise<TestingResult> {
     const api = await this.getApiAsync(input.axiosInstance);
     const systemApi = getSystemApi(api);
-    await systemApi.getPingSystem();
+    const { data } = await systemApi.getPingSystem();
+    // With the base path missing, Jellyfin can redirect the ping to its web UI and return HTTP 200.
+    const serverName = typeof data === "string" ? data.trim() : "";
+    if (!serverName || serverName.startsWith("<")) {
+      return TestConnectionError.ParseResult(new ParseError("Expected a Jellyfin server name from /System/Ping"));
+    }
     return { success: true };
   }
 
