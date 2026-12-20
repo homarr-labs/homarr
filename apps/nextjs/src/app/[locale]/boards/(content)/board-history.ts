@@ -32,7 +32,8 @@ export const hasLayoutChange = (previous: Board, next: Board) => {
   const byId = new Map(containers(previous).map((section) => [section.id, section]));
   return containers(next).some((section) => {
     const original = byId.get(section.id);
-    if (!original || original === section) return false;
+    if (!original) return true;
+    if (original === section) return false;
     if (original.layouts !== section.layouts) return true;
     const cards = original.options.smart?.states ?? [];
     const nextCards = section.options.smart?.states ?? [];
@@ -69,7 +70,21 @@ const restoreContainer = (current: ContainerSection, saved: ContainerSection): C
 
 export const restoreLayout = (current: Board, snapshot: Board): Board | null => {
   const currentItems = new Map(current.items.map((item) => [item.id, item]));
-  const savedContainers = new Map(containers(snapshot).map((section) => [section.id, section]));
+  const savedContainers = containers(snapshot);
+  const missing = new Map(savedContainers.map((section) => [section.id, section]));
+  const sections: Board["sections"] = [];
+  for (const section of current.sections) {
+    if (section.kind !== "container") {
+      sections.push(section);
+      continue;
+    }
+    const saved = missing.get(section.id);
+    if (!saved) continue;
+    sections.push(restoreContainer(section, saved));
+    missing.delete(section.id);
+  }
+  // New containers are appended by the board editor.
+  sections.push(...missing.values());
   let restored: Board = {
     ...current,
     // Use the saved definition only when bringing a removed item back.
@@ -77,14 +92,10 @@ export const restoreLayout = (current: Board, snapshot: Board): Board | null => 
       const item = currentItems.get(saved.id) ?? saved;
       return { ...item, layouts: saved.layouts };
     }),
-    sections: current.sections.map((section) => {
-      if (section.kind !== "container") return section;
-      const saved = savedContainers.get(section.id);
-      return saved ? restoreContainer(section, saved) : section;
-    }),
+    sections,
   };
 
-  for (const section of savedContainers.values()) {
+  for (const section of savedContainers) {
     if (!section.options.smart?.states.length) continue;
     const cards = getDeckCardsForEdit(snapshot, section.id).map(({ id, itemIds }) => ({ cardId: id, itemIds }));
     const next = updateContainerDeck(restored, section.id, { type: "restore", cards });

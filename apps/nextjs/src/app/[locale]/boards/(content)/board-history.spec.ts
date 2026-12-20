@@ -6,6 +6,7 @@ import { containerDeckOptionsSchema, deckCardItemLimit } from "@homarr/validatio
 import { BoardMockBuilder } from "~/components/board/items/actions/test/mocks/board-mock";
 import { ContainerSectionMockBuilder } from "~/components/board/items/actions/test/mocks/container-section-mock";
 import { ItemMockBuilder } from "~/components/board/items/actions/test/mocks/item-mock";
+import { addContainerCallback } from "~/components/board/sections/container/actions/add-container";
 import { hasLayoutChange, lostLayoutDestination, restoreLayout } from "./board-history";
 
 const board = new BoardMockBuilder()
@@ -28,6 +29,17 @@ const fullCard = (lastId: string) => {
 };
 
 describe("board layout history", () => {
+  it("undoes and redoes a new container without changing existing containers or tabs", () => {
+    const initial = new BoardMockBuilder().addEmptySection({ id: "home" }).addLayout().build();
+    const existing = addContainerCallback("home")(initial);
+    const added = addContainerCallback("home")(existing);
+    expect(hasLayoutChange(existing, added)).toBe(true);
+    const undone = restoreLayout(added, existing);
+    assert.isNotNull(undone);
+    expect(undone).toEqual(existing);
+    expect(restoreLayout(undone, added)).toEqual(added);
+  });
+
   it("restores widget placement without reverting edits to its options", () => {
     const moved = {
       ...board,
