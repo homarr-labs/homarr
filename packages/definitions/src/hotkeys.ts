@@ -1,5 +1,8 @@
 export const hotkeys = {
   toggleBoardEdit: "mod+e",
+  undoBoardEdit: "mod+z",
+  redoBoardEdit: "mod+shift+z",
+  redoBoardEditAlternate: "ctrl+y",
   toggleColorScheme: "mod+j",
   saveNotebook: "mod+s",
   openSpotlight: "mod+k",

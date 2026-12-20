@@ -25,12 +25,19 @@ import { useContainerActions } from "~/components/board/sections/container/conta
 import { useBoardTabActions } from "~/components/board/tabs/use-board-tab-actions";
 import { IntegrationSelectModal } from "~/components/integration/integration-select-modal";
 import { HeaderButton } from "~/components/layout/header/button";
+import { BoardHistoryActions, useBoardHistory } from "./board-history-actions";
 
 export default function BoardEditActions() {
-  return <AddMenu />;
+  const actions = useBoardHistory();
+  return (
+    <>
+      <BoardHistoryActions actions={actions} />
+      <AddMenu actions={actions} />
+    </>
+  );
 }
 
-const AddMenu = () => {
+const AddMenu = ({ actions }: { actions: ReturnType<typeof useBoardHistory> }) => {
   const [menuOpened, setMenuOpened] = useState(false);
   const { data: session } = useSession();
   const board = useRequiredBoard();
@@ -102,6 +109,8 @@ const AddMenu = () => {
         </Menu.Target>
       </Tooltip>
       <Menu.Dropdown style={{ transform: "translate(-3px, 0)" }}>
+        <BoardHistoryActions actions={actions} menu />
+        <Menu.Divider hiddenFrom="md" />
         <Menu.Item leftSection={<IconResize size={20} />} onClick={handleSelectItem}>
           {tBoard("emptyState.addWidget")}
         </Menu.Item>
