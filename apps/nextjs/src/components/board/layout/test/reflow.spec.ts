@@ -128,35 +128,36 @@ describe("dashboard layout reflow", () => {
 
   test("maps a displayed row back to the saved row below a collapsed container", () => {
     const placements = [
-      { id: "section", x: 0, y: 2, w: 2, h: 3 },
-      { id: "below", x: 0, y: 5, w: 2, h: 1 },
+      { id: "section", type: "section", x: 0, y: 2, w: 2, h: 3 },
+      { id: "below", type: "item", x: 0, y: 6, w: 2, h: 1 },
     ];
     const options = { columnCount: 3, collapsedItemIds: new Set(["section"]) };
-    const moved = { id: "moved", x: 0, w: 1 };
+    const moved = { id: "moved", type: "item", x: 0, y: 0, w: 1, h: 1 };
 
-    expect(getCollapsedDisplayLayout(placements, options)[1]).toMatchObject({ id: "below", y: 2.5 });
+    expect(getCollapsedDisplayLayout(placements, options)[1]).toMatchObject({ id: "below", y: 3.5 });
     expect(getSavedRowForCollapsedDisplayRow(placements, options, moved, 1)).toBe(1);
     expect(getSavedRowForCollapsedDisplayRow(placements, options, moved, 2.5)).toBe(5);
     expect(getSavedRowForCollapsedDisplayRow(placements, options, moved, 3.5)).toBe(6);
   });
 
-  test("never maps a displayed row into the hidden rows of a collapsed container", () => {
-    const placements = [{ id: "section", x: 0, y: 2, w: 2, h: 3 }];
+  test("lands below a collapsed container when the pointer is over its hidden rows", () => {
+    const placements = [{ id: "section", type: "section", x: 0, y: 2, w: 2, h: 3 }];
     const options = { columnCount: 3, collapsedItemIds: new Set(["section"]) };
-    const moved = { id: "moved", x: 1, w: 1 };
+    const moved = { id: "moved", type: "item", x: 1, y: 0, w: 1, h: 1 };
 
-    // Closer to the header row than to the row below the container.
-    expect(getSavedRowForCollapsedDisplayRow(placements, options, moved, 2.2)).toBe(2);
-    // Halfway: the tie goes to the row below the container.
-    expect(getSavedRowForCollapsedDisplayRow(placements, options, moved, 2.25)).toBe(5);
+    // The container keeps its row, so every row it covers resolves to the row below it.
+    expect(getSavedRowForCollapsedDisplayRow(placements, options, moved, 2)).toBe(5);
     expect(getSavedRowForCollapsedDisplayRow(placements, options, moved, 2.4)).toBe(5);
+    // Halfway between the row above the container and the row below it: the tie goes down.
+    expect(getSavedRowForCollapsedDisplayRow(placements, options, moved, 1.75)).toBe(5);
+    expect(getSavedRowForCollapsedDisplayRow(placements, options, moved, 1.7)).toBe(1);
   });
 
   test("only undoes collapsed space in the columns the moved item covers", () => {
     const placements = [
-      { id: "upper", x: 0, y: 1, w: 2, h: 3 },
-      { id: "lower", x: 0, y: 4, w: 2, h: 3 },
-      { id: "moved", x: 0, y: 0, w: 2, h: 4 },
+      { id: "upper", type: "section", x: 0, y: 1, w: 2, h: 3 },
+      { id: "lower", type: "section", x: 0, y: 4, w: 2, h: 3 },
+      { id: "moved", type: "section", x: 0, y: 7, w: 2, h: 4 },
     ];
     const options = {
       columnCount: 4,
@@ -166,10 +167,36 @@ describe("dashboard layout reflow", () => {
         ["lower", 0.25],
       ]),
     };
+    const moved = { id: "moved", type: "section", x: 1, y: 7, w: 1, h: 4 };
 
     // Each container hides 2.75 rows above saved row 7; the moved item never shifts itself.
-    expect(getSavedRowForCollapsedDisplayRow(placements, options, { id: "moved", x: 1, w: 1 }, 1.5)).toBe(7);
-    expect(getSavedRowForCollapsedDisplayRow(placements, options, { id: "moved", x: 2, w: 2 }, 1.5)).toBe(2);
+    expect(getSavedRowForCollapsedDisplayRow(placements, options, moved, 1.5)).toBe(7);
+    expect(getSavedRowForCollapsedDisplayRow(placements, options, { ...moved, x: 2, w: 2 }, 1.5)).toBe(2);
+  });
+
+  test("counts an expanded neighbour that keeps the moved item from compacting", () => {
+    const placements = [
+      { id: "collapsed", type: "section", x: 0, y: 0, w: 1, h: 4 },
+      { id: "expanded", type: "section", x: 1, y: 0, w: 1, h: 4 },
+    ];
+    const options = { columnCount: 2, collapsedItemIds: new Set(["collapsed"]) };
+    const moved = { id: "moved", type: "item", x: 0, y: 9, w: 2, h: 1 };
+
+    // Saved rows 4 to 7 are all displayed at row 4, right below the expanded neighbour: the first one is kept.
+    expect(getSavedRowForCollapsedDisplayRow(placements, options, moved, 4)).toBe(4);
+    expect(getSavedRowForCollapsedDisplayRow(placements, options, moved, 4.6)).toBe(8);
+  });
+
+  test("keeps the requested row when the moved item pushes another item down", () => {
+    const placements = [
+      { id: "section", type: "section", x: 0, y: 0, w: 2, h: 3 },
+      { id: "clock", type: "item", x: 0, y: 3, w: 2, h: 1 },
+    ];
+    const options = { columnCount: 2, collapsedItemIds: new Set(["section"]) };
+    const moved = { id: "moved", type: "item", x: 0, y: 8, w: 1, h: 1 };
+
+    expect(getSavedRowForCollapsedDisplayRow(placements, options, moved, 0.5)).toBe(3);
+    expect(getSavedRowForCollapsedDisplayRow(placements, options, moved, 1.5)).toBe(4);
   });
 
   test("pins a moved or expanded item and pushes collisions out of the way", () => {

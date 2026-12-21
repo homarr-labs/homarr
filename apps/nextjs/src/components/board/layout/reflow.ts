@@ -1,5 +1,5 @@
 import { COLLAPSED_SECTION_ROW_COUNT } from "./constants";
-import { doGridPlacementsOverlap } from "@homarr/boards/grid";
+import { doGridPlacementsOverlap, resolvePinnedGridCollisions } from "@homarr/boards/grid";
 
 import { normalizeGridPlacement } from "./geometry";
 import type { GridPlacement } from "./types";
@@ -85,40 +85,44 @@ export const getCollapsedDisplayLayout = <TPlacement extends GridPlacement>(
 };
 
 /**
- * Inverse of `getCollapsedDisplayLayout` for an item that is being placed among
- * saved `placements`: the saved row displayed closest to `displayRow`. A row
- * hidden inside a collapsed container is never returned, and a tie goes to the
- * lower row, so a pointer just below a collapsed header lands under it.
+ * Inverse of `getCollapsedDisplayLayout` for an item that is being moved among
+ * saved `placements`: the saved row whose resulting position is displayed
+ * closest to `displayRow`. Each candidate row is resolved like a move, so
+ * neighbours that hold the item back count. Between two displayed rows a tie
+ * goes to the lower one, like rounding; saved rows that are displayed alike
+ * keep the first, which leaves no hidden gap above the item.
  */
 export const getSavedRowForCollapsedDisplayRow = <TPlacement extends GridPlacement>(
   placements: readonly TPlacement[],
   options: CollapsedLayoutOptions,
-  item: Pick<GridPlacement, "id" | "x" | "w">,
+  item: TPlacement,
   displayRow: number,
 ) => {
-  const collapsedPlacements = placements.filter(
-    (placement) =>
-      placement.id !== item.id &&
-      options.collapsedItemIds.has(placement.id) &&
-      item.x < placement.x + placement.w &&
-      item.x + item.w > placement.x,
-  );
-  const displayById = new Map(
-    getCollapsedDisplayLayout(collapsedPlacements, options).map((placement) => [placement.id, placement]),
+  const neighbours = placements.filter((placement) => placement.id !== item.id);
+  const collapsedPlacements = neighbours.filter(
+    (placement) => options.collapsedItemIds.has(placement.id) && doGridPlacementsOverlapHorizontally(item, placement),
   );
   const hiddenRowCount = collapsedPlacements.reduce((sum, placement) => sum + placement.h, 0);
   const firstRow = Math.max(0, Math.floor(displayRow));
   let savedRow = firstRow;
   let closestDistance = Number.POSITIVE_INFINITY;
+  let closestDisplayRow = Number.NEGATIVE_INFINITY;
   for (let row = firstRow; row <= firstRow + hiddenRowCount + 1; row += 1) {
+    // A row hidden inside a collapsed container is never a target of its own.
     if (collapsedPlacements.some((placement) => row > placement.y && row < placement.y + placement.h)) continue;
-    // ponytail: only the rows removed above the item are undone. An item that the display reflow
-    // pushes below a taller neighbour previews lower than the pointer; simulate the move to fix that.
-    const shift = getCollapsedVerticalShift({ ...item, y: row, h: 1 }, collapsedPlacements, displayById);
-    const distance = Math.abs(row - shift - displayRow);
-    if (distance <= closestDistance) {
-      savedRow = row;
+    const moved = { ...item, y: row };
+    const resolved = resolvePinnedGridCollisions([...neighbours, moved], moved, options.columnCount);
+    const savedPlacement = resolved.find((placement) => placement.id === item.id);
+    const displayedPlacement = getCollapsedDisplayLayout(resolved, options).find(
+      (placement) => placement.id === item.id,
+    );
+    if (!savedPlacement || !displayedPlacement) continue;
+    const distance = Math.abs(displayedPlacement.y - displayRow);
+    const isLowerDisplayRow = displayedPlacement.y > closestDisplayRow;
+    if (distance < closestDistance || (distance === closestDistance && isLowerDisplayRow)) {
+      savedRow = savedPlacement.y;
       closestDistance = distance;
+      closestDisplayRow = displayedPlacement.y;
     }
   }
   return savedRow;

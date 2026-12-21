@@ -53,6 +53,8 @@ export interface GridEditorRenderProps {
   transactionPlacements: readonly SectionGridPlacement[];
   /** Set while collapsed children compact this grid's display; previews must apply it too. */
   collapsedLayout: CollapsedDisplayLayoutOptions | null;
+  /** Rows a collapsed container takes in this grid, for one that is dragged in from another grid. */
+  collapsedRowCount: number;
   minimumDisplayHeights?: ReadonlyMap<string, number>;
   canvasScale?: number;
   className: string;

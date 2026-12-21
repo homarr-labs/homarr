@@ -40,23 +40,30 @@ export const useGridInteraction = (interactionStore: GridInteractionStore<GridIn
   return useSyncExternalStore(subscribe, getSnapshot, getSnapshot);
 };
 
+interface DragCollapsedLayoutGrid {
+  columnCount: number;
+  collapsedLayout?: CollapsedDisplayLayoutOptions | null;
+  /** Rows a collapsed container takes in this grid, for one that is dragged in. */
+  collapsedRowCount?: number;
+}
+
 /**
  * The display-only layout a drag preview keeps: the grid's collapsed children,
  * plus a collapsed container that is dragged in from another grid.
  */
 export const getDragCollapsedLayout = (
-  collapsedLayout: CollapsedDisplayLayoutOptions | null | undefined,
-  columnCount: number,
+  { columnCount, collapsedLayout, collapsedRowCount }: DragCollapsedLayoutGrid,
   activeId: string,
   isActiveCollapsed = false,
 ): CollapsedDisplayLayoutOptions | null => {
   if (!isActiveCollapsed || collapsedLayout?.collapsedItemIds.has(activeId)) return collapsedLayout ?? null;
-  // ponytail: this grid has not measured the incoming header, so it previews at the default
-  // collapsed height; register the grid's own collapsed row count to match the drop exactly.
+  const collapsedRowCountById = new Map(collapsedLayout?.collapsedRowCountById);
+  if (collapsedRowCount !== undefined) collapsedRowCountById.set(activeId, collapsedRowCount);
   return {
     ...collapsedLayout,
     columnCount,
     collapsedItemIds: new Set([...(collapsedLayout?.collapsedItemIds ?? []), activeId]),
+    collapsedRowCountById,
   };
 };
 
@@ -67,6 +74,7 @@ interface GridPreviewLayerProps {
   placements: readonly SectionGridPlacement[];
   logicalPlacements: readonly SectionGridPlacement[];
   collapsedLayout?: CollapsedDisplayLayoutOptions | null;
+  collapsedRowCount?: number;
   minimumDisplayHeights?: ReadonlyMap<string, number>;
   gridRef: RefObject<HTMLDivElement | null>;
   entryElements: ReadonlyMap<string, HTMLElement>;
@@ -80,6 +88,7 @@ export const GridPreviewLayer = ({
   placements,
   logicalPlacements,
   collapsedLayout,
+  collapsedRowCount,
   minimumDisplayHeights,
   gridRef,
   entryElements,
@@ -98,9 +107,13 @@ export const GridPreviewLayer = ({
   const compactLayout = useMemo(
     () =>
       previewColumnCount !== undefined && activeId !== undefined
-        ? getDragCollapsedLayout(collapsedLayout, previewColumnCount, activeId, isActiveCollapsed)
+        ? getDragCollapsedLayout(
+            { columnCount: previewColumnCount, collapsedLayout, collapsedRowCount },
+            activeId,
+            isActiveCollapsed,
+          )
         : null,
-    [activeId, collapsedLayout, isActiveCollapsed, previewColumnCount],
+    [activeId, collapsedLayout, collapsedRowCount, isActiveCollapsed, previewColumnCount],
   );
   const previewDisplayPlacements = useMemo(() => {
     if (!previewGrid) return placements;

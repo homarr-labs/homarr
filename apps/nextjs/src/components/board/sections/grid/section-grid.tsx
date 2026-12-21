@@ -62,6 +62,10 @@ const rendersContainerHeader = (container: ContainerSectionItem, autoExpandTarge
   container.options.showLabel &&
   !(autoExpandTargetSectionIds.has(container.id) && container.options.autoExpand.inactiveDisplay === "hidden");
 
+/** Rows a collapsed container takes: its header, the card inset above it and the gap below it. */
+const getCollapsedHeaderRowCount = (canvasScale: number, topInset: number, rowsPerPixel: number) =>
+  (CONTAINER_HEADER_HEIGHT * calculateBoardUiScale(canvasScale) * canvasScale + topInset + 10) * rowsPerPixel;
+
 interface SectionGridProps {
   section: Exclude<Section, { kind: "container" }> | ContainerSectionItem;
   columnCount: number;
@@ -228,12 +232,11 @@ export const SectionGrid = ({
 
     const collapsedRowCountById = new Map<string, number>();
     if (collapsedRowsPerPixel !== undefined) {
-      const headerHeight = CONTAINER_HEADER_HEIGHT * calculateBoardUiScale(canvasScale) * canvasScale;
       for (const child of innerSections) {
         if (!rendersContainerHeader(child, autoExpandTargetSectionIds)) continue;
         let topInset = CONTAINER_CARD_INSET;
         if (railPlacement !== "main" && child.yOffset === 0) topInset = 0;
-        collapsedRowCountById.set(child.id, (headerHeight + topInset + 10) * collapsedRowsPerPixel);
+        collapsedRowCountById.set(child.id, getCollapsedHeaderRowCount(canvasScale, topInset, collapsedRowsPerPixel));
       }
     }
     for (const id of hiddenInactiveIds) collapsedRowCountById.set(id, 0);
@@ -364,11 +367,13 @@ export const SectionGrid = ({
   // is a circular reference - CSS invalidates the whole group rather than using "the old value",
   // silently breaking every icon/text/custom-CSS size that compensates off it for descendants.
   const combinedUiScale = calculateBoardUiScale(canvasScale) / contentScale;
+  // Convert the fixed header and visual insets into this grid's row units.
+  const rowsPerPixel = 1 / (effectiveContentScale * LOGICAL_GRID_PITCH * rowScale);
   useLayoutEffect(() => {
     if (!hasLabeledCollapsibleChildren && !hasFitContentChildren) return;
-    // Convert the fixed header and visual insets into this grid's row units.
-    setCollapsedRowsPerPixel(1 / (effectiveContentScale * LOGICAL_GRID_PITCH * rowScale));
-  }, [effectiveContentScale, hasFitContentChildren, hasLabeledCollapsibleChildren, rowScale]);
+    setCollapsedRowsPerPixel(rowsPerPixel);
+  }, [hasFitContentChildren, hasLabeledCollapsibleChildren, rowsPerPixel]);
+  const collapsedRowCount = getCollapsedHeaderRowCount(canvasScale, CONTAINER_CARD_INSET, rowsPerPixel);
   // A collapsed container's compact coordinates are display-only. Its own
   // nested grid, and every grid below it, stays inactive until it is expanded.
   const isCollapsedContainer = section.kind === "container" && collapsedSectionIds.has(section.id);
@@ -405,6 +410,7 @@ export const SectionGrid = ({
       placementMaxRowCount,
       placements: collapsedPlacements,
       collapsedLayout,
+      collapsedRowCount,
       minimumDisplayHeights: displayHeights,
       canvasScale,
       transactionPlacements: placements,
@@ -419,6 +425,7 @@ export const SectionGrid = ({
     displayHeights,
     collapsedLayout,
     collapsedPlacements,
+    collapsedRowCount,
     displayedInnerSections,
     displayedItems,
     editorClassName,

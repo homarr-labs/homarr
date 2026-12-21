@@ -113,6 +113,7 @@ interface RegisteredGrid {
   element: HTMLElement;
   collapsed?: boolean;
   collapsedLayout?: CollapsedDisplayLayoutOptions | null;
+  collapsedRowCount?: number;
 }
 
 interface ActiveTransaction {
@@ -503,12 +504,21 @@ export const BoardGridEditorProvider = ({ children }: PropsWithChildren) => {
       const state = commitGridTransaction(
         renderedPreview ? { ...active.transaction, preview: renderedPreview } : active.transaction,
       );
-      const snapshots: CommitSectionGridInput[] = state.grids.map((grid) => ({
-        layoutId: active.layoutId,
-        sectionId: grid.id,
-        cardId: active.cardIds.get(grid.id),
-        placements: grid.placements,
-      }));
+      // A collapsed container joins the transaction only as a drop target. Unless the drop changed
+      // it, its hidden grid keeps its saved geometry, not the display-normalized one it registered.
+      const savedGrids = active.transaction.snapshot.grids;
+      const snapshots: CommitSectionGridInput[] = state.grids
+        .filter((grid) => {
+          if (!gridsRef.current.get(grid.id)?.collapsed) return true;
+          const savedPlacements = savedGrids.find((savedGrid) => savedGrid.id === grid.id)?.placements;
+          return !savedPlacements || !haveSameGridPlacements(grid.placements, savedPlacements);
+        })
+        .map((grid) => ({
+          layoutId: active.layoutId,
+          sectionId: grid.id,
+          cardId: active.cardIds.get(grid.id),
+          placements: grid.placements,
+        }));
       const hasChanges = commitSectionGrids(snapshots);
       if (!hasChanges) {
         clearInteraction();
@@ -862,6 +872,7 @@ export default function GridEditor({
   placements,
   transactionPlacements,
   collapsedLayout,
+  collapsedRowCount,
   minimumDisplayHeights,
   canvasScale = 1,
   className,
@@ -909,6 +920,7 @@ export default function GridEditor({
       section,
       rowProjection,
       collapsedLayout,
+      collapsedRowCount,
     },
     gridRef,
   );
@@ -968,6 +980,7 @@ export default function GridEditor({
         placements={placements}
         logicalPlacements={transactionPlacements}
         collapsedLayout={collapsedLayout}
+        collapsedRowCount={collapsedRowCount}
         minimumDisplayHeights={minimumDisplayHeights}
         gridRef={gridRef}
         entryElements={entryElements}
@@ -1007,7 +1020,7 @@ type GridTargetInput = Pick<
   | "canvasScale"
   | "section"
 > &
-  Pick<RegisteredGrid, "rowProjection" | "collapsedLayout"> & {
+  Pick<RegisteredGrid, "rowProjection" | "collapsedLayout" | "collapsedRowCount"> & {
     /** The card of a collapsed container, which takes the drops in place of its hidden grid. */
     collapsedCard?: HTMLElement | null;
   };
@@ -1025,6 +1038,7 @@ const useGridTarget = (
     section,
     rowProjection,
     collapsedLayout,
+    collapsedRowCount,
     collapsedCard,
   }: GridTargetInput,
   gridRef?: RefObject<HTMLElement | null>,
@@ -1065,11 +1079,13 @@ const useGridTarget = (
       element,
       collapsed: isCollapsed,
       collapsedLayout,
+      collapsedRowCount,
     });
   }, [
     cardId,
     collapsedCard,
     collapsedLayout,
+    collapsedRowCount,
     columnCount,
     depth,
     gridRef,
@@ -1088,7 +1104,17 @@ const useGridTarget = (
   return { depth, droppableRef };
 };
 
-type CollapsedGridDropTargetProps = Omit<GridTargetInput, "rowProjection" | "collapsedLayout" | "collapsedCard"> &
+type CollapsedGridDropTargetProps = Pick<
+  GridTargetInput,
+  | "sectionId"
+  | "cardId"
+  | "columnCount"
+  | "maxRowCount"
+  | "transactionPlacements"
+  | "minimumDisplayHeights"
+  | "canvasScale"
+  | "section"
+> &
   Pick<RegisteredGridEditor, "placements" | "host">;
 
 /**
@@ -1394,6 +1420,22 @@ const GridResizeHandles = ({
   });
 };
 
+const haveSameGridPlacements = (
+  placements: readonly SectionGridPlacement[],
+  otherPlacements: readonly SectionGridPlacement[],
+) =>
+  placements.length === otherPlacements.length &&
+  placements.every((placement) =>
+    otherPlacements.some(
+      (other) =>
+        other.id === placement.id &&
+        other.x === placement.x &&
+        other.y === placement.y &&
+        other.w === placement.w &&
+        other.h === placement.h,
+    ),
+  );
+
 const getPointerGridCoordinates = (
   candidate: RegisteredGrid,
   shape: { left: number; top: number; width: number; height: number },
@@ -1409,12 +1451,7 @@ const getPointerGridCoordinates = (
   const minimumDisplayHeights = interaction?.minimumDisplayHeights ?? candidate.minimumDisplayHeights;
   const previewPlacements = interaction?.state.grids.find((grid) => grid.id === candidate.id)?.placements;
   // Collapsed children compact the rows below them for display only, like the preview layer does.
-  const compactLayout = getDragCollapsedLayout(
-    candidate.collapsedLayout,
-    candidate.columnCount,
-    transaction.activeId,
-    isActiveCollapsed,
-  );
+  const compactLayout = getDragCollapsedLayout(candidate, transaction.activeId, isActiveCollapsed);
   let rowProjection = candidate.rowProjection;
   if (compactLayout) {
     rowProjection = createGridRowProjection(
@@ -1431,22 +1468,17 @@ const getPointerGridCoordinates = (
     columnCount: candidate.columnCount,
     verticalVisualScale: visualScale * rowScale,
   });
-  if (!coordinates || !compactLayout) return coordinates;
-
   // A displayed row is not a saved row once collapsed children hide the rows between them.
   const savedGrids = transaction.snapshot.grids;
   const active = savedGrids
     .find((grid) => grid.id === transaction.sourceGridId)
     ?.placements.find((placement) => placement.id === transaction.activeId);
-  const width = active?.w ?? 1;
+  if (!coordinates || !compactLayout || !active) return coordinates;
+
   const savedRow = getSavedRowForCollapsedDisplayRow(
     savedGrids.find((grid) => grid.id === candidate.id)?.placements ?? candidate.placements,
     compactLayout,
-    {
-      id: transaction.activeId,
-      x: Math.max(0, Math.min(coordinates.x, candidate.columnCount - width)),
-      w: width,
-    },
+    { ...active, x: Math.max(0, Math.min(coordinates.x, candidate.columnCount - active.w)) },
     logicalY,
   );
   return { x: coordinates.x, y: savedRow };
