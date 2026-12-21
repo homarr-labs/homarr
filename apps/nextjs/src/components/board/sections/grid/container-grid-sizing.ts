@@ -61,16 +61,21 @@ export const getContainerGridMetrics = ({
   // Keep a footer's height of usable widget space after the card insets.
   const minimumDeckRow = (DECK_FOOTER_HEIGHT + 2 * ITEM_CARD_INSET) / effectiveScale;
   const footerMargin = 1 / effectiveScale; // --deck-inset
-  const fitDeckRow =
-    hasDeck &&
-    section.height === 1 &&
-    innerSections.length === 0 &&
-    getLogicalGridSize(1) * contentScale > minimumDeckRow + footerMargin;
-  let deckInset = hasDeck ? (DECK_FOOTER_HEIGHT + DECK_PEEK_HEIGHT) / effectiveScale : 0;
-  if (fitDeckRow) deckInset += footerMargin;
+  const fitDeckRows =
+    hasDeck && innerSections.length === 0 && getLogicalGridSize(1) * contentScale > minimumDeckRow + footerMargin;
+  const peekHeight = section.height === 1 ? 0 : DECK_PEEK_HEIGHT;
+  let deckInset = hasDeck ? (DECK_FOOTER_HEIGHT + peekHeight) / effectiveScale : 0;
+  if (fitDeckRows) deckInset += footerMargin;
   const overhead =
     (blockInsetCount * CONTAINER_CARD_INSET) / effectiveScale + headerInset + nestedHeaderInset + deckInset;
-  return { logicalWidth, contentScale, nestedHeaderInset, fitDeckRow, minimumDeckRow, overhead };
+  return {
+    logicalWidth,
+    contentScale,
+    nestedHeaderInset,
+    fitDeckRows,
+    minimumDeckViewport: section.height * minimumDeckRow,
+    overhead,
+  };
 };
 
 const minimumHeightsCache = new WeakMap<
@@ -155,8 +160,9 @@ export const getContainerGridMinimumHeights = (
         new Map([...heights].filter(([id]) => !collapsedIds.has(id))),
       );
       const rowCount = Math.max(1, section.height, getLayoutRowCount(collapsedPlacements));
-      // Fit a single card row above the controls instead of pushing the next board row down.
-      if (metrics.fitDeckRow && rowCount === 1) return (metrics.minimumDeckRow + metrics.overhead) / LOGICAL_GRID_PITCH;
+      // Keep all visible rows above the controls without moving the next board row.
+      if (metrics.fitDeckRows && rowCount === section.height)
+        return (metrics.minimumDeckViewport + metrics.overhead) / LOGICAL_GRID_PITCH;
       return (
         (getLogicalGridSize(projection.getDisplayRow(rowCount)) * metrics.contentScale + metrics.overhead) /
         LOGICAL_GRID_PITCH
@@ -174,8 +180,8 @@ export const getContainerGridMinimumHeights = (
     if (!section.options.scrollable) {
       height = Math.max(height, ...cardChildren.map(getCardHeight));
     } else if (cards) {
-      const minimumViewport = metrics.fitDeckRow
-        ? metrics.minimumDeckRow
+      const minimumViewport = metrics.fitDeckRows
+        ? metrics.minimumDeckViewport
         : Math.max(
             getLogicalGridSize(1) * metrics.contentScale,
             DECK_FOOTER_HEIGHT / (canvasScale * parentContentScale),

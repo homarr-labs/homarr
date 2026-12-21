@@ -39,6 +39,7 @@ export default function StatsWidget({
   isEditMode,
   options,
   width,
+  height,
   displayMode,
   displayScale = 1,
 }: WidgetComponentProps<"stats">) {
@@ -215,8 +216,10 @@ export default function StatsWidget({
     }
   }
 
-  let physicalWidth = width;
-  if (!advanced && Number.isFinite(displayScale) && displayScale > 0) physicalWidth *= displayScale;
+  const scale = !advanced && Number.isFinite(displayScale) && displayScale > 0 ? displayScale : 1;
+  const physicalWidth = width * scale;
+  // The regular metric card needs 104 visual pixels before any surrounding padding.
+  const shortCards = !advanced && !table && !rows && height * scale < 104;
   let minimumWidth = 150;
   if (rows) minimumWidth = 200;
   if (advanced) minimumWidth = 280;
@@ -236,6 +239,7 @@ export default function StatsWidget({
       className={classes.root}
       data-advanced={advanced || undefined}
       data-table={table || undefined}
+      data-short-cards={shortCards || undefined}
       data-rows={rows || undefined}
       data-plain={plain || undefined}
       style={rootStyle}

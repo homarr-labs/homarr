@@ -330,9 +330,9 @@ export const SectionGrid = ({
       getLogicalGridSize(fittedViewportRowCount ?? viewportRowCountOverride ?? Math.max(requestedRowCount, 1)) *
       parentRowScale;
     viewportHeight = Math.max(1, allocatedHeight - metrics.overhead);
-    if (metrics.fitDeckRow && (isScrollableContainer || rowCount === 1)) {
-      // Size one row to the viewport. Further rows on a scrollable card stay below it.
-      rowScale = viewportHeight / (getLogicalGridSize(1) * containerContentScale);
+    if (metrics.fitDeckRows && (isScrollableContainer || rowCount === section.height)) {
+      // Only fit the saved rows. Extra content on scrollable cards stays below the viewport.
+      rowScale = viewportHeight / (getLogicalGridSize(section.height) * containerContentScale);
     } else if (fittedViewportRowCount !== undefined || parentRowScale !== 1) {
       rowScale = Math.max(0.01, viewportHeight / (fullGridHeight * containerContentScale));
     } else if (!isScrollableContainer) {

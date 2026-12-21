@@ -201,7 +201,14 @@ export const ContainerDeckView = ({ section, deck, label, collapsed, renderCard 
           {renderCard(card)}
         </Box>
       </Box>
-      <Box pos="relative" flex="none" h="var(--deck-peek-height)" inert aria-hidden>
+      <Box
+        pos="relative"
+        flex="none"
+        h="var(--deck-peek-height)"
+        display={section.height === 1 ? "none" : undefined}
+        inert
+        aria-hidden
+      >
         {count > 1 && (
           <Box
             component="span"
