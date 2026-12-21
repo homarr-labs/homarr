@@ -214,6 +214,18 @@ export class PlexIntegration extends Integration implements IMediaServerIntegrat
         const bitrateKbps =
           parseOptionalNumber(sessionElement?.$.bandwidth) ?? parseOptionalNumber(mediaInfoElement?.$.bitrate);
 
+        const { type, title, grandparentTitle, parentTitle } = mediaElement.$;
+        let name = grandparentTitle ?? title ?? "Unknown";
+        let seasonName = parentTitle;
+        let albumName: string | null = null;
+        if (type === "track") {
+          const artist = grandparentTitle?.trim() || undefined;
+          name = title?.trim() || artist || "Unknown";
+          albumName = parentTitle?.trim() || null;
+          // As in Navidrome, the widget uses seasonName for the artist in an audio subtitle.
+          seasonName = artist === name || artist === albumName ? undefined : artist;
+        }
+
         return {
           sessionId: sessionElement?.$.id ?? "unknown",
           sessionName: `${playerElement.$.product} (${playerElement.$.title})`,
@@ -223,13 +235,13 @@ export class PlexIntegration extends Integration implements IMediaServerIntegrat
             profilePictureUrl: user?.thumb ?? null,
           },
           currentlyPlaying: {
-            type: mediaElement.$.live === "1" ? "tv" : PlexIntegration.getCurrentlyPlayingType(mediaElement.$.type),
-            name: mediaElement.$.grandparentTitle ?? mediaElement.$.title ?? "Unknown",
-            seasonName: mediaElement.$.parentTitle,
-            seasonNumber: mediaElement.$.type === "episode" ? parseOptionalNumber(mediaElement.$.parentIndex) : null,
-            episodeName: mediaElement.$.type === "episode" ? (mediaElement.$.title ?? null) : null,
-            episodeNumber: mediaElement.$.type === "episode" ? parseOptionalNumber(mediaElement.$.index) : null,
-            albumName: mediaElement.$.type === "track" ? (mediaElement.$.parentTitle ?? null) : null,
+            type: mediaElement.$.live === "1" ? "tv" : PlexIntegration.getCurrentlyPlayingType(type),
+            name,
+            seasonName,
+            seasonNumber: type === "episode" ? parseOptionalNumber(mediaElement.$.parentIndex) : null,
+            episodeName: type === "episode" ? (title ?? null) : null,
+            episodeNumber: type === "episode" ? parseOptionalNumber(mediaElement.$.index) : null,
+            albumName,
             episodeCount: parseOptionalNumber(mediaElement.$.index),
             playback: {
               state: playbackState,

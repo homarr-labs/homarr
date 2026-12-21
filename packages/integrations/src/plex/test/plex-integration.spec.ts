@@ -434,14 +434,57 @@ describe("PlexIntegration.getCurrentSessionsAsync", () => {
     return createIntegration().getCurrentSessionsAsync({ showOnlyPlaying: false });
   };
 
-  test("keeps local playback when Plex returns an empty user element", async () => {
+  test("shows the song, artist and album for a track even when Plex returns an empty user", async () => {
     const [session] = await getSessionsAsync(`
-      <Track type="track" title="Blue Lantern">
+      <Track type="track" title="Blue Lantern" grandparentTitle="Signal Grove" parentTitle="Glass Horizon" index="1">
         <User/><Player product="Plex Web" title="Chrome" state="playing"/>
       </Track>
     `);
 
     expect(session?.user).toEqual({ userId: "Anonymous", username: "Anonymous", profilePictureUrl: null });
+    expect(session?.currentlyPlaying).toMatchObject({
+      type: "audio",
+      name: "Blue Lantern",
+      seasonName: "Signal Grove",
+      albumName: "Glass Horizon",
+      episodeNumber: null,
+    });
+  });
+
+  test.each([
+    ['title="Song" grandparentTitle="" parentTitle="  "', "Song", undefined, null],
+    ['title=" " grandparentTitle="Artist" parentTitle="Album"', "Artist", undefined, "Album"],
+    ['title="Song" grandparentTitle="Band" parentTitle="Band"', "Song", undefined, "Band"],
+    ["", "Unknown", undefined, null],
+  ])("handles partial or repeated track metadata: %s", async (attributes, name, seasonName, albumName) => {
+    const [session] = await getSessionsAsync(`
+      <Track type="track" ${attributes}><Player product="Plex Web" title="Chrome"/></Track>
+    `);
+
+    expect(session?.currentlyPlaying).toMatchObject({ name, seasonName, albumName });
+  });
+
+  test("preserves episode, movie and live TV metadata", async () => {
+    const [episode, movie, live] = await getSessionsAsync(`
+      <Video type="episode" grandparentTitle="Harbor" parentTitle="Season 2" title="Home" parentIndex="2" index="5">
+        <User id="1" title="Sam"/><Player product="Plex Web" title="Chrome"/>
+      </Video>
+      <Video type="movie" title="Arrival"><Player product="Plex Web" title="Chrome"/></Video>
+      <Video type="clip" live="1" title="News"><Player product="Plex Web" title="Chrome"/></Video>
+    `);
+
+    expect(episode?.user).toMatchObject({ userId: "1", username: "Sam" });
+    expect(episode?.currentlyPlaying).toMatchObject({
+      type: "video",
+      name: "Harbor",
+      seasonName: "Season 2",
+      seasonNumber: 2,
+      episodeName: "Home",
+      episodeNumber: 5,
+      albumName: null,
+    });
+    expect(movie?.currentlyPlaying).toMatchObject({ type: "movie", name: "Arrival", albumName: null });
+    expect(live?.currentlyPlaying).toMatchObject({ type: "tv", name: "News", albumName: null });
   });
 
   test("throws a response error instead of parsing the error page when Plex rejects the request", async () => {
