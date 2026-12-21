@@ -350,7 +350,10 @@ export const SectionGrid = ({
   if (section.kind === "container" && (fittedViewportRowCount !== undefined || parentRowScale !== 1)) {
     rowScale = Math.max(0.01, viewportHeight / (fullGridHeight * containerContentScale));
   }
-  const maxRowCount = section.kind === "container" ? rowCount : null;
+  // The row limit applies to saved rows. Collapsed children make the displayed extent shorter than
+  // their saved footprint and can end it on a fraction of a row, which a transaction rejects.
+  const savedRowCount = Math.max(getLayoutRowCount(placements), requestedRowCount, 1);
+  const maxRowCount = section.kind === "container" ? Math.max(Math.ceil(rowCount), savedRowCount) : null;
   const placementMaxRowCount = maxRowCount;
   const contentScale = parentContentScale * containerContentScale;
   const effectiveContentScale = effectiveCanvasScale * containerContentScale;

@@ -27,7 +27,38 @@ export interface GridInteraction {
   previewRevision: number;
   minimumDisplayHeights?: ReadonlyMap<string, number>;
   affectedGridIds?: ReadonlySet<string>;
+  /** The dragged entry is a collapsed container, so it stays compact in every grid it enters. */
+  isActiveCollapsed?: boolean;
 }
+
+export const useGridInteraction = (interactionStore: GridInteractionStore<GridInteraction>, sectionId: string) => {
+  const subscribe = useCallback(
+    (listener: () => void) => interactionStore.subscribeGrid(sectionId, listener),
+    [interactionStore, sectionId],
+  );
+  const getSnapshot = useCallback(() => interactionStore.getGridSnapshot(sectionId), [interactionStore, sectionId]);
+  return useSyncExternalStore(subscribe, getSnapshot, getSnapshot);
+};
+
+/**
+ * The display-only layout a drag preview keeps: the grid's collapsed children,
+ * plus a collapsed container that is dragged in from another grid.
+ */
+export const getDragCollapsedLayout = (
+  collapsedLayout: CollapsedDisplayLayoutOptions | null | undefined,
+  columnCount: number,
+  activeId: string,
+  isActiveCollapsed = false,
+): CollapsedDisplayLayoutOptions | null => {
+  if (!isActiveCollapsed || collapsedLayout?.collapsedItemIds.has(activeId)) return collapsedLayout ?? null;
+  // ponytail: this grid has not measured the incoming header, so it previews at the default
+  // collapsed height; register the grid's own collapsed row count to match the drop exactly.
+  return {
+    ...collapsedLayout,
+    columnCount,
+    collapsedItemIds: new Set([...(collapsedLayout?.collapsedItemIds ?? []), activeId]),
+  };
+};
 
 interface GridPreviewLayerProps {
   sectionId: string;
@@ -54,19 +85,23 @@ export const GridPreviewLayer = ({
   entryElements,
   interactionStore,
 }: GridPreviewLayerProps) => {
-  const subscribe = useCallback(
-    (listener: () => void) => interactionStore.subscribeGrid(sectionId, listener),
-    [interactionStore, sectionId],
-  );
-  const getSnapshot = useCallback(() => interactionStore.getGridSnapshot(sectionId), [interactionStore, sectionId]);
-  const interaction = useSyncExternalStore(subscribe, getSnapshot, getSnapshot);
+  const interaction = useGridInteraction(interactionStore, sectionId);
   const previewGrid = interaction?.state.grids.find((grid) => grid.id === sectionId);
   const controlledProjection = useMemo(
     () => createGridRowProjection(placements, minimumDisplayHeights),
     [placements, minimumDisplayHeights],
   );
   // A drag preview keeps collapsed children compact, like the idle display it replaces.
-  const compactLayout = previewGrid && interaction?.mode === "drag" ? collapsedLayout : null;
+  const previewColumnCount = interaction?.mode === "drag" ? previewGrid?.columnCount : undefined;
+  const activeId = interaction?.activeId;
+  const isActiveCollapsed = interaction?.isActiveCollapsed;
+  const compactLayout = useMemo(
+    () =>
+      previewColumnCount !== undefined && activeId !== undefined
+        ? getDragCollapsedLayout(collapsedLayout, previewColumnCount, activeId, isActiveCollapsed)
+        : null,
+    [activeId, collapsedLayout, isActiveCollapsed, previewColumnCount],
+  );
   const previewDisplayPlacements = useMemo(() => {
     if (!previewGrid) return placements;
     if (!compactLayout) return previewGrid.placements;

@@ -3,6 +3,7 @@ import { describe, expect, test } from "vitest";
 import {
   doGridPlacementsOverlap,
   getCollapsedDisplayLayout,
+  getSavedRowForCollapsedDisplayRow,
   placeGridItem,
   reflowVerticalLayout,
   sortGridPlacementsForReadingOrder,
@@ -123,6 +124,52 @@ describe("dashboard layout reflow", () => {
       { id: "right", x: 1, y: 0, w: 1, h: 0.5 },
       { id: "below", x: 0, y: 0.5, w: 2, h: 1 },
     ]);
+  });
+
+  test("maps a displayed row back to the saved row below a collapsed container", () => {
+    const placements = [
+      { id: "section", x: 0, y: 2, w: 2, h: 3 },
+      { id: "below", x: 0, y: 5, w: 2, h: 1 },
+    ];
+    const options = { columnCount: 3, collapsedItemIds: new Set(["section"]) };
+    const moved = { id: "moved", x: 0, w: 1 };
+
+    expect(getCollapsedDisplayLayout(placements, options)[1]).toMatchObject({ id: "below", y: 2.5 });
+    expect(getSavedRowForCollapsedDisplayRow(placements, options, moved, 1)).toBe(1);
+    expect(getSavedRowForCollapsedDisplayRow(placements, options, moved, 2.5)).toBe(5);
+    expect(getSavedRowForCollapsedDisplayRow(placements, options, moved, 3.5)).toBe(6);
+  });
+
+  test("never maps a displayed row into the hidden rows of a collapsed container", () => {
+    const placements = [{ id: "section", x: 0, y: 2, w: 2, h: 3 }];
+    const options = { columnCount: 3, collapsedItemIds: new Set(["section"]) };
+    const moved = { id: "moved", x: 1, w: 1 };
+
+    // Closer to the header row than to the row below the container.
+    expect(getSavedRowForCollapsedDisplayRow(placements, options, moved, 2.2)).toBe(2);
+    // Halfway: the tie goes to the row below the container.
+    expect(getSavedRowForCollapsedDisplayRow(placements, options, moved, 2.25)).toBe(5);
+    expect(getSavedRowForCollapsedDisplayRow(placements, options, moved, 2.4)).toBe(5);
+  });
+
+  test("only undoes collapsed space in the columns the moved item covers", () => {
+    const placements = [
+      { id: "upper", x: 0, y: 1, w: 2, h: 3 },
+      { id: "lower", x: 0, y: 4, w: 2, h: 3 },
+      { id: "moved", x: 0, y: 0, w: 2, h: 4 },
+    ];
+    const options = {
+      columnCount: 4,
+      collapsedItemIds: new Set(["upper", "lower", "moved"]),
+      collapsedRowCountById: new Map([
+        ["upper", 0.25],
+        ["lower", 0.25],
+      ]),
+    };
+
+    // Each container hides 2.75 rows above saved row 7; the moved item never shifts itself.
+    expect(getSavedRowForCollapsedDisplayRow(placements, options, { id: "moved", x: 1, w: 1 }, 1.5)).toBe(7);
+    expect(getSavedRowForCollapsedDisplayRow(placements, options, { id: "moved", x: 2, w: 2 }, 1.5)).toBe(2);
   });
 
   test("pins a moved or expanded item and pushes collisions out of the way", () => {

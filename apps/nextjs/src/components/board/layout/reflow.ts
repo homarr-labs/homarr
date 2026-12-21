@@ -85,6 +85,46 @@ export const getCollapsedDisplayLayout = <TPlacement extends GridPlacement>(
 };
 
 /**
+ * Inverse of `getCollapsedDisplayLayout` for an item that is being placed among
+ * saved `placements`: the saved row displayed closest to `displayRow`. A row
+ * hidden inside a collapsed container is never returned, and a tie goes to the
+ * lower row, so a pointer just below a collapsed header lands under it.
+ */
+export const getSavedRowForCollapsedDisplayRow = <TPlacement extends GridPlacement>(
+  placements: readonly TPlacement[],
+  options: CollapsedLayoutOptions,
+  item: Pick<GridPlacement, "id" | "x" | "w">,
+  displayRow: number,
+) => {
+  const collapsedPlacements = placements.filter(
+    (placement) =>
+      placement.id !== item.id &&
+      options.collapsedItemIds.has(placement.id) &&
+      item.x < placement.x + placement.w &&
+      item.x + item.w > placement.x,
+  );
+  const displayById = new Map(
+    getCollapsedDisplayLayout(collapsedPlacements, options).map((placement) => [placement.id, placement]),
+  );
+  const hiddenRowCount = collapsedPlacements.reduce((sum, placement) => sum + placement.h, 0);
+  const firstRow = Math.max(0, Math.floor(displayRow));
+  let savedRow = firstRow;
+  let closestDistance = Number.POSITIVE_INFINITY;
+  for (let row = firstRow; row <= firstRow + hiddenRowCount + 1; row += 1) {
+    if (collapsedPlacements.some((placement) => row > placement.y && row < placement.y + placement.h)) continue;
+    // ponytail: only the rows removed above the item are undone. An item that the display reflow
+    // pushes below a taller neighbour previews lower than the pointer; simulate the move to fix that.
+    const shift = getCollapsedVerticalShift({ ...item, y: row, h: 1 }, collapsedPlacements, displayById);
+    const distance = Math.abs(row - shift - displayRow);
+    if (distance <= closestDistance) {
+      savedRow = row;
+      closestDistance = distance;
+    }
+  }
+  return savedRow;
+};
+
+/**
  * Applies the requested placement and pins it while neighbors compact into
  * free space or move down. This is the deterministic fallback used by
  * keyboard/numeric editing and can also validate a drag library result.
