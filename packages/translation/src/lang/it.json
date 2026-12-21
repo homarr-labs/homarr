@@ -4,7 +4,7 @@
       "navigationLabel": "Sezioni di onboarding",
       "back": "Indietro",
       "buildBoard": "Costruisci la mia board",
-      "draftWriteFailed": "",
+      "draftWriteFailed": "Il browser non è riuscito a salvare tutte le tue scelte. Completa la configurazione prima di ricaricare o chiudere questa scheda per mantenerle.",
       "common": {
         "unknownError": "Qualcosa è andato storto. Le tue scelte sono ancora qui; riprova."
       },
@@ -4563,7 +4563,7 @@
         "read": "Lettura",
         "written": "Scritti",
         "refreshFailed": "Impossibile aggiornare. Vengono mostrate le ultime letture note.",
-        "refreshPending": "",
+        "refreshPending": "In attesa di letture da {systems}.",
         "cpuAverage": "CPU media · 1 / 5 / 15 min",
         "columns": "Colonne",
         "moveColumnEarlier": "Sposta {name} prima",
@@ -7779,9 +7779,9 @@
           "responsive": {
             "title": "Layout responsive",
             "description": "Ogni disposizione mantiene le proprie posizioni e dimensioni dei widget. Mobile e Base sono sempre disponibili; aggiungi layout personalizzati in qualsiasi punto di interruzione aggiuntivo.",
-            "breakpointConflict": "",
-            "unconfirmedSave": "",
-            "confirmBeforeRemoval": "",
+            "breakpointConflict": "“{layoutName}” utilizza già il breakpoint {breakpoint}. Scegli un altro breakpoint oppure ricarica la pagina per visualizzare il layout salvato.",
+            "unconfirmedSave": "Non è stato possibile confermare quali layout siano stati salvati. Copia le tue modifiche, quindi ricarica la pagina per verificare i layout salvati.",
+            "confirmBeforeRemoval": "È possibile che l'ultimo salvataggio sia ancora in corso. Salva nuovamente per confermare questo layout prima di rimuoverlo.",
             "action": {
               "add": "Aggiungi layout"
             }
