@@ -310,7 +310,8 @@ export const SectionGrid = ({
   let nestedHeaderInset = 0;
   let containerContentScale = 1;
   let rowScale = 1;
-  let viewportHeight = getLogicalGridSize(rowProjection.getDisplayRow(rowCount));
+  const fullGridHeight = getLogicalGridSize(rowProjection.getDisplayRow(rowCount));
+  let viewportHeight = fullGridHeight;
   if (section.kind === "container") {
     const metrics = getContainerGridMetrics({
       section,
@@ -329,21 +330,19 @@ export const SectionGrid = ({
       getLogicalGridSize(fittedViewportRowCount ?? viewportRowCountOverride ?? Math.max(requestedRowCount, 1)) *
       parentRowScale;
     viewportHeight = Math.max(1, allocatedHeight - metrics.overhead);
-    if (fittedViewportRowCount === undefined && parentRowScale === 1 && !isScrollableContainer) {
-      viewportHeight = Math.max(
-        viewportHeight,
-        getLogicalGridSize(rowProjection.getDisplayRow(rowCount)) * containerContentScale,
-      );
+    if (metrics.fitDeckRow && (isScrollableContainer || rowCount === 1)) {
+      // Size one row to the viewport. Further rows on a scrollable card stay below it.
+      rowScale = viewportHeight / (getLogicalGridSize(1) * containerContentScale);
+    } else if (fittedViewportRowCount !== undefined || parentRowScale !== 1) {
+      rowScale = Math.max(0.01, viewportHeight / (fullGridHeight * containerContentScale));
+    } else if (!isScrollableContainer) {
+      viewportHeight = Math.max(viewportHeight, fullGridHeight * containerContentScale);
     }
   } else if (isRail && railLogicalHeight > 0) {
     viewportHeight = railLogicalHeight;
     if (rowCount <= railViewportRowCount && innerSections.length === 0) {
       rowScale = viewportHeight / getLogicalGridSize(rowCount);
     }
-  }
-  const fullGridHeight = getLogicalGridSize(rowProjection.getDisplayRow(rowCount));
-  if (section.kind === "container" && (fittedViewportRowCount !== undefined || parentRowScale !== 1)) {
-    rowScale = Math.max(0.01, viewportHeight / (fullGridHeight * containerContentScale));
   }
   const maxRowCount = section.kind === "container" ? rowCount : null;
   const placementMaxRowCount = maxRowCount;

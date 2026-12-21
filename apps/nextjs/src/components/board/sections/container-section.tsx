@@ -117,7 +117,7 @@ export const BoardContainerSection = ({ section }: Props) => {
 
   const displayRows = parent.displayPlacementById?.get(section.id)?.h;
   let viewportRows: number | undefined;
-  if (deck && options.scrollable) viewportRows = displayRows;
+  if (deck && (options.scrollable || section.height === 1)) viewportRows = displayRows;
   if (isHiddenInactive) viewportRows = 0;
   if (isVisuallyCollapsed) viewportRows = section.height;
 
