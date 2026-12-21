@@ -1,5 +1,7 @@
 import { describe, expect, test } from "vitest";
 
+import { beginGridTransaction, previewGridMove, resolvePinnedGridCollisions } from "@homarr/boards/grid";
+
 import {
   doGridPlacementsOverlap,
   getCollapsedDisplayLayout,
@@ -133,24 +135,27 @@ describe("dashboard layout reflow", () => {
     ];
     const options = { columnCount: 3, collapsedItemIds: new Set(["section"]) };
     const moved = { id: "moved", type: "item", x: 0, y: 0, w: 1, h: 1 };
+    const getSavedRow = (displayRow: number) =>
+      getSavedRowForCollapsedDisplayRow(placements, options, moved, displayRow, moveAmong(placements, moved, 3));
 
     expect(getCollapsedDisplayLayout(placements, options)[1]).toMatchObject({ id: "below", y: 3.5 });
-    expect(getSavedRowForCollapsedDisplayRow(placements, options, moved, 1)).toBe(1);
-    expect(getSavedRowForCollapsedDisplayRow(placements, options, moved, 2.5)).toBe(5);
-    expect(getSavedRowForCollapsedDisplayRow(placements, options, moved, 3.5)).toBe(6);
+    expect(getSavedRow(1)).toBe(1);
+    expect(getSavedRow(2.5)).toBe(5);
+    expect(getSavedRow(3.5)).toBe(6);
   });
 
-  test("lands below a collapsed container when the pointer is over its hidden rows", () => {
+  test("requests the row below a collapsed container when the pointer is over its hidden rows", () => {
     const placements = [{ id: "section", type: "section", x: 0, y: 2, w: 2, h: 3 }];
     const options = { columnCount: 3, collapsedItemIds: new Set(["section"]) };
     const moved = { id: "moved", type: "item", x: 1, y: 0, w: 1, h: 1 };
+    const getSavedRow = (displayRow: number) =>
+      getSavedRowForCollapsedDisplayRow(placements, options, moved, displayRow, moveAmong(placements, moved, 3));
 
-    // The container keeps its row, so every row it covers resolves to the row below it.
-    expect(getSavedRowForCollapsedDisplayRow(placements, options, moved, 2)).toBe(5);
-    expect(getSavedRowForCollapsedDisplayRow(placements, options, moved, 2.4)).toBe(5);
+    expect(getSavedRow(2)).toBe(5);
+    expect(getSavedRow(2.4)).toBe(5);
     // Halfway between the row above the container and the row below it: the tie goes down.
-    expect(getSavedRowForCollapsedDisplayRow(placements, options, moved, 1.75)).toBe(5);
-    expect(getSavedRowForCollapsedDisplayRow(placements, options, moved, 1.7)).toBe(1);
+    expect(getSavedRow(1.75)).toBe(5);
+    expect(getSavedRow(1.7)).toBe(1);
   });
 
   test("only undoes collapsed space in the columns the moved item covers", () => {
@@ -167,11 +172,14 @@ describe("dashboard layout reflow", () => {
         ["lower", 0.25],
       ]),
     };
-    const moved = { id: "moved", type: "section", x: 1, y: 7, w: 1, h: 4 };
+    const narrow = { id: "moved", type: "section", x: 1, y: 7, w: 1, h: 4 };
+    const aside = { ...narrow, x: 2, w: 2 };
 
     // Each container hides 2.75 rows above saved row 7; the moved item never shifts itself.
-    expect(getSavedRowForCollapsedDisplayRow(placements, options, moved, 1.5)).toBe(7);
-    expect(getSavedRowForCollapsedDisplayRow(placements, options, { ...moved, x: 2, w: 2 }, 1.5)).toBe(2);
+    expect(getSavedRowForCollapsedDisplayRow(placements, options, narrow, 1.9, moveAmong(placements, narrow, 4))).toBe(
+      7,
+    );
+    expect(getSavedRowForCollapsedDisplayRow(placements, options, aside, 1.5, moveAmong(placements, aside, 4))).toBe(2);
   });
 
   test("counts an expanded neighbour that keeps the moved item from compacting", () => {
@@ -181,22 +189,39 @@ describe("dashboard layout reflow", () => {
     ];
     const options = { columnCount: 2, collapsedItemIds: new Set(["collapsed"]) };
     const moved = { id: "moved", type: "item", x: 0, y: 9, w: 2, h: 1 };
+    const getSavedRow = (displayRow: number) =>
+      getSavedRowForCollapsedDisplayRow(placements, options, moved, displayRow, moveAmong(placements, moved, 2));
 
     // Saved rows 4 to 7 are all displayed at row 4, right below the expanded neighbour: the first one is kept.
-    expect(getSavedRowForCollapsedDisplayRow(placements, options, moved, 4)).toBe(4);
-    expect(getSavedRowForCollapsedDisplayRow(placements, options, moved, 4.6)).toBe(8);
+    expect(getSavedRow(4)).toBe(4);
+    expect(getSavedRow(4.6)).toBe(8);
   });
 
-  test("keeps the requested row when the moved item pushes another item down", () => {
+  test("scores each row with the move it is given, and skips the rows it refuses", () => {
     const placements = [
-      { id: "section", type: "section", x: 0, y: 0, w: 2, h: 3 },
-      { id: "clock", type: "item", x: 0, y: 3, w: 2, h: 1 },
+      { id: "section", type: "section", x: 1, y: 0, w: 1, h: 3 },
+      { id: "wide", type: "item", x: 0, y: 3, w: 2, h: 1 },
+      { id: "moved", type: "item", x: 0, y: 5, w: 1, h: 1 },
     ];
     const options = { columnCount: 2, collapsedItemIds: new Set(["section"]) };
-    const moved = { id: "moved", type: "item", x: 0, y: 8, w: 1, h: 1 };
+    const moved = { id: "moved", type: "item", x: 1, y: 5, w: 1, h: 1 };
+    const transaction = beginGridTransaction(
+      { grids: [{ id: "grid", columnCount: 2, placements }] },
+      { activeId: "moved", sourceGridId: "grid" },
+    );
+    const moveToRow = (row: number) => {
+      const result = previewGridMove(transaction, { targetGridId: "grid", x: 1, y: row });
+      return result.accepted ? (result.transaction.preview.grids[0]?.placements ?? null) : null;
+    };
 
-    expect(getSavedRowForCollapsedDisplayRow(placements, options, moved, 0.5)).toBe(3);
-    expect(getSavedRowForCollapsedDisplayRow(placements, options, moved, 1.5)).toBe(4);
+    // Row 3 swaps the moved item with "wide" and takes it out of the column; row 4 is the first free row below it.
+    expect(moveToRow(3)?.find((placement) => placement.id === "moved")).toMatchObject({ x: 0, y: 3 });
+    expect(getSavedRowForCollapsedDisplayRow(placements, options, moved, 0.1, moveToRow)).toBe(4);
+    expect(byId(moveToRow(4) ?? [])).toMatchObject({
+      wide: { x: 0, y: 3 },
+      moved: { x: 1, y: 4 },
+    });
+    expect(getSavedRowForCollapsedDisplayRow(placements, options, moved, 0.1, () => null)).toBe(0);
   });
 
   test("pins a moved or expanded item and pushes collisions out of the way", () => {
@@ -241,6 +266,15 @@ describe("dashboard layout reflow", () => {
     expect(sortGridPlacementsForReadingOrder(items).map((item) => item.id)).toEqual(["left", "right", "last"]);
   });
 });
+
+/** Moves the item among stationary neighbours with the grid engine's collision rule. */
+const moveAmong =
+  <TPlacement extends GridPlacement>(placements: readonly TPlacement[], item: TPlacement, columnCount: number) =>
+  (row: number) => {
+    const moved = { ...item, y: row };
+    const neighbours = placements.filter((placement) => placement.id !== item.id);
+    return resolvePinnedGridCollisions([...neighbours, moved], moved, columnCount);
+  };
 
 const hasOverlap = (placements: readonly GridPlacement[]) =>
   placements.some((placement, index) =>

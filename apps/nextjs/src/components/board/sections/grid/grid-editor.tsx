@@ -504,21 +504,17 @@ export const BoardGridEditorProvider = ({ children }: PropsWithChildren) => {
       const state = commitGridTransaction(
         renderedPreview ? { ...active.transaction, preview: renderedPreview } : active.transaction,
       );
-      // A collapsed container joins the transaction only as a drop target. Unless the drop changed
-      // it, its hidden grid keeps its saved geometry, not the display-normalized one it registered.
+      // A collapsed container joins the transaction only as a drop target, registered with the
+      // display-normalized geometry of its hidden grid. Only what the drop changed there is saved.
       const savedGrids = active.transaction.snapshot.grids;
-      const snapshots: CommitSectionGridInput[] = state.grids
-        .filter((grid) => {
-          if (!gridsRef.current.get(grid.id)?.collapsed) return true;
-          const savedPlacements = savedGrids.find((savedGrid) => savedGrid.id === grid.id)?.placements;
-          return !savedPlacements || !haveSameGridPlacements(grid.placements, savedPlacements);
-        })
-        .map((grid) => ({
-          layoutId: active.layoutId,
-          sectionId: grid.id,
-          cardId: active.cardIds.get(grid.id),
-          placements: grid.placements,
-        }));
+      const snapshots: CommitSectionGridInput[] = state.grids.map((grid) => {
+        let placements = grid.placements;
+        const savedPlacements = savedGrids.find((savedGrid) => savedGrid.id === grid.id)?.placements;
+        if (savedPlacements && gridsRef.current.get(grid.id)?.collapsed) {
+          placements = placements.filter((placement) => !hasSameGridPlacement(savedPlacements, placement));
+        }
+        return { layoutId: active.layoutId, sectionId: grid.id, cardId: active.cardIds.get(grid.id), placements };
+      });
       const hasChanges = commitSectionGrids(snapshots);
       if (!hasChanges) {
         clearInteraction();
@@ -1420,20 +1416,14 @@ const GridResizeHandles = ({
   });
 };
 
-const haveSameGridPlacements = (
-  placements: readonly SectionGridPlacement[],
-  otherPlacements: readonly SectionGridPlacement[],
-) =>
-  placements.length === otherPlacements.length &&
-  placements.every((placement) =>
-    otherPlacements.some(
-      (other) =>
-        other.id === placement.id &&
-        other.x === placement.x &&
-        other.y === placement.y &&
-        other.w === placement.w &&
-        other.h === placement.h,
-    ),
+const hasSameGridPlacement = (placements: readonly SectionGridPlacement[], placement: SectionGridPlacement) =>
+  placements.some(
+    (other) =>
+      other.id === placement.id &&
+      other.x === placement.x &&
+      other.y === placement.y &&
+      other.w === placement.w &&
+      other.h === placement.h,
   );
 
 const getPointerGridCoordinates = (
@@ -1480,6 +1470,11 @@ const getPointerGridCoordinates = (
     compactLayout,
     { ...active, x: Math.max(0, Math.min(coordinates.x, candidate.columnCount - active.w)) },
     logicalY,
+    (row) => {
+      const result = previewGridMove(transaction, { targetGridId: candidate.id, x: coordinates.x, y: row });
+      if (!result.accepted) return null;
+      return result.transaction.preview.grids.find((grid) => grid.id === candidate.id)?.placements ?? null;
+    },
   );
   return { x: coordinates.x, y: savedRow };
 };
