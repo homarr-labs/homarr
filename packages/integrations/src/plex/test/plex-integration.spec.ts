@@ -429,6 +429,21 @@ describe("PlexIntegration.getMediaReleasesAsync with recently added episodes", (
 });
 
 describe("PlexIntegration.getCurrentSessionsAsync", () => {
+  const getSessionsAsync = (sessions: string) => {
+    mockFetch.mockResolvedValueOnce(new Response(`<MediaContainer>${sessions}</MediaContainer>`));
+    return createIntegration().getCurrentSessionsAsync({ showOnlyPlaying: false });
+  };
+
+  test("keeps local playback when Plex returns an empty user element", async () => {
+    const [session] = await getSessionsAsync(`
+      <Track type="track" title="Blue Lantern">
+        <User/><Player product="Plex Web" title="Chrome" state="playing"/>
+      </Track>
+    `);
+
+    expect(session?.user).toEqual({ userId: "Anonymous", username: "Anonymous", profilePictureUrl: null });
+  });
+
   test("throws a response error instead of parsing the error page when Plex rejects the request", async () => {
     mockFetch.mockImplementation(
       () =>

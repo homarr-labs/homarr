@@ -183,7 +183,7 @@ export class PlexIntegration extends Integration implements IMediaServerIntegrat
 
     const medias = mediaElements
       .map((mediaElement): StreamSession | undefined => {
-        const userElement = mediaElement.User ? mediaElement.User[0] : undefined;
+        const user = mediaElement.User?.[0]?.$;
         const playerElement = mediaElement.Player ? mediaElement.Player[0] : undefined;
         const sessionElement = mediaElement.Session ? mediaElement.Session[0] : undefined;
         const transcodeElement = mediaElement.TranscodeSession ? mediaElement.TranscodeSession[0] : undefined;
@@ -218,9 +218,9 @@ export class PlexIntegration extends Integration implements IMediaServerIntegrat
           sessionId: sessionElement?.$.id ?? "unknown",
           sessionName: `${playerElement.$.product} (${playerElement.$.title})`,
           user: {
-            userId: userElement?.$.id ?? "Anonymous",
-            username: userElement?.$.title ?? "Anonymous",
-            profilePictureUrl: userElement?.$.thumb ?? null,
+            userId: user?.id ?? "Anonymous",
+            username: user?.title ?? "Anonymous",
+            profilePictureUrl: user?.thumb ?? null,
           },
           currentlyPlaying: {
             type: mediaElement.$.live === "1" ? "tv" : PlexIntegration.getCurrentlyPlayingType(mediaElement.$.type),
