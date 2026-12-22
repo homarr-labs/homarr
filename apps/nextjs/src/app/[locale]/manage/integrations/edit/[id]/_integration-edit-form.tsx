@@ -16,6 +16,7 @@ import {
   getAllSecretKindOptions,
   getDefaultSecretKinds,
   getOptionalSecretKinds,
+  integrationSecretKinds,
   integrationSecretKindObject,
   invariantTechnicalLabels,
   isLlamaCppKeyOverHttp,
@@ -27,6 +28,7 @@ import { AppSelectModal } from "@homarr/modals-collection";
 import { showErrorNotification, showSuccessNotification, showWarningNotification } from "@homarr/notifications";
 import { useI18n } from "@homarr/translation/client";
 import { Link } from "@homarr/ui";
+import { zodEnumFromArray } from "@homarr/validation/enums";
 import { integrationUpdateSchema } from "@homarr/validation/integration";
 
 import { SecretCard } from "../../_components/secrets/integration-secret-card";
@@ -47,20 +49,23 @@ export interface EditIntegrationFormHandle {
   isDirty: () => boolean;
 }
 
-const formSchema = integrationUpdateSchema.omit({ id: true, appId: true, externalUrl: true }).and(
-  z.object({
-    externalUrl: z.string(),
-    app: z
-      .object({
-        id: z.string(),
-        name: z.string(),
-        iconUrl: z.string(),
-        href: z.string().nullable(),
-      })
-      .nullable(),
-    optionalSecrets: z.array(z.object({ kind: z.string(), value: z.string() })),
-  }),
-);
+const formSchema = integrationUpdateSchema
+  .omit({ id: true, appId: true, secrets: true, skipConnectionTest: true, externalUrl: true })
+  .and(
+    z.object({
+      externalUrl: z.string(),
+      secrets: z.array(z.object({ kind: zodEnumFromArray(integrationSecretKinds), value: z.string() })),
+      app: z
+        .object({
+          id: z.string(),
+          name: z.string(),
+          iconUrl: z.string(),
+          href: z.string().nullable(),
+        })
+        .nullable(),
+      optionalSecrets: z.array(z.object({ kind: z.string(), value: z.string() })),
+    }),
+  );
 
 export const EditIntegrationForm = ({
   integration,
@@ -104,23 +109,30 @@ export const EditIntegrationForm = ({
       })),
     },
   });
+  const [error, setError] = useState<null | AnyMappedTestConnectionError>(null);
+  const [removedOptionalKinds, setRemovedOptionalKinds] = useState<IntegrationSecretKind[]>([]);
+  const errorRef = useRef<HTMLDivElement>(null);
   const { mutateAsync, isPending } = clientApi.integration.update.useMutation({
-    onError(error) {
+    onError(mutationError) {
       let message = tIntegration("page.edit.notification.error.message");
-      if (error.data?.code === "CONFLICT") {
+      if (mutationError.data?.code === "CONFLICT") {
         message = tIntegration("page.edit.notification.error.conflict");
-      } else if (error.data?.error?.type === "missingSecret") {
+      } else if (mutationError.data?.error?.type === "missingSecret") {
         message = tIntegration("page.edit.notification.error.missingSecret");
       }
       showErrorNotification({
         title: tCommon("notification.update.error"),
         message,
       });
+
+      // Missing secrets are explained by the notification and have no test connection details.
+      if (mutationError.data?.error?.type === "missingSecret") return;
+      const testConnectionError = mutationError.data?.error as AnyMappedTestConnectionError | null | undefined;
+      if (!testConnectionError) return;
+      setError(testConnectionError);
+      requestAnimationFrame(() => errorRef.current?.focus());
     },
   });
-  const [error, setError] = useState<null | AnyMappedTestConnectionError>(null);
-  const [removedOptionalKinds, setRemovedOptionalKinds] = useState<IntegrationSecretKind[]>([]);
-  const errorRef = useRef<HTMLDivElement>(null);
   const { getValues, isDirty, resetDirty, setValues } = form;
   const isLlamaCpp = integration.kind === "llamacpp";
 
@@ -142,39 +154,33 @@ export const EditIntegrationForm = ({
         return false;
       }
 
-      const data = await mutateAsync({
-        id: integration.id,
-        ...values,
-        url,
-        secrets: [
-          ...values.secrets.map((secret) => ({
-            kind: secret.kind,
-            value: secret.value === "" ? null : secret.value,
-          })),
-          ...optionalSecretKinds.flatMap((optionalKind): { kind: IntegrationSecretKind; value: string | null }[] => {
-            const value = optionalSecrets.find((secret) => secret.kind === optionalKind)?.value.trim() ?? "";
-            if (value) return [{ kind: optionalKind, value }];
-            if (
-              !integrationSecretKindObject[optionalKind].isPublic &&
-              !removedOptionalKinds.includes(optionalKind) &&
-              integration.secrets.some((secret) => secret.kind === optionalKind)
-            ) {
-              return [{ kind: optionalKind, value: null }];
-            }
-            return [];
-          }),
-        ],
-        appId: app?.id ?? null,
-      });
-
-      // We do it this way as we are unable to send a typesafe error through onError
-      if (data?.error) {
-        setError(data.error);
-        showErrorNotification({
-          title: tCommon("notification.update.error"),
-          message: tIntegration("page.edit.notification.error.message"),
+      let data: RouterOutputs["integration"]["update"];
+      try {
+        data = await mutateAsync({
+          id: integration.id,
+          ...values,
+          url,
+          secrets: [
+            ...values.secrets.map((secret) => ({
+              kind: secret.kind,
+              value: secret.value === "" ? null : secret.value,
+            })),
+            ...optionalSecretKinds.flatMap((optionalKind): { kind: IntegrationSecretKind; value: string | null }[] => {
+              const value = optionalSecrets.find((secret) => secret.kind === optionalKind)?.value.trim() ?? "";
+              if (value) return [{ kind: optionalKind, value }];
+              if (
+                !integrationSecretKindObject[optionalKind].isPublic &&
+                !removedOptionalKinds.includes(optionalKind) &&
+                integration.secrets.some((secret) => secret.kind === optionalKind)
+              ) {
+                return [{ kind: optionalKind, value: null }];
+              }
+              return [];
+            }),
+          ],
+          appId: app?.id ?? null,
         });
-        requestAnimationFrame(() => errorRef.current?.focus());
+      } catch {
         return false;
       }
 

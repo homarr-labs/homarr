@@ -3,7 +3,7 @@ import { decryptSecret } from "@homarr/common/server";
 import { createLogger } from "@homarr/core/infrastructure/logs";
 import { ErrorWithMetadata } from "@homarr/core/infrastructure/logs/error";
 import type { Integration } from "@homarr/db/schema";
-import type { IntegrationSecretKind } from "@homarr/definitions";
+import type { IntegrationKind, IntegrationSecretKind } from "@homarr/definitions";
 import { getAllSecretKindOptions, getIntegrationHttpAuthDefinition, getOptionalSecretKinds } from "@homarr/definitions";
 import { createIntegrationAsync } from "@homarr/integrations/factory";
 
@@ -113,12 +113,46 @@ interface SourcedIntegrationSecret<TSource extends string = "db" | "form"> {
   source: TSource;
 }
 
-const getSecretKindOption = (integration: FormIntegration, sourcedSecrets: SourcedIntegrationSecret[]) => {
-  const requiresExactMatch = getIntegrationHttpAuthDefinition(integration.kind).type === "modes";
-  const matchingSecretKindOptions = getAllSecretKindOptions(integration.kind).filter((secretKinds) => {
-    if (requiresExactMatch && secretKinds.length !== integration.secrets.length) return false;
-    return secretKinds.every((kind) => sourcedSecrets.some((secret) => secret.kind === kind));
+/**
+ * Returns the secret kind options of an integration kind that the given secrets satisfy.
+ * Every kind of an option must be available. Kinds with selectable auth modes also require
+ * the number of submitted secrets to match the option exactly, so extra secrets are rejected.
+ * Shared by the connection test and by saving without a connection test.
+ */
+const getMatchingSecretKindOptions = (
+  integrationKind: IntegrationKind,
+  submittedSecretCount: number,
+  availableSecretKinds: IntegrationSecretKind[],
+) => {
+  const requiresExactMatch = getIntegrationHttpAuthDefinition(integrationKind).type === "modes";
+  return getAllSecretKindOptions(integrationKind).filter((secretKinds) => {
+    if (requiresExactMatch && secretKinds.length !== submittedSecretCount) return false;
+    return secretKinds.every((kind) => availableSecretKinds.includes(kind));
   });
+};
+
+/**
+ * Throws a MissingSecretError unless the submitted secret kinds are unique and satisfy a secret
+ * kind option with the same rule the connection test uses.
+ */
+export const throwIfNoMatchingSecretKindOption = (
+  integrationKind: IntegrationKind,
+  secretKinds: IntegrationSecretKind[],
+) => {
+  if (new Set(secretKinds).size !== secretKinds.length) {
+    throw new MissingSecretError();
+  }
+  if (getMatchingSecretKindOptions(integrationKind, secretKinds.length, secretKinds).length === 0) {
+    throw new MissingSecretError();
+  }
+};
+
+const getSecretKindOption = (integration: FormIntegration, sourcedSecrets: SourcedIntegrationSecret[]) => {
+  const matchingSecretKindOptions = getMatchingSecretKindOptions(
+    integration.kind,
+    integration.secrets.length,
+    sourcedSecrets.map((secret) => secret.kind),
+  );
 
   if (matchingSecretKindOptions.length === 0) {
     throw new MissingSecretError();

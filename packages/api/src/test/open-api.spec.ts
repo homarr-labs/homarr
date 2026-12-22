@@ -65,3 +65,14 @@ test("OpenAPI documentation should expose group endpoints", () => {
   expect(document.paths).toHaveProperty("/api/groups/{groupId}/members");
   expect(document.paths).toHaveProperty("/api/groups/{groupId}/members/{userId}");
 });
+
+test("OpenAPI documentation should expose integration management endpoints", () => {
+  const document = openApiDocument("https://homarr.dev");
+
+  expect(document.paths).toHaveProperty("/api/integrations");
+  expect(document.paths).toHaveProperty("/api/integrations/kinds");
+  expect(document.paths).toHaveProperty("/api/integrations/{id}");
+  expect(document.paths).toHaveProperty("/api/integrations/{id}/permissions");
+  expect(document.paths).toHaveProperty("/api/integrations/{entityId}/permissions/users");
+  expect(document.paths).toHaveProperty("/api/integrations/{entityId}/permissions/groups");
+});
