@@ -101,7 +101,8 @@ export const generateViewport = async (): Promise<Viewport> => {
   const colorScheme = await getCurrentColorSchemeAsync();
   // A fixed app scheme must win over the system preference, or the chrome would not match the page background.
   const themeColor = colorScheme === "auto" ? [...pwaViewportThemeColor] : pwaPageBackground[colorScheme];
-  return { themeColor, viewportFit: "cover" };
+  // Let the browser paint the right canvas while the page stylesheets are still loading.
+  return { themeColor, colorScheme: colorScheme === "auto" ? "light dark" : colorScheme, viewportFit: "cover" };
 };
 
 export default async function Layout(props: {
