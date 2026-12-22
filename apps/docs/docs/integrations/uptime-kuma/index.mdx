@@ -41,6 +41,10 @@ as the integration URL. Preserve any reverse-proxy base path in the instance URL
 Only monitors in the selected status page's public groups are included. If a monitor is missing, check that it belongs
 to that status page. A successful connection does not mean every monitor in Uptime Kuma is included.
 
+### Paused monitors
+
+Homarr reads monitor status from the status page heartbeat API, which does not report whether a monitor is paused in Uptime Kuma. Pausing a monitor stops new heartbeats, so Homarr cannot show it as paused and may eventually show it as stale instead. To hide a paused monitor, remove it from the status page in Uptime Kuma.
+
 ### Troubleshoot authorization errors
 
 Test both JSON endpoints from inside the Homarr container or pod. A `200` response from `/status/services` only checks
