@@ -700,7 +700,8 @@ function ClimateControl({ entity, width, height }: ControlProps) {
   const target = temperatureMode === "single" ? attributes.targetTemperature : undefined;
   const min = attributes.minTemperature ?? range?.low ?? target ?? 7;
   const max = attributes.maxTemperature ?? range?.high ?? target ?? 35;
-  const step = attributes.temperatureStep ?? 0.5;
+  const unit = attributes.temperatureUnit ?? "°C";
+  const step = attributes.temperatureStep ?? (unit === "°C" ? 0.5 : 1.0);
   const off = entity.state === "off" || theme.unavailable;
   const fixed = theme.unavailable || pending || (target === undefined && !range) || min >= max;
   const readout = getClimateReadout(entity);
