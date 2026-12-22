@@ -278,12 +278,15 @@ export class JellyfinIntegration extends Integration implements IMediaServerInte
   public async getMediaReleasesAsync(): Promise<MediaRelease[]> {
     const apiClient = await this.getApiAsync();
     const userLibraryApi = getUserLibraryApi(apiClient);
-    const userApi = getUserApi(apiClient);
 
-    const users = await userApi.getUsers();
-    const userId = users.data.at(0)?.Id;
-    if (!userId) {
-      throw new Error("No users found");
+    // Jellyfin infers the signed-in user from the token. Only server API keys need an explicit user.
+    let userId: string | undefined;
+    if (this.hasSecretValue("apiKey")) {
+      const users = await getUserApi(apiClient).getUsers();
+      userId = users.data.at(0)?.Id;
+      if (!userId) {
+        throw new Error("No users found");
+      }
     }
 
     const result = await userLibraryApi.getLatestMedia({
