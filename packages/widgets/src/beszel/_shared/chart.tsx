@@ -93,32 +93,26 @@ function padTimeGrid(data: Record<string, unknown>[], timePeriod: BeszelTimePeri
 export function padLiveTimeGrid(data: Record<string, unknown>[], pointCount = 60, locale = "en-US") {
   if (data.length === 0) return data;
 
-  const end = dayjs(
-    data.reduce((latest, point) => {
-      const timestamp = new Date(point.rawTime as string).getTime();
-      return Number.isFinite(timestamp) ? Math.max(latest, timestamp) : latest;
-    }, 0),
-  ).startOf("second");
-  const pointsBySecond = new Map(
-    data.map(
-      (point) =>
-        [
-          dayjs(point.rawTime as string)
-            .startOf("second")
-            .valueOf(),
-          point,
-        ] as const,
-    ),
-  );
+  const samples = data
+    .map((point) => ({ point, timestamp: new Date(point.rawTime as string).getTime() }))
+    .filter(({ timestamp }) => Number.isFinite(timestamp))
+    .toSorted((left, right) => left.timestamp - right.timestamp);
+  const end = samples.at(-1)?.timestamp ?? 0;
+
+  // Beszel snapshots are timestamped on receipt. Anchor the grid to the newest sample
+  // so a few milliseconds of jitter across a clock boundary don't collapse two updates.
+  const pointsByAge = new Map<number, Record<string, unknown>>();
+  for (const { point, timestamp } of samples) {
+    pointsByAge.set(Math.round((end - timestamp) / 1_000), point);
+  }
 
   return Array.from({ length: pointCount }, (_, index) => {
-    const timestamp = end.subtract(pointCount - index - 1, "second");
-    return (
-      pointsBySecond.get(timestamp.valueOf()) ?? {
-        time: formatBeszelChartTimestamp(timestamp.toISOString(), "1m", locale),
-        rawTime: timestamp.toISOString(),
-      }
-    );
+    const ageInSeconds = pointCount - index - 1;
+    const point = pointsByAge.get(ageInSeconds);
+    if (point) return point;
+
+    const rawTime = new Date(end - ageInSeconds * 1_000).toISOString();
+    return { time: formatBeszelChartTimestamp(rawTime, "1m", locale), rawTime };
   });
 }
 
