@@ -57,6 +57,11 @@ const logger = createLogger({ module: "nextcloudIntegration" });
 dayjs.extend(utc);
 dayjs.extend(timezone);
 
+const toJSDate = (time: ICAL.Time) => {
+  if (!time.isDate) return time.convertToZone(ICAL.Timezone.utcTimezone).toJSDate();
+  return new Date(Date.UTC(time.year, time.month - 1, time.day));
+};
+
 @HandleIntegrationErrors([integrationTsdavHttpErrorHandler])
 export class NextcloudIntegration extends Integration implements ICalendarIntegration, INotificationsIntegration {
   public async getHttpAuthenticationAsync(): Promise<IntegrationHttpAuthentication> {
@@ -120,9 +125,7 @@ export class NextcloudIntegration extends Integration implements ICalendarIntegr
           // next actually returns undefined when there are no more occurrences
           // eslint-disable-next-line @typescript-eslint/no-unnecessary-condition
           while ((next = iterator.next())) {
-            const nextStartDate = next.isDate
-              ? next.toJSDate()
-              : next.convertToZone(ICAL.Timezone.utcTimezone).toJSDate();
+            const nextStartDate = toJSDate(next);
             if (nextStartDate > end) break;
             const nextEndDate = new Date(nextStartDate.getTime() + durationMs);
             if (nextEndDate < start) continue;
@@ -130,11 +133,7 @@ export class NextcloudIntegration extends Integration implements ICalendarIntegr
             startDates.push(nextStartDate);
           }
         } else {
-          startDates = [
-            veventObject.startDate.isDate
-              ? veventObject.startDate.toJSDate()
-              : veventObject.startDate.convertToZone(ICAL.Timezone.utcTimezone).toJSDate(),
-          ];
+          startDates = [toJSDate(veventObject.startDate)];
         }
 
         return startDates.map((startDate) => {
@@ -151,6 +150,7 @@ export class NextcloudIntegration extends Integration implements ICalendarIntegr
             description: veventObject.description || null,
             startDate,
             endDate,
+            isAllDay: veventObject.startDate.isDate,
             image: null,
             location: veventObject.location || null,
             indicatorColor: color ?? "#ff8600",
