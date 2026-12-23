@@ -188,6 +188,7 @@ export type HomarrDocumentationPath =
   | "/docs/integrations/tandoor"
   | "/docs/integrations/tdarr"
   | "/docs/integrations/technitium-dns"
+  | "/docs/integrations/tensorust"
   | "/docs/integrations/thingport"
   | "/docs/integrations/tracearr"
   | "/docs/integrations/traefik"

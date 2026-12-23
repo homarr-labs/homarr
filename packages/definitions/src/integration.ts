@@ -117,6 +117,16 @@ export const integrationDefs = {
     documentationSlug: "tubearchivist",
     defaultPort: 8000,
   },
+  tensorust: {
+    httpAuth: { type: "none" },
+    name: "Tensorust for Instagram",
+    secretKinds: [["username"]],
+    iconUrl: "https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons@master/svg/instagram.svg",
+    category: ["analytics"],
+    documentationSlug: "tensorust",
+    defaultUrl: "https://tools.tensorust.com",
+    features: { docker: { discoverable: false } },
+  },
   youtarr: {
     httpAuth: { type: "apiKeyHeader", name: "x-api-key" },
     name: "Youtarr",

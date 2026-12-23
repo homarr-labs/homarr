@@ -38,6 +38,13 @@ const integrationCreators = {
     ]);
     return new StatsIntegration(input, tubearchivistStatsProvider);
   },
+  tensorust: async (input: IntegrationInput) => {
+    const [{ StatsIntegration }, { tensorustStatsProvider }] = await Promise.all([
+      import("../stats/stats-integration"),
+      import("../stats/providers/tensorust"),
+    ]);
+    return new StatsIntegration(input, tensorustStatsProvider);
+  },
   youtarr: async (input: IntegrationInput) => {
     const [{ StatsIntegration }, { youtarrStatsProvider }] = await Promise.all([
       import("../stats/stats-integration"),

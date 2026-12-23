@@ -1,0 +1,37 @@
+---
+title: "Tensorust for Instagram"
+description: "Monitor a public Instagram profile with the Tensorust public post sample."
+hide_title: true
+---
+
+import { IntegrationHeader } from "@site/src/components/integrations/header";
+import { IntegrationCapabilites } from "@site/src/components/integrations/widgets";
+import { AddingIntegration } from "@site/src/components/integrations/adding";
+import { tensorustIntegration } from ".";
+import { metricGraphWidget } from "@site/docs/widgets/metric-graph";
+import { statsWidget } from "@site/docs/widgets/stats";
+
+<IntegrationHeader integration={tensorustIntegration} categories={["Analytics"]} />
+
+### Widgets & Capabilities
+
+<IntegrationCapabilites items={[{ widget: statsWidget }, { widget: metricGraphWidget }]} />
+
+### Adding the integration
+
+<AddingIntegration />
+
+Keep the URL set to `https://tools.tensorust.com`. Enter the **public Instagram username** to monitor in **Username**
+(for example, `nasa`). Homarr sends that name to Tensorust when checking the connection and refreshing the
+[Statistics widget](/docs/widgets/stats). No Instagram login or API key is needed. Add one integration per profile.
+
+Use [Metric Graph](/docs/widgets/metric-graph) to track numeric values while a board is open.
+
+### Reading the sample
+
+Each response covers up to 12 public posts. Likes and comments are totals for those posts only. If a count is hidden
+on any sampled post, the corresponding total is unavailable. Compare the visible counts with **Sampled posts** to
+check coverage. A post with zero likes still counts as visible.
+
+**Sample truncated** indicates that additional posts were available. **Sample observed (UTC)** shows when Tensorust
+collected the data. Samples are usually cached for 15 minutes and may be older during a temporary outage.
