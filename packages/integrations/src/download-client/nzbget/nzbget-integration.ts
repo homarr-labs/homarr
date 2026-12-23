@@ -89,12 +89,10 @@ export class NzbGetIntegration extends Integration implements IDownloadClientInt
     await this.nzbGetApiCallAsync("editqueue", "GroupResume", "", [Number(id)]);
   }
 
-  public async deleteItemAsync({ id, progress }: DownloadClientItem, fromDisk: boolean): Promise<void> {
-    if (fromDisk) {
-      const filesIds = (await this.nzbGetApiCallAsync("listfiles", 0, 0, Number(id))).map((file) => file.ID);
-      await this.nzbGetApiCallAsync("editqueue", "FileDelete", "", filesIds);
-    }
-    if (progress === 1) {
+  // NZBGet cannot remove a queued item and keep its partial files, so both delete options do the same here.
+  public async deleteItemAsync({ id, state }: DownloadClientItem, _fromDisk: boolean): Promise<void> {
+    // Progress is already 1 while a queued item is post-processed, so only the state tells the queue from the history.
+    if (["downloading", "queued", "paused"].includes(state)) {
       await this.nzbGetApiCallAsync("editqueue", "GroupFinalDelete", "", [Number(id)]);
     } else {
       await this.nzbGetApiCallAsync("editqueue", "HistoryFinalDelete", "", [Number(id)]);

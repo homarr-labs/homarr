@@ -6,7 +6,6 @@ export interface NzbGetClient {
   pausedownload: () => void;
   resumedownload: () => void;
   editqueue: (Command: string, Param: string, IDs: number[]) => void;
-  listfiles: (IDFrom: number, IDTo: number, NZBID: number) => { ID: number }[];
 }
 
 interface NzbGetStatus {
