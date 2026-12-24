@@ -85,62 +85,14 @@ export NGINX_USER=''
 if [ "$(id -u)" = "0" ] && id www-data >/dev/null 2>&1; then
     NGINX_USER='user www-data;'
 fi
-# Preserve ordinary compiled temp roots without reusing old worker-owned buckets.
-# The temp root must be writable by the worker. nginx -V loses custom path
-# whitespace/quoting, so inherit its default if the path is ambiguous.
-NGINX_BUILD_OPTIONS=$(nginx -V 2>&1) || exit 1
-NGINX_PROXY_TEMP_DIRECTIVE=$(printf '%s\n' "$NGINX_BUILD_OPTIONS" | awk '
-    /^configure arguments:/ {
-        lines++
-        args = substr($0, length("configure arguments:") + 1)
-        path = "proxy_temp"
-        valid = 1
-        safe = 1
-        while (length(args)) {
-            sub(/^[ \t]+/, "", args)
-            if (!length(args)) break
-            if (!match(args, /^--[-_a-zA-Z0-9]+(=|[ \t]|$)/)) { valid = 0; break }
-            has_value = substr(args, RLENGTH, 1) == "="
-            option = substr(args, 1, RLENGTH)
-            sub(/[= \t]$/, "", option)
-            args = substr(args, RLENGTH + 1)
-            value = ""
-            if (!has_value) {
-                if (option == "--http-proxy-temp-path") { valid = 0; break }
-                continue
-            }
-            if (substr(args, 1, 1) == "\047") {
-                # Consume quoted values as one token, including any embedded option text.
-                args = substr(args, 2)
-                closing = index(args, "\047")
-                if (!closing) { valid = 0; break }
-                value = "\047" substr(args, 1, closing)
-                args = substr(args, closing + 1)
-                if (length(args) && args !~ /^[ \t]/) { valid = 0; break }
-            } else {
-                match(args, /^[^ \t]*/)
-                value = substr(args, 1, RLENGTH)
-                args = substr(args, RLENGTH + 1)
-                if (index(value, "\047")) { valid = 0; break }
-            }
-            if (option == "--http-proxy-temp-path") {
-                path = value
-                if (!length(path)) path = "proxy_temp"
-                safe = path ~ /^[-_a-zA-Z0-9\/.]+$/
-            }
-        }
-    }
-    END {
-        if (lines == 1 && valid && safe) printf "proxy_temp_path \"%s\";", path
-    }
-') || exit 1
-export NGINX_PROXY_TEMP_DIRECTIVE
-envsubst '${NGINX_USER} ${NGINX_LISTEN_IPV6} ${NGINX_TRUSTED_PROXIES} ${HOMARR_REQUEST_IDENTITY_SECRET} ${NGINX_PROXY_TEMP_DIRECTIVE}' < /etc/nginx/templates/nginx.conf > /etc/nginx/nginx.conf
-# Native installs bypass the Docker entrypoint, and /run is cleared on reboot.
-mkdir -p /run/nginx || exit 1
-nginx -t -g 'pid /run/nginx/nginx.pid;' || exit 1
+# Keep nginx runtime state off the image filesystem so the container can run
+# with a read-only rootfs. Native installs also bypass the Docker entrypoint.
+export NGINX_RUNTIME_DIR=/tmp/nginx
+mkdir -p "$NGINX_RUNTIME_DIR" || exit 1
+envsubst '${NGINX_USER} ${NGINX_LISTEN_IPV6} ${NGINX_TRUSTED_PROXIES} ${HOMARR_REQUEST_IDENTITY_SECRET} ${NGINX_RUNTIME_DIR}' < /etc/nginx/templates/nginx.conf > "$NGINX_RUNTIME_DIR/nginx.conf" || exit 1
+nginx -e stderr -t -c "$NGINX_RUNTIME_DIR/nginx.conf" -g "pid $NGINX_RUNTIME_DIR/nginx.pid;" || exit 1
 # Start services in the background and store their PIDs
-nginx -g 'daemon off; pid /run/nginx/nginx.pid;' &
+nginx -e stderr -c "$NGINX_RUNTIME_DIR/nginx.conf" -g "daemon off; pid $NGINX_RUNTIME_DIR/nginx.pid;" &
 NGINX_PID=$!
 
 if [ "$REDIS_IS_EXTERNAL" = "true" ]; then
