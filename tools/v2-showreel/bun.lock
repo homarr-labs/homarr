@@ -9,7 +9,7 @@
         "@fontsource-variable/inter-tight": "^5.3.1",
         "@fontsource-variable/jetbrains-mono": "^5.3.1",
         "@tabler/icons": "^3.60.0",
-        "three": "^0.187.0",
+        "three": "^0.188.0",
       },
       "devDependencies": {
         "@types/three": "^0.187.0",
@@ -97,6 +97,6 @@
 
     "playwright-core": ["playwright-core@1.66.1", "", { "bin": { "playwright-core": "cli.js" } }, "sha512-lP5efAl+gYWinAxY57w9Nmrx84KG5xTxwNkMp+wygEFVXHLLjSIoVqRqW0DgJlLcTdr4qOKjyiyMb3tLHxJBAg=="],
 
-    "three": ["three@0.187.0", "", {}, "sha512-Qiu7R+Cmh8CstZsY1uJOSWnVlfo7ZtNLV7mF8Jltk3LB3AtDu9cRZlcnRKkAk8Y4z6KKw35z7Y7Urd7jWY8etA=="],
+    "three": ["three@0.188.0", "", {}, "sha512-GaivmqgAanchd5Jcw3qV2BY6HwWjkJsYDIuG7MHFNAiVFqrJJjgUtZR+wfCNNIfoWb7pFGcI5nywzfeyvCamYg=="],
   }
 }
