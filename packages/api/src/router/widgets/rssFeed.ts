@@ -1,5 +1,5 @@
 import { TRPCError } from "@trpc/server";
-import SuperJSON from "superjson";
+import { SuperJSON } from "superjson";
 import { z } from "zod/v4";
 
 import type { Session } from "@homarr/auth";
@@ -8,7 +8,7 @@ import type { Database } from "@homarr/db";
 import { eq } from "@homarr/db";
 import { boards, items, users } from "@homarr/db/schema";
 import { createLogger } from "@homarr/core/infrastructure/logs";
-import { rssFeedsRequestHandler } from "@homarr/request-handler/rss-feeds";
+import { byNewestFeedEntry, rssFeedsRequestHandler } from "@homarr/request-handler/rss-feeds";
 
 import type { WidgetComponentProps } from "../../../../widgets/src";
 import { createTRPCRouter, publicProcedure } from "../../trpc";
@@ -75,11 +75,7 @@ export const rssFeedRouter = createTRPCRouter({
           if (result.status === "fulfilled") return result.value.data.entries;
           return [];
         })
-        .toSorted((entryA, entryB) => {
-          return entryA.published && entryB.published
-            ? new Date(entryB.published).getTime() - new Date(entryA.published).getTime()
-            : 0;
-        })
+        .toSorted(byNewestFeedEntry)
         .slice(0, input.maximumAmountPosts),
       failedFeedCount: failures.length,
     };
