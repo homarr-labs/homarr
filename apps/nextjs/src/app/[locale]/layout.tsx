@@ -3,7 +3,6 @@ import { pwaPageBackground, pwaViewportThemeColor } from "~/theme/pwa-chrome";
 import type { Metadata, Viewport } from "next";
 import { Geist, Geist_Mono, Inter } from "next/font/google";
 
-import "@gfazioli/mantine-onboarding-tour/styles.css";
 import "@homarr/notifications/styles.css";
 import "@mantine/lightbox/styles.css";
 import "@homarr/spotlight/styles.css";

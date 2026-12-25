@@ -2,7 +2,6 @@
 
 import type { PropsWithChildren } from "react";
 import { useMemo, useState } from "react";
-import type { OnboardingTourStep } from "@gfazioli/mantine-onboarding-tour";
 
 import { clientApi } from "@homarr/api/client";
 import { useRequiredBoard } from "@homarr/boards/context";
@@ -12,6 +11,7 @@ import { useI18n } from "@homarr/translation/client";
 import { useBoardPermissions } from "~/components/board/permissions/client";
 import { TourTargetsProvider } from "~/components/layout/header/tour-target";
 import { TourShell } from "./tour-shell";
+import type { TourShellStep } from "./tour-shell";
 import { TourStepContent } from "./tour-step-content";
 
 export const BoardTourProvider = ({ children }: PropsWithChildren) => {
@@ -30,7 +30,7 @@ export const BoardTourProvider = ({ children }: PropsWithChildren) => {
   };
 
   const steps = useMemo(() => {
-    const allSteps: (OnboardingTourStep & { requiresChangeAccess?: boolean })[] = [
+    const allSteps: (TourShellStep & { requiresChangeAccess?: boolean })[] = [
       {
         id: "board-search",
         title: t("welcome.title"),
@@ -81,12 +81,12 @@ export const BoardTourProvider = ({ children }: PropsWithChildren) => {
       },
     ];
 
-    return allSteps.filter((step) => !step.requiresChangeAccess || hasChangeAccess) as OnboardingTourStep[];
+    return allSteps.filter((step) => !step.requiresChangeAccess || hasChangeAccess);
   }, [hasChangeAccess, t]);
 
   return (
     <TourTargetsProvider enabled={started}>
-      <TourShell steps={steps} started={started} onEnd={handleEnd} position={{ base: "bottom", md: "left" }}>
+      <TourShell steps={steps} started={started} onEnd={handleEnd} position={{ base: "bottom", md: "left-start" }}>
         {children}
       </TourShell>
     </TourTargetsProvider>

@@ -266,24 +266,22 @@
   flex: 1;
   min-width: 0;
   min-height: 0;
+  margin-inline: rem(-4px);
+}
+
+.list .listContent {
   display: flex;
   flex-direction: column;
   gap: rem(8px);
-  overflow-x: hidden;
-  overflow-y: auto;
-  scrollbar-width: thin;
-  margin-inline: rem(-4px);
+  min-width: 0;
   padding-inline: rem(4px);
-  margin-bottom: rem(-12px);
-  padding-bottom: rem(12px);
-  mask-image: linear-gradient(to bottom, #000 calc(100% - rem(12px)), transparent);
 }
 
-.root[data-layout="compact"] .list {
+.root[data-layout="compact"] .list .listContent {
   gap: rem(4px);
 }
 
-.list[data-grouped="false"] {
+.list[data-grouped="false"] .listContent {
   gap: rem(1px);
 }
 

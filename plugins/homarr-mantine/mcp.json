@@ -4,7 +4,7 @@
     "mantine": {
       "type": "stdio",
       "command": "bun",
-      "args": ["x", "--bun", "@mantine/mcp-server@9.7.4"],
+      "args": ["x", "--bun", "@mantine/mcp-server@9.9.0"],
       "cwd": "${PLUGIN_ROOT}"
     }
   }
