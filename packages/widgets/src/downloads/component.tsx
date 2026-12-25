@@ -396,8 +396,10 @@ export default function DownloadClientsWidget({
             let category: string | string[] | undefined = item.category;
             if (category !== undefined && category.length === 0) category = undefined;
 
+            const downloaded = received > 0 ? received : item.size * item.progress;
             let ratio: number | undefined;
-            if (item.sent !== undefined && item.size > 0) ratio = item.sent / item.size;
+            if (item.sent !== undefined && downloaded > 0) ratio = item.sent / downloaded;
+            else if (item.sent === 0) ratio = 0;
 
             let actions: ExtendedDownloadClientItem["actions"];
             if (integrationInteractSet.has(pair.integration.id)) {
