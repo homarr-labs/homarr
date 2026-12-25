@@ -25,6 +25,13 @@ interface PreferredNestedExitTargetInput {
   isEligible: (gridId: string) => boolean;
 }
 
+interface GridAppendPositionInput {
+  placements: readonly { x: number; y: number; w: number; h: number }[];
+  columnCount: number;
+  maxRowCount: number | null;
+  item: { w: number; h: number };
+}
+
 const NESTED_EXIT_RETAINED_AREA = 0.7;
 
 /**
@@ -72,6 +79,38 @@ export const getGridTargetFallbackIds = ({ grids, targetGridId, isEligible }: Gr
   }
 
   return ids;
+};
+
+/**
+ * A collapsed container hides its grid, so a drop on it cannot pick a cell.
+ * The item goes after the last entry in reading order, on a new row when that
+ * row is full, or into the first free cell when the container cannot grow.
+ */
+export const getGridAppendPosition = ({ placements, columnCount, maxRowCount, item }: GridAppendPositionInput) => {
+  const fits = (column: number, row: number) =>
+    column + item.w <= columnCount &&
+    (maxRowCount === null || row + item.h <= maxRowCount) &&
+    placements.every(
+      (placement) =>
+        column >= placement.x + placement.w ||
+        placement.x >= column + item.w ||
+        row >= placement.y + placement.h ||
+        placement.y >= row + item.h,
+    );
+
+  const last = placements.toSorted((first, second) => second.y - first.y || second.x - first.x)[0];
+  if (!last) return fits(0, 0) ? { x: 0, y: 0 } : null;
+  if (fits(last.x + last.w, last.y)) return { x: last.x + last.w, y: last.y };
+
+  const rowCount = Math.max(...placements.map((placement) => placement.y + placement.h));
+  if (fits(0, rowCount)) return { x: 0, y: rowCount };
+
+  for (let row = 0; row < rowCount; row += 1) {
+    for (let column = 0; column + item.w <= columnCount; column += 1) {
+      if (fits(column, row)) return { x: column, y: row };
+    }
+  }
+  return null;
 };
 
 const isSameGridOrAncestor = (

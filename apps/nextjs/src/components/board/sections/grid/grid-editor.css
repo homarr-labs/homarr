@@ -164,6 +164,7 @@ body[data-board-grid-interacting="resize"] .board-grid-entry[data-dnd-active="tr
   box-shadow: none;
 }
 
+[data-board-container-collapsed][data-dnd-drop-target="true"]::after,
 [data-board-container-collapsed]:has(
   > [data-board-container-body] > [data-section-id] > .board-grid-editor[data-dnd-drop-target="true"]
 )::after {
@@ -177,6 +178,7 @@ body[data-board-grid-interacting="resize"] .board-grid-entry[data-dnd-active="tr
   pointer-events: none;
 }
 
+[data-board-container-collapsed][data-dnd-drop-target="true"][data-dnd-drop-valid="false"]::after,
 [data-board-container-collapsed]:has(
   > [data-board-container-body]
     > [data-section-id]

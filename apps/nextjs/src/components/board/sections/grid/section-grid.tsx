@@ -1,6 +1,6 @@
 "use client";
 
-import type { CSSProperties, KeyboardEvent, PointerEvent, RefObject } from "react";
+import type { CSSProperties, KeyboardEvent, RefObject } from "react";
 import {
   createContext,
   startTransition,
@@ -54,12 +54,17 @@ import classes from "./section-grid.module.css";
 
 const GridContentScaleContext = createContext(1);
 const GridRowScaleContext = createContext(1);
+const GridInsideCollapsedContainerContext = createContext(false);
 const EMPTY_SECTION_ID_SET: ReadonlySet<string> = new Set();
 
 const rendersContainerHeader = (container: ContainerSectionItem, autoExpandTargetSectionIds: ReadonlySet<string>) =>
   container.options.collapsible &&
   container.options.showLabel &&
   !(autoExpandTargetSectionIds.has(container.id) && container.options.autoExpand.inactiveDisplay === "hidden");
+
+/** Rows a collapsed container takes: its header, the card inset above it and the gap below it. */
+const getCollapsedHeaderRowCount = (canvasScale: number, topInset: number, rowsPerPixel: number) =>
+  (CONTAINER_HEADER_HEIGHT * calculateBoardUiScale(canvasScale) * canvasScale + topInset + 10) * rowsPerPixel;
 
 interface SectionGridProps {
   section: Exclude<Section, { kind: "container" }> | ContainerSectionItem;
@@ -92,6 +97,7 @@ export const SectionGrid = ({
   const canvasScale = useBoardCanvasScale();
   const parentContentScale = useContext(GridContentScaleContext);
   const parentRowScale = useContext(GridRowScaleContext);
+  const isInsideCollapsedContainer = useContext(GridInsideCollapsedContainerContext);
   const [collapsedRowsPerPixel, setCollapsedRowsPerPixel] = useState<number>();
   const editorRuntimeStatus = useGridEditorRuntimeStatus();
   const editorRegistry = useGridEditorRegistry();
@@ -219,28 +225,27 @@ export const SectionGrid = ({
     },
     [collapsedRowsPerPixel, fitSectionIds, placements],
   );
-  const collapsedPlacements = useMemo(() => {
+  const collapsedLayout = useMemo(() => {
     if (directCollapsedIds.size === 0 && hiddenInactiveIds.size === 0 && fittedRowCountById.size === 0) {
-      return placements;
+      return null;
     }
 
     const collapsedRowCountById = new Map<string, number>();
     if (collapsedRowsPerPixel !== undefined) {
-      const headerHeight = CONTAINER_HEADER_HEIGHT * calculateBoardUiScale(canvasScale) * canvasScale;
       for (const child of innerSections) {
         if (!rendersContainerHeader(child, autoExpandTargetSectionIds)) continue;
         let topInset = CONTAINER_CARD_INSET;
         if (railPlacement !== "main" && child.yOffset === 0) topInset = 0;
-        collapsedRowCountById.set(child.id, (headerHeight + topInset + 10) * collapsedRowsPerPixel);
+        collapsedRowCountById.set(child.id, getCollapsedHeaderRowCount(canvasScale, topInset, collapsedRowsPerPixel));
       }
     }
     for (const id of hiddenInactiveIds) collapsedRowCountById.set(id, 0);
     for (const [id, rowCount] of fittedRowCountById) collapsedRowCountById.set(id, rowCount);
-    return getCollapsedDisplayLayout(placements, {
+    return {
       columnCount,
       collapsedItemIds: new Set([...directCollapsedIds, ...hiddenInactiveIds, ...fittedRowCountById.keys()]),
       collapsedRowCountById,
-    });
+    };
   }, [
     autoExpandTargetSectionIds,
     canvasScale,
@@ -249,10 +254,13 @@ export const SectionGrid = ({
     fittedRowCountById,
     hiddenInactiveIds,
     innerSections,
-    placements,
     collapsedRowsPerPixel,
     railPlacement,
   ]);
+  const collapsedPlacements = useMemo(
+    () => (collapsedLayout ? getCollapsedDisplayLayout(placements, collapsedLayout) : placements),
+    [collapsedLayout, placements],
+  );
 
   const displayHeights = useMemo(
     () =>
@@ -345,7 +353,10 @@ export const SectionGrid = ({
   if (section.kind === "container" && (fittedViewportRowCount !== undefined || parentRowScale !== 1)) {
     rowScale = Math.max(0.01, viewportHeight / (fullGridHeight * containerContentScale));
   }
-  const maxRowCount = section.kind === "container" ? rowCount : null;
+  // The row limit applies to saved rows. Collapsed children make the displayed extent shorter than
+  // their saved footprint and can end it on a fraction of a row, which a transaction rejects.
+  const savedRowCount = Math.max(getLayoutRowCount(placements), requestedRowCount, 1);
+  const maxRowCount = section.kind === "container" ? Math.max(Math.ceil(rowCount), savedRowCount) : null;
   const placementMaxRowCount = maxRowCount;
   const contentScale = parentContentScale * containerContentScale;
   const effectiveContentScale = effectiveCanvasScale * containerContentScale;
@@ -356,28 +367,22 @@ export const SectionGrid = ({
   // is a circular reference - CSS invalidates the whole group rather than using "the old value",
   // silently breaking every icon/text/custom-CSS size that compensates off it for descendants.
   const combinedUiScale = calculateBoardUiScale(canvasScale) / contentScale;
+  // Convert the fixed header and visual insets into this grid's row units.
+  const rowsPerPixel = 1 / (effectiveContentScale * LOGICAL_GRID_PITCH * rowScale);
   useLayoutEffect(() => {
     if (!hasLabeledCollapsibleChildren && !hasFitContentChildren) return;
-    // Convert the fixed header and visual insets into this grid's row units.
-    setCollapsedRowsPerPixel(1 / (effectiveContentScale * LOGICAL_GRID_PITCH * rowScale));
-  }, [effectiveContentScale, hasFitContentChildren, hasLabeledCollapsibleChildren, rowScale]);
+    setCollapsedRowsPerPixel(rowsPerPixel);
+  }, [hasFitContentChildren, hasLabeledCollapsibleChildren, rowsPerPixel]);
+  const collapsedRowCount = getCollapsedHeaderRowCount(canvasScale, CONTAINER_CARD_INSET, rowsPerPixel);
   // A collapsed container's compact coordinates are display-only. Its own
-  // nested grid stays inactive until an explicit edit interaction expands it.
-  const isInteractionDisabled = section.kind === "container" && collapsedSectionIds.has(section.id);
+  // nested grid, and every grid below it, stays inactive until it is expanded.
+  const isCollapsedContainer = section.kind === "container" && collapsedSectionIds.has(section.id);
+  const isInteractionDisabled = isCollapsedContainer || isInsideCollapsedContainer;
   const canvasAttributes =
     isEditMode && !isInteractionDisabled
       ? getEditableCanvasAttributes({ label, columnCount, rowCount })
       : getReadonlyCanvasAttributes({ label });
   const editorClassName = combineClasses("board-grid-editor", classes.editorGrid);
-  const expandCollapsedSectionsForPointerEdit = (event: PointerEvent<HTMLDivElement>) => {
-    if (!isEditMode || directCollapsedIds.size === 0 || event.button !== 0 || event.ctrlKey || event.metaKey) return;
-    const target = event.target;
-    if (!(target instanceof Element)) return;
-    const entry = target.closest('[data-editor-grid-entry="true"]');
-    if (!entry || !event.currentTarget.contains(entry)) return;
-    if (!target.closest(".board-grid-resize-handle") && target.closest(INTERACTIVE_GRID_SELECTOR)) return;
-    expandSectionsForEditing(directCollapsedIds);
-  };
   const expandCollapsedSectionsForKeyboardEdit = (event: KeyboardEvent<HTMLDivElement>) => {
     if (!isEditMode || directCollapsedIds.size === 0 || !EDIT_ACTIVATION_KEYS.has(event.key)) return;
     if (event.ctrlKey || event.metaKey || event.altKey) return;
@@ -393,6 +398,7 @@ export const SectionGrid = ({
     return editorRegistry.register({
       host,
       disabled: isInteractionDisabled,
+      acceptsCollapsedDrops: isCollapsedContainer && !isInsideCollapsedContainer,
       sectionId: section.id,
       cardId: deckCard?.id,
       section,
@@ -403,6 +409,8 @@ export const SectionGrid = ({
       maxRowCount,
       placementMaxRowCount,
       placements: collapsedPlacements,
+      collapsedLayout,
+      collapsedRowCount,
       minimumDisplayHeights: displayHeights,
       canvasScale,
       transactionPlacements: placements,
@@ -415,12 +423,16 @@ export const SectionGrid = ({
     deckCard?.id,
     displayPlacements,
     displayHeights,
+    collapsedLayout,
     collapsedPlacements,
+    collapsedRowCount,
     displayedInnerSections,
     displayedItems,
     editorClassName,
     editorRegistry,
     entryElementStore,
+    isCollapsedContainer,
+    isInsideCollapsedContainer,
     isInteractionDisabled,
     maxRowCount,
     placementMaxRowCount,
@@ -485,7 +497,6 @@ export const SectionGrid = ({
         data-rail-placement={railPlacement}
         data-scrollable={isScrollableContainer ? "true" : undefined}
         data-grid-interaction-disabled={isEditMode && isInteractionDisabled ? "true" : undefined}
-        onPointerDownCapture={expandCollapsedSectionsForPointerEdit}
         onKeyDownCapture={expandCollapsedSectionsForKeyboardEdit}
       >
         {deckCard && !isEditMode && items.length === 0 && innerSections.length === 0 && <EmptyDeckCard />}
@@ -508,7 +519,9 @@ export const SectionGrid = ({
           <GridContentScaleContext.Provider value={contentScale}>
             <GridRowScaleContext.Provider value={rowScale}>
               <FitContentReportContext value={reportFitContentSlack}>
-                <SectionContent />
+                <GridInsideCollapsedContainerContext.Provider value={isInteractionDisabled}>
+                  <SectionContent />
+                </GridInsideCollapsedContainerContext.Provider>
               </FitContentReportContext>
             </GridRowScaleContext.Provider>
           </GridContentScaleContext.Provider>
@@ -530,8 +543,6 @@ const EmptyDeckCard = () => {
   );
 };
 
-const INTERACTIVE_GRID_SELECTOR =
-  'a,button,input,textarea,select,option,[contenteditable="true"],[role="button"],[data-grid-no-drag]';
 const EDIT_ACTIVATION_KEYS = new Set(["Enter", " ", "ArrowLeft", "ArrowRight", "ArrowUp", "ArrowDown"]);
 
 const useRailLogicalHeight = (viewportRef: RefObject<HTMLDivElement | null>, enabled: boolean, canvasScale: number) => {
