@@ -52,7 +52,7 @@ export const MonitoringChartPanel = memo(
     const [hasBeenVisible, setHasBeenVisible] = useState(false);
     const isVisible = inViewport || typeof IntersectionObserver === "undefined";
     const namedChartProps = useMemo(
-      () => ({ ...chartProps, areaChartProps: { title, ...chartProps.areaChartProps } }),
+      () => ({ ...chartProps, areaChartProps: { "aria-label": title, ...chartProps.areaChartProps } }),
       [chartProps, title],
     );
 
