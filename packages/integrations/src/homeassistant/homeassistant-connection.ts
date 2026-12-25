@@ -1,3 +1,4 @@
+import { setTimeout as delay } from "node:timers/promises";
 import type { RawData } from "ws";
 import { WebSocket } from "ws";
 
@@ -30,6 +31,8 @@ const CONNECT_TIMEOUT_MS = 10_000;
 const STATES_INIT_TIMEOUT_MS = 10_000;
 const IDLE_TIMEOUT_MS = 5 * 60_000;
 const REGISTRY_TTL_MS = 60_000;
+const TEMPERATURE_UNIT_TTL_MS = 60_000;
+const INITIAL_TEMPERATURE_UNIT_WAIT_MS = 1_000;
 const CONFIGURATION_CHECK_MS = 2_000;
 const UNSUPPORTED_REGISTRY_CODES = new Set(["unknown_command", "unauthorized"]);
 
@@ -105,6 +108,7 @@ export class HomeAssistantConnection {
   private rejectStatesInit: ((error: unknown) => void) | undefined;
   private readonly stateListeners = new Set<HomeAssistantStateListener>();
   private registry: { value: Promise<HomeAssistantRegistry | null>; fetchedAt: number } | undefined;
+  private temperatureUnit: { value: Promise<string | undefined>; fetchedAt: number } | undefined;
   private lastRegistry: HomeAssistantRegistry | undefined;
   private registryEvents: Promise<number[]> | undefined;
   private registryPollTimer: NodeJS.Timeout | undefined;
@@ -156,6 +160,35 @@ export class HomeAssistantConnection {
     await this.ensureStatesAsync();
     if (this.closed) throw connectionClosedError();
     return this.states;
+  }
+
+  public getConfiguredTemperatureUnitAsync(): Promise<string | undefined> {
+    const now = Date.now();
+    const cached = this.temperatureUnit;
+    if (cached && now - cached.fetchedAt < TEMPERATURE_UNIT_TTL_MS) return cached.value;
+
+    const refresh = this.sendAsync({ type: "get_config" })
+      .then((config) => {
+        if (!isRecord(config) || !isRecord(config.unit_system)) return undefined;
+        const temperature = config.unit_system.temperature;
+        return typeof temperature === "string" ? temperature : undefined;
+      })
+      .catch((error: unknown) => {
+        logger.debug("Home Assistant temperature unit is unavailable", { reason: describeFailure(error) });
+        return undefined;
+      });
+    // Snapshots also run before sending an action. Only wait briefly on the first lookup.
+    const value =
+      cached?.value ?? Promise.race([refresh, delay(INITIAL_TEMPERATURE_UNIT_WAIT_MS, undefined, { ref: false })]);
+    const entry = { value, fetchedAt: now };
+    this.temperatureUnit = entry;
+    void Promise.all([value, refresh]).then(([previous, unit]) => {
+      if (this.temperatureUnit !== entry || !unit || previous === unit) return;
+      entry.value = Promise.resolve(unit);
+      // Rebuild live metadata without inventing a newer entity state.
+      for (const listener of this.stateListeners) listener.onRegistryChange?.();
+    });
+    return value;
   }
 
   public subscribeStates(listener: HomeAssistantStateListener) {
@@ -605,6 +638,7 @@ export class HomeAssistantConnection {
     this.stopRegistryEvents();
     this.registry = undefined;
     this.lastRegistry = undefined;
+    this.temperatureUnit = undefined;
     this.eventHandlers.clear();
     this.rejectStatesInit?.(error);
     for (const pending of this.pending.values()) {
