@@ -47,3 +47,21 @@ test("OpenAPI documentation should expose board automation endpoints", () => {
   expect(document.paths?.["/api/boards/{boardId}/items/{itemId}"]).toHaveProperty("patch");
   expect(document.paths?.["/api/boards/{boardId}/items/{itemId}"]).toHaveProperty("delete");
 });
+
+test("OpenAPI documentation should expose user group membership endpoint", () => {
+  const document = openApiDocument("https://homarr.dev");
+
+  expect(document.paths).toHaveProperty("/api/users/{userId}/groups");
+});
+
+test("OpenAPI documentation should expose group endpoints", () => {
+  const document = openApiDocument("https://homarr.dev");
+
+  expect(document.paths).toHaveProperty("/api/groups");
+  expect(document.paths).toHaveProperty("/api/groups/{id}");
+  expect(document.paths).toHaveProperty("/api/groups/{id}/settings");
+  expect(document.paths).toHaveProperty("/api/groups/positions");
+  expect(document.paths).toHaveProperty("/api/groups/{groupId}/permissions");
+  expect(document.paths).toHaveProperty("/api/groups/{groupId}/members");
+  expect(document.paths).toHaveProperty("/api/groups/{groupId}/members/{userId}");
+});

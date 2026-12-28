@@ -6,6 +6,7 @@ import { API_KEY_HEADER_NAME } from "@homarr/auth/api-key";
 import { appRouter } from "./router/app";
 import { boardRouter } from "./router/board";
 import { ensureRootCertificateProcedure, getCertificateProcedure } from "./router/certificates/certificate-router";
+import { groupRouter } from "./router/group";
 import { integrationRequestProcedure } from "./router/integration/integration-request";
 import { integrationTestStoredConnectionProcedure } from "./router/integration/integration-test-stored-connection";
 import { infoRouter } from "./router/info";
@@ -19,6 +20,7 @@ export { normalizeRecursiveJsonSchemasForScalar } from "./open-api-scalar";
 export const openApiRouter = createTRPCRouter({
   appRouter,
   boardRouter,
+  groupRouter,
   infoRouter,
   inviteRouter,
   serverSettingsRouter,
@@ -86,6 +88,7 @@ export const openApiDocument = (base: string) => {
       ["boards", "Build dashboards"],
       ["apps", "Manage apps"],
       ["users", "Manage users and preferences"],
+      ["groups", "Manage groups and permissions"],
       ["settings", "Configure the instance"],
       ["integrations", "Connect integrations"],
       ["invites", "Manage invitations"],
