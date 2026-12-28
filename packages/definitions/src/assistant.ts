@@ -1,6 +1,7 @@
 export const assistantProviderIds = [
   "homarr",
   "openrouter",
+  "trustedrouter",
   "openai",
   "anthropic",
   "google-gemini",
@@ -34,6 +35,8 @@ export const resolveAssistantModelId = (models: AssistantModelOption[], value: s
   models.find((model) => model.id === value || getAssistantModelOptionLabel(model) === value)?.id ?? null;
 
 const providerIconBaseUrl = "https://cdn.jsdelivr.net/npm/@lobehub/icons-static-svg@latest/icons";
+const trustedRouterIconBaseUrl =
+  "https://cdn.jsdelivr.net/gh/Lore-Hex/quill-router@3ec5b18a08c6aee0a7545e44255c170974515476/src/trusted_router/static";
 
 interface AssistantProviderPreset {
   label?: string;
@@ -41,7 +44,8 @@ interface AssistantProviderPreset {
   modelDiscoveryPath: string | null;
   requiresApiKey: boolean;
   category: AssistantProviderCategory;
-  discoveryAuthentication: "bearer" | "anthropic";
+  /** Use `none` when the model list is public, so the API key stays out of that request. */
+  discoveryAuthentication: "bearer" | "anthropic" | "none";
   iconUrl: string | null;
   darkIconUrl?: string;
 }
@@ -65,6 +69,16 @@ export const assistantProviderPresets = {
     category: "hosted",
     discoveryAuthentication: "bearer",
     iconUrl: `${providerIconBaseUrl}/openrouter-color.svg`,
+  },
+  trustedrouter: {
+    label: "TrustedRouter",
+    baseUrl: "https://api.trustedrouter.com/v1",
+    modelDiscoveryPath: "/models",
+    requiresApiKey: true,
+    category: "hosted",
+    discoveryAuthentication: "none",
+    iconUrl: `${trustedRouterIconBaseUrl}/trustedrouter-mark.svg`,
+    darkIconUrl: `${trustedRouterIconBaseUrl}/trustedrouter-mark-dark.svg`,
   },
   openai: {
     label: "OpenAI",

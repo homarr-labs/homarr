@@ -514,6 +514,7 @@ export const assistantConfigurations = sqliteTable("assistant_configuration", {
     .$type<
       | "homarr"
       | "openrouter"
+      | "trustedrouter"
       | "openai"
       | "anthropic"
       | "google-gemini"

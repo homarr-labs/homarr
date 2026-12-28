@@ -8518,6 +8518,9 @@
                 "openrouter": {
                   "description": "Hosted model routing with a large tool-capable model catalog."
                 },
+                "trustedrouter": {
+                  "description": "Models from many providers through one OpenAI-compatible API."
+                },
                 "openai": {
                   "description": "OpenAI Chat Completions through the official API endpoint."
                 },

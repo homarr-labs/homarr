@@ -161,6 +161,67 @@ describe("assistantRouter.updateConnection", () => {
   });
 });
 
+describe("assistantRouter.discoverModels", () => {
+  test("lists the tool-capable text models of TrustedRouter without sending the API key", async () => {
+    const db = await createConfiguredAssistantAsync();
+    await db
+      .update(assistantConfigurations)
+      .set({ provider: "trustedrouter", baseUrl: "https://api.trustedrouter.com/v1", encryptedHeaders: null })
+      .where(eq(assistantConfigurations.id, "default"));
+    const caller = assistantRouter.createCaller({ db, deviceType: undefined, session: adminSession });
+    const imageModels = Array.from({ length: 1_000 }, (_, index) => ({
+      id: `example/image-${index}`,
+      name: `Image ${index}`,
+      supported_parameters: [],
+      architecture: { output_modalities: ["image"] },
+    }));
+    const fetchMock = vi.fn().mockResolvedValue(
+      Response.json({
+        data: [
+          ...imageModels,
+          {
+            id: "example/without-tools",
+            name: "Without tools",
+            supported_parameters: ["temperature"],
+            architecture: { output_modalities: ["text"] },
+          },
+          {
+            id: "example/with-tools",
+            name: "With tools",
+            context_length: 128_000,
+            supported_parameters: ["tools"],
+            architecture: { input_modalities: ["text"], output_modalities: ["text"] },
+            pricing: { prompt: "0.000001", completion: "0.000002" },
+          },
+        ],
+      }),
+    );
+    vi.stubGlobal("fetch", fetchMock);
+
+    try {
+      await expect(caller.discoverModels()).resolves.toEqual([
+        {
+          id: "example/with-tools",
+          name: "With tools",
+          description: null,
+          contextLength: 128_000,
+          promptPrice: "0.000001",
+          completionPrice: "0.000002",
+          inputModalities: ["text"],
+          toolSupport: "confirmed",
+        },
+      ]);
+    } finally {
+      vi.unstubAllGlobals();
+    }
+
+    expect(fetchMock).toHaveBeenCalledExactlyOnceWith(
+      "https://api.trustedrouter.com/v1/models",
+      expect.objectContaining({ headers: { "X-Title": "Homarr AI Assistant" } }),
+    );
+  });
+});
+
 describe("assistantRouter.updateConfiguration", () => {
   test("normalizes legacy model labels to the discovered provider ID", async () => {
     const db = await createConfiguredAssistantAsync();

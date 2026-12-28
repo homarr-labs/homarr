@@ -531,6 +531,7 @@ export const assistantConfigurations = pgTable("assistant_configuration", {
     .$type<
       | "homarr"
       | "openrouter"
+      | "trustedrouter"
       | "openai"
       | "anthropic"
       | "google-gemini"
