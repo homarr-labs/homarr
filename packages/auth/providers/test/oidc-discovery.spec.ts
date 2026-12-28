@@ -78,12 +78,17 @@ describe("testOidcDiscoveryAsync", () => {
   });
 
   test("reports missing and invalid endpoints", async () => {
-    respondWith({ ...discoveryDocument, token_endpoint: "not a url", userinfo_endpoint: undefined });
+    respondWith({
+      ...discoveryDocument,
+      authorization_endpoint: "ftp://auth.example.com/authorize",
+      token_endpoint: "not a url",
+      userinfo_endpoint: undefined,
+    });
 
     await expect(testOidcDiscoveryAsync()).resolves.toMatchObject({
       success: false,
       reason: "missingEndpoints",
-      endpoints: ["token_endpoint", "userinfo_endpoint"],
+      endpoints: ["authorization_endpoint", "token_endpoint", "userinfo_endpoint"],
     });
   });
 

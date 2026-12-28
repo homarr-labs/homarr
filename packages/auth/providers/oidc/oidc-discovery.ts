@@ -63,7 +63,7 @@ export const testOidcDiscoveryAsync = async (): Promise<OidcDiscoveryResult> => 
     };
   }
 
-  const missingEndpoints = requiredEndpoints.filter((endpoint) => !isUrl(document[endpoint]));
+  const missingEndpoints = requiredEndpoints.filter((endpoint) => !isHttpUrl(document[endpoint]));
   if (missingEndpoints.length > 0) {
     return { success: false, discoveryUrl, reason: "missingEndpoints", endpoints: missingEndpoints };
   }
@@ -116,4 +116,5 @@ const parseDocument = (body: string): Record<string, unknown> | null => {
   }
 };
 
-const isUrl = (value: unknown): value is string => typeof value === "string" && URL.canParse(value);
+const isHttpUrl = (value: unknown): value is string =>
+  typeof value === "string" && URL.canParse(value) && ["http:", "https:"].includes(new URL(value).protocol);
