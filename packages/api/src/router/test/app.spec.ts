@@ -101,6 +101,53 @@ describe("all should return all apps", () => {
   });
 });
 
+describe("app name search", () => {
+  const createSearchCallerAsync = async (names: string[]) => {
+    const db = createDb();
+    await db.insert(apps).values(names.map((name) => ({ id: createId(), name, iconUrl: "/logo/homarr.svg" })));
+    return appRouter.createCaller({
+      db,
+      deviceType: undefined,
+      session: createDefaultSession(["app-modify-all"]),
+    });
+  };
+
+  test("matches case before ordering, counting and limiting results", async () => {
+    const caller = await createSearchCallerAsync([
+      "Repro Grafana",
+      "Repro Überwachung",
+      "Repro Ærø Wiki",
+      "Second überwachung",
+      "lowercase",
+    ]);
+
+    await expect(caller.search({ query: "gRaFaNa" })).resolves.toMatchObject([{ name: "Repro Grafana" }]);
+    await expect(caller.search({ query: "ærø" })).resolves.toMatchObject([{ name: "Repro Ærø Wiki" }]);
+    await expect(caller.search({ query: "überwachung", limit: 1 })).resolves.toMatchObject([
+      { name: "Repro Überwachung" },
+    ]);
+    await expect(caller.search({ query: "lowercase" })).resolves.toMatchObject([{ name: "lowercase" }]);
+    await expect(caller.search({ query: " Grafana " })).resolves.toEqual([]);
+    await expect(caller.getPaginated({ search: "  üBerwachung ", page: 2, pageSize: 1 })).resolves.toMatchObject({
+      totalCount: 2,
+      items: [{ name: "Second überwachung" }],
+    });
+    await expect(caller.getPaginated({ search: "", pageSize: 1 })).resolves.toMatchObject({ totalCount: 5 });
+  });
+
+  test("preserves LIKE wildcards and treats glob syntax literally in non-ASCII queries", async () => {
+    const caller = await createSearchCallerAsync(["Ærø [*?]", "Ærø *", "Ærø [other]"]);
+
+    await expect(caller.search({ query: "æ_ø%[*?]" })).resolves.toMatchObject([{ name: "Ærø [*?]" }]);
+  });
+
+  test("does not turn a multi-character case mapping into single-letter matches", async () => {
+    const caller = await createSearchCallerAsync(["Straße", "Status"]);
+
+    await expect(caller.search({ query: "ß" })).resolves.toMatchObject([{ name: "Straße" }]);
+  });
+});
+
 describe("getPaginated should return apps to authenticated users", () => {
   test("should throw UNAUTHORIZED without a session", async () => {
     const caller = appRouter.createCaller({

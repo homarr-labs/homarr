@@ -61,6 +61,21 @@ const createRandomUserAsync = async (db: Database) => {
   return userId;
 };
 
+test("board name search applies access and case-insensitive matching before the limit", async () => {
+  const db = createDb();
+  const caller = boardRouter.createCaller({ db, deviceType: undefined, session: null });
+  const creatorId = await createRandomUserAsync(db);
+  await db.insert(boards).values([
+    { id: createId(), name: "a-home", creatorId, isPublic: false },
+    { id: createId(), name: "home-office", creatorId, isPublic: true },
+    { id: createId(), name: "home", creatorId, isPublic: true },
+  ]);
+
+  await expect(caller.search({ query: "HOME", limit: 1 })).resolves.toMatchObject([{ name: "home" }]);
+  await expect(caller.search({ query: "Home" })).resolves.toMatchObject([{ name: "home" }, { name: "home-office" }]);
+  await expect(caller.search({ query: "" })).resolves.toEqual(await caller.catalog());
+});
+
 describe("getAllBoards should return all boards accessable to the current user", () => {
   test("without session it should return only public boards", async () => {
     // Arrange
