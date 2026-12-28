@@ -13,11 +13,18 @@ import { statsWidget } from "@site/docs/widgets/stats";
 
 <IntegrationHeader integration={plantitIntegration} categories={["Plant management"]} />
 
+:::warning
+
+Plant-it 1.0.0 removed the server, so newer Plant-it apps keep their data on the device and have no API for Homarr to connect to.
+This integration only works with a self-hosted Plant-it server, up to version 0.10.0 (`msdeluise/plant-it-server:0.10.0`), which no longer receives updates.
+
+:::
+
 ### Widgets & Capabilities
 
 <IntegrationCapabilites items={[{ widget: statsWidget }]} />
 
-The Stats widget displays the number of plants, species, photos, and logged events in Plant-it. Homarr signs in with the configured Plant-it account before requesting these counters because current Plant-it releases expose stats through JWT authentication.
+The Stats widget displays the number of plants, species, photos, and logged events in Plant-it. Homarr signs in with the configured Plant-it account before requesting these counters because Plant-it Server exposes these stats through JWT authentication.
 
 ### Adding the integration
 
