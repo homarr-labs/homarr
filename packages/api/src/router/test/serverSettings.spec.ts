@@ -1,8 +1,9 @@
 import { stringify } from "superjson";
-import { describe, expect, test, vi } from "vitest";
+import { beforeEach, describe, expect, test, vi } from "vitest";
 
 import type { Session } from "@homarr/auth";
 import { createId } from "@homarr/common";
+import type * as HttpModule from "@homarr/core/infrastructure/http";
 import { eq } from "@homarr/db";
 import { boards, serverSettings } from "@homarr/db/schema";
 import { createDb } from "@homarr/db/test";
@@ -12,6 +13,20 @@ import { serverSettingsRouter } from "../serverSettings";
 
 // Mock the auth module to return an empty session
 vi.mock("@homarr/auth", () => ({ auth: () => ({}) as Session }));
+
+const oidcMocks = vi.hoisted(() => ({
+  env: {
+    AUTH_PROVIDERS: ["credentials", "oidc"],
+    AUTH_OIDC_ISSUER: "https://auth.example.com",
+    AUTH_OIDC_CLIENT_SECRET: "client-secret",
+  },
+  fetch: vi.fn(),
+}));
+vi.mock("@homarr/auth/env", () => ({ env: oidcMocks.env }));
+vi.mock("@homarr/core/infrastructure/http", async (importActual) => ({
+  ...(await importActual<typeof HttpModule>()),
+  fetchWithTrustedCertificatesAsync: oidcMocks.fetch,
+}));
 
 const defaultSession = {
   user: {
@@ -200,5 +215,54 @@ describe("board settings API", () => {
     const actAsync = async () => await caller.updateBoardSettings({ homeBoardId: boardId });
 
     await expect(actAsync()).rejects.toThrow("must reference public boards");
+  });
+});
+
+const createCaller = (session: Session | null) =>
+  serverSettingsRouter.createCaller({ db: createDb(), deviceType: undefined, session });
+
+describe("testOidcDiscovery", () => {
+  beforeEach(() => {
+    oidcMocks.env.AUTH_PROVIDERS = ["credentials", "oidc"];
+    oidcMocks.fetch.mockImplementation(async () =>
+      Response.json({
+        issuer: "https://auth.example.com",
+        authorization_endpoint: "https://auth.example.com/authorize",
+        token_endpoint: "https://auth.example.com/token",
+        userinfo_endpoint: "https://auth.example.com/userinfo",
+      }),
+    );
+  });
+
+  test("returns what the discovery document of the configured issuer contains without the client secret", async () => {
+    const result = await createCaller(defaultSession).testOidcDiscovery();
+
+    expect(result).toMatchObject({
+      success: true,
+      discoveryUrl: "https://auth.example.com/.well-known/openid-configuration",
+      issuer: "https://auth.example.com",
+    });
+    expect(JSON.stringify(result)).not.toContain("client-secret");
+  });
+
+  test.each([
+    ["anonymous users", "UNAUTHORIZED", null],
+    [
+      "users without admin permission",
+      "FORBIDDEN",
+      { ...defaultSession, user: { ...defaultSession.user, permissions: [] } },
+    ],
+  ])("rejects %s before requesting the identity provider", async (_description, code, session) => {
+    await expect(createCaller(session).testOidcDiscovery()).rejects.toMatchObject({ code });
+    expect(oidcMocks.fetch).not.toHaveBeenCalled();
+  });
+
+  test("rejects when the OIDC provider is not enabled", async () => {
+    oidcMocks.env.AUTH_PROVIDERS = ["credentials"];
+
+    await expect(createCaller(defaultSession).testOidcDiscovery()).rejects.toMatchObject({
+      code: "PRECONDITION_FAILED",
+    });
+    expect(oidcMocks.fetch).not.toHaveBeenCalled();
   });
 });

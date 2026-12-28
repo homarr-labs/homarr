@@ -23,3 +23,10 @@ export const createRedirectUri = (
 
   return `${baseUrl}${path}`;
 };
+
+/**
+ * Creates the callback url which is sent to the OIDC provider and has to be allowed there.
+ * We fallback to https as generally oidc providers require https
+ */
+export const createOidcCallbackUrl = (headers: ReadonlyHeaders | null) =>
+  createRedirectUri(headers, "/api/auth/callback/oidc", "https");

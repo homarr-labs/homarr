@@ -8477,6 +8477,37 @@
               "label": "Default language"
             }
           },
+          "oidc": {
+            "title": "OIDC single sign-on",
+            "description": "OIDC is configured with environment variables.",
+            "callbackUrl": {
+              "label": "Callback URL",
+              "description": "Add this URL to the allowed redirect URIs of your identity provider.",
+              "copyError": "Could not copy. Select the URL and copy it manually."
+            },
+            "discovery": {
+              "test": "Test discovery",
+              "notEnabled": "Add oidc to AUTH_PROVIDERS and set the OIDC environment variables to test the discovery document.",
+              "success": "Discovery document is valid",
+              "error": {
+                "title": "Discovery test failed",
+                "notRun": "The test could not be run. Reload the page and check the Homarr logs if it keeps failing.",
+                "timeout": "The identity provider did not respond in time.",
+                "requestFailed": "The identity provider could not be reached.",
+                "unexpectedStatus": "Expected status 200 but the identity provider responded with {status}.",
+                "invalidDocument": "The response is not a valid discovery document.",
+                "issuerMismatch": "AUTH_OIDC_ISSUER is {expected}, but the discovery document contains the issuer {actual}. Both have to match.",
+                "missingEndpoints": "The discovery document has missing or invalid values for: {endpoints}"
+              },
+              "field": {
+                "url": "Discovery URL",
+                "issuer": "Issuer",
+                "authorizationEndpoint": "Authorization endpoint",
+                "tokenEndpoint": "Token endpoint",
+                "userinfoEndpoint": "Userinfo endpoint"
+              }
+            }
+          },
           "assistant": {
             "loading": "Loading assistant configuration",
             "title": "Assistant",

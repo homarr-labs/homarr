@@ -1,5 +1,7 @@
+import type { ReadonlyHeaders } from "next/dist/server/web/spec-extension/adapters/headers";
 import { afterEach, describe, expect, test, vi } from "vitest";
 
+import { createOidcCallbackUrl } from "../../redirect";
 import { OidcProvider } from "../oidc/oidc-provider";
 import { assertVerifiedEmailForCredentialsLinking } from "../oidc/verified-email";
 
@@ -83,5 +85,21 @@ describe("assertVerifiedEmailForCredentialsLinking", () => {
         {},
       ),
     ).not.toThrow();
+  });
+});
+
+describe("createOidcCallbackUrl", () => {
+  test.each([
+    [{ host: "homarr.example.com" }, "https://homarr.example.com/api/auth/callback/oidc"],
+    [
+      { host: "internal:3000", "x-forwarded-host": "localhost:3000", "x-forwarded-proto": "http" },
+      "http://localhost:3000/api/auth/callback/oidc",
+    ],
+  ])("matches the redirect uri of the sign-in for the headers %o", (headerValues, expectedUrl) => {
+    const headers = new Headers(Object.entries(headerValues)) as unknown as ReadonlyHeaders;
+    const { authorization } = OidcProvider(headers);
+
+    expect(createOidcCallbackUrl(headers)).toBe(expectedUrl);
+    expect(authorization).toMatchObject({ params: { redirect_uri: expectedUrl } });
   });
 });

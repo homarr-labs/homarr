@@ -6,7 +6,7 @@ import { customFetch } from "next-auth";
 import { fetchWithTrustedCertificatesAsync } from "@homarr/core/infrastructure/http";
 
 import { env } from "../../env";
-import { createRedirectUri } from "../../redirect";
+import { createOidcCallbackUrl } from "../../redirect";
 import { extractProfileName } from "./profile";
 import { assertVerifiedEmailForCredentialsLinking } from "./verified-email";
 
@@ -25,8 +25,7 @@ export const OidcProvider = (headers: ReadonlyHeaders | null): OIDCConfig<Profil
   authorization: {
     params: {
       scope: env.AUTH_OIDC_SCOPE_OVERWRITE,
-      // We fallback to https as generally oidc providers require https
-      redirect_uri: createRedirectUri(headers, "/api/auth/callback/oidc", "https"),
+      redirect_uri: createOidcCallbackUrl(headers),
     },
   },
   token: {
