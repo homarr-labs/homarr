@@ -141,10 +141,24 @@ describe("app name search", () => {
     await expect(caller.search({ query: "æ_ø%[*?]" })).resolves.toMatchObject([{ name: "Ærø [*?]" }]);
   });
 
-  test("does not turn a multi-character case mapping into single-letter matches", async () => {
-    const caller = await createSearchCallerAsync(["Straße", "Status"]);
+  test.each(["ßẞ", "Σσς", "KkK", "Ssſ", "ÅåÅ", "Ǆǅǆ"])(
+    "matches every case variant of %s in both directions",
+    async (group) => {
+      const names = Array.from(group);
+      const caller = await createSearchCallerAsync(names);
+
+      for (const query of names) {
+        const matches = await caller.search({ query });
+        expect(matches.map((app) => app.name).toSorted()).toEqual(names.toSorted());
+      }
+    },
+  );
+
+  test("does not expand characters into several letters or apply Turkic case mappings", async () => {
+    const caller = await createSearchCallerAsync(["Straße", "Status", "STRASSE", "I", "ı"]);
 
     await expect(caller.search({ query: "ß" })).resolves.toMatchObject([{ name: "Straße" }]);
+    await expect(caller.search({ query: "ı" })).resolves.toMatchObject([{ name: "ı" }]);
   });
 });
 
