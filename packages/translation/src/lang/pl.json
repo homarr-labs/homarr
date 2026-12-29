@@ -350,20 +350,20 @@
       },
       "password": {
         "label": "Hasło",
-        "suggestionsTitle": "Propozycje hasła",
+        "suggestionsTitle": "Wskazówki dotyczące hasła",
         "suggestion": {
           "length": "Zawiera co najmniej 8 znaków",
           "lowercase": "Zawiera małą literę",
           "uppercase": "Zawiera wielką literę",
           "number": "Zawiera cyfrę",
-          "special": "Zawiera specjalny symbol"
+          "special": "Zawiera znak specjalny"
         }
       },
       "passwordConfirm": {
         "label": "Potwierdź hasło"
       },
       "previousPassword": {
-        "label": "Stare hasło:"
+        "label": "Poprzednie hasło"
       },
       "pingIconsEnabled": {
         "label": "Użyj ikon dla pingów"
@@ -399,16 +399,16 @@
         "labelWith": "Zaloguj się przez {provider}",
         "notification": {
           "success": {
-            "title": "Logowanie zakończone pomyślnie",
+            "title": "Zalogowano pomyślnie",
             "message": "Jesteś teraz zalogowany!"
           },
           "error": {
             "title": "Logowanie nieudane",
-            "message": "Twoje logowanie nie powiodło się"
+            "message": "Nie udało się zalogować"
           }
         },
         "forgotPassword": {
-          "label": "Zapomniałeś(aś) hasła?",
+          "label": "Nie pamiętasz hasła?",
           "description": "Administrator może użyć następującej komendy do zresetowania hasła:"
         }
       },
@@ -467,7 +467,7 @@
       },
       "delete": {
         "label": "Usuń trwale użytkownika",
-        "description": "Usuwa tego użytkownika, w tym jego preferencje. To nie usunie żadnych tablic. Użytkownik nie będzie powiadamiany.",
+        "description": "Usuwa użytkownika wraz z jego preferencjami. Wszystkie tablice zostaną zachowane. Użytkownik nie otrzyma powiadomienia.",
         "confirm": "Czy na pewno chcesz usunąć użytkownika {username} z jego preferencjami?"
       },
       "select": {
@@ -1110,7 +1110,7 @@
         "headerName": "Nazwa nagłówka",
         "queryParameter": "Parametr zapytania",
         "configured": "Skonfigurowano — wprowadź nową wartość",
-        "clear": "Bezchmurnie",
+        "clear": "Wyczyść",
         "remove": "Usuń źródło i jego żądania",
         "advanced": "Zaawansowane",
         "add": "Dodaj kolejne źródło API",
@@ -1193,7 +1193,7 @@
           "data": "Dane",
           "options": "Opcje",
           "state": "Stan pracy",
-          "actions": "Sterowanie",
+          "actions": "Akcje",
           "diagnostics": "Diagnostyka"
         },
         "size": {
@@ -2582,7 +2582,7 @@
         "needsSetup": "Potrzebne ustawienia",
         "noConnectionRequired": "Połączenie nie jest wymagane"
       },
-      "customWidget": "Niestandardowe API",
+      "customWidget": "Niestandardowy widżet",
       "standalone": "Zwykły",
       "integrationFilter": "Filtruj według integracji",
       "integrationNotConnected": "{name} (brak połączenia)",
@@ -2702,7 +2702,7 @@
       },
       "preview": {
         "integrationRequired": "Wybierz połączenie, aby wyświetlić ten widżet.",
-        "size": "Rozmiar pliku"
+        "size": "Rozmiar"
       },
       "settings": {
         "label": "Ustawienia widżetu"
@@ -3027,7 +3027,7 @@
       "description": "Kontroluj PiHole lub AdGuard ze swojego pulpitu",
       "option": {
         "showToggleAllButtons": {
-          "label": "Pokaż przyciski „przełącz wszystkie\""
+          "label": "Pokaż przyciski sterowania zbiorczego"
         },
         "fillAvailableSpace": {
           "label": "Wypełnij dostępne miejsce",
@@ -4788,10 +4788,10 @@
         "unknown": "Nieznany"
       },
       "field": {
-        "runtime": "Czas pracy",
-        "load": "Załaduj",
-        "input": "Input",
-        "output": "Output",
+        "runtime": "Czas podtrzymania",
+        "load": "Obciążenie",
+        "input": "Napięcie wejściowe",
+        "output": "Napięcie wyjściowe",
         "batteryVoltage": "Napięcie baterii",
         "power": "Moc",
         "temperature": "Temperatura",
@@ -5281,7 +5281,7 @@
           "description": "Pokaż całkowitą liczbę dokumentów w archiwum"
         },
         "showDocumentsInbox": {
-          "label": "Pokaż liczbę skrzynek odbiorczych",
+          "label": "Pokaż liczbę dokumentów w skrzynce odbiorczej",
           "description": "Pokaż liczbę nieprzetworzonych dokumentów w skrzynce odbiorczej"
         },
         "showCorrespondents": {
@@ -6435,8 +6435,8 @@
         }
       },
       "status": {
-        "up": "Prędkość wysyłania",
-        "down": "Prędkość pobierania",
+        "up": "Dostępny",
+        "down": "Niedostępny",
         "pending": "Oczekujący",
         "maintenance": "Prace serwisowe",
         "stale": "Brak aktualnych danych",
@@ -8094,9 +8094,9 @@
                 "mobile": "Mobilny"
               },
               "zones": {
-                "left": "Lewo",
-                "center": "Wyśrodkowany",
-                "right": "Prawo"
+                "left": "Lewa strona",
+                "center": "Środek",
+                "right": "Prawa strona"
               },
               "action": {
                 "hide": "Ukryj nagłówek",
@@ -8838,7 +8838,7 @@
                   "replaceHint": "Zastąp zastępczy symbol kluczem API, który otrzymałeś podczas jego tworzenia."
                 },
                 "stdio": {
-                  "title": "stdio (starsze klienty przez mpc-remote bridge)",
+                  "title": "stdio (starsze aplikacje klienckie korzystające z mostka mcp-remote)",
                   "description": "Dla klientów, którzy obsługują tylko transport stdio. Wymaga zainstalowania lokalnie {dependency} (Node.js):"
                 }
               },
@@ -8911,7 +8911,7 @@
               "title": "Czynność niszczycielska",
               "warningTitle": "To nieodwracalnie zastąpi całą Twoją bazę danych.",
               "warningBody": "Wszystkie bieżące tablice, użytkownicy, aplikacje, integracje, ustawienia i sesje zostaną utracone. Tej czynności nie można cofnąć. Aplikacja zostanie uruchomiona ponownie po przywróceniu.",
-              "submit": "Przywrócono Bazę Danych"
+              "submit": "Przywróć bazę danych"
             },
             "progress": {
               "title": "Przywracanie bazy danych...",
@@ -10276,7 +10276,7 @@
         "ok": "OK",
         "warning": "Ostrzeżenie",
         "bad": "Niski",
-        "dead": "W Użyciu"
+        "dead": "Limit wyczerpany"
       }
     },
     "stop": "Zatrzymaj odpowiedź",
