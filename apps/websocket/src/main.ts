@@ -4,6 +4,7 @@ import { WebSocketServer } from "ws";
 
 import { appRouter, createTRPCContext } from "@homarr/api/websocket";
 import { getSessionFromToken, sessionTokenCookieName } from "@homarr/auth";
+import { env as authEnv } from "@homarr/auth/env";
 import { parseCookies } from "@homarr/common";
 import { createLogger } from "@homarr/core/infrastructure/logs";
 import { db } from "@homarr/db";
@@ -76,6 +77,28 @@ const handler = applyWSSHandler({
 
 wss.on("connection", (websocket, incomingMessage) => {
   logger.info(`➕ Connection (${wss.clients.size}) ${incomingMessage.method} ${incomingMessage.url}`);
+  const sessionToken = parseCookies(incomingMessage.headers.cookie ?? "")[sessionTokenCookieName];
+  if (authEnv.AUTH_OIDC_KEYCLOAK_BACKCHANNEL_LOGOUT && sessionToken) {
+    // tRPC retains the authenticated context for the lifetime of a subscription.
+    const checkSession = () => {
+      void getSessionFromToken(db, sessionToken)
+        .then((session) => {
+          if (websocket.readyState !== websocket.OPEN) return;
+          if (!session) {
+            websocket.close(1008, "Session ended");
+            return;
+          }
+          timer = setTimeout(checkSession, 15_000);
+        })
+        .catch(() => {
+          logger.error("Could not recheck the WebSocket session");
+          websocket.close(1011, "Session check failed");
+        });
+    };
+    let timer = setTimeout(checkSession, 15_000);
+    websocket.once("close", () => clearTimeout(timer));
+  }
+
   websocket.once("close", (code, reason) => {
     logger.info(`➖ Connection (${wss.clients.size}) ${code} ${reason.toString()}`);
   });

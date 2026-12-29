@@ -13,3 +13,5 @@ export {
 export type { GroupMemberManagementType } from "./providers/check-provider";
 export { createSessionCallback, createSessionAsync, getCurrentUserPermissionsAsync } from "./callbacks";
 export { getSessionFromTokenAsync as getSessionFromToken, sessionTokenCookieName } from "./session";
+
+export { handleKeycloakBackchannelLogoutAsync } from "./keycloak-backchannel-logout";

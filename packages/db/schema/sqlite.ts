@@ -111,12 +111,17 @@ export const sessions = sqliteTable(
     userId: text()
       .notNull()
       .references(() => users.id, { onDelete: "cascade" }),
+    oidcSessionKey: text(),
     expires: int({ mode: "timestamp_ms" }).notNull(),
   },
   (session) => ({
     userIdIdx: index("user_id_idx").on(session.userId),
   }),
 );
+
+export const revokedOidcSessions = sqliteTable("revoked_oidc_session", {
+  sessionKey: text().primaryKey(),
+});
 
 export const verificationTokens = sqliteTable(
   "verificationToken",

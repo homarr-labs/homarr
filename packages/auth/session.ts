@@ -5,6 +5,7 @@ import type { Database } from "@homarr/db";
 
 import { getCurrentUserPermissionsAsync } from "./callbacks";
 import { env } from "./env";
+import { isOidcSessionRevokedAsync } from "./oidc-session";
 
 // Prefixed (AUTH_COOKIE_PREFIX, default "homarr") to avoid cookie collisions
 // with other Auth.js apps on the same host. See https://github.com/homarr-labs/homarr/issues/5773
@@ -27,6 +28,7 @@ export const getSessionFromTokenAsync = async (db: Database, token: string | und
     where: ({ sessionToken }, { eq }) => eq(sessionToken, token),
     columns: {
       expires: true,
+      oidcSessionKey: true,
     },
     with: {
       user: {
@@ -41,7 +43,11 @@ export const getSessionFromTokenAsync = async (db: Database, token: string | und
     },
   });
 
-  if (!session || session.expires.getTime() <= Date.now()) {
+  if (
+    !session ||
+    session.expires.getTime() <= Date.now() ||
+    (await isOidcSessionRevokedAsync(db, session.oidcSessionKey))
+  ) {
     return null;
   }
 

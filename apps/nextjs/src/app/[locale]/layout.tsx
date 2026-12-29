@@ -149,7 +149,10 @@ export default async function Layout(props: {
 
   const StackedProvider = composeWrappers([
     (innerProps) => {
-      return <AuthProvider session={session} logoutUrl={authEnv.AUTH_LOGOUT_REDIRECT_URL} {...innerProps} />;
+      const logoutUrl = authEnv.AUTH_OIDC_KEYCLOAK_BACKCHANNEL_LOGOUT
+        ? "/auth/login?signedOut=1"
+        : authEnv.AUTH_LOGOUT_REDIRECT_URL;
+      return <AuthProvider session={session} logoutUrl={logoutUrl} {...innerProps} />;
     },
     (innerProps) => (
       <SettingsProvider
