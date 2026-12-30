@@ -1,3 +1,4 @@
+import { setTimeout as delayAsync } from "node:timers/promises";
 import { createRemoteJWKSet, customFetch, errors, jwtVerify } from "jose";
 
 import { fetchWithTrustedCertificatesAsync } from "@homarr/core/infrastructure/http";
@@ -8,6 +9,8 @@ import { getKeycloakLogoutConfig, getOidcSessionKeyFromClaims } from "./oidc-ses
 
 const logoutEvent = "http://schemas.openid.net/event/backchannel-logout";
 const maxBodyBytes = 16_384;
+const minSigningKeyFetchIntervalMs = 2_000;
+let nextSigningKeyFetchAt = 0;
 const logoutResponse = (status: number) => new Response(null, { status, headers: { "cache-control": "no-store" } });
 const config = getKeycloakLogoutConfig();
 const issuerUrl = config ? new URL(config.issuer) : undefined;
@@ -15,7 +18,13 @@ const signingKeys =
   issuerUrl?.protocol === "https:"
     ? createRemoteJWKSet(new URL(`${issuerUrl.href.replace(/\/$/, "")}/protocol/openid-connect/certs`), {
         timeoutDuration: 5_000,
+        // jose shares an in-flight reload. Rate-limit its fetch so a key miss can wait for fresh keys.
+        cooldownDuration: 0,
         [customFetch]: async (url, options) => {
+          const waitMs = nextSigningKeyFetchAt - performance.now();
+          if (waitMs > 0) await delayAsync(Math.ceil(waitMs), undefined, { signal: options.signal });
+          nextSigningKeyFetchAt = performance.now() + minSigningKeyFetchIntervalMs;
+
           const response = await fetchWithTrustedCertificatesAsync(url, {
             ...options,
             headers: Object.fromEntries(options.headers),
