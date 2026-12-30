@@ -6,7 +6,14 @@ import { createDb } from "@homarr/db/test";
 
 import { createAdapter } from "../adapter";
 import { getOidcSessionKeyFromClaims } from "../oidc-session";
-import { expireDateAfter, generateSessionToken, getSessionFromTokenAsync } from "../session";
+import {
+  expireDateAfter,
+  generateSessionToken,
+  getSessionFromTokenAsync,
+  getSessionTokenFromCookiesAsync,
+  sessionTokenCookieName,
+  watchSessionValidity,
+} from "../session";
 
 describe("expireDateAfter should calculate date after specified seconds", () => {
   beforeEach(() => {
@@ -99,4 +106,43 @@ describe("Keycloak session revocation", () => {
       expect(getOidcSessionKeyFromClaims(config, invalid)).toBeUndefined();
     }
   });
+});
+
+it("reads the full token from Auth.js session cookie chunks", async () => {
+  await expect(
+    getSessionTokenFromCookiesAsync(
+      `${sessionTokenCookieName}.1=second; unrelated=yes; ${sessionTokenCookieName}.0=first`,
+    ),
+  ).resolves.toBe("firstsecond");
+});
+
+it("rechecks an accepted session until it expires and leaves stopped watchers inactive", async () => {
+  const db = createDb();
+  await db.insert(users).values({ id: "test-user" });
+  await createAdapter(db, "unknown").createSession?.({
+    userId: "test-user",
+    expires: expireDateAfter(25),
+    sessionToken: "test-session",
+  });
+
+  vi.useFakeTimers();
+  try {
+    const ended = vi.fn();
+    const disconnected = vi.fn();
+    const stopWatching = watchSessionValidity(db, "test-session", ended);
+    const stopDisconnected = watchSessionValidity(db, "test-session", disconnected);
+    try {
+      await vi.advanceTimersByTimeAsync(15_000);
+      expect(ended).not.toHaveBeenCalled();
+      stopDisconnected();
+      await vi.advanceTimersByTimeAsync(30_000);
+      expect(ended).toHaveBeenCalledExactlyOnceWith("invalid");
+      expect(disconnected).not.toHaveBeenCalled();
+    } finally {
+      stopWatching();
+      stopDisconnected();
+    }
+  } finally {
+    vi.useRealTimers();
+  }
 });

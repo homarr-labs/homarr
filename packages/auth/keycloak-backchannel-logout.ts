@@ -1,5 +1,6 @@
-import { createRemoteJWKSet, errors, jwtVerify } from "jose";
+import { createRemoteJWKSet, customFetch, errors, jwtVerify } from "jose";
 
+import { fetchWithTrustedCertificatesAsync } from "@homarr/core/infrastructure/http";
 import { db } from "@homarr/db";
 import { revokedOidcSessions } from "@homarr/db/schema";
 
@@ -14,6 +15,20 @@ const signingKeys =
   issuerUrl?.protocol === "https:"
     ? createRemoteJWKSet(new URL(`${issuerUrl.href.replace(/\/$/, "")}/protocol/openid-connect/certs`), {
         timeoutDuration: 5_000,
+        [customFetch]: async (url, options) => {
+          const response = await fetchWithTrustedCertificatesAsync(url, {
+            ...options,
+            headers: Object.fromEntries(options.headers),
+          });
+          if (response.status !== 200) {
+            await response.body?.cancel();
+            return new Response(null, { status: response.status });
+          }
+          return new Response(await response.arrayBuffer(), {
+            status: response.status,
+            headers: Object.fromEntries(response.headers),
+          });
+        },
       })
     : undefined;
 
