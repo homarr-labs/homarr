@@ -40,3 +40,61 @@ A backup can be restored on another Homarr instance. When its `SECRET_ENCRYPTION
 integration secrets for the target instance. Version metadata is used to apply compatible migrations.
 
 The same restore flow is available during first-run onboarding, before the target database contains user data.
+
+## PostgreSQL backups and host migration
+
+The built-in export and restore under **Management → Tools → Backup** supports SQLite (`DB_DRIVER=better-sqlite3`)
+only and returns an error on PostgreSQL installations. When running Homarr with PostgreSQL (`DB_DRIVER=node-postgres`,
+`DB_DIALECT=postgresql`), back up and restore the database with PostgreSQL's native tools instead.
+
+### Back up and restore PostgreSQL
+
+1. Stop every Homarr container or process writing to the database before taking a snapshot so the dump is consistent:
+
+```sh
+docker compose stop homarr
+```
+
+2. Create a backup from your PostgreSQL 13+ database (replace `DB_URL` or pass your PostgreSQL connection string):
+
+```sh
+pg_dump -Fc -f homarr-postgres.dump "$DB_URL"
+```
+
+3. On the target host, create an empty PostgreSQL 13+ database first, then restore the dump **before** starting Homarr:
+
+```sh
+pg_restore --single-transaction --no-owner --no-privileges -d "$DB_URL" homarr-postgres.dump
+```
+
+If you exported a plain SQL dump instead of custom format (`-Fc`), restore with error checking enabled:
+
+```sh
+psql -v ON_ERROR_STOP=1 --single-transaction -d "$DB_URL" -f homarr-postgres.sql
+```
+
+4. Keep `DB_DIALECT=postgresql`, `DB_DRIVER=node-postgres`, and your database connection settings (`DB_URL`, or
+   `DB_HOST`, `DB_PORT`, `DB_NAME`, `DB_USER`, and `DB_PASSWORD`) configured in the target deployment before starting
+   Homarr. See [Database environment variables](/docs/advanced/environment-variables#database). Homarr runs pending
+   database migrations automatically on startup unless `DB_MIGRATIONS_DISABLED=true`.
+
+### Keep SECRET_ENCRYPTION_KEY unchanged
+
+Unlike the SQLite backup ZIP import, restoring with `pg_dump` and `pg_restore` or copying `/appdata` directly does
+**not** re-encrypt integration credentials. Use the exact same 64-character hex `SECRET_ENCRYPTION_KEY` on the target
+host, or stored integration secrets cannot be decrypted.
+
+### Full /appdata vs. SQLite backup ZIP
+
+The SQLite backup ZIP contains only `db.sqlite` and `metadata.json`. It does **not** include other files stored under
+`/appdata` (such as custom certificates in `/appdata/trusted-certificates` or `/appdata/redis` data) or your deployment
+configuration (`docker-compose.yml` or `docker-compose.yaml` and `.env`).
+
+When migrating a Homarr host:
+
+1. Stop Homarr on the source host.
+2. Copy the `/appdata` directory or volume alongside your Compose configuration, environment variables, and
+   `SECRET_ENCRYPTION_KEY`.
+3. For PostgreSQL deployments, restore the `pg_dump` archive into the new database before starting the Homarr container.
+4. Start Homarr on the target host and confirm boards, integrations, and certificates load before removing the source
+   data.
