@@ -1,12 +1,12 @@
 {
   "init": {
     "studio": {
-      "navigationLabel": "Sekcje wdrażania",
+      "navigationLabel": "Etapy pierwszej konfiguracji",
       "back": "Wstecz",
-      "buildBoard": "Zbuduj moją tablicę",
+      "buildBoard": "Utwórz moją tablicę",
       "draftWriteFailed": "Przeglądarka nie mogła zapisać wszystkich ustawień. Aby je zachować, dokończ konfigurację przed odświeżeniem lub zamknięciem tej karty.",
       "common": {
-        "unknownError": "Coś poszło nie tak. Twoje wybory są nadal tutaj; spróbuj ponownie."
+        "unknownError": "Coś poszło nie tak. Ustawienia zostały zachowane, więc możesz spróbować ponownie."
       },
       "claim": {
         "checking": "Zabezpieczanie sesji konfiguracji…",
@@ -14,13 +14,13 @@
         "lockedTitle": "Konfiguracja jest otwarta w innej przeglądarce",
         "lockedDescription": "Kontynuuj w tamtej przeglądarce lub poczekaj, aż wygaśnie w niej bezpieczna sesja pierwszego uruchomienia, i spróbuj ponownie.",
         "signInTitle": "Wymagane logowanie administratora",
-        "signInDescription": "Administrator już istnieje. Zaloguj się, aby wznowić konfigurację bez ujawniania danych logowania lub dostępu do usługi.",
+        "signInDescription": "Konto administratora już istnieje. Zaloguj się, aby wznowić konfigurację bez ujawniania danych logowania ani narażania usług na nieuprawniony dostęp.",
         "signIn": "Zaloguj się i wznów konfigurację",
         "errorTitle": "Nie udało się zabezpieczyć konfiguracji",
         "errorDescription": "Odśwież stronę, aby ponownie rozpocząć bezpieczną sesję pierwszego uruchomienia."
       },
       "navigation": {
-        "essentials": "Podstawowe",
+        "essentials": "Podstawy",
         "discover": "Odkryj",
         "connect": "Połącz",
         "board": "Tablica",
@@ -38,16 +38,16 @@
         "errorDescription": "Wybrane ustawienia zostały zachowane. Spróbuj ponownie, a jeśli problem będzie się powtarzał, odśwież stronę."
       },
       "account": {
-        "title": "Utwórz administratora",
+        "title": "Utwórz konto administratora",
         "description": "Określ dane uwierzytelniające dla administratora",
-        "username": "Nazwa użytkownika administratora",
+        "username": "Nazwa konta administratora",
         "passwordHint": "Hasło musi mieć co najmniej 8 znaków. Pozostałe kryteria siły hasła to tylko zalecenia.",
-        "create": "Utwórz administratora",
+        "create": "Utwórz konto administratora",
         "errorTitle": "Nie udało się utworzyć konta administratora",
         "recoveryTitle": "Utworzono konto administratora",
         "recoveryDescription": "Automatyczne logowanie nie powiodło się. Aby kontynuować konfigurację, zaloguj się przy użyciu danych nowo utworzonego konta administratora.",
         "recoveryAction": "Zaloguj się i kontynuuj",
-        "unknownError": "Nie można utworzyć administratora."
+        "unknownError": "Nie udało się utworzyć konta administratora."
       },
       "externalGroup": {
         "title": "Połącz grupę administratorów",
@@ -56,7 +56,7 @@
         "nameDescription": "Wielkość liter ma znaczenie, a nazwa musi być zgodna z nazwą grupy u dostawcy tożsamości.",
         "continue": "Zapisz grupę i kontynuuj",
         "errorTitle": "Nie można zapisać grupy",
-        "unknownError": "Nie można zapisać grupy administratora."
+        "unknownError": "Nie udało się zapisać grupy administratorów."
       },
       "essentials": {
         "title": "Zacznij od znanych ustawień domyślnych",
@@ -67,13 +67,13 @@
         "themeLight": "Jasny",
         "themeDark": "Ciemny",
         "serverDescription": "To ułatwienie, które nie ogranicza dostępnych opcji. Każdą wykrytą usługę nadal można edytować.",
-        "serverOrigin": "Domena, IP lub ścieżka odwrotnego proxy",
-        "serverOriginDescription": "Przykłady: home.lan, 192.168.1.10 lub https://home.example.com/services. Wybierz sposób dołączenia każdej usługi poniżej.",
+        "serverOrigin": "Domena, adres IP lub ścieżka odwrotnego serwera proxy",
+        "serverOriginDescription": "Przykłady: home.lan, 192.168.1.10 lub https://home.example.com/services. Poniżej wybierz sposób dodawania poszczególnych usług do adresu.",
         "analytics": "Udostępniaj anonimowe dane o korzystaniu z aplikacji",
         "analyticsDescription": "Pomaga zespołowi Homarr zwiększać niezawodność funkcji. Dane uwierzytelniające usług i zawartość tablicy nie są wysyłane."
       },
       "discover": {
-        "title": "Sprawdź, do czego ta instalacja ma dostęp",
+        "title": "Sprawdź, z jakimi usługami może się połączyć ta instalacja Homarr",
         "description": "Homarr sprawdza możliwości bieżącego środowiska. Brak gniazda Dockera lub kontekstu Kubernetes nie blokuje konfiguracji ręcznej.",
         "database": "Baza danych",
         "docker": "Docker i kompatybilne gniazda",
@@ -106,12 +106,12 @@
         "serverAddressReviewed": "Adres serwera został sprawdzony. Nadal możesz edytować adresy URL poszczególnych usług poniżej.",
         "discoveredIntegrations": "Wykryte instancje integracji ({count})",
         "detectedIntegrationLabel": "Importuj {name}, wykryto jako {kind}",
-        "detectedAppLabel": "Importuj aplikację {name}",
+        "detectedAppLabel": "Importuj wykrytą aplikację {name}",
         "otherIntegrations": "Dodaj kolejną integrację",
         "configureIntegrations": "Konfiguruj integracje",
         "discoveredApps": "Wykryte aplikacje ({count})",
-        "appAddressRequired": "Dodaj adres dla {name} lub usuń tę pozycję z wyboru.",
-        "empty": "Nie wybrano integracji. Homarr nadal stworzy użyteczną tablicę startową z ogólnymi widżetami.",
+        "appAddressRequired": "Podaj adres dla {name} lub cofnij zaznaczenie tej pozycji.",
+        "empty": "Nie wybrano integracji. Homarr mimo to utworzy tablicę startową z uniwersalnymi widżetami.",
         "dockerSource": "Docker",
         "manualSource": "Ręcznie",
         "url": "Adres URL usługi",
@@ -120,7 +120,7 @@
         "credentialMethod": "Metoda uwierzytelniania",
         "getApiKey": "Otwórz ustawienia klucza API dla tej usługi",
         "openGuide": "Otwórz instrukcję konfiguracji tej usługi w Homarr",
-        "testConnection": "Test połączenia",
+        "testConnection": "Przetestuj połączenie",
         "testSuccess": "Połączenie działa",
         "testSuccessDescription": "Homarr nawiązał połączenie przy użyciu bieżącego adresu i danych logowania.",
         "testError": "Nie udało się połączyć",
@@ -172,7 +172,7 @@
           "discoverTitle": "Odkryj",
           "discoverDescription": "Znajdź widżety przydatne w codziennej pracy z usługami na własnym serwerze.",
           "installTitle": "Przejrzyj i zainstaluj",
-          "installDescription": "Zobacz metadane i konfigurację przed dodaniem czegokolwiek.",
+          "installDescription": "Przed dodaniem widżetu sprawdź jego metadane i konfigurację.",
           "publishTitle": "Udostępnij",
           "publishDescription": "Udostępnij społeczności widżety, z których mogą korzystać inni.",
           "browse": "Przeglądaj Warsztat"
@@ -217,7 +217,7 @@
         "automaticDescription": "Homarr korzysta ze wspólnego katalogu, aby dobrać zgodne widżety, ikony, linki do aplikacji, powiązania integracji i rozmieszczenie elementów dostosowane do rozmiaru ekranu. Każdy wynik możesz później edytować.",
         "dockerWarningTitle": "Podczas konfiguracji zmieniły się niektóre etykiety Dockera",
         "dockerWarningDescription": "{count, plural, one {Nie udało się zastosować # wybranego wyniku Dockera} few {Nie udało się zastosować # wybranych wyników Dockera} many {Nie udało się zastosować # wybranych wyników Dockera} other {Nie udało się zastosować # wybranego wyniku Dockera}}, ponieważ wystąpiła zmiana powiązanej usługi, wskazanie innej tablicy lub niezgodność widżetu.",
-        "errorTitle": "Nie można zbudować tablicy",
+        "errorTitle": "Nie udało się utworzyć tablicy",
         "inProgress": "Trwa przetwarzanie innego żądania konfiguracji. Poczekaj na jego zakończenie i spróbuj ponownie.",
         "progress": {
           "applying": "Testowanie połączeń i tworzenie tablicy",
@@ -230,7 +230,7 @@
         "recoveredTitle": "Konfiguracja zakończona.",
         "alreadyComplete": "Konfiguracja zakończyła się przed wysłaniem tego formularza. Ustawienia wybrane na tej karcie nie zmieniły zapisanej tablicy.",
         "unconfirmed": "Homarr nie mógł potwierdzić, czy ustawienia wybrane na tej karcie zostały zapisane.",
-        "checkBoard": "Sprawdź, czy na zapisanej tablicy nie brakuje usług lub widżetów Dockera.",
+        "checkBoard": "Sprawdź, czy na zapisanej tablicy nie brakuje usług i czy nie pominięto widżetów Dockera.",
         "openSavedBoard": "Otwórz zapisaną tablicę",
         "openBoard": "Otwórz moją tablicę",
         "manageTitle": "Zarządzaj",
@@ -252,7 +252,7 @@
       "mcpConsent": {
         "title": "Sprawdź uprawnienia klienta",
         "description": "Przed połączeniem sprawdź, jakie uprawnienia uzyska ten klient.",
-        "viewingHint": "Przeglądanie tej strony nie daje dostępu.",
+        "viewingHint": "Samo otwarcie tej strony nie przyznaje klientowi dostępu.",
         "identityTitle": "Konto i klient",
         "loading": "Wczytywanie żądania dostępu",
         "allow": "Zezwól na dostęp",
@@ -271,32 +271,32 @@
           "name": "Klient",
           "nameNotSupplied": "Nie podano nazwy klienta",
           "id": "Identyfikator klienta",
-          "callbackHost": "Host adresu wywołania zwrotnego",
+          "callbackHost": "Host wywołania zwrotnego",
           "callbackUrl": "Pełny adres URL wywołania zwrotnego",
-          "hostUnavailable": "Host adresu wywołania zwrotnego jest niedostępny",
+          "hostUnavailable": "Host wywołania zwrotnego jest niedostępny",
           "unverifiedHint": "Klienci sami podają swoje nazwy, a Homarr ich nie weryfikuje.",
-          "destinationHint": "Twoja decyzja zostanie przekazana pod ten adres zwrotny. Jeśli zezwolisz na dostęp, klient będzie mógł wymienić kod autoryzacyjny na poświadczenie API."
+          "destinationHint": "Homarr przekaże Twoją decyzję na ten adres wywołania zwrotnego. Jeśli zezwolisz na dostęp, klient będzie mógł wymienić kod autoryzacyjny na poświadczenie API."
         },
         "access": {
           "title": "Maksymalne uprawnienia konta",
-          "description": "Są to maksymalne uprawnienia Twojego konta, również do zasobów współdzielonych. Dostęp tylko do odczytu dodatkowo ogranicza te uprawnienia.",
+          "description": "To maksymalne uprawnienia Twojego konta, w tym uprawnienia do zasobów współdzielonych. Poświadczenie tylko do odczytu dodatkowo ogranicza te uprawnienia.",
           "details": "Zobacz uprawnienia ({count})",
-          "noGlobalPermissions": "Używa Twojego konta i dostępu do współdzielonych zasobów, bez uprawnień globalnych."
+          "noGlobalPermissions": "Klient korzysta z Twojego konta i dostępu do zasobów współdzielonych bez uprawnień globalnych."
         },
         "admin": {
           "title": "Konto administratora",
           "description": "Tryb tylko do odczytu pozwala odczytywać dane administracyjne bez możliwości ich zmiany. Tryb odczytu i zapisu umożliwia zarządzanie Homarr i połączonymi usługami, w tym wykonywanie operacji destrukcyjnych."
         },
         "mode": {
-          "label": "Tryb dostępu klienta",
+          "label": "Uprawnienia poświadczenia",
           "readOnly": "Tylko do odczytu (zalecane)",
           "readWrite": "Odczyt i zapis",
           "readOnlyDescription": "Tryb tylko do odczytu blokuje wprowadzanie zmian, wykonywanie działań w usługach, wysyłanie dowolnych żądań do integracji oraz wywoływanie API niestandardowych widżetów. Nadal obowiązują dotychczasowe uprawnienia do zasobów.",
           "readWriteDescription": "Wybierz tryb odczytu i zapisu tylko wtedy, gdy ten klient musi wprowadzać zmiany lub sterować połączonymi usługami."
         },
         "credential": {
-          "title": "Zakres i okres ważności poświadczeń",
-          "breadth": "Poświadczenie działa z interfejsem API HTTP Homarr i protokołem MCP, również poza tym klientem.",
+          "title": "Zakres i okres ważności poświadczenia",
+          "breadth": "Poświadczenie umożliwia dostęp do API HTTP Homarr i do MCP, również poza tym klientem.",
           "lifetime": "Poświadczenie nie wygasa automatycznie. Wylogowanie nie powoduje cofnięcia dostępu.",
           "manageConnections": "Unieważnij w ustawieniach ogólnych"
         },
@@ -324,11 +324,11 @@
           },
           "server_error": {
             "title": "Nie udało się zrealizować żądania dostępu",
-            "description": "Homarr nie mógł zakończyć tej próby autoryzacji. Sprawdź swoje połączenia OAuth przed ponownym rozpoczęciem."
+            "description": "Homarr nie mógł dokończyć tej próby autoryzacji. Przed kolejną próbą sprawdź swoje połączenia OAuth."
           },
           "unknown": {
             "title": "Żądanie dostępu niedostępne",
-            "description": "Ta strona nie może potwierdzić wyniku autoryzacji. Sprawdź swoje połączenia OAuth przed ponownym rozpoczęciem."
+            "description": "Na tej stronie nie można potwierdzić wyniku autoryzacji. Przed kolejną próbą sprawdź swoje połączenia OAuth."
           }
         }
       },
@@ -377,7 +377,7 @@
         }
       },
       "enableRightClickOnWidgets": {
-        "label": "Włącz menu widżetu pod prawym przyciskiem myszy",
+        "label": "Otwieraj menu Homarr po kliknięciu widżetu prawym przyciskiem myszy",
         "description": "Kliknięcie widżetu prawym przyciskiem myszy otwiera menu kontekstowe Homarr. Wyłącz tę opcję, aby używać domyślnego menu przeglądarki (np. „Otwórz odnośnik w nowej karcie”)."
       },
       "defaultSearchEngine": {
@@ -505,11 +505,11 @@
         "item": {
           "manage": {
             "label": "Zarządzaj widżetami niestandardowymi",
-            "description": "Pozwól użytkownikom tworzyć, edytować i usuwać definicje widżetów niestandardowych"
+            "description": "Zezwól członkom grupy na tworzenie, edytowanie i usuwanie definicji widżetów niestandardowych"
           },
           "secret-write": {
-            "label": "Skonfiguruj niestandardowe sekrety widżetów",
-            "description": "Zezwalaj użytkownikom i ich klucze API na ustawianie zaszyfrowanych własnych danych logowania widżetu"
+            "label": "Konfiguruj sekrety widżetów niestandardowych",
+            "description": "Zezwól członkom grupy na ustawianie zaszyfrowanych poświadczeń widżetów niestandardowych także za pomocą własnych kluczy API"
           }
         }
       },
@@ -622,19 +622,19 @@
       "matrix": {
         "none": "Brak dostępu",
         "impliedHint": "Przyznaje również uprawnienia: {permissions}",
-        "grantedViaAdmin": "Administratorzy mają już to. Ustaw administratora na \"Brak dostępu\", aby skonfigurować go oddzielnie.",
+        "grantedViaAdmin": "Administratorzy już mają to uprawnienie. Aby skonfigurować je osobno, wybierz „Brak dostępu” dla pozycji „Administrator”.",
         "preset": {
           "label": "Zestawy uprawnień",
           "viewer": "Obserwator",
           "viewerDescription": "Tylko odczyt: przeglądanie tablic i multimediów oraz korzystanie z istniejących aplikacji i integracji.",
           "editor": "Edytor",
-          "editorDescription": "Bieżące zarządzanie obejmuje tworzenie i edycję tablic, aplikacji, integracji i wyszukiwarek.",
+          "editorDescription": "Bieżące zarządzanie: tworzenie i edytowanie tablic, aplikacji, integracji i wyszukiwarek.",
           "admin": "Administrator",
-          "adminDescription": "Nieograniczony dostęp do każdej funkcji i ustawień, w tym zarządzania użytkownikami.",
+          "adminDescription": "Nieograniczony dostęp do wszystkich funkcji i ustawień, w tym do zarządzania użytkownikami.",
           "custom": "Własny"
         },
         "effective": {
-          "title": "Efektywne uprawnienia",
+          "title": "Rzeczywiste uprawnienia",
           "description": "Pełna lista czynności, które mogą wykonywać członkowie tej grupy, bez powtórzeń i z uwzględnieniem uprawnień przyznanych pośrednio.",
           "empty": "Nie wybrano uprawnień"
         },
@@ -644,9 +644,9 @@
           "use": "Użycie",
           "interact": "Interakcja",
           "modify": "Modyfikowanie",
-          "full": "Pełna"
+          "full": "Pełny dostęp"
         },
-        "capabilityIncluded": "Już zawarte w „{level}”"
+        "capabilityIncluded": "Poziom „{level}” już obejmuje to uprawnienie"
       }
     },
     "memberNotice": {
@@ -766,10 +766,10 @@
           "title": "Nie ma jeszcze żadnych aplikacji",
           "description": "Aplikacje to odnośniki do usług i narzędzi, które chcesz mieć na swoich tablicach.",
           "action": "Utwórz swoją pierwszą aplikację",
-          "filteredTitle": "Żadne aplikacje nie pasują do Twojego wyszukiwania",
-          "filteredDescription": "Żadna aplikacja nie pasuje do \"{search}\". Spróbuj innej nazwy lub adresu URL.",
+          "filteredTitle": "Nie znaleziono pasujących aplikacji",
+          "filteredDescription": "Nie znaleziono aplikacji pasującej do „{search}”. Spróbuj podać inną nazwę lub inny adres URL.",
           "createOnlyTitle": "Możesz tylko dodawać aplikacje",
-          "createOnlyDescription": "Twoje uprawnienia pozwalają tworzyć aplikacje, ale nie przeglądać istniejących. Poproś administratora o dostęp do zarządzania aplikacją, aby zobaczyć pełną listę."
+          "createOnlyDescription": "Możesz tworzyć aplikacje, ale nie masz uprawnień do przeglądania istniejących. Aby zobaczyć pełną listę, poproś administratora o uprawnienia do zarządzania aplikacjami."
         }
       },
       "create": {
@@ -809,7 +809,7 @@
     },
     "field": {
       "url": {
-        "helpLabel": "Przykłady formatów URL",
+        "helpLabel": "Przykłady formatów adresów URL",
         "examples": "Przykłady obsługiwanych linków",
         "requiresHandler": "Niestandardowe protokoły wymagają powiązanej aplikacji na urządzeniu."
       },
@@ -838,10 +838,10 @@
         "toggle": "Kliknij, aby wybrać",
         "selected": "Wybrane",
         "multiple": "Dodaj {count}",
-        "selectedCount": "{count, plural, one {# wybrany} few {# wybrane} many {# wybranych} other {# wybranego}}",
+        "selectedCount": "{count, plural, one {# wybrana} few {# wybrane} many {# wybranych} other {# wybranej}}",
         "appsSelected": "{count, plural, one {# wybrana aplikacja} few {# wybrane aplikacje} many {# wybranych aplikacji} other {# wybranej aplikacji}}",
-        "selectMultiple": "Wybierz wiele",
-        "cancelMultiple": "Wyjdź z wielokrotnego wyboru",
+        "selectMultiple": "Wybierz kilka aplikacji",
+        "cancelMultiple": "Zakończ wybieranie wielu aplikacji",
         "customApplication": "Własna aplikacja",
         "application": "Aplikacja",
         "backToApps": "Powrót do aplikacji",
@@ -856,13 +856,13 @@
     }
   },
   "tips": {
-    "dismiss": "Odrzuć podpowiedź",
-    "multiSelectApps": "Ctrl / ⌘ + kliknięcie pozwala zaznaczyć wiele elementów. Aby użyć klawiatury, ustaw fokus na elemencie i naciśnij Ctrl / ⌘ + spacja."
+    "dismiss": "Zamknij podpowiedź",
+    "multiSelectApps": "Aby zaznaczyć kilka elementów, klikaj je z wciśniętym klawiszem Ctrl / ⌘. Jeśli używasz klawiatury, przejdź do elementu i naciśnij Ctrl / ⌘ + spacja."
   },
   "customWidget": {
     "secretEntry": {
       "title": "Skonfiguruj źródło API",
-      "description": "Potwierdź adres URL serwera i wprowadź poświadczenia. Sekretne wartości są zaszyfrowane przez Homarr i nigdy nie zwracane do wnioskującego agenta.",
+      "description": "Potwierdź adres URL serwera i wprowadź poświadczenia. Homarr szyfruje poufne wartości i nigdy nie przekazuje ich agentowi, który wysłał żądanie.",
       "loading": "Ładowanie bezpiecznego żądania…",
       "applying": "Stosowanie tej konfiguracji… Pozostaw tę stronę otwartą.",
       "saved": "Skonfigurowano źródło API. Możesz zamknąć tę stronę.",
@@ -892,7 +892,7 @@
         "subtitle": "Zdefiniuj adres URL API, uwierzytelnianie oraz sposób wyświetlania danych z odpowiedzi."
       },
       "tabs": {
-        "ariaLabel": "Niestandardowe sekcje widżetów",
+        "ariaLabel": "Sekcje widżetów niestandardowych",
         "installed": "Zainstalowane",
         "workshop": "Warsztat"
       }
@@ -929,7 +929,7 @@
       },
       "action": {
         "components": "Komponenty",
-        "format": "Formatowanie",
+        "format": "Formatuj",
         "insertStarter": "Wstaw szablon startowy",
         "redo": "Ponów",
         "schema": "Schemat"
@@ -980,10 +980,10 @@
         "previewRequired": "Przed utworzeniem widżetu wybierz Test i podgląd dla bieżącej wersji widżetu i aktualnych opcji podglądu. Po każdej zmianie ponów test i sprawdź podgląd.",
         "finalPreview": "Sprawdź wygenerowany widżet, wybierz opcję Test i podgląd, a następnie utwórz widżet. Przetestuj zapytania ręczne za pomocą kontrolek widżetu, a akcje w zakładce Akcje, gdzie są symulowane do czasu włączenia ich rzeczywistego wykonywania. Widżety statyczne również wymagają końcowego podglądu.",
         "evidenceHelp": "Po zmianach odśwież podgląd. Uruchom każde zapytanie ręczne w widżecie i każdą akcję w zakładce Akcje, a następnie ponownie wybierz opcję Utwórz. Włącz rzeczywiste wykonywanie akcji tylko wtedy, gdy chcesz wprowadzić zmiany w usłudze.",
-        "invalidSources": "Przed zaimportowaniem odpowiedzi popraw bieżący kod JSON źródła API, aby Homarr mógł sprawdzić, czy dane uwierzytelniające nadal dotyczą tego samego adresu docelowego i sposobu uwierzytelniania.",
-        "incompatibleSources": "Odpowiedź zmienia adres docelowy, sposób uwierzytelniania lub powiązanie z integracją dla źródeł {sources}. Zachowaj pierwotne identyfikatory i konfigurację źródeł w odpowiedzi AI albo ręcznie skonfiguruj te źródła ponownie w Homarr i powtórz test. Dotychczasowe dane uwierzytelniające nie zostały wysłane pod zmieniony adres."
+        "invalidSources": "Przed zaimportowaniem odpowiedzi popraw bieżący kod JSON źródła API, aby Homarr mógł sprawdzić, czy poświadczenia nadal dotyczą tego samego adresu docelowego i sposobu uwierzytelniania.",
+        "incompatibleSources": "Odpowiedź zmienia adres docelowy, sposób uwierzytelniania lub powiązanie z integracją dla następujących źródeł: {sources}. Zachowaj pierwotne identyfikatory i konfigurację źródeł w odpowiedzi AI albo ponownie skonfiguruj te źródła w Homarr i powtórz test. Dotychczasowe poświadczenia nie zostały wysłane pod zmieniony adres."
       },
-      "sectionNavigation": "Niestandardowe sekcje widżetów",
+      "sectionNavigation": "Sekcje edytora widżetu niestandardowego",
       "widgetPreview": "Podgląd widżetu",
       "generalInformation": "Informacje ogólne",
       "invalidWidget": "Nieprawidłowy widżet",
@@ -1034,9 +1034,9 @@
         "permission": "Uprawnienie",
         "path": "Ścieżka",
         "pathDescription": "Użyj '{option:name}' dla opcji widżetu i '{param:name}' dla wartości wywołania.",
-        "requestDetails": "Zapytanie, treść i zachowanie",
-        "queryValues": "Wartości zapytania",
-        "queryKey": "Klucz zapytania",
+        "requestDetails": "Parametry zapytania, treść żądania i sposób wykonania",
+        "queryValues": "Parametry zapytania",
+        "queryKey": "Nazwa parametru zapytania",
         "queryKeyInvalid": "Użyj unikalnego identyfikatora, który zaczyna się od litery i zawiera wyłącznie litery, cyfry, - lub _.",
         "valueSource": "Źródło wartości",
         "literal": "Wartość dosłowna",
@@ -1045,12 +1045,12 @@
         "option": "Opcja",
         "parameterName": "Nazwa parametru",
         "value": "Wartość",
-        "removeQueryValue": "Usuń wartość zapytania",
-        "addQueryValue": "Dodaj wartość zapytania",
-        "jsonBody": "Treść JSON",
+        "removeQueryValue": "Usuń parametr zapytania",
+        "addQueryValue": "Dodaj parametr zapytania",
+        "jsonBody": "Treść żądania w formacie JSON",
         "jsonBodyDescription": "Opcjonalnie. Odwołania do $option i $param można wstawiać na dowolnym poziomie zagnieżdżenia.",
-        "insertOptionReference": "Wstaw odniesienie do opcji",
-        "insertParameterReference": "Wstaw odniesienie do parametru",
+        "insertOptionReference": "Wstaw odwołanie do opcji",
+        "insertParameterReference": "Wstaw odwołanie do parametru",
         "confirmation": "Wiadomość potwierdzająca",
         "invalidation": "Odśwież po pomyślnym wykonaniu",
         "invalidationDescription": "Identyfikatory zapytań oddzielone przecinkami",
@@ -1063,16 +1063,16 @@
         "label": "Etykieta",
         "control": "Kontrolka",
         "default": "Wartość domyślna",
-        "optionDetails": "Ograniczenia i wybory dynamiczne",
+        "optionDetails": "Ograniczenia i dynamiczne listy wyboru",
         "minimum": "Minimum",
         "maximum": "Maksimum",
         "step": "Krok",
-        "choiceLabel": "Etykieta wyboru",
-        "choiceValue": "Wartość wyboru",
-        "newChoice": "Nowy wybór",
-        "addChoice": "Dodaj wybór",
-        "removeChoice": "Usuń wybór",
-        "choicesRequest": "Wczytaj wybory z żądania",
+        "choiceLabel": "Etykieta pozycji",
+        "choiceValue": "Wartość pozycji",
+        "newChoice": "Nowa pozycja",
+        "addChoice": "Dodaj pozycję",
+        "removeChoice": "Usuń pozycję",
+        "choicesRequest": "Wczytaj pozycje z odpowiedzi na żądanie",
         "itemsPath": "Ścieżka elementów",
         "itemsPathPlaceholder": "items (opcjonalnie)",
         "valuePath": "Ścieżka wartości",
@@ -1091,10 +1091,10 @@
         "label": "Szablon"
       },
       "sources": {
-        "title": "Źródła i dane logowania API",
+        "title": "Źródła API i poświadczenia",
         "newName": "API {count, number}",
         "duplicateSourceId": "Identyfikatory źródeł API muszą być unikalne.",
-        "credentialRemoved": "Usunięto poświadczenia",
+        "credentialRemoved": "Usunięto poświadczenie",
         "credentialRemovedDescription": "Zapisana wartość została usunięta.",
         "primary": "Podstawowe API",
         "id": "ID źródła",
@@ -1102,7 +1102,7 @@
         "baseUrlError": {
           "invalid": "Wprowadź pełny adres URL.",
           "protocol": "Użyj adresu URL HTTP lub HTTPS.",
-          "credentials": "Usuń nazwę użytkownika i hasło z tego adresu URL. Zamiast tego skonfiguruj dane logowania poniżej.",
+          "credentials": "Usuń nazwę użytkownika i hasło z tego adresu URL. Poświadczenia skonfiguruj poniżej.",
           "queryOrFragment": "Usuń parametry zapytania lub fragment z bazowego adresu URL. Dodaj parametry zapytania do nazwanego żądania."
         },
         "networkScope": "Dostęp do sieci",
@@ -1120,14 +1120,14 @@
         "selectIntegration": "Skonfigurowana integracja",
         "noIntegrations": "Brak dostępnych pasujących integracji",
         "integrationUnavailable": "Wybrana integracja nie jest już dostępna. Wybierz inną integrację.",
-        "integrationDescription": "Używa zapisanego adresu URL integracji i danych logowania. Zmiany są stosowane automatycznie. Pełen dostęp do integracji jest wymagany do uruchomienia żądań."
+        "integrationDescription": "Widżet korzysta z zapisanego adresu URL i poświadczeń integracji. Zmiany są stosowane automatycznie. Wykonywanie żądań wymaga pełnego dostępu do integracji."
       },
       "ai": {
         "title": "Utwórz lub napraw widżet z pomocą dowolnego narzędzia AI",
         "description": "Jeśli masz adres URL dokumentacji API, dodaj go najpierw. Przy naprawie widżetu w miarę możliwości uruchom podgląd. Skopiuj polecenie do dowolnego narzędzia AI, które może poprosić o brakujące informacje. Wklej tutaj końcową odpowiedź w formacie JSON.",
         "assistedDescription": "Opisz widżet i dodaj dokumentację API, jeśli ją masz. Skopiuj polecenie do narzędzia AI, a następnie wklej tutaj pełną odpowiedź w formacie JSON. Struktury odpowiedzi uzyskanych w testach poprawiają jakość generowanego widżetu, a dane uwierzytelniające pozostają w Homarr. Zanim udostępnisz polecenie i dane odpowiedzi zewnętrznemu narzędziu AI, sprawdź ich zawartość.",
         "request": "Co ma robić ten widżet?",
-        "documentationUrl": "URL dokumentacji API (opcjonalnie)",
+        "documentationUrl": "Adres URL dokumentacji API (opcjonalnie)",
         "paste": "Wklej",
         "pasteResponse": "Wklej odpowiedź AI",
         "response": "Odpowiedź AI",
@@ -1135,7 +1135,7 @@
         "manualPasteDescription": "Brak dostępu do schowka lub skopiowana odpowiedź wymaga poprawy. Wklej tutaj odpowiedź AI w formacie JSON.",
         "selectAll": "Zaznacz wszystko",
         "loadResponse": "Wczytaj odpowiedź",
-        "loaded": "Widżet załadowany do edytora",
+        "loaded": "Wczytano widżet do edytora",
         "invalidResponse": "Schowek nie zawiera poprawnego widżetu v2",
         "invalidResponseDetail": "Nieprawidłowa odpowiedź AI: {message}"
       },
@@ -1159,7 +1159,7 @@
             "description": "{succeeded, plural, =0 {Ten widżet nie ma żądań wczytywania.} one {# żądanie wczytywania zakończyło się powodzeniem.} few {# żądania wczytywania zakończyły się powodzeniem.} many {# żądań wczytywania zakończyło się powodzeniem.} other {# żądania wczytywania zakończyło się powodzeniem.}} Otwórz zakładkę Dane, aby sprawdzić odpowiedź."
           },
           "error": {
-            "title": "Podgląd zakończony z błędami żądań",
+            "title": "Podczas wyświetlania podglądu wystąpiły błędy żądań",
             "description": "Udane żądania {succeeded, number}, nieudane żądania {failed, number}. Otwórz zakładkę Dane, aby sprawdzić odpowiedź i szczegóły błędów."
           }
         },
@@ -1186,7 +1186,7 @@
         "runDestructive": "Wykonaj akcję destrukcyjną",
         "runAction": "Uruchom akcję",
         "deleteConfirmation": "Ta akcja w podglądzie zmienia dane w zdalnej usłudze za pomocą skonfigurowanego API.",
-        "simulated": "Akcja symulowana",
+        "simulated": "Zasymulowano akcję",
         "httpStatus": "HTTP {status, number}",
         "tab": {
           "widget": "Widżet",
@@ -1223,13 +1223,13 @@
       "updated": "Widget \"{name}\" zaktualizowany pomyślnie.",
       "deleted": "Widget \"{name}\" usunięty.",
       "imported": "Widżet został zaimportowany pomyślnie.",
-      "migrated": "Pomyślnie przeniesiono starszy widżet. Wszystkie jego wystąpienia na tablicach korzystają teraz z definicji v2.",
-      "migrationError": "Nie udało się przenieść starszego widżetu. Sprawdź, czy plik jest zgodny ze schematem homarr-custom-widget-v2.",
+      "migrated": "Pomyślnie przeprowadzono migrację starszego widżetu. Wszystkie jego wystąpienia na tablicach korzystają teraz z definicji v2.",
+      "migrationError": "Nie udało się przeprowadzić migracji starszego widżetu. Sprawdź, czy plik jest zgodny ze schematem homarr-custom-widget-v2.",
       "legacyDefinitionCopied": "Skopiowano oryginalną zawartość widżetu. Kopia nie zawiera zapisanych wartości poświadczeń.",
       "legacyDefinitionCopyError": "Nie udało się skopiować oryginalnej zawartości widżetu.",
-      "migrationPromptCopied": "Skopiowano poprawiony wiersz migracji. Wklej go do LLM, skopiuj jego pojedynczą odpowiedź JSON, a następnie wybierz tutaj wklej zmigrowany widżet.",
+      "migrationPromptCopied": "Skopiowano polecenie migracji po ukryciu danych poufnych. Przekaż je modelowi językowemu, skopiuj jego odpowiedź w postaci pojedynczego dokumentu JSON, a następnie wybierz tutaj opcję Wklej widżet po migracji.",
       "migrationPromptCopyError": "Nie udało się skopiować polecenia migracji.",
-      "sourcesConfigured": "Zapisano źródła widżetu i dane uwierzytelniające.",
+      "sourcesConfigured": "Zapisano źródła widżetu i poświadczenia.",
       "sourceConfigurationError": "Nie udało się skonfigurować źródeł widżetu.",
       "aiPromptCopiedWithCount": "Skopiowano polecenie dla AI do schowka ({count, number} znaków).",
       "aiPromptCopyError": "Nie udało się skopiować prompta do schowka. Twoja przeglądarka może nie obsługiwać tej funkcji.",
@@ -1249,26 +1249,26 @@
       "migrationTitle": "Sprawdź definicję v2, która po migracji zastąpi dotychczasową wersję",
       "migrationDescription": "Sprawdź i potwierdź wygenerowaną definicję v2. Potwierdzenie zastąpi zachowany wpis v1 w jednej operacji, a wszystkie wystąpienia widżetu na tablicach pozostaną powiązane z tym samym identyfikatorem.",
       "fileLabel": "Wybierz plik JSON niestandardowego widżetu",
-      "origin": "Podstawowe źródło",
+      "origin": "Bazowy adres źródła",
       "authentication": "Uwierzytelnianie",
       "networkScope": "Zakres sieci",
       "methods": "Metody HTTP",
       "permissions": "Wymagane uprawnienia do tablicy",
       "sourceSetup": {
         "title": "Skonfiguruj źródła API",
-        "description": "Potwierdź, gdzie ten widżet łączy się i dodaj poświadczenia. Prywatne i loopback adresy URL są specyficzne dla twojej instalacji Homarr.",
+        "description": "Potwierdź, z jakim serwerem łączy się widżet, i dodaj poświadczenia. Adresy URL w sieci prywatnej i adresy pętli zwrotnej zależą od instalacji Homarr.",
         "suggestedUrl": "Sugerowany adres URL",
         "confirmUrl": "Potwierdzam, że ten adres URL serwera jest poprawny dla mojej instalacji Homarr",
         "ready": "Adres URL gotowy",
         "needsUrl": "Potwierdź adres URL",
-        "credentialsMissing": "Brak danych logowania",
-        "credentialsOptional": "Możesz zainstalować bez poświadczeń i skonfigurować je później, ale żądania nie zostaną dodane."
+        "credentialsMissing": "Brak poświadczeń",
+        "credentialsOptional": "Możesz zainstalować widżet bez poświadczeń i skonfigurować je później, ale do czasu ich dodania żądania będą kończyć się niepowodzeniem."
       },
       "actionWarning": {
         "title": "Ten widżet może zmieniać zdalne dane",
-        "description": "Przejrzyj każdą nazwaną akcję, odziedziczone dane uwierzytelniające i destrukcyjne potwierdzenie po importu. Sekretności nie są zawarte w pliku."
+        "description": "Po imporcie sprawdź wszystkie nazwane akcje, odziedziczone poświadczenia i potwierdzenia wymagane przy wykonywaniu akcji destrukcyjnych. Plik nie zawiera sekretów."
       },
-      "confirmMigration": "Potwierdź zastąpienie v2"
+      "confirmMigration": "Potwierdź zastąpienie dotychczasowej definicji wersją v2"
     },
     "secret": {
       "apiKey": "Klucz API lub token",
@@ -1304,19 +1304,19 @@
     "sortNewest": "Najnowsze",
     "listAriaLabel": "Widżety z Warsztatu",
     "listAriaLabelCss": "Motywy CSS z Warsztatu",
-    "empty": "Żaden widżet nie pasuje do tego wyszukiwania.",
+    "empty": "Nie znaleziono widżetów.",
     "emptyDescription": "Widżety społeczności opublikowane w Warsztacie pojawiają się tutaj.",
-    "emptyFilteredTitle": "Żaden widżet nie pasuje do tego wyszukiwania",
-    "emptyFilteredDescription": "Żaden widżet warsztatowy nie pasuje do \"{search}\".",
-    "emptyCss": "Żaden styl CSS nie pasuje do tego wyszukiwania.",
-    "unavailableTitle": "Warsztat Homarr wydaje się być niedostępny",
-    "unavailable": "Usługa społecznościowa może być tymczasowo wyłączona. Spróbuj ponownie za chwilę. Twoje zainstalowane widżety nie ulegają zmianie.",
-    "loadError": "Nie można załadować tego zgłoszenia.",
+    "emptyFilteredTitle": "Nie znaleziono widżetów pasujących do wyszukiwania",
+    "emptyFilteredDescription": "W Warsztacie nie znaleziono widżetu pasującego do „{search}”.",
+    "emptyCss": "Nie znaleziono motywów CSS pasujących do wyszukiwania.",
+    "unavailableTitle": "Wygląda na to, że Warsztat Homarr jest niedostępny",
+    "unavailable": "Warsztat społeczności może być chwilowo niedostępny. Spróbuj ponownie za chwilę. Nie ma to wpływu na zainstalowane widżety.",
+    "loadError": "Nie udało się wczytać tego wpisu.",
     "noDescription": "Brak opisu",
     "author": "przez {name}",
     "communityMember": "Członek społeczności",
     "outdated": "Nieaktualny",
-    "outdatedWarning": "Autor oznaczył to zgłoszenie jako przestarzałe. Przejrzyj je uważnie przed importowaniem.",
+    "outdatedWarning": "Autor oznaczył ten wpis jako nieaktualny. Sprawdź go dokładnie przed importem.",
     "score": "Wynik: {count, number}",
     "upvote": "Głosuj za",
     "downvote": "Głosuj przeciw",
@@ -1351,7 +1351,7 @@
       "defaultPreset": "Domyślny",
       "noCss": "Ten motyw nie zawiera niestandardowego kodu CSS.",
       "noChanges": "Żadne ustawienia się nie zmienią. Jeśli chcesz zastąpić zestaw ustawień lub kod CSS, zaznacz odpowiednią opcję powyżej.",
-      "json": "JSON motywu",
+      "json": "Kod JSON motywu",
       "copyJson": "Kopiuj kod JSON motywu",
       "pasteJson": "Wklej kod JSON motywu",
       "copied": "Skopiowano kod JSON motywu.",
@@ -1382,18 +1382,18 @@
     "reportTitle": "Zgłoś ten wpis",
     "reportReason": "Powód",
     "reportExplanation": "Co powinni wiedzieć moderatorzy Warsztatu?",
-    "reportSend": "Wyślij raport",
-    "reportSent": "Raport wysłany",
-    "reportSentDescription": "Moderatorzy Warsztatu mogą już sprawdzić zgłoszenie.",
+    "reportSend": "Wyślij zgłoszenie",
+    "reportSent": "Wysłano zgłoszenie",
+    "reportSentDescription": "Moderatorzy Warsztatu mogą teraz sprawdzić ten wpis.",
     "reportCount": "{count, plural, one {# zgłoszenie} few {# zgłoszenia} many {# zgłoszeń} other {# zgłoszenia}}",
     "reportWarning": "{count, plural, one {Ta pozycja ma # otwarte zgłoszenie społeczności.} few {Ta pozycja ma # otwarte zgłoszenia społeczności.} many {Ta pozycja ma # otwartych zgłoszeń społeczności.} other {Ta pozycja ma # otwartego zgłoszenia społeczności.}} Nadal można ją zainstalować, ale najpierw sprawdź jej zawartość.",
     "reportVisibility": "Szczegóły zgłoszenia widzą tylko autor wpisu i administratorzy Warsztatu.",
     "reportCategory": {
-      "outdated": "Nieaktualne lub już nie działa",
-      "malicious": "Złośliwy",
+      "outdated": "Nieaktualny lub niedziałający wpis",
+      "malicious": "Złośliwa zawartość",
       "spam": "Spam",
       "copyright": "Prawa autorskie",
-      "inappropriate": "Niewłaściwe",
+      "inappropriate": "Nieodpowiednia treść",
       "other": "Inne"
     },
     "share": {
@@ -1419,7 +1419,7 @@
       "screenshotsPlaceholder": "Wybierz zrzuty ekranu",
       "invalidScreenshot": "Użyj obrazów PNG, JPEG lub WebP o rozmiarze do {maxSize} każdy.",
       "privateSourceWarning": "Ten widżet zawiera prywatne adresy URL następujących źródeł: {sources}. Przed publikacją zastąp prywatne nazwy hostów lub adresy IP bezpiecznymi wartościami zastępczymi dla usług.",
-      "reviewSourcesTitle": "Przejrzyj prywatne adresy źródłowe",
+      "reviewSourcesTitle": "Sprawdź prywatne adresy URL źródeł",
       "privateSourceConfirmation": "Po sprawdzeniu adresów URL źródeł potwierdzam, że nie ujawniają szczegółów prywatnej infrastruktury",
       "action": "Opublikuj teraz",
       "publicationNote": "Publikacja nastąpi natychmiast. Po publikacji możesz zarządzać wpisem w Warsztacie.",
@@ -1430,17 +1430,17 @@
   "integration": {
     "completion": {
       "modalTitle": "Usługa gotowa",
-      "title": "{name} jest połączony",
+      "title": "Połączono z usługą {name}",
       "description": "Test połączenia zakończył się pomyślnie. Wybierz, co chcesz teraz wyświetlić na tej tablicy.",
-      "connectionReady": "Połączenie serwisowe jest gotowe",
-      "appReady": "Skrót aplikacji jest gotowy",
+      "connectionReady": "Połączenie z usługą jest gotowe",
+      "appReady": "Skrót do aplikacji jest gotowy",
       "compatibleWidgets": "{count, plural, =0 {Brak dostępnych zgodnych widżetów} one {Dostępny # zgodny widżet} few {Dostępne # zgodne widżety} many {Dostępnych # zgodnych widżetów} other {Dostępnego # zgodnego widżetu}}",
       "chooseWidget": "Wybierz widżet",
       "recipes": {
         "title": "Zalecane dla tej tablicy",
         "description": "Na podstawie połączonych usług i widżetów już obecnych na tej tablicy.",
         "newConnectionReason": "Teraz dostępne przez {integration}",
-        "existingConnectionReason": "Działa z już połączoną usługą",
+        "existingConnectionReason": "Działa z usługą połączoną wcześniej",
         "dismiss": "Odrzuć rekomendacje dotyczące tej usługi na tej tablicy"
       }
     },
@@ -1448,15 +1448,15 @@
       "list": {
         "ariaLabel": "Skonfigurowane integracje",
         "search": "Szukaj integracji",
-        "scopedNote": "Wyświetlanie tylko integracji, którymi możesz zarządzać.",
+        "scopedNote": "Widać tylko te integracje, którymi możesz zarządzać.",
         "noResults": {
           "title": "Nie ma jeszcze integracji",
-          "description": "Połącz usługę, aby używać jej danych i akcji w widżetach Homarr.",
+          "description": "Połącz usługę, aby korzystać z jej danych i wykonywać działania w widżetach Homarr.",
           "action": "Utwórz swoją pierwszą integrację",
-          "filteredTitle": "Żadna integracja nie pasuje do Twojego wyszukiwania",
-          "filteredDescription": "Żadna integracja nie pasuje do \"{search}\". Spróbuj innej nazwy, typu lub adresu URL.",
-          "createOnlyTitle": "Możesz tylko dodać integracje",
-          "createOnlyDescription": "Twoje uprawnienia pozwalają na tworzenie integracji, ale nie zarządzają istniejącymi. Poproś administratora o dostęp do tych, których potrzebujesz."
+          "filteredTitle": "Nie znaleziono pasujących integracji",
+          "filteredDescription": "Nie znaleziono integracji pasujących do „{search}”. Spróbuj podać inną nazwę, typ lub adres URL.",
+          "createOnlyTitle": "Możesz tylko dodawać integracje",
+          "createOnlyDescription": "Możesz tworzyć integracje, ale nie możesz zarządzać istniejącymi. Poproś administratora o dostęp do potrzebnych integracji."
         }
       },
       "create": {
@@ -1529,7 +1529,7 @@
       },
       "linkApp": {
         "label": "Połącz istniejącą aplikację",
-        "description": "Połącz tę integrację z aplikacją, którą możesz już użyć."
+        "description": "Połącz tę integrację z aplikacją, z której możesz już korzystać."
       },
       "externalUrl": {
         "label": "Zewnętrzny adres URL",
@@ -1549,7 +1549,7 @@
       "connected": "{count, plural, one {# połączona integracja} few {# połączone integracje} many {# połączonych integracji} other {# połączonej integracji}}",
       "tiedWidgets": "Powiązane widżety",
       "more": "+{count} więcej",
-      "loadError": "Integracje nie mogły zostać załadowane. Spróbuj ponownie przed utworzeniem nowego połączenia."
+      "loadError": "Nie udało się wczytać integracji. Spróbuj ponownie przed utworzeniem nowego połączenia."
     },
     "category": {
       "dnsHole": "DNS",
@@ -1605,12 +1605,12 @@
           "title": "Uwierzytelnianie Frigate",
           "status": "(HTTP {statusCode})",
           "description": {
-            "cookie": "Logowanie do Frigate nie zwróciło prawidłowego ciasteczka sesyjnego frigate_token. Sprawdź konfigurację uwierzytelniania Frigate oraz serwera proxy odwrotnego.",
+            "cookie": "Po zalogowaniu do Frigate nie otrzymano prawidłowego sesyjnego pliku cookie frigate_token. Sprawdź ustawienia uwierzytelniania w usłudze Frigate oraz konfigurację odwrotnego serwera proxy.",
             "profileMismatch": "Frigate zwrócił profil bez uprawnień administratora lub z nazwą użytkownika inną niż skonfigurowana.",
-            "redirect": "Frigate zwrócił przekierowanie, którego Homarr nie wykonał w celu ochrony danych uwierzytelniających. Użyj bezpośredniego adresu URL Frigate wymagającego uwierzytelnienia.",
-            "login": "Żądanie logowania do Frigate zakończyło się niepowodzeniem. Sprawdź dane uwierzytelniające, adres URL integracji oraz połączenie.",
-            "profile": "Żądanie pobrania profilu Frigate zakończyło się niepowodzeniem. Sprawdź punkt końcowy wymagający uwierzytelnienia oraz konfigurację serwera proxy odwrotnego.",
-            "stats": "Żądanie pobrania statystyk Frigate zakończyło się niepowodzeniem po uwierzytelnieniu. Sprawdź punkt końcowy statystyk oraz połączenie."
+            "redirect": "Aby chronić Twoje dane uwierzytelniające, Homarr nie skorzystał z przekierowania zwróconego przez Frigate. Użyj bezpośredniego adresu URL Frigate wymagającego uwierzytelnienia.",
+            "login": "Nie udało się zalogować do Frigate. Sprawdź dane uwierzytelniające, adres URL integracji i połączenie.",
+            "profile": "Nie udało się pobrać profilu z Frigate. Sprawdź punkt końcowy wymagający uwierzytelnienia i konfigurację odwrotnego serwera proxy.",
+            "stats": "Po uwierzytelnieniu nie udało się pobrać statystyk z Frigate. Sprawdź punkt końcowy statystyk i połączenie."
           }
         },
         "openmediavault": {
@@ -1619,7 +1619,7 @@
             "totpSecretRequired": "Wprowadź sekret TOTP w formacie Base32 z OpenMediaVault lub użyj osobnego konta administratora bez TOTP.",
             "totpSecretInvalid": "Użyj współdzielonego sekretu Base32 uzyskanego podczas konfiguracji uwierzytelniania dwuskładnikowego w OpenMediaVault, a nie 6-cyfrowego kodu.",
             "totpVerificationFailed": "OpenMediaVault odrzucił kod TOTP. Sprawdź sekret i zsynchronizuj zegary obu serwerów.",
-            "unsupportedChallenge": "Homarr obsługuje wyłącznie uwierzytelnianie TOTP w OpenMediaVault."
+            "unsupportedChallenge": "W OpenMediaVault Homarr obsługuje tylko żądania podania kodu TOTP."
           }
         },
         "parse": {
@@ -1826,7 +1826,7 @@
         "title": "Resetuj sekret",
         "message": "Czy na pewno chcesz zresetować ten sekret?"
       },
-      "totpNotice": "Przechowywane w postaci zaszyfrowanej. Przechowywanie sekretu TOTP i hasła razem eliminuje rozdzielenie składników uwierzytelniania w Homarr.",
+      "totpNotice": "Sekret jest przechowywany w postaci zaszyfrowanej. Jeśli zapiszesz sekret TOTP i hasło razem, oba składniki uwierzytelniania przestaną być rozdzielone w Homarr.",
       "remove": {
         "title": "Usuń sekret",
         "message": "Czy na pewno chcesz usunąć zapisany sekret?"
@@ -2040,7 +2040,7 @@
     },
     "here": "tutaj",
     "serviceUrlTemplate": {
-      "serverTitle": "Zwykły adres serwera",
+      "serverTitle": "Standardowy adres serwera",
       "description": "Użyj swojego standardowego adresu i wzorca URL, aby automatycznie uzupełnić poniższe usługi. Indywidualne zmiany adresów URL zostaną zachowane.",
       "example": "Przykład: {url}",
       "urlModeLabel": "Wzorzec adresu usługi",
@@ -2050,7 +2050,7 @@
     },
     "iconPicker": {
       "label": "adres URL ikony",
-      "description": "Przeszukaj bibliotekę, wklej adres URL obrazu lub wgraj plik.",
+      "description": "Przeszukaj bibliotekę, wklej adres URL obrazu lub prześlij plik.",
       "header": "Przeszukaj {countIcons} obrazów według nazwy",
       "headerLoading": "Szukaj obrazów według nazwy",
       "clear": "Wyczyść obraz",
@@ -2122,7 +2122,7 @@
         "updateAvailable": "Dostępne aktualizacje {countUpdates} : {tag}",
         "assistant": "Asystent",
         "assistantThinking": "Myślenie",
-        "modifier": "Moderator"
+        "modifier": "Mod"
       }
     },
     "markdown": {
@@ -2189,13 +2189,13 @@
     "filesystemUsage": "{count, plural, one {Pokaż wykorzystanie # systemu plików} few {Pokaż wykorzystanie # systemów plików} many {Pokaż wykorzystanie # systemów plików} other {Pokaż wykorzystanie # systemu plików}}",
     "field": {
       "name": "Nazwa zlecenia",
-      "state": "Status",
+      "state": "Stan",
       "size": "Rozmiar",
       "actions": "Akcje",
       "source": "Źródło",
       "title": "Tytuł",
       "description": "Opis",
-      "created": "Utworzony",
+      "created": "Utworzono",
       "namespace": "Przestrzeń nazw",
       "status": "Status",
       "architecture": "Architektura",
@@ -2234,15 +2234,15 @@
       "customize": "Edytuj motyw",
       "editor": {
         "title": "Dostosuj motyw",
-        "basedOn": "Początkowy motyw: {preset}",
+        "basedOn": "Bazowy zestaw ustawień: {preset}",
         "preview": "Podgląd na żywo",
         "previewColorScheme": "Podgląd schematu kolorów",
         "layout": "Układ",
         "typography": "Typografia",
         "colors": "Kolory",
-        "json": "JSON motywu",
+        "json": "Kod JSON motywu",
         "defaultRadius": "Domyślne zaokrąglenie",
-        "radiusHint": "Wartość rozmiaru, np. md, lub konkretna wartość, np. 8px.",
+        "radiusHint": "Symbol rozmiaru, np. md, lub konkretna wartość, np. 8px.",
         "scale": "Skala interfejsu",
         "spacing": "Odstępy",
         "radius": "Rozmiary zaokrągleń",
@@ -2258,13 +2258,13 @@
           "text": "Tekst",
           "dimmed": "Tekst drugoplanowy",
           "primary": "Główny kolor akcentu",
-          "secondary": "Drugi akcent"
+          "secondary": "Dodatkowy kolor akcentu"
         },
         "lockedPrimary": "Główny kolor akcentu jest zablokowany przez serwer.",
         "pickColor": "Wybierz kolor dla {color}",
         "autoContrast": "Dostosuj kontrast tekstu na elementach z wypełnieniem",
         "luminanceThreshold": "Próg kontrastu",
-        "jsonHint": "Edytuj lub wklej obiekt motywu Mantine. Pominięte ustawienia zostaną odziedziczone z początkowego motywu. JavaScript i zasoby zewnętrzne nie są obsługiwane.",
+        "jsonHint": "Edytuj lub wklej obiekt motywu Mantine. Pominięte ustawienia zostaną przejęte z bazowego zestawu ustawień. JavaScript i zasoby zewnętrzne nie są obsługiwane.",
         "invalidJson": "Wprowadź poprawny kod JSON.",
         "tooLong": "Kod JSON motywu jest zbyt duży",
         "copyJson": "Kopiuj JSON",
@@ -2343,12 +2343,12 @@
           "fontSmoothing": "Wygładzanie czcionek",
           "body": "Tło strony",
           "surface": "Powierzchnia",
-          "hover": "Po najechaniu",
+          "hover": "Po najechaniu kursorem",
           "border": "Obramowanie",
           "text": "Tekst",
           "dimmed": "Tekst drugoplanowy",
           "primary": "Główny kolor akcentu",
-          "secondary": "Drugi akcent",
+          "secondary": "Dodatkowy kolor akcentu",
           "autoContrast": "Automatyczny kontrast",
           "luminanceThreshold": "Próg kontrastu",
           "primaryShade": "Odcień podstawowy",
@@ -2385,27 +2385,27 @@
     "option": {
       "showLabel": {
         "label": "Pokaż etykietę",
-        "description": "Wyświetlaj etykietę kontenera powyżej jej zawartości."
+        "description": "Wyświetlaj etykietę kontenera nad jego zawartością."
       },
       "collapsible": {
-        "label": "Zezwól na zwinięcie",
-        "description": "Pozwól widzom rozwinąć i zwinąć ten kontener."
+        "label": "Zezwól na zwijanie",
+        "description": "Pozwól osobom przeglądającym tablicę rozwijać i zwijać ten kontener."
       },
       "showOpenAll": {
-        "label": "Pokaż akcję otwierania wszystkich elementów",
-        "description": "Pokaż akcję, która otwiera każdą aplikację w tym kontenerze w nowych kartach."
+        "label": "Pokaż opcję otwierania wszystkich aplikacji",
+        "description": "Pokaż opcję otwierania każdej aplikacji z tego kontenera w osobnej karcie."
       },
       "scrollable": {
         "label": "Przewijalny",
         "description": "Zachowaj ustawiony rozmiar kontenera i umożliw przewijanie jego zawartości zamiast powiększać kontener."
       },
       "autoExpand": {
-        "label": "Rozwijaj, gdy widżet jest aktywny",
+        "label": "Rozwijaj automatycznie, gdy widżet jest aktywny",
         "description": "Automatycznie pokazuj ten kontener, gdy jeden z jego widżetów stanie się aktywny, i ukrywaj go, gdy widżet przestanie być aktywny."
       }
     },
     "action": {
-      "openAllInNewTabsFor": "Otwórz wszystkie aplikacje w {name} w zakładkach"
+      "openAllInNewTabsFor": "Otwórz wszystkie aplikacje z kontenera {name} w osobnych kartach"
     },
     "openAllInNewTabs": {
       "title": "Otwórz wszystkie w kartach",
@@ -2560,7 +2560,7 @@
       "notification": {
         "saveError": {
           "title": "Nie można zapisać widżetu",
-          "message": "Zmiany widżetu zostały przywrócone"
+          "message": "Cofnięto zmiany w widżecie"
         }
       }
     },
@@ -2571,7 +2571,7 @@
       "addAtPosition": "Dodaj element tutaj",
       "destination": {
         "label": "Dodaj do",
-        "description": "Wybierz, gdzie powinien pojawić się widżet. Nadal możesz go przenieść później.",
+        "description": "Wybierz, gdzie ma się pojawić widżet. Później możesz go przenieść.",
         "mainCanvas": "Główny obszar tablicy",
         "leftRail": "Lewy pasek boczny",
         "rightRail": "Prawy pasek boczny",
@@ -2579,11 +2579,11 @@
       },
       "connectionStatus": {
         "ready": "Gotowe",
-        "needsSetup": "Potrzebne ustawienia",
+        "needsSetup": "Wymagana konfiguracja",
         "noConnectionRequired": "Połączenie nie jest wymagane"
       },
       "customWidget": "Niestandardowy widżet",
-      "standalone": "Zwykły",
+      "standalone": "Samodzielny",
       "integrationFilter": "Filtruj według integracji",
       "integrationNotConnected": "{name} (brak połączenia)",
       "workshop": {
@@ -2597,8 +2597,8 @@
         "installAndAdd": "Zainstaluj i dodaj do tablicy"
       },
       "missingIntegration": {
-        "title": "Połącz najpierw usługę",
-        "noPermission": "Ten widżet wymaga kompatybilnego połączenia z usługą. Poproś administratora o połączenie, a następnie spróbuj ponownie."
+        "title": "Najpierw połącz usługę",
+        "noPermission": "Ten widżet wymaga połączenia z obsługiwaną usługą. Poproś administratora o skonfigurowanie połączenia i spróbuj ponownie."
       },
       "notification": {
         "success": {
@@ -2616,11 +2616,11 @@
       "summary": "{count, plural, one {# wybrany element} few {# wybrane elementy} many {# wybranych elementów} other {# wybranego elementu}}",
       "selected": "{count, plural, one {# wybrany} few {# wybrane} many {# wybranych} other {# wybranego}}",
       "copied": "{count, plural, one {# element skopiowany do schowka} few {# elementy skopiowane do schowka} many {# elementów skopiowanych do schowka} other {# elementu skopiowanego do schowka}}",
-      "copyError": "Wybrane elementy nie mogą zostać skopiowane. Twoja przeglądarka może nie zezwolić na dostęp do schowka.",
+      "copyError": "Nie udało się skopiować zaznaczonych elementów. Przeglądarka może blokować dostęp do schowka.",
       "paste": "Wklej",
       "pasteShortcut": "Wklej tutaj skopiowane elementy (Ctrl / ⌘ + V)",
       "pasted": "{count, plural, one {# wklejony element} few {# wklejone elementy} many {# wklejonych elementów} other {# wklejonego elementu}}",
-      "pasteError": "Nie można odczytać schowka. Twoja przeglądarka może nie zezwolić na dostęp do schowka.",
+      "pasteError": "Nie udało się odczytać zawartości schowka. Przeglądarka może blokować do niego dostęp.",
       "pasteInvalid": "Schowek nie zawiera prawidłowych elementów tablicy Homarr.",
       "pasteUnavailable": "Skopiowane elementy nie mieszczą się na tej tablicy.",
       "removed": "{count, plural, one {# element usunięty} few {# elementy usunięte} many {# elementów usuniętych} other {# elementu usuniętego}}",
@@ -2629,7 +2629,7 @@
       "hiddenLocations": "{count, plural, one {# zaznaczony widżet jest ukryty w:} few {# zaznaczone widżety są ukryte w:} many {# zaznaczonych widżetów jest ukrytych w:} other {# zaznaczonego widżetu jest ukryte w:}}",
       "cut": "Wytnij",
       "move": "Przenieś",
-      "moveTo": "Przenieś wybrane elementy",
+      "moveTo": "Przenieś zaznaczone elementy",
       "clear": "Wyczyść zaznaczenie",
       "clearShortcut": "Wyczyść zaznaczenie (Escape)",
       "keyboardToggle": "Naciśnij spację razem z klawiszem Control lub Command, aby zaznaczyć element lub usunąć jego zaznaczenie.",
@@ -2637,7 +2637,7 @@
       "saveErrorMessage": "Nie udało się zapisać zmian. Tablica została odświeżona.",
       "draftSaveError": "Twoje zmiany nadal są w edytorze. Spróbuj ponownie zapisać tablicę.",
       "moveUnavailableTitle": "Nie można przenieść zaznaczonych elementów",
-      "moveUnavailableMessage": "Miejsce docelowe nie ma wystarczającej ilości miejsca na cały wybór.",
+      "moveUnavailableMessage": "W miejscu docelowym brakuje przestrzeni na wszystkie zaznaczone elementy.",
       "moveToTab": "Przenieś do zakładki",
       "movedToTab": "{count, plural, one {Przeniesiono # element} few {Przeniesiono # elementy} many {Przeniesiono # elementów} other {Przeniesiono # elementu}}"
     },
@@ -2651,10 +2651,10 @@
         "located": "{name}, {location}, cel {index}"
       },
       "keyboard": {
-        "instructions": "Naciśnij Enter, aby rozpocząć edycję klawiatury. Użyj klawiszy strzałek, aby poruszać, Shift plus klawisze strzałek, aby zmienić rozmiar i Escape aby zatrzymać.",
-        "started": "Edycja klawiatury rozpoczęta. Użyj klawiszy strzałek, aby się poruszać, Shift plus klawisze strzałek, aby zmienić rozmiar i Escape aby zatrzymać.",
+        "instructions": "Naciśnij Enter lub spację, aby rozpocząć edycję za pomocą klawiatury. Użyj strzałek do przesuwania elementu, strzałek z klawiszem Shift do zmiany rozmiaru i klawisza Escape do zakończenia edycji.",
+        "started": "Rozpoczęto edycję za pomocą klawiatury. Użyj strzałek do przesuwania elementu, strzałek z klawiszem Shift do zmiany rozmiaru i klawisza Escape do zakończenia edycji.",
         "stopped": "Zakończono edycję za pomocą klawiatury.",
-        "boundary": "Ta zmiana nie pasuje do niniejszej sekcji."
+        "boundary": "Po tej zmianie element nie zmieści się w sekcji."
       },
       "field": {
         "section": {
@@ -2696,12 +2696,12 @@
         "description": "Przetestuj lub napraw wybrane połączenie bez opuszczania tego widżetu.",
         "editLabel": "Edytuj integrację z {name}",
         "fullAccessRequired": "Wymagany pełny dostęp",
-        "propagationNotice": "Zmiany w tej integracji mają zastosowanie wszędzie gdzie jest używany. Połączenie jest testowane przed zapisaniem.",
+        "propagationNotice": "Zmiany będą obowiązywać wszędzie tam, gdzie ta integracja jest używana. Przed zapisaniem połączenie zostanie przetestowane.",
         "loading": "Ładowanie integracji",
         "loadError": "Nie można załadować integracji. Spróbuj ponownie przed zmianą ustawień połączenia."
       },
       "preview": {
-        "integrationRequired": "Wybierz połączenie, aby wyświetlić ten widżet.",
+        "integrationRequired": "Wybierz połączenie, aby wyświetlić podgląd widżetu.",
         "size": "Rozmiar"
       },
       "settings": {
@@ -2745,7 +2745,7 @@
       "createWidget": "Utwórz widżet „{name}”",
       "createWidgetDescription": "Otwórz edytor niestandardowych widżetów w nowej karcie",
       "createAppDescription": "Zapisano w Twoich aplikacjach i umieszczono tutaj",
-      "defaultFit": "Pasuje domyślnie",
+      "defaultFit": "Pasuje w domyślnym rozmiarze",
       "defaultFitDescription": "Domyślny rozmiar widżetu pasuje do zaznaczonego obszaru",
       "defaultSize": "Domyślnie {width}×{height}",
       "defaultSizeDescription": "Domyślny rozmiar widżetów można zmienić",
@@ -2778,7 +2778,7 @@
         },
         "openIn": {
           "label": "Otwórz aplikację w",
-          "description": "Wybierz, gdzie otworzyć tę aplikację. Ustawienia przeglądarki mogą zmienić otwieranie w osobnym oknie.",
+          "description": "Wybierz, gdzie ma się otwierać aplikacja. Ustawienia przeglądarki mogą mieć pierwszeństwo przed wyborem osobnego okna.",
           "option": {
             "currentTab": "Bieżącej karcie",
             "newTab": "Nowej karcie",
@@ -2808,7 +2808,7 @@
         },
         "dockerContainer": {
           "label": "Kontener Docker",
-          "description": "Wybierz inny kontener niż powiązany w ustawieniach aplikacji. Pozostaw pole puste, aby użyć zapisanego powiązania. Aby wyświetlić przyciski sterowania, najedź kursorem lub ustaw fokus na widżecie, a na ekranie dotykowym stuknij raz. Tylko administratorzy mogą sterować Dockerem.",
+          "description": "Wybierz inny kontener niż ten powiązany z aplikacją w jej ustawieniach. Pozostaw pole puste, aby użyć zapisanego powiązania. Aby wyświetlić przyciski sterowania, najedź na widżet kursorem, przejdź do niego klawiaturą lub stuknij go raz na ekranie dotykowym. Tylko administratorzy mogą sterować Dockerem.",
           "placeholder": "Wybierz kontener",
           "disabled": "Ustaw ENABLE_DOCKER, aby móc wybrać kontener.",
           "unavailable": "Nie udało się załadować kontenerów Docker."
@@ -2854,7 +2854,7 @@
               "label": "Adaptacyjny"
             },
             "gridHorizontal": {
-              "label": "Siatka pozioma"
+              "label": "Kompaktowa siatka"
             },
             "icons": {
               "label": "Ikony"
@@ -2865,7 +2865,7 @@
           "label": "Wygląd",
           "option": {
             "soft": {
-              "label": "Miękki"
+              "label": "Subtelny"
             },
             "filled": {
               "label": "Wypełnione"
@@ -2899,7 +2899,7 @@
           }
         },
         "hideTitle": {
-          "label": "Ukryj tytuł"
+          "label": "Ukryj nazwy zakładek"
         },
         "hideIcon": {
           "label": "Ukryj ikony"
@@ -2915,7 +2915,7 @@
           "label": "Pokaż obramowanie"
         },
         "grow": {
-          "label": "Rozwiń karty do wypełnienia wiersza"
+          "label": "Rozciągnij karty, aby wypełniły wiersz"
         },
         "customUrls": {
           "label": "Własne linki"
@@ -2927,8 +2927,8 @@
             "label": "Dodaj zakładki",
             "description": "Wklej adresy URL lub znajdź istniejące aplikacje. Przeciągnij zakładki poniżej, aby zmienić ich kolejność.",
             "placeholder": "Wklej adresy URL lub wyszukaj aplikacje",
-            "addUrl": "Dodaj ten URL",
-            "hint": "Naciśnij Enter, aby dodać adres URL. Wklej adresy URL oddzielone przecinkami lub pojedynczą linią, aby dodać kilka adresów."
+            "addUrl": "Dodaj ten adres URL",
+            "hint": "Naciśnij Enter, aby dodać adres URL. Aby dodać kilka adresów naraz, wklej je oddzielone przecinkami lub umieść każdy w osobnym wierszu."
           }
         }
       },
@@ -2961,7 +2961,7 @@
       "sessionSent": "Wysłano w sesji: {value}",
       "sessionId": "Sesja: {id}",
       "startedAt": "Rozpoczęto {date}",
-      "emptyItems": "Brak aktywnych lub ostatnich ofert pracy w tym zrzucie ekranu",
+      "emptyItems": "W tej migawce nie ma aktywnych ani ostatnio wykonywanych zadań",
       "metric": {
         "running": "Uruchomione",
         "completed": "Gotowe",
@@ -2987,14 +2987,14 @@
       "monitored": "Monitorowane",
       "updatesAvailable": "{count, plural, one {# dostępna aktualizacja} few {# dostępne aktualizacje} many {# dostępnych aktualizacji} other {# dostępnej aktualizacji}}",
       "updateAvailable": "Dostępna aktualizacja",
-      "openReleaseNotes": "Otwórz notatki o wydaniu",
+      "openReleaseNotes": "Otwórz informacje o wydaniu",
       "option": {
         "showRing": {
           "label": "Pokaż pierścień aktualizacji"
         },
         "showUpdateList": {
-          "label": "Pokaż listę aktualizacji kontenera",
-          "description": "Wymienia każdy monitorowany kontener z dostępną aktualizacją obrazu"
+          "label": "Pokaż listę aktualizacji kontenerów",
+          "description": "Wyświetla monitorowane kontenery, dla których jest dostępna aktualizacja obrazu"
         }
       }
     },
@@ -3077,8 +3077,8 @@
           "description": "Wybierz gotowy format Day.js. Każda opcja pokazuje podgląd na żywo oraz używane symbole formatu."
         },
         "customTimeFormat": {
-          "label": "Własny format czasu",
-          "description": "Wybierz gotowy format Day.js. Wybrany format określa sposób wyświetlania czasu w systemie 12- lub 24-godzinnym oraz to, czy zegar jest aktualizowany co sekundę."
+          "label": "Format czasu",
+          "description": "Wybierz gotowy format Day.js. Od niego zależy, czy zegar pokazuje czas w formacie 12- czy 24-godzinnym i czy odświeża się co sekundę."
         },
         "showWeather": {
           "label": "Pokaż pogodę",
@@ -3092,7 +3092,7 @@
           "description": "Animuj ikonę pogody. Animacja jest domyślnie wyłączona i pozostaje wyłączona, gdy system ogranicza animacje."
         },
         "colorWeatherByDayNight": {
-          "label": "Dostosuj kolor ikony pogody do pory dnia i nocy",
+          "label": "Dostosuj kolory pogody do pory dnia",
           "description": "Użyj koloru dziennego lub nocnego dla ikony pogody i temperatury w zależności od tego, czy w wybranej lokalizacji jest teraz dzień czy noc."
         },
         "dayWeatherColor": {
@@ -3102,8 +3102,8 @@
           "label": "Kolor nocy"
         },
         "worldClockCities": {
-          "label": "Miasta zegara światowego",
-          "description": "Dodaj i uporządkuj do sześciu miast, aby uzyskać zaawansowany widok."
+          "label": "Miasta w zegarze światowym",
+          "description": "Dodaj maksymalnie sześć miast i ustaw ich kolejność w widoku zaawansowanym."
         }
       },
       "timezoneList": {
@@ -3111,10 +3111,10 @@
         "cityLabel": "Etykieta miasta",
         "searchPlaceholder": "Szukaj stref czasowych",
         "noResults": "Nie znaleziono stref czasowych",
-        "unsupportedOption": "Nieobsługiwane: {timeZone}",
+        "unsupportedOption": "Nieobsługiwana strefa czasowa: {timeZone}",
         "add": "Dodaj miasto",
-        "remove": "Usuń {city}",
-        "reorder": "Zmień kolejność {city}",
+        "remove": "Usuń miasto {city}",
+        "reorder": "Zmień pozycję miasta {city} na liście",
         "limit": "Skonfigurowano {count} z {maximum} miast"
       },
       "worldClock": {
@@ -3123,12 +3123,12 @@
         "today": "Dzisiaj",
         "tomorrow": "Jutro",
         "yesterday": "Wczoraj",
-        "noSecondaryCities": "Dodaj miasta w opcjach widżetu, aby je tutaj porównać.",
+        "noSecondaryCities": "Dodaj miasta w opcjach widżetu, aby porównać tutaj czas lokalny w każdym z nich.",
         "unsupportedPrimaryTitle": "Podstawowa strefa czasowa jest niedostępna",
         "unsupportedPrimary": "Ta przeglądarka nie obsługuje strefy czasowej {timeZone}. Zamiast niej wyświetlany jest wyraźnie oznaczony czas UTC.",
         "unsupportedTimeZone": "Nieobsługiwana strefa czasowa: {timeZone}",
         "accessibleTime": "{city}: {time}, {date}, {timeZone}",
-        "advancedLabel": "Zaawansowany zegar świata",
+        "advancedLabel": "Zaawansowany zegar światowy",
         "cities": "Zegary światowe",
         "cityCount": "Liczba stref czasowych {count}",
         "timeBarLabel": "Bieżąca pora dnia na skali 24-godzinnej dla miasta {city}",
@@ -3160,14 +3160,14 @@
       "description": "Pokazuje jakość powietrza, indeks UV oraz stężenia zanieczyszczeń i pyłków w wybranej lokalizacji.",
       "option": {
         "location": {
-          "label": "Lokalizacja jakości powietrza"
+          "label": "Lokalizacja pomiaru jakości powietrza"
         },
         "aqiStandard": {
           "label": "Standard AQI",
           "options": {
-            "auto": "Automatyczne dla ustawień regionalnych",
+            "auto": "Automatycznie według ustawień regionalnych",
             "european": "Europejski AQI",
-            "us": "AQI USA"
+            "us": "Amerykański AQI"
           }
         },
         "showUv": {
@@ -3177,7 +3177,7 @@
           "label": "Pokaż stężenia zanieczyszczeń"
         },
         "showPollen": {
-          "label": "Pokaż stężenie pyłku"
+          "label": "Pokaż stężenia pyłków"
         }
       },
       "category": {
@@ -3228,44 +3228,44 @@
         "ragweed": "Ambrozja"
       },
       "compact": {
-        "sixHourTrend": "Tendencja AQI na najbliższe sześć godzin"
+        "sixHourTrend": "Trend AQI na najbliższe sześć godzin"
       },
       "advanced": {
         "observedAt": "Zaktualizowano o {time}",
         "next24Hours": "Następne 24 godziny",
         "pollutants": "Stężenia zanieczyszczeń",
-        "pollen": "Stężenie pyłków",
-        "sevenDayForecast": "Prognozowane maksimum na 7 dni",
+        "pollen": "Stężenia pyłków",
+        "sevenDayForecast": "Prognoza wartości maksymalnych na 7 dni",
         "aqiValue": "AQI {value}",
         "uvValue": "UV {value}",
         "uvShort": "UV {value}",
-        "noForecast": "Brak danych prognozy"
+        "noForecast": "Brak danych do prognozy"
       }
     },
     "countdown": {
-      "name": "Liczniki",
-      "description": "Śledź nadchodzące wydarzenia i powtarzające się rocznice.",
+      "name": "Odliczanie",
+      "description": "Odlicza czas do nadchodzących wydarzeń i kolejnych rocznic.",
       "option": {
         "events": {
           "label": "Zdarzenia",
-          "description": "Dodaj i zamów do 20 jednorazowych lub rocznych liczników. Daty są wprowadzane w wybranej strefie czasowej."
+          "description": "Dodaj do 20 odliczań jednorazowych lub powtarzanych co roku i ustal ich kolejność. Daty wprowadzaj w wybranej strefie czasowej."
         },
         "showProgress": {
           "label": "Pokaż postęp"
         },
         "showSeconds": {
           "label": "Pokaż sekundy",
-          "description": "Pozostaw sekundy widoczne dla każdego nadchodzącego wydarzenia."
+          "description": "Pokazuj sekundy przy każdym nadchodzącym wydarzeniu."
         }
       },
       "dateTimeEventList": {
         "newEvent": "Nowe wydarzenie",
         "add": "Dodaj wydarzenie",
-        "remove": "Usuń {event}",
-        "reorder": "Zmień kolejność {event}",
+        "remove": "Usuń wydarzenie {event}",
+        "reorder": "Zmień pozycję wydarzenia {event} na liście",
         "eventLabel": "Etykieta wydarzenia",
         "timezone": "Strefa czasowa",
-        "unsupportedOption": "Nieobsługiwane: {timeZone}",
+        "unsupportedOption": "Nieobsługiwana strefa czasowa: {timeZone}",
         "recurrence": "Powtarzanie",
         "recurrenceOption": {
           "none": "Nie powtarza się",
@@ -3273,21 +3273,21 @@
         },
         "target": "Data i godzina wydarzenia",
         "trackProgress": "Śledź postęp od daty rozpoczęcia",
-        "start": "Data i godzina rozpoczęcia postępu",
+        "start": "Data i godzina rozpoczęcia śledzenia postępu",
         "confirmDateTime": "Potwierdź datę i godzinę",
-        "limit": "{count} z {maximum} skonfigurowanych wydarzeń"
+        "limit": "Skonfigurowano {count} z {maximum} wydarzeń"
       },
       "empty": {
-        "title": "Brak liczników",
-        "description": "Dodaj zdarzenie w opcjach widżetu aby zacząć liczenie w dół."
+        "title": "Nie ma jeszcze żadnych odliczań",
+        "description": "Dodaj wydarzenie w opcjach widżetu, aby rozpocząć odliczanie."
       },
       "completed": "Ukończony",
-      "yearly": "Rocznie",
+      "yearly": "Co roku",
       "progress": "Postęp wydarzenia",
       "upcoming": "Nadchodzące",
       "completedEvents": "Zakończone wydarzenia",
       "invalid": {
-        "title": "Niektóre wydarzenia nie mogą być wyświetlane",
+        "title": "Nie można wyświetlić niektórych wydarzeń",
         "description": "{count, plural, one {Jedno wydarzenie ma nieprawidłową datę lub nieobsługiwaną strefę czasową.} few {# wydarzenia mają nieprawidłową datę lub nieobsługiwaną strefę czasową.} many {# wydarzeń ma nieprawidłową datę lub nieobsługiwaną strefę czasową.} other {# wydarzenia ma nieprawidłową datę lub nieobsługiwaną strefę czasową.}}",
         "value": "Niedostępne"
       },
@@ -3299,7 +3299,7 @@
     },
     "timer": {
       "name": "Minutnik / Pomodoro",
-      "description": "Uruchamia prosty zegar lub konfigurowalną sekwencję Pomodoro.",
+      "description": "Uruchamia prosty minutnik lub sekwencję Pomodoro z własnymi ustawieniami.",
       "option": {
         "mode": {
           "label": "Tryb",
@@ -3309,7 +3309,7 @@
           }
         },
         "timerMinutes": {
-          "label": "Czas minutnika w minutach"
+          "label": "Czas odliczania w minutach"
         },
         "focusMinutes": {
           "label": "Czas skupienia w minutach"
@@ -3345,13 +3345,13 @@
         "timerComplete": "Odliczanie zakończone",
         "phaseReady": "{phase} w gotowości"
       },
-      "progress": "Postęp minutnika: {progress}%",
+      "progress": "Postęp odliczania: {progress}%",
       "compact": {
         "completedFocus": "{count, plural, =0 {Nie ukończono żadnych sesji skupienia} one {Ukończono # sesję skupienia} few {Ukończono # sesje skupienia} many {Ukończono # sesji skupienia} other {Ukończono # sesji skupienia}}"
       },
       "alert": {
         "title": "Odliczanie zakończone",
-        "completed": "Ukończono {phase}."
+        "completed": "Zakończono etap {phase}."
       },
       "advanced": {
         "sequence": "Sekwencja Pomodoro",
@@ -3361,7 +3361,7 @@
         "localAlerts": "Lokalne alerty",
         "notifications": "Powiadomienia przeglądarki",
         "sound": "Dźwięki minutnika",
-        "localAlertsHint": "Dźwięki timera są domyślnie włączone. Dźwięki i powiadomienia dotyczą tylko tego widżetu w tej przeglądarce.",
+        "localAlertsHint": "Dźwięki minutnika są domyślnie włączone. Dźwięki i powiadomienia dotyczą tylko tego widżetu w tej przeglądarce.",
         "notificationsDenied": "Powiadomienia są zablokowane w tej przeglądarce."
       }
     },
@@ -3412,7 +3412,7 @@
       },
       "error": {
         "customSourceUnavailable": "Źródło rozkładu jazdy jest niedostępne. Sprawdź, czy jego adres URL wskazuje na publiczny adres IP.",
-        "stationSearch": "Nie można wyszukać stacji. Sprawdź własny adres URL i uprawnienia do tablicy."
+        "stationSearch": "Nie udało się wyszukać stacji. Sprawdź niestandardowy adres URL i uprawnienia dostępu do tablicy."
       },
       "warning": {
         "stale": "Nie udało się odświeżyć rozkładu jazdy. Wyświetlane odjazdy zaktualizowano ostatnio o {time}.",
@@ -3439,7 +3439,7 @@
         "strikethrough": "Przekreślenie",
         "underline": "Podkreślenie",
         "colorText": "Kolorowy tekst",
-        "colorHighlight": "Kolorowy wyróżniony tekst",
+        "colorHighlight": "Kolor wyróżnienia tekstu",
         "code": "Kod",
         "clear": "Wyczyść formatowanie",
         "heading": "Nagłówek {level}",
@@ -3449,15 +3449,15 @@
         "blockquote": "Cytat",
         "horizontalLine": "Linia pozioma",
         "details": "Przełącz sekcję zwijaną",
-        "expandDetails": "Rozwiń sekcję zwijaną",
-        "collapseDetails": "Zwiń sekcję zwijaną",
+        "expandDetails": "Rozwiń sekcję",
+        "collapseDetails": "Zwiń sekcję",
         "bulletList": "Lista punktowana",
         "orderedList": "Lista numerowana",
         "checkList": "Lista kontrolna",
         "increaseIndent": "Zwiększ wcięcie",
         "decreaseIndent": "Zmniejsz wcięcie",
         "link": "Link",
-        "unlink": "Usuń odnośnik",
+        "unlink": "Usuń link",
         "image": "Osadź obraz",
         "insertTable": "Wstaw tabelę",
         "insertTableSize": "Wstaw tabelę {columns} × {rows}",
@@ -3465,8 +3465,8 @@
         "colorCell": "Kolor komórki",
         "mergeCells": "Scal komórki",
         "splitCell": "Podziel komórkę",
-        "addColumnLeft": "Dodaj kolumnę przed",
-        "addColumnRight": "Dodaj kolumnę po",
+        "addColumnLeft": "Dodaj kolumnę z lewej",
+        "addColumnRight": "Dodaj kolumnę z prawej",
         "deleteColumn": "Usuń kolumnę",
         "addRowTop": "Dodaj wiersz przed",
         "addRowBelow": "Dodaj wiersz po",
@@ -3526,7 +3526,7 @@
         "viewer": "Obserwator"
       },
       "status": {
-        "pinned": "Przypięte",
+        "pinned": "Przypięta",
         "archived": "Archiwalny"
       }
     },
@@ -3573,17 +3573,17 @@
     },
     "smartHome-entityState": {
       "name": "Stan encji",
-      "description": "Wyświetlaj stan encji i opcjonalnie umożliwiaj jego przełączanie",
+      "description": "Wyświetlaj stan encji i w razie potrzeby umożliwiaj jego zmianę",
       "selectEntity": "Wybierz encję w ustawieniach widżetu",
       "option": {
         "entityId": {
-          "label": "ID obiektu"
+          "label": "ID encji"
         },
         "displayName": {
-          "label": "Wyświetlana nazwa"
+          "label": "Nazwa wyświetlana"
         },
         "entityUnit": {
-          "label": "Jednostka"
+          "label": "Jednostka encji"
         },
         "clickable": {
           "label": "Element klikalny"
@@ -3611,7 +3611,7 @@
     },
     "smartHome-controls": {
       "name": "Sterowanie inteligentnym domem",
-      "description": "Sprawdzaj stan pomieszczeń i encji inteligentnego domu oraz steruj urządzeniami",
+      "description": "Monitoruj pomieszczenia i encje inteligentnego domu oraz steruj nimi",
       "option": {
         "layoutMode": {
           "label": "Układ",
@@ -3794,7 +3794,7 @@
             "printer": "Drukarka 3D",
             "overview": "Przegląd urządzenia"
           },
-          "canvasEmpty": "Dodaj kartę lub wybierz urządzenie i dodaj je z szablonu",
+          "canvasEmpty": "Dodaj kartę lub wybierz urządzenie i utwórz dla niego kartę z szablonu",
           "previewHint": "Podgląd ma rozmiar widżetu ({width} × {height} px). Układ zawsze wypełnia cały widżet.",
           "noSelection": "Wybierz kartę, aby zmienić jej nazwę i elementy. Przenoś karty za górny uchwyt, przeciągaj elementy w obrębie karty lub między kartami i zmieniaj rozmiar kart oraz elementów, przeciągając narożnik.",
           "untitledCard": "Karta bez nazwy",
@@ -3814,7 +3814,7 @@
           "advancedOptions": "Ustawienia zaawansowane",
           "chooseEntity": "Wybierz encję",
           "moveCard": "Przenieś kartę {name}",
-          "resizeElement": "Zmień rozmiar {name}",
+          "resizeElement": "Zmień rozmiar elementu {name}",
           "cardTitle": "Nazwa karty",
           "elements": "Elementy",
           "addElement": "Dodaj element",
@@ -3979,7 +3979,7 @@
         "online": "Online",
         "offline": "Poza siecią od {time}",
         "battery": "Bateria {level}%",
-        "batteryLow": "Niski poziom baterii ({level}%)",
+        "batteryLow": "Niski poziom naładowania baterii ({level}%)",
         "batteryWarning": "Niski poziom baterii",
         "slider": {
           "brightness": "Jasność",
@@ -4005,7 +4005,7 @@
         "retry": "Spróbuj ponownie",
         "actionFailed": "Nie udało się wysłać polecenia do {name}",
         "actionUnconfirmed": "Brak potwierdzenia zmiany dla {name}",
-        "unconfirmed": "Brak potwierdzenia, wyświetlany jest ostatni stan inteligentnego domu",
+        "unconfirmed": "Nie potwierdzono zmiany, więc widoczny jest ostatni znany stan inteligentnego domu",
         "selectionLimit": "Wybrano zbyt wiele elementów. W jednym widżecie możesz wybrać maksymalnie 200 pojedynczych encji, 50 pomieszczeń i 400 wykluczeń.",
         "unknownError": "Serwer inteligentnego domu nie zaakceptował akcji"
       },
@@ -4022,13 +4022,13 @@
         "turnOn": "Włącz {name}",
         "turnOff": "Wyłącz {name}",
         "mute": "Wycisz {name}",
-        "unmute": "Przywróć dźwięk na {name}",
+        "unmute": "Przywróć dźwięk na urządzeniu {name}",
         "input": "Wejście urządzenia {name}",
         "inputPlaceholder": "Wejście"
       }
     },
     "smartHome-executeAutomation": {
-      "name": "Wykonaj automatyzację",
+      "name": "Uruchom automatyzację",
       "description": "Uruchom automatyzację jednym kliknięciem",
       "option": {
         "displayName": {
@@ -4044,11 +4044,11 @@
       "advanced": {
         "lastExecuted": "Ostatnio uruchomiono o {time}",
         "automationId": "ID automatyzacji: {id}",
-        "ready": "Gotowy do uruchomienia",
+        "ready": "Gotowa do uruchomienia",
         "noPermission": "Brak uprawnień do uruchomienia tej automatyzacji"
       },
       "status": {
-        "running": "Uruchamianie automatyzacji",
+        "running": "Trwa wykonywanie automatyzacji",
         "success": "Automatyzacja zakończona"
       },
       "error": {
@@ -4060,7 +4060,7 @@
       "description": "Wyświetla aktualną cenę akcji firmy",
       "advanced": {
         "currentPrice": "Aktualna cena",
-        "previousClose": "Poprzednie zamknięcie",
+        "previousClose": "Poprzedni kurs zamknięcia",
         "changePercentage": "Zmiana (%)",
         "minimum": "Minimum",
         "maximum": "Maksimum"
@@ -4138,7 +4138,7 @@
         },
         "showDetails": {
           "label": "Pokaż szczegóły",
-          "description": "Pokaż nazwę, zmianę i zakres czasowy w widoku kompaktowym. Wyłącz tylko dla symbolu i ceny."
+          "description": "W widoku kompaktowym pokazuj nazwę, zmianę i zakres czasowy. Wyłącz tę opcję, aby wyświetlać tylko symbol i cenę."
         }
       }
     },
@@ -4182,7 +4182,7 @@
         "noEvents": "Brak wydarzeń w tym miesiącu"
       },
       "view": {
-        "compact": "Miesiąc kompaktowy",
+        "compact": "Kompaktowy widok miesiąca",
         "month": "Miesiąc",
         "week": "Tydzień",
         "day": "Dzień",
@@ -4254,12 +4254,12 @@
         "snowShowers": "Przelotny śnieg",
         "thunderstorm": "Burza",
         "thunderstormWithHail": "Burza z gradem",
-        "unknown": "Nieznany"
+        "unknown": "Nieznane"
       },
       "details": "Pokaż szczegóły pogody",
       "detailsFor": "Pokaż szczegóły pogody dla {date}",
       "advanced": {
-        "forecast": "7-dniowa prognoza",
+        "forecast": "Prognoza na 7 dni",
         "hourlyForecast": "Następne 24 godziny",
         "day": "Dzień",
         "time": "Czas",
@@ -4274,28 +4274,28 @@
         "averageHumidity": "Średnia wilgotność: {humidity}%",
         "currentHumidity": "Obecna wilgotność",
         "wind": "Wiatr / porywy ({unit})",
-        "currentWind": "Aktualny wiatr / porywy",
+        "currentWind": "Aktualna prędkość wiatru / porywy",
         "windValue": "{speed} / {gusts} {unit}",
-        "windDetail": "Maksymalny wiatr / bandy: {speed} / {gusts} {unit}",
-        "nextHourPrecipitation": "Opady w następnej godzinie",
-        "precipitationChance": "Szansa na opady",
+        "windDetail": "Maks. prędkość wiatru / porywy: {speed} / {gusts} {unit}",
+        "nextHourPrecipitation": "Opady w ciągu najbliższej godziny",
+        "precipitationChance": "Prawdopodobieństwo opadów",
         "precipitationValue": "{probability}% · {amount} mm",
-        "precipitationDetail": "Wytrącanie: {probability}% · {amount} mm",
-        "todayUv": "Dzisiejszy maksymalny indeks UV",
+        "precipitationDetail": "Opady: {probability}% · {amount} mm",
+        "todayUv": "Maksymalny indeks UV na dziś",
         "uvIndex": "Maksymalny indeks UV: {value}",
-        "daylight": "Światło dzienne: {duration}",
-        "hourlyTooltip": "Czuje się jak {feelsLike}{temperatureUnit} · {amount} mm · {humidity}% wilgotność · {speed} {speedUnit} wiatr",
-        "hourlyTooltipWithoutHumidity": "Czuje się jak {feelsLike}{temperatureUnit} · {amount} mm · {speed} {speedUnit} wiatr",
+        "daylight": "Długość dnia: {duration}",
+        "hourlyTooltip": "Temperatura odczuwalna {feelsLike}{temperatureUnit} · {amount} mm · wilgotność {humidity}% · wiatr {speed} {speedUnit}",
+        "hourlyTooltipWithoutHumidity": "Temperatura odczuwalna {feelsLike}{temperatureUnit} · {amount} mm · wiatr {speed} {speedUnit}",
         "detailLabel": {
           "feelsLike": "Odczuwalna",
           "precipitation": "Opady",
           "humidity": "Średnia wilgotność",
           "wind": "Maks. prędkość wiatru / porywy",
           "uv": "Maksymalny indeks UV",
-          "daylight": "Światło dzienne"
+          "daylight": "Długość dnia"
         },
         "sun": "Wschód / zachód słońca",
-        "noForecast": "Brak danych prognozy"
+        "noForecast": "Brak danych do prognozy"
       }
     },
     "indexerManager": {
@@ -4303,11 +4303,11 @@
       "description": "Stan Twoich indeksatorów",
       "option": {
         "openIndexerSiteInNewTab": {
-          "label": "Otwórz stronę indeksującą w nowej karcie"
+          "label": "Otwórz stronę indeksatora w nowej karcie"
         }
       },
       "title": "Menedżer indeksatorów",
-      "testAll": "Testuj całość",
+      "testAll": "Testuj każdy",
       "status": {
         "healthy": "Dobry",
         "unhealthy": "Zły",
@@ -4380,13 +4380,13 @@
           "label": "Domyślny zakres historii"
         },
         "cpuThreshold": {
-          "label": "Próg ostrzegawczy CPU (%)"
+          "label": "Próg ostrzegawczy użycia CPU (%)"
         },
         "memoryThreshold": {
-          "label": "Próg ostrzegawczy pamięci (%)"
+          "label": "Próg ostrzegawczy użycia pamięci (%)"
         },
         "storageThreshold": {
-          "label": "Próg ostrzegawczy dysku (%)"
+          "label": "Próg ostrzegawczy zapełnienia dysku (%)"
         },
         "fahrenheit": {
           "label": "Temperatura CPU w °F"
@@ -4420,16 +4420,16 @@
         "sectionIndicatorRequirement": {
           "label": "Warunek aktywacji wskaźnika sekcji",
           "all": "Wszystkie aktywne",
-          "any": "Dowolny aktywny"
+          "any": "Co najmniej jeden aktywny"
         }
       },
       "popover": {
-        "information": "Informacja",
+        "information": "Informacje",
         "processor": "Procesor: {cpuModelName}",
         "memory": "Pamięć: {memory}",
-        "memoryAvailable": "Dostępna pamięć {memoryAvailable} ({percent}%)",
+        "memoryAvailable": "Dostępna pamięć: {memoryAvailable} ({percent}%)",
         "version": "Wersja: {version}",
-        "uptime": "Czas pracy: {months} mies., {days} dni, {hours} godzin, {minutes} minut",
+        "uptime": "Czas pracy: {months} mies., {days} d, {hours} godz., {minutes} min",
         "loadAverage": "Średnie obciążenie:",
         "minute": "1 minuta",
         "minutes": "{count} min",
@@ -4441,10 +4441,10 @@
         "rebootNotRequired": "Nie jest wymagane ponowne uruchomienie"
       },
       "smartStatus": {
-        "attributesWithinThresholds": "SMART: atrybuty mieszczące się w progach",
+        "attributesWithinThresholds": "SMART: wartości atrybutów w normie",
         "attributesFailed": "Nieprawidłowe atrybuty SMART: {attributes}",
-        "noCriticalWarning": "SMART: brak ostrzeżeń zgłoszonych przez SSD",
-        "criticalWarning": "SMART: ostrzeżenie krytyczne zgłoszone przez SSD"
+        "noCriticalWarning": "SMART: dysk SSD nie zgłasza ostrzeżeń",
+        "criticalWarning": "SMART: dysk SSD zgłasza ostrzeżenie krytyczne"
       },
       "gauge": {
         "cpuUsage": "Użycie CPU",
@@ -4483,7 +4483,7 @@
             "uptime": "Czas pracy",
             "haState": "Stan HA",
             "storageType": {
-              "local": "Lokalna pamięć masowa",
+              "local": "Magazyn lokalny",
               "shared": "Magazyn współdzielony"
             }
           }
@@ -4511,7 +4511,7 @@
         "cpu": "CPU",
         "memory": "Pamięć",
         "memoryUsed": "Użycie pamięci",
-        "memoryAvailable": "Dostępne",
+        "memoryAvailable": "Dostępna pamięć",
         "cpuTemperature": "Temperatura procesora",
         "network": "Sieć",
         "download": "Pobieranie",
@@ -4525,8 +4525,8 @@
         "temperature": "Temperatura",
         "healthy": "Działa prawidłowo",
         "attention": "Wymaga uwagi",
-        "unknown": "Niezgłoszone",
-        "storageSpace": "{used} zajęte · {free} wolne",
+        "unknown": "Brak danych",
+        "storageSpace": "Zajęte {used} · Wolne {free}",
         "capacityUnknown": "Brak danych o pojemności",
         "graphics": "Grafika",
         "gpuUsage": "Użycie GPU",
@@ -4560,16 +4560,16 @@
         "inspectResource": "Pokaż szczegóły {name}",
         "received": "Odebrane",
         "sent": "Wysłane",
-        "read": "Odczyt",
+        "read": "Odczytano",
         "written": "Zapisano",
         "refreshFailed": "Nie udało się odświeżyć danych. Wyświetlane są ostatnie znane odczyty.",
         "refreshPending": "Oczekiwanie na odczyty z {systems}.",
         "cpuAverage": "Średnie użycie CPU · 1 / 5 / 15 min",
         "columns": "Kolumny",
-        "moveColumnEarlier": "Przesuń {name} o jedną pozycję wstecz",
-        "moveColumnLater": "Przesuń {name} o jedną pozycję naprzód",
-        "narrowColumn": "Zwęź {name}",
-        "widenColumn": "Poszerz {name}",
+        "moveColumnEarlier": "Przesuń kolumnę {name} o jedną pozycję wstecz",
+        "moveColumnLater": "Przesuń kolumnę {name} o jedną pozycję naprzód",
+        "narrowColumn": "Zwęź kolumnę {name}",
+        "widenColumn": "Poszerz kolumnę {name}",
         "columnWidth": "{width} px",
         "automaticWidth": "Automatyczna szerokość",
         "resetLayout": "Przywróć domyślny układ",
@@ -4600,7 +4600,7 @@
         "resourcePage": "{first}–{last} z {total}",
         "resourcePrevious": "Poprzednie zasoby",
         "resourceNext": "Następne zasoby",
-        "systemInfo": "Info",
+        "systemInfo": "Informacje",
         "systemSections": "Szczegóły systemu",
         "previousItems": "Poprzednia strona",
         "nextItems": "Następna strona",
@@ -4618,7 +4618,7 @@
         "clusterOfflineNodes": "{count, plural, one {# węzeł poza siecią} few {# węzły poza siecią} many {# węzłów poza siecią} other {# węzła poza siecią}}",
         "clusterWorkloadCount": "Uruchomione {active} / {total}",
         "clusterAllWorkloads": "Wszystkie VM i LXC",
-        "clusterStorageRisk": "Od najbardziej zapełnionych",
+        "clusterStorageRisk": "Najpierw największe wykorzystanie przestrzeni dyskowej",
         "clusterInspectNode": "Wybierz węzeł"
       }
     },
@@ -4718,7 +4718,7 @@
         "buildServer": "Build",
         "resourceCounts": "{applications, plural, one {# aplikacja} few {# aplikacje} many {# aplikacji} other {# aplikacji}} / {services, plural, one {# usługa} few {# usługi} many {# usług} other {# usługi}}",
         "reachability": "Osiągalność",
-        "usability": "Użyteczność"
+        "usability": "Możliwość użycia"
       },
       "source": {
         "url": "Źródło: {url}",
@@ -4751,8 +4751,8 @@
         "offline": "Niedostępny",
         "reachable": "Osiągalny",
         "unreachable": "Nieosiągalny",
-        "usable": "Użyteczne",
-        "unusable": "Nieużyteczny"
+        "usable": "Gotowy do użycia",
+        "unusable": "Nie można użyć"
       }
     },
     "vpn": {
@@ -4792,7 +4792,7 @@
         "load": "Obciążenie",
         "input": "Napięcie wejściowe",
         "output": "Napięcie wyjściowe",
-        "batteryVoltage": "Napięcie baterii",
+        "batteryVoltage": "Napięcie akumulatora",
         "power": "Moc",
         "temperature": "Temperatura",
         "manufacturer": "Producent",
@@ -4804,7 +4804,7 @@
       }
     },
     "tracearr": {
-      "description": "Rozszerzone monitorowanie serwera multimediów z szczegółowymi danymi o strumieniach i transkodowaniu",
+      "description": "Rozszerzone monitorowanie serwera multimediów ze szczegółowymi danymi o strumieniach i transkodowaniu",
       "option": {
         "showStreams": {
           "label": "Pokaż aktywne strumienie"
@@ -4822,7 +4822,7 @@
       "stats": {
         "activeStreams": "Aktywne strumienie",
         "totalUsers": "Łączna liczba użytkowników",
-        "transcodes": "Transkodowanie",
+        "transcodes": "Liczba transkodowań",
         "bandwidth": "Przepustowość"
       },
       "streams": {
@@ -4836,7 +4836,7 @@
         "videoDecision": {
           "directPlay": "Odtwarzanie bezpośrednie",
           "transcode": "Transkodowanie",
-          "directStream": "Strumień bezpośredni"
+          "directStream": "Strumieniowanie bezpośrednie"
         }
       },
       "recentActivity": {
@@ -4966,25 +4966,25 @@
             "city": "Miasto",
             "country": "Kraj",
             "coordinates": "Współrzędne",
-            "population": "Populacja"
+            "population": "Liczba ludności"
           },
           "action": {
             "select": "Wybierz {city}, {countryCode}"
           },
           "population": {
-            "fallback": "Nieznany"
+            "fallback": "Nieznana"
           }
         }
       },
       "integration": {
         "noData": "Nie znaleziono integracji",
-        "description": "Kliknij <here></here> aby utworzyć nową integrację",
+        "description": "Aby utworzyć nową integrację, kliknij <here></here>",
         "manage": "Zarządzaj integracjami"
       },
       "app": {
         "noData": "Brak aplikacji",
-        "description": "Kliknij <here></here> aby utworzyć nową aplikację",
-        "quickCreate": "Szybko utwórz aplikację",
+        "description": "Aby utworzyć nową aplikację, kliknij <here></here>",
+        "quickCreate": "Utwórz aplikację od razu",
         "create": "Stwórz aplikację"
       },
       "error": {
@@ -5049,20 +5049,20 @@
     },
     "video": {
       "name": "Strumień wideo",
-      "description": "Osadź strumień wideo lub wideo z kamery lub strony internetowej",
+      "description": "Osadź transmisję lub nagranie wideo z kamery albo ze strony internetowej",
       "option": {
         "feedUrl": {
-          "label": "URL kanału"
+          "label": "URL strumienia"
         },
         "hasAutoPlay": {
-          "label": "Autoodtwarzanie",
-          "description": "Automatyczne odtwarzanie działa tylko po wyciszeniu odtwarzacza z powodu ograniczeń przeglądarki"
+          "label": "Autostart",
+          "description": "Ze względu na ograniczenia przeglądarki automatyczne odtwarzanie działa tylko przy wyciszonym dźwięku"
         },
         "isMuted": {
           "label": "Wyciszono"
         },
         "hasControls": {
-          "label": "Pokaż sterowanie"
+          "label": "Pokaż przyciski obsługi"
         }
       },
       "error": {
@@ -5072,22 +5072,22 @@
     },
     "mediaServer": {
       "name": "Bieżące strumienie serwera multimediów",
-      "description": "Pokaż bieżące strumienie na serwerach multimedialnych",
+      "description": "Pokaż bieżące strumienie na serwerach multimediów",
       "option": {
         "showOnlyPlaying": {
           "label": "Pokaż tylko aktualnie odtwarzane",
-          "description": "Wyłączenie tej opcji nie zadziała w przypadku Plex"
+          "description": "Nie wszystkie serwery multimediów obsługują tę opcję"
         },
         "showBitrate": {
           "label": "Pokaż przepływność",
-          "description": "Pokaż bieżącą przepływność odtwarzania obok lokalizacji"
+          "description": "Pokaż obok lokalizacji bieżącą przepływność odtwarzanego strumienia"
         },
         "showLocation": {
           "label": "Pokaż lokalizację",
-          "description": "Pokaż, czy strumień jest w sieci LAN, czy WAN"
+          "description": "Pokaż, czy strumień jest przesyłany przez sieć LAN czy WAN"
         },
         "detailedSessionLimit": {
-          "label": "Limit strumieni ze statystykami",
+          "label": "Limit strumieni ze szczegółowymi statystykami",
           "description": "Gdy liczba aktywnych strumieni nie przekracza tego limitu, pod każdym z nich pojawia się dodatkowy wiersz ze statystykami. Ustaw 0, aby zawsze wyświetlać widok kompaktowy"
         }
       },
@@ -5100,12 +5100,12 @@
         "user": "Użytkownik",
         "id": "ID",
         "directPlay": "Odtwarzanie bezpośrednie",
-        "directStream": "Bezpośredni strumień",
+        "directStream": "Strumieniowanie bezpośrednie",
         "transcodeVideo": "Transkodowanie wideo",
         "transcodeAudio": "Transkodowanie audio",
         "transcoding": "Transkodowanie",
         "paused": "Wstrzymane",
-        "remaining": "Pozostało {minutes} min",
+        "remaining": "Do końca {minutes} min",
         "seasonEpisode": "S{season} E{episode}",
         "state": {
           "playing": "Odtwarzanie",
@@ -5302,18 +5302,18 @@
       }
     },
     "patchmon": {
-      "description": "Przegląd stanu poprawek hostów z PatchMon",
+      "description": "Przegląd stanu aktualizacji hostów na podstawie danych z PatchMon",
       "title": "Statystyki PatchMon",
       "totalHosts": "Łączna liczba hostów",
-      "hostsNeedingUpdates": "Wymaga aktualizacji",
+      "hostsNeedingUpdates": "Hosty wymagające aktualizacji",
       "securityUpdates": "Aktualizacje zabezpieczeń",
       "upToDateHosts": "Aktualne hosty",
-      "hostsWithSecurityUpdates": "Hosty z aktualizacjami zabezpieczeń",
+      "hostsWithSecurityUpdates": "Hosty wymagające aktualizacji zabezpieczeń",
       "recentUpdates24h": "Aktualizacje (24 h)",
       "totalOutdatedPackages": "Nieaktualne pakiety",
       "totalRepos": "Repozytoria",
       "osDistribution": "Podział według systemu operacyjnego",
-      "compliance": "Zgodność poprawek",
+      "compliance": "Odsetek aktualnych hostów",
       "complianceRatio": "{upToDate} / {total}",
       "lastUpdated": "Zaktualizowano {time}",
       "option": {
@@ -5334,8 +5334,8 @@
           "description": "Wyświetla hosty bez nieaktualnych pakietów"
         },
         "showHostsWithSecurityUpdates": {
-          "label": "Pokaż hosty z aktualizacjami zabezpieczeń",
-          "description": "Wyświetla hosty wymagające poprawek bezpieczeństwa"
+          "label": "Pokaż hosty wymagające aktualizacji zabezpieczeń",
+          "description": "Wyświetla hosty wymagające poprawek zabezpieczeń"
         },
         "showRecentUpdates24h": {
           "label": "Pokaż ostatnie aktualizacje (24 h)",
@@ -5350,12 +5350,12 @@
           "description": "Wyświetla liczbę monitorowanych aktywnych repozytoriów"
         },
         "enableThresholdColors": {
-          "label": "Włącz kolory progów",
-          "description": "Koloruj wartości statystyk na zielono, żółto lub czerwono w zależności od ustawionych progów ważności"
+          "label": "Włącz kolorowanie według progów",
+          "description": "Wyświetlaj wartości statystyk na zielono, żółto lub czerwono zależnie od ustawionych progów ostrzegawczych i krytycznych"
         },
         "useCustomThresholds": {
           "label": "Zaawansowane progi",
-          "description": "Ustaw progi ostrzegawcze i krytyczne dla każdej statystyki jako wartości bezwzględne lub wartości procentowe względem łącznej liczby hostów"
+          "description": "Dla każdej statystyki ustaw progi ostrzegawcze i krytyczne w liczbach bezwzględnych lub jako procent wszystkich hostów"
         },
         "thresholdMode": {
           "option": {
@@ -5384,14 +5384,14 @@
           "label": "Próg krytyczny dla aktualizacji zabezpieczeń"
         },
         "hostsWithSecurityUpdatesThresholdMode": {
-          "label": "Tryb progu liczby hostów z aktualizacjami zabezpieczeń",
+          "label": "Tryb progu liczby hostów wymagających aktualizacji zabezpieczeń",
           "description": "Porównaj liczbę hostów jako wartość bezwzględną lub procent całkowitej liczby hostów"
         },
         "hostsWithSecurityUpdatesWarningAt": {
-          "label": "Próg ostrzegawczy dla hostów z aktualizacjami zabezpieczeń"
+          "label": "Próg ostrzegawczy dla hostów wymagających aktualizacji zabezpieczeń"
         },
         "hostsWithSecurityUpdatesCriticalAt": {
-          "label": "Próg krytyczny dla hostów z aktualizacjami zabezpieczeń"
+          "label": "Próg krytyczny dla hostów wymagających aktualizacji zabezpieczeń"
         },
         "upToDateHostsThresholdMode": {
           "label": "Tryb progu dla aktualnych hostów",
@@ -5434,8 +5434,8 @@
           "description": "Dodaj wersję systemu operacyjnego do każdej etykiety dystrybucji, jeśli jest dostępna"
         },
         "showComplianceHero": {
-          "label": "Pokaż wskaźnik zgodności",
-          "description": "Wyświetl pierścień zgodności pokazujący procent aktualnych hostów"
+          "label": "Pokaż wskaźnik aktualności hostów",
+          "description": "Wyświetl wykres pierścieniowy przedstawiający odsetek aktualnych hostów"
         },
         "osDisplayMode": {
           "label": "Tryb wyświetlania systemu operacyjnego",
@@ -5447,15 +5447,15 @@
         },
         "threshold": {
           "warningAt": {
-            "description": "Wprowadź żółty, gdy wartość osiągnie ten próg"
+            "description": "Użyj koloru żółtego, gdy wartość osiągnie ten próg"
           },
           "criticalAt": {
-            "description": "Wprowadź czerwone kiedy wartość osiągnie ten próg"
+            "description": "Użyj koloru czerwonego, gdy wartość osiągnie ten próg"
           }
         }
       },
       "error": {
-        "internalServerError": "Nie udało się pobrać danych PatchMon"
+        "internalServerError": "Nie udało się pobrać danych z PatchMon"
       }
     },
     "bazarr": {
@@ -5475,8 +5475,8 @@
           "description": "Wyświetla liczbę filmów z brakującymi napisami"
         },
         "showProviderIssues": {
-          "label": "Pokaż problemy dostawców",
-          "description": "Wyświetla liczbę dostawców napisów z problemami"
+          "label": "Pokaż problemy z dostawcami napisów",
+          "description": "Wyświetla liczbę dostawców napisów, u których wystąpiły problemy"
         },
         "showHealthIssues": {
           "label": "Pokaż problemy z działaniem",
@@ -5519,8 +5519,8 @@
       "allPhotos": "Wszystkie zdjęcia",
       "option": {
         "albumId": {
-          "label": "ID albumu",
-          "description": "Wybierz album Immich lub Wszystkie zdjęcia. Brak wyboru również powoduje wyświetlanie losowych zdjęć z całej biblioteki."
+          "label": "Wybór albumu",
+          "description": "Wybierz album w Immich albo opcję Wszystkie zdjęcia. Jeśli nic nie wybierzesz, widżet również pokaże losowe zdjęcia z całej biblioteki."
         },
         "rotationIntervalSeconds": {
           "label": "Interwał w sekundach",
@@ -5528,16 +5528,16 @@
         },
         "showPhotoInfo": {
           "label": "Pokaż informacje o zdjęciu",
-          "description": "Wyświetl datę zdjęcia oraz bieżący indeks na dole pokazu slajdów"
+          "description": "Wyświetlaj datę i numer bieżącego zdjęcia u dołu pokazu slajdów"
         },
         "randomizePhotos": {
-          "label": "Losowe zdjęcia",
-          "description": "Pokaż zdjęcia w losowej kolejności, zamiast zawsze rozpoczynać się od tej samej kolejności albumu."
+          "label": "Losowa kolejność zdjęć",
+          "description": "Wyświetlaj zdjęcia losowo zamiast zawsze w kolejności z albumu."
         }
       },
       "description": "Pokaz slajdów ze zdjęć z albumu Immich lub całej biblioteki",
-      "noPhotos": "Brak zdjęć w tym albumie",
-      "albumPhoto": "Zdjęcie albumu",
+      "noPhotos": "Nie znaleziono zdjęć",
+      "albumPhoto": "Zdjęcie z albumu",
       "actions": {
         "previousPhoto": "Poprzednie zdjęcie",
         "nextPhoto": "Następne zdjęcie",
@@ -5555,10 +5555,10 @@
           "label": "Pokaż wpisy z sieci Usenet oznaczone jako ukończone"
         },
         "showCompletedTorrent": {
-          "label": "Pokaż wpisy torrent oznaczone jako ukończone"
+          "label": "Pokaż torrenty oznaczone jako ukończone"
         },
         "showCompletedHttp": {
-          "label": "Pokaż różne wpisy oznaczone jako ukończone"
+          "label": "Pokaż pozostałe wpisy oznaczone jako ukończone"
         },
         "includeArchivedHistory": {
           "label": "Dołącz zarchiwizowaną historię SABnzbd",
@@ -5569,7 +5569,7 @@
           "description": "Ogranicz historię zakończonych zadań SABnzbd do podanej liczby dni. Zwiększ limit elementów, aby wyświetlić więcej wyników."
         },
         "activeTorrentThreshold": {
-          "label": "Ukryj ukończony torrent poniżej tego progu"
+          "label": "Ukryj ukończone torrenty poniżej tego progu"
         },
         "categoryFilter": {
           "label": "Kategorie/etykiety do filtrowania"
@@ -5578,7 +5578,7 @@
           "label": "Pokazuj tylko pasujące elementy"
         },
         "applyFilterToRatio": {
-          "label": "Użyj filtra do obliczenia współczynnika"
+          "label": "Uwzględnij filtr przy obliczaniu ratio"
         },
         "limitPerIntegration": {
           "label": "Limit elementów na integrację",
@@ -5594,7 +5594,7 @@
       },
       "items": {
         "actions": {
-          "columnTitle": "Sterowanie"
+          "columnTitle": "Akcje"
         },
         "added": {
           "columnTitle": "Dodano"
@@ -5603,7 +5603,7 @@
           "columnTitle": "Kategoria"
         },
         "downSpeed": {
-          "columnTitle": "Pobieranie"
+          "columnTitle": "Pob."
         },
         "index": {
           "columnTitle": "#",
@@ -5638,26 +5638,26 @@
           "detailsTitle": "Typ"
         },
         "upSpeed": {
-          "columnTitle": "Udostępnianie"
+          "columnTitle": "Wys."
         }
       },
       "states": {
         "downloading": "Pobieranie",
         "queued": "W kolejce",
         "paused": "Wstrzymane",
-        "completed": "Zakończono",
+        "completed": "Ukończone",
         "failed": "Nieudane",
         "processing": "Przetwarzanie",
         "leeching": "Pobieranie",
-        "stalled": "Zatrzymano",
-        "unknown": "Nieznany",
-        "seeding": "Wysyłanie"
+        "stalled": "Zastój",
+        "unknown": "Nieznane",
+        "seeding": "Udostępnia"
       },
       "actions": {
         "clients": {
           "modalTitle": "Lista klientów pobierania",
-          "pause": "Wstrzymaj wszystkie kolejki pobierania",
-          "resume": "Wznów wszystkie kolejki pobierania"
+          "pause": "Wstrzymaj wszystkie klienty/zadania",
+          "resume": "Wznów wszystkie klienty/zadania"
         },
         "client": {
           "pause": "Wstrzymaj klienta",
@@ -5668,7 +5668,7 @@
           "resume": "Wznów element",
           "delete": {
             "title": "Usuń element",
-            "modalTitle": "Czy jesteś pewien, że chcesz skasować to zadanie?",
+            "modalTitle": "Czy na pewno chcesz usunąć to zadanie?",
             "entry": "Usuń wpis",
             "entryAndFiles": "Usuń wpis wraz z plikami"
           }
@@ -5704,8 +5704,8 @@
       "disconnected": "(rozłączono)"
     },
     "mediaReleases": {
-      "name": "Wydania mediów",
-      "description": "Wyświetlaj nowo dodane media lub nadchodzące wydania z różnych integracji",
+      "name": "Nowości i premiery",
+      "description": "Wyświetlaj nowo dodane multimedia lub nadchodzące premiery z różnych integracji",
       "option": {
         "layout": {
           "label": "Układ",
@@ -5722,7 +5722,7 @@
           "label": "Pokaż podpowiedź z opisem"
         },
         "showType": {
-          "label": "Pokaż odznakę typu mediów"
+          "label": "Pokaż oznaczenie typu multimediów"
         },
         "showSource": {
           "label": "Pokaż źródłową integrację"
@@ -5785,7 +5785,7 @@
       "titles": {
         "stats": {
           "main": "Statystyki mediów",
-          "approved": "Zatwierdzone",
+          "approved": "Już zatwierdzone",
           "pending": "Oczekujące na zatwierdzenie",
           "processing": "Trwa przetwarzanie",
           "declined": "Już odrzucone",
@@ -5807,7 +5807,7 @@
           "label": "Domyślny widok"
         },
         "queuePageSize": {
-          "label": "Rozmiar strony kolejki"
+          "label": "Liczba pozycji na stronie"
         }
       },
       "tab": {
@@ -5851,14 +5851,14 @@
       }
     },
     "mediaMissing": {
-      "name": "Brakujące i oczekujące media",
-      "description": "Wyświetla brakujące i oczekujące filmy, odcinki, wydarzenia i książki z {radarr}, {sonarr}, {sportarr} i {bindery}",
+      "name": "Multimedia brakujące i w kolejce",
+      "description": "Wyświetla brakujące i oczekujące w kolejce filmy, odcinki, wydarzenia i książki z {radarr}, {sonarr}, {sportarr} i {bindery}",
       "option": {
         "showMissing": {
           "label": "Pokaż brakujące elementy"
         },
         "showQueued": {
-          "label": "Pokaż oczekujące elementy"
+          "label": "Pokaż elementy w kolejce"
         },
         "pageSize": {
           "label": "Elementów na stronę"
@@ -5866,7 +5866,7 @@
       },
       "tab": {
         "missing": "Brakujące",
-        "queued": "Oczekujące"
+        "queued": "W kolejce"
       },
       "type": {
         "movie": "Film",
@@ -5875,14 +5875,14 @@
       },
       "empty": {
         "missing": "Niczego nie brakuje",
-        "queued": "Brak oczekujących elementów",
-        "noTabsEnabled": "Włącz co najmniej jedną kartę w ustawieniach widżetu"
+        "queued": "Brak elementów w kolejce",
+        "noTabsEnabled": "Włącz co najmniej jedną zakładkę w ustawieniach widżetu"
       },
       "timeLeft": "Pozostały czas"
     },
     "rssFeed": {
       "name": "Kanały RSS",
-      "description": "Monitoruj i wyświetlaj jeden lub więcej ogólnych kanałów RSS, ATOM lub JSON",
+      "description": "Monitoruj i wyświetlaj jeden lub więcej kanałów RSS, Atom lub JSON",
       "option": {
         "feedUrls": {
           "label": "URL-e kanałów"
@@ -5891,14 +5891,14 @@
           "label": "Włącz RTL"
         },
         "textLinesClamp": {
-          "label": "Maksymalna liczba linii opisu"
+          "label": "Maksymalna liczba wierszy opisu"
         },
         "descriptionMaxLength": {
           "label": "Maksymalna długość opisu",
-          "description": "Maksymalna liczba znaków zachowywanych z opisu każdego wpisu"
+          "description": "Maksymalna liczba wyświetlanych znaków opisu każdego wpisu"
         },
         "maximumAmountPosts": {
-          "label": "Limit liczby postów"
+          "label": "Maksymalna liczba wpisów"
         },
         "hideDescription": {
           "label": "Ukryj opis"
@@ -5910,26 +5910,26 @@
           "label": "Ukryj obraz tła"
         },
         "showPosterImage": {
-          "label": "Pokaż obraz okładki"
+          "label": "Pokaż miniaturę"
         },
         "thumbnailWidth": {
-          "label": "Szerokość plakatu"
+          "label": "Szerokość miniatury"
         },
         "thumbnailHeight": {
-          "label": "Wysokość plakatu"
+          "label": "Wysokość miniatury"
         }
       },
       "error": {
-        "allFeedsFailed": "Nie można załadować kanałów RSS. Sprawdź adresy URL kanału i spróbuj ponownie."
+        "allFeedsFailed": "Nie udało się wczytać kanałów RSS. Sprawdź adresy URL kanałów i spróbuj ponownie."
       },
       "warning": {
         "partial": "{count, plural, one {Nie udało się załadować # kanału RSS} few {Nie udało się załadować # kanałów RSS} many {Nie udało się załadować # kanałów RSS} other {Nie udało się załadować # kanału RSS}}",
-        "stale": "Nie można odświeżyć kanału RSS. Wyświetlono poprzednio załadowane wpisy."
+        "stale": "Nie udało się odświeżyć kanałów RSS. Wyświetlono wcześniej wczytane wpisy."
       }
     },
     "releases": {
       "name": "Wydania",
-      "description": "Wyświetla listę aktualnych wersji podanych repozytoriów na podstawie podanego wyrażenia regularnego wersji.",
+      "description": "Śledzi najnowsze wydania w repozytoriach i nowe wersje obrazów kontenerów oraz wyświetla listy zmian.",
       "option": {
         "layout": {
           "label": "Układ",
@@ -5945,7 +5945,7 @@
           "option": {
             "detailed": "Liczba i pasek stanu",
             "count": "Tylko liczba",
-            "hidden": "Ukryty"
+            "hidden": "Ukryte"
           }
         },
         "groupReleases": {
@@ -5958,7 +5958,7 @@
         },
         "newReleaseWithin": {
           "label": "Wyróżniaj nowe wydania przez",
-          "description": "Wydania opublikowane w tym okresie są wyświetlane w sekcji Nowe, dopóki nie oznaczysz ich jako przeglądane.",
+          "description": "Wydania opublikowane w tym okresie pojawiają się w sekcji Nowe, dopóki nie oznaczysz ich jako przejrzane.",
           "option": {
             "never": "Nigdy",
             "1d": "1 dzień",
@@ -6005,7 +6005,7 @@
             "label": "Dostawca"
           },
           "providerUrl": {
-            "label": "URL dostawcy"
+            "label": "Adres URL dostawcy"
           },
           "integrations": {
             "label": "Powiązane integracje"
@@ -6091,7 +6091,7 @@
         }
       },
       "status": {
-        "new": "Nowe, nieprzeglądane",
+        "new": "nowe, jeszcze nieprzejrzane",
         "outdated": "Uruchomiona starsza wersja",
         "error": "Nie udało się sprawdzić",
         "upToDate": "na bieżąco",
@@ -6100,9 +6100,9 @@
       "tag": {
         "new": "Nowe",
         "preRelease": "Wersja przedpremierowa",
-        "resolvedFrom": "z: {tag}",
+        "resolvedFrom": "z :{tag}",
         "quiet": "Brak nowych wydań",
-        "archived": "Archiwalny",
+        "archived": "Zarchiwizowano",
         "fork": "Fork"
       },
       "issue": {
@@ -6140,10 +6140,10 @@
           "hint": "Podczas sprawdzania wystąpił błąd. Spróbuj ponownie później lub sprawdź logi serwera."
         }
       },
-      "markViewed": "Oznacz jako przeczytane",
-      "markAllViewed": "Oznacz wszystkie jako przeglądane",
-      "markEntryViewed": "Oznacz {name} {version} jako przeglądane",
-      "viewed": "Przeglądane",
+      "markViewed": "Oznacz jako przejrzane",
+      "markAllViewed": "Oznacz wszystkie jako przejrzane",
+      "markEntryViewed": "Oznacz {name} {version} jako przejrzane",
+      "viewed": "Przejrzane",
       "copyVersion": "Kopiuj wersję",
       "copied": "Skopiowano",
       "published": "Opublikowano {time}",
@@ -6161,7 +6161,7 @@
       "updateAvailable": "Dostępna aktualizacja",
       "unknownStatus": "Nieznany",
       "error": {
-        "collapsedSaveTitle": "Nie udało się zapisać zwiniętych sekcji",
+        "collapsedSaveTitle": "Nie udało się zapisać stanu zwinięcia sekcji",
         "collapsedSaveMessage": "Nie udało się zaktualizować sekcji. Spróbuj ponownie."
       }
     },
@@ -6261,14 +6261,14 @@
         }
       },
       "empty": {
-        "noInterfaces": "Brak danych interfejsu sieciowego"
+        "noInterfaces": "Nie ma jeszcze danych o interfejsach sieciowych"
       },
       "versionUnknown": "Nieznana wersja",
       "metricAccessible": "{metric}: {value}%, {status}",
       "status": {
         "normal": "Normalny",
         "warning": "Ostrzeżenie",
-        "critical": "Krytyczne"
+        "critical": "Krytyczny"
       }
     },
     "notifications": {
@@ -6285,7 +6285,7 @@
         "messageFormat": {
           "label": "Format wiadomości",
           "option": {
-            "auto": "Automatyczne",
+            "auto": "Automatyczny",
             "plain": "Zwykły tekst",
             "markdown": "Markdown",
             "html": "HTML"
@@ -6337,8 +6337,8 @@
       "download": "Pobieranie",
       "upload": "Wysyłanie",
       "ping": "Ping",
-      "avgDownload": "Średnie pobieranie",
-      "avgUpload": "Średnie wysyłanie",
+      "avgDownload": "Średnia prędkość pobierania",
+      "avgUpload": "Średnia prędkość wysyłania",
       "avgPing": "Średni ping",
       "healthy": "Dobry",
       "unhealthy": "Zły",
@@ -6384,7 +6384,7 @@
       }
     },
     "uptimeKuma": {
-      "description": "Bieżący stan, wyniki kontroli i czas dostępności monitorów ze strony statusu Uptime Kuma",
+      "description": "Bieżący stan, wyniki kontroli i dostępność monitorów ze strony statusu Uptime Kuma",
       "option": {
         "statusPageSlug": {
           "label": "Identyfikator strony statusu",
@@ -6392,7 +6392,7 @@
         },
         "summaryOnly": {
           "label": "Tylko ogólny stan",
-          "description": "Ukryj wiersze monitorów i znaczniki statusu. To ustawienie ma pierwszeństwo przed opcją Pokaż podsumowanie, a pełne szczegóły pozostają dostępne w widoku zaawansowanym."
+          "description": "Ukryj wiersze monitorów i znaczniki stanu. To ustawienie ma pierwszeństwo przed opcją Pokaż podsumowanie, a szczegóły pozostają dostępne w widoku zaawansowanym."
         },
         "showSummary": {
           "label": "Pokaż podsumowanie",
@@ -6400,7 +6400,7 @@
         },
         "showIncidents": {
           "label": "Pokaż incydenty",
-          "description": "Incydenty i trwające prace konserwacyjne"
+          "description": "Incydenty i trwające prace serwisowe"
         },
         "groupByStatusPageGroup": {
           "label": "Grupuj monitory",
@@ -6459,7 +6459,7 @@
       "summary": {
         "upRatio": "Dostępne monitory {up} z {total}",
         "upRatioShort": "Dostępne {up}/{total}",
-        "averageUptime": "Dostępność w ciągu 24 godzin",
+        "averageUptime": "Dostępność w ostatnich 24 godzinach",
         "uptimeShort": "Dostępność {value}",
         "statusCount": "{count} {status}"
       },
@@ -6483,7 +6483,7 @@
       },
       "allClear": "{count, plural, one {Monitor jest dostępny} few {Wszystkie # monitory są dostępne} many {Wszystkich # monitorów jest dostępnych} other {Wszystkich # monitorów jest dostępnych}}",
       "error": {
-        "internalServerError": "Nie udało się pobrać danych o dostępności"
+        "internalServerError": "Nie udało się pobrać strony statusu Uptime Kuma"
       },
       "monitorType": {
         "http": "HTTP",
@@ -6527,12 +6527,12 @@
         "warnings": "{count, plural, one {# ostrzeżenie} few {# ostrzeżenia} many {# ostrzeżeń} other {# ostrzeżenia}}"
       },
       "error": {
-        "internalServerError": "Nie udało się pobrać danych Traefik"
+        "internalServerError": "Nie udało się pobrać danych z Traefik"
       },
       "resourceType": {
-        "router": "Węzeł",
+        "router": "Router",
         "service": "Usługa",
-        "middleware": "Oprogramowanie pośrednie"
+        "middleware": "Middleware"
       },
       "resourceStatus": {
         "enabled": "Aktywny",
@@ -6662,7 +6662,7 @@
               "label": "Wartości bezwzględne"
             },
             "free": {
-              "label": "Procent wolnego miejsca (np. 24% wolne)"
+              "label": "Wolne miejsce w procentach (np. 24% wolnego miejsca)"
             }
           }
         },
@@ -6678,12 +6678,12 @@
     },
     "customApi": {
       "name": "Niestandardowy widżet",
-      "description": "Wyświetlaj dane z dowolnego zewnętrznego API z niestandardową konfiguracją.",
+      "description": "Wyświetla widżet zgodnie ze skonfigurowaną definicją JSX.",
       "customJsx": {
         "noTemplate": "Nie skonfigurowano szablonu JSX.",
         "templateWarnings": "Liczba ostrzeżeń dotyczących szablonu {count}:",
         "requestIdRequired": "Ta kontrolka sieciowa wymaga nazwanego parametru requestId.",
-        "unsavedPreview": "Uruchom początkowy test żądania w edytorze przed testowaniem nazwanych żądań.",
+        "unsavedPreview": "Przed przetestowaniem nazwanych żądań uruchom w edytorze wstępny test żądania.",
         "invalidParams": "Parametry żądania są nieprawidłowe.",
         "loading": "Ładowanie żądania...",
         "loadRequest": "Wczytaj żądanie",
@@ -6692,7 +6692,7 @@
         "actionCompleted": "Akcja zakończona pomyślnie.",
         "actionSimulated": "Akcja symulowana; żadne żądanie nie zostało wysłane.",
         "actionsDisabledEditMode": "Akcje są wyłączone, gdy tablica jest w trybie edycji.",
-        "widgetItemUnavailable": "Ten widżet nie jest dostępny.",
+        "widgetItemUnavailable": "Ten element widżetu jest niedostępny.",
         "toggle": "Przełącz",
         "confirmDelete": "Potwierdź wykonanie akcji destrukcyjnej."
       },
@@ -6707,21 +6707,21 @@
       },
       "noDefinition": "Nie wybrano definicji",
       "definitionNotFound": "Niestandardowy widżet niedostępny",
-      "migrationRequired": "Ten starszy widżet niestandardowy jest zachowany, ale musi być przeniesiony do niestandardowego JSX v2 z Zarządzaj widżetami niestandardowymi, zanim będzie mógł działać.",
+      "migrationRequired": "Zachowano starszą wersję tego widżetu, ale przed jego uruchomieniem musisz przenieść go do formatu Custom JSX v2 w sekcji Zarządzaj widżetami niestandardowymi.",
       "manageMigration": "Otwórz zarządzanie widżetami niestandardowymi",
       "contactAdmin": "Skontaktuj się z administratorem.",
-      "configurationNeedsRepair": "Opcje tego widżetu zmieniły się. Edytuj widżet w celu naprawy jego konfiguracji.",
+      "configurationNeedsRepair": "Zmieniły się opcje tego widżetu. Edytuj widżet, aby poprawić jego konfigurację.",
       "removeFromBoard": "Usuń z tablicy",
       "editModePending": "Zapisz tablicę, aby wczytać ten widżet.",
       "picker": {
-        "group": "Własne widżety JSX",
+        "group": "Niestandardowe widżety JSX",
         "empty": "Nie znaleziono widżetów niestandardowych",
         "preview": "Podgląd",
         "sources": "{count, plural, one {# źródło} few {# źródła} many {# źródeł} other {# źródła}}",
         "requests": "{count, plural, one {# żądanie} few {# żądania} many {# żądań} other {# żądania}}",
         "migrationRequired": "Wymagana migracja",
         "migrationDescription": "Ten widżet v1 na tablicy nie może jeszcze działać. Przekaż modelowi językowemu polecenie z usuniętymi danymi wrażliwymi, a następnie wklej do Homarr pojedynczą odpowiedź w formacie JSON.",
-        "manageMigration": "Otwórz zarządzanie niestandardowymi widżetami",
+        "manageMigration": "Otwórz zarządzanie widżetami niestandardowymi",
         "contactAdmin": "Skontaktuj się z administratorem."
       },
       "configuration": {
@@ -6732,7 +6732,7 @@
     },
     "beszelSystemTable": {
       "name": "Systemy Beszel (tabela)",
-      "description": "Widok tabeli wszystkich systemów monitorowanych przez Beszel z sortowalnymi kolumnami i wskaźnikami statusu",
+      "description": "Informacje o systemach w tabeli z możliwością sortowania kolumn i ze wskaźnikami stanu",
       "columnSettings": {
         "open": "Ustawienia kolumn",
         "position": "Pozycja {position} z {total}",
@@ -6794,7 +6794,7 @@
     },
     "beszelSystemStats": {
       "name": "Beszel System Stats",
-      "description": "Wykresy okresów czasowych dla CPU, pamięci, dysku, sieci i metryki kontenerów Docker",
+      "description": "Wykresy przedstawiające zmiany parametrów procesora, pamięci, dysku, sieci, GPU i kontenerów Dockera w czasie",
       "option": {
         "systemId": {
           "label": "System",
@@ -6822,10 +6822,10 @@
           "label": "Pokaż wykres użycia GPU"
         },
         "showGpuMemory": {
-          "label": "Pokaż wykres pamięci GPU"
+          "label": "Pokaż wykres użycia pamięci GPU"
         },
         "showGpuPower": {
-          "label": "Pokaż wykres mocy GPU"
+          "label": "Pokaż wykres poboru mocy GPU"
         },
         "showDockerCpu": {
           "label": "Pokaż wykres CPU Dockera"
@@ -6845,8 +6845,8 @@
         "liveConnectionFailed": "Połączenie na żywo nie powiodło się. Twoja instancja Beszel może nie obsługiwać strumieniowania w czasie rzeczywistym.",
         "switchToHistorical": "Przełącz na widok historyczny",
         "systemNotFound": "Nie znaleziono wybranego systemu. Wybierz inny system.",
-        "selectionSaveTitle": "Nie można zapisać zaznaczenia",
-        "selectionSaveMessage": "Wybór systemu lub okresu czasu nie mógł zostać zapisany. Spróbuj ponownie."
+        "selectionSaveTitle": "Nie udało się zapisać wyboru",
+        "selectionSaveMessage": "Nie udało się zapisać wybranego systemu lub okresu. Spróbuj ponownie."
       },
       "chart": {
         "cpu": {
@@ -6861,12 +6861,12 @@
         },
         "disk": {
           "title": "Użycie Dysku",
-          "subtitle": "Użycie partycji root",
-          "series": "W użyciu"
+          "subtitle": "Użycie dysku według systemu plików",
+          "series": "Główny system plików"
         },
         "diskIO": {
           "title": "I/O Dysku",
-          "subtitle": "Przepustowość głównego systemu plików",
+          "subtitle": "Przepustowość według systemu plików",
           "read": "Odczyt",
           "write": "Zapis"
         },
@@ -6883,15 +6883,15 @@
         },
         "gpuUsage": {
           "title": "Użycie GPU",
-          "subtitle": "Wykorzystanie przez GPU"
+          "subtitle": "Użycie poszczególnych procesorów graficznych"
         },
         "gpuMemory": {
           "title": "Pamięć GPU",
-          "subtitle": "Pamięć VRAM używana przez GPU"
+          "subtitle": "Użycie pamięci VRAM przez poszczególne GPU"
         },
         "gpuPower": {
-          "title": "Moc GPU",
-          "subtitle": "Pobór mocy przez GPU"
+          "title": "Pobór mocy GPU",
+          "subtitle": "Pobór mocy poszczególnych GPU"
         },
         "dockerCpu": {
           "title": "Użycie CPU Docker",
@@ -6920,18 +6920,18 @@
       "description": "Prowadź pełną rozmowę z Asystentem bezpośrednio na tablicy.",
       "unavailable": {
         "title": "Asystent niedostępny",
-        "description": "Zaloguj się i poproś administratora o skonfigurowanie asystenta z panelu zarządzania."
+        "description": "Zaloguj się i poproś administratora o skonfigurowanie Asystenta w panelu zarządzania."
       },
       "compact": {
         "title": "Asystent",
-        "description": "Zmień rozmiar widżetu na czat, lub otwórz pełną rozmowę.",
-        "open": "Otwórz asystenta",
+        "description": "Zmień rozmiar widżetu, aby rozmawiać tutaj, lub otwórz pełną rozmowę.",
+        "open": "Otwórz Asystenta",
         "openTitle": "Asystent otwarty w panelu bocznym",
-        "openDescription": "Rozmowa pozostaje na jednej aktywnej powierzchni.",
-        "returnToWidget": "Zwróć konwersację do tego widżetu",
+        "openDescription": "Rozmowa jest aktywna tylko w jednym miejscu.",
+        "returnToWidget": "Przenieś rozmowę z powrotem do tego widżetu",
         "otherWidgetTitle": "Asystent aktywny w innym widżecie",
-        "otherWidgetDescription": "Tylko jedna powierzchnia konwersacji pozostaje aktywna w danym czasie.",
-        "useHere": "Użyj asystenta w tym widżecie"
+        "otherWidgetDescription": "W danej chwili można prowadzić rozmowę tylko w jednym miejscu.",
+        "useHere": "Użyj Asystenta w tym widżecie"
       }
     },
     "beszel": {
@@ -6941,8 +6941,8 @@
       "status": {
         "up": "Dostępny",
         "down": "Niedostępny",
-        "paused": "Wstrzymane",
-        "pending": "Oczekujące"
+        "paused": "Wstrzymany",
+        "pending": "Oczekujący"
       },
       "empty": {
         "noSystems": "Nie znaleziono systemów"
@@ -6990,7 +6990,7 @@
         "hostname": "Nazwa hosta",
         "cpuModel": "Model procesora",
         "cores": "Rdzenie",
-        "memoryTotal": "Całkowita pamięć",
+        "memoryTotal": "Łączna pojemność pamięci",
         "memory": "Pamięć",
         "disk": "Dysk",
         "loadAvg": "Śr. Obciążenie",
@@ -7011,8 +7011,8 @@
       "idle": "Bezczynny",
       "speedTooltip": {
         "current": "Bieżąca szybkość generowania",
-        "average": "Średnia prędkość wytwarzania od uruchomienia",
-        "request": "Średnia prędkość od rozpoczęcia tego żądania"
+        "average": "Średnia szybkość generowania od uruchomienia serwera",
+        "request": "Średnia szybkość generowania od rozpoczęcia obsługi tego żądania"
       },
       "busy": "{count, plural, one {# wykonywane żądanie} few {# wykonywane żądania} many {# wykonywanych żądań} other {# wykonywanego żądania}}",
       "modelInfo": {
@@ -7023,10 +7023,10 @@
         "quantization": "Kwantyzacja"
       },
       "stats": {
-        "tokensProcessed": "Tokeny przetworzone",
+        "tokensProcessed": "Przetworzone tokeny",
         "contextUsage": "Wykorzystanie kontekstu / KV",
         "cacheHitRate": "Odsetek trafień w pamięci podręcznej poleceń",
-        "tokensGenerated": "Tokeny wygenerowane"
+        "tokensGenerated": "Wygenerowane tokeny"
       },
       "error": {
         "unreachable": "Nie można połączyć się z llama-server"
@@ -7045,13 +7045,13 @@
           "label": "Pokaż informacje o modelu"
         },
         "showContextUsage": {
-          "label": "Pokaż użycie kontekstu"
+          "label": "Pokaż wykorzystanie kontekstu"
         },
         "showCacheHitRate": {
-          "label": "Pokaż wskaźnik trafień pamięci podręcznej"
+          "label": "Pokaż odsetek trafień w pamięci podręcznej"
         },
         "showSpeedStats": {
-          "label": "Pokaż statystyki prędkości"
+          "label": "Pokaż statystyki szybkości"
         },
         "showRequests": {
           "label": "Pokaż obciążenie żądaniami"
@@ -7082,7 +7082,7 @@
       "configure": "Konfiguruj metryki",
       "refresh": "Odśwież statystyki",
       "empty": "Otwórz ustawienia widżetu, wybierz integracje, a następnie dodaj metryki.",
-      "editorHelp": "Dodaj metryki z integracji, które wybrano dla tego widżetu. Zmiany są zapisywane w panelu nawigacyjnym.",
+      "editorHelp": "Dodaj metryki z integracji wybranych dla tego widżetu. Zmiany zostaną zapisane razem z tablicą.",
       "source": "Integracja",
       "metric": "Metryka",
       "noMetrics": "Brak dostępnych statystyk dla tej integracji",
@@ -7095,8 +7095,8 @@
       "remove": "Usuń metrykę",
       "loading": "Ładowanie…",
       "unavailable": "Niedostępne",
-      "refreshFailed": "Odświeżanie nie powiodło się — pokazuje zapisane dane",
-      "stale": "Zapisane dane — odśwież aby zaktualizować",
+      "refreshFailed": "Odświeżanie nie powiodło się — wyświetlono zapisane dane",
+      "stale": "Zapisane dane — odśwież, aby je zaktualizować",
       "table": {
         "value": "Wartość",
         "status": "Status"
@@ -7109,16 +7109,16 @@
           "label": "Wiersze kompaktowe"
         },
         "showIcon": {
-          "label": "Pokaż ikonę źródłową"
+          "label": "Pokaż ikonę źródła"
         },
         "spacing": {
           "label": "Odstępy",
           "option": {
             "xs": {
-              "label": "Kompaktowy"
+              "label": "Małe"
             },
             "sm": {
-              "label": "Wygodne"
+              "label": "Średnie"
             },
             "md": {
               "label": "Duże"
@@ -7138,7 +7138,7 @@
       "localHelp": "Układ, formatowanie i widoczność dotyczą tylko tego widoku. Wspólne ustawienia tablicy pozostają bez zmian.",
       "plain": "Usuń tło kart",
       "resetView": "Resetuj widok",
-      "allHidden": "Wszystkie metryki są ukryte w tym widoku. Użyj Dostosuj ten widok, aby je przywrócić."
+      "allHidden": "W tym widoku ukryto wszystkie metryki. Aby je przywrócić, wybierz opcję Dostosuj ten widok."
     },
     "metricGraph": {
       "name": "Wykres wskaźników",
@@ -7211,8 +7211,8 @@
       },
       "error": {
         "unauthorized": {
-          "title": "{target} odrzucił dane logowania",
-          "description": "Sprawdź nazwę użytkownika i hasło zapisane w integracji Wazuh. API serwera (port 55000) i indeks (port 9200) używają oddzielnych użytkowników."
+          "title": "Odrzucono poświadczenia dla {target}",
+          "description": "Sprawdź nazwę użytkownika i hasło zapisane w ustawieniach integracji Wazuh. API serwera (port 55000) i indeksator (port 9200) korzystają z osobnych kont użytkowników."
         },
         "certificate": {
           "title": "Certyfikat {target} nie jest zaufany",
@@ -7228,7 +7228,7 @@
         },
         "unreachable": {
           "title": "Nie można połączyć się z {target}",
-          "description": "Host odrzucił połączenie lub je zerwał. Sprawdź adres URL, port i zaporę sieciową. W domyślnej instalacji typu wszystko w jednym indeksator nasłuchuje tylko na localhost."
+          "description": "Host odrzucił lub zerwał połączenie. Sprawdź adres URL, port i zaporę sieciową. W domyślnej instalacji wszystkich składników na jednym hoście indeksator nasłuchuje tylko na adresie localhost."
         },
         "timeout": {
           "title": "Przekroczono limit czasu połączenia z {target}",
@@ -7236,19 +7236,19 @@
         },
         "status": {
           "title": "{target} zwrócił błąd",
-          "description": "Żądanie o statusie HTTP {status} nie powiodło się."
+          "description": "Żądanie nie powiodło się z kodem odpowiedzi HTTP {status}."
         },
         "invalidResponse": {
           "title": "Nieoczekiwana odpowiedź od {target}",
-          "description": "Sprawdź, czy adres URL wskazuje do API serwera Wazuh lub indeksatora, a nie do pulpitu nawigacyjnego."
+          "description": "Sprawdź, czy adres URL prowadzi do API serwera Wazuh lub do indeksatora, a nie do panelu Wazuh."
         },
         "indexerRequired": {
-          "title": "Wymagane dane logowania indeksatora Wazuh",
-          "description": "Alerty, luki i zdarzenia integralności plików są odczytywane z indeksatora Wazuh. Dodaj adres URL indeksatora, nazwę użytkownika i hasło do integracji."
+          "title": "Wymagane poświadczenia indeksatora Wazuh",
+          "description": "Alerty, podatności i zdarzenia dotyczące integralności plików są odczytywane z indeksatora Wazuh. W ustawieniach integracji podaj adres URL indeksatora, nazwę użytkownika i hasło."
         },
         "unknown": {
           "title": "Nie można załadować danych z {target}",
-          "description": "Sprawdź logi Homarr po więcej informacji."
+          "description": "Szczegóły znajdziesz w logach Homarr."
         },
         "viewSaveTitle": "Nie udało się zapisać wybranej zakładki",
         "viewSaveMessage": "Nadal wybrana jest poprzednia zakładka. Spróbuj ponownie."
@@ -7274,8 +7274,8 @@
         "manager": "Menedżer {version}"
       },
       "alerts": {
-        "title": "Alerty · poziom {level}+ · {hours}h",
-        "empty": "Brak alertów na tym poziomie. Nie wykryto problemów.",
+        "title": "Alerty · poziom {level}+ · {hours} godz.",
+        "empty": "Brak alertów na tym poziomie. Sytuacja jest spokojna.",
         "rule": "Reguła {id}",
         "openInDashboard": "Otwórz ten alert w panelu Wazuh"
       },
@@ -7286,7 +7286,7 @@
       },
       "top": {
         "title": {
-          "rules": "Najczęstsze reguły · {range}",
+          "rules": "Najczęściej wyzwalane reguły · {range}",
           "agents": "Agenci z największą liczbą alertów · {range}",
           "sourceIps": "Najczęstsze źródłowe adresy IP · {range}",
           "mitreTactics": "Taktyki MITRE · {range}",
@@ -7296,14 +7296,14 @@
           "rules": "Brak alertów w tym okresie",
           "agents": "Brak alertów w tym okresie",
           "sourceIps": "Brak alertów ze źródłowym adresem IP w tym okresie",
-          "mitreTactics": "Brak alertów mapowanych na MITRE ATT&CK w tym okresie",
-          "mitreTechniques": "Brak alertów mapowanych na MITRE ATT&CK w tym okresie"
+          "mitreTactics": "W tym okresie nie było alertów powiązanych z MITRE ATT&CK",
+          "mitreTechniques": "W tym okresie nie było alertów powiązanych z MITRE ATT&CK"
         },
         "totalTooltip": "Liczba pasujących alertów {count}",
         "private": "LAN",
         "public": "Publiczny",
         "agents": "Zaobserwowano u {count} agentów",
-        "others": "Dodatkowych alertów w pozostałych wpisach {count}"
+        "others": "Liczba dodatkowych alertów w pozostałych wpisach {count}"
       },
       "agents": {
         "title": "Agenci",
@@ -7361,17 +7361,17 @@
           "deleted": "Usunięto",
           "unknown": "Zmieniono"
         },
-        "empty": "Brak zdarzeń integralności plików w tym okresie",
+        "empty": "Brak zdarzeń dotyczących integralności plików w tym okresie",
         "user": "przez {user}",
         "registry": "Rejestr"
       },
       "authFailures": {
-        "title": "Nieudane uwierzytelnienia · {hours}h",
-        "seriesTooltip": "Wszyscy agenci w ciągu ostatnich {hours}h",
+        "title": "Nieudane próby uwierzytelnienia · {hours} h",
+        "seriesTooltip": "Wszyscy agenci w ciągu ostatnich {hours} godz.",
         "peak": "Maksymalnie {count} na przedział czasu",
         "empty": "Brak nieudanych logowań w tym okresie",
         "failed": "Nieudane logowania",
-        "failedHint": "Pojedyncze nieudane próby uwierzytelnienia (sshd, PAM, logowanie Windows, nieprawidłowe nazwy użytkowników)",
+        "failedHint": "Pojedyncze nieudane próby uwierzytelnienia (sshd, PAM, logowanie do systemu Windows, nieprawidłowe nazwy użytkowników)",
         "bruteForce": "Atak siłowy",
         "bruteForceHint": "Powiązane reguły wykrywania ataków siłowych (wiele nieudanych prób w krótkim czasie, MITRE T1110)",
         "sourceIps": "Źródłowe adresy IP",
@@ -7416,7 +7416,7 @@
           "label": "Minimalny poziom reguły (oś czasu i rankingi)"
         },
         "showLegend": {
-          "label": "Pokaż legendę z sumami"
+          "label": "Pokaż legendę z wartościami łącznymi"
         },
         "topKind": {
           "label": "Ranking"
@@ -7458,13 +7458,13 @@
           "label": "Zdarzenia"
         },
         "fimLimit": {
-          "label": "Zdarzenia dotyczące integralności plików"
+          "label": "Liczba zdarzeń dotyczących integralności plików"
         },
         "includeRegistry": {
-          "label": "Dołącz zdarzenia rejestru Windows"
+          "label": "Uwzględnij zdarzenia rejestru systemu Windows"
         },
         "authLimit": {
-          "label": "Agenci z nieudanymi próbami uwierzytelnienia"
+          "label": "Liczba agentów z nieudanymi próbami uwierzytelnienia"
         },
         "showSourceIps": {
           "label": "Pokaż najczęstsze źródłowe adresy IP"
@@ -7524,13 +7524,13 @@
       "title": "Dostosuj tablicę do swoich potrzeb",
       "description": "Kontynuuj od miejsca, w którym przerwano. Postęp zależy od tego, co już znajduje się na tablicy.",
       "collapse": "Zwiń listę kontrolną konfiguracji",
-      "dismiss": "Odrzuć listę kontrolną konfiguracji",
-      "resume": "Kontynuuj ustawienia ({completed}/{total})",
+      "dismiss": "Ukryj listę kontrolną konfiguracji",
+      "resume": "Kontynuuj konfigurację ({completed}/{total})",
       "progress": "Postęp konfiguracji tablicy",
       "step": {
         "content": {
           "label": "Dodaj użyteczną zawartość",
-          "description": "Wybierz widżet i skonfiguruj go zanim zostanie umieszczony."
+          "description": "Wybierz widżet i skonfiguruj go przed umieszczeniem na tablicy."
         },
         "app": {
           "label": "Przypnij aplikację",
@@ -7538,7 +7538,7 @@
         },
         "service": {
           "label": "Połącz usługę",
-          "description": "Odblokuj dane i akcje na żywo dla kompatybilnych widżetów.",
+          "description": "Udostępnij bieżące dane i akcje w obsługiwanych widżetach.",
           "permissionDescription": "Administrator może połączyć usługę, aby odblokować dane na żywo.",
           "action": "Połącz"
         }
@@ -7570,7 +7570,7 @@
       "create": {
         "availability": {
           "checking": "Sprawdzanie dostępności…",
-          "available": "{name} jest dostępny"
+          "available": "Nazwa {name} jest dostępna"
         },
         "notification": {
           "success": {
@@ -7588,7 +7588,7 @@
         "message": "Spowoduje to zduplikowanie tablicy {name} wraz ze wszystkimi jej treściami. Jeśli widżety odwołują się do integracji, których nie możesz używać, zostaną usunięte.",
         "notification": {
           "success": {
-            "title": "Tablica została zduplikowana",
+            "title": "Zduplikowano tablicę",
             "message": "Tablica została pomyślnie zduplikowana"
           },
           "error": {
@@ -7615,12 +7615,12 @@
         },
         "confirmLeave": {
           "title": "Niezapisane zmiany",
-          "message": "Masz niezapisane zmiany, czy na pewno chcesz wyjść?"
+          "message": "Czy na pewno chcesz wyjść, mimo że masz niezapisane zmiany?"
         }
       },
       "quickCreateApp": {
         "modal": {
-          "title": "Szybko utwórz aplikację",
+          "title": "Szybkie tworzenie aplikacji",
           "createAndUse": "Utwórz i użyj"
         }
       }
@@ -7659,10 +7659,10 @@
         "label": "Tytuł meta"
       },
       "logoImageUrl": {
-        "label": "Adres URL obrazu logo"
+        "label": "Adres URL logo"
       },
       "faviconImageUrl": {
-        "label": "Adres URL ikony favicon"
+        "label": "Adres URL ikony witryny"
       },
       "backgroundImageUrl": {
         "label": "Adres URL obrazu lub filmu w tle",
@@ -7711,17 +7711,17 @@
         "option": {
           "cover": {
             "label": "Wypełnij",
-            "description": "Skaluje obraz tak, aby wypełnić całe okno, przycinając nadmiarową część."
+            "description": "Skaluje obraz tak, aby wypełnił całe okno, i przycina wystające fragmenty."
           },
           "contain": {
             "label": "Dopasuj",
-            "description": "Skaluje obraz maksymalnie w kontenerze, zachowując proporcje i bez przycinania."
+            "description": "Dopasowuje obraz do największego możliwego rozmiaru w kontenerze bez przycinania ani zmiany proporcji."
           }
         }
       },
       "primaryColor": {
         "label": "Kolor podstawowy",
-        "locked": "Administrator wymusza stosowanie koloru marki instancji na każdej tablicy."
+        "locked": "Administrator ustawił ten sam kolor marki dla wszystkich tablic w tej instancji."
       },
       "secondaryColor": {
         "label": "Kolor akcentowy"
@@ -7755,7 +7755,7 @@
         "label": "Liczba kolumn"
       },
       "itemRadius": {
-        "label": "Promień elementu",
+        "label": "Zaokrąglenie rogów",
         "description": "Zmienia zaokrąglenie kafelków na Twojej tablicy",
         "option": {}
       },
@@ -7870,7 +7870,7 @@
               "confirm": {
                 "public": {
                   "title": "Ustaw tablicę jako prywatną",
-                  "description": "Czy na pewno chcesz sprawić, by ta tablica była prywatna? Tablica nie będzie publiczna. Linki dla gości nie będą działać."
+                  "description": "Czy na pewno chcesz ustawić tę tablicę jako prywatną? Tablica przestanie być publicznie dostępna. Linki dla gości przestaną działać."
                 },
                 "private": {
                   "title": "Ustaw tablicę jako publiczną",
@@ -7879,7 +7879,7 @@
               }
             },
             "delete": {
-              "description": "Po usunięciu tablicy nie będzie można tego cofnąć. Upewnij się, że chcesz kontynuować.",
+              "description": "Usunięcia tablicy nie można cofnąć. Upewnij się, że chcesz kontynuować.",
               "confirm": {
                 "title": "Usuń tablicę",
                 "description": "Czy na pewno chcesz usunąć tę tablicę? Spowoduje to trwałe usunięcie tablicy i całej jej zawartości."
@@ -7892,7 +7892,7 @@
     "error": {
       "noBoard": {
         "title": "Witamy w Homarr",
-        "description": "Nowoczesna tablica zapewniająca szybki dostęp do wszystkich aplikacji i usług.",
+        "description": "Elegancka, nowoczesna tablica zapewniająca szybki dostęp do wszystkich aplikacji i usług.",
         "link": "Utwórz swoją pierwszą tablicę",
         "notice": "Aby ta strona zniknęła, utwórz tablicę i ustaw ją jako tablicę główną"
       },
@@ -7983,7 +7983,7 @@
           "items": {
             "docker": "Docker",
             "kubernetes": "Kubernetes",
-            "api": "API",
+            "api": "API i MCP",
             "backup": "Kopia Zapasowa"
           }
         },
@@ -8052,7 +8052,7 @@
           "setMobileHomeBoard": {
             "label": "Ustaw jako tablicę mobilną",
             "badge": {
-              "label": "Mobilny",
+              "label": "Mobilna",
               "tooltip": "Ta tablica będzie wyświetlana jako Twoja tablica mobilna"
             }
           },
@@ -8067,7 +8067,7 @@
           "private": "Ta tablica jest prywatna"
         },
         "preview": {
-          "label": "Podgląd układu dla {name}, z artykułami {count}",
+          "label": "Podgląd układu tablicy {name}, liczba elementów wynosi {count}",
           "unknownCreator": "Nieznany twórca"
         },
         "noResults": {
@@ -8161,8 +8161,8 @@
               "board": {
                 "title": "Tablica główna",
                 "type": {
-                  "general": "Ogólne",
-                  "mobile": "Mobilny"
+                  "general": "Ogólna",
+                  "mobile": "Mobilna"
                 }
               },
               "search": "Szukaj",
@@ -8181,27 +8181,27 @@
               },
               "oauthConnections": {
                 "title": "Połączenia OAuth",
-                "description": "Klienci uzyskali poświadczenia API dla Twojego konta za pośrednictwem OAuth. Dane logowania działają z API HTTP Homarra, a także MCP, nie wygasają automatycznie i pozostają ważne po wylogowaniu.",
-                "revocationHint": "Unieważnienie połączenia usuwa jego dane API. Aby połączyć się ponownie, rozpocznij autoryzację ponownie od klienta.",
+                "description": "Ci klienci uzyskali poświadczenia API dla Twojego konta za pośrednictwem OAuth. Poświadczenia zapewniają dostęp do API HTTP Homarr i do MCP, nie wygasają automatycznie i pozostają ważne po wylogowaniu.",
+                "revocationHint": "Unieważnienie połączenia usuwa powiązane z nim poświadczenie API. Aby ponownie nawiązać połączenie, rozpocznij autoryzację w aplikacji klienckiej.",
                 "loading": "Ładowanie połączeń OAuth",
                 "retry": "Odśwież połączenia",
-                "revoke": "Odwołaj połączenie",
-                "confirmRevoke": "Potwierdź odwołanie",
+                "revoke": "Unieważnij połączenie",
+                "confirmRevoke": "Potwierdź unieważnienie",
                 "empty": {
                   "title": "Brak zarejestrowanych połączeń OAuth",
-                  "description": "Tutaj pojawiają się nowe połączenia OAuth. Starsze poświadczenia bez zapisanych danych klienta mogą potrzebować administratora, aby anulować je w kluczach API."
+                  "description": "Tutaj pojawiają się nowe połączenia OAuth. Jeśli dla starszych poświadczeń nie zapisano danych klienta, konieczne może być ich unieważnienie przez administratora w sekcji Klucze API."
                 },
                 "loadError": {
                   "title": "Nie można załadować połączeń OAuth",
                   "description": "Spróbuj załadować listę ponownie. To nie unieważnia żadnych poświadczeń."
                 },
                 "success": {
-                  "title": "Połączenie odwołane",
-                  "description": "Zapisane dane logowania API zostały usunięte. Połącz się ponownie z klientem, aby ponownie udzielić dostępu."
+                  "title": "Unieważniono połączenie",
+                  "description": "Usunięto zapisane poświadczenie API. Aby ponownie przyznać dostęp, nawiąż połączenie z poziomu aplikacji klienckiej."
                 },
                 "error": {
-                  "title": "Nie można odwołać połączenia",
-                  "description": "Dane uwierzytelniające mogą być nadal aktywne. Spróbuj odebrać je ponownie."
+                  "title": "Nie udało się unieważnić połączenia",
+                  "description": "Poświadczenie może być nadal aktywne. Spróbuj je ponownie unieważnić."
                 }
               },
               "onboardingTours": {
@@ -8249,7 +8249,7 @@
               "description": "Grupa {everyoneGroup} jest przypisana do wszystkich użytkowników i nie może zostać usunięta."
             },
             "review": {
-              "label": "Przeglądaj"
+              "label": "Weryfikacja"
             },
             "completed": {
               "title": "Utworzono konto"
@@ -8268,17 +8268,17 @@
           "action": {
             "new": {
               "title": "Nowe zaproszenie",
-              "description": "Po wygaśnięciu zaproszenie straci ważność, a odbiorca zaproszenia nie będzie mógł utworzyć konta."
+              "description": "Gdy zaproszenie wygaśnie, odbiorca nie będzie już mógł użyć go do utworzenia konta."
             },
             "copy": {
               "title": "Kopiuj zaproszenie",
-              "description": "Twoje zaproszenie zostało wygenerowane. Po zamknięciu tego okna <b>nie będziesz już mógł skopiować tego linku.</b> Jeśli nie chcesz już zapraszać tej osoby, możesz w każdej chwili usunąć to zaproszenie.",
+              "description": "Wygenerowano zaproszenie. Po zamknięciu tego okna <b>skopiowanie linku nie będzie już możliwe.</b> Jeśli nie chcesz już zapraszać tej osoby, możesz w każdej chwili usunąć zaproszenie.",
               "link": "Link do zaproszenia",
               "button": "Kopiuj i zamknij"
             },
             "delete": {
               "title": "Usuń zaproszenie",
-              "description": "Czy na pewno chcesz usunąć to zaproszenie? Użytkownicy z tym linkiem nie będą już mogli utworzyć konta przy jego użyciu."
+              "description": "Czy na pewno chcesz usunąć to zaproszenie? Osoby, które otrzymały link, nie będą już mogły użyć go do utworzenia konta."
             }
           },
           "field": {
@@ -8286,7 +8286,7 @@
               "label": "Twórca"
             },
             "expirationDate": {
-              "label": "Wygasa"
+              "label": "Data wygaśnięcia"
             },
             "token": {
               "label": "Token"
@@ -8329,8 +8329,8 @@
           "analytics": {
             "title": "Analityka",
             "general": {
-              "title": "Wysyłaj anonimowe dane analityczne",
-              "text": "Homarr będzie wysyłał anonimowe dane analityczne przy użyciu oprogramowania open source Umami. Nigdy nie zbiera żadnych danych osobowych, dlatego jest w pełni zgodny z RODO i CCPA. Zachęcamy do włączenia analityki, ponieważ pomaga to naszemu zespołowi open source w identyfikowaniu problemów i ustalaniu priorytetów w backlogu."
+              "title": "Pomóż nam ulepszać Homarr",
+              "text": "Dzięki temu wiemy, z czego użytkownicy korzystają i na czym warto skupić wysiłki. Widzimy na przykład liczbę widżetów lub integracji, wersję Homarr i rodzaj używanej bazy danych. To wszystko — nie widzimy danych osobowych, adresów URL, nazw ani niczego, co pozwoliłoby zidentyfikować Ciebie lub Twoją konfigurację."
             }
           },
           "crawlingAndIndexing": {
@@ -8341,23 +8341,23 @@
               "text": "Nie indeksuj strony w wyszukiwarkach i nie wyświetlaj jej w wynikach wyszukiwania"
             },
             "noFollow": {
-              "title": "Nie śledź",
-              "text": "Nie śledź żadnych linków podczas indeksowania. Wyłączenie tej opcji spowoduje, że roboty będą próbowały śledzić wszystkie linki w Homarr."
+              "title": "Nie śledź linków",
+              "text": "Nie śledź linków podczas indeksowania. Po wyłączeniu tej opcji roboty będą próbowały otwierać wszystkie linki w Homarr."
             },
             "noTranslate": {
               "title": "Nie tłumacz",
-              "text": "Jeżeli język strony prawdopodobnie nie jest tym, który użytkownik chciałby czytać, Google wyświetli link do tłumaczenia w wynikach wyszukiwania"
+              "text": "Jeśli język strony prawdopodobnie nie odpowiada preferencjom użytkownika, Google wyświetli w wynikach wyszukiwania link do tłumaczenia"
             },
             "noSiteLinksSearchBox": {
-              "title": "Brak pola wyszukiwania linków witryny",
-              "text": "Google utworzy pole wyszukiwania z zaindeksowanymi linkami oraz innymi linkami bezpośrednimi. Włączenie tej opcji poprosi Google o wyłączenie tego pola."
+              "title": "Ukryj wyszukiwarkę w linkach do witryny",
+              "text": "Google utworzy pole wyszukiwania z linkami znalezionymi podczas indeksowania oraz innymi bezpośrednimi linkami. Włączenie tej opcji spowoduje wysłanie do Google prośby o wyłączenie tego pola."
             }
           },
           "board": {
             "homeBoard": {
               "label": "Globalna tablica główna",
               "mobileLabel": "Globalna tablica mobilna",
-              "description": "Tylko tablice publiczne są dostępne do wyboru"
+              "description": "Można wybrać tylko tablice publiczne"
             },
             "status": {
               "title": "Status aplikacji",
@@ -8403,7 +8403,7 @@
               "authentication": "Uwierzytelnianie"
             },
             "identity": {
-              "description": "Logo aplikacji jest większym znakiem używanym w aplikacji, na stronach logowania i zainstalowanych aplikacjach. Ikona przeglądarki (favicon) to mały kwadrat używany w zakładkach i zakładkach; gdy pusty wróci do logo aplikacji."
+              "description": "Większe logo aplikacji pojawia się w jej interfejsie, na stronach logowania i w zainstalowanych aplikacjach. Ikona przeglądarki (favicon) to mała kwadratowa ikona widoczna na kartach i w zakładkach. Jeśli pozostawisz to pole puste, przeglądarka użyje logo aplikacji."
             },
             "appName": {
               "label": "Nazwa aplikacji"
@@ -8423,7 +8423,7 @@
               "label": "Kolor podstawowy"
             },
             "secondaryColor": {
-              "label": "Drugi akcent"
+              "label": "Dodatkowy kolor akcentu"
             },
             "lockPrimaryColor": {
               "label": "Zachowaj ten kolor na każdej tablicy",
@@ -8434,36 +8434,36 @@
               "placeholder": "https://example.com/background.jpg"
             },
             "signInOverlay": {
-              "label": "Nakładka w tle"
+              "label": "Nakładka na tło"
             },
             "signInMarquee": {
               "label": "Pokaż animowane ikony aplikacji w tle",
               "description": "Wyświetlaj unoszące się ikony aplikacji na stronach uwierzytelniania."
             },
             "defaultRadius": {
-              "label": "Styl narożnika",
+              "label": "Styl narożników",
               "options": {}
             },
             "customCss": {
-              "label": "Globalny niestandardowy CSS",
+              "label": "Własny globalny kod CSS",
               "description": "Dotyczy wszystkich stron. Niestandardowy kod CSS tablicy może zastąpić te ustawienia."
             },
             "authVisibility": {
-              "description": "Wybierz co pojawia się na każdej stronie uwierzytelniania.",
+              "description": "Wybierz, co ma się pojawiać na każdej stronie uwierzytelniania.",
               "appName": "Nazwa aplikacji",
               "logo": "Logo aplikacji",
               "greeting": "Powitanie"
             },
             "summary": {
-              "title": "Bieżąca marka",
-              "cornerStyle": "Styl narożnika",
+              "title": "Aktualny wygląd instancji",
+              "cornerStyle": "Styl narożników",
               "palette": "Paleta kolorów",
               "backgroundConfigured": "Własne tło · nakładka {overlay}%",
               "backgroundDefault": "Domyślne tło",
               "greetingConfigured": "Własne powitanie",
               "greetingDefault": "Domyślne powitanie",
               "boardColorLocked": "Kolor tablicy zablokowany",
-              "boardColorFlexible": "Kolor tablicy dozwolony",
+              "boardColorFlexible": "Dozwolone kolory tablic",
               "logo": "Logo",
               "greeting": "Powitanie",
               "on": "Włączone",
@@ -8477,7 +8477,7 @@
             }
           },
           "assistant": {
-            "loading": "Ładowanie konfiguracji asystenta",
+            "loading": "Wczytywanie konfiguracji Asystenta",
             "title": "Asystent",
             "description": "Połącz Asystenta dostępnego w całej instancji z punktem końcowym modelu zgodnym z API OpenAI.",
             "security": {
@@ -8496,17 +8496,17 @@
               "save": "Zapisz połączenie z dostawcą"
             },
             "credentials": {
-              "title": "Dane logowania",
-              "description": "Dodaj sekrety potrzebne dla tego punktu końcowego. Przechowywane wartości pozostają zaszyfrowane i nie można ich odczytać z powrotem.",
+              "title": "Poświadczenia",
+              "description": "Dodaj sekrety wymagane przez ten punkt końcowy. Zapisane wartości pozostają zaszyfrowane i nie można ich ponownie odczytać.",
               "required": "Klucz wymagany",
               "optional": "Klucz opcjonalny",
-              "workshop": "Logowanie na GitHub dla użytkownika"
+              "workshop": "Każdy użytkownik loguje się przez GitHub"
             },
             "provider": {
               "title": "Dostawca",
               "groups": {
                 "free": "Darmowe z Homarr",
-                "hosted": "Dostawcy hostowani",
+                "hosted": "Dostawcy usług zdalnych",
                 "local": "Lokalni dostawcy",
                 "custom": "Własny"
               },
@@ -8515,7 +8515,7 @@
                   "description": "Zespół Homarr pokrywa koszt ograniczonej liczby żądań Asystenta dziennie. Zaloguj się w Warsztacie społeczności, aby skorzystać ze swojego limitu."
                 },
                 "openrouter": {
-                  "description": "Usługa kierowania żądań do modeli z rozbudowanego katalogu modeli obsługujących narzędzia."
+                  "description": "Usługa w chmurze, która kieruje żądania do modeli i oferuje szeroki wybór modeli obsługujących narzędzia."
                 },
                 "openai": {
                   "description": "OpenAI Chat Completions przez oficjalny punkt końcowy API."
@@ -8542,13 +8542,13 @@
                   "description": "Otwarte modele hostowane przez Together, dostępne przez API zgodne z OpenAI."
                 },
                 "ollama": {
-                  "description": "Lokalny lub sieciowy serwer Ollama przy użyciu interfejsu API zgodnego z OpenAI."
+                  "description": "Lokalny lub sieciowy serwer Ollama z API zgodnym z API OpenAI."
                 },
                 "lm-studio": {
-                  "description": "Lokalny serwer LM Studio z włączoną kompatybilnością OpenAI."
+                  "description": "Lokalny serwer LM Studio z włączoną zgodnością z API OpenAI."
                 },
                 "llama-cpp": {
-                  "description": "Lokalny lub sieciowy serwer llama.cpp przy użyciu interfejsu API kompatybilnego z OpenAI."
+                  "description": "Lokalny lub sieciowy serwer llama.cpp z API zgodnym z API OpenAI."
                 },
                 "custom": {
                   "label": "Niestandardowy punkt końcowy",
@@ -8567,7 +8567,7 @@
             "apiKey": {
               "title": "Klucz API",
               "required": "Ten dostawca wymaga klucza. Jego wartość jest szyfrowana i dostępna tylko do zapisu.",
-              "optional": "Opcjonalny dla lokalnych punktów końcowych. Pozostaw puste, jeśli usługa nie wymaga uwierzytelniania tokenem Bearer.",
+              "optional": "Opcjonalny w przypadku lokalnych punktów końcowych. Pozostaw pole puste, jeśli usługa nie wymaga uwierzytelniania tokenem Bearer.",
               "placeholder": "Wprowadź klucz API",
               "savedTitle": "Zaszyfrowany klucz API zapisany",
               "savedDescription": "Homarr może korzystać z klucza, ale nie może wyświetlić ani odzyskać jego wartości.",
@@ -8586,9 +8586,9 @@
               "add": "Dodaj nagłówek",
               "name": "Nazwa nagłówka",
               "value": "Wartość nagłówka",
-              "valuePlaceholder": "Tajna lub routingowa wartość",
+              "valuePlaceholder": "Sekret lub wartość na potrzeby routingu",
               "remove": "Usuń nagłówek",
-              "configured": "Dodatkowe zaszyfrowane nagłówki są skonfigurowane. Dodawanie nagłówków zastępuje kompletny zapisany zestaw.",
+              "configured": "Skonfigurowano dodatkowe zaszyfrowane nagłówki. Dodanie nagłówków zastąpi cały zapisany zestaw.",
               "empty": "Brak dodatkowych nagłówków dla tego dostawcy.",
               "savedBadge": "Nagłówki zapisane",
               "pendingRemoval": "Oczekuje na usunięcie",
@@ -8597,13 +8597,13 @@
             },
             "model": {
               "title": "Model",
-              "description": "Wybierz odkryty model lub wprowadź dokładny identyfikator modelu punktu końcowego.",
+              "description": "Wybierz jeden z wykrytych modeli lub wpisz dokładny identyfikator modelu używany przez ten punkt końcowy.",
               "save": "Zapisz ustawienia modelu",
               "placeholder": "Identyfikator modelu",
               "refresh": "Odśwież modele",
-              "chooseModel": "Wybierz model używany do nowych konwersacji.",
-              "discoveryPath": "Ścieżka wyszukiwania modelu",
-              "discoveryPathDescription": "Dodano do bazowego adresu URL API. Pozostaw puste, aby wyłączyć wyszukiwanie i użyć ręcznego identyfikatora modelu.",
+              "chooseModel": "Wybierz model do nowych rozmów.",
+              "discoveryPath": "Ścieżka wykrywania modeli",
+              "discoveryPathDescription": "Ta ścieżka jest dodawana do bazowego adresu URL API. Pozostaw pole puste, aby wyłączyć wykrywanie modeli i ręcznie podać identyfikator modelu.",
               "manual": "Wprowadź identyfikator modelu ręcznie lub zapisz połączenie, aby wykryć modele.",
               "manualFallback": "Wykrywanie modeli jest niedostępne. Nadal możesz ręcznie podać identyfikator modelu.",
               "saveConnectionFirst": "Zapisz połączenie z dostawcą przed wybraniem modelu.",
@@ -8620,26 +8620,26 @@
                 "label": "Wyszukiwanie w Internecie",
                 "description": "Zezwól modelowi na wyszukiwanie w internecie przez OpenRouter, gdy potrzebne są aktualne informacje. OpenRouter nalicza osobne opłaty za wyszukiwanie.",
                 "proxyDescription": "Przekazuj do tego punktu końcowego serwerowe narzędzie wyszukiwania OpenRouter. Włącz tę opcję tylko wtedy, gdy własny punkt końcowy przekazuje narzędzia serwerowe w formacie OpenRouter, tak jak serwer proxy Homarr Router.",
-                "limit": "Model decyduje, kiedy szukać, z limitem 3 wyszukiwań i 5 wyników dla każdego zapytania."
+                "limit": "Model sam decyduje, kiedy szukać informacji, przy czym na jedno żądanie może wykonać do 3 wyszukiwań po maksymalnie 5 wyników każde."
               }
             },
             "enabled": {
               "label": "Włącz Asystenta",
               "description": "Wyłącz tę opcję, aby ukryć Asystenta dla wszystkich użytkowników. Zapisane ustawienia dostawcy zostaną zachowane."
             },
-            "save": "Zapisz asystenta",
+            "save": "Zapisz ustawienia Asystenta",
             "notification": {
               "connectionSaved": {
                 "title": "Zapisano połączenie z dostawcą",
-                "message": "Punkt końcowy i zaszyfrowane poświadczenia są gotowe do wyboru modelu.",
-                "credentialsCleared": "Punkt końcowy zmieniony, więc poprzednie dane logowania zostały wyczyszczone. Dodaj dane logowania dla nowego miejsca docelowego, jeśli jest to wymagane."
+                "message": "Punkt końcowy i zaszyfrowane poświadczenia są gotowe, więc możesz wybrać model.",
+                "credentialsCleared": "Po zmianie punktu końcowego usunięto poprzednie poświadczenia. Jeśli nowy punkt końcowy ich wymaga, dodaj nowe poświadczenia."
               },
               "saved": {
-                "title": "Ustawienia asystenta zapisane",
+                "title": "Zapisano ustawienia Asystenta",
                 "message": "Nowy model i ustawienia dostępności są aktywne."
               },
               "error": {
-                "title": "Nie można zapisać ustawień asystenta"
+                "title": "Nie udało się zapisać ustawień Asystenta"
               }
             }
           }
@@ -8648,7 +8648,7 @@
       "tool": {
         "tasks": {
           "status": {
-            "idle": "Bezczynny",
+            "idle": "Czeka",
             "running": "Uruchomione",
             "error": "Błąd",
             "disabled": "Wyłączone"
@@ -8670,9 +8670,9 @@
             "disable": "Wyłącz {name}"
           },
           "interval": {
-            "seconds": "Co {interval, plural, =1 {sekundę} one {# sekund} few {# sekundy} many {# sekund} other {# sekundy}}",
-            "minutes": "Co {interval, plural, =1 {minutę} one {# minut} few {# minuty} many {# minut} other {# minuty}}",
-            "hours": "Co {interval, plural, =1 {godzinę} one {# godzin} few {# godziny} many {# godzin} other {# godziny}}",
+            "seconds": "Co {interval, plural, =1 {sekundę} one {# sekundę} few {# sekundy} many {# sekund} other {# sekundy}}",
+            "minutes": "Co {interval, plural, =1 {minutę} one {# minutę} few {# minuty} many {# minut} other {# minuty}}",
+            "hours": "Co {interval, plural, =1 {godzinę} one {# godzinę} few {# godziny} many {# godzin} other {# godziny}}",
             "midnight": "Codziennie o północy",
             "weeklyMonday": "Co tydzień w poniedziałek",
             "update": {
@@ -8686,7 +8686,7 @@
           },
           "field": {
             "interval": {
-              "label": "Interwał harmonogramu"
+              "label": "Częstotliwość uruchamiania"
             },
             "lastExecution": {
               "label": "Ostatnie wykonanie"
@@ -8724,7 +8724,7 @@
           },
           "toggle": {
             "error": {
-              "message": "Nie udało się przełączyć statusu zadania"
+              "message": "Nie udało się zmienić stanu zadania"
             }
           }
         },
@@ -8766,33 +8766,33 @@
               },
               "provenance": {
                 "oauth": "OAuth",
-                "unattributed": "Ręczny lub starszy klucz API",
+                "unattributed": "Klucz API utworzony ręcznie lub w starszej wersji",
                 "unnamedClient": "Nazwa klienta nie została zapisana",
                 "clientNameHint": "Klienci sami podają swoje nazwy i nie są one weryfikowane.",
                 "details": "Szczegóły połączenia",
                 "credentialId": "ID poświadczenia",
                 "clientId": "Identyfikator klienta",
-                "callbackHost": "Host adresu wywołania zwrotnego",
+                "callbackHost": "Host wywołania zwrotnego",
                 "callbackUrl": "Pełny adres URL wywołania zwrotnego",
-                "issuedAt": "Wystawione (UTC)",
-                "unknown": "Niezapisane"
+                "issuedAt": "Wydano (UTC)",
+                "unknown": "Nie zapisano"
               },
               "empty": {
                 "title": "Brak kluczy API do wyświetlenia",
-                "description": "Utwórz token API lub dostosuj filtry tabel, aby znaleźć istniejące klucze."
+                "description": "Utwórz token API lub zmień filtry tabeli, aby znaleźć istniejące klucze."
               },
               "feedback": {
                 "createError": {
                   "title": "Nie można utworzyć klucza API",
-                  "description": "Nie otrzymano żadnych nowych danych logowania. Sprawdź listę kluczy przed ponowną próbą."
+                  "description": "Nie otrzymano nowego poświadczenia. Przed kolejną próbą sprawdź listę kluczy."
                 },
                 "deleteError": {
                   "title": "Nie można usunąć klucza API",
-                  "description": "Dane logowania mogą być nadal aktywne. Spróbuj usunąć je ponownie."
+                  "description": "Poświadczenie może być nadal aktywne. Spróbuj je ponownie usunąć."
                 },
                 "deleteSuccess": {
                   "title": "Klucz API został usunięty",
-                  "description": "Zapisane dane logowania API zostały usunięte."
+                  "description": "Usunięto zapisane poświadczenie API."
                 },
                 "refreshError": {
                   "title": "Klucz API usunięty, ale nie można odświeżyć listy",
@@ -8819,8 +8819,8 @@
                 },
                 "oauth": {
                   "title": "OAuth (logowanie w przeglądarce i zgoda na dostęp)",
-                  "description": "Rozpocznij autoryzację w kliencie OAuth i w razie potrzeby zaloguj się do Homarr. Sprawdź klienta, adres przekierowania i dostęp do konta, a następnie wybierz opcję Zezwól na dostęp tylko wtedy, gdy ufasz klientowi. Poświadczenie API zostanie utworzone dopiero po zatwierdzeniu i pomyślnej wymianie kodu.",
-                  "hint": "Cofnij zarejestrowane połączenia OAuth we własnych ustawieniach ogólnych. Administratorzy mogą również unieważniać poświadczenia na karcie Uwierzytelnianie. Działają one z interfejsami HTTP API i MCP Homarr, nie wygasają automatycznie i pozostają ważne po wylogowaniu."
+                  "description": "Rozpocznij autoryzację w kliencie OAuth i w razie potrzeby zaloguj się do Homarr. Sprawdź klienta, adres wywołania zwrotnego i uprawnienia konta, a następnie wybierz opcję Zezwól na dostęp tylko wtedy, gdy ufasz klientowi. Poświadczenie API zostanie utworzone dopiero po zatwierdzeniu dostępu i pomyślnej wymianie kodu.",
+                  "hint": "Zarejestrowane połączenia OAuth możesz unieważnić w swoich ustawieniach ogólnych. Administratorzy mogą też unieważniać poświadczenia na karcie Uwierzytelnianie. Poświadczenia zapewniają dostęp do API HTTP Homarr i do MCP, nie wygasają automatycznie i pozostają ważne po wylogowaniu."
                 },
                 "permissions": "Poświadczenia nie mogą zapewniać większych uprawnień niż aktualne uprawnienia właściciela. Poświadczenia tylko do odczytu blokują również zmiany, działania w usługach i dowolne żądania do usług docelowych."
               },
@@ -8853,8 +8853,8 @@
                 "filteredDescription": "Liczba pasujących narzędzi w rozwiniętych kategoriach wynosi {count}.",
                 "search": "Szukaj narzędzi",
                 "noResults": {
-                  "title": "Żadne narzędzia nie pasują do tego wyszukiwania",
-                  "description": "Żadne narzędzie MCP nie pasuje do \"{search}\". Wypróbuj przestrzeń nazw, nazwę narzędzia lub opis."
+                  "title": "Nie znaleziono pasujących narzędzi",
+                  "description": "Nie znaleziono narzędzia MCP pasującego do „{search}”. Spróbuj podać przestrzeń nazw, nazwę narzędzia lub opis."
                 }
               }
             }
@@ -8882,7 +8882,7 @@
           "restore": {
             "dropzone": {
               "title": "Upuść tutaj kopię zapasową ZIP",
-              "description": "Akceptuje pliki .zip z kopii zapasowej Homarr SQLite (maksymalnie {maxSize})"
+              "description": "Obsługiwane są pliki .zip z kopią zapasową bazy SQLite Homarr (maksymalnie {maxSize})"
             },
             "analyzing": "Analizowanie kopii zapasowej...",
             "changeFile": "Zmień plik",
@@ -8924,7 +8924,7 @@
               "button": "Zaloguj się teraz"
             },
             "timeout": {
-              "title": "Serwer nie wrócił do trybu online",
+              "title": "Serwer nadal jest niedostępny",
               "message": "Przywracanie bazy danych zakończyło się, ale Homarr nadal nie jest gotowy do pracy. Ponownie sprawdź połączenie lub ręcznie odśwież tę stronę."
             },
             "failed": {
@@ -8941,7 +8941,7 @@
       },
       "about": {
         "version": "Wersja {version}",
-        "text": "Homarr to projekt open source tworzony przez społeczność i utrzymywany przez wolontariuszy. Dzięki tym osobom Homarr rozwija się nieprzerwanie od 2021 roku. Zespół pracuje w pełni zdalnie, z wielu krajów, w wolnym czasie i bez wynagrodzenia.",
+        "text": "Homarr to projekt open source rozwijany przez społeczność i utrzymywany przez wolontariuszy. Dzięki nim Homarr rozwija się od 2021 roku. Członkowie zespołu mieszkają w różnych krajach i pracują nad Homarr wyłącznie zdalnie, w wolnym czasie i bez wynagrodzenia.",
         "accordion": {
           "contributors": {
             "title": "Współtwórcy",
@@ -8972,12 +8972,12 @@
               "saveNotebook": "Zapisz notatnik (tylko w widżecie notatnika)",
               "openSpotlight": "Otwórz wyszukiwarkę",
               "openSpotlightApps": "Otwórz wyszukiwanie aplikacji",
-              "openSpotlightAssistant": "Otwórz tryb asystenta",
+              "openSpotlightAssistant": "Otwórz tryb Asystenta",
               "openSpotlightPreferences": "Otwórz tryb preferencji",
               "openAssistant": "Otwórz Asystenta",
               "switchBoardTab": "Przełącz zakładkę tablicy (tylko na tablicach z zakładkami)"
             },
-            "note": "Wskazówka: Mod odnosi się zarówno do klawisza Ctrl, jak i ⌘ na macOS"
+            "note": "Wskazówka: Mod to klawisz Ctrl lub jego odpowiednik ⌘ w macOS"
           }
         }
       }
@@ -8986,24 +8986,24 @@
   "docker": {
     "title": "Kontenery",
     "reconciliation": {
-      "title": "Konfiguracja Dockera z asystą",
+      "title": "Asystent konfiguracji Dockera",
       "suggestions": "{count, plural, =0 {Brak sugestii} one {# sugestia} few {# sugestie} many {# sugestii} other {# sugestii}}",
       "attention": "{count} wymaga uwagi",
-      "endpointUnavailable": "Niektóre usługi nie mogą zostać sprawdzone, ponieważ te punkty końcowe są niedostępne: {names}",
+      "endpointUnavailable": "Nie udało się sprawdzić niektórych usług, ponieważ następujące punkty końcowe są niedostępne: {names}",
       "empty": "Nie znaleziono widocznych usług Dockera.",
-      "emptyFilter": "Żadne usługi nie pasują do tego widoku.",
-      "ambiguous": "Więcej niż jeden istniejący element może pasować do tej usługi. Homarr nie wybierze go automatycznie.",
+      "emptyFilter": "Brak usług spełniających kryteria tego widoku.",
+      "ambiguous": "Do tej usługi może pasować kilka istniejących elementów. Homarr nie wybierze żadnego z nich automatycznie.",
       "filter": {
         "attention": "Wymaga uwagi",
         "represented": "Już skonfigurowano",
         "all": "Wszystkie"
       },
       "state": {
-        "newRecognized": "Gotowy do połączenia",
+        "newRecognized": "Gotowa do połączenia",
         "newApp": "Nowa usługa",
-        "represented": "Już reprezentowane",
-        "linked": "Powiązane",
-        "moved": "Adres zmieniony"
+        "represented": "Już uwzględniona",
+        "linked": "Powiązana",
+        "moved": "Zmieniono adres"
       },
       "url": {
         "manual": "Wprowadź adres ręcznie"
@@ -9026,7 +9026,7 @@
           "changed": "Zmieniono",
           "unused": "Nieużywane",
           "notApplicable": "Nie dotyczy",
-          "notObserved": "Nieobserwowane"
+          "notObserved": "Nie zaobserwowano"
         }
       },
       "action": {
@@ -9048,7 +9048,7 @@
         "lastUpdated": "Ostatnie odświeżenie {when}"
       },
       "search": "Szukaj kontenerów ({count})",
-      "selected": "Wybrano {selectCount} z {totalCount} kontenerów",
+      "selected": "Wybrane kontenery {selectCount} z {totalCount}",
       "footer": "Kontenery ogółem: {count}",
       "totalCpu": "Całkowity CPU: {cpu}%",
       "totalMemory": "Całkowita Pamięć: {memory}"
@@ -9106,7 +9106,7 @@
           },
           "error": {
             "title": "Kontenery nie zostały uruchomione",
-            "message": "Kontenery nie mogły zostać uruchomione"
+            "message": "Nie udało się uruchomić kontenerów"
           }
         }
       },
@@ -9132,7 +9132,7 @@
           },
           "error": {
             "title": "Nie udało się zrestartować kontenerów",
-            "message": "Kontenery nie mogły zostać ponownie uruchomione"
+            "message": "Nie udało się ponownie uruchomić kontenerów"
           }
         }
       },
@@ -9155,7 +9155,7 @@
       },
       "result": {
         "failure": {
-          "title": "Niektóre akcje kontenera nie powiodły się",
+          "title": "Niektóre operacje na kontenerach nie powiodły się",
           "message": "{total, plural, one {Nie powiodło się {failed} z # akcji: {names}} few {Nie powiodło się {failed} z # akcji: {names}} many {Nie powiodło się {failed} z # akcji: {names}} other {Nie powiodło się {failed} z # akcji: {names}}}"
         }
       },
@@ -9190,7 +9190,7 @@
     },
     "error": {
       "internalServerError": "Nie udało się pobrać kontenerów Dockera",
-      "endpointUnavailable": "{count, plural, one {Niedostępny # punkt końcowy Docker: {names}} few {Niedostępne # punkty końcowe Docker: {names}} many {Niedostępnych # punktów końcowych Docker: {names}} other {Niedostępnego # punktu końcowego Docker: {names}}}",
+      "endpointUnavailable": "{count, plural, one {# niedostępny punkt końcowy Dockera: {names}} few {# niedostępne punkty końcowe Dockera: {names}} many {# niedostępnych punktów końcowych Dockera: {names}} other {# niedostępnego punktu końcowego Dockera: {names}}}",
       "noColumns": "Wybierz co najmniej jedną kolumnę w ustawieniach widżetu"
     }
   },
@@ -9216,7 +9216,7 @@
       "version": "Wersja",
       "capacity": {
         "title": "Pojemność",
-        "metricsUnavailable": "Usługa Metrics Server jest niedostępna. Lista zasobów i zarezerwowana pojemność pozostają widoczne, ale nie można wyświetlić bieżącego użycia CPU ani pamięci.",
+        "metricsUnavailable": "Usługa Metrics Server jest niedostępna. Nadal widać listę zasobów i informacje o rezerwacjach, ale nie można wyświetlić bieżącego użycia CPU ani pamięci.",
         "resource": {
           "reserved": "Zarezerwowane",
           "used": "Używane"
@@ -9272,7 +9272,7 @@
           "label": "Porty docelowe"
         },
         "clusterIP": {
-          "label": "Adres IP klastra"
+          "label": "Adres IP usługi"
         }
       },
       "table": {
@@ -9735,7 +9735,7 @@
                 "title": "Wybierz akcję dla wyszukiwarki"
               },
               "searchResults": {
-                "title": "Wybierz wynik wyszukiwania do wykonania akcji"
+                "title": "Wybierz wynik wyszukiwania i sprawdź dostępne akcje"
               }
             },
             "option": {
@@ -9900,7 +9900,7 @@
           "label": "Skrót"
         },
         "urlTemplate": {
-          "label": "Szablon wyszukiwania URL"
+          "label": "Szablon adresu URL wyszukiwarki"
         },
         "description": {}
       },
@@ -9914,7 +9914,7 @@
             "filteredTitle": "Żadne wyszukiwarki nie pasują do Twojego wyszukiwania",
             "filteredDescription": "Żadne wyszukiwarki nie pasują do \"{search}\". Spróbuj innej nazwy lub adresu URL."
           },
-          "interactive": "Interaktywny, korzysta z integracji",
+          "interactive": "Interaktywna, korzysta z integracji",
           "type": {
             "generic": "Szablon URL",
             "fromIntegration": "Integracja"
@@ -10006,7 +10006,7 @@
         "label": "Numer seryjny"
       },
       "fingerprint": {
-        "label": "Odcisk palca"
+        "label": "Odcisk certyfikatu"
       }
     },
     "page": {
@@ -10024,8 +10024,8 @@
         "toHostnames": "Zaufane nazwy hostów"
       },
       "hostnames": {
-        "title": "Zaufane nazwy hostów certyfikatów",
-        "description": "Niektóre certyfikaty nie zezwalają na użycie domeny, z której Homarr wysyła żądania, dlatego w celu obejścia tych ograniczeń używane są wszystkie zaufane nazwy hostów wraz z odciskami ich certyfikatów.",
+        "title": "Zaufane nazwy hostów dla certyfikatów",
+        "description": "Niektóre certyfikaty nie obejmują domeny, z którą łączy się Homarr. Aby ominąć to ograniczenie, Homarr używa wszystkich zaufanych nazw hostów wraz z odciskami ich certyfikatów.",
         "noResults": {
           "title": "Nie dodano jeszcze żadnych nazw hostów"
         },
@@ -10118,7 +10118,7 @@
       },
       "integrationsList": {
         "title": "Twoje Integracje",
-        "description": "Tutaj znajdziesz usługi połączone z Homarr. Wszystkie dane uwierzytelniające są szyfrowane podczas przechowywania."
+        "description": "To usługi połączone z Homarr. Wszystkie poświadczenia są przechowywane w postaci zaszyfrowanej."
       },
       "integrationsCreate": {
         "title": "Dodaj Integrację",
@@ -10163,8 +10163,8 @@
     "dismiss": "Rozumiem"
   },
   "metadata": {
-    "description": "Tablica na własnym serwerze dla aplikacji z rodziny *arr i całego domowego laboratorium. Oferuje integracje z ponad 50 usługami i widżety aktualizowane na żywo bez plików konfiguracyjnych.",
-    "dashboardTitle": "Panel {appName}"
+    "description": "Tablica na własnym serwerze dla aplikacji z rodziny *arr i całego domowego laboratorium. Oferuje integracje z ponad 50 usługami i widżety aktualizowane na żywo, a do konfiguracji nie wymaga plików.",
+    "dashboardTitle": "Tablica {appName}"
   },
   "assistant": {
     "title": "Asystent",
