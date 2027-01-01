@@ -26,12 +26,6 @@ if [ "${PUID}" != "0" ] || [ "${PGID}" != "0" ]; then
     # Next.js runtime cache (image optimization, fetch cache, ...)
     mkdir -p /app/apps/nextjs/.next/cache
     chown -R "${PUID}:${PGID}" /app/apps/nextjs/.next/cache
-    # nginx runtime directories and the rendered configuration
-    chown -R "${PUID}:${PGID}" /var/cache/nginx
-    chown -R "${PUID}:${PGID}" /var/log/nginx
-    chown -R "${PUID}:${PGID}" /var/lib/nginx
-    chown -R "${PUID}:${PGID}" /run/nginx
-    chown -R "${PUID}:${PGID}" /etc/nginx
     echo "Changing owner to $PUID:$PGID, done."
 fi
 
