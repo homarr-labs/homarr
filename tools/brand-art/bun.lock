@@ -5,9 +5,9 @@
     "": {
       "name": "homarr-brand-art",
       "dependencies": {
-        "@fontsource-variable/inter": "^5.3.2",
-        "@fontsource-variable/inter-tight": "^5.3.1",
-        "@fontsource-variable/jetbrains-mono": "^5.3.1",
+        "@fontsource-variable/inter": "^6.0.1",
+        "@fontsource-variable/inter-tight": "^6.0.1",
+        "@fontsource-variable/jetbrains-mono": "^6.0.1",
       },
       "devDependencies": {
         "playwright-core": "^1.66.1",
@@ -15,11 +15,11 @@
     },
   },
   "packages": {
-    "@fontsource-variable/inter": ["@fontsource-variable/inter@5.3.2", "", {}, "sha512-uCZvVMkXSHx/ZIfx4ahVFFH1iyI+Lm2utPI5X12NXXfoAjWBm50tC6N9clm5vBrAl0Fm0sa5Vrnr1qYGcEs67A=="],
+    "@fontsource-variable/inter": ["@fontsource-variable/inter@6.0.3", "", {}, "sha512-QzlUocp2GxMmIfps17LnUZytDXffgL7UM+1t2h36j0am6bKF1WMsyaBspS5/J3vTF6me+IIyvO0xzKwE82dkDw=="],
 
-    "@fontsource-variable/inter-tight": ["@fontsource-variable/inter-tight@5.3.1", "", {}, "sha512-+MF6IfFFDb20tp/oy9Cux6tGv363Li5ctAYrEuSiJHvyTDF18fWzBKRDBfCpo1XYe9qYo3KA3zjJT0q6xP5X9g=="],
+    "@fontsource-variable/inter-tight": ["@fontsource-variable/inter-tight@6.0.3", "", {}, "sha512-dHlLkyAcMyrUIzqLxXb4zJpN79WQ5arvl4Cjm6YrJg2hV/Ss2QkLTd2p0qgmvLeMIGqtB9JVjEEztV1fcmRoaQ=="],
 
-    "@fontsource-variable/jetbrains-mono": ["@fontsource-variable/jetbrains-mono@5.3.1", "", {}, "sha512-vMT6GZLekHGSS+WxmiIcIiA7rStudDPKVMNezDVonS/8cVB12vyF0bhGAHWWBJuTq4c8VYf36/N+eMLhlPsQBg=="],
+    "@fontsource-variable/jetbrains-mono": ["@fontsource-variable/jetbrains-mono@6.0.3", "", {}, "sha512-XZiuWH+HXF2s0GmKXoNvMbKD7bMDPa027GpRsRdb6oly4OrgXtQ8lx0D0vXd8JGXi6jEZwIUTDYZsYE142bIkQ=="],
 
     "playwright-core": ["playwright-core@1.66.1", "", { "bin": { "playwright-core": "cli.js" } }, "sha512-lP5efAl+gYWinAxY57w9Nmrx84KG5xTxwNkMp+wygEFVXHLLjSIoVqRqW0DgJlLcTdr4qOKjyiyMb3tLHxJBAg=="],
   }
