@@ -1,4 +1,4 @@
-import { Avatar, Button, Group, List, LoadingOverlay, Stack, Text, TextInput } from "@mantine/core";
+import { Avatar, Button, Group, List, LoadingOverlay, Select, Stack, Text, TextInput } from "@mantine/core";
 import { z } from "zod/v4";
 
 import type { RouterOutputs } from "@homarr/api";
@@ -16,14 +16,21 @@ interface AddDockerAppToHomarrProps {
 }
 
 const formSchema = z.object({
+  boardId: z.string().nullable(),
   containerUrls: z.array(appHrefSchema),
 });
 
 export const AddDockerAppToHomarrModal = createModal<AddDockerAppToHomarrProps>(({ actions, innerProps }) => {
   const t = useI18n();
   const utils = clientApi.useUtils();
+  const boards = clientApi.board.catalog.useQuery();
+  const destinations =
+    boards.data
+      ?.filter((board) => board.permissions.hasChangeAccess)
+      .map((board) => ({ value: board.id, label: board.name })) ?? [];
   const form = useZodForm(formSchema, {
     initialValues: {
+      boardId: null,
       containerUrls: innerProps.selectedContainers.map((container, index) => {
         const initialUrl = innerProps.initialUrls?.[index];
         if (initialUrl !== undefined) return initialUrl;
@@ -38,7 +45,7 @@ export const AddDockerAppToHomarrModal = createModal<AddDockerAppToHomarrProps>(
       }),
     },
   });
-  const { mutate, isPending } = clientApi.app.createMany.useMutation({
+  const notifications = {
     onSuccess() {
       void utils.app.invalidate();
       actions.closeModal();
@@ -53,18 +60,38 @@ export const AddDockerAppToHomarrModal = createModal<AddDockerAppToHomarrProps>(
         message: t("docker.action.addToHomarr.notification.error.message"),
       });
     },
+  };
+  const createApps = clientApi.app.createMany.useMutation(notifications);
+  const importApps = clientApi.board.importDockerApps.useMutation({
+    onSuccess() {
+      void utils.board.invalidate();
+      notifications.onSuccess();
+    },
+    onError(error) {
+      if (error.data?.code === "NOT_FOUND") {
+        form.setFieldError("boardId", t("docker.action.addToHomarr.modal.unavailable"));
+        void boards.refetch();
+        return;
+      }
+      notifications.onError();
+    },
   });
-  const handleSubmit = ({ containerUrls }: z.infer<typeof formSchema>) => {
-    mutate(
-      innerProps.selectedContainers.map((container, index) => ({
-        name: container.name,
-        iconUrl: container.iconUrl,
-        description: null,
-        href: containerUrls[index] || null,
-        pingUrl: null,
-        dockerContainer: formatLinkedDockerContainer(container),
-      })),
-    );
+  const isPending = createApps.isPending || importApps.isPending;
+  const handleSubmit = ({ containerUrls, boardId }: z.infer<typeof formSchema>) => {
+    if (isPending) return;
+    const apps = innerProps.selectedContainers.map((container, index) => ({
+      name: container.name,
+      iconUrl: container.iconUrl,
+      description: null,
+      href: containerUrls[index] || null,
+      pingUrl: null,
+      dockerContainer: formatLinkedDockerContainer(container),
+    }));
+    if (boardId) {
+      importApps.mutate({ boardId, apps });
+    } else {
+      createApps.mutate(apps);
+    }
   };
   return (
     <form onSubmit={form.onSubmit(handleSubmit)}>
@@ -97,11 +124,22 @@ export const AddDockerAppToHomarrModal = createModal<AddDockerAppToHomarrProps>(
             );
           })}
         </List>
+        <Select
+          {...form.getInputProps("boardId")}
+          label={t("docker.action.addToHomarr.modal.destination")}
+          placeholder={t("docker.action.addToHomarr.modal.appsOnly")}
+          data={destinations}
+          disabled={boards.isLoading || isPending}
+          searchable
+          clearable
+          clearButtonProps={{ "aria-label": t("docker.action.addToHomarr.modal.clear") }}
+          nothingFoundMessage={t("common.noResults")}
+        />
         <Group justify="end">
           <Button onClick={actions.closeModal} variant="light" px={"xl"}>
             {t("common.action.cancel")}
           </Button>
-          <Button type="submit" px={"xl"}>
+          <Button type="submit" px={"xl"} disabled={isPending}>
             {t("common.action.add")}
           </Button>
         </Group>

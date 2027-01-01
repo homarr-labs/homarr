@@ -8,7 +8,7 @@ import type { Database, InferSelectModel } from "@homarr/db";
 import { asc, eq, inArray, like } from "@homarr/db";
 import { apps, integrations } from "@homarr/db/schema";
 import { selectAppSchema } from "@homarr/db/validationSchemas";
-import { fetchWebsiteMetadataAsync, getIconForName, getIconForWebsiteAsync } from "@homarr/icons";
+import { fetchWebsiteMetadataAsync, getIconForWebsiteAsync } from "@homarr/icons";
 import { invalidateIntegrationResponseCacheAsync } from "@homarr/redis";
 import {
   appCreateManySchema,
@@ -22,10 +22,9 @@ import { iconsDetectFaviconSchema } from "@homarr/validation/icons";
 import { convertIntersectionToZodObject } from "../schema-merger";
 import { createTRPCRouter, permissionRequiredProcedure, protectedProcedure, publicProcedure } from "../trpc";
 import { AppAccessControl } from "./app/app-access-control";
+import { defaultIcon, prepareAppsAsync } from "./app/create-many";
 import { validateAppDockerContainerAsync } from "./app/docker-container-link";
 import { getLocalIconAccess } from "./medias/local-icon-access";
-
-const defaultIcon = "https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons@master/svg/homarr.svg";
 
 export const appRouter = createTRPCRouter({
   getPaginated: permissionRequiredProcedure
@@ -255,23 +254,8 @@ export const appRouter = createTRPCRouter({
     .input(appCreateManySchema)
     .output(z.void())
     .mutation(async ({ ctx, input }) => {
-      await Promise.all(
-        input.map(async (app) => {
-          if (app.dockerContainer) await validateAppDockerContainerAsync(app.dockerContainer, ctx.session.user);
-        }),
-      );
-      const access = getLocalIconAccess(ctx.session.user);
-      await ctx.db.insert(apps).values(
-        input.map((app) => ({
-          id: createId(),
-          name: app.name,
-          dockerContainer: app.dockerContainer ?? null,
-          pingUrl: app.pingUrl || null,
-          description: app.description,
-          iconUrl: app.iconUrl ?? getIconForName(ctx.db, app.name, access).sync()?.url ?? defaultIcon,
-          href: app.href,
-        })),
-      );
+      const rows = await prepareAppsAsync(ctx.db, ctx.session.user, input);
+      await ctx.db.insert(apps).values(rows);
     }),
   update: permissionRequiredProcedure
     .requiresPermission("app-modify-all")

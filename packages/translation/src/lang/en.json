@@ -9185,7 +9185,11 @@
           }
         },
         "modal": {
-          "title": "Add docker container(-s) to Homarr"
+          "title": "Add docker container(-s) to Homarr",
+          "destination": "Destination board (optional)",
+          "appsOnly": "Create apps only",
+          "clear": "Clear destination board",
+          "unavailable": "This board is no longer available. Choose another board or clear the selection."
         }
       }
     },
