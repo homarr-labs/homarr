@@ -12,7 +12,22 @@ import type { GridAlgorithmItem } from "@homarr/common";
 import type { DeviceType } from "@homarr/common/server";
 import { createLogger } from "@homarr/core/infrastructure/logs";
 import type { Database, HomarrDatabasePostgresql, InferInsertModel, InferSelectModel, SQL } from "@homarr/db";
-import { and, asc, eq, gt, gte, handleTransactionsAsync, inArray, isNull, like, lt, not, or, sql } from "@homarr/db";
+import {
+  and,
+  asc,
+  eq,
+  exists,
+  gt,
+  gte,
+  handleTransactionsAsync,
+  inArray,
+  isNull,
+  like,
+  lt,
+  not,
+  or,
+  sql,
+} from "@homarr/db";
 import { createDbInsertCollectionWithoutTransaction } from "@homarr/db/collection";
 import { seedProtectedBoardLayoutsAsync } from "@homarr/db/migrations/seed";
 import type { BoardWithLayoutPositions } from "@homarr/db/queries";
@@ -55,7 +70,7 @@ import {
   widgetDefaultSizes,
   widgetKinds,
 } from "@homarr/definitions";
-import { normalizeAppWidgetOptions } from "@homarr/validation/app";
+import { appCreateManySchema, normalizeAppWidgetOptions } from "@homarr/validation/app";
 import {
   addItemToBoardSchema,
   boardByNameSchema,
@@ -97,6 +112,7 @@ import {
 } from "@homarr/validation/shared";
 
 import { createTRPCRouter, permissionRequiredProcedure, protectedProcedure, publicProcedure } from "../trpc";
+import { prepareAppsAsync } from "./app/create-many";
 import { throwIfActionForbiddenAsync } from "./board/board-access";
 import { updateStoredItemOptionsAsync } from "./board/item-options";
 import { getLayoutsToSave } from "./board/layouts-to-save";
@@ -2472,6 +2488,63 @@ export const boardRouter = createTRPCRouter({
       },
     });
   }),
+  importDockerApps: permissionRequiredProcedure
+    .requiresPermission("app-create")
+    .input(
+      z.object({
+        boardId: z.string().min(1),
+        apps: appCreateManySchema.refine((entries) => entries.every((app) => app.dockerContainer)),
+      }),
+    )
+    .output(z.void())
+    .mutation(async ({ ctx, input }) => {
+      const rows = await prepareAppsAsync(ctx.db, ctx.session.user, input.apps).catch((error: unknown) => {
+        // Only a missing or inaccessible destination should prompt the user to switch boards.
+        if (error instanceof TRPCError && error.code === "NOT_FOUND") {
+          throw new TRPCError({ code: "PRECONDITION_FAILED", cause: error });
+        }
+        throw error;
+      });
+      await throwIfActionForbiddenAsync(ctx, eq(boards.id, input.boardId), "modify");
+
+      // Docker links require admin, which includes app-create and board-modify-all.
+      // Recheck the grant in the locked read in case it changed during discovery or queuing.
+      const access = exists(
+        ctx.db
+          .select({ groupId: groupMembers.groupId })
+          .from(groupMembers)
+          .innerJoin(groupPermissions, eq(groupMembers.groupId, groupPermissions.groupId))
+          .where(and(eq(groupMembers.userId, ctx.session.user.id), eq(groupPermissions.permission, "admin"))),
+      );
+      await writeItemPlacementAsync(
+        ctx.db,
+        input.boardId,
+        (board, placed) => {
+          if (!board.layouts.length) throw new TRPCError({ code: "BAD_REQUEST", message: "Board has no layouts" });
+
+          const additions = rows.filter((app) => {
+            if (placed.some((other) => other.dockerContainer === app.dockerContainer && other.href === app.href))
+              return false;
+            placed.push(app);
+            return true;
+          });
+          if (additions.length === 0) return [];
+
+          const writes = [ctx.db.insert(apps).values(additions).getSQL()];
+          for (const app of additions) {
+            writes.push(
+              ...prepareAddItem(ctx.db, board, createId(), {
+                kind: "app",
+                options: { appId: app.id },
+                integrationIds: [],
+              }),
+            );
+          }
+          return writes;
+        },
+        { access },
+      );
+    }),
   addItem: protectedProcedure
     .meta({
       openapi: {
@@ -2511,84 +2584,7 @@ export const boardRouter = createTRPCRouter({
       }
 
       const itemId = createId();
-      await writeItemPlacementAsync(ctx.db, input.boardId, (board) => {
-        const emptySection = board.sections
-          .filter((section) => section.kind === "empty" && getRootSectionLane(section.xOffset) === "main")
-          .toSorted(
-            (sectionA, sectionB) =>
-              (sectionA.yOffset ?? 0) - (sectionB.yOffset ?? 0) || sectionA.id.localeCompare(sectionB.id),
-          )[0];
-
-        if (!emptySection) {
-          throw new TRPCError({ code: "BAD_REQUEST", message: "Board has no main section to place items in" });
-        }
-
-        const defaultSize = input.size ?? widgetDefaultSizes[input.kind as WidgetKind] ?? { width: 1, height: 1 };
-        const layoutRows: (typeof itemLayouts.$inferInsert)[] = board.layouts.map((layout) => {
-          const columnCount = getBoardLaneColumnCount(layout, getRootSectionLane(emptySection.xOffset));
-          const size = { ...defaultSize, width: Math.min(columnCount, defaultSize.width) };
-          const itemPlacements = board.items
-            .flatMap((item) => item.layouts)
-            .filter((itemLayout) => itemLayout.sectionId === emptySection.id && itemLayout.layoutId === layout.id);
-          const containerPlacements = board.sections
-            .filter((section) => section.kind === "container")
-            .flatMap((section) => section.layouts)
-            .filter(
-              (sectionLayout) =>
-                sectionLayout.parentSectionId === emptySection.id && sectionLayout.layoutId === layout.id,
-            );
-          const position = findFirstAvailableBoardItemPosition(
-            [...itemPlacements, ...containerPlacements],
-            columnCount,
-            size,
-          );
-
-          if (!position) {
-            throw new TRPCError({
-              code: "BAD_REQUEST",
-              message: "Board section is full, no free grid position available",
-            });
-          }
-
-          return {
-            itemId,
-            sectionId: emptySection.id,
-            layoutId: layout.id,
-            ...position,
-            width: size.width,
-            height: size.height,
-          };
-        });
-
-        for (const placement of layoutRows) {
-          throwIfBoardLayoutBoundsInvalid(
-            getBoardPlacementBoundsIssue(board, placement, placement.sectionId, `Item "${itemId}"`),
-          );
-        }
-
-        const writes = [
-          ctx.db
-            .insert(items)
-            .values({
-              id: itemId,
-              boardId: input.boardId,
-              kind: input.kind,
-              options: superjson.stringify(input.options),
-              advancedOptions: emptySuperJSON,
-            })
-            .getSQL(),
-        ];
-        if (layoutRows.length > 0) writes.push(ctx.db.insert(itemLayouts).values(layoutRows).getSQL());
-        if (input.integrationIds.length > 0) {
-          writes.push(
-            ctx.db
-              .insert(integrationItems)
-              .values(input.integrationIds.map((integrationId) => ({ itemId, integrationId })))
-              .getSQL(),
-          );
-        }
-        return writes;
-      });
+      await writeItemPlacementAsync(ctx.db, input.boardId, (board) => prepareAddItem(ctx.db, board, itemId, input));
       return { itemId };
     }),
   getItems: publicProcedure
@@ -3380,13 +3376,99 @@ const writeBoardSnapshot = (
   );
 };
 
+const prepareAddItem = (
+  db: Database,
+  board: BoardWithLayoutPositions,
+  itemId: string,
+  input: Omit<z.infer<typeof addItemToBoardSchema>, "boardId">,
+) => {
+  const emptySection = board.sections
+    .filter((section) => section.kind === "empty" && getRootSectionLane(section.xOffset) === "main")
+    .toSorted(
+      (sectionA, sectionB) =>
+        (sectionA.yOffset ?? 0) - (sectionB.yOffset ?? 0) || sectionA.id.localeCompare(sectionB.id),
+    )[0];
+
+  if (!emptySection) {
+    throw new TRPCError({ code: "BAD_REQUEST", message: "Board has no main section to place items in" });
+  }
+
+  const defaultSize = input.size ?? widgetDefaultSizes[input.kind as WidgetKind] ?? { width: 1, height: 1 };
+  const layoutRows: (typeof itemLayouts.$inferSelect)[] = board.layouts.map((layout) => {
+    const columnCount = getBoardLaneColumnCount(layout, getRootSectionLane(emptySection.xOffset));
+    const size = { ...defaultSize, width: Math.min(columnCount, defaultSize.width) };
+    const itemPlacements = board.items
+      .flatMap((item) => item.layouts)
+      .filter((itemLayout) => itemLayout.sectionId === emptySection.id && itemLayout.layoutId === layout.id);
+    const containerPlacements = board.sections
+      .filter((section) => section.kind === "container")
+      .flatMap((section) => section.layouts)
+      .filter(
+        (sectionLayout) => sectionLayout.parentSectionId === emptySection.id && sectionLayout.layoutId === layout.id,
+      );
+    const position = findFirstAvailableBoardItemPosition(
+      [...itemPlacements, ...containerPlacements],
+      columnCount,
+      size,
+    );
+
+    if (!position) {
+      throw new TRPCError({
+        code: "BAD_REQUEST",
+        message: "Board section is full, no free grid position available",
+      });
+    }
+
+    return {
+      itemId,
+      sectionId: emptySection.id,
+      layoutId: layout.id,
+      ...position,
+      width: size.width,
+      height: size.height,
+    };
+  });
+
+  for (const placement of layoutRows) {
+    throwIfBoardLayoutBoundsInvalid(
+      getBoardPlacementBoundsIssue(board, placement, placement.sectionId, `Item "${itemId}"`),
+    );
+  }
+
+  const writes = [
+    db
+      .insert(items)
+      .values({
+        id: itemId,
+        boardId: board.id,
+        kind: input.kind,
+        options: superjson.stringify(input.options),
+        advancedOptions: emptySuperJSON,
+      })
+      .getSQL(),
+  ];
+  if (layoutRows.length > 0) writes.push(db.insert(itemLayouts).values(layoutRows).getSQL());
+  if (input.integrationIds.length > 0) {
+    writes.push(
+      db
+        .insert(integrationItems)
+        .values(input.integrationIds.map((integrationId) => ({ itemId, integrationId })))
+        .getSQL(),
+    );
+  }
+  // Reserve these cells for the next item in this same transaction.
+  board.items.push({ id: itemId, layouts: layoutRows });
+  return writes;
+};
+
 const writeItemPlacementAsync = async (
   db: Database,
   boardId: string,
-  prepare: (board: BoardWithLayoutPositions) => SQL[],
+  prepare: Parameters<typeof writeBoardPlacementsAsync>[2],
+  dockerImport?: Parameters<typeof writeBoardPlacementsAsync>[3],
 ) => {
   await serializeBoardItemPlacementAsync(boardId, async () => {
-    const updated = await writeBoardPlacementsAsync(db, boardId, prepare);
+    const updated = await writeBoardPlacementsAsync(db, boardId, prepare, dockerImport);
     if (!updated) throw new TRPCError({ code: "NOT_FOUND", message: "Board not found" });
   });
 };
