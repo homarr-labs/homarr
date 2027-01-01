@@ -14,6 +14,7 @@ import type {
   DownloadClientSelection,
   IDownloadClientIntegration,
 } from "../../interfaces/downloads/download-client-integration";
+import { getDownloadItemRatio } from "../../interfaces/downloads/download-client-items";
 import type { DownloadClientItem } from "../../interfaces/downloads/download-client-items";
 import type { DownloadClientStatus } from "../../interfaces/downloads/download-client-status";
 import { selectDownloadTorrents } from "../select-torrents";
@@ -58,10 +59,13 @@ export class TransmissionIntegration extends Integration implements IDownloadCli
       index: (torrent) => torrent.queuePosition,
       sent: (torrent) => torrent.uploadedEver,
       received: (torrent) => torrent.downloadedEver,
-      ratio: (torrent) => {
-        if (torrent.totalSize <= 0) return undefined;
-        return torrent.uploadedEver / torrent.totalSize;
-      },
+      ratio: (torrent) =>
+        getDownloadItemRatio({
+          sent: torrent.uploadedEver,
+          received: torrent.downloadedEver,
+          size: torrent.totalSize,
+          progress: torrent.percentDone,
+        }),
       state: (torrent) => TransmissionIntegration.getTorrentState(torrent.status),
       time: (torrent) => {
         if (torrent.percentDone === 1) return Math.min(torrent.doneDate * 1000 - currentTime, -1);

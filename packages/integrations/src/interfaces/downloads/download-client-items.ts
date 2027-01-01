@@ -47,6 +47,20 @@ export const downloadClientItemSchema = z.object({
 
 export type DownloadClientItem = z.infer<typeof downloadClientItemSchema>;
 
+/** Uploaded divided by downloaded bytes, or by the completed bytes when nothing is reported as downloaded */
+export const getDownloadItemRatio = ({
+  sent,
+  size,
+  progress,
+  received = Math.floor(size * progress),
+}: Pick<DownloadClientItem, "sent" | "received" | "size" | "progress">): number | undefined => {
+  let downloaded = received;
+  if (downloaded <= 0) downloaded = size * progress;
+  if (sent !== undefined && downloaded > 0) return sent / downloaded;
+  if (sent === 0) return 0;
+  return undefined;
+};
+
 export type ExtendedDownloadClientItem = {
   integration: Pick<Integration, "id" | "name" | "kind">;
   received: number;

@@ -51,6 +51,7 @@ import { useOptionalBoard } from "@homarr/boards/context";
 import { useIntegrationConnected } from "@homarr/common";
 import { getIconUrl, getIntegrationKindsByCategory } from "@homarr/definitions";
 import type { ExtendedClientStatus, ExtendedDownloadClientItem } from "@homarr/integrations";
+import { getDownloadItemRatio } from "@homarr/integrations/downloads";
 import { useModalAction } from "@homarr/modals";
 import { showErrorNotification } from "@homarr/notifications";
 import { useByteFormatter } from "@homarr/settings";
@@ -396,8 +397,7 @@ export default function DownloadClientsWidget({
             let category: string | string[] | undefined = item.category;
             if (category !== undefined && category.length === 0) category = undefined;
 
-            let ratio: number | undefined;
-            if (item.sent !== undefined && item.size > 0) ratio = item.sent / item.size;
+            const ratio = getDownloadItemRatio(item);
 
             let actions: ExtendedDownloadClientItem["actions"];
             if (integrationInteractSet.has(pair.integration.id)) {

@@ -15,6 +15,7 @@ import type {
   DownloadClientSelection,
   IDownloadClientIntegration,
 } from "../../interfaces/downloads/download-client-integration";
+import { getDownloadItemRatio } from "../../interfaces/downloads/download-client-items";
 import type { DownloadClientItem } from "../../interfaces/downloads/download-client-items";
 import type { DownloadClientStatus } from "../../interfaces/downloads/download-client-status";
 import type { IntegrationHttpAuthentication } from "../../http-auth";
@@ -98,10 +99,12 @@ export class DelugeIntegration extends Integration implements IDownloadClientInt
       index: (torrent) => torrent.queue,
       sent: (torrent) => torrent.total_uploaded,
       received: (torrent) => Math.floor(torrent.total_wanted * (torrent.progress / 100)),
-      ratio: (torrent) => {
-        if (torrent.total_wanted <= 0) return undefined;
-        return torrent.total_uploaded / torrent.total_wanted;
-      },
+      ratio: (torrent) =>
+        getDownloadItemRatio({
+          sent: torrent.total_uploaded,
+          size: torrent.total_wanted,
+          progress: torrent.progress / 100,
+        }),
       state: (torrent) => DelugeIntegration.getTorrentState(torrent.state),
       time: (torrent) => {
         if (torrent.progress === 100) return Math.min((torrent.completed_time - currentTime) * 1000, -1);
