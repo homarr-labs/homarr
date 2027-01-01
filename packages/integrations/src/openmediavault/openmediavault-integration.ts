@@ -123,6 +123,7 @@ export class OpenMediaVaultIntegration extends Integration implements ISystemHea
 
     return result.data.response.map((fileSystem) => ({
       deviceName: fileSystem.devicename,
+      label: fileSystem.label,
       used: fileSystem.used,
       available: fileSystem.available.toString(),
       percentage: fileSystem.percentage,

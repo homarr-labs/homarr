@@ -24,6 +24,7 @@ export const fileSystemSchema = z.object({
   response: z.array(
     z.object({
       devicename: z.string(),
+      label: z.string().trim().min(1).optional().catch(undefined),
       used: z.string(),
       available: z.string().or(z.number()),
       percentage: z.number(),
