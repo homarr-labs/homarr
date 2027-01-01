@@ -357,6 +357,7 @@
         "@homarr/validation": "workspace:^0.1.0",
         "bcrypt": "catalog:",
         "cookies": "catalog:",
+        "jose": "6.2.3",
         "ldapts": "catalog:",
         "next": "catalog:",
         "next-auth": "catalog:",

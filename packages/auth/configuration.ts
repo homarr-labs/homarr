@@ -11,6 +11,7 @@ import { createAdapter } from "./adapter";
 import { createSessionCallback } from "./callbacks";
 import { env } from "./env";
 import { createSignInEventHandler } from "./events";
+import { getKeycloakLogoutConfig, getOidcSessionKey } from "./oidc-session";
 import { createCredentialsConfiguration, createLdapConfiguration } from "./providers/credentials/credentials-provider";
 import { EmptyNextAuthProvider } from "./providers/empty/empty-provider";
 import { filterProviders } from "./providers/filter-providers";
@@ -44,7 +45,9 @@ export const createConfiguration = (
   headers: ReadonlyHeaders | null,
   useSecureCookies: boolean,
 ) => {
-  const adapter = createAdapter(db, provider, env.AUTH_OIDC_ENABLE_DANGEROUS_CREDENTIALS_LINKING);
+  const keycloakLogout = getKeycloakLogoutConfig();
+  let oidcSessionKey: string | undefined;
+  const adapter = createAdapter(db, provider, env.AUTH_OIDC_ENABLE_DANGEROUS_CREDENTIALS_LINKING, () => oidcSessionKey);
   return NextAuth({
     logger: {
       error: (error) => {
@@ -70,7 +73,12 @@ export const createConfiguration = (
     callbacks: {
       session: createSessionCallback(db),
       // eslint-disable-next-line no-restricted-syntax
-      signIn: async ({ user }) => {
+      signIn: async ({ user, account }) => {
+        if (keycloakLogout && account?.provider === "oidc") {
+          oidcSessionKey = getOidcSessionKey(keycloakLogout, account.id_token);
+          return oidcSessionKey !== undefined;
+        }
+
         /**
          * For credentials provider only jwt is supported by default
          * so we have to create the session and set the cookie manually.

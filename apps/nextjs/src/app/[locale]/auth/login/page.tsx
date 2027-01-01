@@ -18,12 +18,14 @@ interface LoginProps {
   searchParams: Promise<{
     callbackUrl?: string;
     redirect?: string;
+    signedOut?: string;
   }>;
 }
 
 export default async function Login(props: LoginProps) {
   const [searchParams, session] = await Promise.all([props.searchParams, auth()]);
   const redirectUrl = sanitizeRedirectionUrl(searchParams.redirect ?? searchParams.callbackUrl);
+  const signedOut = env.AUTH_OIDC_KEYCLOAK_BACKCHANNEL_LOGOUT && searchParams.signedOut === "1";
 
   if (session) {
     redirect(redirectUrl);
@@ -63,7 +65,7 @@ export default async function Login(props: LoginProps) {
       <LoginForm
         providers={env.AUTH_PROVIDERS}
         oidcClientName={env.AUTH_OIDC_CLIENT_NAME}
-        isOidcAutoLoginEnabled={env.AUTH_OIDC_AUTO_LOGIN}
+        isOidcAutoLoginEnabled={env.AUTH_OIDC_AUTO_LOGIN && !signedOut}
         callbackUrl={redirectUrl}
       />
     </OnboardingAuthShell>

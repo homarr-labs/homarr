@@ -4,7 +4,9 @@ import { fetchRequestHandler } from "@trpc/server/adapters/fetch";
 import { appRouter, createTRPCContext } from "@homarr/api";
 import { trpcPath } from "@homarr/api/shared";
 import { API_KEY_HEADER_NAME, getSessionFromApiKeyAsync } from "@homarr/auth/api-key";
+import { env as authEnv } from "@homarr/auth/env";
 import { auth } from "@homarr/auth/next";
+import { getSessionTokenFromCookiesAsync, watchSessionValidity } from "@homarr/auth/server";
 import { ipAddressFromHeaders } from "@homarr/common/server";
 import { createLogger } from "@homarr/core/infrastructure/logs";
 import { ErrorWithMetadata } from "@homarr/core/infrastructure/logs/error";
@@ -44,13 +46,22 @@ const handler = auth(async (req) => {
     return response;
   }
   const session = apiKeySession ?? req.auth;
+  const sessionToken =
+    authEnv.AUTH_OIDC_KEYCLOAK_BACKCHANNEL_LOGOUT && req.auth && !apiKeySession
+      ? await getSessionTokenFromCookiesAsync(req.headers.get("cookie") ?? "")
+      : null;
+  const abortController = sessionToken ? new AbortController() : null;
+  // mcp-handler globally augments Request with `auth?: AuthInfo`, conflicting with NextAuth's `auth: Session | null`
+  const request = req as unknown as Request;
+  const trpcRequest = abortController
+    ? new Request(request, { signal: AbortSignal.any([request.signal, abortController.signal]) })
+    : request;
 
   const response = await fetchRequestHandler({
     endpoint: trpcPath,
     router: appRouter,
     allowMethodOverride: true,
-    // mcp-handler globally augments Request with `auth?: AuthInfo`, conflicting with NextAuth's `auth: Session | null`
-    req: req as unknown as Request,
+    req: trpcRequest,
     createContext: () => createTRPCContext({ session, headers: req.headers }),
     onError({ error, path, type }) {
       logger.error(new ErrorWithMetadata("tRPC Error occured", { path, type }, { cause: error }));
@@ -58,6 +69,20 @@ const handler = auth(async (req) => {
   });
 
   setCorsHeaders(response);
+
+  const contentType = response.headers.get("content-type")?.split(";")[0]?.trim().toLowerCase();
+  if (sessionToken && abortController && response.body && contentType === "text/event-stream") {
+    const stop = watchSessionValidity(db, sessionToken, (reason) => {
+      if (reason === "lookup-failed") logger.error("Could not recheck the HTTP subscription session");
+      abortController.abort();
+    });
+    const stream = new TransformStream<Uint8Array, Uint8Array>();
+    // Abort the tRPC request and the response pipe together. The pipe also stops
+    // the poll when the stream ends naturally or the client disconnects.
+    void response.body.pipeTo(stream.writable, { signal: trpcRequest.signal }).then(stop, stop);
+    return new Response(stream.readable, response);
+  }
+
   return response;
 });
 

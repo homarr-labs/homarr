@@ -129,12 +129,17 @@ export const sessions = pgTable(
     userId: varchar({ length: 64 })
       .notNull()
       .references(() => users.id, { onDelete: "cascade" }),
+    oidcSessionKey: varchar({ length: 64 }),
     expires: timestamp().notNull(),
   },
   (session) => ({
     userIdIdx: index("user_id_idx").on(session.userId),
   }),
 );
+
+export const revokedOidcSessions = pgTable("revoked_oidc_session", {
+  sessionKey: varchar({ length: 64 }).primaryKey(),
+});
 
 export const verificationTokens = pgTable(
   "verificationToken",

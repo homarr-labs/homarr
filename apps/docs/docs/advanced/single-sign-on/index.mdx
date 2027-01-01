@@ -205,6 +205,14 @@ To let an existing credentials user also sign in with OIDC, set `AUTH_OIDC_ENABL
 | `AUTH_OIDC_ENABLE_DANGEROUS_CREDENTIALS_LINKING` | Link an OIDC identity to an existing credentials user with the same email. The credentials login and existing user data are preserved. Requires the OIDC profile to contain `email_verified: true`.                      | false                       |
 | `AUTH_OIDC_TOKEN_ENDPOINT_AUTH_METHOD`           | Override method for the token endpoint authentication. Supported values are `client_secret_basic`, `client_secret_post`, `client_secret_jwt` and `none`.                                                                 | client_secret_basic         |
 
+### Keycloak backchannel logout
+
+Set `AUTH_OIDC_KEYCLOAK_BACKCHANNEL_LOGOUT=true` to let Keycloak end a Homarr session when its linked Keycloak session ends. This setting defaults to `false` and requires an HTTPS Keycloak realm issuer and RS256 logout tokens.
+
+Set the Homarr client's Backchannel logout URL to `https://<homarr-host>/api/auth/backchannel-logout` in Keycloak, enable Backchannel logout session required, and disable front-channel logout so Keycloak sends a signed logout token directly to Homarr. Keycloak must be able to reach that URL, and Homarr must be able to reach the realm's signing keys.
+
+Existing Homarr sessions acquire a Keycloak session link the next time they sign in. Homarr's regular Logout ends the local session and opens the sign-in page with automatic OIDC sign-in paused. While this option is enabled, Homarr uses that local redirect in place of `AUTH_LOGOUT_REDIRECT_URL`.
+
 ### OIDC permissions
 
 To give a user special permissions, first create a new group in homarr and assign the permission desired.

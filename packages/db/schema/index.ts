@@ -42,6 +42,7 @@ export const {
   sections,
   serverSettings,
   sessions,
+  revokedOidcSessions,
   users,
   userItemStates,
   verificationTokens,

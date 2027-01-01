@@ -6,15 +6,41 @@ import { and, eq } from "@homarr/db";
 import { accounts, sessions, users } from "@homarr/db/schema";
 import type { SupportedAuthProvider } from "@homarr/definitions";
 
+import { isOidcSessionRevokedAsync } from "./oidc-session";
+
 export const createAdapter = (
   db: Database,
   provider: SupportedAuthProvider | "unknown",
   enableDangerousCredentialsLinking = false,
+  getOidcSessionKey: () => string | undefined = () => undefined,
 ): Adapter => {
   const drizzleAdapter = DrizzleAdapter(db, { usersTable: users, sessionsTable: sessions, accountsTable: accounts });
 
   return {
     ...drizzleAdapter,
+    createSession: async (session) => {
+      const oidcSessionKey = getOidcSessionKey();
+      if (!oidcSessionKey && drizzleAdapter.createSession) {
+        return await drizzleAdapter.createSession(session);
+      }
+
+      await db.insert(sessions).values({ ...session, oidcSessionKey });
+      return session;
+    },
+    getSessionAndUser: async (sessionToken) => {
+      const result = await drizzleAdapter.getSessionAndUser?.(sessionToken);
+      if (!result) return null;
+
+      // DrizzleAdapter selects all columns of the supplied sessions table.
+      const oidcSessionKey =
+        "oidcSessionKey" in result.session && typeof result.session.oidcSessionKey === "string"
+          ? result.session.oidcSessionKey
+          : null;
+      const currentKey = getOidcSessionKey();
+      if (currentKey && oidcSessionKey !== currentKey) return null;
+      if (await isOidcSessionRevokedAsync(db, oidcSessionKey)) return null;
+      return result;
+    },
     // Keep users isolated by their primary provider. The explicit credentials-linking
     // opt-in is the only exception and keeps credentials as the primary provider.
     // eslint-disable-next-line no-restricted-syntax
