@@ -1,5 +1,6 @@
 import { and, eq, inArray, sql } from "drizzle-orm";
 import type { SQL } from "drizzle-orm";
+import { parse } from "superjson";
 
 import type { HomarrDatabase, HomarrDatabasePostgresql } from "../driver";
 import { apps, boards } from "../schema";
@@ -16,20 +17,40 @@ export const lockBoardAsync = async (transaction: HomarrDatabasePostgresql, boar
   await transaction.execute(sql`select ${boards.id} from ${boards} where ${eq(boards.id, boardId)} for update`);
 };
 
+type AppLink = Pick<typeof apps.$inferSelect, "dockerContainer" | "href">;
+
+const getPlacedApps = (board: BoardWithLayoutPositions) => {
+  const tiles = board.items.flatMap((item) => {
+    if (item.kind !== "app" || !item.options) return [];
+    const options = parse<{ appId?: string; dockerContainer?: { value: string } | null }>(item.options);
+    return options.appId ? [{ appId: options.appId, override: options.dockerContainer?.value }] : [];
+  });
+  return {
+    query: {
+      where: inArray(
+        apps.id,
+        tiles.map((tile) => tile.appId),
+      ),
+      columns: { id: true, dockerContainer: true, href: true },
+    } as const,
+    links(rows: (AppLink & { id: string })[]) {
+      const byId = new Map(rows.map((row) => [row.id, row]));
+      return tiles.flatMap(({ appId, override }) => {
+        const app = byId.get(appId);
+        // The App widget can override the Docker link independently on each tile.
+        return app ? [{ dockerContainer: override ?? app.dockerContainer, href: app.href }] : [];
+      });
+    },
+  };
+};
+
 export const writeBoardPlacementsAsync = async (
   db: HomarrDatabase | HomarrDatabasePostgresql,
   boardId: string,
-  prepare: (
-    board: BoardWithLayoutPositions,
-    linkedApps: Pick<typeof apps.$inferSelect, "id" | "dockerContainer" | "href">[],
-  ) => SQL[],
-  dockerImport?: { access: SQL; containers: string[] },
+  prepare: (board: BoardWithLayoutPositions, linkedApps: AppLink[]) => SQL[],
+  dockerImport?: { access: SQL },
 ) => {
   // Check access and read possible repeats after locking the destination, including across replicas.
-  const linkedAppsQuery = {
-    where: inArray(apps.dockerContainer, dockerImport?.containers ?? []),
-    columns: { id: true, dockerContainer: true, href: true },
-  } as const;
   const query = {
     where: and(eq(boards.id, boardId), dockerImport?.access),
     columns: { id: true },
@@ -44,7 +65,8 @@ export const writeBoardPlacementsAsync = async (
       await lockBoardAsync(transaction, boardId);
       const board = await transaction.query.boards.findFirst(query);
       if (!board) return false;
-      const linkedApps = dockerImport ? await transaction.query.apps.findMany(linkedAppsQuery) : [];
+      const placed = dockerImport && getPlacedApps(board);
+      const linkedApps = placed ? placed.links(await transaction.query.apps.findMany(placed.query)) : [];
       for (const write of prepare(board, linkedApps)) await transaction.execute(write);
       return true;
     });
@@ -54,7 +76,8 @@ export const writeBoardPlacementsAsync = async (
     (transaction) => {
       const board = transaction.query.boards.findFirst(query).sync();
       if (!board) return false;
-      const linkedApps = dockerImport ? transaction.query.apps.findMany(linkedAppsQuery).sync() : [];
+      const placed = dockerImport && getPlacedApps(board);
+      const linkedApps = placed ? placed.links(transaction.query.apps.findMany(placed.query).sync()) : [];
       for (const write of prepare(board, linkedApps)) transaction.run(write);
       return true;
     },

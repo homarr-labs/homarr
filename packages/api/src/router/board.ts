@@ -2498,7 +2498,13 @@ export const boardRouter = createTRPCRouter({
     )
     .output(z.void())
     .mutation(async ({ ctx, input }) => {
-      const rows = await prepareAppsAsync(ctx.db, ctx.session.user, input.apps);
+      const rows = await prepareAppsAsync(ctx.db, ctx.session.user, input.apps).catch((error: unknown) => {
+        // Only a missing or inaccessible destination should prompt the user to switch boards.
+        if (error instanceof TRPCError && error.code === "NOT_FOUND") {
+          throw new TRPCError({ code: "PRECONDITION_FAILED", cause: error });
+        }
+        throw error;
+      });
       await throwIfActionForbiddenAsync(ctx, eq(boards.id, input.boardId), "modify");
 
       // Docker links require admin, which includes app-create and board-modify-all.
@@ -2513,16 +2519,9 @@ export const boardRouter = createTRPCRouter({
       await writeItemPlacementAsync(
         ctx.db,
         input.boardId,
-        (board, linkedApps) => {
+        (board, placed) => {
           if (!board.layouts.length) throw new TRPCError({ code: "BAD_REQUEST", message: "Board has no layouts" });
 
-          const placedIds = new Set(
-            board.items.flatMap((item) => {
-              if (item.kind !== "app" || !item.options) return [];
-              return [superjson.parse<{ appId: string }>(item.options).appId];
-            }),
-          );
-          const placed = linkedApps.filter((app) => placedIds.has(app.id));
           const additions = rows.filter((app) => {
             if (placed.some((other) => other.dockerContainer === app.dockerContainer && other.href === app.href))
               return false;
@@ -2543,7 +2542,7 @@ export const boardRouter = createTRPCRouter({
           }
           return writes;
         },
-        { access, containers: rows.flatMap((app) => app.dockerContainer ?? []) },
+        { access },
       );
     }),
   addItem: protectedProcedure
