@@ -32,11 +32,12 @@ const sameDevice = (first: SmartHomeEntity["device"], second: SmartHomeEntity["d
   first?.entityName === second?.entityName &&
   first?.model === second?.model;
 
-/** Whether two versions of an entity agree on what the smart home's registry says about it (not its state). */
-const sameRegistry = (first: SmartHomeEntity, second: SmartHomeEntity) =>
+/** Registry and configuration changes can arrive without a new entity state. */
+const sameMetadata = (first: SmartHomeEntity, second: SmartHomeEntity) =>
   first.name === second.name &&
   first.areaId === second.areaId &&
   first.icon === second.icon &&
+  first.attributes.defaultTemperatureRangeStep === second.attributes.defaultTemperatureRangeStep &&
   sameDevice(first.device, second.device);
 
 export const mergeSmartHomePatch = (
@@ -57,10 +58,21 @@ export const mergeSmartHomePatch = (
     changed.delete(entity.id);
     if (next.lastUpdated < entity.lastUpdated) return [entity];
     if (next.lastUpdated === entity.lastUpdated) {
-      // A registry change (renamed, moved to another room or device) keeps the state time.
-      if (sameRegistry(next, entity)) return [entity];
+      if (sameMetadata(next, entity)) return [entity];
       touched = true;
-      return [{ ...entity, name: next.name, areaId: next.areaId, icon: next.icon, device: next.device }];
+      return [
+        {
+          ...entity,
+          name: next.name,
+          areaId: next.areaId,
+          icon: next.icon,
+          device: next.device,
+          attributes: {
+            ...entity.attributes,
+            defaultTemperatureRangeStep: next.attributes.defaultTemperatureRangeStep,
+          },
+        },
+      ];
     }
     touched = true;
     return [next];
@@ -118,7 +130,7 @@ export const useSmartHomeSnapshot = (
         entity &&
         !query.isFetching &&
         (seen.lastUpdated < entity.lastUpdated ||
-          (seen.lastUpdated === entity.lastUpdated && sameRegistry(seen, entity)))
+          (seen.lastUpdated === entity.lastUpdated && sameMetadata(seen, entity)))
       )
         patched.current.delete(id);
       if (!entity && !query.isFetching && seen.lastUpdated < data.updatedAt) patched.current.delete(id);

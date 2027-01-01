@@ -24,6 +24,7 @@ export interface SmartHomeEntityAttributes {
   minTemperature?: number;
   maxTemperature?: number;
   temperatureStep?: number;
+  defaultTemperatureRangeStep?: number;
   temperatureUnit?: string;
   hvacModes?: string[];
   hvacAction?: string;

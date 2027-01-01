@@ -64,6 +64,7 @@ const toAttributes = (domain: string, attributes: SmartHomeEntityAttributes): Ha
   minTemperature: attributes.minTemperature,
   maxTemperature: attributes.maxTemperature,
   temperatureStep: attributes.temperatureStep,
+  defaultTemperatureRangeStep: attributes.defaultTemperatureRangeStep,
   temperatureUnit: attributes.temperatureUnit,
   hvacModes: attributes.hvacModes,
   hvacAction: attributes.hvacAction,

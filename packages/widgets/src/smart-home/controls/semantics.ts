@@ -67,7 +67,7 @@ import {
 import type { TablerIcon } from "@homarr/ui";
 import { getClimateTemperatureMode, supportsSmartHomeAction } from "@homarr/integrations/types";
 
-import type { HaAction, HaArea, HaEntity } from "./types";
+import type { HaAction, HaArea, HaAttributes, HaEntity } from "./types";
 
 const customIcons: Record<string, TablerIcon> = {
   "mdi:led-strip-variant": IconBulb,
@@ -539,6 +539,23 @@ export const formatEntityState = (entity: HaEntity): string => {
     default:
       return stateLabels[entity.state] ?? entity.state;
   }
+};
+
+export const getTemperatureScale = (attributes: HaAttributes, range: boolean, min: number, max: number) => {
+  const fallback = range ? attributes.defaultTemperatureRangeStep : undefined;
+  const wholeDegrees = attributes.temperatureStep === undefined && fallback === 1;
+  return {
+    min: wholeDegrees ? Math.ceil(min) : min,
+    max: wholeDegrees ? Math.floor(max) : max,
+    step: attributes.temperatureStep ?? fallback ?? 0.5,
+    wholeDegrees,
+  };
+};
+
+/** From a fractional setpoint, move to the first whole degree in the requested direction. */
+export const stepTemperature = (value: number, delta: number, wholeDegrees: boolean) => {
+  if (!wholeDegrees) return value + delta;
+  return delta > 0 ? Math.floor(value) + 1 : Math.ceil(value) - 1;
 };
 
 /** Digits after the point, also for numbers JavaScript writes with an exponent (1e-7 has seven). */
