@@ -79,7 +79,7 @@
         "docker": "Docker i kompatybilne gniazda",
         "kubernetes": "Kubernetes",
         "assistantWorkshop": "Asystent i Warsztat",
-        "found": "Znaleziono integracje {integrations} i dodatkowe aplikacje {apps}",
+        "found": "Znaleziono {integrations, plural, one {# integrację} few {# integracje} many {# integracji} other {# integracji}} i {apps, plural, one {# dodatkową aplikację} few {# dodatkowe aplikacje} many {# dodatkowych aplikacji} other {# dodatkowych aplikacji}}",
         "retryKubernetes": "Sprawdź ponownie Kubernetes",
         "retryWorkshop": "Sprawdź ponownie Warsztat",
         "unknownVersion": "nieznana wersja",
@@ -105,7 +105,7 @@
         "confirmServerAddress": "Wszystko się zgadza",
         "serverAddressReviewed": "Adres serwera został sprawdzony. Nadal możesz edytować adresy URL poszczególnych usług poniżej.",
         "discoveredIntegrations": "Wykryte instancje integracji ({count})",
-        "detectedIntegrationLabel": "Importuj {name}, wykryto jako {kind}",
+        "detectedIntegrationLabel": "Importuj kontener {name}, rozpoznany jako {kind}",
         "detectedAppLabel": "Importuj wykrytą aplikację {name}",
         "otherIntegrations": "Dodaj kolejną integrację",
         "configureIntegrations": "Konfiguruj integracje",
@@ -836,7 +836,7 @@
         "action": "Wybierz {app}",
         "title": "Wybierz aplikację do dodania do tej tablicy",
         "toggle": "Kliknij, aby wybrać",
-        "selected": "Wybrane",
+        "selected": "Wybrana",
         "multiple": "Dodaj {count}",
         "selectedCount": "{count, plural, one {# wybrana} few {# wybrane} many {# wybranych} other {# wybranej}}",
         "appsSelected": "{count, plural, one {# wybrana aplikacja} few {# wybrane aplikacje} many {# wybranych aplikacji} other {# wybranej aplikacji}}",
@@ -1051,7 +1051,7 @@
         "jsonBodyDescription": "Opcjonalnie. Odwołania do $option i $param można wstawiać na dowolnym poziomie zagnieżdżenia.",
         "insertOptionReference": "Wstaw odwołanie do opcji",
         "insertParameterReference": "Wstaw odwołanie do parametru",
-        "confirmation": "Wiadomość potwierdzająca",
+        "confirmation": "Treść prośby o potwierdzenie",
         "invalidation": "Odśwież po pomyślnym wykonaniu",
         "invalidationDescription": "Identyfikatory zapytań oddzielone przecinkami",
         "noAuth": "Wyślij bez danych uwierzytelniających źródła",
@@ -1141,7 +1141,7 @@
       },
       "preview": {
         "invalid": "Popraw błędy walidacji, aby wyświetlić podgląd widżetu.",
-        "fixtureError": "Błąd podglądu",
+        "fixtureError": "Symulowany błąd w podglądzie",
         "requestData": "Dane żądania",
         "status": {
           "idle": "Żądania nie zostały przetestowane",
@@ -1214,7 +1214,7 @@
         "permission": {
           "view": "Widok",
           "modify": "Modyfikowanie",
-          "full": "Pełna"
+          "full": "Pełny dostęp"
         }
       }
     },
@@ -1231,7 +1231,7 @@
       "migrationPromptCopyError": "Nie udało się skopiować polecenia migracji.",
       "sourcesConfigured": "Zapisano źródła widżetu i poświadczenia.",
       "sourceConfigurationError": "Nie udało się skonfigurować źródeł widżetu.",
-      "aiPromptCopiedWithCount": "Skopiowano polecenie dla AI do schowka ({count, number} znaków).",
+      "aiPromptCopiedWithCount": "Skopiowano do schowka polecenie dla AI (liczba znaków wynosi {count, number}).",
       "aiPromptCopyError": "Nie udało się skopiować prompta do schowka. Twoja przeglądarka może nie obsługiwać tej funkcji.",
       "aiPromptSent": "Wysłano polecenie. Możesz kontynuować edycję, gdy Asystent pracuje w tle.",
       "updateError": "Nie udało się zaktualizować widgetu. Zmiany nie zostały zapisane.",
@@ -1313,7 +1313,7 @@
     "unavailable": "Warsztat społeczności może być chwilowo niedostępny. Spróbuj ponownie za chwilę. Nie ma to wpływu na zainstalowane widżety.",
     "loadError": "Nie udało się wczytać tego wpisu.",
     "noDescription": "Brak opisu",
-    "author": "przez {name}",
+    "author": "Autorem jest {name}",
     "communityMember": "Członek społeczności",
     "outdated": "Nieaktualny",
     "outdatedWarning": "Autor oznaczył ten wpis jako nieaktualny. Sprawdź go dokładnie przed importem.",
@@ -1378,7 +1378,7 @@
     "technicalDetails": "Szczegóły techniczne",
     "integrations": "Integracje",
     "sourceCode": "Wpis w Warsztacie",
-    "report": "Zgłoszenie",
+    "report": "Zgłoś",
     "reportTitle": "Zgłoś ten wpis",
     "reportReason": "Powód",
     "reportExplanation": "Co powinni wiedzieć moderatorzy Warsztatu?",
@@ -1603,7 +1603,7 @@
         },
         "frigate": {
           "title": "Uwierzytelnianie Frigate",
-          "status": "(HTTP {statusCode})",
+          "status": " (HTTP {statusCode})",
           "description": {
             "cookie": "Po zalogowaniu do Frigate nie otrzymano prawidłowego sesyjnego pliku cookie frigate_token. Sprawdź ustawienia uwierzytelniania w usłudze Frigate oraz konfigurację odwrotnego serwera proxy.",
             "profileMismatch": "Frigate zwrócił profil bez uprawnień administratora lub z nazwą użytkownika inną niż skonfigurowana.",
@@ -1967,7 +1967,7 @@
       },
       "copy": {
         "label": "Kopiuj adres URL",
-        "labelNamed": "Kopiuj adres URL dla {name}"
+        "labelNamed": "Kopiuj adres URL pliku {name}"
       },
       "open": {
         "label": "Otwórz multimedia",
@@ -2031,7 +2031,7 @@
       "export": "Eksportuj",
       "advanced": "Zaawansowane"
     },
-    "hidden": "Ukryty",
+    "hidden": "Ukryto",
     "pagination": {
       "pageOf": "Strona {page} z {totalPages}"
     },
@@ -2051,7 +2051,7 @@
     "iconPicker": {
       "label": "adres URL ikony",
       "description": "Przeszukaj bibliotekę, wklej adres URL obrazu lub prześlij plik.",
-      "header": "Przeszukaj {countIcons} obrazów według nazwy",
+      "header": "Przeszukaj {countIcons, plural, one {# obraz} few {# obrazy} many {# obrazów} other {# obrazu}} według nazwy",
       "headerLoading": "Szukaj obrazów według nazwy",
       "clear": "Wyczyść obraz",
       "uploadImage": "Prześlij obraz",
@@ -2121,7 +2121,7 @@
         "homeBoard": "Twoja tablica główna",
         "updateAvailable": "Dostępne aktualizacje {countUpdates} : {tag}",
         "assistant": "Asystent",
-        "assistantThinking": "Myślenie",
+        "assistantThinking": "Asystent myśli",
         "modifier": "Mod"
       }
     },
@@ -2221,8 +2221,8 @@
     "cornerStyle": {
       "options": {
         "md": "Zrównoważony",
-        "lg": "Zaokrąglone",
-        "xs": "Minimalne zaokrąglenie",
+        "lg": "Zaokrąglony",
+        "xs": "Minimalny",
         "sm": "Subtelny",
         "xl": "Miękki"
       }
@@ -2285,9 +2285,9 @@
         "searchControls": "Szukaj w ustawieniach",
         "component": "Komponent",
         "inheritedValue": "Odziedziczone",
-        "resetControl": "Resetuj {control}",
-        "decreaseControl": "Zmniejsz wartość {control}",
-        "increaseControl": "Zwiększ wartość {control}",
+        "resetControl": "Przywróć ustawienie {control}",
+        "decreaseControl": "Zmniejsz wartość ustawienia {control}",
+        "increaseControl": "Zwiększ wartość ustawienia {control}",
         "chooseControl": "Wybierz ustawienie {control}",
         "layout": {
           "spacing": "Odstępy",
@@ -2526,7 +2526,7 @@
             "option": {
               "fill": "Ruchome wypełnienie",
               "dots": "Kropki",
-              "count": "Liczba",
+              "count": "Licznik",
               "bar": "Pasek",
               "none": "Brak"
             }
@@ -2541,7 +2541,7 @@
   "item": {
     "action": {
       "edit": "Edytuj element",
-      "moveResize": "Przenieś / zmień rozmiar element",
+      "moveResize": "Przenieś/zmień rozmiar elementu",
       "duplicate": "Duplikuj element",
       "remove": "Usuń element"
     },
@@ -2604,7 +2604,7 @@
         "success": {
           "title": "Dodano widżet",
           "message": "Dodano {name} do tej tablicy.",
-          "relocatedMessage": "Dodano {name} do {destination}, ponieważ wybrane miejsce docelowe było niedostępne."
+          "relocatedMessage": "Dodano widżet {name} w lokalizacji {destination}, ponieważ wybrane miejsce było niedostępne."
         },
         "error": {
           "title": "Nie można dodać elementu",
@@ -2642,7 +2642,7 @@
       "movedToTab": "{count, plural, one {Przeniesiono # element} few {Przeniesiono # elementy} many {Przeniesiono # elementów} other {Przeniesiono # elementu}}"
     },
     "moveResize": {
-      "title": "Przenieś / zmień rozmiar elementu",
+      "title": "Przenieś / zmień rozmiar",
       "sizeOverlap": "Przy tym rozmiarze element nachodzi na inny kontener. Zmniejsz go lub zmień jego położenie, aby zrobić miejsce.",
       "rejected": "Nie można tu umieścić tego elementu. Wybierz inne miejsce lub zwolnij trochę przestrzeni i spróbuj ponownie.",
       "entryLabel": "{name}, kolumna {column}, wiersz {row}",
@@ -2874,7 +2874,7 @@
               "label": "Obrys"
             },
             "plain": {
-              "label": "Zwykłe"
+              "label": "Zwykły"
             }
           }
         },
@@ -3343,7 +3343,7 @@
       },
       "attention": {
         "timerComplete": "Odliczanie zakończone",
-        "phaseReady": "{phase} w gotowości"
+        "phaseReady": "Można rozpocząć etap {phase}"
       },
       "progress": "Postęp odliczania: {progress}%",
       "compact": {
@@ -3448,7 +3448,7 @@
         "directionRtl": "Ustaw kierunek tekstu od prawej do lewej",
         "blockquote": "Cytat",
         "horizontalLine": "Linia pozioma",
-        "details": "Przełącz sekcję zwijaną",
+        "details": "Rozwiń lub zwiń sekcję",
         "expandDetails": "Rozwiń sekcję",
         "collapseDetails": "Zwiń sekcję",
         "bulletList": "Lista punktowana",
@@ -3586,7 +3586,7 @@
           "label": "Jednostka encji"
         },
         "clickable": {
-          "label": "Element klikalny"
+          "label": "Obsługa kliknięć"
         }
       },
       "state": {
@@ -3786,7 +3786,7 @@
           "addCard": "Dodaj kartę",
           "templateDevice": "Urządzenie do szablonu",
           "addTemplate": "Dodaj z szablonu",
-          "clear": "Pusty układ",
+          "clear": "Wyczyść układ",
           "preset": {
             "plug": "Inteligentne gniazdko",
             "fan": "Wentylator",
@@ -3990,8 +3990,8 @@
         "media": {
           "previous": "Poprzedni utwór na urządzeniu {name}",
           "next": "Następny utwór na urządzeniu {name}",
-          "play": "Odtwórz {name}",
-          "pause": "Wstrzymaj {name}",
+          "play": "Rozpocznij odtwarzanie na urządzeniu {name}",
+          "pause": "Wstrzymaj odtwarzanie na urządzeniu {name}",
           "volume": "Głośność urządzenia {name}"
         },
         "decrease": "Zmniejsz wartość {name}",
@@ -4257,7 +4257,7 @@
         "unknown": "Nieznane"
       },
       "details": "Pokaż szczegóły pogody",
-      "detailsFor": "Pokaż szczegóły pogody dla {date}",
+      "detailsFor": "Pokaż szczegóły prognozy na karcie {date}",
       "advanced": {
         "forecast": "Prognoza na 7 dni",
         "hourlyForecast": "Następne 24 godziny",
@@ -4371,10 +4371,10 @@
           "automatic": "Automatycznie · {metrics}",
           "customize": "Dostosuj automatycznie dobrane wskaźniki",
           "reset": "Dobierz wskaźniki automatycznie",
-          "reorder": "Zmień kolejność {name}",
-          "position": "Pozycja {name}",
+          "reorder": "Zmień położenie wskaźnika {name}",
+          "position": "Pozycja wskaźnika {name}",
           "remove": "Usuń wskaźnik",
-          "removeNamed": "Usuń {name}"
+          "removeNamed": "Usuń wskaźnik {name}"
         },
         "historyWindow": {
           "label": "Domyślny zakres historii"
@@ -5150,8 +5150,8 @@
       },
       "summary": {
         "sessions": "{count, plural, one {# sesja} few {# sesje} many {# sesji} other {# sesji}}",
-        "playing": "W trakcie odtwarzania {count}",
-        "transcoding": "W trakcie transkodowania {count}"
+        "playing": "{count, plural, one {# odtwarzana sesja} few {# odtwarzane sesje} many {# odtwarzanych sesji} other {# odtwarzanej sesji}}",
+        "transcoding": "{count, plural, one {# transkodowana sesja} few {# transkodowane sesje} many {# transkodowanych sesji} other {# transkodowanej sesji}}"
       }
     },
     "thingport-libraryStats": {
@@ -5586,7 +5586,7 @@
         }
       },
       "errors": {
-        "noColumns": "Wybierz kolumny w elementach",
+        "noColumns": "Wybierz kolumny w ustawieniach widżetu",
         "noCommunications": "Nie można załadować danych z integracji",
         "noItems": "Nie znaleziono pobrań",
         "actionFailed": "Akcja nie powiodła się",
@@ -5632,7 +5632,7 @@
         "size": {},
         "state": {},
         "time": {
-          "columnTitle": "Czas zakończenia"
+          "columnTitle": "Pozostały czas"
         },
         "type": {
           "detailsTitle": "Typ"
@@ -5773,7 +5773,7 @@
         "completed": "Ukończone"
       },
       "unknown": "Nieznany",
-      "toBeDetermined": "Nieokreślone"
+      "toBeDetermined": "Brak"
     },
     "mediaRequests-requestStats": {
       "name": "Statystyki próśb o multimedia",
@@ -5820,7 +5820,7 @@
         "queued": "W kolejce",
         "status": {
           "healthy": "Dobry",
-          "unhealthy": "Zły"
+          "unhealthy": "Nieudane"
         }
       },
       "panel": {
@@ -6063,11 +6063,11 @@
       "summary": {
         "newReleases": "{count, plural, one {nowe wydanie} few {nowe wydania} many {nowych wydań} other {nowego wydania}}",
         "newShort": "nowe",
-        "tracked": "z {count} monitorowanych",
+        "tracked": "z {count, plural, one {# monitorowanego wpisu} few {# monitorowanych wpisów} many {# monitorowanych wpisów} other {# monitorowanego wpisu}}",
         "caughtUp": "Jesteś na bieżąco",
-        "outdated": "{count, plural, one {uruchomiona starsza wersja} few {uruchomione starsze wersje} many {uruchomione starsze wersje} other {uruchomione starsze wersje}}",
-        "outdatedShort": "nieaktualne",
-        "failing": "Nie udało się sprawdzić",
+        "outdated": "{count, plural, one {starsza wersja w użyciu} few {starsze wersje w użyciu} many {starszych wersji w użyciu} other {starszej wersji w użyciu}}",
+        "outdatedShort": "ze starszą wersją",
+        "failing": "z błędem sprawdzania",
         "failingShort": "Z błędem",
         "latest": "Najnowsze wydanie: {name} {version}, {time}",
         "issues": "{count, plural, one {Nie udało się sprawdzić # repozytorium} few {Nie udało się sprawdzić # repozytoriów} many {Nie udało się sprawdzić # repozytoriów} other {Nie udało się sprawdzić # repozytorium}}"
@@ -6297,7 +6297,7 @@
       "deleteNotification": "Usuń powiadomienie z Gotify",
       "dismissNotification": "Odrzuć powiadomienie w Home Assistant",
       "deleteAllButton": "Usuń wszystkie",
-      "deleteFirstButton": "Usuń pierwsze {count}",
+      "deleteFirstButton": "Usuń pierwszych {count} powiadomień",
       "deleteAllConfirmationMessage": "Kliknij ponownie, aby usunąć {count, plural, one {# powiadomienie} few {# powiadomienia} many {# powiadomień} other {# powiadomienia}} z integracji {integrations}{homeAssistant, select, true {. Home Assistant może odrzucić nowszą wiadomość o tym samym identyfikatorze.} other {}}",
       "deleteAllBusyMessage": "Poprzednie usuwanie może nadal trwać. Odczekaj do 90 sekund, a następnie odśwież listę.",
       "deleteAllFailed": "Nie udało się potwierdzić usunięcia wszystkich powiadomień",
@@ -6371,7 +6371,7 @@
       "packetLoss": "Utrata pakietów",
       "history": "Historia",
       "lastHours": "Ostatnie {count} godz.",
-      "lastTests": "Wyniki ostatnich {count} testów",
+      "lastTests": "{count, plural, one {# ostatni test} few {# ostatnie testy} many {# ostatnich testów} other {# ostatniego testu}}",
       "lastTest": "Ostatni test {time}",
       "testsInRange": "Liczba testów {count}, w tym nieudanych {failed}",
       "noTestsInRange": "Brak testów w tym okresie",
@@ -6451,8 +6451,8 @@
       },
       "short": {
         "operational": "Wszystkie działają",
-        "down": "Niedostępnych {count}",
-        "pending": "Oczekujących {count}",
+        "down": "{count, plural, one {# niedostępny} few {# niedostępne} many {# niedostępnych} other {# niedostępnego}}",
+        "pending": "{count, plural, one {# oczekujący} few {# oczekujące} many {# oczekujących} other {# oczekującego}}",
         "maintenance": "Prace serwisowe",
         "unknown": "Brak danych"
       },
@@ -6461,7 +6461,7 @@
         "upRatioShort": "Dostępne {up}/{total}",
         "averageUptime": "Dostępność w ostatnich 24 godzinach",
         "uptimeShort": "Dostępność {value}",
-        "statusCount": "{count} {status}"
+        "statusCount": "{count, plural, one {# monitor} few {# monitory} many {# monitorów} other {# monitora}} ze statusem {status}"
       },
       "unit": {
         "milliseconds": "{value} ms"
@@ -6681,8 +6681,8 @@
       "description": "Wyświetla widżet zgodnie ze skonfigurowaną definicją JSX.",
       "customJsx": {
         "noTemplate": "Nie skonfigurowano szablonu JSX.",
-        "templateWarnings": "Liczba ostrzeżeń dotyczących szablonu {count}:",
-        "requestIdRequired": "Ta kontrolka sieciowa wymaga nazwanego parametru requestId.",
+        "templateWarnings": "{count, plural, one {# ostrzeżenie dotyczące szablonu} few {# ostrzeżenia dotyczące szablonu} many {# ostrzeżeń dotyczących szablonu} other {# ostrzeżenia dotyczącego szablonu}}:",
+        "requestIdRequired": "Ta kontrolka sieciowa wymaga podania identyfikatora żądania w polu requestId.",
         "unsavedPreview": "Przed przetestowaniem nazwanych żądań uruchom w edytorze wstępny test żądania.",
         "invalidParams": "Parametry żądania są nieprawidłowe.",
         "loading": "Ładowanie żądania...",
@@ -6694,7 +6694,7 @@
         "actionsDisabledEditMode": "Akcje są wyłączone, gdy tablica jest w trybie edycji.",
         "widgetItemUnavailable": "Ten element widżetu jest niedostępny.",
         "toggle": "Przełącz",
-        "confirmDelete": "Potwierdź wykonanie akcji destrukcyjnej."
+        "confirmDelete": "Potwierdź usunięcie."
       },
       "option": {
         "definitionId": {
@@ -7216,11 +7216,11 @@
         },
         "certificate": {
           "title": "Certyfikat {target} nie jest zaufany",
-          "description": "Wazuh domyślnie korzysta z certyfikatów samopodpisanych, a serwer API i indeksator używają różnych certyfikatów. Uruchom opcję „Testuj połączenie” w ustawieniach integracji i zaufaj każdemu certyfikatowi lub dodaj główny certyfikat CA Wazuh w sekcji Zarządzanie → Narzędzia → Certyfikaty."
+          "description": "Wazuh domyślnie używa certyfikatów samopodpisanych, a API serwera i indeksator mają osobne certyfikaty. W ustawieniach integracji wybierz „Sprawdź połączenie i zapisz” i zaufaj każdemu z tych certyfikatów lub dodaj główny certyfikat urzędu certyfikacji Wazuh w sekcji Zarządzanie → Narzędzia → Certyfikaty."
         },
         "certificateHostname": {
           "title": "Certyfikat {target} nie odpowiada podanemu adresowi URL",
-          "description": "Certyfikat nie został wystawiony dla hosta wskazanego w adresie URL integracji. Użyj nazwy hosta lub adresu IP wymienionego w certyfikacie, wystaw ponownie certyfikat z odpowiednią nazwą lub oznacz nazwę hosta jako zaufaną za pomocą opcji „Testuj połączenie”."
+          "description": "Certyfikat nie został wystawiony dla hosta podanego w adresie URL integracji. Użyj nazwy hosta lub adresu IP z certyfikatu, wystaw certyfikat ponownie z właściwą nazwą lub oznacz nazwę hosta jako zaufaną za pomocą opcji „Sprawdź połączenie i zapisz”."
         },
         "certificateExpired": {
           "title": "Certyfikat {target} wygasł lub nie jest jeszcze ważny",
@@ -7302,7 +7302,7 @@
         "totalTooltip": "Liczba pasujących alertów {count}",
         "private": "LAN",
         "public": "Publiczny",
-        "agents": "Zaobserwowano u {count} agentów",
+        "agents": "Zaobserwowano u {count, plural, one {# agenta} few {# agentów} many {# agentów} other {# agenta}}",
         "others": "Liczba dodatkowych alertów w pozostałych wpisach {count}"
       },
       "agents": {
@@ -7335,7 +7335,7 @@
           "ip": "IP",
           "os": "System operacyjny",
           "version": "Wersja",
-          "lastKeepAlive": "Keepalive",
+          "lastKeepAlive": "Ostatni kontakt",
           "groups": "Grupy"
         },
         "outdated": "Starsza niż najnowsza wersja agenta ({version})"
@@ -7347,11 +7347,11 @@
         "agentsShort": "Agenci",
         "topAgents": "Agenci z największą liczbą podatności",
         "criticalHigh": "Krytyczne / Wysokie",
-        "totalTooltip": "{count} wykrytych podatności u {agents} agentów",
+        "totalTooltip": "Liczba podatności wykrytych u {agents, plural, one {# agenta} few {# agentów} many {# agentów} other {# agenta}} wynosi {count}",
         "affected": "Liczba agentów {count}",
         "empty": "Nie wykryto podatności",
-        "distribution": "Rozkład poziomów ważności. Nie pokazano {unscored} wyników bez przypisanej oceny punktowej.",
-        "worst": "Najpoważniejsza: {id} ({score}) u {agents} agentów"
+        "distribution": "Rozkład poziomów ważności. Liczba pominiętych wykryć bez oceny punktowej wynosi {unscored}.",
+        "worst": "Najpoważniejsza: {id} ({score}) u {agents, plural, one {# agenta} few {# agentów} many {# agentów} other {# agenta}}"
       },
       "fim": {
         "title": "Integralność plików · {range}",
@@ -7375,7 +7375,7 @@
         "bruteForce": "Atak siłowy",
         "bruteForceHint": "Powiązane reguły wykrywania ataków siłowych (wiele nieudanych prób w krótkim czasie, MITRE T1110)",
         "sourceIps": "Źródłowe adresy IP",
-        "ipTooltip": "{ip}: {count} nieudanych prób",
+        "ipTooltip": "{ip}: liczba nieudanych prób wynosi {count}",
         "bruteForceCount": "Liczba ataków siłowych {count}"
       },
       "view": {
@@ -7554,7 +7554,7 @@
           "empty": "Żadna tablica nie pasuje do „{search}”."
         },
         "results": "Dostępne tablice",
-        "preview": "Podgląd tablicy {name} zawierającej {count} elementów",
+        "preview": "Podgląd tablicy {name} zawierającej {count, plural, one {# element} few {# elementy} many {# elementów} other {# elementu}}",
         "currentHidden": "Bieżąca tablica: {name}",
         "keyboard": {
           "navigate": "Nawiguj",
@@ -8101,8 +8101,8 @@
               "action": {
                 "hide": "Ukryj nagłówek",
                 "show": "Pokaż nagłówek",
-                "configure": "Skonfiguruj {item}",
-                "remove": "Usuń {item}",
+                "configure": "Skonfiguruj element {item}",
+                "remove": "Usuń element {item}",
                 "dropIntoZone": "Przenieś do sekcji {zone}"
               },
               "preview": {
@@ -8133,8 +8133,8 @@
                   "logoAndText": "Logo + tekst"
                 },
                 "tabsDisplay": {
-                  "wide": "Szeroki",
-                  "compact": "Kompaktowy",
+                  "wide": "Szerokie",
+                  "compact": "Kompaktowe",
                   "indicator": "Tylko wskaźnik"
                 }
               },
@@ -8508,7 +8508,7 @@
                 "free": "Darmowe z Homarr",
                 "hosted": "Dostawcy usług zdalnych",
                 "local": "Lokalni dostawcy",
-                "custom": "Własny"
+                "custom": "Własni dostawcy"
               },
               "options": {
                 "homarr": {
@@ -8591,7 +8591,7 @@
               "configured": "Skonfigurowano dodatkowe zaszyfrowane nagłówki. Dodanie nagłówków zastąpi cały zapisany zestaw.",
               "empty": "Brak dodatkowych nagłówków dla tego dostawcy.",
               "savedBadge": "Nagłówki zapisane",
-              "pendingRemoval": "Oczekuje na usunięcie",
+              "pendingRemoval": "Do usunięcia",
               "clear": "Usuń przechowywane nagłówki podczas zapisywania",
               "keep": "Zachowaj przechowywane nagłówki"
             },
@@ -8665,9 +8665,9 @@
             }
           },
           "action": {
-            "run": "Uruchom {name} teraz",
-            "enable": "Włącz {name}",
-            "disable": "Wyłącz {name}"
+            "run": "Uruchom teraz zadanie {name}",
+            "enable": "Włącz zadanie {name}",
+            "disable": "Wyłącz zadanie {name}"
           },
           "interval": {
             "seconds": "Co {interval, plural, =1 {sekundę} one {# sekundę} few {# sekundy} many {# sekund} other {# sekundy}}",
@@ -8945,19 +8945,19 @@
         "accordion": {
           "contributors": {
             "title": "Współtwórcy",
-            "subtitle": "Liczba osób dbających o kod i rozwój Homarr {count}"
+            "subtitle": "Liczba osób rozwijających kod Homarr wynosi {count}"
           },
           "translators": {
             "title": "Tłumacze",
-            "subtitle": "{count} współtworzy tłumaczenia w wielu językach"
+            "subtitle": "{count, plural, one {# osoba tłumaczy Homarr na wiele języków} few {# osoby tłumaczą Homarr na wiele języków} many {# osób tłumaczy Homarr na wiele języków} other {# osób tłumaczy Homarr na wiele języków}}"
           },
           "sponsors": {
             "title": "Sponsorzy",
-            "subtitle": "{count} wspiera finansowo projekt"
+            "subtitle": "{count, plural, one {# sponsor wspiera projekt finansowo} few {# sponsorów wspiera projekt finansowo} many {# sponsorów wspiera projekt finansowo} other {# sponsorów wspiera projekt finansowo}}"
           },
           "libraries": {
             "title": "Biblioteki",
-            "subtitle": "{count} używanych w kodzie Homarr"
+            "subtitle": "Liczba bibliotek użytych w kodzie Homarr wynosi {count}"
           },
           "hotkeys": {
             "title": "Skróty",
@@ -9156,7 +9156,7 @@
       "result": {
         "failure": {
           "title": "Niektóre operacje na kontenerach nie powiodły się",
-          "message": "{total, plural, one {Nie powiodło się {failed} z # akcji: {names}} few {Nie powiodło się {failed} z # akcji: {names}} many {Nie powiodło się {failed} z # akcji: {names}} other {Nie powiodło się {failed} z # akcji: {names}}}"
+          "message": "{total, plural, one {Nie udało się wykonać {failed} z # akcji: {names}} few {Nie udało się wykonać {failed} z # akcji: {names}} many {Nie udało się wykonać {failed} z # akcji: {names}} other {Nie udało się wykonać {failed} z # akcji: {names}}}"
         }
       },
       "refresh": {
@@ -9442,11 +9442,11 @@
       },
       "command": {
         "label": "Polecenia",
-        "placeholder": "Akcje wyszukiwania i polecenia"
+        "placeholder": "Szukaj akcji i poleceń"
       },
       "preferences": {
         "label": "Preferencje",
-        "placeholder": "Szukaj i zmień preferencje"
+        "placeholder": "Wyszukuj i zmieniaj preferencje"
       },
       "assistant": {
         "label": "Asystent",
@@ -9454,22 +9454,22 @@
       },
       "external": {
         "label": "Internet",
-        "placeholder": "Szukaj z zewnętrzną wyszukiwarką"
+        "placeholder": "Szukaj za pomocą zewnętrznej wyszukiwarki"
       },
       "media": {
         "label": "Multimedia",
         "placeholder": "Szukaj filmu lub serialu",
-        "fallback": "Szukaj mediów \"{query}\""
+        "fallback": "Wyszukaj „{query}” w multimediach"
       },
       "userGroup": {
         "label": "Ludzie",
         "placeholder": "Szukaj użytkowników i grup"
       },
-      "continueWith": "Kontynuuj z",
-      "dialogAriaLabel": "Menu poleceń {mode}",
-      "navigationLabel": "Tryb wyszukiwania",
+      "continueWith": "Kontynuuj",
+      "dialogAriaLabel": "Menu poleceń trybu {mode}",
+      "navigationLabel": "Tryby wyszukiwania",
       "modeAriaLabel": "Tryb {mode}",
-      "resultsAriaLabel": "Wyniki {mode}",
+      "resultsAriaLabel": "Wyniki w trybie {mode}",
       "footer": {
         "navigate": "Nawiguj",
         "open": "Otwórz"
@@ -9675,7 +9675,7 @@
               "enableRightClickOnWidgets": {
                 "children": {
                   "detail": {
-                    "title": "Włącz menu widżetu pod prawym przyciskiem myszy"
+                    "title": "Otwieraj menu Homarr po kliknięciu widżetu prawym przyciskiem myszy"
                   }
                 }
               },
@@ -9780,7 +9780,7 @@
               },
               "no-engines": {
                 "label": "Brak skonfigurowanych wyszukiwarek",
-                "descriptionCreate": "Dodaj wyszukiwarkę do wyszukiwania w menu poleceń",
+                "descriptionCreate": "Dodaj wyszukiwarkę, aby wyszukiwać bezpośrednio z menu poleceń",
                 "descriptionUnavailable": "Poproś administratora o skonfigurowanie wyszukiwarki"
               },
               "search": {
@@ -9909,14 +9909,14 @@
           "ariaLabel": "Skonfigurowane wyszukiwarki",
           "noResults": {
             "title": "Nie ma jeszcze żadnych wyszukiwarek",
-            "description": "Wyszukiwarki pozwalają Spotlight wysłać zapytanie do witryny lub połączonej usługi.",
+            "description": "Dzięki wyszukiwarkom Spotlight może wysyłać zapytania do witryn lub połączonych usług.",
             "action": "Utwórz swoją pierwszą wyszukiwarkę",
-            "filteredTitle": "Żadne wyszukiwarki nie pasują do Twojego wyszukiwania",
-            "filteredDescription": "Żadne wyszukiwarki nie pasują do \"{search}\". Spróbuj innej nazwy lub adresu URL."
+            "filteredTitle": "Nie znaleziono pasujących wyszukiwarek",
+            "filteredDescription": "Nie znaleziono wyszukiwarek pasujących do „{search}”. Spróbuj podać inną nazwę lub adres URL."
           },
           "interactive": "Interaktywna, korzysta z integracji",
           "type": {
-            "generic": "Szablon URL",
+            "generic": "Szablon adresu URL",
             "fromIntegration": "Integracja"
           }
         },
@@ -10169,8 +10169,8 @@
   "assistant": {
     "title": "Asystent",
     "open": "Otwórz Asystenta",
-    "close": "Zamknij asystenta",
-    "minimize": "Minimalizuj asystenta",
+    "close": "Zamknij Asystenta",
+    "minimize": "Zminimalizuj Asystenta",
     "spotlight": "Zapytaj Asystenta",
     "spotlightDescription": "Wpisz i wyślij polecenie bez opuszczania menu poleceń.",
     "spotlightPrompt": {
@@ -10180,16 +10180,16 @@
       "empty": "Wpisz polecenie powyżej"
     },
     "unavailable": {
-      "checking": "Sprawdzanie, czy asystent jest dostępny…",
-      "error": "Nie można sprawdzić dostępności asystenta. Spróbuj ponownie.",
-      "notConfigured": "Administrator musi najpierw skonfigurować i włączyć asystenta.",
+      "checking": "Sprawdzanie dostępności Asystenta…",
+      "error": "Nie udało się sprawdzić dostępności Asystenta. Spróbuj ponownie.",
+      "notConfigured": "Administrator musi najpierw skonfigurować i włączyć Asystenta.",
       "signIn": "Zaloguj się, aby korzystać z Asystenta."
     },
-    "newConversation": "Nowa konwersacja",
+    "newConversation": "Nowa rozmowa",
     "conversations": "Rozmowy",
-    "conversationActions": "Akcje konwersacji",
-    "searchConversations": "Szukaj konwersacji",
-    "noMatchingConversations": "Brak pasujących konwersacji",
+    "conversationActions": "Działania dotyczące rozmowy",
+    "searchConversations": "Szukaj rozmów",
+    "noMatchingConversations": "Brak pasujących rozmów",
     "historyError": {
       "title": "Historia rozmów",
       "load": "Nie udało się wczytać rozmów.",
@@ -10198,31 +10198,31 @@
       "switch": "Nie udało się otworzyć tej rozmowy.",
       "retry": "Spróbuj ponownie"
     },
-    "moreActions": "Więcej działań",
+    "moreActions": "Więcej działań dotyczących odpowiedzi",
     "renameConversation": {
       "action": "Zmień nazwę",
-      "label": "Nazwa konwersacji",
+      "label": "Nazwa rozmowy",
       "save": "Zapisz nazwę",
-      "failedTitle": "Nie można zmienić nazwy konwersacji",
+      "failedTitle": "Nie udało się zmienić nazwy rozmowy",
       "failedDescription": "Homarr nie mógł zmienić nazwy tej rozmowy. Spróbuj ponownie."
     },
     "deleteConversation": {
       "title": "Usunąć rozmowę?",
       "description": "Rozmowa „{title}” i wszystkie jej wiadomości zostaną trwale usunięte.",
-      "failedTitle": "Rozmowa nie może zostać usunięta",
+      "failedTitle": "Nie udało się usunąć rozmowy",
       "failedDescription": "Homarr nie mógł usunąć tej rozmowy. Spróbuj ponownie."
     },
     "closeHistory": "Zamknij historię rozmów",
-    "openHistory": "Otwórz historię konwersacji",
+    "openHistory": "Otwórz historię rozmów",
     "emptyTitle": "W czym mogę pomóc?",
-    "emptyDescription": "Zapytaj o swoją konfigurację Homarr, sprawdź dane instancji na żywo lub zatwierdzaj akcje, gdy chcesz, żebym dokonał zmiany.",
+    "emptyDescription": "Zapytaj o konfigurację Homarr, sprawdź bieżące dane instancji lub zatwierdź działania, jeśli chcesz, żebym wprowadził zmiany.",
     "suggestions": {
       "health": {
         "label": "Sprawdź stan usług",
         "prompt": "Sprawdź stan usług i integracji, do których mam dostęp. Podsumuj problemy i zaproponuj kolejne kroki."
       },
       "explore": {
-        "label": "Przeglądaj mój Homarr",
+        "label": "Poznaj moją instancję Homarr",
         "prompt": "Pokaż mi, co mogę przeglądać i czym mogę zarządzać w tej instancji Homarr."
       },
       "media": {
@@ -10231,7 +10231,7 @@
       },
       "style": {
         "label": "Ulepsz tablicę",
-        "prompt": "Pomóż mi poprawić wygląd tablicy lub niestandardowy CSS. Pokaż mi najpierw moje tablice, a następnie zachowaj moje aktualne ustawienia, podczas gdy dokonujemy zmiany."
+        "prompt": "Pomóż mi poprawić wygląd tablicy lub jej niestandardowy kod CSS. Najpierw pokaż mi moje tablice, a podczas wprowadzania zmian zachowaj bieżące ustawienia."
       },
       "designWidget": {
         "label": "Zaprojektuj widżet",
@@ -10244,7 +10244,7 @@
       "searchModels": "Szukaj modeli",
       "noModels": "Brak dostępnych modeli",
       "otherModels": "Inne modele",
-      "imageInput": "Obsługuje obrazy na wejściu",
+      "imageInput": "Przyjmuje obrazy",
       "thinking": "Tryb myślenia",
       "reasoning": {
         "default": "Domyślny",
@@ -10260,41 +10260,41 @@
       "title": "Dostawca Homarr",
       "communityWorkshop": "Warsztat społeczności",
       "dailyAllowance": "Dzienny limit żądań",
-      "remainingLabel": "Pozostało {remaining} z {limit} żądań u dostawcy Homarr",
+      "remainingLabel": "U dostawcy Homarr {remaining, plural, one {pozostało # żądanie} few {pozostały # żądania} many {pozostało # żądań} other {pozostało # żądania}} z {limit}",
       "loading": "Wczytywanie limitu żądań u dostawcy Homarr",
       "signInRequired": "Dostawca Homarr wymaga zalogowania się w Warsztacie",
       "signInDescription": "Zaloguj się przez GitHub w Warsztacie społeczności, aby uzyskać osobny dzienny limit żądań.",
       "exhaustedDescription": "Dzienny limit żądań u dostawcy Homarr został wyczerpany. Limit odnowi się o północy czasu UTC.",
       "unavailableDescription": "Zaloguj się w Warsztacie lub poczekaj na odnowienie limitu żądań u dostawcy Homarr.",
       "signIn": "Zaloguj się przez GitHub",
-      "signInError": "Logowanie do GitHub nie powiodło się. Spróbuj ponownie za chwilę.",
+      "signInError": "Nie udało się zalogować przez GitHub. Spróbuj ponownie za chwilę.",
       "loadError": "Nie udało się wczytać limitu żądań u dostawcy Homarr.",
       "reset": "Odnowienie limitu {relative} o <time></time>",
-      "toolCalls": "Każde żądanie wysłane do modelu i każde zakończone wywołanie narzędzia zużywa jedną jednostkę limitu.",
+      "toolCalls": "Każde żądanie wysłane do modelu oraz każde zakończone wywołanie narzędzia liczy się jako jedno żądanie w ramach limitu.",
       "retry": "Odśwież limit",
       "level": {
         "ok": "OK",
         "warning": "Ostrzeżenie",
-        "bad": "Niski",
+        "bad": "Limit na wyczerpaniu",
         "dead": "Limit wyczerpany"
       }
     },
-    "stop": "Zatrzymaj odpowiedź",
+    "stop": "Zatrzymaj generowanie odpowiedzi",
     "send": "Wyślij wiadomość",
     "copy": "Kopiuj odpowiedź",
     "copyMessage": "Kopiuj wiadomość",
     "editMessage": "Edytuj wiadomość",
     "updateMessage": "Aktualizuj wiadomość",
-    "regenerate": "Wygeneruj odpowiedź",
+    "regenerate": "Wygeneruj odpowiedź ponownie",
     "helpful": "Pomocne",
     "notHelpful": "Niepomocne",
-    "readAloud": "Odczytuj odpowiedź",
-    "stopReading": "Przestań czytać odpowiedź",
-    "feedbackError": "Twoja opinia nie może zostać zapisana. Spróbuj ponownie.",
+    "readAloud": "Przeczytaj odpowiedź na głos",
+    "stopReading": "Zatrzymaj odczytywanie odpowiedzi",
+    "feedbackError": "Nie udało się zapisać Twojej opinii. Spróbuj ponownie.",
     "exportMarkdown": "Eksportuj jako Markdown",
     "exportConversation": {
-      "action": "Eksportuj konwersację jako Markdown",
-      "failedTitle": "Nie można wyeksportować konwersacji",
+      "action": "Eksportuj rozmowę w formacie Markdown",
+      "failedTitle": "Nie udało się wyeksportować rozmowy",
       "failedDescription": "Homarr nie mógł załadować tej rozmowy. Spróbuj ponownie."
     },
     "reasoning": "Myślenie",
@@ -10303,7 +10303,7 @@
     "removeAttachment": "Usuń załącznik",
     "downloadFile": "Pobierz {name}",
     "attachedImage": "Dołączony obraz",
-    "externalImageBlocked": "Zewnętrzne zdjęcie zablokowane dla prywatności",
+    "externalImageBlocked": "Zablokowano obraz z zewnętrznego źródła, aby chronić prywatność",
     "image": {
       "loading": "Ładowanie obrazu",
       "failed": "Nie można załadować tego obrazu.",
@@ -10314,7 +10314,7 @@
     "attachments": {
       "add": "Dołącz obraz lub dokument",
       "errorTitle": "Nie można dodać załącznika",
-      "imageUnsupported": "Wybrany model nie obsługuje wprowadzania obrazu."
+      "imageUnsupported": "Wybrany model nie przyjmuje obrazów."
     },
     "mentions": {
       "menu": "Dodaj kontekst Homarr",
@@ -10330,18 +10330,18 @@
     },
     "markdown": {
       "diagram": "Schemat",
-      "renderingDiagram": "Renderowanie wykresu…",
-      "diagramUnavailable": "Ten schemat nie może być wyrenderowany."
+      "renderingDiagram": "Rysowanie schematu…",
+      "diagramUnavailable": "Nie udało się wyświetlić tego schematu."
     },
     "commands": {
-      "menu": "Polecenia asystenta",
+      "menu": "Polecenia Asystenta",
       "hint": "Wybierz punkt wyjścia lub wpisz /, aby wyświetlić polecenia, albo @, aby dodać kontekst. Edytuj swoją wiadomość przed wysłaniem.",
       "empty": "Nie znaleziono pasujących poleceń. Spróbuj użyć /health, /explore, /media, /style lub /design-widget.",
-      "health": "Przygotuj przegląd usług i ich stanu",
-      "explore": "Przygotuj przegląd tej instancji Homarr",
-      "media": "Przygotuj wyszukiwanie mediów",
-      "style": "Przygotuj wygląd tablicy lub niestandardową zmianę CSS",
-      "designWidget": "Przygotuj jedną szybką wersję niestandardowego widżetu"
+      "health": "Znajdź problemy z działaniem usług i sprawdź proponowane rozwiązania",
+      "explore": "Zobacz swoje aplikacje, tablice i dostępne działania",
+      "media": "Znajdź film lub serial, o który możesz poprosić",
+      "style": "Popraw układ, wygląd lub kod CSS tablicy",
+      "designWidget": "Utwórz niestandardowy widżet z użyciem swoich integracji"
     },
     "usage": {
       "tokens": "tokeny",
@@ -10352,17 +10352,17 @@
       "capacity": "Pojemność",
       "input": "Input",
       "output": "Output",
-      "cached": "Pamięć podręczna",
-      "cacheWrite": "Zapisywanie pamięci podręcznej",
+      "cached": "Dane wejściowe z pamięci podręcznej",
+      "cacheWrite": "Zapis do pamięci podręcznej",
       "reasoning": "Rozumowanie",
       "inputShort": "wejście",
       "outputShort": "wyjście",
-      "cachedShort": "pamięć podręczna",
+      "cachedShort": "z pamięci podręcznej",
       "reasoningShort": "rozumowanie",
       "firstOutput": "Pierwszy fragment odpowiedzi",
       "homarrTiming": "Pomiar Homarr",
       "endToEnd": "Całkowity czas odpowiedzi",
-      "observedThroughput": "Obserwowana przepustowość",
+      "observedThroughput": "Zmierzona przepustowość",
       "providerTiming": "Dane od dostawcy",
       "loadingProviderDetails": "Ładowanie szczegółów generowania…",
       "providerDetailsPending": "OpenRouter nadal przetwarza część szczegółów generowania odpowiedzi. Otwórz ten widok ponownie, aby spróbować jeszcze raz.",
@@ -10372,24 +10372,24 @@
       "providerThroughput": "Przepustowość dostawcy",
       "fallbacks": "Przełączenia awaryjne",
       "fallbackLatency": "Opóźnienie przełączenia awaryjnego",
-      "cacheDiscount": "Rabat pamięci podręcznej",
-      "normalizedTokens": "Znormalizowane dane wejściowe i wyjściowe OpenRouter",
+      "cacheDiscount": "Rabat za użycie pamięci podręcznej",
+      "normalizedTokens": "Znormalizowane tokeny wejściowe / wyjściowe OpenRouter",
       "byok": "BYOK",
       "cost": "Koszt",
-      "reported": "Zgłoszone przez dostawcę",
+      "reported": "Według dostawcy",
       "estimated": "Oszacowano na podstawie cennika modelu",
       "upstreamCost": "Wnioskowanie po stronie dostawcy",
       "webSearches": "Wyszukiwania internetowe",
       "finishReason": "Powód zakończenia",
-      "notReported": "Niezgłoszone",
+      "notReported": "Brak danych",
       "agentSteps": "Kroki agenta",
       "step": "Krok {number}",
-      "generation": "Generacja"
+      "generation": "Generowanie"
     },
     "toolInput": "Input",
     "toolOutput": "Output",
     "toolActivity": {
-      "iconSearch": "Szukam ikon \"{query}\"",
+      "iconSearch": "Wyszukiwanie ikon pasujących do „{query}”",
       "iconBrowse": "Przeglądanie dostępnych ikon"
     },
     "toolNavigation": {
@@ -10403,16 +10403,16 @@
       "sources": "{count, plural, one {# źródło} few {# źródła} many {# źródeł} other {# źródła}}"
     },
     "responseError": {
-      "title": "Asystent nie mógł zakończyć",
-      "description": "Spróbuj ponownie. Jeśli problem będzie się powtarzał, poproś administratora o weryfikację skonfigurowanego punktu końcowego modelu."
+      "title": "Asystent nie mógł dokończyć odpowiedzi",
+      "description": "Spróbuj ponownie. Jeśli problem będzie się powtarzał, poproś administratora o sprawdzenie skonfigurowanego punktu końcowego modelu."
     },
     "toolPreparationError": {
       "title": "Nie można przygotować tego żądania",
-      "description": "Model zatrzymał się zanim podał kompletne szczegóły. Ponów próbę odpowiedzi lub opisz wniosek ponownie. Nie wprowadzono żadnych zmian."
+      "description": "Model przerwał działanie, zanim przekazał wszystkie potrzebne informacje. Wygeneruj odpowiedź ponownie lub jeszcze raz opisz, co chcesz zrobić. Nie wprowadzono żadnych zmian."
     },
     "busy": {
       "title": "Asystent już pracuje",
-      "description": "Poczekaj na bieżącą odpowiedź lub otwórz ją, aby zatrzymać działanie."
+      "description": "Poczekaj na odpowiedź lub otwórz ją, aby zatrzymać generowanie."
     },
     "pendingAction": {
       "answerTitle": "Wymagana odpowiedź",
@@ -10420,26 +10420,26 @@
       "formTitle": "Przejrzyj szczegóły aplikacji",
       "boardFormTitle": "Sprawdź zmiany na tablicy",
       "review": "Przeglądaj",
-      "sendBlocked": "Rozwiąż oczekujące zapytanie przed wysłaniem"
+      "sendBlocked": "Przed wysłaniem wiadomości odpowiedz na oczekującą prośbę"
     },
     "activity": {
       "thinking": "Asystent myśli",
-      "working": "Praca nad twoim pytaniem",
+      "working": "Przetwarzanie Twojego polecenia",
       "ready": "Odpowiedź gotowa",
       "completed": "Otwórz odpowiedź",
       "approval": "Wymagane zatwierdzenie",
       "failed": "Asystent wymaga uwagi",
-      "expand": "Otwórz odpowiedź asystenta",
-      "dismiss": "Odrzuć aktywność asystenta"
+      "expand": "Otwórz odpowiedź Asystenta",
+      "dismiss": "Ukryj aktywność Asystenta"
     },
-    "scrollToLatest": "Przewiń do najnowszych",
+    "scrollToLatest": "Przewiń do najnowszej wiadomości",
     "refresh": {
       "action": "Odśwież bieżący widok",
       "working": "Odświeżanie bieżącego widoku",
-      "completeTitle": "Zobacz odświeżone",
-      "completeDescription": "Widoczne dane Homarr zostały przeładowane.",
+      "completeTitle": "Odświeżono widok",
+      "completeDescription": "Ponownie wczytano dane widoczne w Homarr.",
       "failedTitle": "Nie można odświeżyć widoku",
-      "failedDescription": "Zmiana może być nadal zapisana. Spróbuj ponownie odświeżyć."
+      "failedDescription": "Zmiana mogła zostać zapisana mimo błędu odświeżania. Spróbuj ponownie odświeżyć widok."
     },
     "askUser": {
       "preparing": "Przygotowywanie pytania",
@@ -10448,47 +10448,47 @@
       "otherLabel": "Twoja odpowiedź",
       "otherPlaceholder": "Wpisz inną odpowiedź…",
       "submit": "Wyślij odpowiedź",
-      "cancelOther": "Anuluj inną odpowiedź",
+      "cancelOther": "Anuluj wpisywanie własnej odpowiedzi",
       "optionKind": {
         "affirmative": "Potwierdź",
         "negative": "Odrzuć",
         "alternative": "Opcja",
-        "custom": "Własny"
+        "custom": "Własna odpowiedź"
       }
     },
     "configureApp": {
       "title": "Przejrzyj szczegóły aplikacji",
       "description": "Wybierz lokalną ikonę i wprowadź zmiany, zanim Asystent poprosi o zatwierdzenie utworzenia aplikacji.",
       "preparing": "Przygotowywanie szczegółów aplikacji",
-      "continue": "Użyj tych szczegółów",
+      "continue": "Użyj tych danych",
       "ready": "Szczegóły aplikacji gotowe",
-      "automaticContinue": "Używanie tych danych aplikacji automatycznie"
+      "automaticContinue": "Automatyczne użycie tych danych aplikacji"
     },
     "configureBoardSettings": {
       "title": "Sprawdź zmiany na tablicy",
       "loading": "Wczytywanie bieżących ustawień tablicy",
-      "loadErrorTitle": "Ustawienia tablicy nie mogły zostać załadowane",
-      "loadErrorDescription": "Tablica może już nie istnieć, lub nie masz uprawnień do jej modyfikowania.",
+      "loadErrorTitle": "Nie udało się wczytać ustawień tablicy",
+      "loadErrorDescription": "Tablica może już nie istnieć albo możesz nie mieć uprawnień do jej edycji.",
       "proposedCount": "Asystent zaproponował {count, plural, one {# pole} few {# pola} many {# pól} other {# pola}}",
       "changeCount": "{count, plural, one {# gotowa zmiana} few {# gotowe zmiany} many {# gotowych zmian} other {# gotowej zmiany}}",
-      "ready": "Gotowe zmiany tablicy",
-      "cancelled": "Bieżące ustawienia tablicy przechowywane",
+      "ready": "Zmiany na tablicy są gotowe",
+      "cancelled": "Zachowano bieżące ustawienia tablicy",
       "noChanges": "Żadne ustawienia nie zmienią się",
       "keepCurrent": "Zachowaj bieżące ustawienia",
-      "continue": "Kontynuuj do zatwierdzenia",
-      "automaticContinue": "Automatyczne akceptowanie proponowanych zmian na tablicy",
-      "resetAll": "Resetuj wszystkie zmiany",
+      "continue": "Przejdź do zatwierdzenia",
+      "automaticContinue": "Automatyczne przyjmowanie proponowanych zmian na tablicy",
+      "resetAll": "Cofnij wszystkie zmiany",
       "tabs": {
         "css": "Niestandardowy CSS",
         "appearance": "Wygląd",
         "background": "Tło",
         "general": "Ogólne"
       },
-      "cssDescription": "Edytuj kompletny arkusz stylów. Istniejące zasady są zachowane, chyba że zostaną usunięte tutaj.",
+      "cssDescription": "Edytuj cały arkusz stylów. Istniejące reguły CSS pozostaną bez zmian, chyba że je tutaj usuniesz.",
       "cssCharacters": "{count} z 16384 znaków",
       "copyCss": "Kopiuj CSS",
       "restoreCss": "Przywróć bieżący CSS",
-      "remoteCssTitle": "Ten CSS ładuje zdalny zasób",
+      "remoteCssTitle": "Ten kod CSS wczytuje zasób zewnętrzny",
       "remoteCssDescription": "Podczas wczytywania tablicy importowane arkusze stylów i zdalne adresy URL powodują nawiązanie połączenia z innym serwerem. Sprawdź je przed kontynuowaniem."
     },
     "configureWidget": {
@@ -10497,12 +10497,12 @@
       "review": "Przejrzyj widżet i integracje",
       "ready": "Konfiguracja widżetu gotowa",
       "cancelled": "Widżet nie został dodany",
-      "automaticContinue": "Automatyczne akceptowanie proponowanej konfiguracji widżetu",
-      "definitionLoadErrorTitle": "Nie można załadować ustawień widżetu",
-      "definitionLoadErrorDescription": "Homarr nie mógł załadować ustawień tego widżetu. Spróbuj ponownie.",
-      "loadErrorTitle": "Integracje nie mogły zostać załadowane",
-      "loadErrorDescription": "Homarr nie mógł załadować integracji dostępnej dla tego widżetu.",
-      "noIntegrationTitle": "Wymagana jest kompatybilna integracja",
+      "automaticContinue": "Automatyczne przyjmowanie proponowanej konfiguracji widżetu",
+      "definitionLoadErrorTitle": "Nie udało się wczytać ustawień widżetu",
+      "definitionLoadErrorDescription": "Homarr nie mógł wczytać ustawień tego widżetu. Spróbuj ponownie.",
+      "loadErrorTitle": "Nie udało się wczytać integracji",
+      "loadErrorDescription": "Homarr nie mógł wczytać integracji dostępnych dla tego widżetu.",
+      "noIntegrationTitle": "Wymagana jest zgodna integracja",
       "noIntegrationDescription": "Zanim dodasz widżet do tablicy, skonfiguruj obsługiwaną przez niego integrację.",
       "connectIntegration": "Połącz usługę",
       "manageIntegrations": "Zarządzaj integracjami",
@@ -10512,18 +10512,18 @@
     },
     "approvalRequired": "Wymagane zatwierdzenie",
     "complete": "Zakończono",
-    "denied": "Odmowa",
+    "denied": "Odrzucono",
     "failed": "Niepowodzenie",
     "working": "W toku",
-    "approvalDescription": "Przejrzyj tę zmianę przed jej uruchomieniem.",
+    "approvalDescription": "Sprawdź proponowaną zmianę przed jej wprowadzeniem.",
     "approveAndRun": "Zatwierdź i uruchom",
     "deny": "Odrzuć",
     "approvalError": "Nie udało się zapisać Twojej odpowiedzi. Spróbuj ponownie.",
     "autoApproval": {
-      "label": "Zatwierdzenia automatyczne",
-      "composerLabel": "Zatwierdź dla mnie",
-      "title": "Zatwierdzenia automatyczne",
-      "description": "Automatycznie przygotowuj formularze i zatwierdzaj chronione zmiany dla tej rozmowy. Pytania nadal czekają na Twoją odpowiedź, a Twoje uprawnienia Homarr nadal obowiązują. To wyłącza się po przełączeniu rozmowy.",
+      "label": "Automatyczne zatwierdzanie",
+      "composerLabel": "Zatwierdzaj za mnie",
+      "title": "Automatyczne zatwierdzanie",
+      "description": "W tej rozmowie Asystent automatycznie przygotuje formularze i zatwierdzi zmiany wymagające zgody. Na pytania nadal odpowiadasz samodzielnie i wciąż obowiązują Twoje uprawnienia w Homarr. Po przełączeniu na inną rozmowę ta opcja się wyłączy.",
       "enable": "Włącz dla tej rozmowy",
       "disable": "Wyłącz automatyczne zatwierdzanie",
       "enabled": "Automatyczne zatwierdzanie jest włączone",
