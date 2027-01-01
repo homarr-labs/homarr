@@ -22,15 +22,20 @@ type AppLink = Pick<typeof apps.$inferSelect, "dockerContainer" | "href">;
 const getPlacedApps = (board: BoardWithLayoutPositions) => {
   const tiles = board.items.flatMap((item) => {
     if (item.kind !== "app" || !item.options) return [];
-    const options = parse<{ appId?: string; dockerContainer?: { value: string } | null }>(item.options);
-    return options.appId ? [{ appId: options.appId, override: options.dockerContainer?.value }] : [];
+    try {
+      const { appId, dockerContainer } = parse<{ appId?: unknown; dockerContainer?: { value?: unknown } }>(
+        item.options,
+      );
+      if (typeof appId !== "string" || !appId) return [];
+      return [{ appId, override: typeof dockerContainer?.value === "string" ? dockerContainer.value : undefined }];
+    } catch {
+      // Unreadable options cannot identify a duplicate. The tile still occupies its saved cells.
+      return [];
+    }
   });
   return {
     query: {
-      where: inArray(
-        apps.id,
-        tiles.map((tile) => tile.appId),
-      ),
+      where: inArray(apps.id, [...new Set(tiles.map((tile) => tile.appId))]),
       columns: { id: true, dockerContainer: true, href: true },
     } as const,
     links(rows: (AppLink & { id: string })[]) {
