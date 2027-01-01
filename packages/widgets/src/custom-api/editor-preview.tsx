@@ -7,7 +7,11 @@ import { useQuery } from "@tanstack/react-query";
 
 import { clientApi, fetchApi } from "@homarr/api/client";
 import { isRecord } from "@homarr/common";
-import { getCustomWidgetConfirmation } from "@homarr/custom-widgets/core";
+import {
+  getCustomWidgetConfirmation,
+  getCustomWidgetDefaultOptions,
+  normalizeCustomWidgetOptions,
+} from "@homarr/custom-widgets/core";
 
 import { WidgetQueryLoadingState } from "../common/query-state-indicator";
 import type { WidgetComponentProps } from "../definition";
@@ -36,7 +40,8 @@ export const CustomWidgetEditorPreview = ({ options }: Pick<WidgetComponentProps
     refetchOnWindowFocus: false,
     queryFn: async ({ signal }) => {
       const stored = await utils.customWidget.get.fetch({ id: definitionId });
-      const configuration: unknown = JSON.parse(configurationKey);
+      const parsedConfiguration: unknown = JSON.parse(configurationKey);
+      const rawConfiguration = isRecord(parsedConfiguration) ? parsedConfiguration : {};
       const definition = {
         $schema: stored.$schema,
         name: stored.name,
@@ -47,11 +52,18 @@ export const CustomWidgetEditorPreview = ({ options }: Pick<WidgetComponentProps
         options: stored.options,
         template: stored.template,
       };
+      const definitionVersion = stored.updatedAt instanceof Date ? stored.updatedAt.getTime() : undefined;
+      let configuration: Record<string, unknown>;
+      if (definitionVersion !== undefined && configurationVersion === definitionVersion) {
+        configuration = { ...getCustomWidgetDefaultOptions(definition.options), ...rawConfiguration };
+      } else {
+        configuration = normalizeCustomWidgetOptions(definition.options, rawConfiguration);
+      }
       signal.throwIfAborted();
       const created = await fetchApi.customWidget.previewCreate.mutate({
         definitionId,
         definition,
-        options: isRecord(configuration) ? configuration : {},
+        options: configuration,
       });
       signal.throwIfAborted();
       const entries = await Promise.all(
