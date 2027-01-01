@@ -25,6 +25,8 @@ export interface SystemHealthMonitoring {
   cpuTemp: number | undefined;
   fileSystem: {
     deviceName: string;
+    /** Optional filesystem label for display. Keep using deviceName for matching. */
+    label?: string;
     hasMatchingDisk?: boolean;
     used: string;
     available: string;

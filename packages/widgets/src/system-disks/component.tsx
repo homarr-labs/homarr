@@ -105,6 +105,7 @@ const getDiskProgressColor = (healthy: boolean | null | undefined) => {
 
 interface SystemDiskCardProps {
   deviceName: string;
+  label?: string;
   percentage: number;
   displayText: string;
   temperature: number | null | undefined;
@@ -121,6 +122,7 @@ interface SystemDiskCardProps {
 
 const SystemDiskCard = ({
   deviceName,
+  label,
   percentage,
   displayText,
   temperature,
@@ -193,9 +195,16 @@ const SystemDiskCard = ({
       >
         <Group justify="space-between" wrap="nowrap" style={{ zIndex: 1, minWidth: 0 }}>
           <div style={{ minWidth: 0, flex: 1 }}>
-            <Text fw={700} size={isAdvanced ? "sm" : undefined} truncate="end">
-              {deviceName}
-            </Text>
+            <Group gap="xs" wrap="nowrap">
+              <Text fw={700} size={isAdvanced ? "sm" : undefined} truncate="end">
+                {label ?? deviceName}
+              </Text>
+              {label && label !== deviceName && (
+                <Text size="xs" flex="none" maw="50%" truncate="end">
+                  {deviceName}
+                </Text>
+              )}
+            </Group>
             {integrationName && (
               <Text size="xs" c="dimmed" truncate="end">
                 {integrationName}
@@ -321,6 +330,7 @@ export default function SystemResources({
               <SystemDiskCard
                 key={`${integrationId}:${item.deviceName}`}
                 deviceName={item.deviceName}
+                label={item.label}
                 percentage={item.percentage}
                 displayText={
                   isAdvanced
