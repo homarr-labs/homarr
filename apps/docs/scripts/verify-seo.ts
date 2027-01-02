@@ -15,7 +15,9 @@ const robots = await readFile(path.join(outputDirectory, "robots.txt"), "utf8");
 assert(robots.includes(`Sitemap: ${origin}/sitemap.xml`), "Robots must advertise this site's sitemap");
 assert(!/^Disallow:\s*\/\s*$/m.test(robots), "Robots must not block the entire public site");
 
-const files = (await readdir(outputDirectory, { recursive: true })).filter((file) => /(?:^|\/)index\.html$/.test(file));
+const files = (await readdir(outputDirectory, { recursive: true }))
+  .map((file) => file.replaceAll(path.sep, "/"))
+  .filter((file) => /(?:^|\/)index\.html$/.test(file));
 const canonicalPages = new Set<string>();
 let excluded = 0;
 
