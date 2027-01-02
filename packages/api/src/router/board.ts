@@ -12,7 +12,7 @@ import type { GridAlgorithmItem } from "@homarr/common";
 import type { DeviceType } from "@homarr/common/server";
 import { createLogger } from "@homarr/core/infrastructure/logs";
 import type { Database, HomarrDatabasePostgresql, InferInsertModel, InferSelectModel, SQL } from "@homarr/db";
-import { and, asc, eq, gt, gte, handleTransactionsAsync, inArray, isNull, like, lt, not, or, sql } from "@homarr/db";
+import { and, asc, eq, gt, gte, handleTransactionsAsync, inArray, isNull, lt, not, or, sql } from "@homarr/db";
 import { createDbInsertCollectionWithoutTransaction } from "@homarr/db/collection";
 import { seedProtectedBoardLayoutsAsync } from "@homarr/db/migrations/seed";
 import type { BoardWithLayoutPositions } from "@homarr/db/queries";
@@ -101,6 +101,7 @@ import { throwIfActionForbiddenAsync } from "./board/board-access";
 import { updateStoredItemOptionsAsync } from "./board/item-options";
 import { getLayoutsToSave } from "./board/layouts-to-save";
 import { throwIfIntegrationActionsForbiddenAsync } from "./integration/integration-access";
+import { nameContains } from "./name-search";
 import {
   throwIfCustomWidgetBoardDuplicationForbidden,
   throwIfCustomWidgetPlacementChangeForbidden,
@@ -261,7 +262,7 @@ const searchAccessibleBoardsAsync = async (
 
   const foundBoards = await ctx.db.query.boards.findMany({
     where: and(
-      like(boards.name, `%${query}%`),
+      nameContains(boards.name, query),
       ctx.session?.user.permissions.includes("board-view-all")
         ? undefined
         : or(eq(boards.isPublic, true), eq(boards.creatorId, ctx.session?.user.id ?? ""), inArray(boards.id, boardIds)),

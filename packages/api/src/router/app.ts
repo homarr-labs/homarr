@@ -5,7 +5,7 @@ import type { Session } from "@homarr/auth";
 import { createId } from "@homarr/common";
 import { env } from "@homarr/common/env";
 import type { Database, InferSelectModel } from "@homarr/db";
-import { asc, eq, inArray, like } from "@homarr/db";
+import { asc, eq, inArray } from "@homarr/db";
 import { apps, integrations } from "@homarr/db/schema";
 import { selectAppSchema } from "@homarr/db/validationSchemas";
 import { fetchWebsiteMetadataAsync, getIconForName, getIconForWebsiteAsync } from "@homarr/icons";
@@ -24,6 +24,7 @@ import { createTRPCRouter, permissionRequiredProcedure, protectedProcedure, publ
 import { AppAccessControl } from "./app/app-access-control";
 import { validateAppDockerContainerAsync } from "./app/docker-container-link";
 import { getLocalIconAccess } from "./medias/local-icon-access";
+import { nameContains } from "./name-search";
 
 const defaultIcon = "https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons@master/svg/homarr.svg";
 
@@ -49,7 +50,7 @@ export const appRouter = createTRPCRouter({
     .input(paginatedSchema)
     .output(z.object({ items: z.array(selectAppSchema), totalCount: z.number() }))
     .query(async ({ input, ctx }) => {
-      const whereQuery = input.search ? like(apps.name, `%${input.search.trim()}%`) : undefined;
+      const whereQuery = input.search ? nameContains(apps.name, input.search.trim()) : undefined;
       const totalCount = await ctx.db.$count(apps, whereQuery);
 
       const dbApps = await ctx.db.query.apps.findMany({
@@ -118,7 +119,7 @@ export const appRouter = createTRPCRouter({
       }
 
       const results = await ctx.db.query.apps.findMany({
-        where: like(apps.name, `%${input.query}%`),
+        where: nameContains(apps.name, input.query),
         orderBy: asc(apps.name),
         limit: input.limit,
       });
