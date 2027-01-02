@@ -61,7 +61,7 @@ export class NzbGetIntegration extends Integration implements IDownloadClientInt
             index,
             name: file.Name,
             size: file.FileSizeLo + file.FileSizeHi * Math.pow(2, 32),
-            time: (dayjs().unix() - file.HistoryTime) * 1000,
+            time: Math.min(file.HistoryTime * 1000 - dayjs().valueOf(), -1),
             added: (file.HistoryTime - file.DownloadTimeSec) * 1000,
             state,
             progress: 1,
