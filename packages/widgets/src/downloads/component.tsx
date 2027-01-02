@@ -768,7 +768,7 @@ export default function DownloadClientsWidget({
     for (const item of data) {
       stateCounts[item.state] = (stateCounts[item.state] ?? 0) + 1;
       totalSize += item.size;
-      completedSize += item.received ?? item.size * item.progress;
+      completedSize += item.size * item.progress;
     }
     return { stateCounts, totalSize, completedSize, totalItems: data.length };
   }, [data]);
