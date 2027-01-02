@@ -78,6 +78,16 @@ authentication pages.
 
 ![Default instance language](./img/culture.png)
 
+## OIDC single sign-on
+
+**Callback URL** is the redirect URI to allow in your identity provider. It is derived from the address you use to open
+Homarr, so open the settings through the same address your users sign in with.
+
+**Test discovery** fetches the discovery document of `AUTH_OIDC_ISSUER` from the Homarr server and shows the endpoints it
+found or why the test failed. It does not check the client ID or client secret.
+
+OIDC is configured with [environment variables](/docs/advanced/single-sign-on#oidc-configuration).
+
 ## Crawling and indexing
 
 These options set crawler directives:

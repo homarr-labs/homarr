@@ -1,6 +1,7 @@
 import { TRPCError } from "@trpc/server";
 import { z } from "zod/v4";
 
+import { isProviderEnabled, testOidcDiscoveryAsync } from "@homarr/auth/server";
 import type { Database } from "@homarr/db";
 import { and, eq, inArray } from "@homarr/db";
 import {
@@ -140,6 +141,13 @@ export const serverSettingsRouter = createTRPCRouter({
     .mutation(async ({ ctx, input }) => {
       return await saveBoardSettingsAsync(ctx.db, input);
     }),
+  // Is a mutation because it sends a request to the identity provider on demand
+  testOidcDiscovery: permissionRequiredProcedure.requiresPermission("admin").mutation(async () => {
+    if (!isProviderEnabled("oidc")) {
+      throw new TRPCError({ code: "PRECONDITION_FAILED", message: "The OIDC provider is not enabled" });
+    }
+    return await testOidcDiscoveryAsync();
+  }),
   saveSettings: permissionRequiredProcedure
     .requiresPermission("admin")
     .input(
