@@ -1,5 +1,15 @@
-:global(html):has(.viewport) {
-  scrollbar-gutter: stable;
+/* Chromium's overlay mode ignores the stable gutter, but our styled scrollbar
+   still takes up space. Reserve its track on the body so dialogs can lock scrolling. */
+@supports selector(::-webkit-scrollbar) {
+  :global(body):has(.viewport) {
+    overflow-y: scroll;
+  }
+}
+
+@supports not selector(::-webkit-scrollbar) {
+  :global(html):has(.viewport) {
+    scrollbar-gutter: stable;
+  }
 }
 
 .viewport {
