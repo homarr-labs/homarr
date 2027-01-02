@@ -170,7 +170,7 @@ const MediaRequestCard = ({ request, isTiny, showIntegrationSource, canInteract,
             <Group justify="space-between" gap="xs" className="mediaRequests-list-item-top-group">
               <Group gap="xs" wrap="nowrap" miw={0}>
                 <Text className="mediaRequests-list-item-media-year" size="xs">
-                  {toValidDate(request.airDate)?.getFullYear() ?? t("toBeDetermined")}
+                  {toValidDate(request.airDate)?.getUTCFullYear() ?? t("toBeDetermined")}
                 </Text>
                 {!isTiny && (
                   <Badge
