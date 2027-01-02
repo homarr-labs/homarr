@@ -175,7 +175,7 @@ export function getImportReview(value: unknown): ImportReview | null {
 
 /** Deployment bindings never travel with an exported or published widget. */
 export function exportCustomWidgetDefinition(widget: HomarrCustomWidgetV2): HomarrCustomWidgetV2 {
-  return {
+  const exported = {
     ...widget,
     sources: Object.fromEntries(
       Object.entries(widget.sources).map(([id, source]) => {
@@ -185,4 +185,6 @@ export function exportCustomWidgetDefinition(widget: HomarrCustomWidgetV2): Homa
       }),
     ),
   };
+  if (exported.iconUrl?.startsWith("/")) delete exported.iconUrl;
+  return exported;
 }

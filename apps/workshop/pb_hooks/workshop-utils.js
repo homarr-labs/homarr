@@ -69,14 +69,40 @@ const getSubmissionIntegrationKinds = (record) => {
   return [...new Set(kinds)].slice(0, 8);
 };
 
-const isManifestHttpUrl = (value) => {
+const decodeIconQueryKey = (key) => {
+  try {
+    return decodeURIComponent(key.replace(/\+/g, " "));
+  } catch {
+    return key;
+  }
+};
+
+const hasIconQueryCredentials = (value) => {
+  const query = /^[^?#]*\?([^#]*)/.exec(value)?.[1];
+  if (!query) return false;
+  return query.split("&").some((entry) => {
+    const separator = entry.indexOf("=");
+    if (separator < 1 || separator === entry.length - 1) return false;
+    const key = decodeIconQueryKey(entry.slice(0, separator))
+      .replace(/([a-z0-9])([A-Z])/g, "$1 $2")
+      .replace(/[^A-Za-z0-9]+/g, " ")
+      .trim();
+    return /(?:^| )(?:auth(?:entication|orization)?|credentials?|pass(?:word|wd)s?|secrets?|tokens?|(?:api|access|private|signing) keys?)$/i.test(
+      key,
+    );
+  });
+};
+
+const isManifestHttpUrl = (value, fieldName) => {
   if (!isManifestString(value, 2048) || !/^https?:\/\//i.test(value)) return false;
   const authority = /^https?:\/\/([^/?#]+)/i.exec(value)?.[1];
-  if (!authority || authority.includes("@") || /\?[^#]+|#[\s\S]+/.test(value)) return false;
-  const field = new URLField({ name: "baseUrl", required: true });
+  if (!authority || authority.includes("@")) return false;
+  if (fieldName === "baseUrl" && /\?[^#]+|#[\s\S]+/.test(value)) return false;
+  const field = new URLField({ name: fieldName, required: true });
   const record = new Record(new Collection());
-  record.set("baseUrl", value);
+  record.set(fieldName, value);
   try {
+    if (fieldName === "iconUrl" && (/[\\\s]/.test(value) || hasIconQueryCredentials(value))) return false;
     field.validateValue(new Context(), $app, record);
     return true;
   } catch {
@@ -114,7 +140,7 @@ const validateSubmissionManifest = (record) => {
     !isManifestString(manifest.template, 50_000) ||
     (manifest.description !== undefined &&
       (typeof manifest.description !== "string" || manifest.description.length > 512)) ||
-    (manifest.iconUrl !== undefined && !isManifestString(manifest.iconUrl, 2048))
+    (manifest.iconUrl !== undefined && !isManifestHttpUrl(manifest.iconUrl, "iconUrl"))
   ) {
     rejectRequest("Widget manifest has invalid name, template, description or iconUrl fields");
   }
@@ -130,7 +156,7 @@ const validateSubmissionManifest = (record) => {
     const validSource =
       source.type === "integration"
         ? isKnownHttpIntegrationKind(source.integrationKind)
-        : (source.type === undefined || source.type === "http") && isManifestHttpUrl(source.baseUrl);
+        : (source.type === undefined || source.type === "http") && isManifestHttpUrl(source.baseUrl, "baseUrl");
     if (!validSource) rejectRequest("Widget manifest has an invalid source declaration");
   }
 };

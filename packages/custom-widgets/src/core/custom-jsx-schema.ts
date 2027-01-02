@@ -2,7 +2,7 @@ import { z } from "zod/v4";
 
 import { prepareCustomJsxTemplate, validateCustomJsxTemplate } from "../jsx/analyzer";
 import { CUSTOM_JSX_BINDING_IDENTIFIER_PATTERN } from "../jsx/policy";
-import { validateCredentialFreeExport, validatePrototypeKeys } from "./definition-security";
+import { validateCredentialFreeExport, validateIconCredentials, validatePrototypeKeys } from "./definition-security";
 import { customWidgetOptionsSchema } from "./options-schema";
 import {
   collectCustomWidgetRequestReferences,
@@ -97,19 +97,33 @@ export const customWidgetSecretsInputSchema = z
     });
   });
 
+const portableIconUrlSchema = z
+  .string()
+  .max(2048, { abort: true })
+  .refine(
+    (value) =>
+      /^https?:\/\/[^/?#@]+(?:[/?#]|$)/iu.test(value) &&
+      !/[\\\s\p{Cc}]/u.test(value) &&
+      getCustomWidgetHttpUrlIssue(value) === null,
+    "Widget icons must use an unambiguous HTTP or HTTPS URL without embedded credentials",
+  )
+  .url()
+  .superRefine(validateIconCredentials);
+
+const localIconUrlSchema = z
+  .string()
+  .max(2048)
+  .regex(/^\/api\/user-medias\/[A-Za-z0-9_-]+$/u);
+
 export const customWidgetDefinitionSchema = z
   .strictObject({
     $schema: z.literal(CUSTOM_WIDGET_SCHEMA),
     name: z.string().trim().min(1).max(128),
     description: z.string().max(512).optional(),
     iconUrl: z
-      .string()
-      .refine(
-        (value) => getCustomWidgetHttpUrlIssue(value) === null,
-        "Widget icons must use an unambiguous HTTP or HTTPS URL without embedded credentials",
-      )
-      .url()
-      .max(2048)
+      .union([portableIconUrlSchema, localIconUrlSchema], {
+        error: "Use an uploaded image or an HTTP or HTTPS icon URL without credentials",
+      })
       .optional(),
     sources: customWidgetSourcesSchema,
     requests: customWidgetRequestsSchema,
@@ -354,7 +368,9 @@ export const customWidgetUpdateSchema = customWidgetAuthoringUpdateSchema.safeEx
   id: z.string().min(1),
   secrets: customWidgetSecretsInputSchema.optional(),
 });
-export const customWidgetImportSchema = customWidgetDefinitionSchema;
+export const customWidgetImportSchema = customWidgetDefinitionSchema.safeExtend({
+  iconUrl: portableIconUrlSchema.optional(),
+});
 export type CustomWidgetCreateInput = z.infer<typeof customWidgetCreateSchema>;
 export type CustomWidgetUpdateInput = z.infer<typeof customWidgetUpdateSchema>;
 export type CustomWidgetImport = z.infer<typeof customWidgetImportSchema>;
