@@ -8,13 +8,14 @@ interface PingDotProps {
   icon: TablerIcon;
   color: MantineColor;
   tooltip: string;
+  className?: string;
 }
 
-export const PingDot = ({ color, tooltip, ...props }: PingDotProps) => {
+export const PingDot = ({ color, tooltip, className, ...props }: PingDotProps) => {
   const { pingIconsEnabled } = useSettings();
 
   return (
-    <Box bottom={10} right={10} pos="absolute" display={"flex"}>
+    <Box className={className} bottom={10} right={10} pos="absolute" display={"flex"}>
       <Tooltip multiline label={tooltip} maw={350}>
         {pingIconsEnabled ? (
           <props.icon style={{ width: 12, height: 12 }} strokeWidth={4} color={color} />

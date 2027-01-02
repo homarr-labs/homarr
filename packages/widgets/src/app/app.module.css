@@ -61,3 +61,19 @@
 .containerToggle[data-disabled] {
   cursor: default;
 }
+
+@media (prefers-reduced-motion: no-preference) {
+  .containerStatusPending {
+    animation: containerStatusPulse 1.6s ease-in-out infinite alternate;
+  }
+}
+
+@keyframes containerStatusPulse {
+  from {
+    opacity: 1;
+  }
+
+  to {
+    opacity: 0.55;
+  }
+}

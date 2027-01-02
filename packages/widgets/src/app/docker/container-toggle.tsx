@@ -2,7 +2,14 @@
 
 import type { ComponentProps } from "react";
 import { Box, rem, Tooltip, UnstyledButton, VisuallyHidden } from "@mantine/core";
-import { IconCheck, IconMinus, IconPlayerPlayFilled, IconPlayerStopFilled, IconX } from "@tabler/icons-react";
+import {
+  IconCheck,
+  IconClock,
+  IconMinus,
+  IconPlayerPlayFilled,
+  IconPlayerStopFilled,
+  IconX,
+} from "@tabler/icons-react";
 
 import { clientApi } from "@homarr/api/client";
 import type { ContainerState } from "@homarr/docker";
@@ -79,14 +86,23 @@ export const DockerContainerToggle = ({ container: linked, showStatus, isEditMod
   const actionLabel = t(`widget.app.docker.action.${isActive ? "stop" : "start"}`, { name: container.name });
   const Icon = isActive ? IconPlayerStopFilled : IconPlayerPlayFilled;
   const isRunning = container.state === "running";
+  let statusColor = isRunning ? "green" : "red";
+  let StatusIcon = isRunning ? IconCheck : IconX;
+  let statusLabel = stateLabel;
+  if (isPending) {
+    statusColor = "orange";
+    StatusIcon = IconClock;
+    statusLabel = t(`widget.app.docker.switch.${start.isPending ? "start" : "stop"}`);
+  }
 
   return (
     <>
       {showStatus && (
         <ContainerStatusIndicator
-          icon={isRunning ? IconCheck : IconX}
-          color={isRunning ? "green" : "red"}
-          tooltip={`${linked.name}: ${stateLabel}`}
+          icon={StatusIcon}
+          color={statusColor}
+          tooltip={`${linked.name}: ${statusLabel}`}
+          className={isPending ? classes.containerStatusPending : undefined}
         />
       )}
       <Box className={classes.containerControls} pos="absolute" bottom={3} right={showStatus ? 20 : 4} display="flex">
