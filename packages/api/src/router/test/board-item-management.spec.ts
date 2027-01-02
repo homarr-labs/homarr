@@ -84,7 +84,7 @@ describe("targeted board item management", () => {
     const otherItem = await db.query.items.findFirst({ where: eq(items.id, "item-b") });
     await expect(
       viewer.updateItemOptions({ boardId, itemId: "item-a", options: { presentation: "controlPanel" } }),
-    ).rejects.toMatchObject({ code: "NOT_FOUND" });
+    ).rejects.toMatchObject({ code: "FORBIDDEN" });
     await caller.updateItemOptions({ boardId, itemId: "item-a", options: { presentation: "controlPanel" } });
     const patched = await db.query.items.findFirst({ where: eq(items.id, "item-a") });
     expect(parse(patched?.options ?? "{}")).toEqual({ ...originalOptions, presentation: "controlPanel" });
@@ -148,7 +148,7 @@ describe("targeted board item management", () => {
     await expect(caller.deleteItem({ boardId: "other-board", itemId: "item-a" })).rejects.toMatchObject({
       code: "NOT_FOUND",
     });
-    await expect(viewer.deleteItem({ boardId, itemId: "item-a" })).rejects.toMatchObject({ code: "NOT_FOUND" });
+    await expect(viewer.deleteItem({ boardId, itemId: "item-a" })).rejects.toMatchObject({ code: "FORBIDDEN" });
     await caller.deleteItem({ boardId, itemId: "item-a" });
     expect((await db.query.items.findMany()).map(({ id }) => id)).toEqual(["item-b"]);
     expect(await db.query.itemLayouts.findMany({ orderBy: (table, { asc }) => asc(table.layoutId) })).toEqual(

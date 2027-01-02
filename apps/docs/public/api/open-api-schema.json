@@ -1297,7 +1297,7 @@
       "post": {
         "operationId": "boardRouter-createBoard",
         "summary": "Create a board",
-        "description": "Create a board with base and mobile layouts. Requires board-create permission. Returns the board ID, name, and base layout ID; sets the creator's home board if none is selected.",
+        "description": "Create a board under a unique name with base and mobile layouts. Optional gutter column counts apply to the base layout. Requires board-create permission. Returns the board ID, name, base layout ID, and mobile layout ID; sets the creator's home board if none is selected.",
         "tags": [
           "boards"
         ],
@@ -1324,6 +1324,16 @@
                     "type": "number",
                     "minimum": 1,
                     "maximum": 24
+                  },
+                  "leftGutterColumnCount": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 3
+                  },
+                  "rightGutterColumnCount": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 3
                   },
                   "isPublic": {
                     "type": "boolean"
@@ -1354,12 +1364,16 @@
                     },
                     "layoutId": {
                       "type": "string"
+                    },
+                    "mobileLayoutId": {
+                      "type": "string"
                     }
                   },
                   "required": [
                     "boardId",
                     "name",
-                    "layoutId"
+                    "layoutId",
+                    "mobileLayoutId"
                   ],
                   "additionalProperties": false
                 }
@@ -1413,7 +1427,7 @@
       "post": {
         "operationId": "boardRouter-duplicateBoard",
         "summary": "Duplicate a board",
-        "description": "Copy a board under a unique name and return its new ID. Requires board-create permission, view access to the source, and use access to its linked integrations. Widget configurations must be valid; boards containing Custom Widgets require admin permission.",
+        "description": "Copy a board under a unique name and return the IDs of the copy and its base and mobile layouts. Requires board-create permission, view access to the source, and use access to its linked integrations. Widget configurations must be valid; boards containing Custom Widgets require admin permission.",
         "tags": [
           "boards"
         ],
@@ -1463,10 +1477,18 @@
                   "properties": {
                     "boardId": {
                       "type": "string"
+                    },
+                    "baseLayoutId": {
+                      "type": "string"
+                    },
+                    "mobileLayoutId": {
+                      "type": "string"
                     }
                   },
                   "required": [
-                    "boardId"
+                    "boardId",
+                    "baseLayoutId",
+                    "mobileLayoutId"
                   ],
                   "additionalProperties": false
                 }
@@ -2461,6 +2483,144 @@
       }
     },
     "/api/boards/{id}/layouts": {
+      "get": {
+        "operationId": "boardRouter-getBoardLayouts",
+        "summary": "Read dashboard layouts",
+        "description": "Read a board's Mobile, Base, and custom layouts ordered by breakpoint. Requires view access to the board.",
+        "tags": [
+          "boards"
+        ],
+        "security": [
+          {
+            "apikey": []
+          }
+        ],
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "schema": {
+              "type": "string"
+            },
+            "required": true
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "id": {
+                        "type": "string"
+                      },
+                      "name": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 32
+                      },
+                      "columnCount": {
+                        "type": "number",
+                        "minimum": 1,
+                        "maximum": 24
+                      },
+                      "leftGutterColumnCount": {
+                        "default": 0,
+                        "type": "integer",
+                        "minimum": 0,
+                        "maximum": 3
+                      },
+                      "rightGutterColumnCount": {
+                        "default": 0,
+                        "type": "integer",
+                        "minimum": 0,
+                        "maximum": 3
+                      },
+                      "breakpoint": {
+                        "type": "integer",
+                        "minimum": 0,
+                        "maximum": 32767
+                      },
+                      "role": {
+                        "type": "string",
+                        "enum": [
+                          "mobile",
+                          "base",
+                          "custom"
+                        ]
+                      }
+                    },
+                    "required": [
+                      "id",
+                      "name",
+                      "columnCount",
+                      "leftGutterColumnCount",
+                      "rightGutterColumnCount",
+                      "breakpoint",
+                      "role"
+                    ],
+                    "additionalProperties": false
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid input data",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/error.BAD_REQUEST"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Authorization not provided",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/error.UNAUTHORIZED"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Insufficient access",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/error.FORBIDDEN"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/error.NOT_FOUND"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal server error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/error.INTERNAL_SERVER_ERROR"
+                }
+              }
+            }
+          }
+        }
+      },
       "put": {
         "operationId": "boardRouter-saveLayouts",
         "summary": "Save dashboard layouts",
@@ -2732,6 +2892,188 @@
         }
       }
     },
+    "/api/boards/{boardId}/layouts/{layoutId}": {
+      "patch": {
+        "operationId": "boardRouter-updateLayout",
+        "summary": "Update one dashboard layout",
+        "description": "Change one layout's name, column count, gutter column counts, or breakpoint and keep the other layouts. Items are rearranged as when saving all layouts. Requires modify access. The Mobile layout keeps breakpoint 0 and has no gutters.",
+        "tags": [
+          "boards"
+        ],
+        "security": [
+          {
+            "apikey": []
+          }
+        ],
+        "parameters": [
+          {
+            "in": "path",
+            "name": "boardId",
+            "schema": {
+              "type": "string"
+            },
+            "required": true
+          },
+          {
+            "in": "path",
+            "name": "layoutId",
+            "schema": {
+              "type": "string"
+            },
+            "required": true
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "name": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 32
+                  },
+                  "columnCount": {
+                    "type": "number",
+                    "minimum": 1,
+                    "maximum": 24
+                  },
+                  "leftGutterColumnCount": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 3
+                  },
+                  "rightGutterColumnCount": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 3
+                  },
+                  "breakpoint": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 32767
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string"
+                    },
+                    "name": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 32
+                    },
+                    "columnCount": {
+                      "type": "number",
+                      "minimum": 1,
+                      "maximum": 24
+                    },
+                    "leftGutterColumnCount": {
+                      "default": 0,
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 3
+                    },
+                    "rightGutterColumnCount": {
+                      "default": 0,
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 3
+                    },
+                    "breakpoint": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 32767
+                    },
+                    "role": {
+                      "type": "string",
+                      "enum": [
+                        "mobile",
+                        "base",
+                        "custom"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "name",
+                    "columnCount",
+                    "leftGutterColumnCount",
+                    "rightGutterColumnCount",
+                    "breakpoint",
+                    "role"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid input data",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/error.BAD_REQUEST"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Authorization not provided",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/error.UNAUTHORIZED"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Insufficient access",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/error.FORBIDDEN"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/error.NOT_FOUND"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal server error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/error.INTERNAL_SERVER_ERROR"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/boards/{boardId}/layouts/{layoutId}/reset": {
       "post": {
         "operationId": "boardRouter-resetLayout",
@@ -2816,6 +3158,681 @@
       }
     },
     "/api/boards/{id}/content": {
+      "get": {
+        "operationId": "boardRouter-getBoardContent",
+        "summary": "Read dashboard content",
+        "description": "Read a board's complete sections and items, including widget options and placements, in the shape accepted by PUT /api/boards/{id}/content. The board name and layouts are included to resolve layout IDs and are ignored when saving. Pass contentRevision as expectedRevision when saving to reject stale edits. Requires view access to the board.",
+        "tags": [
+          "boards"
+        ],
+        "security": [
+          {
+            "apikey": []
+          }
+        ],
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "schema": {
+              "type": "string"
+            },
+            "required": true
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string"
+                    },
+                    "name": {
+                      "type": "string"
+                    },
+                    "contentRevision": {
+                      "type": "string",
+                      "minLength": 64,
+                      "maxLength": 64,
+                      "description": "Pass as expectedRevision to PUT /api/boards/{id}/content to reject stale edits."
+                    },
+                    "layouts": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "type": "string"
+                          },
+                          "name": {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 32
+                          },
+                          "columnCount": {
+                            "type": "number",
+                            "minimum": 1,
+                            "maximum": 24
+                          },
+                          "leftGutterColumnCount": {
+                            "default": 0,
+                            "type": "integer",
+                            "minimum": 0,
+                            "maximum": 3
+                          },
+                          "rightGutterColumnCount": {
+                            "default": 0,
+                            "type": "integer",
+                            "minimum": 0,
+                            "maximum": 3
+                          },
+                          "breakpoint": {
+                            "type": "integer",
+                            "minimum": 0,
+                            "maximum": 32767
+                          },
+                          "role": {
+                            "type": "string",
+                            "enum": [
+                              "mobile",
+                              "base",
+                              "custom"
+                            ]
+                          }
+                        },
+                        "required": [
+                          "id",
+                          "name",
+                          "columnCount",
+                          "leftGutterColumnCount",
+                          "rightGutterColumnCount",
+                          "breakpoint",
+                          "role"
+                        ],
+                        "additionalProperties": false
+                      }
+                    },
+                    "sections": {
+                      "type": "array",
+                      "items": {
+                        "anyOf": [
+                          {
+                            "type": "object",
+                            "properties": {
+                              "id": {
+                                "type": "string"
+                              },
+                              "kind": {
+                                "type": "string",
+                                "const": "empty"
+                              },
+                              "yOffset": {
+                                "type": "integer",
+                                "minimum": -9007199254740991,
+                                "maximum": 9007199254740991
+                              },
+                              "xOffset": {
+                                "type": "integer",
+                                "minimum": -9007199254740991,
+                                "maximum": 9007199254740991
+                              },
+                              "name": {
+                                "anyOf": [
+                                  {
+                                    "type": "string",
+                                    "maxLength": 32
+                                  },
+                                  {
+                                    "type": "null"
+                                  }
+                                ]
+                              }
+                            },
+                            "required": [
+                              "id",
+                              "kind",
+                              "yOffset",
+                              "xOffset"
+                            ],
+                            "additionalProperties": false
+                          },
+                          {
+                            "type": "object",
+                            "properties": {
+                              "id": {
+                                "type": "string"
+                              },
+                              "kind": {
+                                "type": "string",
+                                "const": "container"
+                              },
+                              "options": {
+                                "default": {
+                                  "title": "",
+                                  "customCssClasses": [],
+                                  "borderColor": "",
+                                  "showLabel": true,
+                                  "collapsible": false,
+                                  "showOpenAll": false,
+                                  "scrollable": false,
+                                  "autoExpand": {
+                                    "enabled": false,
+                                    "itemId": null,
+                                    "inactiveDisplay": "collapsed",
+                                    "fitToContent": false
+                                  }
+                                },
+                                "type": "object",
+                                "properties": {
+                                  "title": {
+                                    "default": "",
+                                    "type": "string",
+                                    "maxLength": 64
+                                  },
+                                  "customCssClasses": {
+                                    "default": [],
+                                    "type": "array",
+                                    "items": {
+                                      "type": "string"
+                                    }
+                                  },
+                                  "borderColor": {
+                                    "default": "",
+                                    "type": "string"
+                                  },
+                                  "showLabel": {
+                                    "default": true,
+                                    "type": "boolean"
+                                  },
+                                  "collapsible": {
+                                    "default": false,
+                                    "type": "boolean"
+                                  },
+                                  "showOpenAll": {
+                                    "default": false,
+                                    "type": "boolean"
+                                  },
+                                  "scrollable": {
+                                    "default": false,
+                                    "type": "boolean"
+                                  },
+                                  "smart": {
+                                    "type": "object",
+                                    "properties": {
+                                      "enabled": {
+                                        "default": false,
+                                        "type": "boolean"
+                                      },
+                                      "rotate": {
+                                        "default": false,
+                                        "type": "boolean"
+                                      },
+                                      "intervalSeconds": {
+                                        "default": 10,
+                                        "type": "integer",
+                                        "minimum": 3,
+                                        "maximum": 3600
+                                      },
+                                      "pauseOnHover": {
+                                        "default": true,
+                                        "type": "boolean"
+                                      },
+                                      "resumeAfterSeconds": {
+                                        "default": 20,
+                                        "type": "integer",
+                                        "minimum": 0,
+                                        "maximum": 3600
+                                      },
+                                      "firstCard": {
+                                        "default": "first",
+                                        "type": "string",
+                                        "enum": [
+                                          "first",
+                                          "lastViewed",
+                                          "random"
+                                        ]
+                                      },
+                                      "transition": {
+                                        "default": "roll",
+                                        "type": "string",
+                                        "enum": [
+                                          "roll",
+                                          "fade",
+                                          "none"
+                                        ]
+                                      },
+                                      "indicator": {
+                                        "default": "fill",
+                                        "type": "string",
+                                        "enum": [
+                                          "fill",
+                                          "dots",
+                                          "count",
+                                          "bar",
+                                          "none"
+                                        ]
+                                      },
+                                      "showTitle": {
+                                        "default": true,
+                                        "type": "boolean"
+                                      },
+                                      "states": {
+                                        "default": [],
+                                        "maxItems": 32,
+                                        "type": "array",
+                                        "items": {
+                                          "type": "object",
+                                          "properties": {
+                                            "id": {
+                                              "type": "string",
+                                              "minLength": 1,
+                                              "maxLength": 128
+                                            },
+                                            "title": {
+                                              "default": "",
+                                              "description": "At most 64 characters after trimming leading and trailing whitespace.",
+                                              "type": "string",
+                                              "maxLength": 64
+                                            },
+                                            "itemIds": {
+                                              "default": [],
+                                              "maxItems": 128,
+                                              "type": "array",
+                                              "items": {
+                                                "type": "string",
+                                                "minLength": 1,
+                                                "maxLength": 128
+                                              }
+                                            },
+                                            "enabled": {
+                                              "type": "boolean"
+                                            }
+                                          },
+                                          "required": [
+                                            "id",
+                                            "title",
+                                            "itemIds"
+                                          ],
+                                          "additionalProperties": false
+                                        }
+                                      }
+                                    },
+                                    "required": [
+                                      "enabled",
+                                      "rotate",
+                                      "intervalSeconds",
+                                      "pauseOnHover",
+                                      "resumeAfterSeconds",
+                                      "firstCard",
+                                      "transition",
+                                      "indicator",
+                                      "showTitle",
+                                      "states"
+                                    ],
+                                    "additionalProperties": false
+                                  },
+                                  "autoExpand": {
+                                    "default": {
+                                      "enabled": false,
+                                      "itemId": null,
+                                      "inactiveDisplay": "collapsed",
+                                      "fitToContent": false
+                                    },
+                                    "type": "object",
+                                    "properties": {
+                                      "enabled": {
+                                        "default": false,
+                                        "type": "boolean"
+                                      },
+                                      "itemId": {
+                                        "default": null,
+                                        "type": [
+                                          "string",
+                                          "null"
+                                        ]
+                                      },
+                                      "inactiveDisplay": {
+                                        "default": "collapsed",
+                                        "type": "string",
+                                        "enum": [
+                                          "collapsed",
+                                          "hidden"
+                                        ]
+                                      },
+                                      "fitToContent": {
+                                        "default": false,
+                                        "type": "boolean"
+                                      }
+                                    },
+                                    "required": [
+                                      "enabled",
+                                      "itemId",
+                                      "inactiveDisplay",
+                                      "fitToContent"
+                                    ],
+                                    "additionalProperties": false
+                                  }
+                                },
+                                "required": [
+                                  "title",
+                                  "customCssClasses",
+                                  "borderColor",
+                                  "showLabel",
+                                  "collapsible",
+                                  "showOpenAll",
+                                  "scrollable",
+                                  "autoExpand"
+                                ],
+                                "additionalProperties": false
+                              },
+                              "layouts": {
+                                "type": "array",
+                                "items": {
+                                  "type": "object",
+                                  "properties": {
+                                    "layoutId": {
+                                      "type": "string"
+                                    },
+                                    "yOffset": {
+                                      "type": "integer",
+                                      "minimum": 0,
+                                      "maximum": 32767
+                                    },
+                                    "xOffset": {
+                                      "type": "integer",
+                                      "minimum": 0,
+                                      "maximum": 32767
+                                    },
+                                    "width": {
+                                      "type": "integer",
+                                      "minimum": 1,
+                                      "maximum": 32767
+                                    },
+                                    "height": {
+                                      "type": "integer",
+                                      "minimum": 1,
+                                      "maximum": 32767
+                                    },
+                                    "parentSectionId": {
+                                      "type": "string"
+                                    }
+                                  },
+                                  "required": [
+                                    "layoutId",
+                                    "yOffset",
+                                    "xOffset",
+                                    "width",
+                                    "height",
+                                    "parentSectionId"
+                                  ],
+                                  "additionalProperties": false
+                                }
+                              }
+                            },
+                            "required": [
+                              "id",
+                              "kind",
+                              "options",
+                              "layouts"
+                            ],
+                            "additionalProperties": false
+                          }
+                        ]
+                      }
+                    },
+                    "items": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "type": "string"
+                          },
+                          "layouts": {
+                            "type": "array",
+                            "items": {
+                              "type": "object",
+                              "properties": {
+                                "layoutId": {
+                                  "type": "string"
+                                },
+                                "yOffset": {
+                                  "type": "integer",
+                                  "minimum": 0,
+                                  "maximum": 32767
+                                },
+                                "xOffset": {
+                                  "type": "integer",
+                                  "minimum": 0,
+                                  "maximum": 32767
+                                },
+                                "width": {
+                                  "type": "integer",
+                                  "minimum": 1,
+                                  "maximum": 32767
+                                },
+                                "height": {
+                                  "type": "integer",
+                                  "minimum": 1,
+                                  "maximum": 32767
+                                },
+                                "sectionId": {
+                                  "type": "string"
+                                }
+                              },
+                              "required": [
+                                "layoutId",
+                                "yOffset",
+                                "xOffset",
+                                "width",
+                                "height",
+                                "sectionId"
+                              ],
+                              "additionalProperties": false
+                            }
+                          },
+                          "integrationIds": {
+                            "type": "array",
+                            "items": {
+                              "type": "string"
+                            }
+                          },
+                          "advancedOptions": {
+                            "type": "object",
+                            "properties": {
+                              "title": {
+                                "default": null,
+                                "anyOf": [
+                                  {
+                                    "type": "string",
+                                    "maxLength": 64
+                                  },
+                                  {
+                                    "type": "null"
+                                  }
+                                ]
+                              },
+                              "customCssClasses": {
+                                "default": [],
+                                "type": "array",
+                                "items": {
+                                  "type": "string"
+                                }
+                              },
+                              "borderColor": {
+                                "default": "",
+                                "type": "string"
+                              }
+                            },
+                            "required": [
+                              "title",
+                              "customCssClasses",
+                              "borderColor"
+                            ],
+                            "additionalProperties": false
+                          },
+                          "kind": {
+                            "type": "string",
+                            "enum": [
+                              "stats",
+                              "metricGraph",
+                              "clock",
+                              "weather",
+                              "airQuality",
+                              "countdown",
+                              "timer",
+                              "app",
+                              "iframe",
+                              "video",
+                              "notebook",
+                              "anchorNote",
+                              "dnsHoleSummary",
+                              "dnsHoleControls",
+                              "smartHome-entityState",
+                              "smartHome-executeAutomation",
+                              "smartHome-controls",
+                              "stockPrice",
+                              "mediaServer",
+                              "calendar",
+                              "downloads",
+                              "mediaRequests-requestList",
+                              "mediaRequests-requestStats",
+                              "mediaTranscoding",
+                              "mediaMissing",
+                              "minecraftServerStatus",
+                              "networkControllerSummary",
+                              "networkControllerStatus",
+                              "rssFeed",
+                              "bookmarks",
+                              "indexerManager",
+                              "healthMonitoring",
+                              "releases",
+                              "mediaReleases",
+                              "dockerContainers",
+                              "firewall",
+                              "notifications",
+                              "systemResources",
+                              "coolify",
+                              "systemDisks",
+                              "timetable",
+                              "immich-serverStats",
+                              "immich-albumCarousel",
+                              "paperlessNgx",
+                              "thingport-libraryStats",
+                              "thingport-models",
+                              "thingport-featuredModel",
+                              "thingport-activityHeatmap",
+                              "patchmon",
+                              "bazarr",
+                              "tracearr",
+                              "speedtestTracker",
+                              "uptimeKuma",
+                              "audioStats",
+                              "umami",
+                              "vpn",
+                              "archiveTeamWarrior",
+                              "ups",
+                              "beszelSystemTable",
+                              "beszelSystemGrid",
+                              "beszelAlerts",
+                              "beszelSystemStats",
+                              "traefik",
+                              "customApi",
+                              "assistant",
+                              "wud",
+                              "llamacpp",
+                              "wazuh"
+                            ]
+                          },
+                          "options": {
+                            "type": "object",
+                            "propertyNames": {
+                              "type": "string"
+                            },
+                            "additionalProperties": {}
+                          }
+                        },
+                        "required": [
+                          "id",
+                          "layouts",
+                          "integrationIds",
+                          "advancedOptions",
+                          "kind",
+                          "options"
+                        ],
+                        "additionalProperties": false
+                      }
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "name",
+                    "contentRevision",
+                    "layouts",
+                    "sections",
+                    "items"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid input data",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/error.BAD_REQUEST"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Authorization not provided",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/error.UNAUTHORIZED"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Insufficient access",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/error.FORBIDDEN"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/error.NOT_FOUND"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal server error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/error.INTERNAL_SERVER_ERROR"
+                }
+              }
+            }
+          }
+        }
+      },
       "put": {
         "operationId": "boardRouter-saveBoard",
         "summary": "Save dashboard content",
@@ -3658,6 +4675,492 @@
         }
       }
     },
+    "/api/boards/{id}/permissions": {
+      "get": {
+        "operationId": "boardRouter-getBoardPermissions",
+        "summary": "Read board permissions",
+        "description": "Return the users and groups with explicit permissions on a board, and the groups that inherit access through global board permissions. Requires full access to the board.",
+        "tags": [
+          "boards"
+        ],
+        "security": [
+          {
+            "apikey": []
+          }
+        ],
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "schema": {
+              "type": "string"
+            },
+            "required": true
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "inherited": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "permission": {
+                            "type": "string",
+                            "enum": [
+                              "board-create",
+                              "board-view-all",
+                              "board-modify-all",
+                              "board-full-all",
+                              "app-create",
+                              "app-use-all",
+                              "app-modify-all",
+                              "app-full-all",
+                              "integration-create",
+                              "integration-use-all",
+                              "integration-interact-all",
+                              "integration-full-all",
+                              "search-engine-create",
+                              "search-engine-modify-all",
+                              "search-engine-full-all",
+                              "media-upload",
+                              "media-view-all",
+                              "media-full-all",
+                              "other-view-logs",
+                              "admin"
+                            ]
+                          },
+                          "group": {
+                            "type": "object",
+                            "properties": {
+                              "id": {
+                                "type": "string"
+                              },
+                              "name": {
+                                "type": "string"
+                              }
+                            },
+                            "required": [
+                              "id",
+                              "name"
+                            ],
+                            "additionalProperties": false
+                          }
+                        },
+                        "required": [
+                          "permission",
+                          "group"
+                        ],
+                        "additionalProperties": false
+                      }
+                    },
+                    "users": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "user": {
+                            "type": "object",
+                            "properties": {
+                              "id": {
+                                "type": "string"
+                              },
+                              "name": {
+                                "type": [
+                                  "string",
+                                  "null"
+                                ]
+                              },
+                              "image": {
+                                "type": [
+                                  "string",
+                                  "null"
+                                ]
+                              },
+                              "email": {
+                                "type": [
+                                  "string",
+                                  "null"
+                                ]
+                              }
+                            },
+                            "required": [
+                              "id",
+                              "name",
+                              "image",
+                              "email"
+                            ],
+                            "additionalProperties": false
+                          },
+                          "permission": {
+                            "type": "string",
+                            "enum": [
+                              "view",
+                              "modify",
+                              "full"
+                            ]
+                          }
+                        },
+                        "required": [
+                          "user",
+                          "permission"
+                        ],
+                        "additionalProperties": false
+                      }
+                    },
+                    "groups": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "group": {
+                            "type": "object",
+                            "properties": {
+                              "id": {
+                                "type": "string"
+                              },
+                              "name": {
+                                "type": "string"
+                              }
+                            },
+                            "required": [
+                              "id",
+                              "name"
+                            ],
+                            "additionalProperties": false
+                          },
+                          "permission": {
+                            "type": "string",
+                            "enum": [
+                              "view",
+                              "modify",
+                              "full"
+                            ]
+                          }
+                        },
+                        "required": [
+                          "group",
+                          "permission"
+                        ],
+                        "additionalProperties": false
+                      }
+                    }
+                  },
+                  "required": [
+                    "inherited",
+                    "users",
+                    "groups"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid input data",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/error.BAD_REQUEST"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Authorization not provided",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/error.UNAUTHORIZED"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Insufficient access",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/error.FORBIDDEN"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/error.NOT_FOUND"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal server error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/error.INTERNAL_SERVER_ERROR"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/boards/{entityId}/permissions/users": {
+      "put": {
+        "operationId": "boardRouter-saveUserBoardPermissions",
+        "summary": "Replace user board permissions",
+        "description": "Replace all explicit user permissions on a board. Omitted users lose their explicit permission; each user can be listed once. Requires full access to the board.",
+        "tags": [
+          "boards"
+        ],
+        "security": [
+          {
+            "apikey": []
+          }
+        ],
+        "parameters": [
+          {
+            "in": "path",
+            "name": "entityId",
+            "schema": {
+              "type": "string"
+            },
+            "required": true
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "permissions": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "principalId": {
+                          "type": "string"
+                        },
+                        "permission": {
+                          "type": "string",
+                          "enum": [
+                            "view",
+                            "modify",
+                            "full"
+                          ]
+                        }
+                      },
+                      "required": [
+                        "principalId",
+                        "permission"
+                      ]
+                    }
+                  }
+                },
+                "required": [
+                  "permissions"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid input data",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/error.BAD_REQUEST"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Authorization not provided",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/error.UNAUTHORIZED"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Insufficient access",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/error.FORBIDDEN"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/error.NOT_FOUND"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal server error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/error.INTERNAL_SERVER_ERROR"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/boards/{entityId}/permissions/groups": {
+      "put": {
+        "operationId": "boardRouter-saveGroupBoardPermissions",
+        "summary": "Replace group board permissions",
+        "description": "Replace all explicit group permissions on a board. Omitted groups lose their explicit permission; each group can be listed once. Requires full access to the board.",
+        "tags": [
+          "boards"
+        ],
+        "security": [
+          {
+            "apikey": []
+          }
+        ],
+        "parameters": [
+          {
+            "in": "path",
+            "name": "entityId",
+            "schema": {
+              "type": "string"
+            },
+            "required": true
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "permissions": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "principalId": {
+                          "type": "string"
+                        },
+                        "permission": {
+                          "type": "string",
+                          "enum": [
+                            "view",
+                            "modify",
+                            "full"
+                          ]
+                        }
+                      },
+                      "required": [
+                        "principalId",
+                        "permission"
+                      ]
+                    }
+                  }
+                },
+                "required": [
+                  "permissions"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid input data",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/error.BAD_REQUEST"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Authorization not provided",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/error.UNAUTHORIZED"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Insufficient access",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/error.FORBIDDEN"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/error.NOT_FOUND"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal server error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/error.INTERNAL_SERVER_ERROR"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/boards/items": {
       "post": {
         "operationId": "boardRouter-addItem",
@@ -3845,6 +5348,716 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/error.FORBIDDEN"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal server error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/error.INTERNAL_SERVER_ERROR"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/boards/{boardId}/items/{itemId}": {
+      "delete": {
+        "operationId": "boardRouter-deleteItem",
+        "summary": "Delete one board item",
+        "description": "Remove one item with its placements and integration links and return the deleted item ID. Requires modify access to the board.",
+        "tags": [
+          "boards"
+        ],
+        "security": [
+          {
+            "apikey": []
+          }
+        ],
+        "parameters": [
+          {
+            "in": "path",
+            "name": "boardId",
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 255
+            },
+            "required": true
+          },
+          {
+            "in": "path",
+            "name": "itemId",
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 255
+            },
+            "required": true
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "itemId": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "itemId"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid input data",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/error.BAD_REQUEST"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Authorization not provided",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/error.UNAUTHORIZED"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Insufficient access",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/error.FORBIDDEN"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/error.NOT_FOUND"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal server error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/error.INTERNAL_SERVER_ERROR"
+                }
+              }
+            }
+          }
+        }
+      },
+      "get": {
+        "operationId": "boardRouter-getItem",
+        "summary": "Read one board item",
+        "description": "Read one item's kind, widget options, advanced options, integration IDs, and placements in the shape used by the board content. Requires view access to the board.",
+        "tags": [
+          "boards"
+        ],
+        "security": [
+          {
+            "apikey": []
+          }
+        ],
+        "parameters": [
+          {
+            "in": "path",
+            "name": "boardId",
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 255
+            },
+            "required": true
+          },
+          {
+            "in": "path",
+            "name": "itemId",
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 255
+            },
+            "required": true
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string"
+                    },
+                    "layouts": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "layoutId": {
+                            "type": "string"
+                          },
+                          "yOffset": {
+                            "type": "integer",
+                            "minimum": 0,
+                            "maximum": 32767
+                          },
+                          "xOffset": {
+                            "type": "integer",
+                            "minimum": 0,
+                            "maximum": 32767
+                          },
+                          "width": {
+                            "type": "integer",
+                            "minimum": 1,
+                            "maximum": 32767
+                          },
+                          "height": {
+                            "type": "integer",
+                            "minimum": 1,
+                            "maximum": 32767
+                          },
+                          "sectionId": {
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "layoutId",
+                          "yOffset",
+                          "xOffset",
+                          "width",
+                          "height",
+                          "sectionId"
+                        ],
+                        "additionalProperties": false
+                      }
+                    },
+                    "integrationIds": {
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      }
+                    },
+                    "advancedOptions": {
+                      "type": "object",
+                      "properties": {
+                        "title": {
+                          "default": null,
+                          "anyOf": [
+                            {
+                              "type": "string",
+                              "maxLength": 64
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        },
+                        "customCssClasses": {
+                          "default": [],
+                          "type": "array",
+                          "items": {
+                            "type": "string"
+                          }
+                        },
+                        "borderColor": {
+                          "default": "",
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "title",
+                        "customCssClasses",
+                        "borderColor"
+                      ],
+                      "additionalProperties": false
+                    },
+                    "kind": {
+                      "type": "string",
+                      "enum": [
+                        "stats",
+                        "metricGraph",
+                        "clock",
+                        "weather",
+                        "airQuality",
+                        "countdown",
+                        "timer",
+                        "app",
+                        "iframe",
+                        "video",
+                        "notebook",
+                        "anchorNote",
+                        "dnsHoleSummary",
+                        "dnsHoleControls",
+                        "smartHome-entityState",
+                        "smartHome-executeAutomation",
+                        "smartHome-controls",
+                        "stockPrice",
+                        "mediaServer",
+                        "calendar",
+                        "downloads",
+                        "mediaRequests-requestList",
+                        "mediaRequests-requestStats",
+                        "mediaTranscoding",
+                        "mediaMissing",
+                        "minecraftServerStatus",
+                        "networkControllerSummary",
+                        "networkControllerStatus",
+                        "rssFeed",
+                        "bookmarks",
+                        "indexerManager",
+                        "healthMonitoring",
+                        "releases",
+                        "mediaReleases",
+                        "dockerContainers",
+                        "firewall",
+                        "notifications",
+                        "systemResources",
+                        "coolify",
+                        "systemDisks",
+                        "timetable",
+                        "immich-serverStats",
+                        "immich-albumCarousel",
+                        "paperlessNgx",
+                        "thingport-libraryStats",
+                        "thingport-models",
+                        "thingport-featuredModel",
+                        "thingport-activityHeatmap",
+                        "patchmon",
+                        "bazarr",
+                        "tracearr",
+                        "speedtestTracker",
+                        "uptimeKuma",
+                        "audioStats",
+                        "umami",
+                        "vpn",
+                        "archiveTeamWarrior",
+                        "ups",
+                        "beszelSystemTable",
+                        "beszelSystemGrid",
+                        "beszelAlerts",
+                        "beszelSystemStats",
+                        "traefik",
+                        "customApi",
+                        "assistant",
+                        "wud",
+                        "llamacpp",
+                        "wazuh"
+                      ]
+                    },
+                    "options": {
+                      "type": "object",
+                      "propertyNames": {
+                        "type": "string"
+                      },
+                      "additionalProperties": {}
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "layouts",
+                    "integrationIds",
+                    "advancedOptions",
+                    "kind",
+                    "options"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid input data",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/error.BAD_REQUEST"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Authorization not provided",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/error.UNAUTHORIZED"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Insufficient access",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/error.FORBIDDEN"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/error.NOT_FOUND"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal server error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/error.INTERNAL_SERVER_ERROR"
+                }
+              }
+            }
+          }
+        }
+      },
+      "patch": {
+        "operationId": "boardRouter-updateItem",
+        "summary": "Update one board item",
+        "description": "Replace the supplied widget options, advanced options, or integration IDs of one item without replacing the board. Omitted fields remain unchanged; the kind and placements cannot be changed here. Requires modify access to the board and use access to newly linked integrations; changing Custom Widget options requires admin permission.",
+        "tags": [
+          "boards"
+        ],
+        "security": [
+          {
+            "apikey": []
+          }
+        ],
+        "parameters": [
+          {
+            "in": "path",
+            "name": "boardId",
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 255
+            },
+            "required": true
+          },
+          {
+            "in": "path",
+            "name": "itemId",
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 255
+            },
+            "required": true
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "options": {
+                    "type": "object",
+                    "propertyNames": {
+                      "type": "string"
+                    },
+                    "additionalProperties": {}
+                  },
+                  "advancedOptions": {
+                    "type": "object",
+                    "properties": {
+                      "title": {
+                        "default": null,
+                        "anyOf": [
+                          {
+                            "type": "string",
+                            "maxLength": 64
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ]
+                      },
+                      "customCssClasses": {
+                        "default": [],
+                        "type": "array",
+                        "items": {
+                          "type": "string"
+                        }
+                      },
+                      "borderColor": {
+                        "default": "",
+                        "type": "string"
+                      }
+                    }
+                  },
+                  "integrationIds": {
+                    "maxItems": 32,
+                    "type": "array",
+                    "items": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string"
+                    },
+                    "layouts": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "layoutId": {
+                            "type": "string"
+                          },
+                          "yOffset": {
+                            "type": "integer",
+                            "minimum": 0,
+                            "maximum": 32767
+                          },
+                          "xOffset": {
+                            "type": "integer",
+                            "minimum": 0,
+                            "maximum": 32767
+                          },
+                          "width": {
+                            "type": "integer",
+                            "minimum": 1,
+                            "maximum": 32767
+                          },
+                          "height": {
+                            "type": "integer",
+                            "minimum": 1,
+                            "maximum": 32767
+                          },
+                          "sectionId": {
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "layoutId",
+                          "yOffset",
+                          "xOffset",
+                          "width",
+                          "height",
+                          "sectionId"
+                        ],
+                        "additionalProperties": false
+                      }
+                    },
+                    "integrationIds": {
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      }
+                    },
+                    "advancedOptions": {
+                      "type": "object",
+                      "properties": {
+                        "title": {
+                          "default": null,
+                          "anyOf": [
+                            {
+                              "type": "string",
+                              "maxLength": 64
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        },
+                        "customCssClasses": {
+                          "default": [],
+                          "type": "array",
+                          "items": {
+                            "type": "string"
+                          }
+                        },
+                        "borderColor": {
+                          "default": "",
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "title",
+                        "customCssClasses",
+                        "borderColor"
+                      ],
+                      "additionalProperties": false
+                    },
+                    "kind": {
+                      "type": "string",
+                      "enum": [
+                        "stats",
+                        "metricGraph",
+                        "clock",
+                        "weather",
+                        "airQuality",
+                        "countdown",
+                        "timer",
+                        "app",
+                        "iframe",
+                        "video",
+                        "notebook",
+                        "anchorNote",
+                        "dnsHoleSummary",
+                        "dnsHoleControls",
+                        "smartHome-entityState",
+                        "smartHome-executeAutomation",
+                        "smartHome-controls",
+                        "stockPrice",
+                        "mediaServer",
+                        "calendar",
+                        "downloads",
+                        "mediaRequests-requestList",
+                        "mediaRequests-requestStats",
+                        "mediaTranscoding",
+                        "mediaMissing",
+                        "minecraftServerStatus",
+                        "networkControllerSummary",
+                        "networkControllerStatus",
+                        "rssFeed",
+                        "bookmarks",
+                        "indexerManager",
+                        "healthMonitoring",
+                        "releases",
+                        "mediaReleases",
+                        "dockerContainers",
+                        "firewall",
+                        "notifications",
+                        "systemResources",
+                        "coolify",
+                        "systemDisks",
+                        "timetable",
+                        "immich-serverStats",
+                        "immich-albumCarousel",
+                        "paperlessNgx",
+                        "thingport-libraryStats",
+                        "thingport-models",
+                        "thingport-featuredModel",
+                        "thingport-activityHeatmap",
+                        "patchmon",
+                        "bazarr",
+                        "tracearr",
+                        "speedtestTracker",
+                        "uptimeKuma",
+                        "audioStats",
+                        "umami",
+                        "vpn",
+                        "archiveTeamWarrior",
+                        "ups",
+                        "beszelSystemTable",
+                        "beszelSystemGrid",
+                        "beszelAlerts",
+                        "beszelSystemStats",
+                        "traefik",
+                        "customApi",
+                        "assistant",
+                        "wud",
+                        "llamacpp",
+                        "wazuh"
+                      ]
+                    },
+                    "options": {
+                      "type": "object",
+                      "propertyNames": {
+                        "type": "string"
+                      },
+                      "additionalProperties": {}
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "layouts",
+                    "integrationIds",
+                    "advancedOptions",
+                    "kind",
+                    "options"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid input data",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/error.BAD_REQUEST"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Authorization not provided",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/error.UNAUTHORIZED"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Insufficient access",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/error.FORBIDDEN"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/error.NOT_FOUND"
                 }
               }
             }
@@ -4483,7 +6696,7 @@
       "patch": {
         "operationId": "serverSettingsRouter-updateBoardSettings",
         "summary": "Update global board settings",
-        "description": "Update supplied instance board defaults and return the resulting settings. Home board IDs must reference public boards, or be null to clear the default. Requires admin permission.",
+        "description": "Update supplied instance board defaults and return the resulting settings. Changed home board IDs must reference public boards, or be null to clear the default. Requires admin permission.",
         "tags": [
           "settings"
         ],
