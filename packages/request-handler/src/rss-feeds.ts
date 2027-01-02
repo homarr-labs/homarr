@@ -10,6 +10,16 @@ import { createWidgetRequestHandler } from "./lib/widget-request-handler";
 
 const logger = createLogger({ module: "rssFeedsRequestHandler" });
 
+export const byNewestFeedEntry = (left: FeedEntry, right: FeedEntry) => {
+  const leftDate = toValidDate(left.published);
+  const rightDate = toValidDate(right.published);
+
+  // Keep undated entries in source order after dated entries.
+  if (leftDate === null) return rightDate === null ? 0 : 1;
+  if (rightDate === null) return -1;
+  return rightDate.getTime() - leftDate.getTime();
+};
+
 const extractDescriptionText = (value: unknown): string | undefined => {
   if (typeof value === "string") {
     return value;
@@ -72,15 +82,20 @@ export const rssFeedsRequestHandler = createWidgetRequestHandler({
     return {
       ...result,
       entries:
-        result.entries          
-          ?.map((entry) => {
+        result.entries
+          ?.toSorted(byNewestFeedEntry)
+          .slice(0, input.count)
+          .map((entry) => {
             const { mediaDescription, ...feedEntry } = entry as ExtendedFeedEntry & { mediaDescription?: string };
             if (!feedEntry.description && mediaDescription) {
               feedEntry.description = mediaDescription;
             }
-            return { ...feedEntry, feedUrl: input.url, feedTitle: typeof result.title === "string" ? result.title : "" };
-          })
-          .slice(0, input.count) ?? [],
+            return {
+              ...feedEntry,
+              feedUrl: input.url,
+              feedTitle: typeof result.title === "string" ? result.title : "",
+            };
+          }) ?? [],
     };
   },
 });
