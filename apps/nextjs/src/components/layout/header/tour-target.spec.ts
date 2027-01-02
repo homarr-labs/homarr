@@ -1,16 +1,9 @@
-import type { ReactNode } from "react";
 import { act, createElement } from "react";
 import { createRoot } from "react-dom/client";
 import { MantineProvider } from "@mantine/core";
-import { afterEach, beforeAll, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeAll, describe, expect, it } from "vitest";
 
 import { TourTarget, TourTargetsProvider } from "./tour-target";
-
-vi.mock("@gfazioli/mantine-onboarding-tour", () => ({
-  OnboardingTour: {
-    Target: ({ children }: { children: ReactNode }) => children,
-  },
-}));
 
 const mountedRoots: Array<ReturnType<typeof createRoot>> = [];
 

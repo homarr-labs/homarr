@@ -504,7 +504,15 @@ export const ConversationContext = ({ compact = false }: { compact?: boolean }) 
     }
 
     return (
-      <HoverCard width={220} position="top" shadow="md" openDelay={120} closeDelay={120} withinPortal>
+      <HoverCard
+        width={220}
+        position="top"
+        shadow="md"
+        openDelay={120}
+        closeDelay={120}
+        events={{ touch: true }}
+        withinPortal
+      >
         <HoverCard.Target>
           <Box
             component="span"

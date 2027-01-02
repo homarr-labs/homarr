@@ -286,10 +286,6 @@
   min-height: 0;
 }
 
-.scrollViewport {
-  mask-image: linear-gradient(to bottom, #000 calc(100% - var(--scroll-fade)), transparent);
-}
-
 .scrollContent {
   display: flex;
   flex-direction: column;

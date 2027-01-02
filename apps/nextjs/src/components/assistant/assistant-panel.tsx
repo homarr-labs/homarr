@@ -17,7 +17,19 @@ import {
   useAui,
   useAuiState,
 } from "@assistant-ui/react";
-import { ActionIcon, Badge, Box, Button, Group, Stack, Text, ThemeIcon, Tooltip, UnstyledButton } from "@mantine/core";
+import {
+  ActionIcon,
+  Badge,
+  Box,
+  Button,
+  DownloadTrigger,
+  Group,
+  Stack,
+  Text,
+  ThemeIcon,
+  Tooltip,
+  UnstyledButton,
+} from "@mantine/core";
 import { useReducedMotion, useWindowEvent } from "@mantine/hooks";
 import {
   IconAlertTriangle,
@@ -42,15 +54,16 @@ import {
   IconX,
 } from "@tabler/icons-react";
 
+import { showErrorNotification } from "@homarr/notifications";
 import { useI18n } from "@homarr/translation/client";
 
 import { getAssistantActivityState } from "./assistant-activity-state";
 import { Composer, PendingActionBanner, PendingQuestionDock, usePendingActionCopy } from "./assistant-composer";
 import type { AssistantConversationControls } from "./assistant-conversation-controls";
 import { ProviderMessageInfo } from "./assistant-conversation-context";
-import { buildAssistantMessageMarkdown } from "./assistant-conversation-export";
+import { buildAssistantMessageMarkdown, createAssistantMarkdownFile } from "./assistant-conversation-export";
 import { AssistantDotMatrix } from "./assistant-dot-matrix";
-import { ConversationHistory, downloadAssistantMarkdown } from "./assistant-history";
+import { ConversationHistory } from "./assistant-history";
 import {
   AssistantDirectiveEntitiesProvider,
   AssistantMessagePending,
@@ -114,7 +127,7 @@ const BranchPicker = () => {
 const AssistantMessageActions = () => {
   const t = useI18n("assistant");
   const aui = useAui();
-  const exportMessage = () => {
+  const buildMessageFile = () => {
     const message = aui.message().getState();
     const markdown = buildAssistantMessageMarkdown({
       id: message.id,
@@ -123,7 +136,7 @@ const AssistantMessageActions = () => {
       content: message,
       createdAt: message.createdAt,
     });
-    downloadAssistantMarkdown(markdown, `assistant-message-${message.id.slice(0, 8)}.md`);
+    return createAssistantMarkdownFile(markdown, `assistant-message-${message.id.slice(0, 8)}.md`);
   };
   return (
     <Box className={classes.messageActions}>
@@ -190,12 +203,21 @@ const AssistantMessageActions = () => {
                 </ActionBarPrimitive.StopSpeaking>
               </AuiIf>
               <ActionBarMorePrimitive.Separator className={classes.messageMoreSeparator} />
-              <ActionBarPrimitive.ExportMarkdown onExport={() => exportMessage()} asChild>
-                <ActionBarMorePrimitive.Item className={classes.messageMoreItem}>
-                  <IconFileExport size={15} />
-                  {t("exportMarkdown")}
-                </ActionBarMorePrimitive.Item>
-              </ActionBarPrimitive.ExportMarkdown>
+              <DownloadTrigger
+                data={buildMessageFile}
+                onError={() =>
+                  showErrorNotification({ title: t("exportMarkdown"), message: t("exportMarkdownFailed") })
+                }
+              >
+                {({ download }) => (
+                  <ActionBarPrimitive.ExportMarkdown onExport={download} asChild>
+                    <ActionBarMorePrimitive.Item className={classes.messageMoreItem}>
+                      <IconFileExport size={15} />
+                      {t("exportMarkdown")}
+                    </ActionBarMorePrimitive.Item>
+                  </ActionBarPrimitive.ExportMarkdown>
+                )}
+              </DownloadTrigger>
             </ActionBarMorePrimitive.Content>
           </ActionBarMorePrimitive.Root>
         </Group>

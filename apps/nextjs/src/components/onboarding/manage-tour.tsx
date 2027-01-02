@@ -3,7 +3,6 @@
 import type { PropsWithChildren } from "react";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { usePathname, useRouter } from "next/navigation";
-import type { OnboardingTourFocusRevealProps, OnboardingTourStep } from "@gfazioli/mantine-onboarding-tour";
 import { useMantineTheme } from "@mantine/core";
 import { useMediaQuery } from "@mantine/hooks";
 import {
@@ -15,15 +14,20 @@ import {
 } from "@tabler/icons-react";
 
 import { clientApi } from "@homarr/api/client";
+import type { ManagementSectionAccess } from "@homarr/definitions";
 import { createDocumentationLink } from "@homarr/definitions";
 import { useI18n } from "@homarr/translation/client";
 
 import { TourTargetsProvider } from "~/components/layout/header/tour-target";
 import { TourShell } from "./tour-shell";
+import type { TourShellStep } from "./tour-shell";
 import { TourStepContent } from "./tour-step-content";
 
-interface ManageTourProviderProps extends PropsWithChildren {
+export interface ManageTourProviderProps extends PropsWithChildren {
   isAdmin: boolean;
+  canCreateBoards: boolean;
+  appsAccess: ManagementSectionAccess;
+  integrationsAccess: ManagementSectionAccess;
 }
 
 const stepRoutes: Record<string, string> = {
@@ -38,15 +42,13 @@ const stepRoutes: Record<string, string> = {
   "manage-users-create": "/manage/users",
 };
 
-const usersStepFocusRevealProps: OnboardingTourFocusRevealProps = {
-  withReveal: false,
-  popoverProps: {
-    position: "bottom",
-    middlewares: { shift: { padding: 16 }, flip: true },
-  },
-};
-
-export const ManageTourProvider = ({ children, isAdmin }: ManageTourProviderProps) => {
+export const ManageTourProvider = ({
+  children,
+  isAdmin,
+  canCreateBoards,
+  appsAccess,
+  integrationsAccess,
+}: ManageTourProviderProps) => {
   const t = useI18n("onboardingTour.manage");
   const { mutate: completeTour } = clientApi.user.completeTour.useMutation();
   const theme = useMantineTheme();
@@ -80,7 +82,7 @@ export const ManageTourProvider = ({ children, isAdmin }: ManageTourProviderProp
   }, [completeTour, router]);
 
   const steps = useMemo(() => {
-    const allSteps: (OnboardingTourStep & { adminOnly?: boolean })[] = [
+    const allSteps: (TourShellStep & { enabled?: boolean })[] = [
       {
         id: "manage-welcome",
         title: t("welcome.title"),
@@ -104,6 +106,7 @@ export const ManageTourProvider = ({ children, isAdmin }: ManageTourProviderProp
       },
       {
         id: "manage-boards-create",
+        enabled: canCreateBoards,
         title: t("boardsCreate.title"),
         content: (
           <TourStepContent
@@ -115,6 +118,7 @@ export const ManageTourProvider = ({ children, isAdmin }: ManageTourProviderProp
       },
       {
         id: "manage-apps-list",
+        enabled: appsAccess.canAccess,
         title: t("appsList.title"),
         content: (
           <TourStepContent
@@ -126,6 +130,7 @@ export const ManageTourProvider = ({ children, isAdmin }: ManageTourProviderProp
       },
       {
         id: "manage-apps-create",
+        enabled: appsAccess.canCreate,
         title: t("appsCreate.title"),
         content: (
           <TourStepContent
@@ -137,6 +142,7 @@ export const ManageTourProvider = ({ children, isAdmin }: ManageTourProviderProp
       },
       {
         id: "manage-integrations-list",
+        enabled: integrationsAccess.canAccess,
         title: t("integrationsList.title"),
         content: (
           <TourStepContent
@@ -148,6 +154,7 @@ export const ManageTourProvider = ({ children, isAdmin }: ManageTourProviderProp
       },
       {
         id: "manage-integrations-create",
+        enabled: integrationsAccess.canCreate,
         title: t("integrationsCreate.title"),
         content: (
           <TourStepContent
@@ -160,8 +167,9 @@ export const ManageTourProvider = ({ children, isAdmin }: ManageTourProviderProp
       {
         id: "manage-users-list",
         title: t("usersList.title"),
-        adminOnly: true,
-        focusRevealProps: usersStepFocusRevealProps,
+        enabled: isAdmin,
+        position: "bottom",
+        withScrollIntoView: false,
         content: (
           <TourStepContent
             description={t("usersList.description")}
@@ -173,8 +181,9 @@ export const ManageTourProvider = ({ children, isAdmin }: ManageTourProviderProp
       {
         id: "manage-users-create",
         title: t("usersCreate.title"),
-        adminOnly: true,
-        focusRevealProps: usersStepFocusRevealProps,
+        enabled: isAdmin,
+        position: "bottom",
+        withScrollIntoView: false,
         content: (
           <TourStepContent
             description={t("usersCreate.description")}
@@ -185,15 +194,14 @@ export const ManageTourProvider = ({ children, isAdmin }: ManageTourProviderProp
       },
     ];
 
-    return allSteps.filter((step) => !step.adminOnly || isAdmin) as OnboardingTourStep[];
-  }, [isAdmin, t]);
+    return allSteps.filter((step) => step.enabled !== false);
+  }, [appsAccess, canCreateBoards, integrationsAccess, isAdmin, t]);
 
   return (
     <TourTargetsProvider enabled={started}>
       <TourShell
         steps={steps}
         started={started}
-        resumeOnPause
         onEnd={handleEnd}
         stepRoutes={stepRoutes}
         position={{ base: "bottom", sm: "right" }}

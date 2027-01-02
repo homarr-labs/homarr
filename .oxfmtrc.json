@@ -5,6 +5,7 @@
   "sortPackageJson": true,
   "ignorePatterns": [
     "**/*.cjs",
+    ".agents/skills/mantine-*/**",
     "**/lang/**",
     "static-data/**",
     "CHANGELOG.md",

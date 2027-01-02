@@ -9,6 +9,7 @@ export * from "./id";
 export * from "./url";
 export * from "./number";
 export * from "./error";
+export * from "./file";
 export * from "./theme";
 export * from "./function";
 export * from "./grid-algorithm";

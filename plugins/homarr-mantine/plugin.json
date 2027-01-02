@@ -2,7 +2,7 @@
   "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
   "name": "homarr-mantine",
   "version": "1.0.0",
-  "description": "Mantine component discovery, full documentation, and styling guidance for Homarr UI work.",
+  "description": "Pinned Mantine documentation server for Homarr UI work.",
   "author": {
     "name": "Homarr"
   },
@@ -10,8 +10,8 @@
     "com.openai": {
       "interface": {
         "displayName": "Homarr Mantine",
-        "shortDescription": "Mantine UI docs and guidance",
-        "longDescription": "Discover Mantine components, read their props and Styles API, and prefer built-in styling when changing Homarr UI.",
+        "shortDescription": "Pinned Mantine docs server",
+        "longDescription": "Search and read the Mantine documentation that matches the Mantine version Homarr installs.",
         "developerName": "Homarr",
         "category": "Productivity",
         "capabilities": []

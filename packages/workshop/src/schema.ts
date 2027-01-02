@@ -340,6 +340,12 @@ export function validateWorkshopWidget(content: string): WorkshopWidgetValidatio
   }
 }
 
+export const workshopExportFormats: Record<WorkshopSubmissionType, { extension: string; mimeType: string }> = {
+  customWidget: { extension: "json", mimeType: "application/json" },
+  customCss: { extension: "css", mimeType: "text/css" },
+  customTheme: { extension: "json", mimeType: "application/json" },
+};
+
 export function workshopExportFilename(title: string, type: WorkshopSubmissionType = "customWidget") {
   const safe =
     title
@@ -347,5 +353,5 @@ export function workshopExportFilename(title: string, type: WorkshopSubmissionTy
       .toLowerCase()
       .replaceAll(/[^a-z0-9]+/g, "-")
       .replaceAll(/^-|-$/g, "") || "homarr-widget";
-  return `${safe}.${type === "customCss" ? "css" : "json"}`;
+  return `${safe}.${workshopExportFormats[type].extension}`;
 }
