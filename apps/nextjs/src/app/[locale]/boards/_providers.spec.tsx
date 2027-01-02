@@ -40,6 +40,7 @@ vi.mock("@homarr/boards/edit-mode", async () => {
   const React = await import("react");
 
   return {
+    useEditMode: () => [mocks.initialOpen ?? false],
     EditModeProvider: ({ children, initialOpen }: { children: React.ReactNode; initialOpen: boolean }) => {
       mocks.initialOpen = initialOpen;
       return React.createElement(React.Fragment, null, children);

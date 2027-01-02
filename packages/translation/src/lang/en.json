@@ -7547,6 +7547,8 @@
     },
     "action": {
       "addContent": "Add board content",
+      "undo": "Undo",
+      "redo": "Redo",
       "settings": "Board settings",
       "switch": "Switch board",
       "switcher": {
@@ -8969,6 +8971,9 @@
             },
             "action": {
               "toggleBoardEdit": "Toggle board edit mode",
+              "undoBoardEdit": "Undo a board layout change",
+              "redoBoardEdit": "Redo a board layout change",
+              "redoBoardEditAlternate": "Redo a board layout change",
               "toggleColorScheme": "Toggle light/dark mode",
               "saveNotebook": "Save notebook (only inside notebook widget)",
               "openSpotlight": "Open search",
