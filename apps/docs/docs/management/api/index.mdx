@@ -11,12 +11,12 @@ This page covers contracts that are not obvious from those schemas.
 The in-app reference loads its schema from `/api/openapi?format=scalar` on your Homarr instance. `/api/openapi` provides the raw JSON specification.
 
 REST exposes selected existing Homarr controls. Use tRPC for advanced operations; both accept the `ApiKey` header.
-`PUT /api/boards/{id}/content` uses the dashboard editor's complete `sections` and `items` arrays. Omitted entries are
-removed, so read the current content through tRPC `board.getBoardByName` before editing it. To avoid overwriting
-someone else's edits, pass the board's `contentRevision` as `expectedRevision`. This is required if the board has
-any deck cards before or after the change, even in disabled decks. A successful guarded save returns the new
-`contentRevision`. On a conflict, reload the board and reapply your edits before retrying. To move or resize one widget,
-use the item-layout endpoint instead.
+Read the current `sections` and `items` with `GET /api/boards/{id}/content` before saving them with
+`PUT /api/boards/{id}/content`. Omitted entries are removed. Keep the canvas roots for all tabs and gutters.
+To avoid overwriting someone else's edits, pass the `contentRevision` from the read as `expectedRevision`. This is
+required if the board has any deck cards before or after the change, even in disabled decks. A successful guarded save
+returns the new `contentRevision`. On a conflict, reload the board and reapply your edits before retrying. To move or
+resize one widget, use the item-layout endpoint instead.
 
 Use `GET /api/users/preferences` and `PATCH /api/users/preferences` to read or change preferences. Send only changed
 values: `{ "colorScheme": "light" }` or `{ "headerPreferences": { "visible": false } }`. Omitted values stay unchanged;

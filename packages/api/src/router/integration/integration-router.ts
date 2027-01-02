@@ -20,8 +20,15 @@ import {
   integrationSecrets,
   integrationUserPermissions,
 } from "@homarr/db/schema";
-import type { GroupPermissionKey, IntegrationKindByCategory, IntegrationPermission } from "@homarr/definitions";
+import type {
+  GroupPermissionKey,
+  IntegrationKind,
+  IntegrationKindByCategory,
+  IntegrationPermission,
+  IntegrationSecretKind,
+} from "@homarr/definitions";
 import {
+  getAllSecretKindOptions,
   getIntegrationKindsByCategory,
   getPermissionsWithParents,
   integrationCategories,
@@ -37,19 +44,30 @@ import { mediaRequestListRequestHandler } from "@homarr/request-handler/media-re
 import { mediaRequestStatsRequestHandler } from "@homarr/request-handler/media-request-stats";
 import { byIdSchema } from "@homarr/validation/common";
 import {
+  integrationCreateResultSchema,
   integrationCreateSchema,
+  integrationDetailsSchema,
+  integrationKindDefinitionSchema,
+  integrationPermissionsSchema,
   integrationSavePermissionsSchema,
+  integrationSummarySchema,
+  integrationUpdateResultSchema,
   integrationUpdateSchema,
 } from "@homarr/validation/integration";
 import { mediaRequestOptionsSchema, mediaRequestRequestSchema } from "@homarr/validation/widgets/media-request";
 
 import { createOneIntegrationMiddleware } from "../../middlewares/integration";
 import { createTRPCRouter, permissionRequiredProcedure, protectedProcedure, publicProcedure } from "../../trpc";
+import { throwIfPermissionPrincipalsInvalidAsync } from "../permission-principals";
 import { throwIfActionForbiddenAsync } from "./integration-access";
 import { integrationRequestProcedure } from "./integration-request";
-import { MissingSecretError, testConnectionAsync } from "./integration-test-connection";
+import {
+  MissingSecretError,
+  testConnectionAsync,
+  throwIfNoMatchingSecretKindOption,
+} from "./integration-test-connection";
 import { integrationTestStoredConnectionProcedure } from "./integration-test-stored-connection";
-import { mapTestConnectionError } from "./map-test-connection-error";
+import { mapTestConnectionError, TestConnectionFailedError } from "./map-test-connection-error";
 
 // Calling `searchAsync` on a union of integration classes types the result as only one member's, so the union is
 // spelled out per kind: Overseerr's results keep their media type, Thingport's keep their own shape.
@@ -64,28 +82,48 @@ export const integrationRouter = createTRPCRouter({
   testConnection: integrationTestStoredConnectionProcedure,
   getKinds: publicProcedure
     .meta({
+      openapi: {
+        method: "GET",
+        path: "/api/integrations/kinds",
+        tags: ["integrations"],
+        protect: true,
+        summary: "List integration kinds",
+        description:
+          "Return every supported integration kind with its name, categories and secret kind options. An integration needs all secret kinds of one option in requiredSecrets; an empty option means no secrets are needed.",
+      },
       mcp: {
         enabled: true,
         description:
           "List integration kinds and required secret fields. Saved integrations can be used with integration_request and Custom Widget sources when permissions.hasFullAccess is true, except iCalendar feeds (iCal) and the TrueNAS WebSocket API, which are not generic HTTP APIs. qBittorrent generic HTTP requires an API key and qBittorrent 5.2.0 or newer. Reuse saved credentials instead of asking for secrets again.",
       },
     })
+    .output(z.array(integrationKindDefinitionSchema))
     .query(() => {
       return objectEntries(integrationDefs).map(([kind, def]) => ({
         kind,
         name: def.name,
-        category: def.category,
-        requiredSecrets: def.secretKinds,
+        category: [...def.category],
+        requiredSecrets: getAllSecretKindOptions(kind),
       }));
     }),
   all: protectedProcedure
     .meta({
+      openapi: {
+        method: "GET",
+        path: "/api/integrations",
+        tags: ["integrations"],
+        protect: true,
+        summary: "List accessible integrations",
+        description:
+          "Return the integrations the caller can use, with the caller's use, interact and full access flags. Secrets are not included.",
+      },
       mcp: {
         enabled: true,
         description:
           "List accessible configured integrations with id, name, kind, url, and permissions. Use id as integrationId. Native read tools require permissions.hasUseAccess; native action tools require permissions.hasInteractAccess. Custom Widget integration sources and arbitrary HTTP requests require permissions.hasFullAccess, including GET. False means the API key owner lacks that permission level; never bypass it.",
       },
     })
+    .output(z.array(integrationSummarySchema))
     .query(async ({ ctx }) => {
       return await getAccessibleIntegrationsAsync(ctx);
     }),
@@ -156,6 +194,15 @@ export const integrationRouter = createTRPCRouter({
   }),
   byId: protectedProcedure
     .meta({
+      openapi: {
+        method: "GET",
+        path: "/api/integrations/{id}",
+        tags: ["integrations"],
+        protect: true,
+        summary: "Get an integration",
+        description:
+          "Return an integration with its linked app and stored secret kinds. Secret values are only returned for public kinds such as usernames, all others are null; updatedAt shows when each secret was last saved. Requires full access to the integration.",
+      },
       mcp: {
         enabled: true,
         description:
@@ -163,6 +210,7 @@ export const integrationRouter = createTRPCRouter({
       },
     })
     .input(byIdSchema)
+    .output(integrationDetailsSchema)
     .query(async ({ ctx, input }) => {
       const integrationWhere = eq(integrations.id, input.id);
 
@@ -229,14 +277,24 @@ export const integrationRouter = createTRPCRouter({
   create: permissionRequiredProcedure
     .requiresPermission("integration-create")
     .meta({
+      openapi: {
+        method: "POST",
+        path: "/api/integrations",
+        tags: ["integrations"],
+        protect: true,
+        summary: "Create an integration",
+        description:
+          "Create an integration with its secrets and optionally link or create an app. Secrets must cover one secret kind option from GET /api/integrations/kinds. Kinds with alternative authentication modes need exactly the secret kinds of one option, so extra secrets are rejected, also with skipConnectionTest. The connection is tested before saving unless skipConnectionTest is set; a failed test returns BAD_REQUEST with the failure category. Requires integration-create permission, and app-create permission for a new app.",
+      },
       mcp: {
         enabled: true,
         effect: "additive",
         description:
-          "Create a new integration (connection to an external service). REQUIRED fields: name, url (http/https), kind, secrets, attemptSearchEngineCreation. The 'secrets' field is REQUIRED and must be a non-empty array — call integration_getKinds first to see which secret kinds each integration type needs. Example for Radarr: secrets=[{kind:'apiKey', value:'your-radarr-api-key'}]. Example for Proxmox: secrets=[{kind:'tokenId', value:'...'}, {kind:'personalAccessToken', value:'...'}, {kind:'realm', value:'pam'}]. The connection is tested before saving — if secrets are wrong, an error is returned. Set attemptSearchEngineCreation to false unless explicitly requested. The 'externalUrl' field is optional — the address browsers open from widget links; the linked app's URL, then the url, is used when omitted. The 'app' field is optional — pass {id:'...'} to link to an existing app, or omit it. Returns integration details and appId, which is null when no app is linked or created.",
+          "Create a new integration (connection to an external service). REQUIRED fields: name, url (http/https), kind, secrets. The 'secrets' field is REQUIRED and must be a non-empty array — call integration_getKinds first to see which secret kinds each integration type needs. Example for Radarr: secrets=[{kind:'apiKey', value:'your-radarr-api-key'}]. Example for Proxmox: secrets=[{kind:'tokenId', value:'...'}, {kind:'personalAccessToken', value:'...'}, {kind:'realm', value:'pam'}]. The connection is tested before saving — if it fails, nothing is saved and an error is returned. Leave skipConnectionTest unset unless the user explicitly asks to save an unreachable integration. The 'externalUrl' field is optional — the address browsers open from widget links; the linked app's URL, then url, is used when omitted. The 'app' field is optional — pass {id:'...'} to link to an existing app, or omit it. Returns integration details and appId, which is null when no app is linked or created.",
       },
     })
     .input(integrationCreateSchema)
+    .output(integrationCreateResultSchema)
     .mutation(async ({ ctx, input }) => {
       logger.info("Creating integration", {
         name: input.name,
@@ -251,27 +309,22 @@ export const integrationRouter = createTRPCRouter({
         });
       }
 
-      const result = await testConnectionAsync({
-        id: "new",
-        name: input.name,
-        url: input.url,
-        kind: input.kind,
-        secrets: input.secrets,
-      }).catch((error) => {
-        if (!(error instanceof MissingSecretError)) throw error;
+      await throwIfAppNotFoundAsync(ctx.db, input.app && "id" in input.app ? input.app.id : null);
 
-        throw new TRPCError({
-          code: "BAD_REQUEST",
-          message: error.message,
-          cause: error,
+      if (input.skipConnectionTest) {
+        throwIfSecretsMissing(
+          ctx,
+          input.kind,
+          input.secrets.map((secret) => secret.kind),
+        );
+      } else {
+        await throwIfConnectionTestFailedAsync(ctx, {
+          id: "new",
+          name: input.name,
+          url: input.url,
+          kind: input.kind,
+          secrets: input.secrets,
         });
-      });
-
-      if (!result.success) {
-        logger.error(result.error);
-        return {
-          error: mapTestConnectionError(result.error),
-        };
       }
 
       const { appId, newApp } = await prepareLinkedAppAsync(input.app, ctx.session.user);
@@ -305,155 +358,190 @@ export const integrationRouter = createTRPCRouter({
 
       return { integration, appId };
     }),
-  update: protectedProcedure.input(integrationUpdateSchema).mutation(async ({ ctx, input }) => {
-    await throwIfActionForbiddenAsync(ctx, eq(integrations.id, input.id), "full");
-
-    logger.info("Updating integration", {
-      id: input.id,
-    });
-
-    const snapshotQuery = {
-      where: eq(integrations.id, input.id),
-      with: { secrets: { orderBy: asc(integrationSecrets.kind) } },
-    };
-    const integration = await ctx.db.query.integrations.findFirst(snapshotQuery);
-
-    if (!integration) {
-      throw new TRPCError({
-        code: "NOT_FOUND",
-        message: "Integration not found",
-      });
-    }
-
-    if (integration.kind === "llamacpp" && input.expectedApiKeyRevision !== getLlamaCppKeyRevision(integration)) {
-      throw new TRPCError({ code: "CONFLICT", message: "The llama.cpp API key changed. Reload and retry." });
-    }
-
-    const testResult = await testConnectionAsync(
-      {
-        id: input.id,
-        name: input.name,
-        url: input.url,
-        kind: integration.kind,
-        secrets: input.secrets,
+  update: protectedProcedure
+    .meta({
+      openapi: {
+        method: "PUT",
+        path: "/api/integrations/{id}",
+        tags: ["integrations"],
+        protect: true,
+        summary: "Update an integration",
+        successDescription:
+          "Only llama.cpp integrations return a JSON body with the new apiKeyRevision. For other kinds the response body is empty (zero bytes), which some clients represent as {}.",
+        description:
+          "Replace the name, URL, linked app and secrets of an integration. Each listed secret kind is kept: a value replaces it, null keeps the stored value (only when the URL is unchanged); unlisted kinds are deleted. The resulting secret kinds must cover one secret kind option from GET /api/integrations/kinds. Kinds with alternative authentication modes need exactly the secret kinds of one option, so extra secrets are rejected, also with skipConnectionTest. The connection is tested before saving unless skipConnectionTest is set; a failed test returns BAD_REQUEST with the failure category. A llama.cpp integration with a stored API key also needs expectedApiKeyRevision from GET /api/integrations/{id}, and returns the new apiKeyRevision. Requires full access to the integration.",
       },
-      isSameUrl(integration.url, input.url)
-        ? integration.secrets.filter((secret) => input.secrets.some((submitted) => submitted.kind === secret.kind))
-        : [],
-    ).catch((error) => {
-      if (!(error instanceof MissingSecretError)) throw error;
+    })
+    .input(integrationUpdateSchema)
+    .output(integrationUpdateResultSchema)
+    .mutation(async ({ ctx, input }) => {
+      await throwIfActionForbiddenAsync(ctx, eq(integrations.id, input.id), "full");
 
-      throw new TRPCError({
-        code: "BAD_REQUEST",
-        message: error.message,
-        cause: error,
+      logger.info("Updating integration", {
+        id: input.id,
       });
-    });
 
-    if (!testResult.success) {
-      logger.error(testResult.error);
-      return {
-        error: mapTestConnectionError(testResult.error),
+      const snapshotQuery = {
+        where: eq(integrations.id, input.id),
+        with: { secrets: { orderBy: asc(integrationSecrets.kind) } },
       };
-    }
+      const integration = await ctx.db.query.integrations.findFirst(snapshotQuery);
 
-    const writes = [
-      ctx.db
-        .update(integrations)
-        .set({ name: input.name, url: input.url, externalUrl: input.externalUrl, appId: input.appId })
-        .where(snapshotQuery.where)
-        .getSQL(),
-    ];
-    const savedSecrets: Pick<IntegrationSecret, "kind" | "value">[] = [];
-    for (const { kind, value } of input.secrets) {
-      const stored = integration.secrets.find((secret) => secret.kind === kind);
-      if (value === null || (stored && isSameSecret(stored, value))) {
-        if (stored) savedSecrets.push(stored);
-        continue;
+      if (!integration) {
+        throw new TRPCError({
+          code: "NOT_FOUND",
+          message: "Integration not found",
+        });
       }
 
-      const encrypted = encryptSecret(value);
-      savedSecrets.push({ kind, value: encrypted });
-      writes.push(
-        ctx.db
-          .insert(integrationSecrets)
-          .values({ integrationId: input.id, kind, value: encrypted })
-          .onConflictDoUpdate({
-            target: [integrationSecrets.integrationId, integrationSecrets.kind],
-            set: { value: encrypted },
-          })
-          .getSQL(),
-      );
-    }
+      if (integration.kind === "llamacpp" && input.expectedApiKeyRevision !== getLlamaCppKeyRevision(integration)) {
+        throw new TRPCError({ code: "CONFLICT", message: "The llama.cpp API key changed. Reload and retry." });
+      }
 
-    const removedKinds = integration.secrets
-      .filter(({ kind }) => !input.secrets.some((secret) => secret.kind === kind))
-      .map(({ kind }) => kind);
-    if (removedKinds.length > 0) {
-      writes.push(
-        ctx.db
-          .delete(integrationSecrets)
-          .where(and(eq(integrationSecrets.integrationId, input.id), inArray(integrationSecrets.kind, removedKinds)))
-          .getSQL(),
-      );
-    }
+      await throwIfAppNotFoundAsync(ctx.db, input.appId);
 
-    const assertCurrent = (current: typeof integration | undefined) => {
-      if (isDeepStrictEqual(current, integration)) return;
-      throw new TRPCError({ code: "CONFLICT", message: "Integration changed during verification. Reload and retry." });
-    };
-    await handleTransactionsAsync(ctx.db, {
-      async handleAsync(database, schema) {
-        await database.transaction(async (transaction) => {
-          await transaction
-            .select({ id: schema.integrations.id })
-            .from(schema.integrations)
-            .where(snapshotQuery.where)
-            .for("update");
-          assertCurrent(await transaction.query.integrations.findFirst(snapshotQuery));
-          for (const write of writes) await transaction.execute(write);
+      const reusableSecrets = isSameUrl(integration.url, input.url) ? integration.secrets : [];
+      if (
+        input.secrets.some(
+          (secret) => secret.value === null && !reusableSecrets.some((stored) => stored.kind === secret.kind),
+        )
+      ) {
+        throw new TRPCError({
+          code: "BAD_REQUEST",
+          message: "Only secrets already stored for the same integration URL can be kept",
+          cause: ctx.isOpenApiRequest ? undefined : new MissingSecretError(),
         });
-      },
-      handleSync(database) {
-        database.transaction(
-          (transaction) => {
-            assertCurrent(transaction.query.integrations.findFirst(snapshotQuery).sync());
-            for (const write of writes) transaction.run(write);
-          },
-          { behavior: "immediate" },
+      }
+
+      if (input.skipConnectionTest) {
+        throwIfSecretsMissing(
+          ctx,
+          integration.kind,
+          input.secrets.map((secret) => secret.kind),
         );
-      },
-    });
+      } else {
+        await throwIfConnectionTestFailedAsync(
+          ctx,
+          {
+            id: input.id,
+            name: input.name,
+            url: input.url,
+            kind: integration.kind,
+            secrets: input.secrets,
+          },
+          reusableSecrets.filter((dbSecret) => input.secrets.some((secret) => secret.kind === dbSecret.kind)),
+        );
+      }
 
-    logger.info("Updated integration", {
-      id: input.id,
-      name: input.name,
-      kind: integration.kind,
-      url: input.url,
-    });
+      const writes = [
+        ctx.db
+          .update(integrations)
+          .set({ name: input.name, url: input.url, externalUrl: input.externalUrl, appId: input.appId })
+          .where(snapshotQuery.where)
+          .getSQL(),
+      ];
+      const savedSecrets: Pick<IntegrationSecret, "kind" | "value">[] = [];
+      for (const { kind, value } of input.secrets) {
+        const stored = integration.secrets.find((secret) => secret.kind === kind);
+        if (value === null || (stored && isSameSecret(stored, value))) {
+          if (stored) savedSecrets.push(stored);
+          continue;
+        }
 
-    // Invalidate all cached data for this integration so that widgets pick up the
-    // new configuration immediately instead of serving stale (or errored) data.
-    let cacheRefreshFailed = false;
-    try {
-      await invalidateIntegrationCacheAsync(input.id);
-    } catch (error) {
-      if (integration.kind !== "llamacpp") throw error;
-      cacheRefreshFailed = true;
-      logger.warn("Failed to refresh the cache after saving the integration", {
-        integrationId: input.id,
-        error: String(error),
-      });
-    }
-    if (integration.kind === "llamacpp") {
-      return {
-        apiKeyRevision: getLlamaCppKeyRevision({ ...integration, url: input.url, secrets: savedSecrets }),
-        cacheRefreshFailed,
+        const encrypted = encryptSecret(value);
+        savedSecrets.push({ kind, value: encrypted });
+        writes.push(
+          ctx.db
+            .insert(integrationSecrets)
+            .values({ integrationId: input.id, kind, value: encrypted })
+            .onConflictDoUpdate({
+              target: [integrationSecrets.integrationId, integrationSecrets.kind],
+              set: { value: encrypted },
+            })
+            .getSQL(),
+        );
+      }
+
+      const removedKinds = integration.secrets
+        .filter(({ kind }) => !input.secrets.some((secret) => secret.kind === kind))
+        .map(({ kind }) => kind);
+      if (removedKinds.length > 0) {
+        writes.push(
+          ctx.db
+            .delete(integrationSecrets)
+            .where(and(eq(integrationSecrets.integrationId, input.id), inArray(integrationSecrets.kind, removedKinds)))
+            .getSQL(),
+        );
+      }
+
+      const assertCurrent = (current: typeof integration | undefined) => {
+        if (isDeepStrictEqual(current, integration)) return;
+        throw new TRPCError({
+          code: "CONFLICT",
+          message: "Integration changed during verification. Reload and retry.",
+        });
       };
-    }
-  }),
+      await handleTransactionsAsync(ctx.db, {
+        async handleAsync(database, schema) {
+          await database.transaction(async (transaction) => {
+            await transaction
+              .select({ id: schema.integrations.id })
+              .from(schema.integrations)
+              .where(snapshotQuery.where)
+              .for("update");
+            assertCurrent(await transaction.query.integrations.findFirst(snapshotQuery));
+            for (const write of writes) await transaction.execute(write);
+          });
+        },
+        handleSync(database) {
+          database.transaction(
+            (transaction) => {
+              assertCurrent(transaction.query.integrations.findFirst(snapshotQuery).sync());
+              for (const write of writes) transaction.run(write);
+            },
+            { behavior: "immediate" },
+          );
+        },
+      });
+
+      logger.info("Updated integration", {
+        id: input.id,
+        name: input.name,
+        kind: integration.kind,
+        url: input.url,
+      });
+
+      // Invalidate all cached data for this integration so that widgets pick up the
+      // new configuration immediately instead of serving stale (or errored) data.
+      let cacheRefreshFailed = false;
+      try {
+        await invalidateIntegrationCacheAsync(input.id);
+      } catch (error) {
+        if (integration.kind !== "llamacpp") throw error;
+        cacheRefreshFailed = true;
+        logger.warn("Failed to refresh the cache after saving the integration", {
+          integrationId: input.id,
+          error: String(error),
+        });
+      }
+      if (integration.kind === "llamacpp") {
+        return {
+          apiKeyRevision: getLlamaCppKeyRevision({ ...integration, url: input.url, secrets: savedSecrets }),
+          cacheRefreshFailed,
+        };
+      }
+    }),
   delete: protectedProcedure
     .meta({
+      openapi: {
+        method: "DELETE",
+        path: "/api/integrations/{id}",
+        tags: ["integrations"],
+        protect: true,
+        summary: "Delete an integration",
+        description:
+          "Delete an integration with its secrets and permissions. Widgets lose the integration. Requires full access to the integration.",
+      },
       mcp: {
         enabled: true,
         effect: "destructive",
@@ -461,6 +549,7 @@ export const integrationRouter = createTRPCRouter({
       },
     })
     .input(byIdSchema)
+    .output(z.void())
     .mutation(async ({ ctx, input }) => {
       await throwIfActionForbiddenAsync(ctx, eq(integrations.id, input.id), "full");
 
@@ -480,82 +569,113 @@ export const integrationRouter = createTRPCRouter({
       // Clean up any cached data left behind by the deleted integration.
       await invalidateIntegrationCacheAsync(input.id);
     }),
-  getIntegrationPermissions: protectedProcedure.input(byIdSchema).query(async ({ input, ctx }) => {
-    await throwIfActionForbiddenAsync(ctx, eq(integrations.id, input.id), "full");
-
-    const dbGroupPermissions = await ctx.db.query.groupPermissions.findMany({
-      where: inArray(
-        groupPermissions.permission,
-        getPermissionsWithParents(["integration-use-all", "integration-interact-all", "integration-full-all"]),
-      ),
-      columns: {
-        groupId: false,
+  getIntegrationPermissions: protectedProcedure
+    .meta({
+      openapi: {
+        method: "GET",
+        path: "/api/integrations/{id}/permissions",
+        tags: ["integrations"],
+        protect: true,
+        summary: "Read integration permissions",
+        description:
+          "Return the users and groups with explicit permissions on an integration, and the groups that inherit access through global integration permissions. Requires full access to the integration.",
       },
-      with: {
-        group: {
-          columns: {
-            id: true,
-            name: true,
-          },
+    })
+    .input(byIdSchema)
+    .output(integrationPermissionsSchema)
+    .query(async ({ input, ctx }) => {
+      await throwIfActionForbiddenAsync(ctx, eq(integrations.id, input.id), "full");
+
+      const dbGroupPermissions = await ctx.db.query.groupPermissions.findMany({
+        where: inArray(
+          groupPermissions.permission,
+          getPermissionsWithParents(["integration-use-all", "integration-interact-all", "integration-full-all"]),
+        ),
+        columns: {
+          groupId: false,
         },
-      },
-    });
-
-    const userPermissions = await ctx.db.query.integrationUserPermissions.findMany({
-      where: eq(integrationUserPermissions.integrationId, input.id),
-      with: {
-        user: {
-          columns: {
-            id: true,
-            name: true,
-            image: true,
-            email: true,
-          },
-        },
-      },
-    });
-
-    const dbGroupIntegrationPermission = await ctx.db.query.integrationGroupPermissions.findMany({
-      where: eq(integrationGroupPermissions.integrationId, input.id),
-      with: {
-        group: {
-          columns: {
-            id: true,
-            name: true,
-          },
-        },
-      },
-    });
-
-    return {
-      inherited: dbGroupPermissions.toSorted((permissionA, permissionB) => {
-        return permissionA.group.name.localeCompare(permissionB.group.name);
-      }),
-      users: userPermissions
-        .map(({ user, permission }) => ({
-          user,
-          permission,
-        }))
-        .toSorted((permissionA, permissionB) => {
-          return (permissionA.user.name ?? "").localeCompare(permissionB.user.name ?? "");
-        }),
-      groups: dbGroupIntegrationPermission
-        .map(({ group, permission }) => ({
+        with: {
           group: {
-            id: group.id,
-            name: group.name,
+            columns: {
+              id: true,
+              name: true,
+            },
           },
-          permission,
-        }))
-        .toSorted((permissionA, permissionB) => {
+        },
+      });
+
+      const userPermissions = await ctx.db.query.integrationUserPermissions.findMany({
+        where: eq(integrationUserPermissions.integrationId, input.id),
+        with: {
+          user: {
+            columns: {
+              id: true,
+              name: true,
+              image: true,
+              email: true,
+            },
+          },
+        },
+      });
+
+      const dbGroupIntegrationPermission = await ctx.db.query.integrationGroupPermissions.findMany({
+        where: eq(integrationGroupPermissions.integrationId, input.id),
+        with: {
+          group: {
+            columns: {
+              id: true,
+              name: true,
+            },
+          },
+        },
+      });
+
+      return {
+        inherited: dbGroupPermissions.toSorted((permissionA, permissionB) => {
           return permissionA.group.name.localeCompare(permissionB.group.name);
         }),
-    };
-  }),
+        users: userPermissions
+          .map(({ user, permission }) => ({
+            user,
+            permission,
+          }))
+          .toSorted((permissionA, permissionB) => {
+            return (permissionA.user.name ?? "").localeCompare(permissionB.user.name ?? "");
+          }),
+        groups: dbGroupIntegrationPermission
+          .map(({ group, permission }) => ({
+            group: {
+              id: group.id,
+              name: group.name,
+            },
+            permission,
+          }))
+          .toSorted((permissionA, permissionB) => {
+            return permissionA.group.name.localeCompare(permissionB.group.name);
+          }),
+      };
+    }),
   saveUserIntegrationPermissions: protectedProcedure
+    .meta({
+      openapi: {
+        method: "PUT",
+        path: "/api/integrations/{entityId}/permissions/users",
+        tags: ["integrations"],
+        protect: true,
+        summary: "Replace user integration permissions",
+        description:
+          "Replace all explicit user permissions on an integration. Omitted users lose their explicit permission; each user can be listed once. Requires full access to the integration.",
+      },
+    })
     .input(integrationSavePermissionsSchema)
+    .output(z.void())
     .mutation(async ({ input, ctx }) => {
       await throwIfActionForbiddenAsync(ctx, eq(integrations.id, input.entityId), "full");
+      await throwIfPermissionPrincipalsInvalidAsync(
+        ctx.db,
+        "user",
+        input.permissions.map(({ principalId }) => principalId),
+      );
 
       await handleTransactionsAsync(ctx.db, {
         async handleAsync(db, schema) {
@@ -599,9 +719,26 @@ export const integrationRouter = createTRPCRouter({
       });
     }),
   saveGroupIntegrationPermissions: protectedProcedure
+    .meta({
+      openapi: {
+        method: "PUT",
+        path: "/api/integrations/{entityId}/permissions/groups",
+        tags: ["integrations"],
+        protect: true,
+        summary: "Replace group integration permissions",
+        description:
+          "Replace all explicit group permissions on an integration. Omitted groups lose their explicit permission; each group can be listed once. Requires full access to the integration.",
+      },
+    })
     .input(integrationSavePermissionsSchema)
+    .output(z.void())
     .mutation(async ({ input, ctx }) => {
       await throwIfActionForbiddenAsync(ctx, eq(integrations.id, input.entityId), "full");
+      await throwIfPermissionPrincipalsInvalidAsync(
+        ctx.db,
+        "group",
+        input.permissions.map(({ principalId }) => principalId),
+      );
 
       await handleTransactionsAsync(ctx.db, {
         async handleAsync(db, schema) {
@@ -897,6 +1034,60 @@ const getAccessibleMediaRequestSearchIntegrationsAsync = async (
   }
 
   return integrationsWithAccess;
+};
+
+const throwMissingSecretAsBadRequest = (ctx: { isOpenApiRequest?: boolean }, error: unknown): never => {
+  if (!(error instanceof MissingSecretError)) throw error;
+
+  throw new TRPCError({
+    code: "BAD_REQUEST",
+    message: error.message,
+    cause: ctx.isOpenApiRequest ? undefined : error,
+  });
+};
+
+const throwIfConnectionTestFailedAsync = async (
+  ctx: { isOpenApiRequest?: boolean },
+  ...parameters: Parameters<typeof testConnectionAsync>
+) => {
+  const result = await testConnectionAsync(...parameters).catch((error: unknown) =>
+    throwMissingSecretAsBadRequest(ctx, error),
+  );
+
+  if (result.success) return;
+
+  logger.error(result.error);
+  const mappedError = mapTestConnectionError(result.error);
+  throw new TRPCError({
+    code: "BAD_REQUEST",
+    message: mappedError.type,
+    cause: ctx.isOpenApiRequest ? undefined : new TestConnectionFailedError(mappedError),
+  });
+};
+
+// Applies the same secret kind option rule as the connection test, for saves that skip the test.
+const throwIfSecretsMissing = (
+  ctx: { isOpenApiRequest?: boolean },
+  kind: IntegrationKind,
+  secretKinds: IntegrationSecretKind[],
+) => {
+  try {
+    throwIfNoMatchingSecretKindOption(kind, secretKinds);
+  } catch (error) {
+    throwMissingSecretAsBadRequest(ctx, error);
+  }
+};
+
+const throwIfAppNotFoundAsync = async (db: Database, appId: string | null) => {
+  if (appId === null) return;
+
+  const app = await db.query.apps.findFirst({ columns: { id: true }, where: eq(apps.id, appId) });
+  if (app) return;
+
+  throw new TRPCError({
+    code: "NOT_FOUND",
+    message: "App not found",
+  });
 };
 
 const isSameSecret = (stored: IntegrationSecret, value: string) => {
