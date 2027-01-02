@@ -4,7 +4,7 @@ import type { Session } from "@homarr/auth";
 import { createId } from "@homarr/common";
 import type { Database } from "@homarr/db";
 import { eq } from "@homarr/db";
-import { accounts, groupMembers, groups, invites, onboarding, users } from "@homarr/db/schema";
+import { accounts, apiKeys, groupMembers, groups, invites, onboarding, sessions, users } from "@homarr/db/schema";
 import { createDb } from "@homarr/db/test";
 import type { GroupPermissionKey, OnboardingStep } from "@homarr/definitions";
 
@@ -529,6 +529,48 @@ describe("changeEnableRightClickOnWidgets should toggle the right-click preferen
       columns: { enableRightClickOnWidgets: true },
     });
     expect(target?.enableRightClickOnWidgets).toBe(false);
+  });
+});
+
+describe("changePassword should revoke sessions and API keys", () => {
+  test("admin reset deletes target sessions and API keys but not other users'", async () => {
+    const db = createDb();
+    const { hashPasswordAsync } = await import("@homarr/auth/security");
+    const targetUserId = createId();
+    await db.insert(users).values([
+      { id: defaultOwnerId, name: "admin" },
+      {
+        id: targetUserId,
+        name: "target",
+        provider: "credentials",
+        password: await hashPasswordAsync("123ABCdef+/-"),
+      },
+    ]);
+    await db.insert(sessions).values([
+      { sessionToken: "target-session", userId: targetUserId, expires: new Date("2099-01-01") },
+      { sessionToken: "admin-session", userId: defaultOwnerId, expires: new Date("2099-01-01") },
+    ]);
+    await db.insert(apiKeys).values([
+      { id: "target-key", apiKey: "hashed", userId: targetUserId },
+      { id: "admin-key", apiKey: "hashed", userId: defaultOwnerId },
+    ]);
+
+    const caller = userRouter.createCaller({
+      db,
+      deviceType: undefined,
+      session: createSession(["admin"]),
+    });
+    await caller.changePassword({
+      userId: targetUserId,
+      previousPassword: "unused-for-admin-reset",
+      password: "456DEFghi+/-",
+      confirmPassword: "456DEFghi+/-",
+    });
+
+    expect(await db.select().from(sessions)).toEqual([
+      expect.objectContaining({ sessionToken: "admin-session" }),
+    ]);
+    expect(await db.select().from(apiKeys)).toEqual([expect.objectContaining({ id: "admin-key" })]);
   });
 });
 

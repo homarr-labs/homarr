@@ -8,7 +8,7 @@ import { createLogger } from "@homarr/core/infrastructure/logs";
 import type { Database } from "@homarr/db";
 import { and, eq, handleTransactionsAsync, inArray, like } from "@homarr/db";
 import { getMaxGroupPositionAsync } from "@homarr/db/queries";
-import { groupMembers, groupPermissions, groups, invites, onboarding, users } from "@homarr/db/schema";
+import { apiKeys, groupMembers, groupPermissions, groups, invites, onboarding, sessions, users } from "@homarr/db/schema";
 import { selectUserSchema } from "@homarr/db/validationSchemas";
 import type { SupportedAuthProvider } from "@homarr/definitions";
 import { credentialsAdminGroup, supportedAuthProviders } from "@homarr/definitions";
@@ -756,6 +756,11 @@ export const userRouter = createTRPCRouter({
           password: hashedPassword,
         })
         .where(eq(users.id, input.userId));
+
+      // Revoke existing credentials so a password change/reset evicts any
+      // session or API key an attacker may already hold.
+      await ctx.db.delete(sessions).where(eq(sessions.userId, input.userId));
+      await ctx.db.delete(apiKeys).where(eq(apiKeys.userId, input.userId));
     }),
   updatePreferences: protectedProcedure
     .meta({
