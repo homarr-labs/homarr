@@ -1050,6 +1050,7 @@ export async function POST(request: Request) {
             "X-OpenRouter-Metadata": "enabled",
           }
         : {}),
+      ...(configuration.provider === "trustedrouter" ? { "X-Title": "Homarr AI Assistant" } : {}),
       ...customHeaders,
     };
     const providerApiKey =

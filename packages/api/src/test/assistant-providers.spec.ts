@@ -61,6 +61,7 @@ describe("assistant provider presets", () => {
     expect(assistantProviderCanUseOpenRouterServerTools("openrouter")).toBe(true);
     expect(assistantProviderCanUseOpenRouterServerTools("homarr")).toBe(true);
     expect(assistantProviderCanUseOpenRouterServerTools("custom")).toBe(true);
+    expect(assistantProviderCanUseOpenRouterServerTools("trustedrouter")).toBe(false);
     expect(assistantProviderCanUseOpenRouterServerTools("openai")).toBe(false);
     expect(assistantProviderCanUseOpenRouterServerTools("anthropic")).toBe(false);
   });

@@ -27,6 +27,7 @@ import {
   getIconUrl,
   resolveAssistantModelId,
 } from "@homarr/definitions";
+import type { AssistantProvider } from "@homarr/definitions";
 
 import type { createTRPCContext } from "../trpc";
 import { getAssistantAvailabilityAsync } from "../assistant-availability-server";
@@ -48,6 +49,8 @@ const adminProcedure = permissionRequiredProcedure.requiresPermission("admin");
 const conversationProcedure = isDemoReadOnly ? demoWritableProtectedProcedure : protectedProcedure;
 const configurationId = "default";
 const providerSchema = z.enum(assistantProviderIds);
+/** These providers list every model they route, including ones the Assistant cannot use. */
+const providersListingToolSupport = new Set<AssistantProvider>(["homarr", "openrouter", "trustedrouter"]);
 
 const modelSchema = z.object({
   id: z.string().min(1).max(256),
@@ -167,9 +170,10 @@ const decryptCustomHeaders = (encryptedHeaders: `${string}.${string}` | null) =>
 
 const getProviderHeaders = (configuration: AssistantConfiguration) => {
   const headers: Record<string, string> = {};
-  if (configuration.encryptedApiKey) {
+  const { discoveryAuthentication } = assistantProviderPresets[configuration.provider];
+  if (configuration.encryptedApiKey && discoveryAuthentication !== "none") {
     const apiKey = decryptSecret(configuration.encryptedApiKey);
-    if (assistantProviderPresets[configuration.provider].discoveryAuthentication === "anthropic") {
+    if (discoveryAuthentication === "anthropic") {
       headers["X-Api-Key"] = apiKey;
       headers["anthropic-version"] = "2023-06-01";
     } else {
@@ -179,6 +183,9 @@ const getProviderHeaders = (configuration: AssistantConfiguration) => {
   if (configuration.provider === "openrouter") {
     headers["HTTP-Referer"] ??= "https://homarr.dev";
     headers["X-OpenRouter-Title"] ??= "Homarr AI Assistant";
+  }
+  if (configuration.provider === "trustedrouter") {
+    headers["X-Title"] ??= "Homarr AI Assistant";
   }
   return { ...headers, ...decryptCustomHeaders(configuration.encryptedHeaders) };
 };
@@ -246,16 +253,18 @@ const fetchModelsAsync = async (configuration: AssistantConfiguration) => {
   } catch {
     throw new TRPCError({ code: "BAD_GATEWAY", message: "The model endpoint returned invalid JSON." });
   }
-  const models = (Array.isArray(body) ? body : (body.data ?? body.models ?? [])).slice(0, 1_000);
+  const models = Array.isArray(body) ? body : (body.data ?? body.models ?? []);
+  const listsToolSupport = providersListingToolSupport.has(configuration.provider);
   return models
     .filter((model) => {
-      if (configuration.provider !== "openrouter" && configuration.provider !== "homarr") return true;
+      if (!listsToolSupport) return true;
       const parameters = Array.isArray(model.supported_parameters) ? model.supported_parameters : [];
       const outputModalities = Array.isArray(model.architecture?.output_modalities)
         ? model.architecture.output_modalities
         : [];
       return parameters.includes("tools") && (outputModalities.length === 0 || outputModalities.includes("text"));
     })
+    .slice(0, 1_000)
     .flatMap((model) => {
       const id = typeof model.id === "string" ? model.id : typeof model.model === "string" ? model.model : null;
       if (!id || id.length > 256) return [];
@@ -277,10 +286,7 @@ const fetchModelsAsync = async (configuration: AssistantConfiguration) => {
               ? model.max_input_tokens
               : null;
       const toolSupport =
-        configuration.provider === "openrouter" ||
-        configuration.provider === "homarr" ||
-        model.capabilities?.function_calling === true ||
-        configuration.provider === "anthropic"
+        listsToolSupport || model.capabilities?.function_calling === true || configuration.provider === "anthropic"
           ? ("confirmed" as const)
           : ("unknown" as const);
       const rawInputModalities = Array.isArray(model.architecture?.input_modalities)
