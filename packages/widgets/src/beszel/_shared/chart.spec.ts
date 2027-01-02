@@ -101,6 +101,20 @@ describe("padLiveTimeGrid", () => {
     expect(data[59]).toMatchObject({ CPU: 18.07 });
   });
 
+  test("keeps samples a second apart across clock boundaries while leaving a missed update empty", () => {
+    const samples = [
+      { rawTime: "2026-07-11T13:51:27.998Z", CPU: 10 },
+      { rawTime: "2026-07-11T13:51:29.001Z", CPU: 0 },
+      { rawTime: "2026-07-11T13:51:29.999Z", CPU: 20 },
+      { rawTime: "2026-07-11T13:51:32.002Z", CPU: 30 },
+    ];
+
+    const data = padLiveTimeGrid(samples);
+
+    expect(data.slice(-5).map((point) => point.CPU)).toEqual([10, 0, 20, undefined, 30]);
+    expect(data.filter((point) => point.CPU !== undefined)).toEqual(samples);
+  });
+
   test("leaves null gaps for missing seconds instead of stretching existing points", () => {
     const data = padLiveTimeGrid([
       { time: "13:51:28", rawTime: "2026-07-11T13:51:28.000Z", CPU: 10 },
