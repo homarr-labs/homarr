@@ -78,6 +78,22 @@
   opacity: 1;
   pointer-events: auto;
 }
+.root[data-short-cards] {
+  container-type: size;
+  padding-block: 0;
+}
+.root[data-short-cards] .card {
+  /* Leave room for the grid padding and the ScrollArea offset. */
+  min-height: calc(100cqh - 4px - 2px * var(--mantine-scale));
+  padding-block: 0;
+}
+.root[data-short-cards] .value {
+  font-size: clamp(calc(12px * var(--mantine-scale)), min(26cqi, 44cqh), calc(27px * var(--mantine-scale)));
+}
+.root[data-short-cards] .label {
+  min-height: 0;
+  margin-top: 0;
+}
 .root[data-rows] .card {
   min-height: calc(44px * var(--mantine-scale));
   padding: calc(10px * var(--mantine-scale)) calc(24px * var(--mantine-scale)) calc(10px * var(--mantine-scale))
