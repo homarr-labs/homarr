@@ -15,6 +15,10 @@ interface RowSpacing {
   extra: number;
 }
 
+/** A collapsed container is drawn at its header height; its expanded minimum must not stretch the rows. */
+export const omitMinimumHeights = (minimumHeights: ReadonlyMap<string, number> | undefined, ids: ReadonlySet<string>) =>
+  minimumHeights && new Map([...minimumHeights].filter(([id]) => !ids.has(id)));
+
 /** Adds exact display space at row boundaries while saved coordinates stay integral. */
 export const createGridRowProjection = <TPlacement extends GridPlacement>(
   placements: readonly TPlacement[],

@@ -14,7 +14,7 @@ export {
   getSnappedGridDelta,
 } from "./coordinates";
 export type { DragProjectionOrigin } from "./coordinates";
-export { getGridTargetFallbackIds, getPreferredNestedExitTargetId } from "./targeting";
+export { getGridAppendPosition, getGridTargetFallbackIds, getPreferredNestedExitTargetId } from "./targeting";
 export type { GridTargetGeometry } from "./targeting";
 export type {
   BeginGridTransactionInput,

@@ -3,12 +3,18 @@
 import type { RefObject } from "react";
 import { useCallback, useLayoutEffect, useMemo, useRef, useSyncExternalStore } from "react";
 
-import { getLayoutRowCount, getLogicalItemStyle, getLogicalGridSize } from "~/components/board/layout";
+import {
+  getCollapsedDisplayLayout,
+  getLayoutRowCount,
+  getLogicalItemStyle,
+  getLogicalGridSize,
+} from "~/components/board/layout";
 import type { TransactionalGridState } from "./dnd";
+import type { CollapsedDisplayLayoutOptions } from "./grid-editor-registry";
 import type { GridInteractionStore } from "./grid-interaction-store";
 import { clearGridPreviewGeometry, createGridPreviewDomState, syncGridPreviewGeometry } from "./grid-preview-geometry";
 import type { SectionGridPlacement } from "./use-grid-layout-actions";
-import { createGridRowProjection } from "./grid-row-projection";
+import { createGridRowProjection, omitMinimumHeights } from "./grid-row-projection";
 
 export interface GridInteraction {
   activeId: string;
@@ -21,7 +27,45 @@ export interface GridInteraction {
   previewRevision: number;
   minimumDisplayHeights?: ReadonlyMap<string, number>;
   affectedGridIds?: ReadonlySet<string>;
+  /** The dragged entry is a collapsed container, so it stays compact in every grid it enters. */
+  isActiveCollapsed?: boolean;
 }
+
+export const useGridInteraction = (interactionStore: GridInteractionStore<GridInteraction>, sectionId: string) => {
+  const subscribe = useCallback(
+    (listener: () => void) => interactionStore.subscribeGrid(sectionId, listener),
+    [interactionStore, sectionId],
+  );
+  const getSnapshot = useCallback(() => interactionStore.getGridSnapshot(sectionId), [interactionStore, sectionId]);
+  return useSyncExternalStore(subscribe, getSnapshot, getSnapshot);
+};
+
+interface DragCollapsedLayoutGrid {
+  columnCount: number;
+  collapsedLayout?: CollapsedDisplayLayoutOptions | null;
+  /** Rows a collapsed container takes in this grid, for one that is dragged in. */
+  collapsedRowCount?: number;
+}
+
+/**
+ * The display-only layout a drag preview keeps: the grid's collapsed children,
+ * plus a collapsed container that is dragged in from another grid.
+ */
+export const getDragCollapsedLayout = (
+  { columnCount, collapsedLayout, collapsedRowCount }: DragCollapsedLayoutGrid,
+  activeId: string,
+  isActiveCollapsed = false,
+): CollapsedDisplayLayoutOptions | null => {
+  if (!isActiveCollapsed || collapsedLayout?.collapsedItemIds.has(activeId)) return collapsedLayout ?? null;
+  const collapsedRowCountById = new Map(collapsedLayout?.collapsedRowCountById);
+  if (collapsedRowCount !== undefined) collapsedRowCountById.set(activeId, collapsedRowCount);
+  return {
+    ...collapsedLayout,
+    columnCount,
+    collapsedItemIds: new Set([...(collapsedLayout?.collapsedItemIds ?? []), activeId]),
+    collapsedRowCountById,
+  };
+};
 
 interface GridPreviewLayerProps {
   sectionId: string;
@@ -29,6 +73,8 @@ interface GridPreviewLayerProps {
   maxRowCount: number | null;
   placements: readonly SectionGridPlacement[];
   logicalPlacements: readonly SectionGridPlacement[];
+  collapsedLayout?: CollapsedDisplayLayoutOptions | null;
+  collapsedRowCount?: number;
   minimumDisplayHeights?: ReadonlyMap<string, number>;
   gridRef: RefObject<HTMLDivElement | null>;
   entryElements: ReadonlyMap<string, HTMLElement>;
@@ -41,30 +87,44 @@ export const GridPreviewLayer = ({
   maxRowCount,
   placements,
   logicalPlacements,
+  collapsedLayout,
+  collapsedRowCount,
   minimumDisplayHeights,
   gridRef,
   entryElements,
   interactionStore,
 }: GridPreviewLayerProps) => {
-  const subscribe = useCallback(
-    (listener: () => void) => interactionStore.subscribeGrid(sectionId, listener),
-    [interactionStore, sectionId],
-  );
-  const getSnapshot = useCallback(() => interactionStore.getGridSnapshot(sectionId), [interactionStore, sectionId]);
-  const interaction = useSyncExternalStore(subscribe, getSnapshot, getSnapshot);
+  const interaction = useGridInteraction(interactionStore, sectionId);
   const previewGrid = interaction?.state.grids.find((grid) => grid.id === sectionId);
   const controlledProjection = useMemo(
     () => createGridRowProjection(placements, minimumDisplayHeights),
     [placements, minimumDisplayHeights],
   );
-  const previewProjection = useMemo(
+  // A drag preview keeps collapsed children compact, like the idle display it replaces.
+  const previewColumnCount = interaction?.mode === "drag" ? previewGrid?.columnCount : undefined;
+  const activeId = interaction?.activeId;
+  const isActiveCollapsed = interaction?.isActiveCollapsed;
+  const compactLayout = useMemo(
     () =>
-      createGridRowProjection(
-        previewGrid?.placements ?? placements,
-        interaction?.minimumDisplayHeights ?? minimumDisplayHeights,
-      ),
-    [previewGrid?.placements, placements, minimumDisplayHeights, interaction?.minimumDisplayHeights],
+      previewColumnCount !== undefined && activeId !== undefined
+        ? getDragCollapsedLayout(
+            { columnCount: previewColumnCount, collapsedLayout, collapsedRowCount },
+            activeId,
+            isActiveCollapsed,
+          )
+        : null,
+    [activeId, collapsedLayout, collapsedRowCount, isActiveCollapsed, previewColumnCount],
   );
+  const previewDisplayPlacements = useMemo(() => {
+    if (!previewGrid) return placements;
+    if (!compactLayout) return previewGrid.placements;
+    return getCollapsedDisplayLayout(previewGrid.placements, compactLayout);
+  }, [compactLayout, placements, previewGrid]);
+  const previewProjection = useMemo(() => {
+    let minimumHeights = interaction?.minimumDisplayHeights ?? minimumDisplayHeights;
+    if (compactLayout) minimumHeights = omitMinimumHeights(minimumHeights, compactLayout.collapsedItemIds);
+    return createGridRowProjection(previewDisplayPlacements, minimumHeights);
+  }, [compactLayout, previewDisplayPlacements, minimumDisplayHeights, interaction?.minimumDisplayHeights]);
   const previewStateRef = useRef(createGridPreviewDomState());
   const logicalPlacementsRef = useRef(logicalPlacements);
 
@@ -77,7 +137,7 @@ export const GridPreviewLayer = ({
 
   const growsDuringDrag =
     isDragging && (isTargetGrid || (interaction.targetGridId === null && interaction.sourceGridId === sectionId));
-  const previewRowCount = getLayoutRowCount(previewGrid?.placements ?? placements);
+  const previewRowCount = getLayoutRowCount(previewDisplayPlacements);
   let renderedRowCount = rowCount;
   if (maxRowCount === null && interaction) {
     renderedRowCount = Math.max(rowCount, previewRowCount);

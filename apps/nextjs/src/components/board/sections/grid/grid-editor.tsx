@@ -1,6 +1,6 @@
 "use client";
 
-import type { CSSProperties, PointerEvent as ReactPointerEvent, PropsWithChildren } from "react";
+import type { CSSProperties, PointerEvent as ReactPointerEvent, PropsWithChildren, RefObject } from "react";
 import {
   createContext,
   memo,
@@ -43,11 +43,17 @@ import { useI18n } from "@homarr/translation/client";
 
 import { useBoardEditorTools } from "~/components/board/editor-tools";
 import { AddInPlaceGridLayer } from "~/components/board/in-place-editor/grid-layer";
-import { getLogicalGridSize, LOGICAL_GRID_PITCH } from "~/components/board/layout";
+import {
+  getCollapsedDisplayLayout,
+  getLogicalGridSize,
+  getSavedRowForCollapsedDisplayRow,
+  LOGICAL_GRID_PITCH,
+} from "~/components/board/layout";
 import {
   beginGridTransaction,
   cancelGridTransaction,
   commitGridTransaction,
+  getGridAppendPosition,
   getGridTargetFallbackIds,
   getPreferredNestedExitTargetId,
   getPointerProjectedShape,
@@ -60,13 +66,17 @@ import type { DragProjectionOrigin, GridResizeDirection, GridTransaction, Transa
 import type { DndGridEntryProps } from "./grid-entry-memo";
 import { areDndGridEntryPropsEqual } from "./grid-entry-memo";
 import { getGridDepth } from "./grid-depth";
-import type { GridEditorRenderProps } from "./grid-editor-registry";
+import type {
+  CollapsedDisplayLayoutOptions,
+  GridEditorRenderProps,
+  RegisteredGridEditor,
+} from "./grid-editor-registry";
 import { createGridInteractionStore } from "./grid-interaction-store";
 import { useBoardGridPortalHost } from "./grid-portal-host";
 import type { GridInteraction } from "./grid-preview-layer";
-import { GridPreviewLayer } from "./grid-preview-layer";
+import { getDragCollapsedLayout, GridPreviewLayer, useGridInteraction } from "./grid-preview-layer";
 import { createGridResizeOutlineController } from "./grid-resize-outline";
-import { createGridRowProjection } from "./grid-row-projection";
+import { createGridRowProjection, omitMinimumHeights } from "./grid-row-projection";
 import type { GridRowProjection } from "./grid-row-projection";
 import type { CommitSectionGridInput, SectionGridPlacement } from "./use-grid-layout-actions";
 import { commitSectionGridsCallback, useGridLayoutActions } from "./use-grid-layout-actions";
@@ -101,6 +111,9 @@ interface RegisteredGrid {
   minimumDisplayHeights?: ReadonlyMap<string, number>;
   depth: number;
   element: HTMLElement;
+  collapsed?: boolean;
+  collapsedLayout?: CollapsedDisplayLayoutOptions | null;
+  collapsedRowCount?: number;
 }
 
 interface ActiveTransaction {
@@ -193,6 +206,11 @@ export const BoardGridEditorProvider = ({ children }: PropsWithChildren) => {
     [board.sections, currentLayoutId],
   );
   const getDepth = useCallback((gridId: string) => getGridDepth(gridId, parentGridById), [parentGridById]);
+  const isCollapsedEntry = useCallback(
+    (gridId: string, entryId: string) =>
+      gridsRef.current.get(gridId)?.collapsedLayout?.collapsedItemIds.has(entryId) ?? false,
+    [],
+  );
 
   const publishInteraction = useCallback(
     (interaction: GridInteraction | null) => {
@@ -225,9 +243,10 @@ export const BoardGridEditorProvider = ({ children }: PropsWithChildren) => {
         );
         if (hasChangedDisplayHeight) affectedGridIds.add(grid.id);
       }
-      interactionStore.publish({ ...interaction, minimumDisplayHeights, affectedGridIds });
+      const isActiveCollapsed = isCollapsedEntry(interaction.sourceGridId, interaction.activeId);
+      interactionStore.publish({ ...interaction, minimumDisplayHeights, affectedGridIds, isActiveCollapsed });
     },
-    [board, currentLayoutId, collapsedSectionIds, interactionStore],
+    [board, currentLayoutId, collapsedSectionIds, interactionStore, isCollapsedEntry],
   );
 
   const clearInteraction = useCallback(() => {
@@ -417,27 +436,23 @@ export const BoardGridEditorProvider = ({ children }: PropsWithChildren) => {
       for (const candidateId of fallbackIds) {
         const candidate = gridsRef.current.get(candidateId);
         if (!candidate) continue;
-        const rectangle = candidate.element.getBoundingClientRect();
-        const visualScale = rectangle.width / getLogicalGridSize(candidate.columnCount);
-        const rowScale =
-          Number.parseFloat(getComputedStyle(candidate.element).getPropertyValue("--board-grid-row-scale")) || 1;
-        const rowPitch = LOGICAL_GRID_PITCH * visualScale * rowScale;
-        const interaction = interactionStore.getGridSnapshot(candidate.id);
-        let rowProjection = candidate.rowProjection;
-        if (interaction) {
-          const previewGrid = interaction.state.grids.find((grid) => grid.id === candidate.id);
-          rowProjection = createGridRowProjection(
-            previewGrid?.placements ?? candidate.placements,
-            interaction.minimumDisplayHeights ?? candidate.minimumDisplayHeights,
+        let coordinates: { x: number; y: number } | null;
+        if (candidate.collapsed) {
+          coordinates = getGridAppendPosition({
+            placements: candidate.placements,
+            columnCount: candidate.columnCount,
+            maxRowCount: candidate.maxRowCount,
+            item: sourceData.placement,
+          });
+        } else {
+          coordinates = getPointerGridCoordinates(
+            candidate,
+            shape,
+            interactionStore.getGridSnapshot(candidate.id),
+            active.transaction,
+            isCollapsedEntry(active.transaction.sourceGridId, active.transaction.activeId),
           );
         }
-        const logicalY = rowProjection.getLogicalRow((shape.top - rectangle.top) / rowPitch);
-        const coordinates = getSnappedGridCoordinates({
-          dragShape: { ...shape, top: rectangle.top + logicalY * rowPitch },
-          target: rectangle,
-          columnCount: candidate.columnCount,
-          verticalVisualScale: visualScale * rowScale,
-        });
         if (!coordinates) {
           invalidPreviewKey = `invalid:${candidate.id}:coordinates`;
           continue;
@@ -474,7 +489,7 @@ export const BoardGridEditorProvider = ({ children }: PropsWithChildren) => {
 
       showInvalidPreview(targetGrid.id, invalidPreviewKey);
     },
-    [canAcceptDrop, publishInteraction, isDropTargetEligible, interactionStore],
+    [canAcceptDrop, publishInteraction, isCollapsedEntry, isDropTargetEligible, interactionStore],
   );
 
   const commitActiveTransaction = useCallback(
@@ -489,12 +504,17 @@ export const BoardGridEditorProvider = ({ children }: PropsWithChildren) => {
       const state = commitGridTransaction(
         renderedPreview ? { ...active.transaction, preview: renderedPreview } : active.transaction,
       );
-      const snapshots: CommitSectionGridInput[] = state.grids.map((grid) => ({
-        layoutId: active.layoutId,
-        sectionId: grid.id,
-        cardId: active.cardIds.get(grid.id),
-        placements: grid.placements,
-      }));
+      // A collapsed container joins the transaction only as a drop target, registered with the
+      // display-normalized geometry of its hidden grid. Only what the drop changed there is saved.
+      const savedGrids = active.transaction.snapshot.grids;
+      const snapshots: CommitSectionGridInput[] = state.grids.map((grid) => {
+        let placements = grid.placements;
+        const savedPlacements = savedGrids.find((savedGrid) => savedGrid.id === grid.id)?.placements;
+        if (savedPlacements && gridsRef.current.get(grid.id)?.collapsed) {
+          placements = placements.filter((placement) => !hasSameGridPlacement(savedPlacements, placement));
+        }
+        return { layoutId: active.layoutId, sectionId: grid.id, cardId: active.cardIds.get(grid.id), placements };
+      });
       const hasChanges = commitSectionGrids(snapshots);
       if (!hasChanges) {
         clearInteraction();
@@ -847,6 +867,8 @@ export default function GridEditor({
   maxRowCount,
   placements,
   transactionPlacements,
+  collapsedLayout,
+  collapsedRowCount,
   minimumDisplayHeights,
   canvasScale = 1,
   className,
@@ -856,7 +878,6 @@ export default function GridEditor({
   entryElementStore,
 }: GridEditorRenderProps) {
   const t = useI18n();
-  const { registerGrid, getDepth, isDropTargetEligible } = useBoardGridEditorActions();
   const hasInPlaceEditor = Boolean(useBoardEditorTools());
   const interactionStore = useBoardGridEditorInteractionStore();
   const gridRef = useRef<HTMLDivElement>(null);
@@ -871,9 +892,6 @@ export default function GridEditor({
     entryElementStore.getSnapshot,
     entryElementStore.getSnapshot,
   ).elements;
-  const parentGridId = "parentSectionId" in section ? section.parentSectionId : null;
-  const ownerPlacementId = "parentSectionId" in section ? section.id : null;
-  const depth = getDepth(sectionId);
   const labelById = useMemo(
     () =>
       new Map(
@@ -886,17 +904,22 @@ export default function GridEditor({
       ),
     [innerSections, items, t],
   );
-  const { ref: droppableRef } = useDroppable<GridTargetData>({
-    id: `board-grid:${sectionId}`,
-    type: GRID_TARGET_TYPE,
-    data: { kind: GRID_TARGET_TYPE, sectionId },
-    collisionDetector: pointerIntersection,
-    collisionPriority: CollisionPriority.Highest + depth,
-    // `accept` removes only the active container's own subtree. Size limits
-    // are evaluated during preview targeting, which can fall back from an
-    // invalid nested grid to an eligible parent.
-    accept: (source) => isDropTargetEligible(source, sectionId),
-  });
+  const { depth, droppableRef } = useGridTarget(
+    {
+      sectionId,
+      cardId,
+      columnCount,
+      maxRowCount,
+      transactionPlacements,
+      minimumDisplayHeights,
+      canvasScale,
+      section,
+      rowProjection,
+      collapsedLayout,
+      collapsedRowCount,
+    },
+    gridRef,
+  );
 
   const setGridRef = useCallback(
     (element: HTMLDivElement | null) => {
@@ -905,37 +928,6 @@ export default function GridEditor({
     },
     [droppableRef],
   );
-  useLayoutEffect(() => {
-    const element = gridRef.current;
-    if (!element) return;
-    return registerGrid({
-      id: sectionId,
-      cardId,
-      columnCount,
-      maxRowCount,
-      parentGridId,
-      ownerPlacementId,
-      placements: transactionPlacements,
-      rowProjection,
-      minimumDisplayHeights,
-      canvasScale,
-      depth,
-      element,
-    });
-  }, [
-    cardId,
-    columnCount,
-    depth,
-    maxRowCount,
-    ownerPlacementId,
-    parentGridId,
-    registerGrid,
-    sectionId,
-    transactionPlacements,
-    rowProjection,
-    minimumDisplayHeights,
-    canvasScale,
-  ]);
 
   useLayoutEffect(() => {
     const viewport = gridRef.current?.parentElement;
@@ -983,6 +975,8 @@ export default function GridEditor({
         maxRowCount={maxRowCount}
         placements={placements}
         logicalPlacements={transactionPlacements}
+        collapsedLayout={collapsedLayout}
+        collapsedRowCount={collapsedRowCount}
         minimumDisplayHeights={minimumDisplayHeights}
         gridRef={gridRef}
         entryElements={entryElements}
@@ -1010,6 +1004,165 @@ export default function GridEditor({
     </div>
   );
 }
+
+type GridTargetInput = Pick<
+  GridEditorRenderProps,
+  | "sectionId"
+  | "cardId"
+  | "columnCount"
+  | "maxRowCount"
+  | "transactionPlacements"
+  | "minimumDisplayHeights"
+  | "canvasScale"
+  | "section"
+> &
+  Pick<RegisteredGrid, "rowProjection" | "collapsedLayout" | "collapsedRowCount"> & {
+    /** The card of a collapsed container, which takes the drops in place of its hidden grid. */
+    collapsedCard?: HTMLElement | null;
+  };
+
+/** Registers a grid with the board transaction and makes its element a drop target. */
+const useGridTarget = (
+  {
+    sectionId,
+    cardId,
+    columnCount,
+    maxRowCount,
+    transactionPlacements,
+    minimumDisplayHeights,
+    canvasScale = 1,
+    section,
+    rowProjection,
+    collapsedLayout,
+    collapsedRowCount,
+    collapsedCard,
+  }: GridTargetInput,
+  gridRef?: RefObject<HTMLElement | null>,
+) => {
+  const { registerGrid, getDepth, isDropTargetEligible } = useBoardGridEditorActions();
+  const parentGridId = "parentSectionId" in section ? section.parentSectionId : null;
+  const ownerPlacementId = "parentSectionId" in section ? section.id : null;
+  const depth = getDepth(sectionId);
+  const isCollapsed = collapsedCard !== undefined;
+  const { ref: droppableRef } = useDroppable<GridTargetData>({
+    id: `board-grid:${sectionId}`,
+    type: GRID_TARGET_TYPE,
+    data: { kind: GRID_TARGET_TYPE, sectionId },
+    collisionDetector: pointerIntersection,
+    collisionPriority: CollisionPriority.Highest + depth,
+    // `accept` removes only the active container's own subtree. Size limits
+    // are evaluated during preview targeting, which can fall back from an
+    // invalid nested grid to an eligible parent.
+    accept: (source) => isDropTargetEligible(source, sectionId),
+    ...(isCollapsed && { element: collapsedCard ?? undefined, disabled: collapsedCard === null }),
+  });
+
+  useLayoutEffect(() => {
+    const element = isCollapsed ? collapsedCard : gridRef?.current;
+    if (!element) return;
+    return registerGrid({
+      id: sectionId,
+      cardId,
+      columnCount,
+      maxRowCount,
+      parentGridId,
+      ownerPlacementId,
+      placements: transactionPlacements,
+      rowProjection,
+      minimumDisplayHeights,
+      canvasScale,
+      depth,
+      element,
+      collapsed: isCollapsed,
+      collapsedLayout,
+      collapsedRowCount,
+    });
+  }, [
+    cardId,
+    collapsedCard,
+    collapsedLayout,
+    collapsedRowCount,
+    columnCount,
+    depth,
+    gridRef,
+    isCollapsed,
+    maxRowCount,
+    ownerPlacementId,
+    parentGridId,
+    registerGrid,
+    sectionId,
+    transactionPlacements,
+    rowProjection,
+    minimumDisplayHeights,
+    canvasScale,
+  ]);
+
+  return { depth, droppableRef };
+};
+
+type CollapsedGridDropTargetProps = Pick<
+  GridTargetInput,
+  | "sectionId"
+  | "cardId"
+  | "columnCount"
+  | "maxRowCount"
+  | "transactionPlacements"
+  | "minimumDisplayHeights"
+  | "canvasScale"
+  | "section"
+> &
+  Pick<RegisteredGridEditor, "placements" | "host">;
+
+/**
+ * A collapsed container renders no editor grid, so its card is the drop
+ * target. A drop there appends to the hidden grid; see `getGridAppendPosition`.
+ */
+export const CollapsedGridDropTarget = ({
+  sectionId,
+  cardId,
+  columnCount,
+  maxRowCount,
+  placements,
+  transactionPlacements,
+  minimumDisplayHeights,
+  canvasScale,
+  section,
+  host,
+}: CollapsedGridDropTargetProps) => {
+  const interactionStore = useBoardGridEditorInteractionStore();
+  const card = host.closest<HTMLElement>("[data-board-container-collapsed]");
+  const rowProjection = useMemo(
+    () => createGridRowProjection(placements, minimumDisplayHeights),
+    [placements, minimumDisplayHeights],
+  );
+  useGridTarget({
+    sectionId,
+    cardId,
+    columnCount,
+    maxRowCount,
+    transactionPlacements,
+    minimumDisplayHeights,
+    canvasScale,
+    section,
+    rowProjection,
+    collapsedCard: card,
+  });
+
+  const interaction = useGridInteraction(interactionStore, sectionId);
+  const isDropTarget = interaction?.mode === "drag" && interaction.targetGridId === sectionId;
+  const isValidDropTarget = isDropTarget && interaction.valid;
+  useLayoutEffect(() => {
+    if (!card || !isDropTarget) return;
+    card.dataset.dndDropTarget = "true";
+    card.dataset.dndDropValid = String(isValidDropTarget);
+    return () => {
+      delete card.dataset.dndDropTarget;
+      delete card.dataset.dndDropValid;
+    };
+  }, [card, isDropTarget, isValidDropTarget]);
+
+  return null;
+};
 
 const DndGridEntryComponent = ({ sectionId, placement, label, element }: DndGridEntryProps) => {
   const { beginResize, previewResize, completeResize, cancelResize, getDisplayedPlacement, getLogicalPointerPosition } =
@@ -1261,6 +1414,69 @@ const GridResizeHandles = ({
       </span>
     );
   });
+};
+
+const hasSameGridPlacement = (placements: readonly SectionGridPlacement[], placement: SectionGridPlacement) =>
+  placements.some(
+    (other) =>
+      other.id === placement.id &&
+      other.x === placement.x &&
+      other.y === placement.y &&
+      other.w === placement.w &&
+      other.h === placement.h,
+  );
+
+const getPointerGridCoordinates = (
+  candidate: RegisteredGrid,
+  shape: { left: number; top: number; width: number; height: number },
+  interaction: GridInteraction | null,
+  transaction: GridTransaction<SectionGridPlacement>,
+  isActiveCollapsed: boolean,
+) => {
+  const rectangle = candidate.element.getBoundingClientRect();
+  const visualScale = rectangle.width / getLogicalGridSize(candidate.columnCount);
+  const rowScale =
+    Number.parseFloat(getComputedStyle(candidate.element).getPropertyValue("--board-grid-row-scale")) || 1;
+  const rowPitch = LOGICAL_GRID_PITCH * visualScale * rowScale;
+  const minimumDisplayHeights = interaction?.minimumDisplayHeights ?? candidate.minimumDisplayHeights;
+  const previewPlacements = interaction?.state.grids.find((grid) => grid.id === candidate.id)?.placements;
+  // Collapsed children compact the rows below them for display only, like the preview layer does.
+  const compactLayout = getDragCollapsedLayout(candidate, transaction.activeId, isActiveCollapsed);
+  let rowProjection = candidate.rowProjection;
+  if (compactLayout) {
+    rowProjection = createGridRowProjection(
+      getCollapsedDisplayLayout(previewPlacements ?? candidate.placements, compactLayout),
+      omitMinimumHeights(minimumDisplayHeights, compactLayout.collapsedItemIds),
+    );
+  } else if (interaction) {
+    rowProjection = createGridRowProjection(previewPlacements ?? candidate.placements, minimumDisplayHeights);
+  }
+  const logicalY = rowProjection.getLogicalRow((shape.top - rectangle.top) / rowPitch);
+  const coordinates = getSnappedGridCoordinates({
+    dragShape: { ...shape, top: rectangle.top + logicalY * rowPitch },
+    target: rectangle,
+    columnCount: candidate.columnCount,
+    verticalVisualScale: visualScale * rowScale,
+  });
+  // A displayed row is not a saved row once collapsed children hide the rows between them.
+  const savedGrids = transaction.snapshot.grids;
+  const active = savedGrids
+    .find((grid) => grid.id === transaction.sourceGridId)
+    ?.placements.find((placement) => placement.id === transaction.activeId);
+  if (!coordinates || !compactLayout || !active) return coordinates;
+
+  const savedRow = getSavedRowForCollapsedDisplayRow(
+    savedGrids.find((grid) => grid.id === candidate.id)?.placements ?? candidate.placements,
+    compactLayout,
+    { ...active, x: Math.max(0, Math.min(coordinates.x, candidate.columnCount - active.w)) },
+    logicalY,
+    (row) => {
+      const result = previewGridMove(transaction, { targetGridId: candidate.id, x: coordinates.x, y: row });
+      if (!result.accepted) return null;
+      return result.transaction.preview.grids.find((grid) => grid.id === candidate.id)?.placements ?? null;
+    },
+  );
+  return { x: coordinates.x, y: savedRow };
 };
 
 const getProjectedDragShape = (
