@@ -1,6 +1,43 @@
-import { describe, expect, test } from "vitest";
+import { describe, expect, test, vi } from "vitest";
 
-import { extractHost, formatEpisodeSubtitle, getMediaReleaseTitle, parseLocation } from "./jellyfin-integration";
+import {
+  extractHost,
+  formatEpisodeSubtitle,
+  getMediaReleaseTitle,
+  JellyfinIntegration,
+  parseLocation,
+} from "./jellyfin-integration";
+
+const request = vi.fn();
+vi.mock("@homarr/core/infrastructure/http", () => ({
+  createAxiosCertificateInstanceAsync: () => Promise.resolve({ defaults: {}, request }),
+}));
+
+describe("JellyfinIntegration.getCurrentSessionsAsync", () => {
+  const integration = new JellyfinIntegration({
+    id: "jellyfin",
+    name: "Jellyfin",
+    url: "https://jellyfin.example.com",
+    externalUrl: null,
+    decryptedSecrets: [{ kind: "apiKey", value: "test" }],
+  });
+
+  test.each([
+    [{ Type: "Episode", SeriesName: "Example series", Name: "Pilot" }, "Pilot"],
+    [{ Type: "Episode", Name: "Pilot", EpisodeTitle: "  " }, "Pilot"],
+    [{ Type: "Episode", Name: "Recording", EpisodeTitle: "Pilot" }, "Pilot"],
+    [{ Type: "Episode", EpisodeTitle: "Pilot" }, "Pilot"],
+    [{ Type: "Episode", Name: "  " }, null],
+    [{ Type: "Episode" }, null],
+    [{ Type: "Movie", Name: "Film" }, null],
+  ])("maps the episode name for %o", async (item, expected) => {
+    request.mockResolvedValueOnce({ data: [{ UserId: "viewer", NowPlayingItem: item }] });
+
+    const [session] = await integration.getCurrentSessionsAsync({ showOnlyPlaying: true });
+
+    expect(session?.currentlyPlaying?.episodeName).toBe(expected);
+  });
+});
 
 describe("extractHost", () => {
   test("strips the port from an IPv4 endpoint", () => {
